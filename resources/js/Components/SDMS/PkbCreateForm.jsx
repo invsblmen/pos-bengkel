@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { IconArrowLeft, IconArrowRight, IconCalendarEvent, IconCheck, IconChevronRight, IconDeviceFloppy, IconPlus, IconPrinter, IconTrash } from '@tabler/icons-react';
@@ -122,9 +122,121 @@ export function StepNavigation({ step, total, onBack, onNext }) {
     );
 }
 
+// Respons vehicleidentification SDMS bisa datang sebagai JSON
+// (PagingResult: { Result: [...], Total, ... }) atau sebagai XML
+// (PagingResultOfVehicleFiterVM) tergantung header Accept. Keduanya
+// dinormalkan ke daftar item dengan nama field SDMS apa adanya.
+const parseVehicleFilterResults = (payload) => {
+    const normalize = (item) => ({
+        noPolice: item?.noPolice ?? '',
+        noMachine: item?.noMachine ?? '',
+        noChasis: item?.noChasis ?? '',
+        nameVehicleType: item?.nameVehicleType ?? '',
+        yearManufactured: item?.yearManufactured ?? '',
+        nameColor: item?.nameColor ?? '',
+        dealer: item?.dealer ?? '',
+        dateBuy: item?.dateBuy ?? '',
+        lastKilometer: item?.lastKilometer ?? null,
+        noServiceBook: item?.noServiceBook ?? '',
+    });
+
+    if (typeof payload === 'string') {
+        const text = payload.trim();
+        if (text.startsWith('{') || text.startsWith('[')) {
+            try {
+                return parseVehicleFilterResults(JSON.parse(text));
+            } catch {
+                return [];
+            }
+        }
+        if (text.startsWith('<')) {
+            const doc = new DOMParser().parseFromString(text, 'text/xml');
+            return [...doc.getElementsByTagName('*')]
+                .filter((el) => el.localName === 'VehicleFiterVM')
+                .map((el) => {
+                    const item = {};
+                    [...el.children].forEach((child) => {
+                        item[child.localName] = child.textContent;
+                    });
+                    return normalize(item);
+                });
+        }
+        return [];
+    }
+
+    const result = payload?.Result ?? payload?.result ?? payload?.data ?? payload;
+    const list = Array.isArray(result) ? result : (result ? [result] : []);
+    return list.map(normalize).filter((item) => item.noPolice);
+};
+
 export function VehicleStep({ data, setData, errors }) {
     const [lookupLoading, setLookupLoading] = useState(false);
+    const [plateResults, setPlateResults] = useState([]);
+    const [plateSearching, setPlateSearching] = useState(false);
+    const [plateDropdownOpen, setPlateDropdownOpen] = useState(false);
+    const [vehicleLocked, setVehicleLocked] = useState(false);
+    const plateSearchTimer = useRef(null);
+    const plateSearchSeq = useRef(0);
     const setVehicle = (key, value) => setData((current) => ({ ...current, vehicle: { ...current.vehicle, [key]: value } }));
+
+    // Sama seperti SDMS: mengetik nomor polisi memicu pencarian kendaraan
+    // tersimpan; memilih satu hasil mengisi seluruh data kendaraan dan
+    // mengunci field hasil isian sampai "Edit Informasi" ditekan.
+    const searchPlates = (value) => {
+        const query = value.trim();
+        window.clearTimeout(plateSearchTimer.current);
+        if (query.length < 3) {
+            setPlateResults([]);
+            setPlateDropdownOpen(false);
+            setPlateSearching(false);
+            return;
+        }
+        setPlateSearching(true);
+        plateSearchTimer.current = window.setTimeout(async () => {
+            const seq = ++plateSearchSeq.current;
+            try {
+                const response = await axios.get('/api/docs-proxy/reception/vehicleidentification', {
+                    params: {
+                        page: 1,
+                        size: 10,
+                        filterData: JSON.stringify({ vehiclenumber: query, SearchType: 'Old', IdTypePkb: 1 }),
+                    },
+                });
+                if (seq !== plateSearchSeq.current) return;
+                const results = parseVehicleFilterResults(response.data);
+                setPlateResults(results);
+                setPlateDropdownOpen(true);
+            } catch {
+                if (seq !== plateSearchSeq.current) return;
+                setPlateResults([]);
+                setPlateDropdownOpen(false);
+            } finally {
+                if (seq === plateSearchSeq.current) setPlateSearching(false);
+            }
+        }, 600);
+    };
+
+    const selectPlate = (item) => {
+        setData((current) => ({
+            ...current,
+            vehicle: {
+                ...current.vehicle,
+                plateNumber: item.noPolice || current.vehicle.plateNumber,
+                engineNumber: item.noMachine || current.vehicle.engineNumber,
+                chassisNumber: item.noChasis || current.vehicle.chassisNumber,
+                vehicleType: item.nameVehicleType || current.vehicle.vehicleType,
+                assemblyYear: item.yearManufactured ? String(item.yearManufactured) : current.vehicle.assemblyYear,
+                color: item.nameColor || current.vehicle.color,
+                purchaseDealer: item.dealer || current.vehicle.purchaseDealer,
+                purchaseDate: item.dateBuy ? String(item.dateBuy).slice(0, 10) : current.vehicle.purchaseDate,
+                previousOdometer: item.lastKilometer != null && item.lastKilometer !== '' ? Math.round(Number(item.lastKilometer)) : current.vehicle.previousOdometer,
+                serviceBookNumber: item.noServiceBook || current.vehicle.serviceBookNumber,
+            },
+        }));
+        setVehicleLocked(true);
+        setPlateResults([]);
+        setPlateDropdownOpen(false);
+    };
 
     const lookupVehicle = async () => {
         if (!data.vehicle.plateNumber && !data.vehicle.engineNumber && !data.vehicle.chassisNumber && !data.vehicle.qrCode) return;
@@ -164,20 +276,60 @@ export function VehicleStep({ data, setData, errors }) {
     return (
         <div className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <Field label="Nomor Polisi" required error={errors['vehicle.plateNumber']}><Input value={data.vehicle.plateNumber} onChange={(e) => setVehicle('plateNumber', e.target.value.toUpperCase())} /></Field>
-                <Field label="Nomor Mesin" required error={errors['vehicle.engineNumber']}><Input value={data.vehicle.engineNumber} onChange={(e) => setVehicle('engineNumber', e.target.value)} /></Field>
-                <Field label="Nomor Rangka" required error={errors['vehicle.chassisNumber']}><Input value={data.vehicle.chassisNumber} onChange={(e) => setVehicle('chassisNumber', e.target.value)} /></Field>
-                <Field label="Tipe Kendaraan" required error={errors['vehicle.vehicleType']}><Input value={data.vehicle.vehicleType} onChange={(e) => setVehicle('vehicleType', e.target.value)} /></Field>
-                <Field label="Tahun Rakit" required error={errors['vehicle.assemblyYear']}><Input type="number" value={data.vehicle.assemblyYear} onChange={(e) => setVehicle('assemblyYear', e.target.value)} /></Field>
-                <Field label="Warna" required error={errors['vehicle.color']}><Input value={data.vehicle.color} onChange={(e) => setVehicle('color', e.target.value)} /></Field>
-                <Field label="Dealer Pembelian" required error={errors['vehicle.purchaseDealer']}><Input value={data.vehicle.purchaseDealer} onChange={(e) => setVehicle('purchaseDealer', e.target.value)} /></Field>
+                <Field label="Nomor Polisi" required error={errors['vehicle.plateNumber']}>
+                    <div className="relative">
+                        <Input
+                            value={data.vehicle.plateNumber}
+                            autoComplete="off"
+                            onChange={(e) => {
+                                const value = e.target.value.toUpperCase();
+                                if (vehicleLocked) setVehicleLocked(false);
+                                setVehicle('plateNumber', value);
+                                searchPlates(value);
+                            }}
+                            onFocus={() => { if (plateResults.length > 0) setPlateDropdownOpen(true); }}
+                            onBlur={() => window.setTimeout(() => setPlateDropdownOpen(false), 150)}
+                        />
+                        {plateSearching && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">Mencari...</span>}
+                        {plateDropdownOpen && plateResults.length > 0 && (
+                            <ul className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                                {plateResults.map((item) => (
+                                    <li key={`${item.noPolice}-${item.noMachine}`}>
+                                        <button
+                                            type="button"
+                                            className="block w-full px-3 py-2 text-left hover:bg-emerald-50 dark:hover:bg-slate-800"
+                                            onMouseDown={(e) => e.preventDefault()}
+                                            onClick={() => selectPlate(item)}
+                                        >
+                                            <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{item.noPolice}</span>
+                                            <span className="block truncate text-xs text-slate-500">{item.nameVehicleType}{item.yearManufactured ? ` • ${item.yearManufactured}` : ''}</span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                </Field>
+                <Field label="Nomor Mesin" required error={errors['vehicle.engineNumber']}><Input value={data.vehicle.engineNumber} disabled={vehicleLocked} onChange={(e) => setVehicle('engineNumber', e.target.value)} /></Field>
+                <Field label="Nomor Rangka" required error={errors['vehicle.chassisNumber']}><Input value={data.vehicle.chassisNumber} disabled={vehicleLocked} onChange={(e) => setVehicle('chassisNumber', e.target.value)} /></Field>
+                <Field label="Tipe Kendaraan" required error={errors['vehicle.vehicleType']}><Input value={data.vehicle.vehicleType} disabled={vehicleLocked} onChange={(e) => setVehicle('vehicleType', e.target.value)} /></Field>
+                <Field label="Tahun Rakit" required error={errors['vehicle.assemblyYear']}><Input type="number" value={data.vehicle.assemblyYear} disabled={vehicleLocked} onChange={(e) => setVehicle('assemblyYear', e.target.value)} /></Field>
+                <Field label="Warna" required error={errors['vehicle.color']}><Input value={data.vehicle.color} disabled={vehicleLocked} onChange={(e) => setVehicle('color', e.target.value)} /></Field>
+                <Field label="Dealer Pembelian" required error={errors['vehicle.purchaseDealer']}><Input value={data.vehicle.purchaseDealer} disabled={vehicleLocked} onChange={(e) => setVehicle('purchaseDealer', e.target.value)} /></Field>
                 <Field label="Tanggal Pembelian" required error={errors['vehicle.purchaseDate']}>
                     <div className="flex gap-2">
-                        <Input type="date" value={data.vehicle.purchaseDate} onChange={(e) => setVehicle('purchaseDate', e.target.value)} />
+                        <Input type="date" value={data.vehicle.purchaseDate} disabled={vehicleLocked} onChange={(e) => setVehicle('purchaseDate', e.target.value)} />
                         <button type="button" className="shrink-0 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Get Tgl Faktur</button>
                     </div>
                 </Field>
-                <Field label="Kilometer" required error={errors['vehicle.odometer']}><Input type="number" min="0" value={data.vehicle.odometer} onChange={(e) => setVehicle('odometer', e.target.value)} /></Field>
+                <Field label="Kilometer" required error={errors['vehicle.odometer']}>
+                    <div className="flex gap-2">
+                        <Input type="number" min="0" value={data.vehicle.odometer} onChange={(e) => setVehicle('odometer', e.target.value)} />
+                        {vehicleLocked && (
+                            <button type="button" onClick={() => setVehicleLocked(false)} className="shrink-0 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">Edit Informasi</button>
+                        )}
+                    </div>
+                </Field>
                 <Field label="QR Code">
                     <div className="flex gap-2">
                         <Input value={data.vehicle.qrCode} onChange={(e) => setVehicle('qrCode', e.target.value)} placeholder="QR Code" />
