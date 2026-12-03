@@ -167,6 +167,23 @@ class SDMSAuthController extends Controller
         ]);
     }
 
+    // Halaman diagnostik lokal "SDMS Proxy Lab": menembakkan request ke
+    // endpoint SDMS yang sudah masuk allowlist docs-proxy dan menampilkan
+    // respons mentahnya (memakai mode _proxy_debug milik ApiProxyController).
+    // Sengaja hanya hidup di environment local - di luar itu 404 - karena
+    // respons SDMS berisi data konsumen/kendaraan asli.
+    public function proxyLab(Request $request)
+    {
+        abort_unless(app()->environment('local'), 404);
+
+        $sdms = session('sdms', null);
+
+        return Inertia::render('Dashboard/SDMSProxyLab', [
+            'sdms' => $this->publicSdms($sdms),
+            'qrAgent' => $this->qrAgentConfig(),
+        ]);
+    }
+
     // Identitas dealer yang wajib menyertai request checkQrCode SDMS.
     // Nilainya dari konfigurasi server, bukan dari browser.
     private function qrAgentConfig(): array

@@ -228,6 +228,11 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middleware('permission:sdms-pkb-manage')
         ->name('sdms.pkb.edit');
 
+    // SDMS Proxy Lab (diagnostik lokal; controller menolak di luar local)
+    Route::get('/sdms/proxy-lab', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'proxyLab'])
+        ->middleware('permission:sdms-pkb-manage')
+        ->name('sdms.proxy-lab');
+
     // SDMS Delivery Orders (List Pemesanan) - Inertia page
     Route::get('/sdms/delivery-orders', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'deliveryOrders'])
         ->middleware('permission:reports-access')
