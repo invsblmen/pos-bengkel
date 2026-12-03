@@ -312,9 +312,17 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             if (detailResult.status === 'fulfilled') {
                 const detailPayload = extractShipmentHeader(detailResult.value.data);
                 setDetail(detailPayload);
-                setSuratJalan(
-                    extractShipmentLabel(detailPayload, ['suratJalan', 'surat_jalan', 'noSuratJalan', 'no_surat_jalan', 'deliveryNote', 'delivery_note'])
-                );
+                const sjFromDetail = extractShipmentLabel(detailPayload, ['suratJalan', 'surat_jalan', 'noSuratJalan', 'no_surat_jalan', 'deliveryNote', 'delivery_note']);
+                if (sjFromDetail) {
+                    setSuratJalan(sjFromDetail);
+                } else if (billingId !== idBilling) {
+                    // Billing berganti dan SDMS tidak memuat nomor SJ: kosongkan
+                    // agar nomor SJ billing sebelumnya tidak ikut terbawa.
+                    setSuratJalan('');
+                }
+                // Billing sama dan SDMS tidak memuat nomor SJ: pertahankan nomor
+                // yang sudah diketik operator agar tidak terhapus saat "Muat SPG"
+                // ditekan ulang.
             } else {
                 setDetail(null);
                 setDetailError(detailResult.reason?.response?.data?.message || detailResult.reason?.message || 'Gagal memuat detail SPG.');
