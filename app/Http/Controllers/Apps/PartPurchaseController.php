@@ -365,6 +365,18 @@ class PartPurchaseController extends Controller
 
         $purchase = PartPurchase::with('details.part')->findOrFail($id);
 
+        // Status received dan cancelled bersifat final. UI menyembunyikan tombol
+        // ubah status untuk keduanya; endpoint ini menegakkan aturan yang sama agar
+        // stok yang sudah ditambah saat received tidak bisa bertambah dua kali atau
+        // menggantung bila status diubah lagi lewat request langsung.
+        if (in_array($purchase->status, ['received', 'cancelled'], true) && $validated['status'] !== $purchase->status) {
+            return $this->errorResponse(
+                'Status pembelian yang sudah ' . $purchase->status . ' tidak dapat diubah lagi.',
+                ['status' => ['Status pembelian sudah final dan tidak dapat diubah.']],
+                422
+            );
+        }
+
         DB::beginTransaction();
         try {
             $oldStatus = $purchase->status;

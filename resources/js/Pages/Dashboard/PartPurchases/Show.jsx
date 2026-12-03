@@ -75,6 +75,12 @@ export default function Show({ purchase, cashDenominations = [] }) {
     const hasReferences = Boolean(
         purchaseReferences.billingNumber || purchaseReferences.psNumber || purchaseReferences.spgId || purchaseReferences.suratJalan
     );
+    // Catatan bawaan SPG isinya hanya segmen referensi (SPG | Billing | PS | Surat Jalan).
+    // Bila seluruh catatan hanya berisi segmen seperti itu, teks mentahnya tidak perlu
+    // ditampilkan lagi di bawah kotak referensi agar tidak dobel.
+    const notesSegments = String(purchase.notes || '').split('|').map((segment) => segment.trim()).filter(Boolean);
+    const notesAreOnlyReferences = notesSegments.length > 0
+        && notesSegments.every((segment) => /^(SPG|Billing|PS|Surat Jalan)\s+/i.test(segment));
 
     const canChangeStatus = () => {
         return purchase.status !== 'cancelled' && purchase.status !== 'received';
@@ -96,12 +102,12 @@ export default function Show({ purchase, cashDenominations = [] }) {
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success('Status updated successfully');
+                    toast.success('Status pembelian berhasil diperbarui');
                     setShowStatusModal(false);
                     router.reload();
                 },
                 onError: (errors) => {
-                    toast.error(errors?.message || 'Failed to update status');
+                    toast.error(errors?.message || 'Gagal memperbarui status');
                 },
                 onFinish: () => {
                     setUpdating(false);
@@ -224,22 +230,12 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 <p className="mt-1 text-sm text-red-700/80 dark:text-red-300/80">Pembelian ini sudah dibatalkan dan tidak dapat diubah atau dibayar lagi.</p>
                             </div>
                         ) : purchase.status !== 'received' ? (
-                            <div className="flex flex-col gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-5 dark:border-sky-900/40 dark:bg-sky-950/20 md:flex-row md:items-center md:justify-between">
-                                <div>
-                                    <p className="text-sm font-semibold text-sky-900 dark:text-sky-200">Langkah berikutnya: tandai barang diterima</p>
-                                    <p className="mt-1 text-sm text-sky-800/80 dark:text-sky-300/80">
-                                        Setelah barang datang dan dicek, ubah status menjadi <strong>Received</strong> — stok sparepart bertambah otomatis.
-                                        {(purchase.remaining_amount || 0) > 0 && <> Pembayaran sebesar {formatCurrency(purchase.remaining_amount)} juga masih outstanding dan bisa dicatat di bagian Pembayaran di bawah.</>}
-                                    </p>
-                                </div>
-                                {canChangeStatus() && (
-                                    <button
-                                        onClick={() => setShowStatusModal(true)}
-                                        className="inline-flex shrink-0 items-center justify-center rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700"
-                                    >
-                                        Ubah Status
-                                    </button>
-                                )}
+                            <div className="rounded-2xl border border-sky-200 bg-sky-50 p-5 dark:border-sky-900/40 dark:bg-sky-950/20">
+                                <p className="text-sm font-semibold text-sky-900 dark:text-sky-200">Langkah berikutnya: tandai barang diterima</p>
+                                <p className="mt-1 text-sm text-sky-800/80 dark:text-sky-300/80">
+                                    Setelah barang datang dan dicek, ubah status menjadi <strong>Received</strong> lewat tombol Ubah Status di atas — stok sparepart bertambah otomatis.
+                                    {(purchase.remaining_amount || 0) > 0 && <> Pembayaran sebesar {formatCurrency(purchase.remaining_amount)} juga masih outstanding dan bisa dicatat di bagian Pembayaran di bawah.</>}
+                                </p>
                             </div>
                         ) : (purchase.remaining_amount || 0) > 0 ? (
                             <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/40 dark:bg-amber-950/20 md:flex-row md:items-center md:justify-between">
@@ -515,7 +511,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                         )}
                                         {purchaseReferences.spgId && (
                                             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
-                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">SPG</div>
+                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">SPG (idBilling)</div>
                                                 <div className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-white">{purchaseReferences.spgId}</div>
                                             </div>
                                         )}
@@ -527,13 +523,13 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                         )}
                                     </div>
                                 )}
-                                {purchase.notes ? (
+                                {purchase.notes && !notesAreOnlyReferences ? (
                                     <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4">
                                         <p className="text-sm text-slate-700 dark:text-slate-300">{purchase.notes}</p>
                                     </div>
-                                ) : (
+                                ) : !purchase.notes ? (
                                     <div className="text-sm text-slate-500 dark:text-slate-400 italic">Tidak ada catatan</div>
-                                )}
+                                ) : null}
                             </div>
                         </div>
 
