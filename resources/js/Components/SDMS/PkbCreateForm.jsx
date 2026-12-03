@@ -188,35 +188,42 @@ const parseVehicleFilterResults = (payload) => {
         .filter((item) => item.noPolice || item.noMachine || item.noChasis || item.idVehicleType);
 };
 
-// Respons checkQrCode adalah satu kendaraan (bukan daftar), tapi bentuk
-// bungkusnya belum terkonfirmasi: bisa objek VM langsung, terbungkus
-// Result/Data/data/vehicle, atau XML satu VehicleFiterVM. Pencarian
-// dilakukan rekursif (maks 4 lapis) ke objek pertama yang punya field
-// kendaraan, supaya bungkus apa pun tetap ketemu.
-const findVehicleObject = (node, depth = 0) => {
-    if (!node || typeof node !== 'object' || depth > 4) return null;
-    if (node.noPolice || node.NoPolice || node.noMachine || node.NoMachine || node.noChasis || node.NoChasis) return node;
-    for (const value of Object.values(node)) {
-        if (value && typeof value === 'object') {
-            const found = findVehicleObject(value, depth + 1);
-            if (found) return found;
-        }
-    }
-    return null;
-};
-
-const parseSingleVehicle = (payload) => {
-    if (typeof payload === 'string') {
-        const list = parseVehicleFilterResults(payload);
-        if (list.length > 0) return list[0];
+// Respons checkQrCode yang sebenarnya (terbaca lewat SDMS Proxy Lab,
+// Des 2026): BUKAN data kendaraan lengkap, melainkan identitas kendaraan
+// hasil resolve QR - status + num_engine/num_frame + info tipe dasar.
+// Data lengkapnya (nopol, dealer, tanggal beli, km terakhir) diambil
+// SDMS dari vehicleidentification memakai nomor mesin/rangka itu.
+const parseQrResponse = (payload) => {
+    let obj = payload;
+    if (typeof obj === 'string') {
         try {
-            return parseSingleVehicle(JSON.parse(payload));
+            obj = JSON.parse(obj);
         } catch {
             return null;
         }
     }
-    const direct = findVehicleObject(payload);
-    return direct ? normalizeVehicleItem(direct) : null;
+    if (!obj || typeof obj !== 'object') return null;
+    const root = obj.Data ?? obj.data ?? obj;
+    const engine = root.num_engine ?? '';
+    const frame = root.num_frame ?? '';
+    const typeLabel = [root.vehicle_type_code, root.vehicle_type_name, root.vehicle_type_commercial_name]
+        .filter(Boolean)
+        .join(' - ');
+    return {
+        status: root.responsestatus ?? '',
+        message: root.responsemessage ?? '',
+        engine,
+        frame,
+        fallbackItem: normalizeVehicleItem({
+            noMachine: engine,
+            noChasis: frame,
+            idVehicleType: root.vehicle_type_code ?? '',
+            nameVehicleType: typeLabel,
+            yearManufactured: root.vehicle_type_manufacture_year ?? '',
+            nameColor: root.vehicle_color_name ?? '',
+            QRCode: root.qrcode ?? root.code ?? '',
+        }),
+    };
 };
 
 // Respons lov/color: daftar { Key: idColor, Value: nama warna },
@@ -434,10 +441,11 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
         typeSearch.close();
     };
 
-    // QR Code di SDMS: kode dikirim ke checkQrCode (POST) dan kendaraan
-    // yang cocok langsung mengisi formulir. Body mengikuti koleksi
-    // Postman project; kode dealer + koordinat berasal dari konfigurasi
-    // server (prop qrAgent), bukan ditebak di sini.
+    // QR Code di SDMS: kode dikirim ke checkQrCode (POST) yang membalas
+    // nomor mesin + rangka kendaraan; data lengkapnya kemudian diambil
+    // dari vehicleidentification seperti yang dilakukan SDMS sendiri.
+    // Body mengikuti koleksi Postman project; kode dealer + koordinat
+    // berasal dari konfigurasi server (prop qrAgent), bukan ditebak.
     const lookupQrCode = async () => {
         const code = (data.vehicle.qrCode || '').trim();
         if (!code) return;
@@ -462,15 +470,34 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
                 usertype: '"Front Desk PKB"',
             });
             const response = await axios.post('/api/docs-proxy/reception/qrcode/checkQrCode', body);
-            const vehicle = parseSingleVehicle(response.data);
-            if (!vehicle) {
-                // Sertakan cuplikan respons mentah supaya bentuk data yang
-                // sebenarnya dari SDMS bisa dilaporkan untuk diagnosis.
-                const raw = typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
-                toast.error(`Data kendaraan untuk QR Code ini tidak ditemukan. Respons SDMS: ${String(raw || '').slice(0, 140)}`, { duration: 10000 });
+            const qr = parseQrResponse(response.data);
+            if (!qr || (qr.status && qr.status !== 'success') || (!qr.engine && !qr.frame)) {
+                const detail = qr?.message || (typeof response.data === 'string' ? response.data : JSON.stringify(response.data));
+                toast.error(`Data kendaraan untuk QR Code ini tidak ditemukan. Respons SDMS: ${String(detail || '').slice(0, 140)}`, { duration: 10000 });
                 return;
             }
-            fillVehicle(vehicle);
+
+            // Langkah kedua ala SDMS: ambil data kendaraan lengkap dari
+            // vehicleidentification berdasarkan nomor mesin hasil QR.
+            try {
+                const searchResponse = await axios.get('/api/docs-proxy/reception/vehicleidentification', {
+                    params: {
+                        page: 1,
+                        size: 10,
+                        filterData: JSON.stringify({ 'vehicle.idmachine': qr.engine, SearchType: 'SSU', IdTypePkb: 1 }),
+                    },
+                });
+                const results = parseVehicleFilterResults(searchResponse.data);
+                if (results.length > 0) {
+                    fillVehicle(results[0]);
+                    return;
+                }
+            } catch {
+                // Jatuh ke data dasar dari respons QR di bawah.
+            }
+
+            fillVehicle(qr.fallbackItem);
+            toast.success('Data lengkap kendaraan tidak ditemukan; formulir diisi dari data dasar QR Code');
         } catch (error) {
             toast.error(error.response?.data?.message || 'Gagal mengambil data kendaraan dari QR Code');
         } finally {
