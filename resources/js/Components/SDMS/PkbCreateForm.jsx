@@ -126,22 +126,31 @@ export function StepNavigation({ step, total, onBack, onNext }) {
 // (PagingResult: { Result: [...], Total, ... }) atau sebagai XML
 // (PagingResultOfVehicleFiterVM) tergantung header Accept. Keduanya
 // dinormalkan ke daftar item dengan nama field SDMS apa adanya.
+// Nama field SDMS bisa datang camelCase (noPolice) atau PascalCase
+// (NoPolice) tergantung serializer endpoint-nya; keduanya diterima.
+const pickField = (item, ...names) => {
+    for (const name of names) {
+        if (item?.[name] !== undefined && item?.[name] !== null) return item[name];
+    }
+    return '';
+};
+
 const normalizeVehicleItem = (item) => ({
-    noPolice: item?.noPolice ?? '',
-    noMachine: item?.noMachine ?? '',
-    noChasis: item?.noChasis ?? '',
-    nameVehicleType: item?.nameVehicleType ?? '',
-    idVehicleType: item?.idVehicleType ?? '',
-    description: item?.description ?? '',
-    marketName: item?.marketName ?? '',
-    yearManufactured: item?.yearManufactured ?? '',
-    nameColor: item?.nameColor ?? '',
-    idColor: item?.idColor ?? '',
-    dealer: item?.dealer ?? '',
-    dateBuy: item?.dateBuy ?? '',
-    lastKilometer: item?.lastKilometer ?? null,
-    noServiceBook: item?.noServiceBook ?? '',
-    QRCode: item?.QRCode ?? '',
+    noPolice: pickField(item, 'noPolice', 'NoPolice'),
+    noMachine: pickField(item, 'noMachine', 'NoMachine'),
+    noChasis: pickField(item, 'noChasis', 'NoChasis'),
+    nameVehicleType: pickField(item, 'nameVehicleType', 'NameVehicleType'),
+    idVehicleType: pickField(item, 'idVehicleType', 'IdVehicleType'),
+    description: pickField(item, 'description', 'Description'),
+    marketName: pickField(item, 'marketName', 'MarketName'),
+    yearManufactured: pickField(item, 'yearManufactured', 'YearManufactured'),
+    nameColor: pickField(item, 'nameColor', 'NameColor'),
+    idColor: pickField(item, 'idColor', 'IdColor'),
+    dealer: pickField(item, 'dealer', 'Dealer'),
+    dateBuy: pickField(item, 'dateBuy', 'DateBuy'),
+    lastKilometer: pickField(item, 'lastKilometer', 'LastKilometer') || null,
+    noServiceBook: pickField(item, 'noServiceBook', 'NoServiceBook'),
+    QRCode: pickField(item, 'QRCode', 'QrCode', 'qrCode'),
 });
 
 const vehicleTypeLabel = (item) => item.nameVehicleType
@@ -179,14 +188,35 @@ const parseVehicleFilterResults = (payload) => {
         .filter((item) => item.noPolice || item.noMachine || item.noChasis || item.idVehicleType);
 };
 
-// Respons checkQrCode adalah satu kendaraan (bukan daftar): bisa berupa
-// objek VM langsung, terbungkus Result/data, atau XML satu VehicleFiterVM.
-const parseSingleVehicle = (payload) => {
-    if (payload && typeof payload === 'object' && (payload.noPolice || payload.noMachine || payload.noChasis)) {
-        return normalizeVehicleItem(payload);
+// Respons checkQrCode adalah satu kendaraan (bukan daftar), tapi bentuk
+// bungkusnya belum terkonfirmasi: bisa objek VM langsung, terbungkus
+// Result/Data/data/vehicle, atau XML satu VehicleFiterVM. Pencarian
+// dilakukan rekursif (maks 4 lapis) ke objek pertama yang punya field
+// kendaraan, supaya bungkus apa pun tetap ketemu.
+const findVehicleObject = (node, depth = 0) => {
+    if (!node || typeof node !== 'object' || depth > 4) return null;
+    if (node.noPolice || node.NoPolice || node.noMachine || node.NoMachine || node.noChasis || node.NoChasis) return node;
+    for (const value of Object.values(node)) {
+        if (value && typeof value === 'object') {
+            const found = findVehicleObject(value, depth + 1);
+            if (found) return found;
+        }
     }
-    const list = parseVehicleFilterResults(payload);
-    return list.length > 0 ? list[0] : null;
+    return null;
+};
+
+const parseSingleVehicle = (payload) => {
+    if (typeof payload === 'string') {
+        const list = parseVehicleFilterResults(payload);
+        if (list.length > 0) return list[0];
+        try {
+            return parseSingleVehicle(JSON.parse(payload));
+        } catch {
+            return null;
+        }
+    }
+    const direct = findVehicleObject(payload);
+    return direct ? normalizeVehicleItem(direct) : null;
 };
 
 // Respons lov/color: daftar { Key: idColor, Value: nama warna },
@@ -434,7 +464,10 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
             const response = await axios.post('/api/docs-proxy/reception/qrcode/checkQrCode', body);
             const vehicle = parseSingleVehicle(response.data);
             if (!vehicle) {
-                toast.error('Data kendaraan untuk QR Code ini tidak ditemukan');
+                // Sertakan cuplikan respons mentah supaya bentuk data yang
+                // sebenarnya dari SDMS bisa dilaporkan untuk diagnosis.
+                const raw = typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
+                toast.error(`Data kendaraan untuk QR Code ini tidak ditemukan. Respons SDMS: ${String(raw || '').slice(0, 140)}`, { duration: 10000 });
                 return;
             }
             fillVehicle(vehicle);
