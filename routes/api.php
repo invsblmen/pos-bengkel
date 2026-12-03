@@ -81,11 +81,19 @@ Route::post('/docs-proxy/reception/Pkb', function (Request $request) {
     return $controller->proxy($request, 'api/reception/Pkb');
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
+// Satu-satunya endpoint POST tambahan untuk wizard: checkQrCode bersifat
+// baca (kode QR -> data kendaraan) walau memakai POST, dan memang dipakai
+// tombol QR Code di formulir. Dibuka atas keputusan pemilik aplikasi.
+Route::post('/docs-proxy/reception/qrcode/checkQrCode', function (Request $request) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/reception/qrcode/checkQrCode');
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
 // Allowlist GET tambahan untuk wizard pembuatan PKB: endpoint referensi dan
 // lookup yang dipakai langkah-langkah formulir PKB di SDMS (sumber: koleksi
 // Postman project, folder "PKB/Create PKB"). Hanya GET yang dibuka di sini.
-// Endpoint tulis yang juga dipakai wizard - POST reception/qrcode/checkQrCode,
-// PUT reception/vehicleidentification/validate, POST reception/pkb/jadwalservice,
+// Endpoint tulis lain yang juga dipakai wizard - PUT
+// reception/vehicleidentification/validate, POST reception/pkb/jadwalservice,
 // POST reception/vehicleservicehistory/dwh/history - sengaja TIDAK dibuka;
 // membuka mereka perlu keputusan terpisah.
 $pkbWizardGetProxy = [

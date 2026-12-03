@@ -30,6 +30,12 @@ return [
 
     'sdms' => [
         'base_url' => env('SDMS_API_BASE', 'https://sdmsdealer-h23.mpm-motor.com:22000'),
+        // Identitas dealer untuk request checkQrCode SDMS (mengikuti
+        // koleksi Postman project). Bisa dioverride lewat .env bila
+        // dealer/lokasi berubah.
+        'dealer_code' => env('SDMS_DEALER_CODE', 'C1002'),
+        'dealer_lat' => env('SDMS_DEALER_LAT', '-7.8241484'),
+        'dealer_lng' => env('SDMS_DEALER_LNG', '111.9880316'),
     ],
 
     'slack' => [

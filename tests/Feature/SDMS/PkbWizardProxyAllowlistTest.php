@@ -76,6 +76,27 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_qrcode_check_is_forwarded_as_form_post()
+    {
+        Http::fake([
+            '*' => Http::response(['noPolice' => 'AG 3912 CH'], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->call('POST', '/api/docs-proxy/reception/qrcode/checkQrCode', [
+            'code' => '3b59eac741631b99202091a3cb455c92',
+            'activitydescription' => 'PKB',
+            'flag' => 'IN',
+        ])->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://sdms.example.test:22000/api/reception/qrcode/checkQrCode'
+                && $request->method() === 'POST'
+                && str_contains($request->body(), 'code=3b59eac741631b99202091a3cb455c92');
+        });
+    }
+
     public function test_non_allowlisted_docs_proxy_paths_stay_closed()
     {
         Http::fake([
@@ -84,10 +105,10 @@ class PkbWizardProxyAllowlistTest extends TestCase
 
         $this->actingAs($this->userWithPkbPermission());
 
-        // Endpoint tulis wizard tidak dibuka oleh patch ini.
-        $this->postJson('/api/docs-proxy/reception/qrcode/checkQrCode', [])
-            ->assertStatus(404);
+        // Endpoint tulis wizard selain checkQrCode tidak dibuka.
         $this->putJson('/api/docs-proxy/reception/vehicleidentification/validate', [])
+            ->assertStatus(404);
+        $this->postJson('/api/docs-proxy/reception/pkb/jadwalservice', [])
             ->assertStatus(404);
         // Jalur SDMS lain di luar allowlist tetap tidak terjangkau.
         $this->getJson('/api/docs-proxy/part/Shipment')

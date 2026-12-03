@@ -151,6 +151,7 @@ class SDMSAuthController extends Controller
             'sdms' => $this->publicSdms($sdms),
             'pkb' => null,
             'localContext' => [],
+            'qrAgent' => $this->qrAgentConfig(),
         ]);
     }
 
@@ -162,7 +163,19 @@ class SDMSAuthController extends Controller
             'sdms' => $this->publicSdms($sdms),
             'pkb' => ['id' => $id],
             'localContext' => [],
+            'qrAgent' => $this->qrAgentConfig(),
         ]);
+    }
+
+    // Identitas dealer yang wajib menyertai request checkQrCode SDMS.
+    // Nilainya dari konfigurasi server, bukan dari browser.
+    private function qrAgentConfig(): array
+    {
+        return [
+            'code' => config('services.sdms.dealer_code'),
+            'lat' => config('services.sdms.dealer_lat'),
+            'lng' => config('services.sdms.dealer_lng'),
+        ];
     }
 
     public function deliveryOrders()

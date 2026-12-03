@@ -4,7 +4,7 @@ import axios from 'axios';
 import PkbCreateForm from '@/Components/SDMS/PkbCreateForm';
 import toast from 'react-hot-toast';
 
-export default function SDMSPkbCreate({ sdms, pkb = null, localContext = {} }) {
+export default function SDMSPkbCreate({ sdms, pkb = null, localContext = {}, qrAgent = {} }) {
     const [saving, setSaving] = useState(false);
 
     const initialValue = {
@@ -72,6 +72,7 @@ export default function SDMSPkbCreate({ sdms, pkb = null, localContext = {} }) {
                 initialValue={initialValue}
                 mode={pkb ? 'edit' : 'create'}
                 saving={saving}
+                qrAgent={qrAgent}
                 onSave={save}
                 onSaveAndPrint={saveAndPrint}
                 onPrint={() => window.print()}
