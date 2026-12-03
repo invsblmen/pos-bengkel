@@ -80,3 +80,81 @@ Route::post('/docs-proxy/reception/Pkb', function (Request $request) {
     $controller = app(ApiProxyController::class);
     return $controller->proxy($request, 'api/reception/Pkb');
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
+// Allowlist GET tambahan untuk wizard pembuatan PKB: endpoint referensi dan
+// lookup yang dipakai langkah-langkah formulir PKB di SDMS (sumber: koleksi
+// Postman project, folder "PKB/Create PKB"). Hanya GET yang dibuka di sini.
+// Endpoint tulis yang juga dipakai wizard - POST reception/qrcode/checkQrCode,
+// PUT reception/vehicleidentification/validate, POST reception/pkb/jadwalservice,
+// POST reception/vehicleservicehistory/dwh/history - sengaja TIDAK dibuka;
+// membuka mereka perlu keputusan terpisah.
+$pkbWizardGetProxy = [
+    // Langkah 1 - Data Kendaraan
+    'lov/color' => 'api/lov/color',
+    'reception/vehicleidentification' => 'api/reception/vehicleidentification',
+    'reception/vehicleidentification/GetDateBuy' => 'api/reception/vehicleidentification/GetDateBuy',
+    // Langkah 2 - Data Konsumen
+    'LOV/province' => 'API/LOV/province',
+    'LOV/city' => 'API/LOV/city',
+    'LOV/district' => 'API/LOV/district',
+    'LOV/village' => 'API/LOV/village',
+    'LOV/custtype' => 'API/LOV/custtype',
+    'LOV/relation' => 'API/LOV/relation',
+    'LOV/reason' => 'API/LOV/reason',
+    'LOV/customername' => 'API/LOV/customername',
+    'LOV/nik' => 'API/LOV/nik',
+    'reception/customertab1' => 'API/reception/customertab1',
+    'reception/pkb/validateNik' => 'api/reception/pkb/validateNik',
+    // Langkah 4 - Riwayat Service
+    'reception/VehicleServiceHistory' => 'api/reception/VehicleServiceHistory',
+    // Langkah 5 - Suggest Pekerjaan
+    'reception/service/JobSuggestService' => 'API/reception/service/JobSuggestService',
+    // Langkah 7 - Pekerjaan
+    'reception/GroupService' => 'api/reception/GroupService',
+    'reception/ProductCategory/Services/Detail' => 'api/reception/ProductCategory/Services/Detail',
+    'reception/part' => 'api/reception/part',
+    'reception/part/detail' => 'api/reception/part/detail',
+    'lov/rempart' => 'api/lov/rempart',
+    'reception/price/standardrate' => 'api/reception/price/standardrate',
+    'master/MasterServiceKpbDigital/service/getdata' => 'api/master/MasterServiceKpbDigital/service/getdata',
+    'lov/PromoImage' => 'api/lov/PromoImage',
+    'master/ActPromotion/getActProm' => 'api/master/ActPromotion/getActProm',
+    // Langkah 8 - Estimasi
+    'lov/queueType' => 'api/lov/queueType',
+    // Langkah 9 - Info Booking
+    'booking/BookingSlot/InfoBookEst' => 'api/booking/BookingSlot/InfoBookEst',
+    'booking/BookingSlot/InfoFromBook' => 'api/booking/BookingSlot/InfoFromBook',
+    'booking/BookingSlot/GetReason' => 'api/booking/BookingSlot/GetReason',
+    'booking/BookingSlot/GetVehicleNumber' => 'api/booking/BookingSlot/GetVehicleNumber',
+    'booking/brompit/lamentation' => 'api/booking/brompit/lamentation',
+    'booking/brompit/check/booking' => 'api/booking/brompit/check/booking',
+    'setting/isactive' => 'api/setting/isactive',
+];
+
+foreach ($pkbWizardGetProxy as $localPath => $sdmsPath) {
+    Route::get('/docs-proxy/' . $localPath, function (Request $request) use ($sdmsPath) {
+        $controller = app(ApiProxyController::class);
+        return $controller->proxy($request, $sdmsPath);
+    })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+}
+
+// Endpoint wizard dengan parameter di path-nya.
+Route::get('/docs-proxy/lov/MasterKaryawan/check-is-employee/{machine}/{nik}', function (Request $request, $machine, $nik) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/lov/MasterKaryawan/check-is-employee/' . $machine . '/' . $nik);
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
+Route::get('/docs-proxy/reception/pkb/jobsuggest/{id}', function (Request $request, $id) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/reception/pkb/jobsuggest/' . $id);
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
+Route::get('/docs-proxy/reception/ProductCategory/Services/Lov/{id}', function (Request $request, $id) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/reception/ProductCategory/Services/Lov/' . $id);
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
+Route::get('/docs-proxy/booking/brompit/GetDataBookingAmount/{machine}', function (Request $request, $machine) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/booking/brompit/GetDataBookingAmount/' . $machine);
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);

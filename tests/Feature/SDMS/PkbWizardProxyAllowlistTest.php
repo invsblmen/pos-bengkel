@@ -1,0 +1,98 @@
+<?php
+
+namespace Tests\Feature\SDMS;
+
+use Tests\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use App\Models\User;
+use Spatie\Permission\Models\Permission;
+
+class PkbWizardProxyAllowlistTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['services.sdms.base_url' => 'https://sdms.example.test:22000']);
+        Permission::firstOrCreate(['name' => 'sdms-pkb-manage']);
+    }
+
+    private function userWithPkbPermission(): User
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo('sdms-pkb-manage');
+
+        return $user;
+    }
+
+    public function test_guest_cannot_use_wizard_proxy()
+    {
+        $this->getJson('/api/docs-proxy/lov/color?idVehicleType=FD1')
+            ->assertStatus(401);
+    }
+
+    public function test_user_without_pkb_permission_is_forbidden()
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->getJson('/api/docs-proxy/lov/color?idVehicleType=FD1')
+            ->assertStatus(403);
+    }
+
+    public function test_color_endpoint_is_forwarded_with_query()
+    {
+        Http::fake([
+            '*' => Http::response([['id' => '1', 'name' => 'Merah']], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/lov/color?idVehicleType=FD1')
+            ->assertStatus(200)
+            ->assertJsonFragment(['name' => 'Merah']);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/lov/color')
+                && str_contains($request->url(), 'idVehicleType=FD1');
+        });
+    }
+
+    public function test_parameterized_jobsuggest_endpoint_builds_upstream_path()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/reception/pkb/jobsuggest/016e9bec-2a2f-44db-b39b-4c467a488b3d')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://sdms.example.test:22000/api/reception/pkb/jobsuggest/016e9bec-2a2f-44db-b39b-4c467a488b3d';
+        });
+    }
+
+    public function test_non_allowlisted_docs_proxy_paths_stay_closed()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        // Endpoint tulis wizard tidak dibuka oleh patch ini.
+        $this->postJson('/api/docs-proxy/reception/qrcode/checkQrCode', [])
+            ->assertStatus(404);
+        $this->putJson('/api/docs-proxy/reception/vehicleidentification/validate', [])
+            ->assertStatus(404);
+        // Jalur SDMS lain di luar allowlist tetap tidak terjangkau.
+        $this->getJson('/api/docs-proxy/part/Shipment')
+            ->assertStatus(404);
+
+        Http::assertNothingSent();
+    }
+}
