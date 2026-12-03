@@ -726,6 +726,36 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
         }
     };
 
+    const compareItems = compareResult ? extractCompareItems(compareResult) : { partDalamPS: [], partDiluarPS: [] };
+    const matchedCount = compareItems.partDalamPS.filter(
+        (item) => getCompareItemDelta(item) === 0 && getCompareItemDescription(item) === 'Matched'
+    ).length;
+    const coveredCount = receivedParts.filter((part) => isPartCovered(part)).length;
+
+    const steps = [
+        {
+            label: 'Muat & Periksa',
+            desc: detail ? `${items.length} item termuat — periksa qty diterima & rusak` : 'Muat data SPG dari SDMS',
+            done: Boolean(detail),
+        },
+        {
+            label: 'Bandingkan',
+            desc: compareResult && !compareError ? `${matchedCount}/${compareItems.partDalamPS.length} item cocok dengan PS` : 'Cocokkan item dengan PS sebelum submit',
+            done: Boolean(compareResult) && !compareError,
+        },
+        {
+            label: 'Submit & Terima',
+            desc: showReceivedList ? `${coveredCount}/${receivedParts.length} sparepart sudah ada di master lokal` : 'Kirim SPG, lalu lengkapi master sparepart',
+            done: showReceivedList && receivedParts.length > 0,
+        },
+        {
+            label: 'Pembelian',
+            desc: createdPurchase ? `Terbentuk: ${createdPurchase.purchase_number || 'purchase order'}` : 'Buat pembelian sparepart dari penerimaan ini',
+            done: Boolean(createdPurchase),
+        },
+    ];
+    const currentStepIndex = steps.findIndex((step) => !step.done);
+
     return (
         <>
             <Head title="SPG" />
@@ -764,13 +794,13 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 </svg>
                                 SPG
                             </div>
-                            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Detail Shipment Package</h1>
+                            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Penerimaan Sparepart (SPG)</h1>
                             <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">
-                                Halaman ini memuat detail SPG dari SDMS, field surat jalan, dan daftar item yang bisa diedit untuk nomor part serta jumlah rusak.
+                                Ikuti 4 langkah berurutan: muat data pengiriman dari SDMS, bandingkan dengan PS, submit SPG, lalu buat pembelian sparepart.
                             </p>
                         </div>
 
-                                <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[420px]">
+                        <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[420px]">
                             <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
                                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">idBilling</p>
                                 <p className="mt-2 break-all text-sm font-semibold text-slate-900 dark:text-white">{idBilling || '-'}</p>
@@ -787,7 +817,65 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                     </div>
                 </div>
 
-                        <div className="mt-4 rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4 dark:border-cyan-900/40 dark:bg-cyan-950/20">
+                <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    {steps.map((step, index) => {
+                        const isCurrent = index === currentStepIndex;
+                        return (
+                            <li
+                                key={step.label}
+                                className={`flex items-start gap-3 rounded-2xl border p-4 ${
+                                    step.done
+                                        ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/40 dark:bg-emerald-950/20'
+                                        : isCurrent
+                                            ? 'border-sky-300 bg-sky-50 ring-1 ring-sky-200 dark:border-sky-800 dark:bg-sky-950/30 dark:ring-sky-900/50'
+                                            : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950'
+                                }`}
+                            >
+                                <span
+                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                                        step.done
+                                            ? 'bg-emerald-600 text-white'
+                                            : isCurrent
+                                                ? 'bg-sky-600 text-white'
+                                                : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                                    }`}
+                                >
+                                    {step.done ? <IconCheck size={16} /> : index + 1}
+                                </span>
+                                <span className="min-w-0">
+                                    <span className="block text-sm font-semibold text-slate-900 dark:text-white">{step.label}</span>
+                                    <span className="mt-0.5 block text-xs leading-5 text-slate-500 dark:text-slate-400">{step.desc}</span>
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ol>
+
+                <Card>
+                    <CardHeader>
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                            <CardTitle>Langkah 1 · Data Pengiriman & Item</CardTitle>
+                            <div className="flex flex-wrap gap-2">
+                                <Link
+                                    href={route('sdms.delivery.index')}
+                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+                                >
+                                    <IconArrowLeft size={16} />
+                                    Kembali
+                                </Link>
+                                <button
+                                    onClick={() => loadSpg(idBilling)}
+                                    disabled={loading}
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                                >
+                                    <IconRefresh size={16} className={loading ? 'animate-spin' : ''} />
+                                    {loading ? 'Memuat...' : 'Muat SPG'}
+                                </button>
+                            </div>
+                        </div>
+                    </CardHeader>
+                    <CardBody>
+                        <div className="rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4 dark:border-cyan-900/40 dark:bg-cyan-950/20">
                             <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold uppercase tracking-wide text-cyan-800 dark:text-cyan-300">Supplier Pembelian</label>
@@ -809,59 +897,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                             </div>
                         </div>
 
-                <Card>
-                    <CardHeader>
-                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                            <CardTitle>Form SPG</CardTitle>
-                            <div className="flex flex-wrap gap-2">
-                                <Link
-                                    href={route('sdms.delivery.index')}
-                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
-                                >
-                                    <IconArrowLeft size={16} />
-                                    Kembali
-                                </Link>
-                                <button
-                                    onClick={() => loadSpg(idBilling)}
-                                    disabled={loading}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
-                                >
-                                    <IconRefresh size={16} className={loading ? 'animate-spin' : ''} />
-                                    {loading ? 'Memuat...' : 'Muat SPG'}
-                                </button>
-                                <button
-                                    onClick={handleCompare}
-                                    disabled={compareLoading || !detail}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-600 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    {compareLoading ? 'Membandingkan...' : 'Bandingkan'}
-                                </button>
-                                <button
-                                    onClick={handleSubmitSPG}
-                                    disabled={submitLoading || !detail || !compareResult}
-                                    title={!compareResult ? 'Lakukan Bandingkan terlebih dahulu untuk melihat perbandingan' : ''}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    <IconSend size={16} />
-                                    {submitLoading ? 'Mengirim...' : 'Submit SPG'}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowTechnicalDetails((current) => !current)}
-                                    className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
-                                >
-                                    {showTechnicalDetails ? 'Sembunyikan Detail Teknis' : 'Tampilkan Detail Teknis'}
-                                </button>
-                            </div>
-                            {!compareResult && (
-                                <div className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-                                    💡 <span className="font-semibold">Submit SPG</span> memerlukan hasil <span className="font-semibold">Bandingkan</span> untuk memvalidasi kesesuaian item.
-                                </div>
-                            )}
-                        </div>
-                    </CardHeader>
-                    <CardBody>
-                        <div className="grid gap-4 lg:grid-cols-3">
+                        <div className="mt-4 grid gap-4 lg:grid-cols-3">
                             <div className="space-y-2">
                                 <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">idBilling</label>
                                 <p className="mt-2 break-all text-sm font-semibold text-slate-900 dark:text-white">{idBilling || '-'}</p>
@@ -875,6 +911,9 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     placeholder="Nomor surat jalan"
                                     className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-900/40"
                                 />
+                                <p className={`text-xs ${suratJalan ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                                    {suratJalan ? '✓ Sudah terisi — dipakai sebagai nomor dokumen saat submit.' : 'Wajib diisi sebelum Submit SPG (Langkah 3).'}
+                                </p>
                             </div>
 
                             <div className="space-y-2">
@@ -888,22 +927,6 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                             : '-')
                                         : '-'}
                                 </p>
-                            </div>
-                        </div>
-
-                        <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                            <div className="relative min-w-0 lg:w-[360px]">
-                                <IconSearch size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    value={query}
-                                    onChange={(event) => setQuery(event.target.value)}
-                                    placeholder="Cari part, gudang, rak..."
-                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-900/40"
-                                />
-                            </div>
-
-                            <div className="text-sm text-slate-600 dark:text-slate-400">
-                                {filteredItems.length} dari {items.length} item ditampilkan
                             </div>
                         </div>
 
@@ -942,6 +965,22 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 </div>
                             </div>
                         )}
+
+                        <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="relative min-w-0 lg:w-[360px]">
+                                <IconSearch size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <input
+                                    value={query}
+                                    onChange={(event) => setQuery(event.target.value)}
+                                    placeholder="Cari part, gudang, rak..."
+                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-900/40"
+                                />
+                            </div>
+
+                            <div className="text-sm text-slate-600 dark:text-slate-400">
+                                {filteredItems.length} dari {items.length} item ditampilkan
+                            </div>
+                        </div>
 
                         <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
                             <div className="overflow-x-auto">
@@ -997,12 +1036,45 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
                         {filteredItems.length === 0 && !loading && !detailError && !itemsError && (
                             <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
-                                Tidak ada item yang cocok dengan pencarian saat ini.
+                                {items.length === 0
+                                    ? 'Belum ada data. Tekan "Muat SPG" untuk mengambil data pengiriman dari SDMS.'
+                                    : 'Tidak ada item yang cocok dengan pencarian saat ini.'}
+                            </div>
+                        )}
+                    </CardBody>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                            <div>
+                                <CardTitle>Langkah 2 · Bandingkan dengan PS</CardTitle>
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Pastikan semua item cocok dengan PS sebelum submit — selisih dan item di luar PS ditandai otomatis.</p>
+                            </div>
+                            <button
+                                onClick={handleCompare}
+                                disabled={compareLoading || !detail}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-600 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-950"
+                            >
+                                {compareLoading ? 'Membandingkan...' : 'Bandingkan'}
+                            </button>
+                        </div>
+                    </CardHeader>
+                    <CardBody>
+                        {!detail && (
+                            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
+                                Selesaikan Langkah 1 dulu — tombol Bandingkan aktif setelah data SPG termuat.
+                            </div>
+                        )}
+
+                        {detail && !compareResult && !compareError && (
+                            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
+                                Belum ada hasil perbandingan. Tekan "Bandingkan" untuk mencocokkan item yang diterima dengan PS.
                             </div>
                         )}
 
                         {(compareResult || compareError) && (
-                            <div className="mt-4 grid gap-3">
+                            <div className="grid gap-3">
                                 <div className={`rounded-2xl border p-4 ${compareError ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300' : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-300'}`}>
                                     <div className="flex items-center justify-between">
                                         <div>
@@ -1011,11 +1083,26 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                         </div>
                                         <div className="text-xs text-slate-500 dark:text-slate-400">{compareResult ? `Status: ${compareResult?.status || 'OK'}` : ''}</div>
                                     </div>
+                                    {!compareError && compareResult && (
+                                        <div className="mt-3 flex flex-wrap gap-2">
+                                            <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                                                ✓ {matchedCount} Matched
+                                            </span>
+                                            <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                                                {compareItems.partDalamPS.length} item dalam PS
+                                            </span>
+                                            {compareItems.partDiluarPS.length > 0 && (
+                                                <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                                                    ⚠️ {compareItems.partDiluarPS.length} item di luar PS
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
 
                                 {!compareError && compareResult && (
                                     <div className="space-y-4">
-                                        {extractCompareItems(compareResult).partDalamPS.length > 0 && (
+                                        {compareItems.partDalamPS.length > 0 && (
                                             <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
                                                 <div className="bg-slate-50 px-4 py-3 dark:bg-slate-900">
                                                     <p className="text-sm font-semibold text-slate-900 dark:text-white">Part Dalam PS</p>
@@ -1034,7 +1121,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                             </tr>
                                                         </thead>
                                                         <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-950">
-                                                            {extractCompareItems(compareResult).partDalamPS.map((item, idx) => {
+                                                            {compareItems.partDalamPS.map((item, idx) => {
                                                                 const partNum = getCompareItemPartNumber(item);
                                                                 const partName = getCompareItemPartName(item);
                                                                 const qtyInvoice = getCompareItemQtyInvoice(item);
@@ -1077,7 +1164,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                             </div>
                                         )}
 
-                                        {extractCompareItems(compareResult).partDiluarPS.length > 0 && (
+                                        {compareItems.partDiluarPS.length > 0 && (
                                             <div className="overflow-hidden rounded-2xl border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/20">
                                                 <div className="bg-red-100 px-4 py-3 dark:bg-red-900/40">
                                                     <p className="text-sm font-semibold text-red-900 dark:text-red-300">⚠️ Part Di Luar PS (Unexpected Items)</p>
@@ -1094,7 +1181,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                             </tr>
                                                         </thead>
                                                         <tbody className="divide-y divide-red-200 bg-white dark:divide-red-900/40 dark:bg-slate-950">
-                                                            {extractCompareItems(compareResult).partDiluarPS.map((item, idx) => {
+                                                            {compareItems.partDiluarPS.map((item, idx) => {
                                                                 const partNum = getCompareItemPartNumber(item);
                                                                 const partName = getCompareItemPartName(item);
                                                                 const qtyReceive = getCompareItemQtyReceive(item);
@@ -1125,9 +1212,41 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
                             </div>
                         )}
+                    </CardBody>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                            <div>
+                                <CardTitle>Langkah 3 · Submit SPG & Terima Sparepart</CardTitle>
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Submit mengirim penerimaan ke SDMS. Setelah itu, pastikan semua sparepart sudah ada di master lokal.</p>
+                            </div>
+                            <button
+                                onClick={handleSubmitSPG}
+                                disabled={submitLoading || !detail || !compareResult}
+                                title={!compareResult ? 'Lakukan Bandingkan terlebih dahulu untuk melihat perbandingan' : ''}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <IconSend size={16} />
+                                {submitLoading ? 'Mengirim...' : 'Submit SPG'}
+                            </button>
+                        </div>
+                        {!compareResult && (
+                            <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                                💡 <span className="font-semibold">Submit SPG</span> aktif setelah <span className="font-semibold">Bandingkan</span> (Langkah 2) menghasilkan perbandingan.
+                            </p>
+                        )}
+                    </CardHeader>
+                    <CardBody>
+                        {!showReceivedList && (
+                            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
+                                Daftar sparepart diterima muncul di sini setelah Submit SPG berhasil.
+                            </div>
+                        )}
 
                         {showReceivedList && receivedParts.length > 0 && (
-                            <div className="mt-6 space-y-4 rounded-2xl border border-sky-200 bg-sky-50/50 p-4 dark:border-sky-900/40 dark:bg-sky-950/20">
+                            <div className="space-y-4 rounded-2xl border border-sky-200 bg-sky-50/50 p-4 dark:border-sky-900/40 dark:bg-sky-950/20">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm font-semibold text-slate-900 dark:text-white">📦 Daftar Sparepart Diterima</p>
@@ -1135,10 +1254,17 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     </div>
                                     <div className="text-right">
                                         <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                                            {receivedParts.filter((part) => isPartCovered(part)).length}/{receivedParts.length}
+                                            {coveredCount}/{receivedParts.length}
                                         </div>
                                         <div className="text-[10px] text-slate-500">Covered</div>
                                     </div>
+                                </div>
+
+                                <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                                    <div
+                                        className="h-full rounded-full bg-emerald-500 transition-all"
+                                        style={{ width: `${receivedParts.length ? Math.round((coveredCount / receivedParts.length) * 100) : 0}%` }}
+                                    />
                                 </div>
 
                                 <div className="grid gap-3 sm:grid-cols-2">
@@ -1165,7 +1291,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                     <th className="px-4 py-3">Nama Part</th>
                                                     <th className="px-4 py-3 text-right">Qty Terima</th>
                                                     <th className="px-4 py-3 text-right">Qty Ditolak</th>
-                                                    <th className="px-4 py-3">Aksi</th>
+                                                    <th className="px-4 py-3">Status Master Lokal</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-950">
@@ -1195,7 +1321,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                                         className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 transition hover:bg-amber-100 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50"
                                                                     >
                                                                         <IconPlus size={14} />
-                                                                        Add
+                                                                        Tambah ke Master
                                                                     </button>
                                                                 )}
                                                             </td>
@@ -1207,121 +1333,136 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     </div>
                                 </div>
 
-                                {allPartsAdded && (
+                                <div>
                                     <button
                                         onClick={handleLanjutKePembelian}
-                                        disabled={createPurchaseLoading}
+                                        disabled={createPurchaseLoading || !allPartsAdded}
                                         className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
                                     >
-                                        {createPurchaseLoading ? 'Membuat Purchase Order...' : '✓ Lanjut Ke Pembelian Sparepart'}
+                                        {createPurchaseLoading ? 'Membuat Purchase Order...' : '✓ Lanjut Ke Pembelian Sparepart (Langkah 4)'}
                                     </button>
-                                )}
-                            </div>
-                        )}
-
-                        {createdPurchase && (
-                            <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/20">
-                                <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">Purchase Order Created</p>
-                                <div className="mt-2 text-sm text-slate-900 dark:text-slate-200">
-                                    <div><strong>Number:</strong> {createdPurchase.purchase_number || createdPurchase.purchase_number}</div>
-                                    <div className="mt-1"><strong>Notes:</strong> {createdPurchase.notes || '-'}</div>
+                                    {!allPartsAdded && (
+                                        <p className="mt-2 text-center text-xs text-amber-600 dark:text-amber-400">
+                                            Tombol aktif setelah semua sparepart di atas berstatus "Sudah Ada" ({coveredCount}/{receivedParts.length}).
+                                        </p>
+                                    )}
                                 </div>
-                                {createdPurchase.id && (
-                                    <Link
-                                        href={route('part-purchases.show', createdPurchase.id)}
-                                        className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
-                                    >
-                                        Lihat Detail Pembelian
-                                    </Link>
-                                )}
-                            </div>
-                        )}
-
-                        {showAddModal && (
-                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70">
-                                <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-950">
-                                    <div className="mb-4">
-                                        <p className="text-lg font-semibold text-slate-900 dark:text-white">Tambah Data Sparepart</p>
-                                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Lengkapi data sparepart yang belum ada di sistem</p>
-                                    </div>
-
-                                    <div className="space-y-4">
-                                        <div>
-                                            <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">Nomor Part (Kode Part)</label>
-                                            <input
-                                                type="text"
-                                                readOnly
-                                                value={modalPart.numberPart}
-                                                className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">Nama Part</label>
-                                            <input
-                                                type="text"
-                                                readOnly
-                                                value={modalPart.name}
-                                                className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
-                                            />
-                                        </div>
-
-                                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                                            <p className="text-xs text-slate-600 dark:text-slate-400">
-                                                ℹ️ Data lengkap sparepart akan disimpan. Anda dapat mengisi detail tambahan di halaman master sparepart kemudian.
-                                            </p>
-                                        </div>
-
-                                        <div className="flex gap-2 pt-2">
-                                            <button
-                                                onClick={() => setShowAddModal(false)}
-                                                disabled={createSpareLoading}
-                                                className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                                            >
-                                                Batal
-                                            </button>
-                                            <button
-                                                onClick={handleAddPartLocal}
-                                                disabled={createSpareLoading}
-                                                className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
-                                            >
-                                                {createSpareLoading ? 'Menambah...' : 'Tambah Sparepart'}
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-
-                        {showTechnicalDetails ? (
-                            <>
-                                <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-                                    <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">Raw JSON Item</summary>
-                                    <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">{JSON.stringify(items, null, 2)}</pre>
-                                </details>
-
-                                <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-                                    <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">State Draft</summary>
-                                    <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">{JSON.stringify({ suratJalan, draftRows }, null, 2)}</pre>
-                                </details>
-
-                                {(compareResult || compareError) && (
-                                    <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-                                        <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">Raw JSON Hasil Bandingkan</summary>
-                                        <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">
-                                            {JSON.stringify(compareResult || (compareError?.response?.data || { message: compareError?.message }), null, 2)}
-                                        </pre>
-                                    </details>
-                                )}
-                            </>
-                        ) : (
-                            <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-400">
-                                Detail teknis disembunyikan. Aktifkan tombol detail teknis bila perlu melihat raw JSON, state draft, atau hasil banding mentah.
                             </div>
                         )}
                     </CardBody>
                 </Card>
+
+                {createdPurchase && (
+                    <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-300">Langkah 4 · Selesai</p>
+                        <p className="mt-2 text-lg font-semibold text-emerald-900 dark:text-emerald-200">🎉 Purchase Order berhasil dibuat</p>
+                        <div className="mt-3 text-sm text-slate-900 dark:text-slate-200">
+                            <div><strong>Number:</strong> {createdPurchase.purchase_number || createdPurchase.purchase_number}</div>
+                            <div className="mt-1"><strong>Notes:</strong> {createdPurchase.notes || '-'}</div>
+                        </div>
+                        {createdPurchase.id && (
+                            <Link
+                                href={route('part-purchases.show', createdPurchase.id)}
+                                className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                            >
+                                Lihat Detail Pembelian
+                            </Link>
+                        )}
+                    </div>
+                )}
+
+                <div>
+                    <button
+                        type="button"
+                        onClick={() => setShowTechnicalDetails((current) => !current)}
+                        className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                    >
+                        {showTechnicalDetails ? 'Sembunyikan Detail Teknis' : 'Tampilkan Detail Teknis'}
+                    </button>
+
+                    {showTechnicalDetails ? (
+                        <>
+                            <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                                <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">Raw JSON Item</summary>
+                                <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">{JSON.stringify(items, null, 2)}</pre>
+                            </details>
+
+                            <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                                <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">State Draft</summary>
+                                <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">{JSON.stringify({ suratJalan, draftRows }, null, 2)}</pre>
+                            </details>
+
+                            {(compareResult || compareError) && (
+                                <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                                    <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">Raw JSON Hasil Bandingkan</summary>
+                                    <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">
+                                        {JSON.stringify(compareResult || (compareError?.response?.data || { message: compareError?.message }), null, 2)}
+                                    </pre>
+                                </details>
+                            )}
+                        </>
+                    ) : (
+                        <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-400">
+                            Detail teknis disembunyikan. Aktifkan tombol detail teknis bila perlu melihat raw JSON, state draft, atau hasil banding mentah.
+                        </div>
+                    )}
+                </div>
+
+                {showAddModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70">
+                        <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-950">
+                            <div className="mb-4">
+                                <p className="text-lg font-semibold text-slate-900 dark:text-white">Tambah Data Sparepart</p>
+                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Lengkapi data sparepart yang belum ada di sistem</p>
+                            </div>
+
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">Nomor Part (Kode Part)</label>
+                                    <input
+                                        type="text"
+                                        readOnly
+                                        value={modalPart.numberPart}
+                                        className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">Nama Part</label>
+                                    <input
+                                        type="text"
+                                        readOnly
+                                        value={modalPart.name}
+                                        className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                                    />
+                                </div>
+
+                                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+                                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                                        ℹ️ Data lengkap sparepart akan disimpan. Anda dapat mengisi detail tambahan di halaman master sparepart kemudian.
+                                    </p>
+                                </div>
+
+                                <div className="flex gap-2 pt-2">
+                                    <button
+                                        onClick={() => setShowAddModal(false)}
+                                        disabled={createSpareLoading}
+                                        className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                    >
+                                        Batal
+                                    </button>
+                                    <button
+                                        onClick={handleAddPartLocal}
+                                        disabled={createSpareLoading}
+                                        className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {createSpareLoading ? 'Menambah...' : 'Tambah Sparepart'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
 
             <SDMSAuthModal show={showLoginModal} onClose={() => setShowLoginModal(false)} sdms={sdms} />
