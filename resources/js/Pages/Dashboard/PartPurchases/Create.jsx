@@ -931,6 +931,7 @@ export default function Create({ suppliers = [], parts = [], categories = [], ca
                                     </div>
 
                                     <TransactionPaymentSection
+                                        direction="pay"
                                         title="Pembayaran Pembelian"
                                         paymentMethod={data.payment_method}
                                         paidAmount={data.paid_amount}
@@ -981,6 +982,7 @@ export default function Create({ suppliers = [], parts = [], categories = [], ca
                 />
             )}
             <PaymentReceiptModal
+                direction="pay"
                 show={showPaymentModal}
                 onClose={() => setShowPaymentModal(false)}
                 onConfirm={handlePaymentConfirm}

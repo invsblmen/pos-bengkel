@@ -1064,6 +1064,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
 
                                 <div className="mt-6">
                                     <TransactionPaymentSection
+                                        direction="pay"
                                         title="Pembayaran Pembelian"
                                         paymentMethod={formData.payment_method}
                                         paidAmount={formData.paid_amount}
@@ -1119,6 +1120,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                 }}
             />
             <PaymentReceiptModal
+                direction="pay"
                 show={showPaymentModal}
                 onClose={() => setShowPaymentModal(false)}
                 onConfirm={handlePaymentConfirm}

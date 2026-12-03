@@ -534,6 +534,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                         { (livePurchase?.remaining_amount || 0) > 0 && purchase.status !== 'cancelled' && (
                             <div>
                                 <TransactionPaymentSection
+                                    direction="pay"
                                     title="Pembayaran Pembelian"
                                     paymentMethod={livePurchase.payment_method || 'cash'}
                                     paidAmount={livePurchase.paid_amount || 0}
@@ -541,7 +542,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     transferDestination={livePurchase.transfer_destination || ''}
                                     formatCurrency={formatCurrency}
                                     onOpenPaymentModal={() => setShowPaymentModal(true)}
-                                    note="Tekan tombol terima pembayaran untuk mencatat pembayaran pembelian ini."
+                                    note="Tekan tombol bayar ke supplier untuk mencatat pembayaran pembelian ini."
                                 />
                             </div>
                         )}
@@ -612,6 +613,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                     </div>
                 )}
             <PaymentReceiptModal
+                direction="pay"
                 show={showPaymentModal}
                 onClose={() => setShowPaymentModal(false)}
                 onConfirm={handlePaymentConfirm}

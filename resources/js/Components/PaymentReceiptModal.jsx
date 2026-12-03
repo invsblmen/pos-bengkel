@@ -37,7 +37,9 @@ export default function PaymentReceiptModal({
     cashDenominations = [],
     initialPayment = {},
     formatCurrency = moneyFormat,
+    direction = 'receive',
 }) {
+    const isPay = direction === 'pay';
     const [paymentMethod, setPaymentMethod] = useState(initialPayment.payment_method || 'cash');
     const [transferDestination, setTransferDestination] = useState(initialPayment.transfer_destination || '');
     const [nonCashAmount, setNonCashAmount] = useState(Number(initialPayment.non_cash_amount || 0));
@@ -73,8 +75,8 @@ export default function PaymentReceiptModal({
                 : initialNonCashAmount
         );
         setCashQuantities(nextQuantities);
-        setCashSuggestion(meta.cash_change_suggestion || null);
-        setSuggestionAccepted(Boolean(meta.cash_change_suggestion_accepted));
+        setCashSuggestion(isPay ? null : (meta.cash_change_suggestion || null));
+        setSuggestionAccepted(isPay ? false : Boolean(meta.cash_change_suggestion_accepted));
         setManualRoundingEnabled(Boolean(meta.manual_rounding_enabled));
         setCashNote('');
     }, [show, initialPayment, denominationList, totalAmount]);
@@ -141,14 +143,18 @@ export default function PaymentReceiptModal({
     const remainingAmount = Math.max(0, Number(roundedPayableAmount || 0) - totalPaidAmount);
     const balanceLabel = paymentMethod === 'cash'
         ? (cashChangeAmount > 0 ? 'Kembalian' : 'Sisa / Kembalian')
-        : 'Sisa Tagihan';
+        : (isPay ? 'Sisa Pembayaran' : 'Sisa Tagihan');
     const balanceDescription = paymentMethod === 'cash'
         ? (cashChangeAmount > 0
-            ? `Kembalian cash: ${formatCurrency(cashChangeAmount)}`
+            ? (isPay
+                ? `Kembalian dari supplier: ${formatCurrency(cashChangeAmount)}`
+                : `Kembalian cash: ${formatCurrency(cashChangeAmount)}`)
             : 'Tidak ada kembalian.')
         : paymentMethod === 'mixed'
-            ? `Cash yang harus diterima: ${formatCurrency(cashDueAmount)}`
-            : 'Tidak ada sisa tagihan.';
+            ? (isPay
+                ? `Cash yang harus dibayarkan: ${formatCurrency(cashDueAmount)}`
+                : `Cash yang harus diterima: ${formatCurrency(cashDueAmount)}`)
+            : (isPay ? 'Tidak ada sisa pembayaran.' : 'Tidak ada sisa tagihan.');
 
     const toggleManualRounding = () => {
         setManualRoundingEnabled((previous) => !previous);
@@ -167,6 +173,14 @@ export default function PaymentReceiptModal({
     };
 
     const loadCashSuggestion = async () => {
+        if (isPay) {
+            // Mode bayar: kembalian datang dari supplier, bukan disiapkan dari laci,
+            // jadi saran kembalian tidak dihitung dan tidak ditampilkan.
+            setCashSuggestion(null);
+            setSuggestionAccepted(false);
+            return;
+        }
+
         if (paymentMethod === 'credit' || cashDueAmount <= 0 || cashReceivedTotal <= 0) {
             setCashSuggestion(null);
             setSuggestionAccepted(false);
@@ -267,9 +281,9 @@ export default function PaymentReceiptModal({
                     <div>
                         <div className="flex items-center gap-2">
                             <IconReceipt size={18} className="text-emerald-600" />
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Terima Pembayaran</h3>
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{isPay ? 'Pembayaran ke Supplier' : 'Terima Pembayaran'}</h3>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Isi pecahan cash atau pilih metode non-tunai, lalu simpan ke transaksi.</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{isPay ? 'Isi pecahan cash yang diserahkan ke supplier atau pilih metode non-tunai, lalu simpan ke transaksi.' : 'Isi pecahan cash atau pilih metode non-tunai, lalu simpan ke transaksi.'}</p>
                     </div>
                     <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800">
                         <IconX size={18} />
@@ -291,7 +305,7 @@ export default function PaymentReceiptModal({
                             </div>
                             <div className="grid grid-cols-3 gap-3">
                                 {[
-                                    { value: 'cash', label: 'Cash', description: 'Terima uang fisik', icon: IconCash },
+                                    { value: 'cash', label: 'Cash', description: isPay ? 'Serahkan uang fisik' : 'Terima uang fisik', icon: IconCash },
                                     { value: 'credit', label: 'Non-Tunai', description: 'QRIS / transfer / EDC', icon: IconCreditCard },
                                     { value: 'mixed', label: 'Campuran', description: 'Cash + non-tunai', icon: IconRefresh },
                                 ].map((option) => {
@@ -361,7 +375,7 @@ export default function PaymentReceiptModal({
 
                                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                                     <div className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-950">
-                                        <p className="text-[11px] font-semibold uppercase text-slate-500">Tagihan Asli</p>
+                                        <p className="text-[11px] font-semibold uppercase text-slate-500">{isPay ? 'Total Asli' : 'Tagihan Asli'}</p>
                                         <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{formatCurrency(totalAmount)}</p>
                                     </div>
                                     <div className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-950">
@@ -382,8 +396,8 @@ export default function PaymentReceiptModal({
                             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                                     <div>
-                                        <p className="text-sm font-semibold text-slate-900 dark:text-white">Pecahan Uang Diterima</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">Klik tombol plus/minus untuk mengisi lembar yang diterima.</p>
+                                        <p className="text-sm font-semibold text-slate-900 dark:text-white">{isPay ? 'Pecahan Uang Diberikan' : 'Pecahan Uang Diterima'}</p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">{isPay ? 'Klik tombol plus/minus untuk mengisi lembar yang diserahkan ke supplier.' : 'Klik tombol plus/minus untuk mengisi lembar yang diterima.'}</p>
                                     </div>
                                     <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-right dark:bg-emerald-950/30">
                                         <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Total Cash</p>
@@ -440,7 +454,7 @@ export default function PaymentReceiptModal({
                                     })}
                                 </div>
 
-                                {cashSuggestion && (
+                                {cashSuggestion && !isPay && (
                                     <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm dark:border-emerald-900/40 dark:bg-emerald-950/20">
                                         <div className="flex flex-wrap items-start justify-between gap-3">
                                             <div className="min-w-0">
@@ -492,7 +506,7 @@ export default function PaymentReceiptModal({
                             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                                 <div className="mb-4">
                                     <p className="text-sm font-semibold text-slate-900 dark:text-white">Pembayaran Non-Tunai</p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">Pilih metode yang digunakan pelanggan.</p>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">{isPay ? 'Pilih metode yang digunakan untuk membayar supplier.' : 'Pilih metode yang digunakan pelanggan.'}</p>
                                 </div>
                                 <div className="grid gap-4 md:grid-cols-2">
                                     <div>
@@ -524,7 +538,7 @@ export default function PaymentReceiptModal({
                                         </div>
                                     ) : (
                                         <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
-                                            Nominal non-tunai otomatis mengikuti total tagihan.
+                                            {isPay ? 'Nominal non-tunai otomatis mengikuti total pembelian.' : 'Nominal non-tunai otomatis mengikuti total tagihan.'}
                                         </div>
                                     )}
                                 </div>
@@ -537,7 +551,7 @@ export default function PaymentReceiptModal({
 
                     <div className="space-y-4 lg:sticky lg:top-5 self-start">
                         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Total Tagihan</p>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{isPay ? 'Total Pembelian' : 'Total Tagihan'}</p>
                             <p className="mt-2 text-3xl font-black tabular-nums text-slate-900 dark:text-white">{formatCurrency(roundedPayableAmount)}</p>
                             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                 {manualRoundingDiscount > 0
@@ -568,7 +582,7 @@ export default function PaymentReceiptModal({
                             <p className="text-sm font-semibold text-slate-900 dark:text-white">Catatan Singkat</p>
                             <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
                                 <li>• Cash diisi lewat klik + / - per pecahan.</li>
-                                <li>• Saran kembalian hanya referensi uang keluar.</li>
+                                <li>{isPay ? '• Kembalian adalah kelebihan uang yang dikembalikan supplier.' : '• Saran kembalian hanya referensi uang keluar.'}</li>
                                 <li>• Pembayaran campuran tetap menyimpan cash dan non-tunai.</li>
                             </ul>
                         </div>

@@ -28,8 +28,13 @@ export default function TransactionPaymentSection({
     transferDestination = '',
     formatCurrency = currencyFormat,
     onOpenPaymentModal,
-    note = 'Tekan tombol terima pembayaran untuk mengisi pecahan cash atau memilih metode non-tunai.',
+    direction = 'receive',
+    note = null,
 }) {
+    const isPay = direction === 'pay';
+    const noteText = note ?? (isPay
+        ? 'Tekan tombol bayar ke supplier untuk mengisi pecahan cash atau memilih metode non-tunai.'
+        : 'Tekan tombol terima pembayaran untuk mengisi pecahan cash atau memilih metode non-tunai.');
     const totalPaid = Number(paidAmount || 0);
     const remainingAmount = Math.max(0, Number(totalAmount || 0) - totalPaid);
     const isPaid = totalPaid >= Number(totalAmount || 0) && Number(totalAmount || 0) > 0;
@@ -48,7 +53,7 @@ export default function TransactionPaymentSection({
                 </div>
                 <div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">{title}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{note}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{noteText}</p>
                 </div>
             </div>
 
@@ -89,7 +94,7 @@ export default function TransactionPaymentSection({
                     className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
                 >
                     <IconReceipt size={16} />
-                    Terima Pembayaran
+                    {isPay ? 'Bayar ke Supplier' : 'Terima Pembayaran'}
                 </button>
             </div>
         </div>
