@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Head, router, Link } from '@inertiajs/react';
 import toast from 'react-hot-toast';
-import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
 import { IconArrowLeft, IconCalendar, IconTruck, IconUser, IconEdit, IconReceipt, IconPackage, IconCurrencyDollar, IconPrinter, IconCreditCard } from '@tabler/icons-react';
 import { toDisplayDate, todayLocalDate } from '@/Utils/datetime';
@@ -182,15 +181,9 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                                 <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium border ${statusColors[purchase.status] || 'bg-gray-100 text-gray-700 border-gray-200'}`}>
                                                     {statusLabels[purchase.status] || purchase.status}
                                                 </span>
-                                                <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium border ${getPaymentBadge(purchase.payment_status).color}`}>
-                                                    {getPaymentBadge(purchase.payment_status).label}
-                                                </span>
                                                 <span className="text-amber-100 text-sm">
                                                     {formatDate(purchase.purchase_date)}
                                                 </span>
-                                                {purchase.supplier?.name && (
-                                                    <span className="text-amber-100 text-sm">· {purchase.supplier.name}</span>
-                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -328,11 +321,8 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     </div>
                                     <div className="flex-1">
                                         <div className="text-sm text-white/80 mb-1">Grand Total</div>
-                                        <div className="text-2xl font-bold mb-1">
+                                        <div className="text-2xl font-bold">
                                             {formatCurrency(purchase.grand_total || purchase.total_amount)}
-                                        </div>
-                                        <div className="text-xs text-white/70">
-                                            {purchase.details?.length || 0} item
                                         </div>
                                     </div>
                                 </div>
@@ -388,6 +378,22 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     </div>
                                 </div>
                             </div>
+
+                            {(livePurchase?.remaining_amount || 0) > 0 && purchase.status !== 'cancelled' && (
+                                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                                        Tekan tombol bayar ke supplier untuk mencatat pembayaran pembelian ini.
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPaymentModal(true)}
+                                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                                    >
+                                        <IconCreditCard size={16} />
+                                        Bayar ke Supplier
+                                    </button>
+                                </div>
+                            )}
                         </div>
 
                         {/* Items */}
@@ -530,23 +536,6 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 )}
                             </div>
                         </div>
-
-                        { (livePurchase?.remaining_amount || 0) > 0 && purchase.status !== 'cancelled' && (
-                            <div>
-                                <TransactionPaymentSection
-                                    direction="pay"
-                                    title="Pembayaran Pembelian"
-                                    paymentMethod={livePurchase.payment_method || 'cash'}
-                                    paidAmount={livePurchase.paid_amount || 0}
-                                    totalAmount={livePurchase.grand_total || livePurchase.total_amount}
-                                    transferDestination={livePurchase.transfer_destination || ''}
-                                    formatCurrency={formatCurrency}
-                                    onOpenPaymentModal={() => setShowPaymentModal(true)}
-                                    note="Tekan tombol bayar ke supplier untuk mencatat pembayaran pembelian ini."
-                                />
-                            </div>
-                        )}
-
 
                     </div>
                 </div>
