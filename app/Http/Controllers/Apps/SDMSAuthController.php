@@ -201,6 +201,53 @@ class SDMSAuthController extends Controller
     }
 
     /**
+     * Check which of the given part numbers already exist as local Parts.
+     * POST /api/spg/existing-parts
+     *
+     * Frontend (SDMSSpg.jsx loadExistingSpareparts) posts { part_numbers: [...] }
+     * and expects { part_numbers: [...] } back; it keys the result by the
+     * trimmed number it sent, so the requested spelling is returned for every
+     * match. Comparison is case-insensitive on the trimmed number, because
+     * SDMS part numbers may differ in case from the stored part_number.
+     */
+    public function checkExistingSparepartsFromSPG(Request $request)
+    {
+        $validated = $request->validate([
+            'part_numbers' => 'required|array|max:500',
+            'part_numbers.*' => 'required|string|max:255',
+        ]);
+
+        $requested = collect($validated['part_numbers'])
+            ->map(fn ($number) => trim((string) $number))
+            ->filter()
+            ->unique(fn ($number) => mb_strtolower($number))
+            ->values();
+
+        if ($requested->isEmpty()) {
+            return response()->json(['part_numbers' => []]);
+        }
+
+        $lowered = $requested->map(fn ($number) => mb_strtolower($number))->all();
+
+        // LOWER() agar pencocokan tidak peka huruf besar-kecil di semua driver
+        // (whereIn biasa peka huruf di SQLite dan bergantung collation di MySQL).
+        $stored = Part::query()
+            ->whereRaw(
+                'LOWER(part_number) IN ('.implode(',', array_fill(0, count($lowered), '?')).')',
+                $lowered
+            )
+            ->pluck('part_number')
+            ->map(fn ($number) => mb_strtolower(trim((string) $number)))
+            ->flip();
+
+        $matched = $requested
+            ->filter(fn ($number) => $stored->has(mb_strtolower($number)))
+            ->values();
+
+        return response()->json(['part_numbers' => $matched->all()]);
+    }
+
+    /**
      * Create a new Part (Sparepart) from SPG received item
      * POST /api/spg/sparepart
      */
