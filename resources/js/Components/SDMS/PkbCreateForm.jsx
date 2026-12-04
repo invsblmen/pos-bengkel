@@ -927,14 +927,22 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
 export function ConsumerStep({ data, setData, errors }) {
     const setOwner = (key, value) => setData((current) => ({ ...current, owner: { ...current.owner, [key]: value } }));
     const setCarrier = (key, value) => setData((current) => ({ ...current, carrier: { ...current.carrier, [key]: value } }));
-    const carrierSame = (checked) => setData((current) => ({
-        ...current,
-        carrier: checked ? {
-            ...current.carrier, sameAsOwner: true, name: current.owner.name, address: current.owner.address,
-            phone1: current.owner.phone1, phone2: current.owner.phone2, province: current.owner.province,
-            city: current.owner.city, district: current.owner.district, village: current.owner.village,
-        } : { ...current.carrier, sameAsOwner: false },
-    }));
+    const carrierSame = (checked) => {
+        // Sama seperti SDMS: melepas centang "sama dengan pemilik"
+        // menghapus nilai pembawa yang tersalin, bukan mempertahankannya.
+        if (!checked) carrierRegions.clearFrom('city');
+        setData((current) => ({
+            ...current,
+            carrier: checked ? {
+                ...current.carrier, sameAsOwner: true, name: current.owner.name, address: current.owner.address,
+                phone1: current.owner.phone1, phone2: current.owner.phone2, province: current.owner.province,
+                city: current.owner.city, district: current.owner.district, village: current.owner.village,
+            } : {
+                ...current.carrier, sameAsOwner: false, name: '', address: '', phone1: '', phone2: '',
+                province: '', city: '', district: '', village: '',
+            },
+        }));
+    };
 
     const nameSearch = useCustomerSearch();
     const ownerRegions = useRegionChain();
@@ -986,6 +994,21 @@ export function ConsumerStep({ data, setData, errors }) {
         if (data.carrier.province) loadChainFor(carrierRegions, data.carrier);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // Nilai wilayah pembawa bisa terisi tanpa interaksi dropdown
+    // pembawa — dari centang "sama dengan pemilik" atau dari record
+    // pembawa konsumen. Daftar opsi kota/kecamatan/desanya harus ikut
+    // dimuat, kalau tidak dropdown tampil kosong walau nilainya ada.
+    const carrierChainKey = useRef('');
+    useEffect(() => {
+        const { province, city, district } = data.carrier;
+        if (!province) return;
+        const key = `${province}|${city}|${district}`;
+        if (carrierChainKey.current === key) return;
+        carrierChainKey.current = key;
+        loadChainFor(carrierRegions, data.carrier);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [data.carrier.province, data.carrier.city, data.carrier.district]);
 
     const pickRegion = (who, chain, level, value) => {
         const setter = who === 'owner' ? setOwner : setCarrier;
