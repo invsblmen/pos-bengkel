@@ -271,6 +271,24 @@ const parseLovColors = (payload) => {
 // bisa memakai ulang parseLovColors.
 const parseLovList = parseLovColors;
 
+// Cache respons LOV per sesi halaman: daftar wilayah/tipe bersifat
+// statis dan sering diminta berulang (pemilik + pembawa, masuk ulang
+// langkah, rantai yang sama) — tanpa cache tiap permintaan adalah
+// perjalanan baru browser -> proxy -> SDMS yang terasa sebagai delay.
+const lovCache = new Map();
+const fetchLov = (level, idparent = '') => {
+    const cacheKey = `${level}|${idparent}`;
+    if (lovCache.has(cacheKey)) return lovCache.get(cacheKey);
+    const promise = axios.get(`/api/docs-proxy/LOV/${level}`, idparent ? { params: { idparent } } : undefined)
+        .then((response) => parseLovList(response.data))
+        .catch((error) => {
+            lovCache.delete(cacheKey);
+            throw error;
+        });
+    lovCache.set(cacheKey, promise);
+    return promise;
+};
+
 // Respons LOV/customername: daftar { Key: idCustomer, Value: pasangan
 // name1/name2/fullname } — Value-nya objek bersarang, bukan string polos.
 // Bentuknya terverifikasi dari SDMS pada Des 2026.
@@ -467,8 +485,7 @@ function useRegionChain() {
 
     const load = async (level, idparent = '') => {
         try {
-            const response = await axios.get(`/api/docs-proxy/LOV/${level}`, idparent ? { params: { idparent } } : undefined);
-            const items = parseLovList(response.data);
+            const items = await fetchLov(level, idparent);
             setLists((current) => ({ ...current, [level]: items }));
             return items;
         } catch {
@@ -967,11 +984,12 @@ export function ConsumerStep({ data, setData, errors }) {
 
     const loadChainFor = async (chain, region) => {
         if (!region?.province) return;
-        await chain.load('city', region.province);
-        if (region.city) {
-            await chain.load('district', region.city);
-            if (region.district) await chain.load('village', region.district);
-        }
+        // Semua idparent sudah diketahui dari record, jadi ketiga level
+        // dimuat sejajar — tidak menunggu berurutan satu per satu.
+        const jobs = [chain.load('city', region.province)];
+        if (region.city) jobs.push(chain.load('district', region.city));
+        if (region.district) jobs.push(chain.load('village', region.district));
+        await Promise.all(jobs);
     };
 
     // Muat daftar referensi Step 2 dari SDMS saat langkah dibuka: wilayah
@@ -979,9 +997,9 @@ export function ConsumerStep({ data, setData, errors }) {
     useEffect(() => {
         ownerRegions.load('province');
         carrierRegions.load('province');
-        axios.get('/api/docs-proxy/LOV/custtype').then((r) => { const items = parseLovList(r.data); if (items.length) setCustTypes(items); }).catch(() => {});
-        axios.get('/api/docs-proxy/LOV/relation').then((r) => { const items = parseLovList(r.data); if (items.length) setRelations(items); }).catch(() => {});
-        axios.get('/api/docs-proxy/LOV/reason').then((r) => { const items = parseLovList(r.data); if (items.length) setReasons(items); }).catch(() => {});
+        fetchLov('custtype').then((items) => { if (items.length) setCustTypes(items); }).catch(() => {});
+        fetchLov('relation').then((items) => { if (items.length) setRelations(items); }).catch(() => {});
+        fetchLov('reason').then((items) => { if (items.length) setReasons(items); }).catch(() => {});
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -1002,7 +1020,13 @@ export function ConsumerStep({ data, setData, errors }) {
     const carrierChainKey = useRef('');
     useEffect(() => {
         const { province, city, district } = data.carrier;
-        if (!province) return;
+        if (!province) {
+            // Wilayah dikosongkan (mis. centang "sama dengan pemilik"
+            // dilepas): lupakan tanda rantai sebelumnya, agar saat
+            // terisi lagi rantainya dimuat ulang dari awal.
+            carrierChainKey.current = '';
+            return;
+        }
         const key = `${province}|${city}|${district}`;
         if (carrierChainKey.current === key) return;
         carrierChainKey.current = key;
