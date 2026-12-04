@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
+import axios from 'axios';
 import {
     IconChartBar,
     IconTrendingUp,
@@ -14,11 +15,44 @@ import { useRealtimeReportHistoryReload } from '@/Hooks/useRealtimeReportHistory
 export default function PartSalesProfit({ sales, summary, topParts, filters }) {
     useRealtimeReportHistoryReload();
     const [showFilters, setShowFilters] = useState(false);
+    const [supplierPerformance, setSupplierPerformance] = useState([]);
+    const [supplierLoading, setSupplierLoading] = useState(true);
     const [formFilters, setFormFilters] = useState({
         start_date: filters.start_date || '',
         end_date: filters.end_date || '',
         invoice: filters.invoice || '',
     });
+
+    useEffect(() => {
+        let cancelled = false;
+        setSupplierLoading(true);
+
+        axios.get(route('reports.part-sales-profit.by-supplier'), {
+            params: {
+                start_date: filters.start_date || '',
+                end_date: filters.end_date || '',
+            },
+        })
+            .then(({ data }) => {
+                if (!cancelled) {
+                    setSupplierPerformance(data.supplier_performance || []);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setSupplierPerformance([]);
+                }
+            })
+            .finally(() => {
+                if (!cancelled) {
+                    setSupplierLoading(false);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [filters.start_date, filters.end_date]);
 
     const handleFilterChange = (field, value) => {
         setFormFilters(prev => ({ ...prev, [field]: value }));
@@ -352,6 +386,68 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                     </div>
                 </div>
             </div>
+
+                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+                        Profit per Supplier
+                    </h3>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                            <thead>
+                                <tr className="border-b border-slate-200 dark:border-slate-700">
+                                    <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Supplier</th>
+                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Revenue</th>
+                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Cost</th>
+                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Profit</th>
+                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Margin %</th>
+                                    <th className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Sales Count</th>
+                                    <th className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Items Sold</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {supplierLoading ? (
+                                    <tr>
+                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500">
+                                            Loading supplier profit...
+                                        </td>
+                                    </tr>
+                                ) : supplierPerformance.length > 0 ? (
+                                    supplierPerformance.map((supplier) => (
+                                        <tr key={supplier.supplier_id} className="border-b border-slate-100 dark:border-slate-800">
+                                            <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
+                                                {supplier.supplier_name}
+                                            </td>
+                                            <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
+                                                {formatCurrency(supplier.total_revenue)}
+                                            </td>
+                                            <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
+                                                {formatCurrency(supplier.total_cost)}
+                                            </td>
+                                            <td className="px-4 py-3 text-right font-semibold text-green-600">
+                                                {formatCurrency(supplier.total_profit)}
+                                            </td>
+                                            <td className="px-4 py-3 text-right text-blue-600 font-medium">
+                                                {Number(supplier.profit_margin || 0).toFixed(2)}%
+                                            </td>
+                                            <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300">
+                                                {supplier.sales_count}
+                                            </td>
+                                            <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300">
+                                                {supplier.items_sold}
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500">
+                                            No supplier profit data for the selected period
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </>
     );
