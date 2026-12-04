@@ -6,6 +6,7 @@ import {
     IconShoppingCart,
     IconPackage,
     IconFilter,
+    IconDownload,
     IconX
 } from '@tabler/icons-react';
 import { useRealtimeReportHistoryReload } from '@/Hooks/useRealtimeReportHistoryReload';
@@ -40,6 +41,10 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
             preserveState: true,
             preserveScroll: true,
         });
+    };
+
+    const handleExport = () => {
+        window.location.href = route('reports.part-sales-profit.export', formFilters);
     };
 
     const formatCurrency = (value) => {
@@ -77,13 +82,22 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                             Analisis keuntungan berdasarkan FIFO costing dengan margin per supplier
                         </p>
                     </div>
-                    <button
-                        onClick={() => setShowFilters(!showFilters)}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-500 text-white hover:bg-primary-600 transition-colors"
-                    >
-                        <IconFilter size={18} />
-                        Filter
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={handleExport}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-green-500 text-white hover:bg-green-600 transition-colors"
+                        >
+                            <IconDownload size={18} />
+                            Export CSV
+                        </button>
+                        <button
+                            onClick={() => setShowFilters(!showFilters)}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-500 text-white hover:bg-primary-600 transition-colors"
+                        >
+                            <IconFilter size={18} />
+                            Filter
+                        </button>
+                    </div>
                 </div>
 
             {/* Filter Panel */}

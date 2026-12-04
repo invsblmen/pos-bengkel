@@ -186,8 +186,117 @@ class PartSalesProfitReportController extends Controller
      */
     public function export(Request $request)
     {
-        // Implementation for CSV/Excel export
-        // TODO: Add export functionality
+        $filters = [
+            'start_date' => $request->input('start_date'),
+            'end_date' => $request->input('end_date'),
+            'invoice' => $request->input('invoice'),
+        ];
+
+        $quantityColumn = Schema::hasColumn('part_sale_details', 'quantity') ? 'quantity' : 'qty';
+        $startDateTime = !empty($filters['start_date']) ? Carbon::parse($filters['start_date'])->startOfDay() : null;
+        $endDateTime = !empty($filters['end_date']) ? Carbon::parse($filters['end_date'])->endOfDay() : null;
+
+        $details = DB::table('part_sale_details')
+            ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id')
+            ->leftJoin('parts', 'part_sale_details.part_id', '=', 'parts.id')
+            ->select([
+                'part_sales.created_at',
+                'part_sales.sale_number',
+                'parts.name as part_name',
+                'parts.part_number',
+                "part_sale_details.{$quantityColumn} as quantity",
+                'part_sale_details.cost_price',
+                'part_sale_details.selling_price',
+            ])
+            ->when($filters['invoice'] ?? null, fn ($query, $invoice) =>
+                $query->where('part_sales.sale_number', 'like', '%' . $invoice . '%')
+            )
+            ->when($startDateTime, fn ($query, $start) =>
+                $query->where('part_sales.created_at', '>=', $start)
+            )
+            ->when($endDateTime, fn ($query, $end) =>
+                $query->where('part_sales.created_at', '<=', $end)
+            )
+            ->orderByDesc('part_sales.created_at')
+            ->orderBy('part_sale_details.id');
+
+        $filename = 'part-sales-profit-' . now()->format('Y-m-d_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($details) {
+            $file = fopen('php://output', 'w');
+            $safeCsvText = static function (?string $value): string {
+                $value = $value ?? '';
+
+                return preg_match('/^[\t\r\n ]*[=+\-@]/', $value) === 1 ? "'" . $value : $value;
+            };
+
+            fputcsv($file, [
+                'Date',
+                'Invoice Number',
+                'Part Name',
+                'Part Number',
+                'Quantity',
+                'Cost Price',
+                'Selling Price',
+                'Total Cost',
+                'Total Revenue',
+                'Profit',
+                'Margin %',
+            ]);
+
+            $totalCost = 0;
+            $totalRevenue = 0;
+            $totalProfit = 0;
+
+            foreach ($details->cursor() as $detail) {
+                $quantity = (float) ($detail->quantity ?? 0);
+                $costPrice = (float) ($detail->cost_price ?? 0);
+                $sellingPrice = (float) ($detail->selling_price ?? 0);
+                $lineCost = $costPrice * $quantity;
+                $lineRevenue = $sellingPrice * $quantity;
+                $profit = ($sellingPrice - $costPrice) * $quantity;
+
+                $totalCost += $lineCost;
+                $totalRevenue += $lineRevenue;
+                $totalProfit += $profit;
+
+                fputcsv($file, [
+                    Carbon::parse($detail->created_at)->format('Y-m-d H:i:s'),
+                    $safeCsvText($detail->sale_number),
+                    $safeCsvText($detail->part_name),
+                    $safeCsvText($detail->part_number),
+                    $quantity,
+                    $costPrice,
+                    $sellingPrice,
+                    $lineCost,
+                    $lineRevenue,
+                    $profit,
+                    $lineRevenue > 0 ? round(($profit / $lineRevenue) * 100, 2) : 0,
+                ]);
+            }
+
+            fputcsv($file, [
+                'Totals',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                $totalCost,
+                $totalRevenue,
+                $totalProfit,
+                '',
+            ]);
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     /**

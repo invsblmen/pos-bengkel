@@ -378,6 +378,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     //reports
     Route::get('/reports/part-sales-profit', [PartSalesProfitReportController::class, 'index'])->middleware('permission:reports-access')->name('reports.part-sales-profit.index');
+    Route::get('/reports/part-sales-profit/export', [PartSalesProfitReportController::class, 'export'])->middleware('permission:reports-access')->name('reports.part-sales-profit.export');
     Route::get('/reports/part-sales-profit/by-supplier', [PartSalesProfitReportController::class, 'bySupplier'])->middleware('permission:reports-access')->name('reports.part-sales-profit.by-supplier');
 
     // Service Reports
