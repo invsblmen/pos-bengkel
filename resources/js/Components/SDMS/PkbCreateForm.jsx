@@ -51,7 +51,7 @@ const initialData = (initialValue = {}) => ({
     vehicle: {
         plateNumber: '', engineNumber: '', chassisNumber: '', vehicleType: '', vehicleTypeId: '', assemblyYear: '',
         color: '', colorId: '', purchaseDealer: '', purchaseDate: '', odometer: '', qrCode: '', serviceBookNumber: '',
-        previousOdometer: 0, fuelIndicator: '1/2', ...initialValue.vehicle,
+        previousOdometer: 0, fuelIndicator: '1/2', idCustomer: '', customerNik: '', ...initialValue.vehicle,
     },
     owner: {
         idCustomer: '', name: '', address: '', nik: '', province: '', birthDate: '', city: '', consumerCategory: '',
@@ -151,6 +151,8 @@ const normalizeVehicleItem = (item) => ({
     lastKilometer: pickField(item, 'lastKilometer', 'LastKilometer') || null,
     noServiceBook: pickField(item, 'noServiceBook', 'NoServiceBook'),
     QRCode: pickField(item, 'QRCode', 'QrCode', 'qrCode'),
+    idcustomer: pickField(item, 'idcustomer', 'IdCustomer'),
+    personalidnumber: pickField(item, 'personalidnumber', 'PersonalIdNumber'),
 });
 
 const vehicleTypeLabel = (item) => item.nameVehicleType
@@ -629,25 +631,48 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
     // nopol/mesin/rangka dan hasil QR Code), lalu mengunci field isian
     // seperti di SDMS sampai "Edit Informasi" ditekan.
     const fillVehicle = (item, { checkFaktur = true } = {}) => {
-        setData((current) => ({
-            ...current,
-            vehicle: {
-                ...current.vehicle,
-                plateNumber: item.noPolice || current.vehicle.plateNumber,
-                engineNumber: item.noMachine || current.vehicle.engineNumber,
-                chassisNumber: item.noChasis || current.vehicle.chassisNumber,
-                vehicleType: vehicleTypeLabel(item) || current.vehicle.vehicleType,
-                vehicleTypeId: item.idVehicleType || current.vehicle.vehicleTypeId,
-                assemblyYear: item.yearManufactured ? String(item.yearManufactured) : current.vehicle.assemblyYear,
-                color: item.nameColor || current.vehicle.color,
-                colorId: item.idColor ? String(item.idColor) : current.vehicle.colorId,
-                purchaseDealer: item.dealer || current.vehicle.purchaseDealer,
-                purchaseDate: item.dateBuy ? String(item.dateBuy).slice(0, 10) : current.vehicle.purchaseDate,
-                previousOdometer: item.lastKilometer != null && item.lastKilometer !== '' ? Math.round(Number(item.lastKilometer)) : current.vehicle.previousOdometer,
-                serviceBookNumber: item.noServiceBook || current.vehicle.serviceBookNumber,
-                qrCode: item.QRCode || current.vehicle.qrCode,
-            },
-        }));
+        setData((current) => {
+            // Kendaraan yang dipilih membawa identitas pemiliknya
+            // (idcustomer / NIK dari vehicleidentification). Bila Data
+            // Konsumen yang sedang tampil berasal dari kendaraan
+            // sebelumnya dan kendaraan baru ini pemiliknya berbeda,
+            // kosongkan agar Step 2 memuat pemilik kendaraan baru.
+            const ownerFromPreviousVehicle = current.owner.idCustomer
+                ? current.owner.idCustomer === current.vehicle.idCustomer
+                : Boolean(current.vehicle.customerNik) && current.owner.nik === current.vehicle.customerNik;
+            const ownerBelongsToNewVehicle = item.idcustomer
+                ? item.idcustomer === current.owner.idCustomer
+                : Boolean(item.personalidnumber) && item.personalidnumber === current.owner.nik;
+            const owner = ownerFromPreviousVehicle && !ownerBelongsToNewVehicle
+                ? {
+                    idCustomer: '', name: '', address: '', nik: '', province: '', birthDate: '', city: '', consumerCategory: '',
+                    district: '', phone1: '', phone2: '', village: '', npwp: '', socialMedia: 'Instagram',
+                    socialMediaInput: '', top: '', email: '',
+                }
+                : current.owner;
+            return {
+                ...current,
+                owner,
+                vehicle: {
+                    ...current.vehicle,
+                    plateNumber: item.noPolice || current.vehicle.plateNumber,
+                    engineNumber: item.noMachine || current.vehicle.engineNumber,
+                    chassisNumber: item.noChasis || current.vehicle.chassisNumber,
+                    vehicleType: vehicleTypeLabel(item) || current.vehicle.vehicleType,
+                    vehicleTypeId: item.idVehicleType || current.vehicle.vehicleTypeId,
+                    assemblyYear: item.yearManufactured ? String(item.yearManufactured) : current.vehicle.assemblyYear,
+                    color: item.nameColor || current.vehicle.color,
+                    colorId: item.idColor ? String(item.idColor) : current.vehicle.colorId,
+                    purchaseDealer: item.dealer || current.vehicle.purchaseDealer,
+                    purchaseDate: item.dateBuy ? String(item.dateBuy).slice(0, 10) : current.vehicle.purchaseDate,
+                    previousOdometer: item.lastKilometer != null && item.lastKilometer !== '' ? Math.round(Number(item.lastKilometer)) : current.vehicle.previousOdometer,
+                    serviceBookNumber: item.noServiceBook || current.vehicle.serviceBookNumber,
+                    qrCode: item.QRCode || current.vehicle.qrCode,
+                    idCustomer: item.idcustomer || '',
+                    customerNik: item.personalidnumber || '',
+                },
+            };
+        });
         setVehicleLocked(true);
         plateSearch.close();
         engineSearch.close();
@@ -1109,6 +1134,35 @@ export function ConsumerStep({ data, setData, errors }) {
             setNikLoading(false);
         }
     };
+
+    // Sama seperti SDMS: bila kendaraan di Step 1 dipilih dari
+    // saran/QR, identitas pemiliknya ikut terbawa dan Data Konsumen di
+    // langkah ini langsung dimuat dari customertab1 — lewat idcustomer
+    // bila ada, atau lewat NIK (LOV/nik) sebagai cadangan untuk hasil
+    // pencarian nopol yang idcustomer-nya kosong. Hanya berjalan bila
+    // Data Pemilik masih kosong, jadi pilihan manual tidak ditimpa.
+    const autoLoadStarted = useRef(false);
+    useEffect(() => {
+        if (autoLoadStarted.current) return;
+        const idCustomer = data.vehicle?.idCustomer;
+        const nik = data.vehicle?.customerNik;
+        if (idCustomer && idCustomer !== data.owner.idCustomer && !data.owner.name) {
+            autoLoadStarted.current = true;
+            fetchCustomer(idCustomer);
+        } else if (!idCustomer && nik && !data.owner.idCustomer && !data.owner.name) {
+            autoLoadStarted.current = true;
+            (async () => {
+                try {
+                    const response = await axios.get('/api/docs-proxy/LOV/nik', { params: { nik } });
+                    const found = parseLovList(response.data);
+                    if (found.length) await fetchCustomer(found[0].id);
+                } catch {
+                    // Diam saja: pencarian manual tetap tersedia.
+                }
+            })();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const resetOwner = () => {
         setData((current) => ({
