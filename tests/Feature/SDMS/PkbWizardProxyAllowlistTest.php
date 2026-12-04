@@ -77,6 +77,23 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_lcr_history_is_forwarded_with_frame_id()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/reception/pkb/historyLCR?idframe=MH1JFU117GK720664')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/reception/pkb/historyLCR')
+                && str_contains($request->url(), 'idframe=MH1JFU117GK720664');
+        });
+    }
+
     public function test_parameterized_jobsuggest_endpoint_builds_upstream_path()
     {
         Http::fake([

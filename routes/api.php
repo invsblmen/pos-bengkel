@@ -114,6 +114,11 @@ $pkbWizardGetProxy = [
     'reception/customertab1' => 'API/reception/customertab1',
     'reception/pkb/validateNik' => 'api/reception/pkb/validateNik',
     'loyalty/check-tier' => 'api/loyalty/check-tier',
+    // Langkah 3 - LCR
+    'lov/stepslcr' => 'api/lov/stepslcr',
+    'reception/pkb/checkLCR' => 'api/reception/pkb/checkLCR',
+    'reception/pkb/historyLCR' => 'api/reception/pkb/historyLCR',
+    'master/BookingSlot/ReadSlots' => 'api/master/BookingSlot/ReadSlots',
     // Langkah 4 - Riwayat Service
     'reception/VehicleServiceHistory' => 'api/reception/VehicleServiceHistory',
     // Langkah 5 - Suggest Pekerjaan
