@@ -113,6 +113,7 @@ $pkbWizardGetProxy = [
     'LOV/nik' => 'API/LOV/nik',
     'reception/customertab1' => 'API/reception/customertab1',
     'reception/pkb/validateNik' => 'api/reception/pkb/validateNik',
+    'loyalty/check-tier' => 'api/loyalty/check-tier',
     // Langkah 4 - Riwayat Service
     'reception/VehicleServiceHistory' => 'api/reception/VehicleServiceHistory',
     // Langkah 5 - Suggest Pekerjaan

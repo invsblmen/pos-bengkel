@@ -60,6 +60,23 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_loyalty_check_tier_is_forwarded_with_phone_number()
+    {
+        Http::fake([
+            '*' => Http::response(['point' => 9300], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/loyalty/check-tier?phonenumber=081331354082')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/loyalty/check-tier')
+                && str_contains($request->url(), 'phonenumber=081331354082');
+        });
+    }
+
     public function test_parameterized_jobsuggest_endpoint_builds_upstream_path()
     {
         Http::fake([
