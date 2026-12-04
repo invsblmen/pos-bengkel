@@ -431,6 +431,30 @@ const parseBooleanResponse = (payload) => {
     return null;
 };
 
+// Respons loyalty/check-tier (JSON): { status, message, data: [...] }.
+// Untuk nomor yang belum terdaftar Brompit, mobile_phone kosong dan
+// customer_name berisi pesan belum terdaftar; poin dan tier tetap ada.
+const parseLoyaltyResponse = (payload) => {
+    let obj = payload;
+    if (typeof obj === 'string') {
+        try {
+            obj = JSON.parse(obj);
+        } catch {
+            return null;
+        }
+    }
+    const item = Array.isArray(obj?.data) ? obj.data[0] : null;
+    if (!item) return null;
+    return {
+        name: item.customer_name || '',
+        registered: Boolean(item.mobile_phone),
+        points: item.loyalty_point_balance ?? 0,
+        tier: item.tier_name || '',
+        nextTier: item.tier_progression?.next_tier || '',
+        isMaxTier: item.tier_progression?.is_max_tier === 1,
+    };
+};
+
 // Pencarian nama konsumen ke LOV/customername SDMS (typeahead Data
 // Pemilik), pola yang sama dengan useVehicleSearch.
 function useCustomerSearch() {
@@ -980,6 +1004,8 @@ export function ConsumerStep({ data, setData, errors }) {
     const [customerLoading, setCustomerLoading] = useState(false);
     const [nikLoading, setNikLoading] = useState(false);
     const [isEmployee, setIsEmployee] = useState(false);
+    const [loyaltyLoading, setLoyaltyLoading] = useState(false);
+    const [loyaltyInfo, setLoyaltyInfo] = useState(null);
     const chainsLoaded = useRef(false);
 
     const loadChainFor = async (chain, region) => {
@@ -1211,6 +1237,30 @@ export function ConsumerStep({ data, setData, errors }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // Tombol Cek Loyalitas di Data Pembawa: cek tier Brompit/Hepigo
+    // dari nomor HP 1 pembawa, sama seperti SDMS (panel INFO LOYALTY).
+    const checkLoyalty = async () => {
+        const phone = (data.carrier.phone1 || '').trim();
+        if (!phone) {
+            toast.error('Isi No Handphone 1 pembawa dulu untuk cek loyalitas');
+            return;
+        }
+        setLoyaltyLoading(true);
+        try {
+            const response = await axios.get('/api/docs-proxy/loyalty/check-tier', { params: { phonenumber: phone } });
+            const info = parseLoyaltyResponse(response.data);
+            if (!info) {
+                toast.error('Hasil cek loyalitas tidak terbaca dari SDMS');
+                return;
+            }
+            setLoyaltyInfo(info);
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Gagal memeriksa loyalitas ke SDMS');
+        } finally {
+            setLoyaltyLoading(false);
+        }
+    };
+
     const resetOwner = () => {
         setData((current) => ({
             ...current,
@@ -1288,7 +1338,15 @@ export function ConsumerStep({ data, setData, errors }) {
                     <Field label="Nama Pembawa" required error={errors['carrier.name']}><Input value={data.carrier.name} onChange={(e) => setCarrier('name', e.target.value)} /></Field>
                     <Field label="Alamat" required error={errors['carrier.address']}><Input value={data.carrier.address} onChange={(e) => setCarrier('address', e.target.value)} /></Field>
                     <Field label="No Handphone 1" required error={errors['carrier.phone1']}>
-                        <div className="flex gap-2"><Input value={data.carrier.phone1} onChange={(e) => setCarrier('phone1', e.target.value)} /><button type="button" className="shrink-0 rounded-xl border border-slate-200 px-3 text-xs font-semibold dark:border-slate-700">Cek Loyalitas</button></div>
+                        <div className="flex gap-2"><Input value={data.carrier.phone1} onChange={(e) => { setCarrier('phone1', e.target.value); setLoyaltyInfo(null); }} /><button type="button" onClick={checkLoyalty} disabled={loyaltyLoading} className="shrink-0 rounded-xl border border-slate-200 px-3 text-xs font-semibold disabled:opacity-60 dark:border-slate-700">{loyaltyLoading ? 'Sedang memeriksa...' : 'Cek Loyalitas'}</button></div>
+                        {loyaltyInfo && (
+                            <div className="mt-2 space-y-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900">
+                                <p className="font-semibold tracking-wide text-slate-500">INFO LOYALTY</p>
+                                <p>Nama Customer: <span className="font-semibold">{loyaltyInfo.name}</span></p>
+                                <p>Hepigo Point: <span className="font-semibold">{new Intl.NumberFormat('id-ID').format(loyaltyInfo.points)}</span></p>
+                                <p>Tier Loyalitas: <span className="font-semibold">{loyaltyInfo.tier}</span>{!loyaltyInfo.isMaxTier && loyaltyInfo.nextTier ? <span className="text-slate-500"> (berikutnya: {loyaltyInfo.nextTier})</span> : null}</p>
+                            </div>
+                        )}
                     </Field>
                     {regionSelect('carrier', carrierRegions, 'province', 'Provinsi', errors['carrier.province'])}
                     <Field label="No Handphone 2"><Input value={data.carrier.phone2} onChange={(e) => setCarrier('phone2', e.target.value)} /></Field>
