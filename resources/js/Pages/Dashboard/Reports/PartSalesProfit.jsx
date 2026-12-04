@@ -388,7 +388,8 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
             </div>
 
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+                    <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white mb-4">
+                        <IconChartBar size={20} className="text-primary-500" />
                         Profit per Supplier
                     </h3>
                     <div className="overflow-x-auto">
