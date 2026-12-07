@@ -131,7 +131,7 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
-    public function test_service_history_post_is_forwarded_with_frame_and_engine_query()
+    public function test_dwh_service_history_post_is_forwarded()
     {
         Http::fake([
             '*' => Http::response([], 200),
@@ -139,14 +139,15 @@ class PkbWizardProxyAllowlistTest extends TestCase
 
         $this->actingAs($this->userWithPkbPermission());
 
-        $this->call('POST', '/api/docs-proxy/reception/VehicleServiceHistory?noka=JFU117GK720664&nosin=JFU1E1722156')
-            ->assertStatus(200);
+        $this->postJson('/api/docs-proxy/reception/vehicleservicehistory/dwh/history', [
+            'noka' => 'JFU117GK720664',
+            'nosin' => 'JFU1E1722156',
+        ])->assertStatus(200);
 
         Http::assertSent(function ($request) {
-            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/reception/VehicleServiceHistory')
+            return $request->url() === 'https://sdms.example.test:22000/api/reception/vehicleservicehistory/dwh/history'
                 && $request->method() === 'POST'
-                && str_contains($request->url(), 'noka=JFU117GK720664')
-                && str_contains($request->url(), 'nosin=JFU1E1722156');
+                && str_contains($request->body(), 'JFU117GK720664');
         });
     }
 
@@ -163,6 +164,11 @@ class PkbWizardProxyAllowlistTest extends TestCase
             ->assertStatus(404);
         $this->postJson('/api/docs-proxy/reception/pkb/jadwalservice', [])
             ->assertStatus(404);
+        // POST VehicleServiceHistory polos tidak dibuka: path-nya hanya
+        // terdaftar sebagai GET, jadi Laravel menjawab 405 dan tidak ada
+        // yang diteruskan ke SDMS.
+        $this->postJson('/api/docs-proxy/reception/VehicleServiceHistory', [])
+            ->assertStatus(405);
         // Jalur SDMS lain di luar allowlist tetap tidak terjangkau.
         $this->getJson('/api/docs-proxy/part/Shipment')
             ->assertStatus(404);
