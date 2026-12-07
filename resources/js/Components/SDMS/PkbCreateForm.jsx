@@ -1400,14 +1400,18 @@ const parseLcrSteps = (payload) => {
 // penanda Available; diringkas jadi ketersediaan per jam.
 const parseBookingSlots = (payload) => {
     if (typeof payload !== 'string') return [];
-    const doc = new DOMParser().parseFromString(payload, 'text/xml');
-    const els = (root, tag) => [...root.getElementsByTagNameNS('*', tag)];
+    // XML ReadSlots memakai namespace (elemen bersarang berawalan
+    // d3p1:) dan pencarian DOM berbasis namespace tidak dapat
+    // diandalkan di browser, jadi awalan namespace dibuang dulu dari
+    // string XML sebelum di-parse dengan pencarian tag biasa.
+    const clean = payload.replace(/<(\/?)[A-Za-z_][\w.-]*:/g, '<$1');
+    const doc = new DOMParser().parseFromString(clean, 'text/xml');
     const pad = (n) => String(n).padStart(2, '0');
-    return els(doc, 'BookingSlotStandardVM')
+    return [...doc.getElementsByTagName('BookingSlotStandardVM')]
         .map((block) => {
-            const text = (tag) => els(block, tag)[0]?.textContent ?? '';
-            const slots = els(block, 'BookingSlotVM');
-            const available = slots.filter((slot) => els(slot, 'Available')[0]?.textContent === '1').length;
+            const text = (tag) => block.getElementsByTagName(tag)[0]?.textContent ?? '';
+            const slots = [...block.getElementsByTagName('BookingSlotVM')];
+            const available = slots.filter((slot) => slot.getElementsByTagName('Available')[0]?.textContent === '1').length;
             return {
                 start: `${pad(text('StartHour'))}.${pad(text('StartMinute'))}`,
                 end: `${pad(text('EndHour'))}.${pad(text('EndMinute'))}`,
