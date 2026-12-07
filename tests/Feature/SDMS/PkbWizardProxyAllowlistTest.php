@@ -131,26 +131,6 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
-    public function test_dwh_service_history_post_is_forwarded()
-    {
-        Http::fake([
-            '*' => Http::response([], 200),
-        ]);
-
-        $this->actingAs($this->userWithPkbPermission());
-
-        $this->postJson('/api/docs-proxy/reception/vehicleservicehistory/dwh/history', [
-            'noka' => 'JFU117GK720664',
-            'nosin' => 'JFU1E1722156',
-        ])->assertStatus(200);
-
-        Http::assertSent(function ($request) {
-            return $request->url() === 'https://sdms.example.test:22000/api/reception/vehicleservicehistory/dwh/history'
-                && $request->method() === 'POST'
-                && str_contains($request->body(), 'JFU117GK720664');
-        });
-    }
-
     public function test_non_allowlisted_docs_proxy_paths_stay_closed()
     {
         Http::fake([
@@ -169,6 +149,8 @@ class PkbWizardProxyAllowlistTest extends TestCase
         // yang diteruskan ke SDMS.
         $this->postJson('/api/docs-proxy/reception/VehicleServiceHistory', [])
             ->assertStatus(405);
+        $this->postJson('/api/docs-proxy/reception/vehicleservicehistory/dwh/history', [])
+            ->assertStatus(404);
         // Jalur SDMS lain di luar allowlist tetap tidak terjangkau.
         $this->getJson('/api/docs-proxy/part/Shipment')
             ->assertStatus(404);

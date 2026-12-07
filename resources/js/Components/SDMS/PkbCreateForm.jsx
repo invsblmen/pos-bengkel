@@ -1443,7 +1443,7 @@ export function LcrStep({ data, setData, errors }) {
             } catch {
                 // Nilai tertangkap tetap dipakai.
             }
-            const frame = data.vehicle?.frameNumber;
+            const frame = String(data.vehicle?.chassisNumber || '').replace(/^MH1/i, '');
             if (frame) {
                 try {
                     const response = await axios.get('/api/docs-proxy/reception/pkb/checkLCR', { params: { norangka: frame } });
@@ -1531,15 +1531,91 @@ export function LcrStep({ data, setData, errors }) {
     );
 }
 
+// Satu baris riwayat servis SDMS -> kartu seperti tab Riwayat Service
+// SDMS: judul dari DescService, detail parts diratakan dari semua
+// service dalam kunjungan itu untuk popup Detail Service & Parts.
+const mapServiceHistoryRow = (row) => {
+    const services = row?.Detail?.Services || [];
+    return {
+        id: row?.IdVehicleServiceHistory,
+        title: services.map((service) => service.DescService).filter(Boolean).join(', ') || '-',
+        location: row?.Location || '',
+        km: row?.Km ?? 0,
+        date: formatServiceDate(row?.ServiceDate),
+        mechanic: row?.MechanicName || '',
+        jobSuggest: row?.JobSuggest || '',
+        parts: services.flatMap((service) => (service.Parts || []).map((part) => ({
+            name: part.DescPart || '-',
+            qty: part.Qty ?? 0,
+            unit: part.Satuan || '',
+        }))),
+    };
+};
+
+// '2026-11-19T00:00:00' -> '19-11-2026' seperti tampilan SDMS.
+const formatServiceDate = (value) => {
+    if (!value) return '-';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value).slice(0, 10);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()}`;
+};
+
 export function ServiceHistoryStep({ data }) {
-    const histories = data.serviceHistory || [];
-    if (!histories.length) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Belum ada riwayat servis untuk kendaraan ini.</div>;
+    const [histories, setHistories] = useState(null);
+    const [loadError, setLoadError] = useState(false);
+    const [openIndex, setOpenIndex] = useState(null);
+    const frame = String(data.vehicle?.chassisNumber || '').replace(/^MH1/i, '');
+
+    // Riwayat dimuat dari GET VehicleServiceHistory dengan filter
+    // NoRangka (nomor rangka tanpa awalan MH1), persis panggilan tab
+    // Riwayat Service SDMS. Perhatian: endpoint ini hanya menjawab
+    // benar lewat panggilan JSON (axios) - jalur XML-nya rusak di
+    // server SDMS.
+    useEffect(() => {
+        if (!frame) {
+            setHistories([]);
+            return;
+        }
+        let cancelled = false;
+        (async () => {
+            try {
+                const response = await axios.get('/api/docs-proxy/reception/VehicleServiceHistory', {
+                    params: { page: 1, size: 1000, filterData: JSON.stringify({ NoRangka: frame }) },
+                });
+                const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+                const rows = Array.isArray(payload?.Result) ? payload.Result : [];
+                if (!cancelled) setHistories(rows.map(mapServiceHistoryRow));
+            } catch {
+                if (!cancelled) {
+                    setHistories([]);
+                    setLoadError(true);
+                }
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [frame]);
+
+    if (histories === null) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Memuat riwayat servis...</div>;
+    if (!histories.length) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">{loadError ? 'Riwayat servis tidak dapat dimuat dari SDMS.' : 'Belum ada riwayat servis untuk kendaraan ini.'}</div>;
     return (
         <div className="grid gap-3">
             {histories.map((item, index) => (
-                <article key={item.id || index} className="flex items-center justify-between rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-                    <div><h3 className="font-semibold text-slate-900 dark:text-white">{item.title}</h3><p className="mt-1 text-xs text-slate-500">{item.location || '-'} • {item.km || 0} KM • {item.date || '-'}</p><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Mekanik: {item.mechanic || '-'} • Job Suggest: {item.jobSuggest || '-'}</p></div>
-                    <button type="button" className="rounded-xl border border-slate-200 p-2"><IconChevronRight size={18} /></button>
+                <article key={item.id || index} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
+                    <div className="flex items-center justify-between gap-3">
+                        <div><h3 className="font-semibold text-slate-900 dark:text-white">{item.title}</h3><p className="mt-1 text-xs text-slate-500">Lokasi Servis: {item.location || '-'} • {item.km || 0} KM • {item.date || '-'}</p><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Mekanik: {item.mechanic || '-'} • Job Suggest: {item.jobSuggest || '-'}</p></div>
+                        <button type="button" onClick={() => setOpenIndex(openIndex === index ? null : index)} className="rounded-xl border border-slate-200 p-2" aria-label="Detail Service & Parts"><IconChevronRight size={18} /></button>
+                    </div>
+                    {openIndex === index && (
+                        <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+                            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Detail Service & Parts</p>
+                            {item.parts.length ? (
+                                <table className="w-full text-sm"><thead><tr className="text-left text-xs uppercase text-slate-500"><th className="py-1 pr-3">Parts</th><th className="py-1 pr-3">Qty</th><th className="py-1">Satuan</th></tr></thead>
+                                    <tbody>{item.parts.map((part, partIndex) => <tr key={partIndex} className="border-t border-slate-100 dark:border-slate-800"><td className="py-1.5 pr-3">{part.name}</td><td className="py-1.5 pr-3">{part.qty}</td><td className="py-1.5">{part.unit}</td></tr>)}</tbody>
+                                </table>
+                            ) : <p className="text-sm text-slate-500">No records found</p>}
+                        </div>
+                    )}
                 </article>
             ))}
         </div>

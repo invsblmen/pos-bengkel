@@ -81,28 +81,24 @@ Route::post('/docs-proxy/reception/Pkb', function (Request $request) {
     return $controller->proxy($request, 'api/reception/Pkb');
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
-// Endpoint POST tambahan untuk wizard yang bersifat baca walau memakai
-// POST, dibuka atas keputusan pemilik aplikasi: checkQrCode (kode QR ->
-// data kendaraan, dipakai tombol QR Code di formulir) dan
-// vehicleservicehistory/dwh/history (riwayat servis per kendaraan dari
-// data warehouse, dipakai langkah Riwayat Service).
+// Satu-satunya endpoint POST tambahan untuk wizard: checkQrCode bersifat
+// baca (kode QR -> data kendaraan) walau memakai POST, dan memang dipakai
+// tombol QR Code di formulir. Dibuka atas keputusan pemilik aplikasi.
+// (vehicleservicehistory/dwh/history sempat dibuka lalu dicabut lagi:
+// sumber riwayat servis ternyata GET VehicleServiceHistory biasa.)
 Route::post('/docs-proxy/reception/qrcode/checkQrCode', function (Request $request) {
     $controller = app(ApiProxyController::class);
     return $controller->proxy($request, 'api/reception/qrcode/checkQrCode');
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
-Route::post('/docs-proxy/reception/vehicleservicehistory/dwh/history', function (Request $request) {
-    $controller = app(ApiProxyController::class);
-    return $controller->proxy($request, 'api/reception/vehicleservicehistory/dwh/history');
-})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
 // Allowlist GET tambahan untuk wizard pembuatan PKB: endpoint referensi dan
 // lookup yang dipakai langkah-langkah formulir PKB di SDMS (sumber: koleksi
 // Postman project, folder "PKB/Create PKB"). Hanya GET yang dibuka di sini.
 // Endpoint tulis lain yang juga dipakai wizard - PUT
-// reception/vehicleidentification/validate dan POST
-// reception/pkb/jadwalservice - sengaja TIDAK dibuka; membuka mereka
-// perlu keputusan terpisah.
+// reception/vehicleidentification/validate, POST reception/pkb/jadwalservice,
+// POST reception/vehicleservicehistory/dwh/history - sengaja TIDAK dibuka;
+// membuka mereka perlu keputusan terpisah.
 $pkbWizardGetProxy = [
     // Langkah 1 - Data Kendaraan
     'lov/color' => 'api/lov/color',
