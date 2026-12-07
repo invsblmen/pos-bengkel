@@ -131,6 +131,25 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_service_history_post_is_forwarded_with_frame_and_engine_query()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->call('POST', '/api/docs-proxy/reception/VehicleServiceHistory?noka=JFU117GK720664&nosin=JFU1E1722156')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/reception/VehicleServiceHistory')
+                && $request->method() === 'POST'
+                && str_contains($request->url(), 'noka=JFU117GK720664')
+                && str_contains($request->url(), 'nosin=JFU1E1722156');
+        });
+    }
+
     public function test_non_allowlisted_docs_proxy_paths_stay_closed()
     {
         Http::fake([
@@ -139,7 +158,7 @@ class PkbWizardProxyAllowlistTest extends TestCase
 
         $this->actingAs($this->userWithPkbPermission());
 
-        // Endpoint tulis wizard selain checkQrCode tidak dibuka.
+        // Endpoint tulis wizard selain POST baca yang dibuka di atas tidak dibuka.
         $this->putJson('/api/docs-proxy/reception/vehicleidentification/validate', [])
             ->assertStatus(404);
         $this->postJson('/api/docs-proxy/reception/pkb/jadwalservice', [])
