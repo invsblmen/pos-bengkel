@@ -134,6 +134,8 @@ $pkbWizardGetProxy = [
     'lov/RemPartOli' => 'api/lov/RemPartOli',
     'lov/RemPartAvailable' => 'api/lov/RemPartAvailable',
     'lov/RemPartByVehicle' => 'api/lov/RemPartByVehicle',
+    'reception/Part/GetListPartByCategory' => 'api/reception/Part/GetListPartByCategory',
+    'master/MasterProduct/GetProductByCategory' => 'api/master/MasterProduct/GetProductByCategory',
     // Langkah 7 - Pekerjaan
     'reception/GroupService' => 'api/reception/GroupService',
     'reception/ProductCategory/Services/Detail' => 'api/reception/ProductCategory/Services/Detail',

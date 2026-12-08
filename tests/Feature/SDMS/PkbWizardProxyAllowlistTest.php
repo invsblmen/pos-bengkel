@@ -216,6 +216,40 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_part_list_by_category_is_forwarded()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/reception/Part/GetListPartByCategory?category=1101&param=Oli&page=1')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/reception/Part/GetListPartByCategory')
+                && str_contains($request->url(), 'category=1101');
+        });
+    }
+
+    public function test_product_by_category_is_forwarded()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/master/MasterProduct/GetProductByCategory?idcategory=1101&param=Oli&page=1')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/master/MasterProduct/GetProductByCategory')
+                && str_contains($request->url(), 'idcategory=1101');
+        });
+    }
+
     public function test_non_allowlisted_docs_proxy_paths_stay_closed()
     {
         Http::fake([
