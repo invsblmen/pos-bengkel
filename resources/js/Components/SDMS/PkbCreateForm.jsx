@@ -1693,7 +1693,7 @@ const mapCadRow = (row, previous) => {
         partCode: prev?.partCode || '',
         idtemplatedet: row?.idtemplatedet || '',
         iddocument: row?.iddocument || '',
-        idcategory: row?.idcategory || '',
+        category: row?.category || '',
     };
 };
 
@@ -1758,11 +1758,11 @@ export function CadStep({ data, setData, onSavePrint, saving = false }) {
                     });
                     // Opsi picker per baris, seperti tab CAD SDMS: satu
                     // panggilan RemPartAvailable per kategori baris.
-                    const entries = await Promise.all(rows.filter((row) => row.idcategory).map(async (row) => {
+                    const entries = await Promise.all(rows.filter((row) => row.category).map(async (row) => {
                         const partName = row.partdescription || row.idpart || row.idcadproduct || '';
                         try {
                             const res = await axios.get('/api/docs-proxy/lov/RemPartAvailable', {
-                                params: { param: '', vehicleType: typeCode, idcategory: row.idcategory },
+                                params: { param: '', vehicleType: typeCode, idcategory: row.category },
                             });
                             const payloadLov = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
                             const list = Array.isArray(payloadLov) ? payloadLov : (Array.isArray(payloadLov?.Result) ? payloadLov.Result : []);
