@@ -1697,8 +1697,37 @@ const mapCadRow = (row, previous) => {
     };
 };
 
+// Combobox kode part CAD: opsi dimuat sekali per baris dari
+// GET lov/RemPartAvailable (param kosong, vehicleType=kode tipe,
+// idcategory=kategori baris) — persis panggilan tab CAD SDMS, yang
+// responsnya berisi daftar part tersedia per kategori (Key = kode
+// part, Value = "KODE - NAMA"). Opsi datalist memakai Key sebagai
+// value sehingga pilihan mengisi kode part saja; ketik bebas tetap
+// bisa untuk part di luar daftar.
+function CadPartCodeInput({ row, options, onChange }) {
+    const listId = `cad-part-options-${(row.part || '').replace(/[^a-z0-9]+/gi, '-')}`;
+    return (
+        <div>
+            <Input
+                value={row.partCode}
+                onChange={(e) => onChange(e.target.value)}
+                placeholder="Insert part name"
+                list={options.length ? listId : undefined}
+            />
+            {options.length > 0 && (
+                <datalist id={listId}>
+                    {options.map((option) => (
+                        <option key={option.code} value={option.code}>{option.name}</option>
+                    ))}
+                </datalist>
+            )}
+        </div>
+    );
+}
+
 export function CadStep({ data, setData, onSavePrint, saving = false }) {
     const [loadingCad, setLoadingCad] = useState(false);
+    const [lovByPart, setLovByPart] = useState({});
     const cadKeyRef = useRef('');
     const typeCode = data.vehicle?.vehicleTypeId || '';
 
@@ -1707,7 +1736,9 @@ export function CadStep({ data, setData, onSavePrint, saving = false }) {
     // Pilihan kondisi/kode part yang sudah diisi pengguna dipertahankan
     // untuk item yang sama. Bila endpoint gagal/kosong, baris bawaan
     // formulir tetap dipakai. LOV produk CAD (template-cad-lov-product)
-    // di dealer ini membalas [], jadi kode part tetap teks bebas.
+    // di dealer ini membalas [], jadi saran kode part diambil dari LOV
+    // RemPartAvailable dengan param kosong; memilih saran mengisi
+    // kode part-nya saja dan ketik bebas tetap bisa (combobox datalist).
     useEffect(() => {
         if (!typeCode || cadKeyRef.current === typeCode) return;
         cadKeyRef.current = typeCode;
@@ -1725,6 +1756,27 @@ export function CadStep({ data, setData, onSavePrint, saving = false }) {
                         const previous = new Map((current.cad || []).map((row) => [row.part, row]));
                         return { ...current, cad: rows.map((row) => mapCadRow(row, previous)) };
                     });
+                    // Opsi picker per baris, seperti tab CAD SDMS: satu
+                    // panggilan RemPartAvailable per kategori baris.
+                    const entries = await Promise.all(rows.filter((row) => row.idcategory).map(async (row) => {
+                        const partName = row.partdescription || row.idpart || row.idcadproduct || '';
+                        try {
+                            const res = await axios.get('/api/docs-proxy/lov/RemPartAvailable', {
+                                params: { param: '', vehicleType: typeCode, idcategory: row.idcategory },
+                            });
+                            const payloadLov = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+                            const list = Array.isArray(payloadLov) ? payloadLov : (Array.isArray(payloadLov?.Result) ? payloadLov.Result : []);
+                            return [partName, list.map((item) => {
+                                const label = String(item?.Value ?? '').trim();
+                                const code = String(item?.Key ?? label.split(' - ')[0] ?? '').trim();
+                                const splitAt = label.indexOf(' - ');
+                                return { code, name: splitAt > 0 ? label.slice(splitAt + 3).trim() : '' };
+                            }).filter((option) => option.code)];
+                        } catch {
+                            return [partName, []];
+                        }
+                    }));
+                    if (!cancelled && entries.length) setLovByPart(Object.fromEntries(entries));
                 }
             } catch {
                 // Abaikan: baris bawaan formulir tetap tampil.
@@ -1745,7 +1797,7 @@ export function CadStep({ data, setData, onSavePrint, saving = false }) {
             <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th className="px-4 py-3 text-left">Part</th><th className="px-4 py-3 text-left">Condition</th><th className="px-4 py-3 text-left">Kode Part</th></tr></thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">{data.cad.map((row, index) => (
-                        <tr key={row.part}><td className="px-4 py-3 font-medium">{row.part}</td><td className="px-4 py-3"><div className="flex gap-4">{['OK', 'Warning', 'Not OK'].map((condition) => <label key={condition} className="inline-flex items-center gap-1.5"><input type="radio" name={`cad-${index}`} checked={row.condition === condition} onChange={() => setCad(index, 'condition', condition)} /> {condition}</label>)}</div></td><td className="px-4 py-3"><Input value={row.partCode} onChange={(e) => setCad(index, 'partCode', e.target.value)} placeholder="Insert part name" /></td></tr>
+                        <tr key={row.part}><td className="px-4 py-3 font-medium">{row.part}</td><td className="px-4 py-3"><div className="flex gap-4">{['OK', 'Warning', 'Not OK'].map((condition) => <label key={condition} className="inline-flex items-center gap-1.5"><input type="radio" name={`cad-${index}`} checked={row.condition === condition} onChange={() => setCad(index, 'condition', condition)} /> {condition}</label>)}</div></td><td className="px-4 py-3"><CadPartCodeInput row={row} options={lovByPart[row.part] || []} onChange={(value) => setCad(index, 'partCode', value)} /></td></tr>
                     ))}</tbody>
                 </table>
             </div>
