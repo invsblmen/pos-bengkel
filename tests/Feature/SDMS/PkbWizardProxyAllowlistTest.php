@@ -182,6 +182,40 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_rempart_oli_is_forwarded_with_vehicle_and_category()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/lov/RemPartOli?param=Oli&vehicleType=HA1')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/lov/RemPartOli')
+                && str_contains($request->url(), 'vehicleType=HA1');
+        });
+    }
+
+    public function test_rempart_by_vehicle_is_forwarded_with_category()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/lov/RemPartByVehicle?idcategory=1101&vehicleType=HA1&param=Oli')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/lov/RemPartByVehicle')
+                && str_contains($request->url(), 'idcategory=1101');
+        });
+    }
+
     public function test_non_allowlisted_docs_proxy_paths_stay_closed()
     {
         Http::fake([

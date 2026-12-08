@@ -131,6 +131,9 @@ $pkbWizardGetProxy = [
     'template-cad-lov-product' => 'api/template-cad-lov-product',
     'reception/Cad/getdatatemplate' => 'api/reception/Cad/getdatatemplate',
     'reception/Cad/getPartCad' => 'api/reception/Cad/getPartCad',
+    'lov/RemPartOli' => 'api/lov/RemPartOli',
+    'lov/RemPartAvailable' => 'api/lov/RemPartAvailable',
+    'lov/RemPartByVehicle' => 'api/lov/RemPartByVehicle',
     // Langkah 7 - Pekerjaan
     'reception/GroupService' => 'api/reception/GroupService',
     'reception/ProductCategory/Services/Detail' => 'api/reception/ProductCategory/Services/Detail',
