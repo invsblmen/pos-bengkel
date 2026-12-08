@@ -1952,6 +1952,24 @@ export default function PkbCreateForm({
         }));
     };
 
+    // Pesan error validasi langsung hilang begitu field-nya diperbaiki.
+    // Sebelumnya errors hanya dihitung ulang saat Next/submit ditekan,
+    // jadi pesan lama tetap tampil walau field sudah benar (perilaku lama
+    // di semua step). Hanya berjalan bila sudah ada error, supaya mengetik
+    // pertama kali tidak memicu validasi; dan setErrors fungsional dengan
+    // penjaga "same" supaya tidak ada render berulang.
+    useEffect(() => {
+        setErrors((current) => {
+            if (Object.keys(current).length === 0) return current;
+            const nextErrors = {};
+            [0, 1, 2].forEach((step) => Object.assign(nextErrors, collectErrors(step)));
+            const same =
+                Object.keys(nextErrors).length === Object.keys(current).length &&
+                Object.keys(nextErrors).every((key) => current[key] === nextErrors[key]);
+            return same ? current : nextErrors;
+        });
+    }, [data]);
+
     const goNext = () => {
         if (!validateStep(activeStep)) return;
         if (activeStep === 4) applySuggestionsToJobs();
