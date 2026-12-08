@@ -1680,17 +1680,72 @@ export function SuggestionStep({ data, setData }) {
     );
 }
 
+// Satu baris getdatatemplate -> baris checklist CAD. Template yang
+// berlaku di dealer ini "HSCS 2025"; endpoint mengembalikan subset
+// item yang berlaku untuk tipe kendaraan yang diminta (mis. HA1 ->
+// 10 item, tanpa RANTAI). idpart/partdescription berisi nama item.
+const mapCadRow = (row, previous) => {
+    const part = row?.partdescription || row?.idpart || row?.idcadproduct || '';
+    const prev = previous?.get(part);
+    return {
+        part,
+        condition: prev?.condition || 'Warning',
+        partCode: prev?.partCode || '',
+        idtemplatedet: row?.idtemplatedet || '',
+        iddocument: row?.iddocument || '',
+        idcategory: row?.idcategory || '',
+    };
+};
+
 export function CadStep({ data, setData, onSavePrint, saving = false }) {
+    const [loadingCad, setLoadingCad] = useState(false);
+    const cadKeyRef = useRef('');
+    const typeCode = data.vehicle?.vehicleTypeId || '';
+
+    // Checklist dimuat dari GET reception/Cad/getdatatemplate dengan
+    // idvehicle = kode tipe kendaraan, persis sumber tab CAD SDMS.
+    // Pilihan kondisi/kode part yang sudah diisi pengguna dipertahankan
+    // untuk item yang sama. Bila endpoint gagal/kosong, baris bawaan
+    // formulir tetap dipakai. LOV produk CAD (template-cad-lov-product)
+    // di dealer ini membalas [], jadi kode part tetap teks bebas.
+    useEffect(() => {
+        if (!typeCode || cadKeyRef.current === typeCode) return;
+        cadKeyRef.current = typeCode;
+        let cancelled = false;
+        (async () => {
+            setLoadingCad(true);
+            try {
+                const response = await axios.get('/api/docs-proxy/reception/Cad/getdatatemplate', {
+                    params: { idvehicle: typeCode },
+                });
+                const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+                const rows = Array.isArray(payload) ? payload : (Array.isArray(payload?.Result) ? payload.Result : []);
+                if (!cancelled && rows.length) {
+                    setData((current) => {
+                        const previous = new Map((current.cad || []).map((row) => [row.part, row]));
+                        return { ...current, cad: rows.map((row) => mapCadRow(row, previous)) };
+                    });
+                }
+            } catch {
+                // Abaikan: baris bawaan formulir tetap tampil.
+            } finally {
+                if (!cancelled) setLoadingCad(false);
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [typeCode]);
+
     const setCad = (index, key, value) => setData((current) => ({
         ...current,
         cad: current.cad.map((row, rowIndex) => rowIndex === index ? { ...row, [key]: value } : row),
     }));
     return (
         <div className="space-y-4">
+            {loadingCad && <p className="text-sm text-slate-500">Memuat checklist CAD...</p>}
             <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th className="px-4 py-3 text-left">Part</th><th className="px-4 py-3 text-left">Condition</th><th className="px-4 py-3 text-left">Kode Part</th></tr></thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">{data.cad.map((row, index) => (
-                        <tr key={row.part}><td className="px-4 py-3 font-medium">{row.part}</td><td className="px-4 py-3"><div className="flex gap-4">{['OK', 'Warning', 'Not OK'].map((condition) => <label key={condition} className="inline-flex items-center gap-1.5"><input type="radio" name={`cad-${index}`} checked={row.condition === condition} onChange={() => setCad(index, 'condition', condition)} /> {condition}</label>)}</div></td><td className="px-4 py-3"><Input list={`cad-parts-${index}`} value={row.partCode} onChange={(e) => setCad(index, 'partCode', e.target.value)} placeholder="Insert part name" /><datalist id={`cad-parts-${index}`}><option value="ASLI AHASS" /><option value="OLI MPX 1" /><option value="BUSI DENSO" /></datalist></td></tr>
+                        <tr key={row.part}><td className="px-4 py-3 font-medium">{row.part}</td><td className="px-4 py-3"><div className="flex gap-4">{['OK', 'Warning', 'Not OK'].map((condition) => <label key={condition} className="inline-flex items-center gap-1.5"><input type="radio" name={`cad-${index}`} checked={row.condition === condition} onChange={() => setCad(index, 'condition', condition)} /> {condition}</label>)}</div></td><td className="px-4 py-3"><Input value={row.partCode} onChange={(e) => setCad(index, 'partCode', e.target.value)} placeholder="Insert part name" /></td></tr>
                     ))}</tbody>
                 </table>
             </div>
