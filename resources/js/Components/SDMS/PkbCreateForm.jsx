@@ -1622,11 +1622,54 @@ export function ServiceHistoryStep({ data }) {
     );
 }
 
+// Satu baris JobSuggestService -> baris tabel saran. Bentuk respons
+// non-kosong belum pernah tertangkap (di dealer ini endpoint selalu
+// membalas [] pada semua kilometer yang dicoba), jadi pemetaan dibuat
+// toleran terhadap nama field yang umum.
+const mapSuggestionRow = (row, index) => ({
+    id: row?.Id ?? row?.id ?? row?.IdJobSuggest ?? index,
+    name: row?.DescService ?? row?.JobName ?? row?.Name ?? row?.Description ?? row?.NamaPekerjaan ?? '-',
+    price: Number(row?.Price ?? row?.Harga ?? row?.Amount ?? row?.TotalPrice ?? 0) || 0,
+    selected: false,
+});
+
 export function SuggestionStep({ data, setData }) {
     const suggestions = data.suggestions || [];
+    const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+    const suggestKeyRef = useRef('');
+    const typeCode = data.vehicle?.vehicleTypeId || '';
+    const odometer = data.vehicle?.odometer || '';
+
+    // Saran pekerjaan dimuat dari JobSuggestService berdasarkan kode
+    // tipe kendaraan + kilometer berjalan, persis tab Suggest
+    // Pekerjaan SDMS. Dimuat ulang bila kendaraan/kilometer berubah.
+    useEffect(() => {
+        const key = `${typeCode}|${odometer}`;
+        if (!typeCode || suggestKeyRef.current === key) return;
+        suggestKeyRef.current = key;
+        let cancelled = false;
+        (async () => {
+            setLoadingSuggestions(true);
+            try {
+                const response = await axios.get('/api/docs-proxy/reception/service/JobSuggestService', {
+                    params: { idVehicle: typeCode, kilometer: Number(odometer) || 0 },
+                });
+                const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+                const rows = Array.isArray(payload) ? payload : (Array.isArray(payload?.Result) ? payload.Result : []);
+                if (!cancelled) setData((current) => ({ ...current, suggestions: rows.map(mapSuggestionRow) }));
+            } catch {
+                if (!cancelled) setData((current) => ({ ...current, suggestions: [] }));
+            } finally {
+                if (!cancelled) setLoadingSuggestions(false);
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [typeCode, odometer, setData]);
+
     const allSelected = suggestions.length > 0 && suggestions.every((item) => item.selected);
     const toggleAll = (checked) => setData((current) => ({ ...current, suggestions: current.suggestions.map((item) => ({ ...item, selected: checked })) }));
     const toggle = (index, checked) => setData((current) => ({ ...current, suggestions: current.suggestions.map((item, itemIndex) => itemIndex === index ? { ...item, selected: checked } : item) }));
+    if (loadingSuggestions && !suggestions.length) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Memuat saran pekerjaan...</div>;
     if (!suggestions.length) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Tidak ada saran pekerjaan.</div>;
     return (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
