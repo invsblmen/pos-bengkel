@@ -271,6 +271,26 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_insert_new_customer_post_is_forwarded_with_json_body()
+    {
+        Http::fake([
+            '*' => Http::response(['idcustomer' => 'DMS0006171/2021'], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->postJson('/api/docs-proxy/reception/Cad/insertNewCustomer', [
+            'idvehicle' => '8138fe73-2e2a-41c3-bea0-9f1abdd728b4',
+            'TabKendaraan' => ['noPolice' => 'AG 3912 CH'],
+        ])->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://sdms.example.test:22000/api/reception/Cad/insertNewCustomer'
+                && $request->method() === 'POST'
+                && str_contains($request->body(), 'AG 3912 CH');
+        });
+    }
+
     public function test_cetak_cad_pdf_is_forwarded_with_idmpmcad()
     {
         Http::fake([

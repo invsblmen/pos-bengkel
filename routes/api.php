@@ -101,6 +101,15 @@ Route::post('/docs-proxy/reception/Cad/insertCadPrint', function (Request $reque
     return $controller->proxy($request, 'api/reception/Cad/insertCadPrint');
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
+// insertNewCustomer adalah langkah pertama alur Save and Print CAD di
+// SDMS: ia mendaftarkan draf PKB (TabKendaraan + TabDataKonsumen) dan
+// insertCadPrint gagal (HTTP 500 dari SDMS) tanpanya. Sama-sama bagian
+// dari alur simpan CAD yang disetujui pemilik aplikasi.
+Route::post('/docs-proxy/reception/Cad/insertNewCustomer', function (Request $request) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/reception/Cad/insertNewCustomer');
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
 
 // Allowlist GET tambahan untuk wizard pembuatan PKB: endpoint referensi dan
 // lookup yang dipakai langkah-langkah formulir PKB di SDMS (sumber: koleksi
