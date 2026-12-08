@@ -51,7 +51,8 @@ const initialData = (initialValue = {}) => ({
     vehicle: {
         plateNumber: '', engineNumber: '', chassisNumber: '', vehicleType: '', vehicleTypeId: '', assemblyYear: '',
         color: '', colorId: '', purchaseDealer: '', purchaseDate: '', odometer: '', qrCode: '', serviceBookNumber: '',
-        previousOdometer: 0, fuelIndicator: '1/2', idVehicle: '', idCustomer: '', customerNik: '', ...initialValue.vehicle,
+        previousOdometer: 0, fuelIndicator: '1/2', idVehicle: '', idCustomer: '', customerNik: '',
+        twoDigitMotor: '', typeDescription: '', typeMarketName: '', idVehide: '', customerType: '', ...initialValue.vehicle,
     },
     owner: {
         idCustomer: '', name: '', address: '', nik: '', province: '', birthDate: '', city: '', consumerCategory: '',
@@ -153,6 +154,9 @@ const normalizeVehicleItem = (item) => ({
     QRCode: pickField(item, 'QRCode', 'QrCode', 'qrCode'),
     idcustomer: pickField(item, 'idcustomer', 'IdCustomer'),
     idVehicle: pickField(item, 'idVehicle', 'IdVehicle'),
+    IdTwoDigitMotor: pickField(item, 'IdTwoDigitMotor'),
+    idVehide: pickField(item, 'idVehide', 'IdVehide'),
+    customerType: pickField(item, 'customerType', 'CustomerType'),
     personalidnumber: pickField(item, 'personalidnumber', 'PersonalIdNumber'),
 });
 
@@ -712,6 +716,11 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
                     qrCode: item.QRCode || current.vehicle.qrCode,
                     idCustomer: item.idcustomer || '',
                     idVehicle: item.idVehicle || current.vehicle.idVehicle,
+                    twoDigitMotor: item.IdTwoDigitMotor || current.vehicle.twoDigitMotor,
+                    typeDescription: item.description || current.vehicle.typeDescription,
+                    typeMarketName: item.marketName || current.vehicle.typeMarketName,
+                    idVehide: item.idVehide || current.vehicle.idVehide,
+                    customerType: item.customerType || current.vehicle.customerType,
                     customerNik: item.personalidnumber || '',
                 },
             };
@@ -2000,10 +2009,123 @@ export default function PkbCreateForm({
         return () => { cancelled = true; };
     }, [cadTypeCode]);
 
-    // Save and Print CAD persis alur SDMS: POST reception/Cad/insertCadPrint
-    // (membuat record CAD, membalas idmpmcad) lalu buka PDF
-    // print_CAD/CetakCAD untuk dicetak. Klik berikutnya sesudah tersimpan
-    // mengirim idmpmcad yang sama (memperbarui record yang sama).
+    // Save and Print CAD persis alur SDMS: (1) POST
+    // reception/Cad/insertNewCustomer mendaftarkan draf (TabKendaraan +
+    // TabDataKonsumen disusun dari Step 1-2), (2) POST
+    // reception/Cad/insertCadPrint membuat record CAD dan membalas
+    // idmpmcad, (3) PDF print_CAD/CetakCAD dibuka untuk dicetak.
+    // Kode part terpilih dikirim sebagai singleValuePart berbentuk
+    // OBJEK { Key, Value } seperti model SDMS — string kode polos
+    // membuat server SDMS membalas HTTP 500.
+    const buildCadDraft = () => {
+        const v = data.vehicle || {};
+        const o = data.owner || {};
+        const c = data.carrier || {};
+        const fuelMap = { '0': '0', '1/4': '0.25', '1/2': '0.5', '3/4': '0.75', Full: '1' };
+        const numOrNull = (value) => {
+            const n = Number(value);
+            return value === '' || value == null || Number.isNaN(n) ? null : n;
+        };
+        return {
+            IsDGI: null,
+            NoWorkOrderDGI: null,
+            IdPkb: null,
+            IdTypePkb: 1,
+            idcustomer: null,
+            idvehicle: v.idVehicle || '',
+            TabKendaraan: {
+                idVehicle: v.idVehicle || '',
+                noPolice: v.plateNumber || '',
+                noMachine: v.engineNumber || '',
+                noChasis: v.chassisNumber || '',
+                idVehicleType: v.vehicleTypeId || '',
+                nameVehicleType: v.vehicleType || '',
+                idColor: numOrNull(v.colorId),
+                nameColor: v.color || '',
+                yearManufactured: numOrNull(v.assemblyYear),
+                dealer: v.purchaseDealer || '',
+                dateBuy: v.purchaseDate || null,
+                noServiceBook: v.serviceBookNumber || '',
+                lastKilometer: Number(v.previousOdometer) || 0,
+                fuel: fuelMap[v.fuelIndicator] || '0.5',
+                kilometer: v.odometer === '' || v.odometer == null ? '' : String(v.odometer),
+                lastKilometerKpb: 0,
+                idPembawa: c.idParty || null,
+                customerType: v.customerType || 'Old',
+                idcustomer: v.idCustomer || '',
+                isFormValid: true,
+                IdTwoDigitMotor: v.twoDigitMotor || '',
+                name1: o.name || '',
+                name2: '',
+                personalidnumber: v.customerNik || o.nik || '',
+                isMarketTreatment: false,
+                isInternalPUD: true,
+                isEdit: false,
+                isQRCodeInput: Boolean(v.qrCode),
+                QRCode: v.qrCode || '',
+                idkoreksi: '',
+                serialnumber: [],
+                idparrol: null,
+                dealerObj: { id: null, name: null, Key: null, Value: null },
+                description: v.typeDescription || '',
+                marketName: v.typeMarketName || '',
+                idVehide: v.idVehide || '',
+            },
+            TabDataKonsumen: {
+                idCustomer: o.idCustomer || v.idCustomer || '',
+                name1: o.name || '',
+                name2: '',
+                dtob: o.birthDate || null,
+                taxIdNumber: null,
+                cellphone1: o.phone1 || '',
+                cellphone2: o.phone2 || '',
+                privatemail: o.email || '',
+                status: 0,
+                personalidnumber: o.nik || '',
+                CustType: numOrNull(o.consumerCategory),
+                address1: o.address || '',
+                address2: '',
+                province: o.province || '',
+                city: o.city || '',
+                district: o.district || '',
+                village: o.village || '',
+                amount: null,
+                idSosmed: null,
+                typeParty: 0,
+                npwp: o.npwp || null,
+                username: null,
+                Sosmed: null,
+                isCarrierEqualsCustomer: Boolean(c.sameAsOwner),
+                isEdit: false,
+                isPerson: true,
+                pembawa: {
+                    idCarrier: 1,
+                    idParty: c.idParty || null,
+                    carrierName1: c.name || '',
+                    carrierName2: '',
+                    address1: c.address || '',
+                    address2: '',
+                    cellphone1: c.phone1 || '',
+                    cellphone2: c.phone2 || '',
+                    personalIdNumber: null,
+                    province: c.province || '',
+                    city: c.city || '',
+                    district: c.district || '',
+                    village: c.village || '',
+                    idreltyp: numOrNull(c.relationship),
+                    idreason: numOrNull(c.visitReason),
+                },
+                document: [],
+                isChangePembawa: false,
+                customerType: v.customerType || 'Old',
+            },
+            TabPekerjaan: { IdBooking: null, Lamentation: null, services: [], idPkbJobReturn: null },
+            IdQueue: null,
+            TabEstimasi: null,
+            qrCode: null,
+        };
+    };
+
     const saveCadAndPrint = async () => {
         if (cadSaving) return;
         if (!cadRawRows.length) {
@@ -2012,16 +2134,23 @@ export default function PkbCreateForm({
         }
         setCadSaving(true);
         try {
+            await axios.post('/api/docs-proxy/reception/Cad/insertNewCustomer', buildCadDraft());
             const cad = (data.cad || []).map((row, index) => {
                 const raw = cadRawRows[index] || {};
-                const lov = (lovByPart[row.part] || []).map((option) => ({
+                const options = lovByPart[row.part] || [];
+                const lov = options.map((option) => ({
                     Key: option.code,
                     Value: option.name ? `${option.code} - ${option.name}` : option.code,
                 }));
+                const picked = row.partCode
+                    ? options.find((option) => option.code === row.partCode)
+                    : null;
                 return {
                     ...raw,
                     reason: raw.reason ?? '',
-                    singleValuePart: row.partCode || '',
+                    singleValuePart: row.partCode
+                        ? { Key: row.partCode, Value: picked && picked.name ? `${picked.code} - ${picked.name}` : row.partCode }
+                        : '',
                     lovParts: lov,
                     noPartsAvailable: lov.length === 0,
                     aiRecommendations: raw.aiRecommendations ?? [],
@@ -2041,7 +2170,7 @@ export default function PkbCreateForm({
             toast.success('CAD tersimpan di SDMS, membuka PDF...');
             window.open(`/api/docs-proxy/print_CAD/CetakCAD?idmpmcad=${encodeURIComponent(guid)}`, '_blank');
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Gagal menyimpan CAD ke SDMS');
+            toast.error(error.response?.data?.message || error.response?.data?.Message || 'Gagal menyimpan CAD ke SDMS');
         } finally {
             setCadSaving(false);
         }
