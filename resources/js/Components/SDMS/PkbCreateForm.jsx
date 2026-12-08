@@ -51,7 +51,7 @@ const initialData = (initialValue = {}) => ({
     vehicle: {
         plateNumber: '', engineNumber: '', chassisNumber: '', vehicleType: '', vehicleTypeId: '', assemblyYear: '',
         color: '', colorId: '', purchaseDealer: '', purchaseDate: '', odometer: '', qrCode: '', serviceBookNumber: '',
-        previousOdometer: 0, fuelIndicator: '1/2', idCustomer: '', customerNik: '', ...initialValue.vehicle,
+        previousOdometer: 0, fuelIndicator: '1/2', idVehicle: '', idCustomer: '', customerNik: '', ...initialValue.vehicle,
     },
     owner: {
         idCustomer: '', name: '', address: '', nik: '', province: '', birthDate: '', city: '', consumerCategory: '',
@@ -152,6 +152,7 @@ const normalizeVehicleItem = (item) => ({
     noServiceBook: pickField(item, 'noServiceBook', 'NoServiceBook'),
     QRCode: pickField(item, 'QRCode', 'QrCode', 'qrCode'),
     idcustomer: pickField(item, 'idcustomer', 'IdCustomer'),
+    idVehicle: pickField(item, 'idVehicle', 'IdVehicle'),
     personalidnumber: pickField(item, 'personalidnumber', 'PersonalIdNumber'),
 });
 
@@ -710,6 +711,7 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
                     serviceBookNumber: item.noServiceBook || current.vehicle.serviceBookNumber,
                     qrCode: item.QRCode || current.vehicle.qrCode,
                     idCustomer: item.idcustomer || '',
+                    idVehicle: item.idVehicle || current.vehicle.idVehicle,
                     customerNik: item.personalidnumber || '',
                 },
             };
@@ -1703,8 +1705,9 @@ const mapCadRow = (row, previous) => {
 // responsnya berisi daftar part tersedia per kategori (Key = kode
 // part, Value = "KODE - NAMA"). Opsi datalist memakai Key sebagai
 // value sehingga pilihan mengisi kode part saja; ketik bebas tetap
-// bisa untuk part di luar daftar.
-function CadPartCodeInput({ row, options, onChange }) {
+// bisa untuk part di luar daftar. Kolom terkunci (disabled) bila
+// kondisi baris OK, seperti di SDMS.
+function CadPartCodeInput({ row, options, onChange, disabled = false, loading = false }) {
     const listId = `cad-part-options-${(row.part || '').replace(/[^a-z0-9]+/gi, '-')}`;
     return (
         <div>
@@ -1713,6 +1716,7 @@ function CadPartCodeInput({ row, options, onChange }) {
                 onChange={(e) => onChange(e.target.value)}
                 placeholder="Insert part name"
                 list={options.length ? listId : undefined}
+                disabled={disabled}
             />
             {options.length > 0 && (
                 <datalist id={listId}>
@@ -1721,83 +1725,29 @@ function CadPartCodeInput({ row, options, onChange }) {
                     ))}
                 </datalist>
             )}
+            {loading && !options.length && !disabled && (
+                <p className="mt-1 text-[11px] text-slate-400">Memuat daftar part...</p>
+            )}
         </div>
     );
 }
 
-export function CadStep({ data, setData, onSavePrint, saving = false }) {
-    const [loadingCad, setLoadingCad] = useState(false);
-    const [lovByPart, setLovByPart] = useState({});
-    const cadKeyRef = useRef('');
-    const typeCode = data.vehicle?.vehicleTypeId || '';
-
-    // Checklist dimuat dari GET reception/Cad/getdatatemplate dengan
-    // idvehicle = kode tipe kendaraan, persis sumber tab CAD SDMS.
-    // Pilihan kondisi/kode part yang sudah diisi pengguna dipertahankan
-    // untuk item yang sama. Bila endpoint gagal/kosong, baris bawaan
-    // formulir tetap dipakai. LOV produk CAD (template-cad-lov-product)
-    // di dealer ini membalas [], jadi saran kode part diambil dari LOV
-    // RemPartAvailable dengan param kosong; memilih saran mengisi
-    // kode part-nya saja dan ketik bebas tetap bisa (combobox datalist).
-    useEffect(() => {
-        if (!typeCode || cadKeyRef.current === typeCode) return;
-        cadKeyRef.current = typeCode;
-        let cancelled = false;
-        (async () => {
-            setLoadingCad(true);
-            try {
-                const response = await axios.get('/api/docs-proxy/reception/Cad/getdatatemplate', {
-                    params: { idvehicle: typeCode },
-                });
-                const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
-                const rows = Array.isArray(payload) ? payload : (Array.isArray(payload?.Result) ? payload.Result : []);
-                if (!cancelled && rows.length) {
-                    setData((current) => {
-                        const previous = new Map((current.cad || []).map((row) => [row.part, row]));
-                        return { ...current, cad: rows.map((row) => mapCadRow(row, previous)) };
-                    });
-                    // Opsi picker per baris, seperti tab CAD SDMS: satu
-                    // panggilan RemPartAvailable per kategori baris.
-                    const entries = await Promise.all(rows.filter((row) => row.category).map(async (row) => {
-                        const partName = row.partdescription || row.idpart || row.idcadproduct || '';
-                        try {
-                            const res = await axios.get('/api/docs-proxy/lov/RemPartAvailable', {
-                                params: { param: '', vehicleType: typeCode, idcategory: row.category },
-                            });
-                            const payloadLov = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
-                            const list = Array.isArray(payloadLov) ? payloadLov : (Array.isArray(payloadLov?.Result) ? payloadLov.Result : []);
-                            return [partName, list.map((item) => {
-                                const label = String(item?.Value ?? '').trim();
-                                const code = String(item?.Key ?? label.split(' - ')[0] ?? '').trim();
-                                const splitAt = label.indexOf(' - ');
-                                return { code, name: splitAt > 0 ? label.slice(splitAt + 3).trim() : '' };
-                            }).filter((option) => option.code)];
-                        } catch {
-                            return [partName, []];
-                        }
-                    }));
-                    if (!cancelled && entries.length) setLovByPart(Object.fromEntries(entries));
-                }
-            } catch {
-                // Abaikan: baris bawaan formulir tetap tampil.
-            } finally {
-                if (!cancelled) setLoadingCad(false);
-            }
-        })();
-        return () => { cancelled = true; };
-    }, [typeCode]);
-
+export function CadStep({ data, setData, onSavePrint, saving = false, lovByPart = {}, cadLoading = false, lovLoading = false }) {
+    // Checklist + opsi picker dimuat oleh komponen induk sejak tipe
+    // kendaraan terpilih di Step 1 (lihat effect CAD di PkbCreateForm),
+    // jadi langkah ini tinggal menampilkan. Baris mentah template
+    // (cadRawRows di induk) dipakai menyusun payload Save and Print.
     const setCad = (index, key, value) => setData((current) => ({
         ...current,
         cad: current.cad.map((row, rowIndex) => rowIndex === index ? { ...row, [key]: value } : row),
     }));
     return (
         <div className="space-y-4">
-            {loadingCad && <p className="text-sm text-slate-500">Memuat checklist CAD...</p>}
+            {cadLoading && <p className="text-sm text-slate-500">Memuat checklist CAD...</p>}
             <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th className="px-4 py-3 text-left">Part</th><th className="px-4 py-3 text-left">Condition</th><th className="px-4 py-3 text-left">Kode Part</th></tr></thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">{data.cad.map((row, index) => (
-                        <tr key={row.part}><td className="px-4 py-3 font-medium">{row.part}</td><td className="px-4 py-3"><div className="flex gap-4">{['OK', 'Warning', 'Not OK'].map((condition) => <label key={condition} className="inline-flex items-center gap-1.5"><input type="radio" name={`cad-${index}`} checked={row.condition === condition} onChange={() => setCad(index, 'condition', condition)} /> {condition}</label>)}</div></td><td className="px-4 py-3"><CadPartCodeInput row={row} options={lovByPart[row.part] || []} onChange={(value) => setCad(index, 'partCode', value)} /></td></tr>
+                        <tr key={row.part}><td className="px-4 py-3 font-medium">{row.part}</td><td className="px-4 py-3"><div className="flex gap-4">{['OK', 'Warning', 'Not OK'].map((condition) => <label key={condition} className="inline-flex items-center gap-1.5"><input type="radio" name={`cad-${index}`} checked={row.condition === condition} onChange={() => setCad(index, 'condition', condition)} /> {condition}</label>)}</div></td><td className="px-4 py-3"><CadPartCodeInput row={row} options={lovByPart[row.part] || []} loading={lovLoading} disabled={row.condition === 'OK'} onChange={(value) => setCad(index, 'partCode', value)} /></td></tr>
                     ))}</tbody>
                 </table>
             </div>
@@ -1984,6 +1934,119 @@ export default function PkbCreateForm({
         });
     }, [data.owner, data.carrier.sameAsOwner]);
 
+    // --- Step 6 (CAD): checklist + opsi picker dimuat lebih awal ---
+    // Begitu tipe kendaraan terpilih di Step 1, template CAD
+    // (getdatatemplate) dan opsi part per baris (lov/RemPartAvailable)
+    // dimuat di latar selama pengguna mengisi langkah lain, supaya
+    // Step 6 langsung siap. Baris mentah template disimpan untuk
+    // menyusun payload Save and Print persis model SDMS.
+    const [lovByPart, setLovByPart] = useState({});
+    const [cadRawRows, setCadRawRows] = useState([]);
+    const [cadLoading, setCadLoading] = useState(false);
+    const [lovLoading, setLovLoading] = useState(false);
+    const [cadMpmId, setCadMpmId] = useState('');
+    const [cadSaving, setCadSaving] = useState(false);
+    const cadLoadKeyRef = useRef('');
+    const cadTypeCode = data.vehicle?.vehicleTypeId || '';
+
+    useEffect(() => {
+        if (!cadTypeCode || cadLoadKeyRef.current === cadTypeCode) return;
+        cadLoadKeyRef.current = cadTypeCode;
+        let cancelled = false;
+        (async () => {
+            setCadLoading(true);
+            setLovByPart({});
+            setCadRawRows([]);
+            setCadMpmId('');
+            try {
+                const response = await axios.get('/api/docs-proxy/reception/Cad/getdatatemplate', {
+                    params: { idvehicle: cadTypeCode },
+                });
+                const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+                const rows = Array.isArray(payload) ? payload : (Array.isArray(payload?.Result) ? payload.Result : []);
+                if (!cancelled && rows.length) {
+                    setCadRawRows(rows);
+                    setData((current) => {
+                        const previous = new Map((current.cad || []).map((row) => [row.part, row]));
+                        return { ...current, cad: rows.map((row) => mapCadRow(row, previous)) };
+                    });
+                    setLovLoading(true);
+                    const entries = await Promise.all(rows.filter((row) => row.category).map(async (row) => {
+                        const partName = row.partdescription || row.idpart || row.idcadproduct || '';
+                        try {
+                            const res = await axios.get('/api/docs-proxy/lov/RemPartAvailable', {
+                                params: { param: '', vehicleType: cadTypeCode, idcategory: row.category },
+                            });
+                            const payloadLov = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+                            const list = Array.isArray(payloadLov) ? payloadLov : (Array.isArray(payloadLov?.Result) ? payloadLov.Result : []);
+                            return [partName, list.map((item) => {
+                                const label = String(item?.Value ?? '').trim();
+                                const code = String(item?.Key ?? label.split(' - ')[0] ?? '').trim();
+                                const splitAt = label.indexOf(' - ');
+                                return { code, name: splitAt > 0 ? label.slice(splitAt + 3).trim() : '' };
+                            }).filter((option) => option.code)];
+                        } catch {
+                            return [partName, []];
+                        }
+                    }));
+                    if (!cancelled && entries.length) setLovByPart(Object.fromEntries(entries));
+                }
+            } catch {
+                // Abaikan: baris bawaan formulir tetap tampil.
+            } finally {
+                if (!cancelled) { setCadLoading(false); setLovLoading(false); }
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [cadTypeCode]);
+
+    // Save and Print CAD persis alur SDMS: POST reception/Cad/insertCadPrint
+    // (membuat record CAD, membalas idmpmcad) lalu buka PDF
+    // print_CAD/CetakCAD untuk dicetak. Klik berikutnya sesudah tersimpan
+    // mengirim idmpmcad yang sama (memperbarui record yang sama).
+    const saveCadAndPrint = async () => {
+        if (cadSaving) return;
+        if (!cadRawRows.length) {
+            toast.error('Checklist CAD belum termuat dari SDMS, tunggu sebentar lalu coba lagi');
+            return;
+        }
+        setCadSaving(true);
+        try {
+            const cad = (data.cad || []).map((row, index) => {
+                const raw = cadRawRows[index] || {};
+                const lov = (lovByPart[row.part] || []).map((option) => ({
+                    Key: option.code,
+                    Value: option.name ? `${option.code} - ${option.name}` : option.code,
+                }));
+                return {
+                    ...raw,
+                    reason: raw.reason ?? '',
+                    singleValuePart: row.partCode || '',
+                    lovParts: lov,
+                    noPartsAvailable: lov.length === 0,
+                    aiRecommendations: raw.aiRecommendations ?? [],
+                    selectedValueOk: row.condition === 'OK' ? 'ok' : row.condition === 'Not OK' ? 'notOk' : 'warning',
+                };
+            });
+            const payload = {
+                customer: data.vehicle.idCustomer || '',
+                idvehicle: data.vehicle.idVehicle || '',
+                cad,
+            };
+            if (cadMpmId) payload.idmpmcad = cadMpmId;
+            const res = await axios.post('/api/docs-proxy/reception/Cad/insertCadPrint', payload);
+            const guid = typeof res.data === 'string' ? res.data.replace(/"/g, '') : (res.data?.idmpmcad || '');
+            if (!guid) throw new Error('ID CAD tidak diterima dari SDMS');
+            setCadMpmId(guid);
+            toast.success('CAD tersimpan di SDMS, membuka PDF...');
+            window.open(`/api/docs-proxy/print_CAD/CetakCAD?idmpmcad=${encodeURIComponent(guid)}`, '_blank');
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Gagal menyimpan CAD ke SDMS');
+        } finally {
+            setCadSaving(false);
+        }
+    };
+
     const steps = [
         { title: 'Data Kendaraan', component: VehicleStep },
         { title: 'Data Konsumen', component: ConsumerStep },
@@ -2110,7 +2173,7 @@ export default function PkbCreateForm({
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <div className="mb-5 flex items-center justify-between">
                     <div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">Langkah {activeStep + 1}</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{mode === 'edit' ? 'Edit' : 'Create'} PKB - {steps[activeStep].title}</h2></div>
-                    {activeStep === 5 && <button type="button" onClick={() => onSaveAndPrint?.(data, mode)} disabled={saving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={16} /> {saving ? 'Menyimpan...' : 'Save and Print CAD'}</button>}
+                    {activeStep === 5 && <button type="button" onClick={saveCadAndPrint} disabled={cadSaving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={16} /> {cadSaving ? 'Menyimpan...' : 'Save and Print CAD'}</button>}
                     {activeStep === 7 && <div className="flex gap-2"><button type="button" onClick={() => onSaveAndPrint?.(data, mode)} disabled={saving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={15} /> {saving ? 'Menyimpan...' : 'Save And Print Estimasi'}</button><button type="button" onClick={() => onSaveAndPrint?.(data, mode)} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"><IconDeviceFloppy size={15} /> {saving ? 'Menyimpan...' : 'Save and Print PKB'}</button><button type="button" onClick={() => onPrint?.(data)} className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-700"><IconPrinter size={15} /></button></div>}
                 </div>
 
@@ -2118,9 +2181,12 @@ export default function PkbCreateForm({
                     data={data}
                     setData={setData}
                     errors={errors}
-                    saving={saving}
+                    saving={activeStep === 5 ? cadSaving : saving}
                     qrAgent={qrAgent}
-                    onSavePrint={() => onSaveAndPrint?.(data, mode)}
+                    lovByPart={lovByPart}
+                    cadLoading={cadLoading}
+                    lovLoading={lovLoading}
+                    onSavePrint={activeStep === 5 ? saveCadAndPrint : () => onSaveAndPrint?.(data, mode)}
                 />
 
                 {activeStep === 8 ? (

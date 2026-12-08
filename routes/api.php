@@ -91,6 +91,16 @@ Route::post('/docs-proxy/reception/qrcode/checkQrCode', function (Request $reque
     return $controller->proxy($request, 'api/reception/qrcode/checkQrCode');
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
+// Save and Print CAD di Step 6 memang MENULIS ke SDMS: insertCadPrint
+// membuat record CAD dan membalas idmpmcad, yang lalu dipakai membuka
+// PDF print_CAD/CetakCAD. Dibuka atas keputusan pemilik aplikasi agar
+// tombol itu berfungsi persis seperti di SDMS; endpoint tulis CAD lain
+// (insertCad, cancelCad, savePart, hapus) tetap tertutup.
+Route::post('/docs-proxy/reception/Cad/insertCadPrint', function (Request $request) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/reception/Cad/insertCadPrint');
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
 
 // Allowlist GET tambahan untuk wizard pembuatan PKB: endpoint referensi dan
 // lookup yang dipakai langkah-langkah formulir PKB di SDMS (sumber: koleksi
@@ -134,6 +144,7 @@ $pkbWizardGetProxy = [
     'lov/RemPartOli' => 'api/lov/RemPartOli',
     'lov/RemPartAvailable' => 'api/lov/RemPartAvailable',
     'lov/RemPartByVehicle' => 'api/lov/RemPartByVehicle',
+    'print_CAD/CetakCAD' => 'api/print_CAD/CetakCAD',
     'reception/Part/GetListPartByCategory' => 'api/reception/Part/GetListPartByCategory',
     'master/MasterProduct/GetProductByCategory' => 'api/master/MasterProduct/GetProductByCategory',
     // Langkah 7 - Pekerjaan

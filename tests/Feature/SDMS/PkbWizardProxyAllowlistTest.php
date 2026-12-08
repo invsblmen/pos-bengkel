@@ -250,6 +250,44 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_insert_cad_print_post_is_forwarded_with_json_body()
+    {
+        Http::fake([
+            '*' => Http::response('"fe5cae12-c3e4-458e-a03a-75e2beab1026"', 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->postJson('/api/docs-proxy/reception/Cad/insertCadPrint', [
+            'customer' => 'DMS0006171/2021',
+            'idvehicle' => '8138fe73-2e2a-41c3-bea0-9f1abdd728b4',
+            'cad' => [],
+        ])->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://sdms.example.test:22000/api/reception/Cad/insertCadPrint'
+                && $request->method() === 'POST'
+                && str_contains($request->body(), 'DMS0006171');
+        });
+    }
+
+    public function test_cetak_cad_pdf_is_forwarded_with_idmpmcad()
+    {
+        Http::fake([
+            '*' => Http::response('%PDF-1.5', 200, ['Content-Type' => 'application/pdf']),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->get('/api/docs-proxy/print_CAD/CetakCAD?idmpmcad=fe5cae12-c3e4-458e-a03a-75e2beab1026')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/print_CAD/CetakCAD')
+                && str_contains($request->url(), 'idmpmcad=fe5cae12');
+        });
+    }
+
     public function test_non_allowlisted_docs_proxy_paths_stay_closed()
     {
         Http::fake([
