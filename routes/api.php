@@ -126,6 +126,11 @@ $pkbWizardGetProxy = [
     'reception/VehicleServiceHistory' => 'api/reception/VehicleServiceHistory',
     // Langkah 5 - Suggest Pekerjaan
     'reception/service/JobSuggestService' => 'API/reception/service/JobSuggestService',
+    // Langkah 6 - CAD (Condition And Diagnose)
+    'template-cad' => 'api/template-cad',
+    'template-cad-lov-product' => 'api/template-cad-lov-product',
+    'reception/Cad/getdatatemplate' => 'api/reception/Cad/getdatatemplate',
+    'reception/Cad/getPartCad' => 'api/reception/Cad/getPartCad',
     // Langkah 7 - Pekerjaan
     'reception/GroupService' => 'api/reception/GroupService',
     'reception/ProductCategory/Services/Detail' => 'api/reception/ProductCategory/Services/Detail',
@@ -164,6 +169,11 @@ Route::get('/docs-proxy/lov/MasterKaryawan/check-is-employee/{machine}/{nik}', f
 Route::get('/docs-proxy/reception/pkb/jobsuggest/{id}', function (Request $request, $id) {
     $controller = app(ApiProxyController::class);
     return $controller->proxy($request, 'api/reception/pkb/jobsuggest/' . $id);
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
+Route::get('/docs-proxy/template-cad-detail/{id}', function (Request $request, $id) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/template-cad-detail/' . $id);
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
 Route::get('/docs-proxy/reception/ProductCategory/Services/Lov/{id}', function (Request $request, $id) {

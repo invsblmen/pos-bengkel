@@ -131,6 +131,57 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_cad_template_list_is_forwarded()
+    {
+        Http::fake([
+            '*' => Http::response(['Result' => []], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/template-cad?size=100&page=1')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/template-cad')
+                && str_contains($request->url(), 'size=100');
+        });
+    }
+
+    public function test_cad_template_for_vehicle_is_forwarded_with_id()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/reception/Cad/getdatatemplate?idvehicle=HA1')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/reception/Cad/getdatatemplate')
+                && str_contains($request->url(), 'idvehicle=HA1');
+        });
+    }
+
+    public function test_parameterized_template_cad_detail_builds_upstream_path()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/template-cad-detail/016e9bec-2a2f-44db-b39b-4c467a488b3d?size=100&page=1')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/template-cad-detail/016e9bec-2a2f-44db-b39b-4c467a488b3d')
+                && str_contains($request->url(), 'size=100');
+        });
+    }
+
     public function test_non_allowlisted_docs_proxy_paths_stay_closed()
     {
         Http::fake([
