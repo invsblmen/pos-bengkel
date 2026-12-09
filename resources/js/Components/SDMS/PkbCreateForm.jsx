@@ -2331,6 +2331,7 @@ export default function PkbCreateForm({
     const [cadSaving, setCadSaving] = useState(false);
     const [finalSaving, setFinalSaving] = useState(false);
     const [createdPkb, setCreatedPkb] = useState(null);
+    const [finalError, setFinalError] = useState(null);
     const [cancellingPkb, setCancellingPkb] = useState(false);
     const cadLoadKeyRef = useRef('');
     const cadTypeCode = data.vehicle?.vehicleTypeId || '';
@@ -2648,13 +2649,19 @@ export default function PkbCreateForm({
             return;
         }
         setFinalSaving(true);
+        setFinalError(null);
+        let payload = null;
         try {
             await axios.post('/api/docs-proxy/reception/Cad/insertNewCustomer', buildCadDraft());
-            const payload = await buildFinalPayload();
+            payload = await buildFinalPayload();
             const res = await axios.post('/api/docs-proxy/reception/pkb/create', payload);
             const responseData = res.data?.ResponseData || {};
             const idPkb = responseData.IdPkb || responseData.idpkb || null;
-            if (!idPkb) throw new Error(res.data?.ResponseMessage || 'SDMS tidak mengembalikan IdPkb');
+            if (!idPkb) {
+                setFinalError({ message: res.data?.ResponseMessage || 'SDMS tidak mengembalikan IdPkb', status: res.status, payload, response: res.data });
+                toast.error(res.data?.ResponseMessage || 'SDMS tidak mengembalikan IdPkb');
+                return;
+            }
             const message = res.data?.ResponseMessage || '';
             setCreatedPkb({
                 idPkb,
@@ -2665,7 +2672,9 @@ export default function PkbCreateForm({
             });
             toast.success(`PKB terbit di SDMS${responseData.reportHeader?.nopkb ? `: ${responseData.reportHeader.nopkb}` : ''}`);
         } catch (error) {
-            toast.error(error.response?.data?.message || error.response?.data?.Message || error.message || 'Gagal menyimpan PKB ke SDMS');
+            const message = error.response?.data?.message || error.response?.data?.Message || error.message || 'Gagal menyimpan PKB ke SDMS';
+            setFinalError({ message, status: error.response?.status || null, payload, response: error.response?.data ?? null });
+            toast.error(message);
         } finally {
             setFinalSaving(false);
         }
@@ -2808,6 +2817,18 @@ export default function PkbCreateForm({
                     ))}
                 </ol>
             </nav>
+
+            {finalError && !createdPkb && <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+                <p className="font-bold">Simpan ke SDMS gagal{finalError.status ? ` (HTTP ${finalError.status})` : ''}</p>
+                <p className="mt-0.5 text-xs opacity-90">{finalError.message}</p>
+                <details className="mt-2">
+                    <summary className="cursor-pointer text-xs font-semibold">Detail teknis (payload yang dikirim & respons SDMS)</summary>
+                    <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide opacity-70">Payload</p>
+                    <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-white/60 p-2 text-[11px] dark:bg-slate-900/60">{JSON.stringify(finalError.payload, null, 1)}</pre>
+                    <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide opacity-70">Respons SDMS</p>
+                    <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-white/60 p-2 text-[11px] dark:bg-slate-900/60">{typeof finalError.response === 'string' ? finalError.response : JSON.stringify(finalError.response, null, 1)}</pre>
+                </details>
+            </div>}
 
             {createdPkb && <div className={`rounded-2xl border p-4 text-sm ${createdPkb.cancelled ? 'border-slate-300 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
