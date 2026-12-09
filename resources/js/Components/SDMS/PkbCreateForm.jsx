@@ -1780,43 +1780,55 @@ export function JobsStep({ data, setData }) {
     const [kpbServices, setKpbServices] = useState([]);
     const [serviceOptions, setServiceOptions] = useState({});
     const [partOptions, setPartOptions] = useState({});
+    const [stepLoading, setStepLoading] = useState(true);
+    const [detailLoadingJobs, setDetailLoadingJobs] = useState({});
+    const [serviceSearching, setServiceSearching] = useState({});
+    const [partSearching, setPartSearching] = useState({});
+    const [partDetailLoading, setPartDetailLoading] = useState({});
     const serviceTimers = useRef({});
     const partTimers = useRef({});
 
     // Muat kelompok jasa, saran pekerjaan SDMS, keluhan konsumen & layanan KPB Digital
-    // dari SDMS saat langkah ini dibuka.
+    // dari SDMS saat langkah ini dibuka. SDMS bisa lambat, jadi status memuat
+    // ditampilkan sampai semua panggilan awal selesai.
     useEffect(() => {
         let cancelled = false;
+        const initialLoads = [];
         if (odometer) {
             setGroupsLoading(true);
             const purchase = purchaseDate ? new Date(`${purchaseDate}T00:00:00`).toString() : '';
-            axios.get(`/api/docs-proxy/reception/GroupService?km=${encodeURIComponent(odometer)}$dtpurchase=${encodeURIComponent(purchase)}&typepkb=1`)
+            initialLoads.push(axios.get(`/api/docs-proxy/reception/GroupService?km=${encodeURIComponent(odometer)}$dtpurchase=${encodeURIComponent(purchase)}&typepkb=1`)
                 .then((response) => { if (!cancelled) setGroups(response.data?.Result || response.data?.result || []); })
                 .catch(() => { if (!cancelled) setGroups([]); })
-                .finally(() => { if (!cancelled) setGroupsLoading(false); });
+                .finally(() => { if (!cancelled) setGroupsLoading(false); }));
         }
         if (engineNumber) {
-            axios.get(`/api/docs-proxy/reception/pkb/jobsuggest/${encodeURIComponent(engineNumber)}`, { params: { kmSekarang: odometer } })
+            initialLoads.push(axios.get(`/api/docs-proxy/reception/pkb/jobsuggest/${encodeURIComponent(engineNumber)}`, { params: { kmSekarang: odometer } })
                 .then((response) => { if (!cancelled) setSdmsSuggestions(response.data || null); })
-                .catch(() => {});
-            axios.get('/api/docs-proxy/reception/keluhanai/pull', { params: { noengine: engineNumber } })
+                .catch(() => {}));
+            initialLoads.push(axios.get('/api/docs-proxy/reception/keluhanai/pull', { params: { noengine: engineNumber } })
                 .then((response) => {
                     if (cancelled) return;
                     const payload = response.data;
                     const list = Array.isArray(payload) ? payload : (payload?.Result || payload?.result || []);
                     setComplaintIdeas(list.map((item) => (typeof item === 'string' ? item : item?.keluhan || item?.complaint || item?.Keluhan || item?.name || '')).filter(Boolean));
                 })
-                .catch(() => {});
+                .catch(() => {}));
         }
         if (vehicleTypeId) {
-            axios.get('/api/docs-proxy/master/MasterServiceKpbDigital/service/getdata', { params: { unittype: vehicleTypeId } })
+            initialLoads.push(axios.get('/api/docs-proxy/master/MasterServiceKpbDigital/service/getdata', { params: { unittype: vehicleTypeId } })
                 .then((response) => {
                     if (cancelled) return;
                     const list = Array.isArray(response.data) ? response.data : [];
                     const filtered = vehicle.twoDigitMotor ? list.filter((item) => item.idtwodigitmotor === vehicle.twoDigitMotor) : list;
                     setKpbServices(filtered.length ? filtered : list);
                 })
-                .catch(() => {});
+                .catch(() => {}));
+        }
+        if (initialLoads.length) {
+            Promise.allSettled(initialLoads).then(() => { if (!cancelled) setStepLoading(false); });
+        } else {
+            setStepLoading(false);
         }
         return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1833,7 +1845,8 @@ export function JobsStep({ data, setData }) {
 
     // Isi harga/flat rate/charge to sebuah pekerjaan dari Services/Detail SDMS,
     // lalu muat part bawaan jasa itu (reception/part) lengkap dengan harga & stoknya.
-    const enrichJobFromDetail = async (index, groupId, idproduct) => {
+    const enrichJobFromDetail = async (index, groupId, idproduct, jobId) => {
+        if (jobId) setDetailLoadingJobs((current) => ({ ...current, [jobId]: true }));
         try {
             const response = await axios.get('/api/docs-proxy/reception/ProductCategory/Services/Detail', {
                 params: { idGroupService: groupId, idproduct, nopol: plateNumber, nosin: engineNumber, stsbrompit: true },
@@ -1871,6 +1884,8 @@ export function JobsStep({ data, setData }) {
             }
         } catch (error) {
             toast.error('Gagal memuat detail jasa dari SDMS');
+        } finally {
+            if (jobId) setDetailLoadingJobs((current) => ({ ...current, [jobId]: false }));
         }
     };
 
@@ -1884,10 +1899,12 @@ export function JobsStep({ data, setData }) {
         }
         window.clearTimeout(serviceTimers.current[jobKey]);
         serviceTimers.current[jobKey] = window.setTimeout(() => {
+            setServiceSearching((current) => ({ ...current, [jobKey]: true }));
             const filterData = JSON.stringify({ 'product.name': term.trim(), vehicleType: vehicleTypeId });
             axios.get(`/api/docs-proxy/reception/ProductCategory/Services/Lov/${groupId}?filterData=${encodeURIComponent(filterData)}&idtypepkb=1`)
                 .then((response) => setServiceOptions((current) => ({ ...current, [jobKey]: Array.isArray(response.data) ? response.data : [] })))
-                .catch(() => setServiceOptions((current) => ({ ...current, [jobKey]: [] })));
+                .catch(() => setServiceOptions((current) => ({ ...current, [jobKey]: [] })))
+                .finally(() => setServiceSearching((current) => ({ ...current, [jobKey]: false })));
         }, 350);
     };
 
@@ -1899,7 +1916,7 @@ export function JobsStep({ data, setData }) {
         if (!match) return;
         const groupId = effectiveGroupId(job);
         updateJob(index, 'idproduct', match.Key);
-        enrichJobFromDetail(index, groupId, match.Key);
+        enrichJobFromDetail(index, groupId, match.Key, job.id);
     };
 
     const fetchPartDetail = async (partCode) => {
@@ -1923,9 +1940,11 @@ export function JobsStep({ data, setData }) {
         }
         window.clearTimeout(partTimers.current[partKey]);
         partTimers.current[partKey] = window.setTimeout(() => {
+            setPartSearching((current) => ({ ...current, [partKey]: true }));
             axios.get('/api/docs-proxy/lov/rempart', { params: { param: term.trim() } })
                 .then((response) => setPartOptions((current) => ({ ...current, [partKey]: Array.isArray(response.data) ? response.data : [] })))
-                .catch(() => setPartOptions((current) => ({ ...current, [partKey]: [] })));
+                .catch(() => setPartOptions((current) => ({ ...current, [partKey]: [] })))
+                .finally(() => setPartSearching((current) => ({ ...current, [partKey]: false })));
         }, 350);
     };
 
@@ -1935,6 +1954,7 @@ export function JobsStep({ data, setData }) {
         const term = (part.name || '').trim();
         const match = options.find((option) => option.Key === term) || options.find((option) => option.Value === term);
         if (!match) return;
+        setPartDetailLoading((current) => ({ ...current, [partKey]: true }));
         try {
             const detail = await fetchPartDetail(match.Key);
             updatePart(jobIndex, partIndex, { idproduct: match.Key, name: detail.name, het: detail.het, available: detail.available });
@@ -1943,6 +1963,8 @@ export function JobsStep({ data, setData }) {
             if (flagged) toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
         } catch (error) {
             toast.error('Gagal memuat detail part dari SDMS');
+        } finally {
+            setPartDetailLoading((current) => ({ ...current, [partKey]: false }));
         }
     };
 
@@ -1950,7 +1972,7 @@ export function JobsStep({ data, setData }) {
         const index = data.jobs.length;
         const newJob = { id: crypto.randomUUID?.() || Date.now(), group: item.namecategory || '', groupId: item.idcategory || '', idproduct: item.idproduct || '', name: item.nameproduct || '', discount: 0, price: 0, flatRate: 0, chargeTo: 'Customer', recommended: false, parts: [] };
         setData((current) => ({ ...current, jobs: [...current.jobs, newJob] }));
-        if (item.idproduct) enrichJobFromDetail(index, item.idcategory, item.idproduct);
+        if (item.idproduct) enrichJobFromDetail(index, item.idcategory, item.idproduct, newJob.id);
     };
 
     const addSuggestedJob = (item) => {
@@ -1968,6 +1990,7 @@ export function JobsStep({ data, setData }) {
 
     return (
         <div className="space-y-5">
+            {stepLoading && <p className="animate-pulse text-sm text-slate-500">Memuat data SDMS (kelompok jasa, saran pekerjaan, KPB)...</p>}
             <div className="grid gap-4 md:grid-cols-2">
                 <Field label="Job Suggest (Rekomendasi SA/Mekanik)"><textarea className={inputClass} value={data.jobSuggest} onChange={(e) => setData((current) => ({ ...current, jobSuggest: e.target.value }))} /></Field>
                 <Field label="Rekomendasi AI Service"><textarea className={inputClass} value={data.aiRecommendation} onChange={(e) => setData((current) => ({ ...current, aiRecommendation: e.target.value }))} /></Field>
@@ -2018,17 +2041,18 @@ export function JobsStep({ data, setData }) {
                         <Field label="Nama Jasa">
                             <Input value={job.name} onChange={(e) => searchServices(job, index, e.target.value)} onBlur={() => pickService(job, index)} placeholder={groupId ? 'Cari minimal 3 karakter' : 'Pilih kelompok dulu'} list={`job-services-${jobKey}`} />
                             <datalist id={`job-services-${jobKey}`}>{(serviceOptions[jobKey] || []).map((option) => <option key={option.Key} value={option.Value}>{option.Value}</option>)}</datalist>
+                            {serviceSearching[jobKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari jasa di SDMS...</span>}
                         </Field>
                         <Field label="Disc"><Input type="number" min="0" value={job.discount} onChange={(e) => updateJob(index, 'discount', e.target.value)} /></Field>
                         <Field label="Charge to"><Select value={job.chargeTo} onChange={(e) => updateJob(index, 'chargeTo', e.target.value)}><option>Customer</option><option>Warranty</option><option>Promo</option></Select></Field>
                         <div className="flex items-end justify-between gap-2"><label className="mb-2 inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={job.recommended} onChange={(e) => updateJob(index, 'recommended', e.target.checked)} /> Disarankan Mekanik</label><button type="button" onClick={() => removeJob(index)} className="mb-1 rounded-xl p-2 text-red-600"><IconTrash size={18} /></button></div>
                     </div>
-                    <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-slate-500"><span>Harga: <b>{formatRupiah(job.price)}</b></span><span>Diskon: <b>{formatRupiah(job.discount)}</b></span><span>Flat Rate: <b>{job.flatRate || 0}</b></span></div>
+                    {detailLoadingJobs[job.id] ? <p className="mt-3 animate-pulse text-xs font-semibold text-slate-500">Memuat harga & flat rate dari SDMS...</p> : <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-slate-500"><span>Harga: <b>{formatRupiah(job.price)}</b></span><span>Diskon: <b>{formatRupiah(job.discount)}</b></span><span>Flat Rate: <b>{job.flatRate || 0}</b></span></div>}
                     <button type="button" onClick={() => addPart(index)} className="mt-4 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold dark:border-slate-700">+ Part</button>
                     {job.parts?.length > 0 && <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs text-slate-500"><tr><th></th><th className="text-left">Parts</th><th>Qty</th><th>Avs</th><th>HET</th><th>Disc</th><th>Total</th><th></th></tr></thead><tbody>{job.parts.map((part, partIndex) => {
                         const total = Math.max(0, Number(part.qty || 0) * Number(part.het || 0) - Number(part.discount || 0));
                         const partKey = `${index}:${partIndex}`;
-                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" list={`job-parts-${partKey}`} /><datalist id={`job-parts-${partKey}`}>{(partOptions[partKey] || []).map((option) => <option key={option.Key} value={option.Key}>{option.Value}</option>)}</datalist></td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{part.available}</td><td className="text-right">{formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
+                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" list={`job-parts-${partKey}`} /><datalist id={`job-parts-${partKey}`}>{(partOptions[partKey] || []).map((option) => <option key={option.Key} value={option.Key}>{option.Value}</option>)}</datalist>{partSearching[partKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari part di SDMS...</span>}</td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : part.available}</td><td className="text-right">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
                     })}</tbody></table></div>}
                 </div>
                 );
@@ -2049,13 +2073,15 @@ const minutesToTime = (time, minutes) => {
 export function EstimateStep({ data, setData }) {
     const setEstimate = (key, value) => setData((current) => ({ ...current, estimate: { ...current.estimate, [key]: value } }));
     const [queueTypes, setQueueTypes] = useState([]);
+    const [queueLoading, setQueueLoading] = useState(true);
 
     // Jenis antrian asli SDMS + saldo deposit konsumen (bila dealer memakai deposit).
     useEffect(() => {
         let cancelled = false;
         axios.get('/api/docs-proxy/lov/queueType')
             .then((response) => { if (!cancelled && Array.isArray(response.data)) setQueueTypes(response.data); })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => { if (!cancelled) setQueueLoading(false); });
         const idCustomer = data.vehicle?.idCustomer || '';
         if (idCustomer) {
             axios.get('/api/docs-proxy/part/deposit/GetIsDeposit')
@@ -2133,7 +2159,7 @@ export function EstimateStep({ data, setData }) {
     return (
         <div className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Jenis Antrian"><Select value={data.estimate.queueTypeId || ''} onChange={(e) => { const selected = queueTypes.find((item) => String(item.Key) === e.target.value); setEstimate('queueTypeId', selected ? selected.Key : ''); setEstimate('queueType', selected ? selected.Value : ''); }}><option value="">Pilih jenis antrian</option>{queueTypes.map((item) => <option key={item.Key} value={item.Key}>{item.Value}</option>)}</Select></Field>
+                <Field label="Jenis Antrian"><Select value={data.estimate.queueTypeId || ''} onChange={(e) => { const selected = queueTypes.find((item) => String(item.Key) === e.target.value); setEstimate('queueTypeId', selected ? selected.Key : ''); setEstimate('queueType', selected ? selected.Value : ''); }}><option value="">{queueLoading ? 'Memuat jenis antrian...' : 'Pilih jenis antrian'}</option>{queueTypes.map((item) => <option key={item.Key} value={item.Key}>{item.Value}</option>)}</Select></Field>
                 <Field label="Activity Promotion"><Select value={data.estimate.promotion} onChange={(e) => setEstimate('promotion', e.target.value)}><option>Non Promotion</option><option>AHASS Event yang di Develop oleh MD</option><option>Pit Express</option><option>Reminder (WA Reminder)</option><option>Inisiatif Sendiri</option></Select></Field>
             </div>
             <section>
