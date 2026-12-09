@@ -74,7 +74,7 @@ const initialData = (initialValue = {}) => ({
     ].map((part) => ({ part, condition: 'Warning', partCode: '' })),
     jobs: initialValue.jobs || [],
     estimate: {
-        queueType: '', queueTypeId: '', promotion: 'Non Promotion', serviceDiscount: 0, serviceDiscountPercent: 0,
+        queueType: '', queueTypeId: '', promotion: 'Non Promotion', actProCode: '', actProDesc: '', serviceDiscount: 0, serviceDiscountPercent: 0,
         partDiscount: 0, partDiscountPercent: 0, depositBalance: 0, totalDownPayment: 0,
         waitingMode: 'ditunggu', estimatedMinutes: 30, registrationTime: '', startTime: '',
         ...initialValue.estimate,
@@ -89,6 +89,25 @@ const initialData = (initialValue = {}) => ({
     complaint: initialValue.complaint || '',
     promoInfo: initialValue.promoInfo || '',
 });
+
+// Kode dealer SDMS (PELITA MOTOR) + titik lokasi bengkel. Payload
+// reception/pkb/create menolak dengan HTTP 400 bila objek qrCode tidak
+// dikirim; SPA SDMS selalu mengirimnya berisi kode dealer sesi dan
+// geolokasi browser, jadi geolokasi dicoba dulu dan titik bengkel
+// menjadi cadangan.
+const SDMS_DEALER_CODE = 'C1002';
+const SDMS_DEALER_GEO = { lat: -7.818133125, lng: 111.9868225 };
+const resolveSdmsGeo = () => new Promise((resolve) => {
+    if (!navigator.geolocation) { resolve(SDMS_DEALER_GEO); return; }
+    const timer = setTimeout(() => resolve(SDMS_DEALER_GEO), 1500);
+    navigator.geolocation.getCurrentPosition(
+        (position) => { clearTimeout(timer); resolve({ lat: position.coords.latitude, lng: position.coords.longitude }); },
+        () => { clearTimeout(timer); resolve(SDMS_DEALER_GEO); },
+        { timeout: 1500 }
+    );
+});
+// Cadangan pemetaan promo -> kode bila daftar promo SDMS gagal dimuat.
+const PROMO_CODE_FALLBACK = { 'Non Promotion': 'NP', 'AHASS Event yang di Develop oleh MD': 'AE02' };
 
 export function Field({ label, required, error, className = '', children }) {
     return (
@@ -2093,6 +2112,7 @@ export function EstimateStep({ data, setData }) {
     const setEstimate = (key, value) => setData((current) => ({ ...current, estimate: { ...current.estimate, [key]: value } }));
     const [queueTypes, setQueueTypes] = useState([]);
     const [queueLoading, setQueueLoading] = useState(true);
+    const [promotions, setPromotions] = useState([]);
 
     // Jenis antrian asli SDMS + saldo deposit konsumen (bila dealer memakai deposit).
     useEffect(() => {
@@ -2101,6 +2121,21 @@ export function EstimateStep({ data, setData }) {
             .then((response) => { if (!cancelled && Array.isArray(response.data)) setQueueTypes(response.data); })
             .catch(() => {})
             .finally(() => { if (!cancelled) setQueueLoading(false); });
+        // Activity Promotion: daftar asli SDMS + default dealer untuk PKB.
+        // SPA SDMS selalu mengirim promo default ini di TabEstimasi;
+        // tanpanya reception/pkb/create membalas HTTP 400.
+        axios.get('/api/docs-proxy/master/ActPromotion/getActProm')
+            .then((response) => { if (!cancelled && Array.isArray(response.data)) setPromotions(response.data); })
+            .catch(() => {});
+        axios.get('/api/docs-proxy/master/ActPromotion/getActPromDefault', { params: { setting1: 'activity_promotion', setting2: 'PKB' } })
+            .then((response) => {
+                const row = Array.isArray(response.data?.data) ? response.data.data[0] : null;
+                if (cancelled || !row?.value1code) return;
+                setEstimate('actProCode', row.value1code);
+                setEstimate('actProDesc', row.value1desc || '');
+                if (row.value1desc) setEstimate('promotion', row.value1desc);
+            })
+            .catch(() => {});
         const idCustomer = data.vehicle?.idCustomer || '';
         if (idCustomer) {
             axios.get('/api/docs-proxy/part/deposit/GetIsDeposit')
@@ -2179,7 +2214,7 @@ export function EstimateStep({ data, setData }) {
         <div className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
                 <Field label="Jenis Antrian"><Select value={data.estimate.queueTypeId || ''} onChange={(e) => { const selected = queueTypes.find((item) => String(item.Key) === e.target.value); setEstimate('queueTypeId', selected ? selected.Key : ''); setEstimate('queueType', selected ? selected.Value : ''); }}><option value="">{queueLoading ? 'Memuat jenis antrian...' : 'Pilih jenis antrian'}</option>{queueTypes.map((item) => <option key={item.Key} value={item.Key}>{item.Value}</option>)}</Select></Field>
-                <Field label="Activity Promotion"><Select value={data.estimate.promotion} onChange={(e) => setEstimate('promotion', e.target.value)}><option>Non Promotion</option><option>AHASS Event yang di Develop oleh MD</option><option>Pit Express</option><option>Reminder (WA Reminder)</option><option>Inisiatif Sendiri</option></Select></Field>
+                <Field label="Activity Promotion"><Select value={data.estimate.promotion} onChange={(e) => { const picked = promotions.find((item) => item.description === e.target.value); setEstimate('promotion', e.target.value); setEstimate('actProCode', picked ? picked.id_act_pro : (PROMO_CODE_FALLBACK[e.target.value] || '')); setEstimate('actProDesc', picked ? picked.description : e.target.value); }}>{(promotions.length ? promotions.map((item) => item.description) : ['Non Promotion', 'AHASS Event yang di Develop oleh MD', 'Pit Express', 'Reminder (WA Reminder)', 'Inisiatif Sendiri']).map((desc) => <option key={desc}>{desc}</option>)}</Select></Field>
             </div>
             <section>
                 <h3 className="mb-2 font-semibold">Ringkasan Service</h3>
@@ -2610,6 +2645,7 @@ export default function PkbCreateForm({
         const startSeconds = toSeconds(est.startTime || est.registrationTime) || nowSeconds;
         const registerSeconds = toSeconds(est.registrationTime) || nowSeconds;
         const duration = Number(est.estimatedMinutes) || 30;
+        const geo = await resolveSdmsGeo();
         return {
             ...draft,
             idcustomer: data.vehicle.idCustomer || null,
@@ -2635,12 +2671,29 @@ export default function PkbCreateForm({
                 RegisterTime: registerSeconds,
                 StartTimeEstimation: startSeconds,
                 EndTimeEstimation: startSeconds + duration * 60,
-                id_act_pro: null,
-                act_pro_desc: null,
+                id_act_pro: est.actProCode || PROMO_CODE_FALLBACK[est.promotion] || null,
+                act_pro_desc: est.actProDesc || est.promotion || null,
                 DiscountHeaderPart: partDiscountAmount,
                 DiscountHeaderService: serviceDiscountAmount,
             },
-            qrCode: data.vehicle.qrCode ? { code: data.vehicle.qrCode, num_frame: data.vehicle.chassisNumber || '', num_engine: data.vehicle.engineNumber || '' } : null,
+            // Objek qrCode WAJIB selalu dikirim (meniru SPA SDMS): create
+            // membalas HTTP 400 bila qrCode null, walau kode QR-nya kosong.
+            qrCode: {
+                num_frame: data.vehicle.chassisNumber || '',
+                num_engine: data.vehicle.engineNumber || '',
+                code: data.vehicle.qrCode || '',
+                funloccode: SDMS_DEALER_CODE,
+                documentno: 'PKB',
+                lat: geo.lat,
+                lng: geo.lng,
+                activitydescription: 'PKB',
+                usertype: 'Front Desk PKB',
+                flag: 'IN',
+                agentfrom: SDMS_DEALER_CODE,
+                agentto: SDMS_DEALER_CODE,
+                datetime: new Date().toISOString(),
+                funloccodeto: SDMS_DEALER_CODE,
+            },
             isdigital: 0,
             deposit: [],
             claimcheckin: {},
@@ -2658,8 +2711,16 @@ export default function PkbCreateForm({
         setFinalError(null);
         let payload = null;
         try {
-            await axios.post('/api/docs-proxy/reception/Cad/insertNewCustomer', buildCadDraft());
+            const draftResponse = await axios.post('/api/docs-proxy/reception/Cad/insertNewCustomer', buildCadDraft());
             payload = await buildFinalPayload();
+            // Respons insertNewCustomer memuat GUID pembawa terdaftar di
+            // SDMS; create membalas HTTP 400 bila idPembawa/idParty kosong,
+            // jadi pakai GUID dari respons bila form belum memilikinya.
+            const resolvedCarrierId = draftResponse.data?.TabDataKonsumen?.pembawa?.idParty || null;
+            if (resolvedCarrierId) {
+                if (!payload.TabKendaraan.idPembawa) payload.TabKendaraan.idPembawa = resolvedCarrierId;
+                if (!payload.TabDataKonsumen.pembawa.idParty) payload.TabDataKonsumen.pembawa.idParty = resolvedCarrierId;
+            }
             const res = await axios.post('/api/docs-proxy/reception/pkb/create', payload);
             const responseData = res.data?.ResponseData || {};
             const idPkb = responseData.IdPkb || responseData.idpkb || null;

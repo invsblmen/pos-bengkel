@@ -210,6 +210,7 @@ $pkbWizardGetProxy = [
     'master/MasterServiceKpbDigital/service/getdata' => 'api/master/MasterServiceKpbDigital/service/getdata',
     'lov/PromoImage' => 'api/lov/PromoImage',
     'master/ActPromotion/getActProm' => 'api/master/ActPromotion/getActProm',
+    'master/ActPromotion/getActPromDefault' => 'api/master/ActPromotion/getActPromDefault',
     // Langkah 8 - Estimasi
     'lov/queueType' => 'api/lov/queueType',
     'part/deposit' => 'api/part/deposit',

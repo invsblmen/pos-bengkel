@@ -372,6 +372,25 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_act_prom_default_is_forwarded_with_settings()
+    {
+        Http::fake([
+            '*' => Http::response(['status' => 1, 'data' => [['value1code' => 'AE02']]], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/master/ActPromotion/getActPromDefault?setting1=activity_promotion&setting2=PKB')
+            ->assertStatus(200)
+            ->assertJsonFragment(['value1code' => 'AE02']);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/master/ActPromotion/getActPromDefault')
+                && str_contains($request->url(), 'setting1=activity_promotion')
+                && str_contains($request->url(), 'setting2=PKB');
+        });
+    }
+
     public function test_pkb_create_post_is_forwarded_with_json_body()
     {
         Http::fake([
