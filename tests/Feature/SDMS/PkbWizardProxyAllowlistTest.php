@@ -433,6 +433,23 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_cad_delete_is_forwarded()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->deleteJson('/api/docs-proxy/reception/Cad/f084ceb5-fc54-4ac7-a9b3-785bfa5ebc8c')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://sdms.example.test:22000/api/reception/Cad/f084ceb5-fc54-4ac7-a9b3-785bfa5ebc8c'
+                && $request->method() === 'DELETE';
+        });
+    }
+
     public function test_pkb_save_lcr_post_stays_blocked()
     {
         Http::fake();

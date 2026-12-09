@@ -95,10 +95,21 @@ Route::post('/docs-proxy/reception/qrcode/checkQrCode', function (Request $reque
 // membuat record CAD dan membalas idmpmcad, yang lalu dipakai membuka
 // PDF print_CAD/CetakCAD. Dibuka atas keputusan pemilik aplikasi agar
 // tombol itu berfungsi persis seperti di SDMS; endpoint tulis CAD lain
-// (insertCad, cancelCad, savePart, hapus) tetap tertutup.
+// (insertCad, cancelCad, savePart) tetap tertutup.
 Route::post('/docs-proxy/reception/Cad/insertCadPrint', function (Request $request) {
     $controller = app(ApiProxyController::class);
     return $controller->proxy($request, 'api/reception/Cad/insertCadPrint');
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
+// DELETE reception/Cad/{idmpmcad} (dibuka 2026-12-09 atas keputusan
+// pemilik aplikasi): di alur SDMS sendiri rekaman CAD lama dihapus
+// sebelum simpan ulang (terbukti dari rekaman HAR: DELETE di antara
+// siklus Save and Print), jadi hanya ada satu rekaman CAD aktif per
+// kendaraan; dibuka agar aplikasi bisa membersihkan rekaman CAD
+// lama/uji dengan cara yang sama.
+Route::delete('/docs-proxy/reception/Cad/{id}', function (Request $request, $id) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/reception/Cad/' . $id);
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
 // insertNewCustomer adalah langkah pertama alur Save and Print CAD di
