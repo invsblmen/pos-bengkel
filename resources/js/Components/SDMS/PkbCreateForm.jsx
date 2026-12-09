@@ -1982,9 +1982,9 @@ export function JobsStep({ data, setData }) {
                     ))}
                 </div>
             )}
-            {(suggestedServices.length > 0 || suggestedParts.length > 0) && (
+            {(suggestedServices.length > 0 || suggestedParts.length > 0 || kpbServices.length > 0) && (
                 <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 dark:border-sky-900 dark:bg-sky-950/40">
-                    <p className="text-sm font-semibold text-sky-900 dark:text-sky-200">Saran pekerjaan dari SDMS untuk kendaraan ini</p>
+                    <p className="text-sm font-semibold text-sky-900 dark:text-sky-200">Saran Pekerjaan</p>
                     {suggestedServices.map((item, itemIndex) => (
                         <div key={itemIndex} className="mt-2 flex items-center justify-between gap-3 text-sm">
                             <span>{item.name || item.Name || item.Value || item.idproduct || item.Key}</span>
@@ -1992,19 +1992,19 @@ export function JobsStep({ data, setData }) {
                         </div>
                     ))}
                     {suggestedParts.length > 0 && <p className="mt-2 text-xs text-sky-800 dark:text-sky-300">Part disarankan: {suggestedParts.map((item) => item.name || item.Name || item.Value || item.idproduct || item.Key).filter(Boolean).join(', ')}</p>}
-                </div>
-            )}
-            {kpbServices.length > 0 && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
-                    <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">KPB Digital (Kartu Pemeriksaan Berkala — service berkala gratis motor baru)</p>
-                    <div className="mt-2 space-y-2">
-                        {kpbServices.map((item, itemIndex) => (
-                            <div key={itemIndex} className="flex items-center justify-between gap-3 text-sm">
-                                <span>{item.nameproduct} <span className="text-xs text-emerald-700 dark:text-emerald-300">({item.namecategory})</span></span>
-                                <button type="button" onClick={() => addKpbJob(item)} className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white">+ Jadikan Pekerjaan</button>
+                    {kpbServices.length > 0 && (
+                        <div className="mt-3 border-t border-sky-200 pt-3 dark:border-sky-900">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-sky-800 dark:text-sky-300">KPB Digital — Kartu Pemeriksaan Berkala (service berkala gratis motor baru)</p>
+                            <div className="mt-2 space-y-2">
+                                {kpbServices.map((item, itemIndex) => (
+                                    <div key={itemIndex} className="flex items-center justify-between gap-3 text-sm">
+                                        <span>{item.nameproduct} <span className="text-xs text-sky-700 dark:text-sky-300">({item.namecategory})</span></span>
+                                        <button type="button" onClick={() => addKpbJob(item)} className="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white">+ Jadikan Pekerjaan</button>
+                                    </div>
+                                ))}
                             </div>
-                        ))}
-                    </div>
+                        </div>
+                    )}
                 </div>
             )}
             <div className="flex flex-wrap gap-2"><button type="button" onClick={addJob} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white"><IconPlus size={16} /> Pekerjaan</button></div>
