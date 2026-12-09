@@ -115,7 +115,11 @@ class ApiProxyController extends Controller
 
         $contentType = $request->header('Content-Type', '');
         if (function_exists('str_contains') && str_contains($contentType, 'application/json')) {
-            $options['json'] = $request->json()->all() ?: $request->all();
+            // Forward the raw JSON body verbatim. Decoding to a PHP array and
+            // re-encoding corrupts empty JSON objects ({} becomes []), which
+            // SDMS rejects on endpoints whose models expect an object —
+            // e.g. claimcheckin on reception/pkb/create returned HTTP 500.
+            $options['body'] = $request->getContent();
         } else {
             if ($request->isMethod('post') && $request->all()) {
                 $options['form_params'] = $request->all();
@@ -164,3 +168,4 @@ class ApiProxyController extends Controller
             ->header('Content-Type', $contentTypeResp ?: 'application/json');
     }
 }
+
