@@ -413,6 +413,26 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_vehicle_validate_put_is_forwarded_with_json_body()
+    {
+        Http::fake([
+            '*' => Http::response(['isValid' => true, 'isqr' => true, 'message' => ''], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->putJson('/api/docs-proxy/reception/vehicleidentification/validate', [
+            'idVehicle' => '8138fe73-2e2a-41c3-bea0-9f1abdd728b4',
+            'noPolice' => 'AG 3912 CH',
+        ])->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://sdms.example.test:22000/api/reception/vehicleidentification/validate'
+                && $request->method() === 'PUT'
+                && str_contains($request->body(), 'AG 3912 CH');
+        });
+    }
+
     public function test_pkb_save_lcr_post_stays_blocked()
     {
         Http::fake();
@@ -469,9 +489,8 @@ class PkbWizardProxyAllowlistTest extends TestCase
 
         $this->actingAs($this->userWithPkbPermission());
 
-        // Endpoint tulis wizard selain POST baca yang dibuka di atas tidak dibuka.
-        $this->putJson('/api/docs-proxy/reception/vehicleidentification/validate', [])
-            ->assertStatus(404);
+        // Endpoint tulis wizard selain yang dibuka di atas tidak dibuka
+        // (vehicleidentification/validate sudah dibuka tersendiri).
         $this->postJson('/api/docs-proxy/reception/pkb/jadwalservice', [])
             ->assertStatus(404);
         // POST VehicleServiceHistory polos tidak dibuka: path-nya hanya

@@ -117,7 +117,7 @@ Route::post('/docs-proxy/reception/Cad/insertNewCustomer', function (Request $re
 // sendiri, PKB terbit dengan nomor resmi). PUT reception/pkb/cancel
 // membatalkan PKB berdasarkan IdPkb numerik - dibuka agar PKB hasil uji
 // bisa dibersihkan dan pengguna bisa membatalkan dari aplikasi. Endpoint
-// tulis PKB lain (saveLCR, jadwalservice, validate) tetap tertutup.
+// tulis PKB lain (saveLCR, jadwalservice) tetap tertutup.
 Route::post('/docs-proxy/reception/pkb/create', function (Request $request) {
     $controller = app(ApiProxyController::class);
     return $controller->proxy($request, 'api/reception/pkb/create');
@@ -126,6 +126,16 @@ Route::post('/docs-proxy/reception/pkb/create', function (Request $request) {
 Route::put('/docs-proxy/reception/pkb/cancel', function (Request $request) {
     $controller = app(ApiProxyController::class);
     return $controller->proxy($request, 'api/reception/pkb/cancel');
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
+// PUT reception/vehicleidentification/validate (dibuka 2026-12-09 atas
+// keputusan pemilik aplikasi): di alur SDMS sendiri endpoint ini dipanggil
+// setelah checkQrCode dan sebelum insertNewCustomer, membalas
+// {isValid, isqr}; dibuka untuk menguji apakah ia prasyarat simpan final
+// PKB (create membalas HTTP 500 tanpa sebab yang terlihat di payload).
+Route::put('/docs-proxy/reception/vehicleidentification/validate', function (Request $request) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/reception/vehicleidentification/validate');
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
 
