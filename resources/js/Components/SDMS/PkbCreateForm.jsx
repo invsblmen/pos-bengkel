@@ -1777,7 +1777,6 @@ export function JobsStep({ data, setData }) {
     const [groupsLoading, setGroupsLoading] = useState(false);
     const [sdmsSuggestions, setSdmsSuggestions] = useState(null);
     const [complaintIdeas, setComplaintIdeas] = useState([]);
-    const [kpbServices, setKpbServices] = useState([]);
     const [serviceOptions, setServiceOptions] = useState({});
     const [partOptions, setPartOptions] = useState({});
     const [stepLoading, setStepLoading] = useState(true);
@@ -1814,16 +1813,6 @@ export function JobsStep({ data, setData }) {
                     const payload = response.data;
                     const list = Array.isArray(payload) ? payload : (payload?.Result || payload?.result || []);
                     setComplaintIdeas(list.map((item) => (typeof item === 'string' ? item : item?.keluhan || item?.complaint || item?.Keluhan || item?.name || '')).filter(Boolean));
-                })
-                .catch(() => {}));
-        }
-        if (vehicleTypeId) {
-            initialLoads.push(axios.get('/api/docs-proxy/master/MasterServiceKpbDigital/service/getdata', { params: { unittype: vehicleTypeId } })
-                .then((response) => {
-                    if (cancelled) return;
-                    const list = Array.isArray(response.data) ? response.data : [];
-                    const filtered = vehicle.twoDigitMotor ? list.filter((item) => item.idtwodigitmotor === vehicle.twoDigitMotor) : list;
-                    setKpbServices(filtered.length ? filtered : list);
                 })
                 .catch(() => {}));
         }
@@ -2009,13 +1998,6 @@ export function JobsStep({ data, setData }) {
         }
     };
 
-    const addKpbJob = (item) => {
-        const index = data.jobs.length;
-        const newJob = { id: crypto.randomUUID?.() || Date.now(), group: item.namecategory || '', groupId: item.idcategory || '', idproduct: item.idproduct || '', name: item.nameproduct || '', discount: 0, price: 0, flatRate: 0, chargeTo: 'Customer', recommended: false, parts: [] };
-        setData((current) => ({ ...current, jobs: [...current.jobs, newJob] }));
-        if (item.idproduct) enrichJobFromDetail(index, item.idcategory, item.idproduct, newJob.id);
-    };
-
     const addSuggestedJob = (item) => {
         const name = item.name || item.Name || item.Value || '';
         const idproduct = item.idproduct || item.IdProduct || item.Key || '';
@@ -2031,7 +2013,7 @@ export function JobsStep({ data, setData }) {
 
     return (
         <div className="space-y-5">
-            {stepLoading && <p className="animate-pulse text-sm text-slate-500">Memuat data SDMS (kelompok jasa, saran pekerjaan, KPB)...</p>}
+            {stepLoading && <p className="animate-pulse text-sm text-slate-500">Memuat data SDMS (kelompok jasa & saran pekerjaan)...</p>}
             <div className="grid gap-4 md:grid-cols-2">
                 <Field label="Job Suggest (Rekomendasi SA/Mekanik)"><textarea className={inputClass} value={data.jobSuggest} onChange={(e) => setData((current) => ({ ...current, jobSuggest: e.target.value }))} /></Field>
                 <Field label="Rekomendasi AI Service"><textarea className={inputClass} value={data.aiRecommendation} onChange={(e) => setData((current) => ({ ...current, aiRecommendation: e.target.value }))} /></Field>
@@ -2046,7 +2028,7 @@ export function JobsStep({ data, setData }) {
                     ))}
                 </div>
             )}
-            {(suggestedServices.length > 0 || suggestedParts.length > 0 || kpbServices.length > 0) && (
+            {(suggestedServices.length > 0 || suggestedParts.length > 0) && (
                 <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 dark:border-sky-900 dark:bg-sky-950/40">
                     <p className="text-sm font-semibold text-sky-900 dark:text-sky-200">Saran Pekerjaan</p>
                     {suggestedServices.map((item, itemIndex) => (
@@ -2056,19 +2038,6 @@ export function JobsStep({ data, setData }) {
                         </div>
                     ))}
                     {suggestedParts.length > 0 && <p className="mt-2 text-xs text-sky-800 dark:text-sky-300">Part disarankan: {suggestedParts.map((item) => item.name || item.Name || item.Value || item.idproduct || item.Key).filter(Boolean).join(', ')}</p>}
-                    {kpbServices.length > 0 && (
-                        <div className="mt-3 border-t border-sky-200 pt-3 dark:border-sky-900">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-sky-800 dark:text-sky-300">KPB Digital — Kartu Pemeriksaan Berkala (service berkala gratis motor baru)</p>
-                            <div className="mt-2 space-y-2">
-                                {kpbServices.map((item, itemIndex) => (
-                                    <div key={itemIndex} className="flex items-center justify-between gap-3 text-sm">
-                                        <span>{item.nameproduct} <span className="text-xs text-sky-700 dark:text-sky-300">({item.namecategory})</span></span>
-                                        <button type="button" onClick={() => addKpbJob(item)} className="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white">+ Jadikan Pekerjaan</button>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
                 </div>
             )}
             <div className="flex flex-wrap gap-2"><button type="button" onClick={addJob} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white"><IconPlus size={16} /> Pekerjaan</button></div>
