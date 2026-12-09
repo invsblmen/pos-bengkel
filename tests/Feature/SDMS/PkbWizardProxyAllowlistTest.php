@@ -356,6 +356,58 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_pkb_create_post_is_forwarded_with_json_body()
+    {
+        Http::fake([
+            '*' => Http::response(['ResponseCode' => 13, 'ResponseData' => ['IdPkb' => 233725]], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->postJson('/api/docs-proxy/reception/pkb/create', [
+            'IdPkb' => null,
+            'idcustomer' => 'DMS0006171/2021',
+            'TabPekerjaan' => ['services' => []],
+        ])->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://sdms.example.test:22000/api/reception/pkb/create'
+                && $request->method() === 'POST'
+                && str_contains($request->body(), 'DMS0006171');
+        });
+    }
+
+    public function test_pkb_cancel_put_is_forwarded_with_json_body()
+    {
+        Http::fake([
+            '*' => Http::response(['ResponseCode' => 23, 'ResponseMessage' => 'Update Data Success'], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->putJson('/api/docs-proxy/reception/pkb/cancel', [
+            'IdPkb' => 233725,
+            'Reason' => null,
+        ])->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://sdms.example.test:22000/api/reception/pkb/cancel'
+                && $request->method() === 'PUT'
+                && str_contains($request->body(), '233725');
+        });
+    }
+
+    public function test_pkb_save_lcr_post_stays_blocked()
+    {
+        Http::fake();
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->postJson('/api/docs-proxy/reception/pkb/saveLCR', [])->assertStatus(404);
+
+        Http::assertNothingSent();
+    }
+
     public function test_insert_new_customer_post_is_forwarded_with_json_body()
     {
         Http::fake([

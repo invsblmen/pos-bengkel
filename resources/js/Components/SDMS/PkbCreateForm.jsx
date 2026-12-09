@@ -2329,6 +2329,9 @@ export default function PkbCreateForm({
     const [lovLoading, setLovLoading] = useState(false);
     const [cadMpmId, setCadMpmId] = useState('');
     const [cadSaving, setCadSaving] = useState(false);
+    const [finalSaving, setFinalSaving] = useState(false);
+    const [createdPkb, setCreatedPkb] = useState(null);
+    const [cancellingPkb, setCancellingPkb] = useState(false);
     const cadLoadKeyRef = useRef('');
     const cadTypeCode = data.vehicle?.vehicleTypeId || '';
 
@@ -2550,6 +2553,138 @@ export default function PkbCreateForm({
         }
     };
 
+    // Simpan final PKB ke SDMS (POST reception/pkb/create): payloadnya
+    // amplop yang sama dengan draf CAD, diisi TabPekerjaan dari Step 7,
+    // TabEstimasi dari Step 8, TabLcr dari Step 3 dan idmpmcad dari hasil
+    // Save and Print CAD. Bentuk payload meniru persis rekaman alur simpan
+    // SDMS sendiri (HAR 2026-12-08, PKB terbit C1002-PKB-2026-...).
+    const buildFinalPayload = async () => {
+        const draft = buildCadDraft();
+        let groups = [];
+        try {
+            const response = await axios.get(`/api/docs-proxy/reception/GroupService?km=${data.vehicle.odometer || ''}$dtpurchase=${data.vehicle.purchaseDate ? new Date(data.vehicle.purchaseDate).toString() : ''}&typepkb=1`);
+            groups = Array.isArray(response.data?.Result) ? response.data.Result : [];
+        } catch (error) { /* kelompok jasa gagal dimuat: groupId dari job dipakai apa adanya */ }
+        const groupIdOf = (job) => {
+            if (job.groupId) return Number(job.groupId);
+            const found = groups.find((group) => group.name === job.group);
+            return found ? Number(found.id) : null;
+        };
+        const jobs = (data.jobs || []).filter((job) => job.idproduct);
+        const services = jobs.map((job) => ({
+            idproduct: job.idproduct,
+            isSuggestedByMechanic: Boolean(job.recommended),
+            idGroupService: groupIdOf(job),
+            percent: 0,
+            idHappyHour: null,
+            idMarketTreatment: null,
+            parts: (job.parts || []).filter((part) => part.selected && part.idproduct).map((part) => ({
+                idproduct: part.idproduct,
+                idPkbService: null,
+                IdPkbPart: null,
+                percent: 0,
+                qty: Number(part.qty) || 1,
+                isClaimHotline: false,
+                isMarketTreatment: null,
+                isDefaultPart: false,
+                discount: Number(part.discount) || null,
+                hotline: { itemId: part.idproduct, itemName: part.name || '', blackList: Boolean(part.blackList), qtyMax: part.qtyMax ?? null, EtaAwal: null, discontinue: 'No' },
+                novoucher: null,
+            })),
+            discount: Number(job.discount) || null,
+            insurancePrice: null,
+            idgroupservicepolis: null,
+        }));
+        const est = data.estimate || {};
+        const servicesSubtotal = jobs.reduce((sum, job) => sum + (Number(job.price) || 0) - (Number(job.discount) || 0), 0);
+        const partsSubtotal = jobs.reduce((sum, job) => sum + (job.parts || []).filter((part) => part.selected).reduce((partSum, part) => partSum + (Number(part.qty) || 0) * (Number(part.het) || 0) - (Number(part.discount) || 0), 0), 0);
+        const serviceDiscountAmount = Number(est.serviceDiscountPercent) > 0 ? Math.round(servicesSubtotal * Number(est.serviceDiscountPercent) / 100) : (Number(est.serviceDiscount) || 0);
+        const partDiscountAmount = Number(est.partDiscountPercent) > 0 ? Math.round(partsSubtotal * Number(est.partDiscountPercent) / 100) : (Number(est.partDiscount) || 0);
+        const toSeconds = (value) => { const [hours, minutes] = String(value || '').split(':').map(Number); return (hours || 0) * 3600 + (minutes || 0) * 60; };
+        const startSeconds = toSeconds(est.startTime || est.registrationTime);
+        const duration = Number(est.estimatedMinutes) || 30;
+        return {
+            ...draft,
+            idcustomer: data.vehicle.idCustomer || null,
+            TabLcr: {
+                kesediaankonsumen: String(data.lcr?.customerAvailability || '0'),
+                kesediaankonsumenlabel: '',
+                alasantidakbersedia: String(data.lcr?.rejectionReason || '0'),
+                alasantidakbersedialabel: '',
+                hasilpengecekan: String(data.lcr?.inspectionResult || '0'),
+                hasilpengecekanlabel: '',
+            },
+            TabPekerjaan: {
+                IdBooking: data.booking?.found ? (data.booking.bookingNumber || null) : null,
+                services,
+                idPkbJobReturn: null,
+            },
+            IdQueue: est.queueTypeId ? Number(est.queueTypeId) : null,
+            TabEstimasi: {
+                DepositCust: Number(est.depositBalance) || 0,
+                EstimatedPrice: Math.max(0, servicesSubtotal - serviceDiscountAmount + partsSubtotal - partDiscountAmount),
+                IsAwaited: true,
+                DurationEstimation: duration,
+                RegisterTime: toSeconds(est.registrationTime),
+                StartTimeEstimation: startSeconds,
+                EndTimeEstimation: startSeconds + duration * 60,
+                id_act_pro: null,
+                act_pro_desc: null,
+                DiscountHeaderPart: partDiscountAmount,
+                DiscountHeaderService: serviceDiscountAmount,
+            },
+            qrCode: data.vehicle.qrCode ? { code: data.vehicle.qrCode, num_frame: data.vehicle.chassisNumber || '', num_engine: data.vehicle.engineNumber || '' } : null,
+            isdigital: 0,
+            deposit: [],
+            claimcheckin: {},
+            idmpmcad: cadMpmId || null,
+        };
+    };
+
+    const saveFinalPkb = async () => {
+        if (finalSaving || createdPkb) return;
+        if (!(data.jobs || []).some((job) => job.idproduct)) {
+            toast.error('Isi minimal satu pekerjaan di Step 7 dulu sebelum simpan final');
+            return;
+        }
+        setFinalSaving(true);
+        try {
+            await axios.post('/api/docs-proxy/reception/Cad/insertNewCustomer', buildCadDraft());
+            const payload = await buildFinalPayload();
+            const res = await axios.post('/api/docs-proxy/reception/pkb/create', payload);
+            const responseData = res.data?.ResponseData || {};
+            const idPkb = responseData.IdPkb || responseData.idpkb || null;
+            if (!idPkb) throw new Error(res.data?.ResponseMessage || 'SDMS tidak mengembalikan IdPkb');
+            const message = res.data?.ResponseMessage || '';
+            setCreatedPkb({
+                idPkb,
+                guid: responseData.guid || '',
+                noPkb: responseData.reportHeader?.nopkb || '',
+                note: message && !/^Save Data\(s\) Success\.?$/i.test(message.trim()) ? message : '',
+                cancelled: false,
+            });
+            toast.success(`PKB terbit di SDMS${responseData.reportHeader?.nopkb ? `: ${responseData.reportHeader.nopkb}` : ''}`);
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.response?.data?.Message || error.message || 'Gagal menyimpan PKB ke SDMS');
+        } finally {
+            setFinalSaving(false);
+        }
+    };
+
+    const cancelFinalPkb = async () => {
+        if (!createdPkb || createdPkb.cancelled || cancellingPkb) return;
+        setCancellingPkb(true);
+        try {
+            await axios.put('/api/docs-proxy/reception/pkb/cancel', { IdPkb: createdPkb.idPkb, Reason: null });
+            setCreatedPkb((current) => ({ ...current, cancelled: true }));
+            toast.success('PKB dibatalkan di SDMS');
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.response?.data?.Message || 'Gagal membatalkan PKB di SDMS');
+        } finally {
+            setCancellingPkb(false);
+        }
+    };
+
     const steps = [
         { title: 'Data Kendaraan', component: VehicleStep },
         { title: 'Data Konsumen', component: ConsumerStep },
@@ -2650,9 +2785,10 @@ export default function PkbCreateForm({
     };
 
     const submitPkb = () => {
-        if (saving) return;
+        if (finalSaving) return;
         if (!validateAllSteps()) return;
-        onSave?.(data, mode);
+        if (mode === 'edit') { onSave?.(data, mode); return; }
+        saveFinalPkb();
     };
 
     const ActiveComponent = steps[activeStep].component;
@@ -2673,11 +2809,20 @@ export default function PkbCreateForm({
                 </ol>
             </nav>
 
+            {createdPkb && <div className={`rounded-2xl border p-4 text-sm ${createdPkb.cancelled ? 'border-slate-300 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200'}`}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p className="font-bold">{createdPkb.cancelled ? 'PKB sudah dibatalkan di SDMS' : 'PKB terbit di SDMS'}{createdPkb.noPkb ? ` — ${createdPkb.noPkb}` : ''}</p>
+                        <p className="mt-0.5 text-xs opacity-80">IdPkb: {createdPkb.idPkb}{createdPkb.note ? ` • Catatan SDMS: ${createdPkb.note}` : ''}</p>
+                    </div>
+                    {!createdPkb.cancelled && <button type="button" onClick={cancelFinalPkb} disabled={cancellingPkb} className="rounded-xl border border-red-300 bg-white px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-60 dark:border-red-900 dark:bg-slate-950">{cancellingPkb ? 'Membatalkan...' : 'Batalkan PKB'}</button>}
+                </div>
+            </div>}
+
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <div className="mb-5 flex items-center justify-between">
                     <div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">Langkah {activeStep + 1}</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{mode === 'edit' ? 'Edit' : 'Create'} PKB - {steps[activeStep].title}</h2></div>
                     {activeStep === 5 && <button type="button" onClick={saveCadAndPrint} disabled={cadSaving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={16} /> {cadSaving ? 'Menyimpan...' : 'Save and Print CAD'}</button>}
-                    {activeStep === 7 && <div className="flex gap-2"><button type="button" onClick={() => onSaveAndPrint?.(data, mode)} disabled={saving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={15} /> {saving ? 'Menyimpan...' : 'Save And Print Estimasi'}</button><button type="button" onClick={() => onSaveAndPrint?.(data, mode)} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"><IconDeviceFloppy size={15} /> {saving ? 'Menyimpan...' : 'Save and Print PKB'}</button><button type="button" onClick={() => onPrint?.(data)} className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-700"><IconPrinter size={15} /></button></div>}
                 </div>
 
                 <ActiveComponent
@@ -2695,7 +2840,7 @@ export default function PkbCreateForm({
                 {activeStep === 8 ? (
                     <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
                         <button type="button" onClick={() => setActiveStep((current) => Math.max(0, current - 1))} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700"><IconArrowLeft size={17} /> Back</button>
-                        <button type="button" onClick={submitPkb} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"><IconCheck size={17} /> {saving ? 'Menyimpan...' : 'Simpan / Selesai PKB'}</button>
+                        <button type="button" onClick={submitPkb} disabled={finalSaving || Boolean(createdPkb)} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"><IconCheck size={17} /> {createdPkb ? 'PKB Sudah Terbit di SDMS' : finalSaving ? 'Menyimpan ke SDMS...' : 'Simpan / Selesai PKB'}</button>
                     </div>
                 ) : (
                     <StepNavigation step={activeStep} total={steps.length} onBack={() => setActiveStep((current) => Math.max(0, current - 1))} onNext={goNext} />

@@ -110,6 +110,24 @@ Route::post('/docs-proxy/reception/Cad/insertNewCustomer', function (Request $re
     return $controller->proxy($request, 'api/reception/Cad/insertNewCustomer');
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
+// Simpan final PKB (keputusan pemilik aplikasi 2026-12-09): POST
+// reception/pkb/create menerbitkan PKB sungguhan di SDMS (payloadnya
+// amplop yang sama dengan draf insertNewCustomer ditambah TabPekerjaan,
+// TabEstimasi, TabLcr dan idmpmcad; terbukti dari rekaman HAR alur SDMS
+// sendiri, PKB terbit dengan nomor resmi). PUT reception/pkb/cancel
+// membatalkan PKB berdasarkan IdPkb numerik - dibuka agar PKB hasil uji
+// bisa dibersihkan dan pengguna bisa membatalkan dari aplikasi. Endpoint
+// tulis PKB lain (saveLCR, jadwalservice, validate) tetap tertutup.
+Route::post('/docs-proxy/reception/pkb/create', function (Request $request) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/reception/pkb/create');
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
+Route::put('/docs-proxy/reception/pkb/cancel', function (Request $request) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/reception/pkb/cancel');
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
 
 // Allowlist GET tambahan untuk wizard pembuatan PKB: endpoint referensi dan
 // lookup yang dipakai langkah-langkah formulir PKB di SDMS (sumber: koleksi
