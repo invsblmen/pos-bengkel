@@ -1785,6 +1785,8 @@ export function JobsStep({ data, setData }) {
     const [serviceSearching, setServiceSearching] = useState({});
     const [partSearching, setPartSearching] = useState({});
     const [partDetailLoading, setPartDetailLoading] = useState({});
+    const [partListOpen, setPartListOpen] = useState({});
+    const partSearchTokens = useRef({});
     const serviceTimers = useRef({});
     const partTimers = useRef({});
 
@@ -1928,6 +1930,8 @@ export function JobsStep({ data, setData }) {
             name: detail.nameProduct || detail.name || partCode,
             het: Number(detail.price || 0),
             available: Number(detail.avs || 0),
+            qtyMax: detail.hotline?.qtyMax ?? null,
+            blackList: Boolean(detail.hotline?.blackList),
         };
     };
 
@@ -1939,28 +1943,65 @@ export function JobsStep({ data, setData }) {
             return;
         }
         window.clearTimeout(partTimers.current[partKey]);
-        partTimers.current[partKey] = window.setTimeout(() => {
+        partTimers.current[partKey] = window.setTimeout(async () => {
             setPartSearching((current) => ({ ...current, [partKey]: true }));
-            axios.get('/api/docs-proxy/lov/rempart', { params: { param: term.trim() } })
-                .then((response) => setPartOptions((current) => ({ ...current, [partKey]: Array.isArray(response.data) ? response.data : [] })))
-                .catch(() => setPartOptions((current) => ({ ...current, [partKey]: [] })))
-                .finally(() => setPartSearching((current) => ({ ...current, [partKey]: false })));
+            const token = Date.now();
+            partSearchTokens.current[partKey] = token;
+            try {
+                const response = await axios.get('/api/docs-proxy/lov/rempart', { params: { param: term.trim() } });
+                const results = (Array.isArray(response.data) ? response.data : []).slice(0, 10).map((option) => ({ ...option, detailLoading: true }));
+                if (partSearchTokens.current[partKey] !== token) return;
+                setPartOptions((current) => ({ ...current, [partKey]: results }));
+                setPartListOpen((current) => ({ ...current, [partKey]: true }));
+                // Perkaya tiap saran dengan stok (Avs) + HET dari part/detail,
+                // supaya ketersediaan sudah terlihat saat memilih, bukan sesudahnya.
+                await Promise.allSettled(results.map(async (option) => {
+                    try {
+                        const detail = await fetchPartDetail(option.Key);
+                        if (partSearchTokens.current[partKey] !== token) return;
+                        setPartOptions((current) => ({
+                            ...current,
+                            [partKey]: (current[partKey] || []).map((item) => item.Key === option.Key ? { ...item, ...detail, detailLoading: false } : item),
+                        }));
+                    } catch (error) {
+                        if (partSearchTokens.current[partKey] !== token) return;
+                        setPartOptions((current) => ({
+                            ...current,
+                            [partKey]: (current[partKey] || []).map((item) => item.Key === option.Key ? { ...item, detailLoading: false } : item),
+                        }));
+                    }
+                }));
+            } catch (error) {
+                if (partSearchTokens.current[partKey] === token) setPartOptions((current) => ({ ...current, [partKey]: [] }));
+            } finally {
+                if (partSearchTokens.current[partKey] === token) setPartSearching((current) => ({ ...current, [partKey]: false }));
+            }
         }, 350);
     };
 
-    const pickPart = async (jobIndex, partIndex, part) => {
+    const pickPart = async (jobIndex, partIndex, part, chosen) => {
         const partKey = `${jobIndex}:${partIndex}`;
         const options = partOptions[partKey] || [];
         const term = (part.name || '').trim();
-        const match = options.find((option) => option.Key === term) || options.find((option) => option.Value === term);
+        const match = chosen || options.find((option) => option.Key === term) || options.find((option) => option.Value === term);
         if (!match) return;
+        setPartListOpen((current) => ({ ...current, [partKey]: false }));
+        if (match.het !== undefined && match.available !== undefined && !match.detailLoading) {
+            updatePart(jobIndex, partIndex, { idproduct: match.Key, name: match.name || match.Key, het: match.het, available: match.available });
+            if (match.blackList) toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
+            return;
+        }
         setPartDetailLoading((current) => ({ ...current, [partKey]: true }));
         try {
             const detail = await fetchPartDetail(match.Key);
             updatePart(jobIndex, partIndex, { idproduct: match.Key, name: detail.name, het: detail.het, available: detail.available });
-            const blacklist = await axios.get('/api/docs-proxy/reception/part/checkItemBlacklist', { params: { idproduct: match.Key } });
-            const flagged = (blacklist.data?.data || []).find((item) => item.blackList);
-            if (flagged) toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
+            if (detail.blackList) {
+                toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
+            } else {
+                const blacklist = await axios.get('/api/docs-proxy/reception/part/checkItemBlacklist', { params: { idproduct: match.Key } });
+                const flagged = (blacklist.data?.data || []).find((item) => item.blackList);
+                if (flagged) toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
+            }
         } catch (error) {
             toast.error('Gagal memuat detail part dari SDMS');
         } finally {
@@ -2052,7 +2093,7 @@ export function JobsStep({ data, setData }) {
                     {job.parts?.length > 0 && <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs text-slate-500"><tr><th></th><th className="text-left">Parts</th><th>Qty</th><th>Avs</th><th>HET</th><th>Disc</th><th>Total</th><th></th></tr></thead><tbody>{job.parts.map((part, partIndex) => {
                         const total = Math.max(0, Number(part.qty || 0) * Number(part.het || 0) - Number(part.discount || 0));
                         const partKey = `${index}:${partIndex}`;
-                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" list={`job-parts-${partKey}`} /><datalist id={`job-parts-${partKey}`}>{(partOptions[partKey] || []).map((option) => <option key={option.Key} value={option.Key}>{option.Value}</option>)}</datalist>{partSearching[partKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari part di SDMS...</span>}</td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : part.available}</td><td className="text-right">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
+                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><div className="min-w-52"><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onFocus={() => { if ((partOptions[partKey] || []).length) setPartListOpen((current) => ({ ...current, [partKey]: true })); }} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" />{partSearching[partKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari part di SDMS...</span>}{partListOpen[partKey] && (partOptions[partKey] || []).length > 0 && <ul className="mt-1 max-h-56 overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">{(partOptions[partKey] || []).map((option) => { const namePart = (option.Value || '').includes(' - ') ? option.Value.split(' - ').slice(1).join(' - ') : (option.name || option.Value || ''); return <li key={option.Key}><button type="button" className="block w-full px-3 py-2 text-left hover:bg-emerald-50 dark:hover:bg-slate-800" onMouseDown={(e) => e.preventDefault()} onClick={() => pickPart(index, partIndex, part, option)}><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{option.Key} — {namePart}</span><span className="block text-xs text-slate-500">{option.detailLoading ? 'Memuat stok & harga...' : option.het !== undefined ? `Stok: ${option.available ?? 0} \u2022 HET ${formatRupiah(option.het)}${option.blackList ? ' \u2022 BLACKLIST' : ''}` : 'Stok: -'}</span></button></li>; })}</ul>}</div></td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : part.available}</td><td className="text-right">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
                     })}</tbody></table></div>}
                 </div>
                 );
