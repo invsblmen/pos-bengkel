@@ -1869,7 +1869,7 @@ export function JobsStep({ data, setData }) {
                         ...current,
                         jobs: current.jobs.map((job, jobIndex) => jobIndex === index ? {
                             ...job,
-                            parts: [...(job.parts || []), { id: Date.now() + Math.random(), selected: true, idproduct: partCode, name: detailPart.name, qty: Number(item.qty || 1), available: detailPart.available, het: detailPart.het, discount: 0 }],
+                            parts: [...(job.parts || []), { id: Date.now() + Math.random(), selected: true, idproduct: partCode, name: detailPart.name, qty: Number(item.qty || 1), available: detailPart.available, het: detailPart.het, discount: 0, qtyMax: detailPart.qtyMax ?? null, blackList: Boolean(detailPart.blackList) }],
                         } : job),
                     }));
                 } catch (error) { /* part bawaan yang gagal dimuat dilewati */ }
@@ -1980,14 +1980,14 @@ export function JobsStep({ data, setData }) {
         if (!match) return;
         setPartListOpen((current) => ({ ...current, [partKey]: false }));
         if (match.het !== undefined && match.available !== undefined && !match.detailLoading) {
-            updatePart(jobIndex, partIndex, { idproduct: match.Key, name: match.name || match.Key, het: match.het, available: match.available });
+            updatePart(jobIndex, partIndex, { idproduct: match.Key, name: match.name || match.Key, het: match.het, available: match.available, qtyMax: match.qtyMax ?? null, blackList: Boolean(match.blackList) });
             if (match.blackList) toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
             return;
         }
         setPartDetailLoading((current) => ({ ...current, [partKey]: true }));
         try {
             const detail = await fetchPartDetail(match.Key);
-            updatePart(jobIndex, partIndex, { idproduct: match.Key, name: detail.name, het: detail.het, available: detail.available });
+            updatePart(jobIndex, partIndex, { idproduct: match.Key, name: detail.name, het: detail.het, available: detail.available, qtyMax: detail.qtyMax ?? null, blackList: Boolean(detail.blackList) });
             if (detail.blackList) {
                 toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
             } else {
@@ -2405,7 +2405,7 @@ export default function PkbCreateForm({
             return value === '' || value == null || Number.isNaN(n) ? null : n;
         };
         return {
-            IsDGI: null,
+            IsDGI: false,
             NoWorkOrderDGI: null,
             IdPkb: null,
             IdTypePkb: 1,
@@ -2602,18 +2602,21 @@ export default function PkbCreateForm({
         const serviceDiscountAmount = Number(est.serviceDiscountPercent) > 0 ? Math.round(servicesSubtotal * Number(est.serviceDiscountPercent) / 100) : (Number(est.serviceDiscount) || 0);
         const partDiscountAmount = Number(est.partDiscountPercent) > 0 ? Math.round(partsSubtotal * Number(est.partDiscountPercent) / 100) : (Number(est.partDiscount) || 0);
         const toSeconds = (value) => { const [hours, minutes] = String(value || '').split(':').map(Number); return (hours || 0) * 3600 + (minutes || 0) * 60; };
-        const startSeconds = toSeconds(est.startTime || est.registrationTime);
+        const nowDate = new Date();
+        const nowSeconds = nowDate.getHours() * 3600 + nowDate.getMinutes() * 60;
+        const startSeconds = toSeconds(est.startTime || est.registrationTime) || nowSeconds;
+        const registerSeconds = toSeconds(est.registrationTime) || nowSeconds;
         const duration = Number(est.estimatedMinutes) || 30;
         return {
             ...draft,
             idcustomer: data.vehicle.idCustomer || null,
             TabLcr: {
-                kesediaankonsumen: String(data.lcr?.customerAvailability || '0'),
-                kesediaankonsumenlabel: '',
-                alasantidakbersedia: String(data.lcr?.rejectionReason || '0'),
-                alasantidakbersedialabel: '',
-                hasilpengecekan: String(data.lcr?.inspectionResult || '0'),
-                hasilpengecekanlabel: '',
+                kesediaankonsumen: '0',
+                kesediaankonsumenlabel: data.lcr?.customerAvailability || '',
+                alasantidakbersedia: '0',
+                alasantidakbersedialabel: data.lcr?.rejectionReason || '',
+                hasilpengecekan: '0',
+                hasilpengecekanlabel: data.lcr?.inspectionResult || '',
             },
             TabPekerjaan: {
                 IdBooking: data.booking?.found ? (data.booking.bookingNumber || null) : null,
@@ -2626,7 +2629,7 @@ export default function PkbCreateForm({
                 EstimatedPrice: Math.max(0, servicesSubtotal - serviceDiscountAmount + partsSubtotal - partDiscountAmount),
                 IsAwaited: true,
                 DurationEstimation: duration,
-                RegisterTime: toSeconds(est.registrationTime),
+                RegisterTime: registerSeconds,
                 StartTimeEstimation: startSeconds,
                 EndTimeEstimation: startSeconds + duration * 60,
                 id_act_pro: null,
