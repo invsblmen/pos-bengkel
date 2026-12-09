@@ -356,6 +356,22 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_read_pkb_list_get_is_forwarded()
+    {
+        Http::fake([
+            '*' => Http::response(['Result' => [], 'Total' => 0], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->get('/api/docs-proxy/reception/Pkb/readPkb?page=1&size=50')->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/reception/Pkb/readPkb')
+                && $request->method() === 'GET';
+        });
+    }
+
     public function test_pkb_create_post_is_forwarded_with_json_body()
     {
         Http::fake([

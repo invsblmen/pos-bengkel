@@ -137,6 +137,9 @@ Route::put('/docs-proxy/reception/pkb/cancel', function (Request $request) {
 // POST reception/vehicleservicehistory/dwh/history - sengaja TIDAK dibuka;
 // membuka mereka perlu keputusan terpisah.
 $pkbWizardGetProxy = [
+    // Daftar PKB di SDMS (dipakai aplikasi SDMS sendiri untuk list PKB;
+    // dibuka 2026-12-09 agar daftar & status PKB bisa dicek dari aplikasi)
+    'reception/Pkb/readPkb' => 'api/reception/Pkb/readPkb',
     // Langkah 1 - Data Kendaraan
     'lov/color' => 'api/lov/color',
     'reception/vehicleidentification' => 'api/reception/vehicleidentification',
