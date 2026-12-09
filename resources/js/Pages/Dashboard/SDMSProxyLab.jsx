@@ -164,7 +164,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                         Halaman diagnostik lokal. Request diteruskan lewat proxy aplikasi ke SDMS asli dengan sesi yang
                         sedang aktif, dan respons mentahnya ditampilkan apa adanya. Hanya endpoint yang sudah masuk
                         allowlist <code>/api/docs-proxy</code> yang bisa dipanggil — di luar itu hasilnya 404.
-                        Hati-hati: endpoint tulis (POST/PUT) benar-benar dijalankan di SDMS.
+                        Hati-hati: endpoint tulis (POST/PUT/DELETE) benar-benar dijalankan di SDMS.
                     </p>
                 </div>
 
@@ -190,6 +190,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                                 <option>GET</option>
                                 <option>POST</option>
                                 <option>PUT</option>
+                                <option>DELETE</option>
                             </select>
                         </div>
                         <div>
