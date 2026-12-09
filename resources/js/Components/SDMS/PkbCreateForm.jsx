@@ -1861,7 +1861,7 @@ export function JobsStep({ data, setData }) {
             });
             const defaults = partsResponse.data?.data || [];
             for (const item of defaults) {
-                const partCode = item.idproduct || item.IdProduct || item.partNumber || item.Key || '';
+                const partCode = String(item.idproduct || item.IdProduct || item.partNumber || item.Key || '').trim();
                 if (!partCode) continue;
                 try {
                     const detailPart = await fetchPartDetail(partCode);
@@ -1910,17 +1910,19 @@ export function JobsStep({ data, setData }) {
         const groupId = effectiveGroupId(job);
         const displayName = (match.Value || '').includes(' - ') ? match.Value.split(' - ').slice(1).join(' - ') : (match.Value || match.Key);
         updateJob(index, 'name', displayName);
-        updateJob(index, 'idproduct', match.Key);
-        enrichJobFromDetail(index, groupId, match.Key, job.id);
+        const serviceCode = String(match.Key || '').trim();
+        updateJob(index, 'idproduct', serviceCode);
+        enrichJobFromDetail(index, groupId, serviceCode, job.id);
     };
 
     const fetchPartDetail = async (partCode) => {
+        const code = String(partCode || '').trim();
         const response = await axios.get('/api/docs-proxy/reception/part/detail', {
-            params: { idproduct: partCode, idFacilityType: undefined, idFacility: undefined, nosin: engineNumber, stsbrompitpart: true },
+            params: { idproduct: code, idFacilityType: undefined, idFacility: undefined, nosin: engineNumber, stsbrompitpart: true },
         });
         const detail = response.data || {};
         return {
-            name: detail.nameProduct || detail.name || partCode,
+            name: detail.nameProduct || detail.name || code,
             het: Number(detail.price || 0),
             available: Number(detail.avs || 0),
             qtyMax: detail.hotline?.qtyMax ?? null,
@@ -1979,19 +1981,20 @@ export function JobsStep({ data, setData }) {
         const match = chosen || options.find((option) => option.Key === term) || options.find((option) => option.Value === term);
         if (!match) return;
         setPartListOpen((current) => ({ ...current, [partKey]: false }));
+        const partCode = String(match.Key || '').trim();
         if (match.het !== undefined && match.available !== undefined && !match.detailLoading) {
-            updatePart(jobIndex, partIndex, { idproduct: match.Key, name: match.name || match.Key, het: match.het, available: match.available, qtyMax: match.qtyMax ?? null, blackList: Boolean(match.blackList) });
-            if (match.blackList) toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
+            updatePart(jobIndex, partIndex, { idproduct: partCode, name: match.name || partCode, het: match.het, available: match.available, qtyMax: match.qtyMax ?? null, blackList: Boolean(match.blackList) });
+            if (match.blackList) toast.error(`Part ${partCode} masuk daftar blacklist SDMS`);
             return;
         }
         setPartDetailLoading((current) => ({ ...current, [partKey]: true }));
         try {
-            const detail = await fetchPartDetail(match.Key);
-            updatePart(jobIndex, partIndex, { idproduct: match.Key, name: detail.name, het: detail.het, available: detail.available, qtyMax: detail.qtyMax ?? null, blackList: Boolean(detail.blackList) });
+            const detail = await fetchPartDetail(partCode);
+            updatePart(jobIndex, partIndex, { idproduct: partCode, name: detail.name, het: detail.het, available: detail.available, qtyMax: detail.qtyMax ?? null, blackList: Boolean(detail.blackList) });
             if (detail.blackList) {
-                toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
+                toast.error(`Part ${partCode} masuk daftar blacklist SDMS`);
             } else {
-                const blacklist = await axios.get('/api/docs-proxy/reception/part/checkItemBlacklist', { params: { idproduct: match.Key } });
+                const blacklist = await axios.get('/api/docs-proxy/reception/part/checkItemBlacklist', { params: { idproduct: partCode } });
                 const flagged = (blacklist.data?.data || []).find((item) => item.blackList);
                 if (flagged) toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
             }
@@ -2004,7 +2007,7 @@ export function JobsStep({ data, setData }) {
 
     const addSuggestedJob = (item) => {
         const name = item.name || item.Name || item.Value || '';
-        const idproduct = item.idproduct || item.IdProduct || item.Key || '';
+        const idproduct = String(item.idproduct || item.IdProduct || item.Key || '').trim();
         if (!name && !idproduct) return;
         setData((current) => ({
             ...current,
@@ -2573,14 +2576,14 @@ export default function PkbCreateForm({
         };
         const jobs = (data.jobs || []).filter((job) => job.idproduct);
         const services = jobs.map((job) => ({
-            idproduct: job.idproduct,
+            idproduct: String(job.idproduct || '').trim(),
             isSuggestedByMechanic: Boolean(job.recommended),
             idGroupService: groupIdOf(job),
             percent: 0,
             idHappyHour: null,
             idMarketTreatment: null,
             parts: (job.parts || []).filter((part) => part.selected && part.idproduct).map((part) => ({
-                idproduct: part.idproduct,
+                idproduct: String(part.idproduct || '').trim(),
                 idPkbService: null,
                 IdPkbPart: null,
                 percent: 0,
@@ -2589,7 +2592,7 @@ export default function PkbCreateForm({
                 isMarketTreatment: null,
                 isDefaultPart: false,
                 discount: Number(part.discount) || null,
-                hotline: { itemId: part.idproduct, itemName: part.name || '', blackList: Boolean(part.blackList), qtyMax: part.qtyMax ?? null, EtaAwal: null, discontinue: 'No' },
+                hotline: { itemId: String(part.idproduct || '').trim(), itemName: part.name || '', blackList: Boolean(part.blackList), qtyMax: part.qtyMax ?? null, EtaAwal: null, discontinue: 'No' },
                 novoucher: null,
             })),
             discount: Number(job.discount) || null,
