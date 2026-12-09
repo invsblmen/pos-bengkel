@@ -74,7 +74,7 @@ const initialData = (initialValue = {}) => ({
     ].map((part) => ({ part, condition: 'Warning', partCode: '' })),
     jobs: initialValue.jobs || [],
     estimate: {
-        queueType: '', promotion: 'Non Promotion', serviceDiscount: 0, serviceDiscountPercent: 0,
+        queueType: '', queueTypeId: '', promotion: 'Non Promotion', serviceDiscount: 0, serviceDiscountPercent: 0,
         partDiscount: 0, partDiscountPercent: 0, depositBalance: 0, totalDownPayment: 0,
         waitingMode: 'ditunggu', estimatedMinutes: 30, registrationTime: '', startTime: '',
         ...initialValue.estimate,
@@ -2048,6 +2048,34 @@ const minutesToTime = (time, minutes) => {
 
 export function EstimateStep({ data, setData }) {
     const setEstimate = (key, value) => setData((current) => ({ ...current, estimate: { ...current.estimate, [key]: value } }));
+    const [queueTypes, setQueueTypes] = useState([]);
+
+    // Jenis antrian asli SDMS + saldo deposit konsumen (bila dealer memakai deposit).
+    useEffect(() => {
+        let cancelled = false;
+        axios.get('/api/docs-proxy/lov/queueType')
+            .then((response) => { if (!cancelled && Array.isArray(response.data)) setQueueTypes(response.data); })
+            .catch(() => {});
+        const idCustomer = data.vehicle?.idCustomer || '';
+        if (idCustomer) {
+            axios.get('/api/docs-proxy/part/deposit/GetIsDeposit')
+                .then((response) => {
+                    if (cancelled || response.data !== true) return null;
+                    return axios.get('/api/docs-proxy/part/deposit', { params: { idcustomer: idCustomer } });
+                })
+                .then((response) => {
+                    if (!response || cancelled) return;
+                    const rows = Array.isArray(response.data) ? response.data : [];
+                    const balance = rows.reduce((sum, row) => sum + Number(row.balance ?? row.saldo ?? row.amount ?? row.deposit ?? 0), 0);
+                    if (balance > 0) setEstimate('depositBalance', balance);
+                })
+                .catch(() => {});
+        }
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const totalFlatRate = useMemo(() => data.jobs.reduce((sum, job) => sum + Number(job.flatRate || 0), 0), [data.jobs]);
 
     const serviceRows = useMemo(() => data.jobs.map((job) => ({
         name: job.name || job.group || 'Pekerjaan',
@@ -2105,7 +2133,7 @@ export function EstimateStep({ data, setData }) {
     return (
         <div className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Jenis Antrian"><Select value={data.estimate.queueType} onChange={(e) => setEstimate('queueType', e.target.value)}><option value="">Pilih jenis antrian</option><option>Regular</option><option>Pit Express</option><option>Booking</option></Select></Field>
+                <Field label="Jenis Antrian"><Select value={data.estimate.queueTypeId || ''} onChange={(e) => { const selected = queueTypes.find((item) => String(item.Key) === e.target.value); setEstimate('queueTypeId', selected ? selected.Key : ''); setEstimate('queueType', selected ? selected.Value : ''); }}><option value="">Pilih jenis antrian</option>{queueTypes.map((item) => <option key={item.Key} value={item.Key}>{item.Value}</option>)}</Select></Field>
                 <Field label="Activity Promotion"><Select value={data.estimate.promotion} onChange={(e) => setEstimate('promotion', e.target.value)}><option>Non Promotion</option><option>AHASS Event yang di Develop oleh MD</option><option>Pit Express</option><option>Reminder (WA Reminder)</option><option>Inisiatif Sendiri</option></Select></Field>
             </div>
             <section>
@@ -2123,7 +2151,7 @@ export function EstimateStep({ data, setData }) {
                 <div className="grid grid-cols-2 gap-3"><Field label="Saldo Deposit"><Input type="number" min="0" value={data.estimate.depositBalance} onChange={(e) => setEstimate('depositBalance', e.target.value)} /></Field><Field label="Total DP"><Input type="number" min="0" value={data.estimate.totalDownPayment} onChange={(e) => setEstimate('totalDownPayment', e.target.value)} /></Field></div>
             </div>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                <Field label="Estimasi Lama Pengerjaan (Menit)"><Input type="number" min="0" value={data.estimate.estimatedMinutes} onChange={(e) => setEstimate('estimatedMinutes', e.target.value)} /></Field>
+                <div><Field label="Estimasi Lama Pengerjaan (Menit)"><Input type="number" min="0" value={data.estimate.estimatedMinutes} onChange={(e) => setEstimate('estimatedMinutes', e.target.value)} /></Field>{totalFlatRate > 0 && Number(data.estimate.estimatedMinutes || 0) !== totalFlatRate && <button type="button" onClick={() => setEstimate('estimatedMinutes', totalFlatRate)} className="mt-1 text-xs font-semibold text-emerald-700">Pakai total flat rate pekerjaan: {totalFlatRate} menit</button>}</div>
                 <Field label="Jam Pendaftaran"><Input type="time" value={data.estimate.registrationTime} onChange={(e) => setEstimate('registrationTime', e.target.value)} /></Field>
                 <Field label="Estimasi Jam Pengerjaan"><Input type="time" value={startTime} onChange={(e) => setEstimate('startTime', e.target.value)} /></Field>
                 <Field label="Estimasi Jam Selesai"><Input type="time" value={estimatedFinish} readOnly /></Field>
@@ -2136,9 +2164,76 @@ export function EstimateStep({ data, setData }) {
 
 export function BookingStep({ data, setData }) {
     const setBooking = (key, value) => setData((current) => ({ ...current, booking: { ...current.booking, [key]: value } }));
+    const vehicle = data.vehicle || {};
+    const [checking, setChecking] = useState(true);
+    const [bookingRows, setBookingRows] = useState([]);
+    const [bookingComplaint, setBookingComplaint] = useState('');
+    const [bookingAmount, setBookingAmount] = useState(null);
+
+    // Cek booking yang menempel pada kendaraan ini di SDMS (Info Booking):
+    // InfoFromBook mencari booking dari nomor polisi, sisanya melengkapi
+    // alasan, keluhan saat booking, dan status booking brompit.
+    useEffect(() => {
+        let cancelled = false;
+        const plateNumber = vehicle.plateNumber || '';
+        const engineNumber = vehicle.engineNumber || '';
+        const idVehicle = vehicle.idVehicle || '';
+        const finish = () => { if (!cancelled) setChecking(false); };
+        if (!plateNumber && !engineNumber) { setChecking(false); return undefined; }
+
+        const jobs = [];
+        if (plateNumber) {
+            jobs.push(axios.get('/api/docs-proxy/booking/BookingSlot/InfoFromBook', { params: { vehiclenumber: plateNumber } })
+                .then(async (response) => {
+                    if (cancelled) return;
+                    const bookingId = typeof response.data === 'string' ? response.data : '';
+                    if (!bookingId || bookingId === '00000000-0000-0000-0000-000000000000') return;
+                    setData((current) => ({ ...current, booking: { ...current.booking, found: true, bookingNumber: bookingId } }));
+                    try {
+                        const detail = await axios.get('/api/docs-proxy/booking/BookingSlot/InfoBookEst', { params: { idbooking: bookingId } });
+                        if (!cancelled && Array.isArray(detail.data)) setBookingRows(detail.data);
+                    } catch (error) { /* detail booking gagal dimuat, nomor booking tetap tampil */ }
+                })
+                .catch(() => {}));
+        }
+        if (idVehicle) {
+            jobs.push(axios.get('/api/docs-proxy/booking/BookingSlot/GetReason', { params: { idvehicle: idVehicle } })
+                .then((response) => {
+                    if (cancelled || typeof response.data !== 'string' || !response.data) return;
+                    setData((current) => ({ ...current, booking: { ...current.booking, notes: current.booking.notes || response.data } }));
+                })
+                .catch(() => {}));
+        }
+        if (engineNumber) {
+            jobs.push(axios.get('/api/docs-proxy/booking/brompit/lamentation', { params: { idmachine: engineNumber } })
+                .then((response) => {
+                    if (cancelled) return;
+                    const payload = response.data?.Data ?? response.data?.data ?? null;
+                    if (!payload) return;
+                    const text = typeof payload === 'string' ? payload : (payload.Lamentation || payload.lamentation || payload.complaint || payload.Keluhan || '');
+                    if (text) setBookingComplaint(text);
+                })
+                .catch(() => {}));
+            jobs.push(axios.get(`/api/docs-proxy/booking/brompit/GetDataBookingAmount/${encodeURIComponent(engineNumber)}`)
+                .then((response) => {
+                    if (cancelled) return;
+                    const amount = response.data?.Data ?? response.data?.data ?? response.data;
+                    if (typeof amount === 'number') setBookingAmount(amount);
+                })
+                .catch(() => {}));
+        }
+        Promise.allSettled(jobs).then(finish);
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     return (
         <div className="space-y-4">
-            {data.booking.found ? <div className="grid gap-4 rounded-2xl border border-slate-200 p-5 md:grid-cols-2 dark:border-slate-800"><Field label="Nomor Booking"><Input value={data.booking.bookingNumber} onChange={(e) => setBooking('bookingNumber', e.target.value)} /></Field><Field label="Tanggal Booking"><Input type="date" value={data.booking.date} onChange={(e) => setBooking('date', e.target.value)} /></Field><Field label="Nama Pelanggan"><Input value={data.booking.customerName} onChange={(e) => setBooking('customerName', e.target.value)} /></Field><Field label="No Handphone"><Input value={data.booking.phone} onChange={(e) => setBooking('phone', e.target.value)} /></Field><Field label="Catatan" className="md:col-span-2"><textarea className={inputClass} value={data.booking.notes} onChange={(e) => setBooking('notes', e.target.value)} /></Field></div> : <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700"><p className="font-semibold text-slate-700 dark:text-slate-200">Tidak ada informasi booking</p><p className="mt-1 text-sm text-slate-500">PKB tetap dapat diselesaikan tanpa booking.</p></div>}
+            {checking && <p className="text-sm text-slate-500">Memeriksa booking di SDMS...</p>}
+            {bookingComplaint && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/40"><p className="font-semibold text-amber-900 dark:text-amber-200">Keluhan saat booking</p><p className="mt-1 whitespace-pre-line">{bookingComplaint}</p></div>}
+            {typeof bookingAmount === 'number' && bookingAmount > 0 && <p className="text-sm text-slate-500">Jumlah booking tercatat di SDMS: <b>{formatRupiah(bookingAmount)}</b></p>}
+            {bookingRows.length > 0 && <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"><p className="text-sm font-semibold">Detail estimasi booking dari SDMS</p><ul className="mt-2 space-y-1 text-sm">{bookingRows.map((row, rowIndex) => <li key={rowIndex} className="flex items-center justify-between gap-3"><span>{row.name || row.Name || row.serviceName || row.ServiceName || row.description || row.Description || 'Item booking'}</span><span>{formatRupiah(Number(row.price ?? row.Price ?? row.amount ?? row.Amount ?? 0))}</span></li>)}</ul></div>}
+            {data.booking.found ? <div className="grid gap-4 rounded-2xl border border-slate-200 p-5 md:grid-cols-2 dark:border-slate-800"><Field label="Nomor Booking"><Input value={data.booking.bookingNumber} onChange={(e) => setBooking('bookingNumber', e.target.value)} /></Field><Field label="Tanggal Booking"><Input type="date" value={data.booking.date} onChange={(e) => setBooking('date', e.target.value)} /></Field><Field label="Nama Pelanggan"><Input value={data.booking.customerName} onChange={(e) => setBooking('customerName', e.target.value)} /></Field><Field label="No Handphone"><Input value={data.booking.phone} onChange={(e) => setBooking('phone', e.target.value)} /></Field><Field label="Catatan" className="md:col-span-2"><textarea className={inputClass} value={data.booking.notes} onChange={(e) => setBooking('notes', e.target.value)} /></Field></div> : !checking && <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700"><p className="font-semibold text-slate-700 dark:text-slate-200">Tidak ada informasi booking</p><p className="mt-1 text-sm text-slate-500">PKB tetap dapat diselesaikan tanpa booking.</p></div>}
         </div>
     );
 }

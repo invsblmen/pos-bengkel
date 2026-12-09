@@ -170,6 +170,8 @@ $pkbWizardGetProxy = [
     'master/ActPromotion/getActProm' => 'api/master/ActPromotion/getActProm',
     // Langkah 8 - Estimasi
     'lov/queueType' => 'api/lov/queueType',
+    'part/deposit' => 'api/part/deposit',
+    'part/deposit/GetIsDeposit' => 'api/part/deposit/GetIsDeposit',
     // Langkah 9 - Info Booking
     'booking/BookingSlot/InfoBookEst' => 'api/booking/BookingSlot/InfoBookEst',
     'booking/BookingSlot/InfoFromBook' => 'api/booking/BookingSlot/InfoFromBook',
@@ -177,6 +179,7 @@ $pkbWizardGetProxy = [
     'booking/BookingSlot/GetVehicleNumber' => 'api/booking/BookingSlot/GetVehicleNumber',
     'booking/brompit/lamentation' => 'api/booking/brompit/lamentation',
     'booking/brompit/check/booking' => 'api/booking/brompit/check/booking',
+    'booking/brompit/check-booking-brompit' => 'api/booking/brompit/check-booking-brompit',
     'setting/isactive' => 'api/setting/isactive',
 ];
 
@@ -196,6 +199,11 @@ Route::get('/docs-proxy/lov/MasterKaryawan/check-is-employee/{machine}/{nik}', f
 Route::get('/docs-proxy/reception/pkb/jobsuggest/{id}', function (Request $request, $id) {
     $controller = app(ApiProxyController::class);
     return $controller->proxy($request, 'api/reception/pkb/jobsuggest/' . $id);
+})->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
+
+Route::get('/docs-proxy/booking/brompit/GetDataBookingAmount/{machine}', function (Request $request, $machine) {
+    $controller = app(ApiProxyController::class);
+    return $controller->proxy($request, 'api/booking/brompit/GetDataBookingAmount/' . $machine);
 })->middleware(['web', 'auth', 'permission:sdms-pkb-manage']);
 
 Route::get('/docs-proxy/template-cad-detail/{id}', function (Request $request, $id) {

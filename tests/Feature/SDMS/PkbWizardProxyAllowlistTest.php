@@ -250,6 +250,57 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_check_booking_brompit_is_forwarded_with_engine_number()
+    {
+        Http::fake([
+            '*' => Http::response(['status' => 0, 'data' => ''], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/booking/brompit/check-booking-brompit?enginenumber=JFU1E1722156')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/booking/brompit/check-booking-brompit')
+                && str_contains($request->url(), 'enginenumber=JFU1E1722156');
+        });
+    }
+
+    public function test_deposit_endpoints_are_forwarded()
+    {
+        Http::fake([
+            '*' => Http::response([], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/part/deposit?idcustomer=DMS0006171/2021')
+            ->assertStatus(200);
+        $this->getJson('/api/docs-proxy/part/deposit/GetIsDeposit')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/part/deposit');
+        });
+    }
+
+    public function test_parameterized_booking_amount_builds_upstream_path()
+    {
+        Http::fake([
+            '*' => Http::response(null, 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/booking/brompit/GetDataBookingAmount/JFU1E1722156')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://sdms.example.test:22000/api/booking/brompit/GetDataBookingAmount/JFU1E1722156';
+        });
+    }
+
     public function test_keluhanai_pull_is_forwarded_with_engine_number()
     {
         Http::fake([
