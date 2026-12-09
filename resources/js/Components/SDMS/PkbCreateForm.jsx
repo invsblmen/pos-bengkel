@@ -1782,6 +1782,7 @@ export function JobsStep({ data, setData }) {
     const [stepLoading, setStepLoading] = useState(true);
     const [detailLoadingJobs, setDetailLoadingJobs] = useState({});
     const [serviceSearching, setServiceSearching] = useState({});
+    const [serviceListOpen, setServiceListOpen] = useState({});
     const [partSearching, setPartSearching] = useState({});
     const [partDetailLoading, setPartDetailLoading] = useState({});
     const [partListOpen, setPartListOpen] = useState({});
@@ -1893,19 +1894,22 @@ export function JobsStep({ data, setData }) {
             setServiceSearching((current) => ({ ...current, [jobKey]: true }));
             const filterData = JSON.stringify({ 'product.name': term.trim(), vehicleType: vehicleTypeId });
             axios.get(`/api/docs-proxy/reception/ProductCategory/Services/Lov/${groupId}?filterData=${encodeURIComponent(filterData)}&idtypepkb=1`)
-                .then((response) => setServiceOptions((current) => ({ ...current, [jobKey]: Array.isArray(response.data) ? response.data : [] })))
+                .then((response) => { const results = Array.isArray(response.data) ? response.data : []; setServiceOptions((current) => ({ ...current, [jobKey]: results })); if (results.length) setServiceListOpen((current) => ({ ...current, [jobKey]: true })); })
                 .catch(() => setServiceOptions((current) => ({ ...current, [jobKey]: [] })))
                 .finally(() => setServiceSearching((current) => ({ ...current, [jobKey]: false })));
         }, 350);
     };
 
-    const pickService = (job, index) => {
+    const pickService = (job, index, chosen) => {
         const jobKey = job.id || index;
         const options = serviceOptions[jobKey] || [];
         const term = (job.name || '').trim();
-        const match = options.find((option) => option.Value === term) || options.find((option) => option.Key === term);
+        const match = chosen || options.find((option) => option.Value === term) || options.find((option) => option.Key === term);
         if (!match) return;
+        setServiceListOpen((current) => ({ ...current, [jobKey]: false }));
         const groupId = effectiveGroupId(job);
+        const displayName = (match.Value || '').includes(' - ') ? match.Value.split(' - ').slice(1).join(' - ') : (match.Value || match.Key);
+        updateJob(index, 'name', displayName);
         updateJob(index, 'idproduct', match.Key);
         enrichJobFromDetail(index, groupId, match.Key, job.id);
     };
@@ -2049,9 +2053,11 @@ export function JobsStep({ data, setData }) {
                     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
                         <Field label="Kelompok Jasa"><Select value={groupId} onChange={(e) => { const selected = groups.find((group) => String(group.id) === e.target.value); updateJob(index, 'groupId', selected ? selected.id : ''); updateJob(index, 'group', selected ? selected.name : ''); }}><option value="">{groupsLoading ? 'Memuat kelompok...' : 'Pilih kelompok'}</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</Select></Field>
                         <Field label="Nama Jasa">
-                            <Input value={job.name} onChange={(e) => searchServices(job, index, e.target.value)} onBlur={() => pickService(job, index)} placeholder={groupId ? 'Cari minimal 3 karakter' : 'Pilih kelompok dulu'} list={`job-services-${jobKey}`} />
-                            <datalist id={`job-services-${jobKey}`}>{(serviceOptions[jobKey] || []).map((option) => <option key={option.Key} value={option.Value}>{option.Value}</option>)}</datalist>
-                            {serviceSearching[jobKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari jasa di SDMS...</span>}
+                            <div className="relative">
+                                <Input value={job.name} onChange={(e) => searchServices(job, index, e.target.value)} onFocus={() => { if ((serviceOptions[jobKey] || []).length) setServiceListOpen((current) => ({ ...current, [jobKey]: true })); }} onBlur={() => pickService(job, index)} placeholder={groupId ? 'Cari minimal 3 karakter' : 'Pilih kelompok dulu'} />
+                                {serviceSearching[jobKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari jasa di SDMS...</span>}
+                                {serviceListOpen[jobKey] && (serviceOptions[jobKey] || []).length > 0 && <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">{(serviceOptions[jobKey] || []).map((option) => <li key={option.Key}><button type="button" className="block w-full px-3 py-2 text-left hover:bg-emerald-50 dark:hover:bg-slate-800" onMouseDown={(e) => e.preventDefault()} onClick={() => pickService(job, index, option)}><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{(option.Value || '').includes(' - ') ? option.Value.split(' - ').slice(1).join(' - ') : option.Value}</span><span className="block text-xs text-slate-500">{option.Key}</span></button></li>)}</ul>}
+                            </div>
                         </Field>
                         <Field label="Disc"><Input type="number" min="0" value={job.discount} onChange={(e) => updateJob(index, 'discount', e.target.value)} /></Field>
                         <Field label="Charge to"><Select value={job.chargeTo} onChange={(e) => updateJob(index, 'chargeTo', e.target.value)}><option>Customer</option><option>Warranty</option><option>Promo</option></Select></Field>
