@@ -1766,10 +1766,206 @@ export function CadStep({ data, setData, onSavePrint, saving = false, lovByPart 
 }
 
 export function JobsStep({ data, setData }) {
-    const addJob = () => setData((current) => ({ ...current, jobs: [...current.jobs, { id: crypto.randomUUID?.() || Date.now(), group: '', name: '', discount: 0, price: 0, flatRate: 0, chargeTo: 'Customer', recommended: false, parts: [] }] }));
+    const vehicle = data.vehicle || {};
+    const engineNumber = vehicle.engineNumber || '';
+    const plateNumber = vehicle.plateNumber || '';
+    const odometer = vehicle.odometer || '';
+    const vehicleTypeId = vehicle.vehicleTypeId || '';
+    const purchaseDate = vehicle.purchaseDate || '';
+
+    const [groups, setGroups] = useState([]);
+    const [groupsLoading, setGroupsLoading] = useState(false);
+    const [sdmsSuggestions, setSdmsSuggestions] = useState(null);
+    const [complaintIdeas, setComplaintIdeas] = useState([]);
+    const [kpbServices, setKpbServices] = useState([]);
+    const [serviceOptions, setServiceOptions] = useState({});
+    const [partOptions, setPartOptions] = useState({});
+    const serviceTimers = useRef({});
+    const partTimers = useRef({});
+
+    // Muat kelompok jasa, saran pekerjaan SDMS, keluhan konsumen & layanan KPB Digital
+    // dari SDMS saat langkah ini dibuka.
+    useEffect(() => {
+        let cancelled = false;
+        if (odometer) {
+            setGroupsLoading(true);
+            const purchase = purchaseDate ? new Date(`${purchaseDate}T00:00:00`).toString() : '';
+            axios.get(`/api/docs-proxy/reception/GroupService?km=${encodeURIComponent(odometer)}$dtpurchase=${encodeURIComponent(purchase)}&typepkb=1`)
+                .then((response) => { if (!cancelled) setGroups(response.data?.Result || response.data?.result || []); })
+                .catch(() => { if (!cancelled) setGroups([]); })
+                .finally(() => { if (!cancelled) setGroupsLoading(false); });
+        }
+        if (engineNumber) {
+            axios.get(`/api/docs-proxy/reception/pkb/jobsuggest/${encodeURIComponent(engineNumber)}`, { params: { kmSekarang: odometer } })
+                .then((response) => { if (!cancelled) setSdmsSuggestions(response.data || null); })
+                .catch(() => {});
+            axios.get('/api/docs-proxy/reception/keluhanai/pull', { params: { noengine: engineNumber } })
+                .then((response) => {
+                    if (cancelled) return;
+                    const payload = response.data;
+                    const list = Array.isArray(payload) ? payload : (payload?.Result || payload?.result || []);
+                    setComplaintIdeas(list.map((item) => (typeof item === 'string' ? item : item?.keluhan || item?.complaint || item?.Keluhan || item?.name || '')).filter(Boolean));
+                })
+                .catch(() => {});
+        }
+        if (vehicleTypeId) {
+            axios.get('/api/docs-proxy/master/MasterServiceKpbDigital/service/getdata', { params: { unittype: vehicleTypeId } })
+                .then((response) => {
+                    if (cancelled) return;
+                    const list = Array.isArray(response.data) ? response.data : [];
+                    const filtered = vehicle.twoDigitMotor ? list.filter((item) => item.idtwodigitmotor === vehicle.twoDigitMotor) : list;
+                    setKpbServices(filtered.length ? filtered : list);
+                })
+                .catch(() => {});
+        }
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const addJob = () => setData((current) => ({ ...current, jobs: [...current.jobs, { id: crypto.randomUUID?.() || Date.now(), group: '', groupId: '', idproduct: '', name: '', discount: 0, price: 0, flatRate: 0, chargeTo: 'Customer', recommended: false, parts: [] }] }));
     const updateJob = (index, key, value) => setData((current) => ({ ...current, jobs: current.jobs.map((job, jobIndex) => jobIndex === index ? { ...job, [key]: value } : job) }));
     const removeJob = (index) => setData((current) => ({ ...current, jobs: current.jobs.filter((_, jobIndex) => jobIndex !== index) }));
-    const addPart = (jobIndex) => setData((current) => ({ ...current, jobs: current.jobs.map((job, index) => index === jobIndex ? { ...job, parts: [...(job.parts || []), { id: Date.now(), selected: true, name: '', qty: 1, available: 0, het: 0, discount: 0 }] } : job) }));
+    const addPart = (jobIndex) => setData((current) => ({ ...current, jobs: current.jobs.map((job, index) => index === jobIndex ? { ...job, parts: [...(job.parts || []), { id: Date.now(), selected: true, idproduct: '', name: '', qty: 1, available: 0, het: 0, discount: 0 }] } : job) }));
+    const updatePart = (jobIndex, partIndex, patch) => setData((current) => ({ ...current, jobs: current.jobs.map((job, index) => index === jobIndex ? { ...job, parts: job.parts.map((part, pIndex) => pIndex === partIndex ? { ...part, ...patch } : part) } : job) }));
+    const removePart = (jobIndex, partIndex) => setData((current) => ({ ...current, jobs: current.jobs.map((job, index) => index === jobIndex ? { ...job, parts: job.parts.filter((_, pIndex) => pIndex !== partIndex) } : job) }));
+
+    const effectiveGroupId = (job) => job.groupId || groups.find((group) => group.name === job.group)?.id || '';
+
+    // Isi harga/flat rate/charge to sebuah pekerjaan dari Services/Detail SDMS,
+    // lalu muat part bawaan jasa itu (reception/part) lengkap dengan harga & stoknya.
+    const enrichJobFromDetail = async (index, groupId, idproduct) => {
+        try {
+            const response = await axios.get('/api/docs-proxy/reception/ProductCategory/Services/Detail', {
+                params: { idGroupService: groupId, idproduct, nopol: plateNumber, nosin: engineNumber, stsbrompit: true },
+            });
+            const detail = response.data || {};
+            setData((current) => ({
+                ...current,
+                jobs: current.jobs.map((job, jobIndex) => jobIndex === index ? {
+                    ...job,
+                    name: detail.name || job.name,
+                    price: Number(detail.price || 0),
+                    flatRate: Number(detail.flatRate || 0),
+                    chargeTo: detail.chargeTo || job.chargeTo,
+                    discount: Number(detail.discount || 0),
+                    recommended: Boolean(detail.isSuggestedByMechanic),
+                } : job),
+            }));
+            const partsResponse = await axios.get('/api/docs-proxy/reception/part/', {
+                params: { idService: idproduct, idFacility: undefined, nosin: engineNumber },
+            });
+            const defaults = partsResponse.data?.data || [];
+            for (const item of defaults) {
+                const partCode = item.idproduct || item.IdProduct || item.partNumber || item.Key || '';
+                if (!partCode) continue;
+                try {
+                    const detailPart = await fetchPartDetail(partCode);
+                    setData((current) => ({
+                        ...current,
+                        jobs: current.jobs.map((job, jobIndex) => jobIndex === index ? {
+                            ...job,
+                            parts: [...(job.parts || []), { id: Date.now() + Math.random(), selected: true, idproduct: partCode, name: detailPart.name, qty: Number(item.qty || 1), available: detailPart.available, het: detailPart.het, discount: 0 }],
+                        } : job),
+                    }));
+                } catch (error) { /* part bawaan yang gagal dimuat dilewati */ }
+            }
+        } catch (error) {
+            toast.error('Gagal memuat detail jasa dari SDMS');
+        }
+    };
+
+    const searchServices = (job, index, term) => {
+        updateJob(index, 'name', term);
+        const jobKey = job.id || index;
+        const groupId = effectiveGroupId(job);
+        if (!groupId || term.trim().length < 3) {
+            setServiceOptions((current) => ({ ...current, [jobKey]: [] }));
+            return;
+        }
+        window.clearTimeout(serviceTimers.current[jobKey]);
+        serviceTimers.current[jobKey] = window.setTimeout(() => {
+            const filterData = JSON.stringify({ 'product.name': term.trim(), vehicleType: vehicleTypeId });
+            axios.get(`/api/docs-proxy/reception/ProductCategory/Services/Lov/${groupId}?filterData=${encodeURIComponent(filterData)}&idtypepkb=1`)
+                .then((response) => setServiceOptions((current) => ({ ...current, [jobKey]: Array.isArray(response.data) ? response.data : [] })))
+                .catch(() => setServiceOptions((current) => ({ ...current, [jobKey]: [] })));
+        }, 350);
+    };
+
+    const pickService = (job, index) => {
+        const jobKey = job.id || index;
+        const options = serviceOptions[jobKey] || [];
+        const term = (job.name || '').trim();
+        const match = options.find((option) => option.Value === term) || options.find((option) => option.Key === term);
+        if (!match) return;
+        const groupId = effectiveGroupId(job);
+        updateJob(index, 'idproduct', match.Key);
+        enrichJobFromDetail(index, groupId, match.Key);
+    };
+
+    const fetchPartDetail = async (partCode) => {
+        const response = await axios.get('/api/docs-proxy/reception/part/detail', {
+            params: { idproduct: partCode, idFacilityType: undefined, idFacility: undefined, nosin: engineNumber, stsbrompitpart: true },
+        });
+        const detail = response.data || {};
+        return {
+            name: detail.nameProduct || detail.name || partCode,
+            het: Number(detail.price || 0),
+            available: Number(detail.avs || 0),
+        };
+    };
+
+    const searchParts = (jobIndex, partIndex, part, term) => {
+        updatePart(jobIndex, partIndex, { name: term });
+        const partKey = `${jobIndex}:${partIndex}`;
+        if (term.trim().length < 2) {
+            setPartOptions((current) => ({ ...current, [partKey]: [] }));
+            return;
+        }
+        window.clearTimeout(partTimers.current[partKey]);
+        partTimers.current[partKey] = window.setTimeout(() => {
+            axios.get('/api/docs-proxy/lov/rempart', { params: { param: term.trim() } })
+                .then((response) => setPartOptions((current) => ({ ...current, [partKey]: Array.isArray(response.data) ? response.data : [] })))
+                .catch(() => setPartOptions((current) => ({ ...current, [partKey]: [] })));
+        }, 350);
+    };
+
+    const pickPart = async (jobIndex, partIndex, part) => {
+        const partKey = `${jobIndex}:${partIndex}`;
+        const options = partOptions[partKey] || [];
+        const term = (part.name || '').trim();
+        const match = options.find((option) => option.Key === term) || options.find((option) => option.Value === term);
+        if (!match) return;
+        try {
+            const detail = await fetchPartDetail(match.Key);
+            updatePart(jobIndex, partIndex, { idproduct: match.Key, name: detail.name, het: detail.het, available: detail.available });
+            const blacklist = await axios.get('/api/docs-proxy/reception/part/checkItemBlacklist', { params: { idproduct: match.Key } });
+            const flagged = (blacklist.data?.data || []).find((item) => item.blackList);
+            if (flagged) toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
+        } catch (error) {
+            toast.error('Gagal memuat detail part dari SDMS');
+        }
+    };
+
+    const addKpbJob = (item) => {
+        const index = data.jobs.length;
+        const newJob = { id: crypto.randomUUID?.() || Date.now(), group: item.namecategory || '', groupId: item.idcategory || '', idproduct: item.idproduct || '', name: item.nameproduct || '', discount: 0, price: 0, flatRate: 0, chargeTo: 'Customer', recommended: false, parts: [] };
+        setData((current) => ({ ...current, jobs: [...current.jobs, newJob] }));
+        if (item.idproduct) enrichJobFromDetail(index, item.idcategory, item.idproduct);
+    };
+
+    const addSuggestedJob = (item) => {
+        const name = item.name || item.Name || item.Value || '';
+        const idproduct = item.idproduct || item.IdProduct || item.Key || '';
+        if (!name && !idproduct) return;
+        setData((current) => ({
+            ...current,
+            jobs: [...current.jobs, { id: crypto.randomUUID?.() || Date.now(), group: item.group || item.Group || '', groupId: item.idGroupService || item.IdGroupService || '', idproduct, name, discount: 0, price: Number(item.price || 0), flatRate: Number(item.flatRate || 0), chargeTo: 'Customer', recommended: true, parts: [] }],
+        }));
+    };
+
+    const suggestedServices = sdmsSuggestions?.service || [];
+    const suggestedParts = sdmsSuggestions?.parts || [];
+
     return (
         <div className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
@@ -1778,12 +1974,51 @@ export function JobsStep({ data, setData }) {
                 <Field label="Keluhan"><textarea className={inputClass} value={data.complaint} onChange={(e) => setData((current) => ({ ...current, complaint: e.target.value }))} /></Field>
                 <Field label="Informasi Promo"><textarea className={inputClass} value={data.promoInfo} onChange={(e) => setData((current) => ({ ...current, promoInfo: e.target.value }))} /></Field>
             </div>
-            <div className="flex flex-wrap gap-2"><button type="button" onClick={addJob} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white"><IconPlus size={16} /> Pekerjaan</button><button type="button" className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold dark:border-slate-700">+ Parts All</button></div>
-            {data.jobs.map((job, index) => (
+            {complaintIdeas.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-slate-500">Keluhan dari SDMS:</span>
+                    {complaintIdeas.map((idea, ideaIndex) => (
+                        <button key={ideaIndex} type="button" onClick={() => setData((current) => ({ ...current, complaint: current.complaint ? `${current.complaint}\n${idea}` : idea }))} className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold dark:border-slate-700">{idea}</button>
+                    ))}
+                </div>
+            )}
+            {(suggestedServices.length > 0 || suggestedParts.length > 0) && (
+                <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 dark:border-sky-900 dark:bg-sky-950/40">
+                    <p className="text-sm font-semibold text-sky-900 dark:text-sky-200">Saran pekerjaan dari SDMS untuk kendaraan ini</p>
+                    {suggestedServices.map((item, itemIndex) => (
+                        <div key={itemIndex} className="mt-2 flex items-center justify-between gap-3 text-sm">
+                            <span>{item.name || item.Name || item.Value || item.idproduct || item.Key}</span>
+                            <button type="button" onClick={() => addSuggestedJob(item)} className="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white">+ Tambah</button>
+                        </div>
+                    ))}
+                    {suggestedParts.length > 0 && <p className="mt-2 text-xs text-sky-800 dark:text-sky-300">Part disarankan: {suggestedParts.map((item) => item.name || item.Name || item.Value || item.idproduct || item.Key).filter(Boolean).join(', ')}</p>}
+                </div>
+            )}
+            {kpbServices.length > 0 && (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
+                    <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">KPB Digital (Kartu Pemeriksaan Berkala — service berkala gratis motor baru)</p>
+                    <div className="mt-2 space-y-2">
+                        {kpbServices.map((item, itemIndex) => (
+                            <div key={itemIndex} className="flex items-center justify-between gap-3 text-sm">
+                                <span>{item.nameproduct} <span className="text-xs text-emerald-700 dark:text-emerald-300">({item.namecategory})</span></span>
+                                <button type="button" onClick={() => addKpbJob(item)} className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white">+ Jadikan Pekerjaan</button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={addJob} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white"><IconPlus size={16} /> Pekerjaan</button></div>
+            {data.jobs.map((job, index) => {
+                const jobKey = job.id || index;
+                const groupId = effectiveGroupId(job);
+                return (
                 <div key={job.id || index} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
                     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-                        <Field label="Kelompok Jasa"><Select value={job.group} onChange={(e) => updateJob(index, 'group', e.target.value)}><option value="">Pilih kelompok</option>{['PAKET LENGKAP', 'Light Repair', 'Heavy Repair', 'Quick Service', 'General Check'].map((item) => <option key={item}>{item}</option>)}</Select></Field>
-                        <Field label="Nama Jasa"><Input value={job.name} onChange={(e) => updateJob(index, 'name', e.target.value)} placeholder="Cari minimal 3 karakter" /></Field>
+                        <Field label="Kelompok Jasa"><Select value={groupId} onChange={(e) => { const selected = groups.find((group) => String(group.id) === e.target.value); updateJob(index, 'groupId', selected ? selected.id : ''); updateJob(index, 'group', selected ? selected.name : ''); }}><option value="">{groupsLoading ? 'Memuat kelompok...' : 'Pilih kelompok'}</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</Select></Field>
+                        <Field label="Nama Jasa">
+                            <Input value={job.name} onChange={(e) => searchServices(job, index, e.target.value)} onBlur={() => pickService(job, index)} placeholder={groupId ? 'Cari minimal 3 karakter' : 'Pilih kelompok dulu'} list={`job-services-${jobKey}`} />
+                            <datalist id={`job-services-${jobKey}`}>{(serviceOptions[jobKey] || []).map((option) => <option key={option.Key} value={option.Value}>{option.Value}</option>)}</datalist>
+                        </Field>
                         <Field label="Disc"><Input type="number" min="0" value={job.discount} onChange={(e) => updateJob(index, 'discount', e.target.value)} /></Field>
                         <Field label="Charge to"><Select value={job.chargeTo} onChange={(e) => updateJob(index, 'chargeTo', e.target.value)}><option>Customer</option><option>Warranty</option><option>Promo</option></Select></Field>
                         <div className="flex items-end justify-between gap-2"><label className="mb-2 inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={job.recommended} onChange={(e) => updateJob(index, 'recommended', e.target.checked)} /> Disarankan Mekanik</label><button type="button" onClick={() => removeJob(index)} className="mb-1 rounded-xl p-2 text-red-600"><IconTrash size={18} /></button></div>
@@ -1792,10 +2027,12 @@ export function JobsStep({ data, setData }) {
                     <button type="button" onClick={() => addPart(index)} className="mt-4 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold dark:border-slate-700">+ Part</button>
                     {job.parts?.length > 0 && <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs text-slate-500"><tr><th></th><th className="text-left">Parts</th><th>Qty</th><th>Avs</th><th>HET</th><th>Disc</th><th>Total</th><th></th></tr></thead><tbody>{job.parts.map((part, partIndex) => {
                         const total = Math.max(0, Number(part.qty || 0) * Number(part.het || 0) - Number(part.discount || 0));
-                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => { const jobs = data.jobs.map((j, i) => i === index ? { ...j, parts: j.parts.map((p, pi) => pi === partIndex ? { ...p, selected: e.target.checked } : p) } : j); setData((current) => ({ ...current, jobs })); }} /></td><td>{part.name || '-'}</td><td className="text-center">{part.qty}</td><td className="text-center">{part.available}</td><td className="text-right">{formatRupiah(part.het)}</td><td className="text-right">{formatRupiah(part.discount)}</td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" className="text-xs font-semibold text-emerald-700">Edit</button></td></tr>;
+                        const partKey = `${index}:${partIndex}`;
+                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" list={`job-parts-${partKey}`} /><datalist id={`job-parts-${partKey}`}>{(partOptions[partKey] || []).map((option) => <option key={option.Key} value={option.Key}>{option.Value}</option>)}</datalist></td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{part.available}</td><td className="text-right">{formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
                     })}</tbody></table></div>}
                 </div>
-            ))}
+                );
+            })}
             {!data.jobs.length && <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">Belum ada pekerjaan yang ditambahkan.</div>}
         </div>
     );

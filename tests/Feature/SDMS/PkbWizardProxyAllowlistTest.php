@@ -250,6 +250,40 @@ class PkbWizardProxyAllowlistTest extends TestCase
         });
     }
 
+    public function test_keluhanai_pull_is_forwarded_with_engine_number()
+    {
+        Http::fake([
+            '*' => Http::response(null, 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/reception/keluhanai/pull?noengine=JFU1E1722156')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/reception/keluhanai/pull')
+                && str_contains($request->url(), 'noengine=JFU1E1722156');
+        });
+    }
+
+    public function test_part_blacklist_check_is_forwarded_with_product_id()
+    {
+        Http::fake([
+            '*' => Http::response(['status' => 1, 'data' => []], 200),
+        ]);
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/reception/part/checkItemBlacklist?idproduct=HBF50ML')
+            ->assertStatus(200);
+
+        Http::assertSent(function ($request) {
+            return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/reception/part/checkItemBlacklist')
+                && str_contains($request->url(), 'idproduct=HBF50ML');
+        });
+    }
+
     public function test_insert_cad_print_post_is_forwarded_with_json_body()
     {
         Http::fake([
