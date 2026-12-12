@@ -160,18 +160,17 @@ slate-*); jangan campur keluarga gray baru di halaman dashboard.
 ### Buttons
 - Pola dashboard: indigo solid untuk aksi utama, radius lg–xl, teks sm
   semibold, transisi 150–200ms. Varian danger rose untuk destruktif.
-- Warisan Laravel Breeze yang masih hidup: `PrimaryButton` abu-abu gelap
-  (bg-gray-800, uppercase tracking-widest, text-xs, rounded-md) dan
-  `SecondaryButton`/`DangerButton` sekeluarga. Ini bahasa visual lama yang
-  berbeda dari dashboard — halaman baru jangan menirunya; migrasi bertahap
-  ke pola indigo bila menyentuh file tersebut.
+- Komponen tombol bersama (`PrimaryButton` primary-600, `SecondaryButton`
+  slate, `DangerButton` danger-600) sudah disamakan ke pola dashboard:
+  rounded-xl, teks sm semibold, pasangan dark:. Dipakai halaman
+  Auth/Profile; halaman dashboard boleh memakainya atau pola setara.
 
 ### Cards & Containers
 - Kartu: permukaan putih/slate-900, border 1px slate-200/slate-800,
   radius dominan rounded-xl (±859) dan rounded-2xl (±447), shadow-sm untuk
   elevasi dasar; shadow-lg/xl (±225) untuk modal/dropdown melayang.
-- Komponen `Card` lama masih gray-200/gray-900 + rounded-lg — sama seperti
-  tombol Breeze, perlakukan sebagai warisan.
+- Komponen `Card` bersama sudah slate-200/slate-900 + rounded-2xl,
+  sekeluarga dengan kartu dashboard.
 - Efek kaca (backdrop-blur, ±69) untuk header/modal; utilitas `.glass` di
   CSS token terdefinisi tetapi tidak dipakai.
 
@@ -185,10 +184,9 @@ slate-*); jangan campur keluarga gray baru di halaman dashboard.
   tema) untuk notifikasi ringan; SweetAlert2 untuk konfirmasi penting.
 
 ### Inputs & Forms
-- Plugin @tailwindcss/forms aktif. Pola lama `TextInput`: border-gray-300,
-  fokus indigo (border+ring), rounded-md, shadow-sm. Halaman dashboard
-  yang lebih baru memakai slate + radius lebih besar — samakan ke slate
-  dan fokus primary saat membuat form baru.
+- Plugin @tailwindcss/forms aktif. `TextInput` bersama: border slate-300
+  (dark: slate-700), permukaan putih/slate-900, fokus primary
+  (border+ring), rounded-lg, shadow-sm, teks sm.
 - Label di atas input, error di bawah (InputLabel/InputError), sesuai pola
   Breeze yang dipertahankan.
 
@@ -243,8 +241,8 @@ Danger Rose #e11d48.
   di bawah field, footer tombol batal ghost + simpan indigo."
 
 ### Incremental Iteration
-- Halaman baru: mulai dari pola dashboard (slate+primary), bukan komponen
-  Breeze gray. Sertakan dark: sejak awal, bukan menyusul.
+- Halaman baru: mulai dari pola dashboard (slate+primary) dan komponen
+  bersama. Sertakan dark: sejak awal, bukan menyusul.
 - Sentuh file lama: sekalian samakan emerald/gray hardcoded ke token
   success/slate bila perubahan kecil dan aman.
 - Jangan menambah keluarga warna/font/ikon baru tanpa memperbarui dokumen ini.
@@ -255,11 +253,11 @@ Danger Rose #e11d48.
    `design-tokens.css` menduplikasi palet yang sama; variabel CSS-nya tidak
    dipakai sama sekali di JSX (0 pemakaian `var(--...)`). Satu sumber
    kebenaran sebaiknya dipilih; untuk sekarang Tailwind config yang hidup.
-2. Dua bahasa visual: dashboard slate+indigo rounded-xl/2xl vs warisan
-   Breeze gray uppercase rounded-md.
+2. ~~Dua bahasa visual~~ — komponen warisan Breeze (tombol, Card, input,
+   GuestLayout) sudah disamakan ke slate+primary pada Fase 2 beres-beres.
 3. Accent cyan terdefinisi tetapi praktis mati; success token kalah oleh
    emerald hardcoded.
-4. JetBrains Mono terdeklarasi tetapi tidak dimuat; tabular-nums jarang
-   dipakai untuk angka uang.
+4. ~~JetBrains Mono tidak dimuat; tabular-nums jarang~~ — font sudah
+   dimuat dan tabel memakai tabular-nums global sejak Fase 1 beres-beres.
 5. Token target sentuh 44/48px dan utilitas `.glass`/`.touch-target`
    terdefinisi tetapi tidak digunakan.
