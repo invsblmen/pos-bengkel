@@ -150,7 +150,7 @@ export default function Index({ orders, customers, filters }) {
                                         <span>Search</span>
                                     </button>
                                     {hasActiveFilters && (
-                                        <button
+                                        <button aria-label="Reset filter"
                                             type="button"
                                             onClick={resetFilters}
                                             className="h-11 px-4 inline-flex items-center justify-center gap-2 rounded-xl border hover:bg-slate-50 transition-colors"

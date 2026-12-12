@@ -140,7 +140,7 @@ export default function Autocomplete({
 
                 <div className="absolute right-2 top-1/2 flex -translate-y-1/2 gap-1">
                     {value && !disabled && (
-                        <button
+                        <button aria-label="Hapus pilihan"
                             type="button"
                             onClick={handleClear}
                             className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700"

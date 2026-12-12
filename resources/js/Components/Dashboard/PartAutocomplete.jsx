@@ -69,7 +69,7 @@ export default function PartAutocomplete({ parts, value, onChange, placeholder =
                 />
                 <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                 {query && (
-                    <button
+                    <button aria-label="Hapus pilihan"
                         type="button"
                         onClick={handleClear}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"

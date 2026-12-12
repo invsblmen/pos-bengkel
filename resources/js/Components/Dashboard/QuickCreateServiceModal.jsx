@@ -52,7 +52,7 @@ export default function QuickCreateServiceModal({
                     <h3 className="text-xl font-semibold text-slate-900 dark:text-white">
                         Tambah Layanan Baru
                     </h3>
-                    <button
+                    <button aria-label="Tutup"
                         type="button"
                         onClick={onClose}
                         className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300"

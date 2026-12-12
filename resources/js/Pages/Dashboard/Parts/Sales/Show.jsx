@@ -351,7 +351,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                                 <div className="flex items-center gap-4">
                                     <Link href={route('part-sales.index')}>
-                                        <button className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 backdrop-blur-sm hover:scale-105">
+                                        <button aria-label="Kembali" className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 backdrop-blur-sm hover:scale-105">
                                             <IconArrowLeft size={20} />
                                         </button>
                                     </Link>

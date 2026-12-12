@@ -328,13 +328,13 @@ export default function AppointmentCalendar({
                                 <div className="flex flex-col gap-3">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
-                                            <button
+                                            <button aria-label="Bulan sebelumnya"
                                                 onClick={handlePrevMonth}
                                                 className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
                                             >
                                                 <IconChevronLeft size={18} />
                                             </button>
-                                            <button
+                                            <button aria-label="Bulan berikutnya"
                                                 onClick={handleNextMonth}
                                                 className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
                                             >

@@ -154,7 +154,7 @@ export default function Index({ suppliers, filters }) {
                                         Cari
                                     </button>
                                     {activeFiltersCount > 0 && (
-                                        <button
+                                        <button aria-label="Reset filter"
                                             type="button"
                                             onClick={resetFilters}
                                             className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-200 px-4 font-medium text-slate-700 transition hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"

@@ -242,7 +242,7 @@ export default function Create({ suppliers = [], parts = [], categories = [], ca
                         <div className="flex items-center justify-between gap-6">
                             <div className="flex items-center gap-4">
                                 <Link href={route('part-purchases.index')}>
-                                    <button className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 backdrop-blur-sm hover:scale-105">
+                                    <button aria-label="Kembali" className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 backdrop-blur-sm hover:scale-105">
                                         <IconArrowLeft size={20} />
                                     </button>
                                 </Link>

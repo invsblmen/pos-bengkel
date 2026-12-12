@@ -285,7 +285,7 @@ export default function PaymentReceiptModal({
                         </div>
                         <p className="text-xs text-slate-500 dark:text-slate-400">{isPay ? 'Isi pecahan cash yang diserahkan ke supplier atau pilih metode non-tunai, lalu simpan ke transaksi.' : 'Isi pecahan cash atau pilih metode non-tunai, lalu simpan ke transaksi.'}</p>
                     </div>
-                    <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <button aria-label="Tutup" type="button" onClick={onClose} className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800">
                         <IconX size={18} />
                     </button>
                 </div>

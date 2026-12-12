@@ -235,7 +235,7 @@ export default function Index({ purchases, suppliers, filters }) {
                                         <span>Cari</span>
                                     </button>
                                     {hasActiveFilters && (
-                                        <button
+                                        <button aria-label="Reset filter"
                                             type="button"
                                             onClick={resetFilters}
                                             className="h-11 px-4 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"

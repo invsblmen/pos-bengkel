@@ -118,7 +118,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
                             </p>
                         </div>
                     </div>
-                    <button
+                    <button aria-label="Tutup"
                         onClick={handleClose}
                         className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
                     >

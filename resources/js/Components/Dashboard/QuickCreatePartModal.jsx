@@ -182,7 +182,7 @@ export default function QuickCreatePartModal({
                             </p>
                         </div>
                     </div>
-                    <button
+                    <button aria-label="Tutup"
                         type="button"
                         onClick={onClose}
                         className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300 transition"

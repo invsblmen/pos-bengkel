@@ -39,7 +39,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                     <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                         Tambah Pelanggan Baru
                     </h2>
-                    <button
+                    <button aria-label="Tutup"
                         onClick={onClose}
                         className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
                     >
