@@ -8,6 +8,7 @@ import Menu from "@/Utils/Menu";
 import { useSidebar } from "@/Context/SidebarContext";
 import { useKeyboardShortcuts } from "@/Hooks/useKeyboardShortcuts";
 import { flattenSidebarItems } from "@/Utils/sidebarShortcuts";
+import { confirmAction } from '@/Utils/confirm';
 
 export default function Sidebar({ sidebarOpen }) {
     const { auth } = usePage().props;
@@ -223,12 +224,8 @@ export default function Sidebar({ sidebarOpen }) {
                         </p>
                         <button
                             type="button"
-                            onClick={() => {
-                                const confirmed = window.confirm(
-                                    "Reset semua preferensi sidebar?"
-                                );
-
-                                if (confirmed) {
+                            onClick={async () => {
+                                if (await confirmAction("Reset semua preferensi sidebar?")) {
                                     resetSidebarPreferences();
                                 }
                             }}

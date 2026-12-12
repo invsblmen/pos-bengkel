@@ -26,6 +26,7 @@ import {
     IconTool,
 } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
+import { confirmAction } from '@/Utils/confirm';
 
 
 const complexityBadge = {
@@ -279,13 +280,13 @@ function Index({ services, categories = [] }) {
         );
     };
 
-    const runBulkDelete = () => {
+    const runBulkDelete = async () => {
         if (selectedIds.length === 0) {
             toast.error('Pilih layanan terlebih dahulu.');
             return;
         }
 
-        if (!window.confirm(`Hapus ${selectedIds.length} layanan terpilih? Aksi ini tidak bisa dibatalkan.`)) {
+        if (!(await confirmAction(`Hapus ${selectedIds.length} layanan terpilih? Aksi ini tidak bisa dibatalkan.`, { danger: true, confirmText: 'Ya, Hapus' }))) {
             return;
         }
 

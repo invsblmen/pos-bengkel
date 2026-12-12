@@ -396,7 +396,7 @@ class CashManagementController extends Controller
 
         if ($receivedTotal < $totalDue) {
             return response()->json([
-                'ok' => false,
+                'success' => false,
                 'message' => 'Nominal uang diterima lebih kecil dari total tagihan.',
                 'total_due' => $totalDue,
                 'received_total' => $receivedTotal,
@@ -439,7 +439,7 @@ class CashManagementController extends Controller
             ->values();
 
         return response()->json([
-            'ok' => true,
+            'success' => true,
             'total_due' => $totalDue,
             'received_total' => $receivedTotal,
             'change_amount' => (int) $suggestion['change_amount'],
@@ -485,7 +485,7 @@ class CashManagementController extends Controller
 
         if ($receivedTotal < $totalDue) {
             return response()->json([
-                'ok' => false,
+                'success' => false,
                 'message' => 'Nominal uang diterima lebih kecil dari total tagihan.',
             ], 422);
         }
@@ -595,7 +595,7 @@ class CashManagementController extends Controller
         });
 
         return response()->json([
-            'ok' => true,
+            'success' => true,
             'message' => 'Pembayaran cash dan kembalian berhasil dicatat.',
             'net_cash_in' => $totalDue,
             'received_total' => $receivedTotal,

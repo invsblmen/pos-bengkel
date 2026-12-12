@@ -225,7 +225,7 @@ class VoucherController extends Controller
             $result = $service->validateForTransaction($payload['code'] ?? null, $context);
 
             return response()->json([
-                'ok' => true,
+                'success' => true,
                 'discount_amount' => $result['discount_amount'] ?? 0,
                 'voucher' => $result['voucher'] ? [
                     'id' => $result['voucher']->id,
@@ -236,7 +236,7 @@ class VoucherController extends Controller
             ]);
         } catch (ValidationException $e) {
             return response()->json([
-                'ok' => false,
+                'success' => false,
                 'errors' => $e->errors(),
             ], 422);
         }

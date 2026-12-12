@@ -13,6 +13,7 @@ import {
     IconSend,
     IconShieldX,
 } from "@tabler/icons-react";
+import { confirmAction } from '@/Utils/confirm';
 
 export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutbound = [], refreshIntervalSeconds = 15 }) {
     const [refreshing, setRefreshing] = useState(false);
@@ -227,7 +228,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                     <button
                         type="button"
                         onClick={async () => {
-                            if (!confirm('Kirim perintah restart ke worker yang dijalankan oleh supervisor?')) return;
+                            if (!(await confirmAction('Kirim perintah restart ke worker yang dijalankan oleh supervisor?'))) return;
                             setRefreshing(true);
                             try {
                                 const csrfToken = getCsrfToken();

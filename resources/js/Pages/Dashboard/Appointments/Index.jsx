@@ -17,6 +17,7 @@ import {
     IconList,
 } from '@tabler/icons-react';
 import { toDisplayDate, toDisplayTime, isPast as isPastDate } from '@/Utils/datetime';
+import { confirmAction } from '@/Utils/confirm';
 
 const statusConfig = {
     scheduled: {
@@ -53,14 +54,14 @@ export default function Index({ appointments }) {
         setLiveAppointments(appointments?.data || []);
     }, [appointments?.data]);
 
-    const handleStatusChange = (appointmentId, newStatus) => {
-        if (confirm(`Ubah status appointment menjadi ${statusConfig[newStatus].label}?`)) {
+    const handleStatusChange = async (appointmentId, newStatus) => {
+        if (await confirmAction(`Ubah status appointment menjadi ${statusConfig[newStatus].label}?`)) {
             router.patch(route('appointments.updateStatus', appointmentId), { status: newStatus }, { preserveScroll: true });
         }
     };
 
-    const handleDelete = (appointmentId) => {
-        if (confirm('Yakin ingin membatalkan appointment ini?')) {
+    const handleDelete = async (appointmentId) => {
+        if (await confirmAction('Yakin ingin membatalkan appointment ini?', { danger: true, confirmText: 'Ya, Batalkan' })) {
             router.delete(route('appointments.destroy', appointmentId), { preserveScroll: true });
         }
     };

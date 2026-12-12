@@ -6,6 +6,7 @@ import axios from 'axios';
 import Modal from '@/Components/Dashboard/Modal';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
 import { toDisplayDateTime } from '@/Utils/datetime';
+import toast from 'react-hot-toast';
 
 const normalizeText = (value) => (value ?? '').toString().toLowerCase();
 
@@ -192,7 +193,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
         const supplierId = defaultSupplierId || '';
 
         if (!supplierId) {
-            alert('Supplier default belum disiapkan.');
+            toast.error('Supplier default belum disiapkan.');
             return;
         }
 

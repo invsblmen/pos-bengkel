@@ -6,6 +6,8 @@ import axios from 'axios';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
 import SDMSSessionStatus from '@/Components/Dashboard/SDMSSessionStatus';
 import { toDisplayDateTime } from '@/Utils/datetime';
+import { confirmAction } from '@/Utils/confirm';
+import toast from 'react-hot-toast';
 
 const normalizeText = (value) => (value ?? '').toString().toLowerCase();
 
@@ -461,7 +463,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             const vendorId = Number(selectedSupplierId || extractShipmentVendorId(detail)) || null;
 
             if (!vendorId) {
-                alert('Supplier pembelian belum dipilih. Kembali ke list pemesanan untuk memilih supplier.');
+                toast.error('Supplier pembelian belum dipilih. Kembali ke list pemesanan untuk memilih supplier.');
                 return;
             }
 
@@ -480,7 +482,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             setExistingParts((prev) => ({ ...prev, [normalizedPartNumber]: true }));
             setShowAddModal(false);
             setModalPart({ numberPart: '', name: '' });
-            alert('Sparepart berhasil ditambahkan!');
+            toast.success('Sparepart berhasil ditambahkan!');
         } catch (err) {
             console.error(err);
             const normalizedPartNumber = normalizePartNumber(modalPart.numberPart);
@@ -491,11 +493,11 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                 setExistingParts((prev) => ({ ...prev, [normalizedPartNumber]: true }));
                 setShowAddModal(false);
                 setModalPart({ numberPart: '', name: '' });
-                alert('Sparepart sudah ada di data sparepart. Item ini ditandai sebagai sudah tersedia.');
+                toast('Sparepart sudah ada di data sparepart. Item ini ditandai sebagai sudah tersedia.');
                 return;
             }
 
-            alert('Gagal menambah sparepart: ' + errorMessage);
+            toast.error('Gagal menambah sparepart: ' + errorMessage);
         } finally {
             setCreateSpareLoading(false);
         }
@@ -516,12 +518,12 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
     const handleLanjutKePembelian = async () => {
         if (!purchaseItems.length) {
-            alert('Data harga pembelian belum dimuat dari orderitemdo. Muat SPG ulang terlebih dahulu.');
+            toast.error('Data harga pembelian belum dimuat dari orderitemdo. Muat SPG ulang terlebih dahulu.');
             return;
         }
 
         if (!allPartsAdded) {
-            alert('Semua sparepart harus ditambahkan terlebih dahulu.');
+            toast.error('Semua sparepart harus ditambahkan terlebih dahulu.');
             return;
         }
 
@@ -529,7 +531,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
         try {
             const vendorId = Number(selectedSupplierId || extractShipmentVendorId(detail)) || null;
             if (!vendorId) {
-                alert('Supplier pembelian belum dipilih.');
+                toast.error('Supplier pembelian belum dipilih.');
                 return;
             }
 
@@ -563,7 +565,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             const invalidPriceItems = items.filter((item) => Number(item.unit_price || 0) <= 0);
             if (invalidPriceItems.length > 0) {
                 const invalidLabels = invalidPriceItems.map((item) => item.part_id).filter(Boolean).join(', ');
-                alert(`Masih ada harga 0 pada item berikut: ${invalidLabels || 'beberapa item'}. Cek respons orderitemdo.`);
+                toast.error(`Masih ada harga 0 pada item berikut: ${invalidLabels || 'beberapa item'}. Cek respons orderitemdo.`);
                 return;
             }
 
@@ -596,7 +598,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             }
         } catch (err) {
             console.error(err);
-            alert('Gagal membuat purchase order: ' + (err?.response?.data?.message || err.message || 'Unknown'));
+            toast.error('Gagal membuat purchase order: ' + (err?.response?.data?.message || err.message || 'Unknown'));
         } finally {
             setCreatePurchaseLoading(false);
         }
@@ -605,7 +607,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
     const handleCompare = async () => {
         if (!detail) {
-            alert('Detail SPG belum dimuat.');
+            toast.error('Detail SPG belum dimuat.');
             return;
         }
 
@@ -658,7 +660,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
     const handleSubmitSPG = async () => {
         if (!detail) {
-            alert('Detail SPG belum dimuat.');
+            toast.error('Detail SPG belum dimuat.');
             return;
         }
 
@@ -672,7 +674,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             : [];
 
         if (itemsToSend.length === 0) {
-            if (!confirm('Tidak ada item dari hasil banding (partDalamPS). Tetap submit dengan item saat ini?')) {
+            if (!(await confirmAction('Tidak ada item dari hasil banding (partDalamPS). Tetap submit dengan item saat ini?'))) {
                 setSubmitLoading(false);
                 return;
             }
@@ -692,7 +694,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
         payload.documentNumber = String(payload.documentNumber ?? '').trim();
         if (!payload.documentNumber) {
-            alert('Nomor invoice/surat jalan wajib diisi sebelum submit SPG.');
+            toast.error('Nomor invoice/surat jalan wajib diisi sebelum submit SPG.');
             setSubmitLoading(false);
             return;
         }
@@ -701,7 +703,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             const response = await axios.post('/api/part/ShipmentReceipt', payload);
 
             if (isDuplicateInvoiceResponse(response)) {
-                alert(`Nomor invoice ${payload.documentNumber} sudah pernah disubmit.`);
+                toast.error(`Nomor invoice ${payload.documentNumber} sudah pernah disubmit.`);
                 setSubmitResult(response.data || null);
                 return;
             }
@@ -711,14 +713,14 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             setReceivedParts(received);
             await loadExistingSpareparts(received);
             setShowReceivedList(true);
-            alert('Submit SPG berhasil. Received list ditampilkan.');
+            toast.success('Submit SPG berhasil. Received list ditampilkan.');
         } catch (err) {
             console.error(err);
             const errorResponse = err?.response;
             if (isDuplicateInvoiceResponse(errorResponse)) {
-                alert(`Nomor invoice ${payload.documentNumber} sudah pernah disubmit.`);
+                toast.error(`Nomor invoice ${payload.documentNumber} sudah pernah disubmit.`);
             } else {
-                alert('Gagal submit SPG: ' + (err?.response?.data?.message || err.message || 'Unknown'));
+                toast.error('Gagal submit SPG: ' + (err?.response?.data?.message || err.message || 'Unknown'));
             }
             setSubmitResult(errorResponse?.data || null);
         } finally {

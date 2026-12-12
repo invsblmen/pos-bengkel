@@ -296,7 +296,7 @@ class VoucherValidationTest extends TestCase
 
         $response->assertOk();
         $response->assertJson([
-            'ok' => true,
+            'success' => true,
             'discount_amount' => 5000,
         ]);
     }

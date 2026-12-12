@@ -16,6 +16,7 @@ import {
     IconEdit,
     IconTrash
 } from '@tabler/icons-react';
+import { confirmAction } from '@/Utils/confirm';
 
 
 // Filters
@@ -52,7 +53,7 @@ export default function Index({ suppliers, filters }) {
     };
 
     const remove = async (id) => {
-        if (!confirm('Hapus supplier ini?')) return;
+        if (!(await confirmAction('Hapus supplier ini?', { danger: true, confirmText: 'Ya, Hapus' }))) return;
 
         router.delete(route('suppliers.destroy', id), {
             onSuccess: () => {

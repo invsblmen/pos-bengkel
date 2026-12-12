@@ -115,15 +115,16 @@ integrasi SDMS (sistem dealer Honda) lewat proxy.
   `axios`. Jangan memakai `fetch` mentah untuk kode baru.
 - URL selalu lewat `route('nama.route')` (Ziggy), jangan hardcode
   string `/dashboard/...`.
-- Umpan balik: toast untuk notifikasi, SweetAlert2 untuk konfirmasi
-  destruktif/penting. Dilarang `alert()`/`confirm()` bawaan browser
-  untuk kode baru.
+- Umpan balik: toast untuk notifikasi, konfirmasi lewat helper
+  `resources/js/Utils/confirm.js` (`confirmAction`, SweetAlert2).
+  Dilarang `alert()`/`confirm()` bawaan browser.
 - Format uang/angka memakai helper bersama
   `resources/js/Utils/format.js` (`formatCurrency`, alias
   `formatPrice`/`formatRupiah`, `formatNumber`); format tanggal memakai
   `resources/js/Utils/datetime.js`. JANGAN mendefinisikan
-  `formatCurrency`/`formatDate` lokal baru — definisi lokal lama yang
-  tersebar dimigrasi ke helper bersama secara bertahap per modul.
+  `formatCurrency`/`formatDate` lokal baru — definisi lokal lama sudah
+  dimigrasi ke helper bersama (pengecualian: `ThermalReceipt.jsx`
+  yang format struknya memang beda spasi).
   Angka uang di tabel memakai `tabular-nums` (sudah global untuk
   elemen `table` di `resources/css/app.css`).
 - Halaman di `resources/js/Pages/Dashboard/<Modul>/`, komponen bersama

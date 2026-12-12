@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, useForm, Link } from '@inertiajs/react';
 import { IconArrowLeft, IconDeviceFloppy, IconPlus, IconTrash, IconX } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
+import { confirmAction } from '@/Utils/confirm';
 
 function Edit({ auth, service, categories, mechanics, services }) {
     const { data, setData, transform, post, processing, errors } = useForm({
@@ -103,8 +104,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
         });
     };
 
-    const handleDelete = () => {
-        if (confirm('Apakah Anda yakin ingin menghapus layanan ini?')) {
+    const handleDelete = async () => {
+        if (await confirmAction('Apakah Anda yakin ingin menghapus layanan ini?', { danger: true, confirmText: 'Ya, Hapus' })) {
             post(route('services.destroy', service.id), {
                 method: 'delete',
                 preserveScroll: true,

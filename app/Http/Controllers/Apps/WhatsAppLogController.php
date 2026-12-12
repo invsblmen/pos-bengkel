@@ -230,7 +230,7 @@ class WhatsAppLogController extends Controller
 
         if ($targetUrl === '') {
             return response()->json([
-                'ok' => false,
+                'success' => false,
                 'status' => 'down',
                 'message' => 'WHATSAPP_GO_DASHBOARD_URL belum dikonfigurasi.',
                 'http_status' => null,
@@ -254,7 +254,7 @@ class WhatsAppLogController extends Controller
 
             if ($httpStatus === 401 && (empty($username) || empty($password))) {
                 return response()->json([
-                    'ok' => false,
+                    'success' => false,
                     'status' => 'auth_required',
                     'message' => 'Service WhatsApp Go aktif, tetapi butuh Basic Auth. Isi WHATSAPP_API_USERNAME dan WHATSAPP_API_PASSWORD agar akses dashboard tidak 401.',
                     'http_status' => $httpStatus,
@@ -266,7 +266,7 @@ class WhatsAppLogController extends Controller
             $isUp = $httpStatus >= 200 && $httpStatus < 500;
 
             return response()->json([
-                'ok' => $isUp,
+                'success' => $isUp,
                 'status' => $isUp ? 'up' : 'down',
                 'message' => $isUp
                     ? "Service WhatsApp Go reachable (HTTP {$httpStatus})."
@@ -279,7 +279,7 @@ class WhatsAppLogController extends Controller
             $latencyMs = (int) round((microtime(true) - $startedAt) * 1000);
 
             return response()->json([
-                'ok' => false,
+                'success' => false,
                 'status' => 'down',
                 'message' => 'Service WhatsApp Go tidak bisa diakses: ' . $e->getMessage(),
                 'http_status' => null,
@@ -467,7 +467,7 @@ class WhatsAppLogController extends Controller
             }
 
             return response()->json([
-                'ok' => false,
+                'success' => false,
                 'status' => 'down',
                 'message' => 'Bridge ke Go aktif, tetapi respons health check tidak valid JSON object.',
                 'http_status' => null,
@@ -476,7 +476,7 @@ class WhatsAppLogController extends Controller
             ], 200);
         } catch (\Throwable $e) {
             return response()->json([
-                'ok' => false,
+                'success' => false,
                 'status' => 'down',
                 'message' => 'Bridge ke Go gagal: ' . $e->getMessage(),
                 'http_status' => null,

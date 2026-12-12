@@ -15,6 +15,7 @@ import {
     IconPencilCheck,
     IconShield,
 } from "@tabler/icons-react";
+import { confirmAction } from '@/Utils/confirm';
 
 // Role Card Component
 function RoleCard({ role, onEdit, onDelete }) {
@@ -139,8 +140,8 @@ export default function Index() {
         });
     };
 
-    const handleDelete = (roleId) => {
-        if (confirm("Hapus role ini?")) {
+    const handleDelete = async (roleId) => {
+        if (await confirmAction("Hapus role ini?", { danger: true, confirmText: 'Ya, Hapus' })) {
             destroy(route("roles.destroy", roleId));
         }
     };

@@ -19,6 +19,7 @@ import {
     toDisplayTime,
     todayLocalDate,
 } from "@/Utils/datetime";
+import toast from 'react-hot-toast';
 
 const WEEKDAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const MONTHS = [
@@ -232,7 +233,7 @@ export default function AppointmentCalendar({
         e.preventDefault();
 
         if (!selectedMechanic || !selectedSlot) {
-            alert("Pilih mekanik dan jam terlebih dahulu.");
+            toast.error("Pilih mekanik dan jam terlebih dahulu.");
             return;
         }
 
@@ -257,9 +258,9 @@ export default function AppointmentCalendar({
                 },
                 onError: (errors) => {
                     if (errors.scheduled_at) {
-                        alert(errors.scheduled_at);
+                        toast.error(errors.scheduled_at);
                     } else {
-                        alert("Gagal membuat appointment. Silakan coba lagi.");
+                        toast.error("Gagal membuat appointment. Silakan coba lagi.");
                     }
                 },
             }
@@ -776,7 +777,7 @@ export default function AppointmentCalendar({
 
                                                                             const data = await res.json();
                                                                             if (!res.ok || !data.success) {
-                                                                                alert(data.message || "Gagal membuat pelanggan.");
+                                                                                toast.error(data.message || "Gagal membuat pelanggan.");
                                                                                 setCreatingCustomer(false);
                                                                                 return;
                                                                             }
@@ -791,7 +792,7 @@ export default function AppointmentCalendar({
                                                                             setNewCustomerAddress("");
                                                                             setCreatingCustomer(false);
                                                                         } catch {
-                                                                            alert("Gagal menambahkan pelanggan.");
+                                                                            toast.error("Gagal menambahkan pelanggan.");
                                                                             setCreatingCustomer(false);
                                                                         }
                                                                     }}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { IconEdit, IconTrash, IconPlus, IconSearch, IconCalendar, IconAlertTriangle, IconCheck, IconTag } from '@tabler/icons-react';
+import { confirmAction } from '@/Utils/confirm';
 
 function formatDateTime(value) {
     if (!value) return '-';
@@ -52,8 +53,8 @@ export default function Index({ vouchers, filters = {} }) {
         scope: filters.scope || 'all',
     };
 
-    const handleDelete = (voucher) => {
-        if (window.confirm(`Hapus voucher ${voucher.code}? Tindakan ini tidak dapat dibatalkan.`)) {
+    const handleDelete = async (voucher) => {
+        if (await confirmAction(`Hapus voucher ${voucher.code}? Tindakan ini tidak dapat dibatalkan.`, { danger: true, confirmText: 'Ya, Hapus' })) {
             router.delete(route('vouchers.destroy', voucher.id), {
                 preserveScroll: true,
                 onSuccess: () => {
