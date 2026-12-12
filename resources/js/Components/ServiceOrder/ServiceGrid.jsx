@@ -529,7 +529,7 @@ export default function ServiceGrid({
                                                                 <span className="text-slate-400 dark:text-slate-500">Tanpa diskon</span>
                                                             )}
                                                         </div>
-                                                        <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums flex-1 text-right">
+                                                        <div className="text-sm font-bold text-success-700 dark:text-success-400 tabular-nums flex-1 text-right">
                                                             {formatCurrency(partTotal)}
                                                         </div>
                                                         <button
@@ -632,7 +632,7 @@ export default function ServiceGrid({
                                                             <span className="text-slate-400 dark:text-slate-500">Tanpa diskon</span>
                                                         )}
                                                     </div>
-                                                    <div className="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums flex-1 text-right">
+                                                    <div className="font-bold text-success-700 dark:text-success-400 tabular-nums flex-1 text-right">
                                                         {formatCurrency(partTotal)}
                                                     </div>
                                                     <button

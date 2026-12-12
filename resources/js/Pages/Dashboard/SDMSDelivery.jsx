@@ -28,7 +28,7 @@ const extractDeliveryVehicle = (item) => item.vehicleNumber ?? item.vehicle_numb
 const getStatusTone = (status) => {
     const text = normalizeText(status);
     if (text.includes('open') || text.includes('waiting') || text.includes('new')) {
-        return 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60';
+        return 'bg-success-50 text-success-700 ring-success-200 dark:bg-success-950/40 dark:text-success-300 dark:ring-success-900/60';
     }
     if (text.includes('close') || text.includes('done') || text.includes('finish') || text.includes('complete')) {
         return 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700';
@@ -365,7 +365,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                 Daftar delivery order yang ringkas dan mudah dipakai untuk pencarian serta pembukaan detail item.
                             </p>
                             <div className="flex flex-wrap items-center gap-2 pt-1 text-sm text-slate-600 dark:text-slate-400">
-                                <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${isAuthenticated ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'}`}>
+                                <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${isAuthenticated ? 'bg-success-100 text-success-800 dark:bg-success-950/40 dark:text-success-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'}`}>
                                     {isAuthenticated ? 'Sesi SDMS aktif' : 'Sesi SDMS belum aktif'}
                                 </span>
                                 {isAuthenticated ? (
@@ -396,7 +396,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                 </div>
                                 <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
                                     <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Open</p>
-                                    <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{openCount}</p>
+                                    <p className="mt-2 text-2xl font-bold text-success-600 dark:text-success-400">{openCount}</p>
                                 </div>
                                 <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
                                     <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Closed</p>

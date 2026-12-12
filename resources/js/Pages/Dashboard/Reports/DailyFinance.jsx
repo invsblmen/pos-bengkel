@@ -27,7 +27,7 @@ const sourceBadgeClass = {
 };
 
 const flowBadgeClass = {
-    in: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    in: "bg-success-100 text-success-700 border-success-200",
     out: "bg-rose-100 text-rose-700 border-rose-200",
     neutral: "bg-slate-100 text-slate-700 border-slate-200",
 };
@@ -41,8 +41,8 @@ const flowLabel = {
 const statusBadgeClass = {
     unpaid: "bg-slate-100 text-slate-700 border-slate-200",
     partial: "bg-amber-100 text-amber-700 border-amber-200",
-    paid: "bg-emerald-100 text-emerald-700 border-emerald-200",
-    income: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    paid: "bg-success-100 text-success-700 border-success-200",
+    income: "bg-success-100 text-success-700 border-success-200",
     expense: "bg-rose-100 text-rose-700 border-rose-200",
     change_given: "bg-orange-100 text-orange-700 border-orange-200",
     adjustment: "bg-violet-100 text-violet-700 border-violet-200",
@@ -95,7 +95,7 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
             <Head title="Monitoring Keuangan Harian" />
 
             <div className="space-y-6">
-                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-900 p-6 text-white shadow-xl">
+                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-success-900 p-6 text-white shadow-xl">
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-3xl space-y-3">
                             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
@@ -123,7 +123,7 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                                 <div className="flex items-end">
                                     <button
                                         type="submit"
-                                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
+                                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-success-300"
                                     >
                                         <IconFilter size={16} />
                                         Tampilkan
@@ -167,12 +167,12 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                     <Card>
                         <CardBody>
                             <div className="flex items-center gap-3">
-                                <div className="rounded-2xl bg-emerald-100 p-3 text-emerald-700">
+                                <div className="rounded-2xl bg-success-100 p-3 text-success-700">
                                     <IconArrowUpRight size={22} />
                                 </div>
                                 <div>
                                     <p className="text-sm text-slate-500">Uang Masuk</p>
-                                    <p className="text-xl font-bold text-emerald-600">{formatCurrency(summary.money_in)}</p>
+                                    <p className="text-xl font-bold text-success-600">{formatCurrency(summary.money_in)}</p>
                                 </div>
                             </div>
                         </CardBody>
@@ -240,7 +240,7 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                                         <div className="mt-3 space-y-1 text-sm">
                                             <div className="flex justify-between">
                                                 <span className="text-slate-500">Masuk</span>
-                                                <span className="font-semibold text-emerald-600">{formatCurrency(item.money_in)}</span>
+                                                <span className="font-semibold text-success-600">{formatCurrency(item.money_in)}</span>
                                             </div>
                                             <div className="flex justify-between">
                                                 <span className="text-slate-500">Keluar</span>

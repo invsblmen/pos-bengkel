@@ -151,7 +151,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
         }
     };
 
-    const inputClass = 'block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
+    const inputClass = 'block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
     const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300';
 
     return (
@@ -208,8 +208,8 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                             <label className={labelClass}>
                                 Body{' '}
                                 <span className="ml-2 inline-flex gap-1 text-xs">
-                                    <button type="button" onClick={() => setBodyMode('form')} className={`rounded-lg px-2 py-0.5 font-semibold ${bodyMode === 'form' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>Form</button>
-                                    <button type="button" onClick={() => setBodyMode('json')} className={`rounded-lg px-2 py-0.5 font-semibold ${bodyMode === 'json' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>JSON</button>
+                                    <button type="button" onClick={() => setBodyMode('form')} className={`rounded-lg px-2 py-0.5 font-semibold ${bodyMode === 'form' ? 'bg-success-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>Form</button>
+                                    <button type="button" onClick={() => setBodyMode('json')} className={`rounded-lg px-2 py-0.5 font-semibold ${bodyMode === 'json' ? 'bg-success-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>JSON</button>
                                 </span>
                             </label>
                             <textarea className={`${inputClass} font-mono text-xs`} rows={6} value={body} onChange={(e) => setBody(e.target.value)} placeholder={bodyMode === 'form' ? 'kunci=nilai per baris' : '{ "kunci": "nilai" }'} disabled={method === 'GET'} />
@@ -221,7 +221,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                             type="button"
                             onClick={send}
                             disabled={sending || !path.trim()}
-                            className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                            className="rounded-xl bg-success-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700 disabled:opacity-60"
                         >
                             {sending ? 'Mengirim...' : 'Kirim ke SDMS'}
                         </button>
@@ -236,7 +236,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                         ) : (
                             <>
                                 <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-                                    <span className={`rounded-lg px-2.5 py-1 font-mono text-xs font-bold ${result.status >= 200 && result.status < 300 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+                                    <span className={`rounded-lg px-2.5 py-1 font-mono text-xs font-bold ${result.status >= 200 && result.status < 300 ? 'bg-success-100 text-success-700' : 'bg-red-100 text-red-700'}`}>
                                         HTTP {result.status}
                                     </span>
                                     <span className="break-all font-mono text-xs text-slate-500">{result.target}</span>

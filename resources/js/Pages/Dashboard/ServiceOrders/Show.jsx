@@ -112,7 +112,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
 
         return {
             label: 'Aktif',
-            badgeClass: 'bg-emerald-100 text-emerald-700',
+            badgeClass: 'bg-success-100 text-success-700',
             canClaim: true,
             periodDays: Number(registration.warranty_period_days || 0),
             endDate: registration.warranty_end_date,
@@ -292,7 +292,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                 type="button"
                                 onClick={handleSendWhatsAppSummary}
                                 disabled={sendingWhatsApp || !currentOrder.customer?.phone}
-                                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300"
+                                className="inline-flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-3 py-2 text-sm font-semibold text-success-700 transition hover:bg-success-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-success-900/40 dark:bg-success-900/20 dark:text-success-300"
                             >
                                 <IconBrandWhatsapp size={16} />
                                 {sendingWhatsApp ? 'Mengirim...' : 'Kirim WhatsApp'}
@@ -300,7 +300,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                             <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'invoice' })} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold">
                                 <IconPrinter size={16} /> Invoice
                             </Link>
-                            <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'work_order' })} className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300">
+                            <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'work_order' })} className="inline-flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-3 py-2 text-sm font-semibold text-success-700 transition hover:bg-success-100 dark:border-success-900/40 dark:bg-success-900/20 dark:text-success-300">
                                 <IconClipboardList size={16} /> WO
                             </Link>
                             <Link href={route('service-orders.index')} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold">
@@ -331,7 +331,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                             <IconTool size={14} /> Item Pekerjaan
                         </p>
                         <p className="mt-1 text-xl font-bold">{totalItems}</p>
-                        <p className="text-xs text-emerald-600">{warrantyActiveCount} item garansi aktif</p>
+                        <p className="text-xs text-success-600">{warrantyActiveCount} item garansi aktif</p>
                     </div>
                     <div className="rounded-xl border border-primary-200 bg-primary-50 p-4 dark:border-primary-800 dark:bg-primary-900/20">
                             <p className="text-xs text-primary-700">Grand Total</p>
@@ -505,13 +505,13 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                 {taxAmount > 0 && (
                                     <tr>
                                         <td colSpan="5" className="px-4 py-2 text-right text-xs text-gray-500">Pajak</td>
-                                        <td className="px-4 py-2 text-right text-sm font-semibold text-emerald-600">+{formatPrice(taxAmount)}</td>
+                                        <td className="px-4 py-2 text-right text-sm font-semibold text-success-600">+{formatPrice(taxAmount)}</td>
                                     </tr>
                                 )}
                                 {roundingAdjustment !== 0 && (
                                     <tr>
                                         <td colSpan="5" className="px-4 py-2 text-right text-xs text-gray-500">Pembulatan</td>
-                                        <td className={`px-4 py-2 text-right text-sm font-semibold ${roundingAdjustment > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                        <td className={`px-4 py-2 text-right text-sm font-semibold ${roundingAdjustment > 0 ? 'text-success-600' : 'text-rose-600'}`}>
                                             {roundingAdjustment > 0 ? '+' : '-'}{formatPrice(Math.abs(roundingAdjustment))}
                                         </td>
                                     </tr>

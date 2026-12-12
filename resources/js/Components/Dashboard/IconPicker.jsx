@@ -71,7 +71,7 @@ export default function IconPicker({ label, value, onChange, errors }) {
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className={`w-full flex items-center justify-between px-4 py-2 border rounded-lg bg-white dark:bg-gray-700 text-left focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                    className={`w-full flex items-center justify-between px-4 py-2 border rounded-lg bg-white dark:bg-gray-700 text-left focus:outline-none focus:ring-2 focus:ring-primary-500 ${
                         errors ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
                     }`}
                 >
@@ -105,7 +105,7 @@ export default function IconPicker({ label, value, onChange, errors }) {
                                             type="button"
                                             onClick={() => handleSelect(icon.emoji)}
                                             className={`p-3 text-2xl hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors ${
-                                                value === icon.emoji ? 'bg-indigo-100 dark:bg-indigo-900 ring-2 ring-indigo-500' : ''
+                                                value === icon.emoji ? 'bg-primary-100 dark:bg-primary-900 ring-2 ring-primary-500' : ''
                                             }`}
                                             title={icon.name}
                                         >

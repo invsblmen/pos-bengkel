@@ -107,7 +107,7 @@ export default function VoucherInput({ value = '', onChange, availableVouchers =
                                         <div className="font-semibold text-sm">{v.code} — {v.name}</div>
                                         <div className="text-xs text-slate-500">{v.scope || '-'} • {v.starts_at ? new Date(v.starts_at).toLocaleDateString() : '-'} → {v.ends_at ? new Date(v.ends_at).toLocaleDateString() : '-'}</div>
                                     </div>
-                                    <div className="text-sm font-bold text-emerald-600">{v.discount_type === 'percent' ? `${v.discount_value}%` : `Rp ${Number(v.discount_value || 0).toLocaleString()}`}</div>
+                                    <div className="text-sm font-bold text-success-600">{v.discount_type === 'percent' ? `${v.discount_value}%` : `Rp ${Number(v.discount_value || 0).toLocaleString()}`}</div>
                                 </div>
                             </button>
                         ))}
@@ -118,7 +118,7 @@ export default function VoucherInput({ value = '', onChange, availableVouchers =
             {errors && <p className="mt-1 text-xs text-red-600">{errors}</p>}
 
             {selectedVoucher && preview && (
-                <div className="mt-2 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-100 dark:border-emerald-800">
+                <div className="mt-2 p-3 bg-success-50 dark:bg-success-900/20 rounded-lg border border-success-100 dark:border-success-800">
                     <div className="flex items-center justify-between">
                         <div>
                             <div className="text-sm font-bold">{selectedVoucher.name} <span className="text-xs text-slate-500">({selectedVoucher.code})</span></div>
@@ -145,7 +145,7 @@ export default function VoucherInput({ value = '', onChange, availableVouchers =
                                 e.stopPropagation();
                                 apply(selectedVoucher.code);
                             }}
-                            className="px-3 py-1 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+                            className="px-3 py-1 text-sm bg-success-600 text-white rounded-lg hover:bg-success-700"
                         >
                             Pakai voucher
                         </button>

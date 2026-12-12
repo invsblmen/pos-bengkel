@@ -118,7 +118,7 @@ export default function LowStock({ alerts, filters }) {
                         value={stats.lowStock}
                         subtitle="Hampir habis"
                         icon={IconPackage}
-                        gradient="from-purple-500 to-indigo-500"
+                        gradient="from-purple-500 to-primary-500"
                     />
                 </div>
             </div>

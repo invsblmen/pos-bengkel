@@ -13,8 +13,8 @@ import {
 const serviceHealthBadge = {
     up: {
         label: "Go Service Up",
-        className: "border-emerald-200 bg-emerald-50 text-emerald-700",
-        dotClassName: "bg-emerald-500",
+        className: "border-success-200 bg-success-50 text-success-700",
+        dotClassName: "bg-success-500",
     },
     auth_required: {
         label: "Go Service Auth Required",
@@ -201,7 +201,7 @@ export default function Device() {
     const activeServiceHealthBadge = serviceHealthBadge[serviceHealth.status] || serviceHealthBadge.unknown;
 
     const toastClassName = healthToast?.tone === "success"
-        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+        ? "border-success-200 bg-success-50 text-success-700"
         : "border-red-200 bg-red-50 text-red-700";
 
     return (
@@ -217,7 +217,7 @@ export default function Device() {
             <PageHeader
                 title="Perangkat GOWA"
                 description="Kontrol service WhatsApp Go (docker atau binary lokal) dan akses dashboard GOWA."
-                icon={<IconDeviceMobile size={26} className="text-emerald-600" />}
+                icon={<IconDeviceMobile size={26} className="text-success-600" />}
             />
 
             <div className="grid gap-6 lg:grid-cols-3">
@@ -255,7 +255,7 @@ export default function Device() {
                             type="button"
                             onClick={() => manageGoService('start')}
                             disabled={isManagingService}
-                            className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-60"
+                            className="inline-flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-4 py-2.5 text-sm font-medium text-success-700 hover:bg-success-100 disabled:opacity-60"
                         >
                             <IconPlayerPlay size={16} />
                             Start
@@ -303,7 +303,7 @@ export default function Device() {
                         href={route("whatsapp.go.index")}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                        className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-success-700"
                     >
                         <IconExternalLink size={18} />
                         Buka Dashboard GOWA

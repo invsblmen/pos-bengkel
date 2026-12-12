@@ -224,7 +224,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
 
             <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6 space-y-6">
                 {/* Hero Header */}
-                <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 dark:from-emerald-700 dark:to-emerald-800 rounded-2xl shadow-xl">
+                <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-xl">
                     <div className="px-6 py-5">
                         <div className="flex items-center justify-between gap-6">
                             <div className="flex items-center gap-4">
@@ -238,15 +238,15 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                         <IconShoppingCart size={32} className="text-white/90" />
                                         Edit Penjualan Sparepart
                                     </h1>
-                                    <p className="text-emerald-100 mt-1">Perbarui transaksi {sale.sale_number}</p>
+                                    <p className="text-success-100 mt-1">Perbarui transaksi {sale.sale_number}</p>
                                 </div>
                             </div>
                             <div className="hidden lg:flex items-center gap-4">
                                 <div className="text-right">
-                                    <p className="text-emerald-100 text-sm font-medium">Total Transaksi</p>
+                                    <p className="text-success-100 text-sm font-medium">Total Transaksi</p>
                                     <p className="text-3xl font-bold text-white">{formatCurrency(totalAmount)}</p>
                                     {data.items.length > 0 && (
-                                        <p className="text-emerald-200 text-xs mt-1">{data.items.length} item</p>
+                                        <p className="text-success-200 text-xs mt-1">{data.items.length} item</p>
                                     )}
                                 </div>
                             </div>
@@ -296,8 +296,8 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                 {/* Details Grid */}
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                                     {/* Tanggal */}
-                                    <div className="p-4 bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-800/20 rounded-xl border border-emerald-200 dark:border-emerald-700/30">
-                                        <label className="block text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-2 uppercase tracking-wide">
+                                    <div className="p-4 bg-gradient-to-br from-success-50 to-success-100/50 dark:from-success-900/20 dark:to-success-800/20 rounded-xl border border-success-200 dark:border-success-700/30">
+                                        <label className="block text-xs font-bold text-success-700 dark:text-success-400 mb-2 uppercase tracking-wide">
                                             📅 Tanggal Penjualan
                                         </label>
                                         <input
@@ -307,8 +307,8 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                             className={`w-full h-10 px-3 rounded-lg border-2 text-sm font-semibold ${
                                                 errors.sale_date
                                                     ? 'border-red-500 focus:ring-red-500'
-                                                    : 'border-emerald-300 dark:border-emerald-700 focus:ring-emerald-500 focus:border-emerald-500'
-                                            } dark:bg-emerald-900/30 dark:text-white transition-all duration-200`}
+                                                    : 'border-success-300 dark:border-success-700 focus:ring-success-500 focus:border-success-500'
+                                            } dark:bg-success-900/30 dark:text-white transition-all duration-200`}
                                         />
                                         {errors.sale_date && (
                                             <p className="text-xs text-red-600 dark:text-red-400 mt-1 flex items-center gap-1">
@@ -433,7 +433,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                                                                 {getPartNumber(part) ? `Kode: ${getPartNumber(part)}` : 'Tanpa kode'} · Stok: {getPartStock(part)}
                                                                             </div>
                                                                         </div>
-                                                                        <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                                                                        <div className="text-xs font-bold text-success-600 dark:text-success-400 whitespace-nowrap">
                                                                             {formatCurrency(getPartPrice(part))}
                                                                         </div>
                                                                     </div>
@@ -489,7 +489,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                                     onClick={() => setItemDiscountType('fixed')}
                                                     className={`px-2 text-[11px] font-bold transition-all ${
                                                         itemDiscountType === 'fixed'
-                                                            ? 'bg-emerald-600 text-white'
+                                                            ? 'bg-success-600 text-white'
                                                             : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                                                     }`}
                                                 >
@@ -591,7 +591,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                                                         onClick={() => updateItem(index, 'discount_type', 'fixed')}
                                                                         className={`px-2 text-[10px] font-bold transition-all ${
                                                                             item.discount_type === 'fixed'
-                                                                                ? 'bg-emerald-600 text-white'
+                                                                                ? 'bg-success-600 text-white'
                                                                                 : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                                                                         }`}
                                                                     >
@@ -617,7 +617,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                                                 </div>
                                                             </div>
                                                         </td>
-                                                        <td className="px-2 py-1.5 text-right font-bold text-emerald-600 dark:text-emerald-400 text-sm">
+                                                        <td className="px-2 py-1.5 text-right font-bold text-success-600 dark:text-success-400 text-sm">
                                                             {formatCurrency(calculateItemTotal(item))}
                                                         </td>
                                                         <td className="px-2 py-1.5 text-center last:rounded-r-lg">
@@ -686,7 +686,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                                     </div>
                                                     <div>
                                                         <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 block">Total</label>
-                                                        <div className="h-8 px-2 rounded-md bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 flex items-center justify-end font-bold text-emerald-600 dark:text-emerald-400 text-xs">
+                                                        <div className="h-8 px-2 rounded-md bg-success-50 dark:bg-success-900/20 border border-success-200 dark:border-success-700 flex items-center justify-end font-bold text-success-600 dark:text-success-400 text-xs">
                                                             {formatCurrency(calculateItemTotal(item))}
                                                         </div>
                                                     </div>
@@ -712,7 +712,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                                                 onClick={() => updateItem(index, 'discount_type', 'fixed')}
                                                                 className={`px-2 text-[10px] font-bold transition-all ${
                                                                     item.discount_type === 'fixed'
-                                                                        ? 'bg-emerald-600 text-white'
+                                                                        ? 'bg-success-600 text-white'
                                                                         : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                                                                 }`}
                                                             >
@@ -888,8 +888,8 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                             </div>
 
                             {/* Summary Panel */}
-                            <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/20 dark:to-emerald-800/20 rounded-2xl shadow-xl border-2 border-emerald-200 dark:border-emerald-700/30 overflow-hidden">
-                                <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 px-6 py-4">
+                            <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl shadow-xl border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
+                                <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-4">
                                     <div className="flex items-center gap-3">
                                         <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm">
                                             <IconCash size={20} className="text-white" />
@@ -899,27 +899,27 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                 </div>
                                 <div className="p-6 space-y-4">
                                     <div className="space-y-3 text-sm">
-                                        <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Subtotal</span>
                                             <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(itemsSubtotal)}</span>
                                         </div>
-                                        <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Diskon</span>
                                             <span className="font-bold text-red-600 dark:text-red-400">-{formatCurrency(transactionDiscount)}</span>
                                         </div>
-                                        <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pajak</span>
                                             <span className="font-bold text-green-600 dark:text-green-400">+{formatCurrency(taxAmount)}</span>
                                         </div>
-                                        <div className="flex items-center justify-between pt-2 pb-4 border-b-2 border-emerald-300 dark:border-emerald-600">
+                                        <div className="flex items-center justify-between pt-2 pb-4 border-b-2 border-success-300 dark:border-success-600">
                                             <span className="text-lg font-bold text-slate-900 dark:text-white">Total</span>
-                                            <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(totalAmount)}</span>
+                                            <span className="text-2xl font-bold text-success-600 dark:text-success-400">{formatCurrency(totalAmount)}</span>
                                         </div>
                                     </div>
 
                                     <div>
                                         <label className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
-                                            <IconCurrencyDollar size={16} className="text-emerald-600" />
+                                            <IconCurrencyDollar size={16} className="text-success-600" />
                                             Pembayaran Awal
                                         </label>
                                         <input
@@ -928,7 +928,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                             value={data.paid_amount}
                                             onChange={(e) => setData('paid_amount', e.target.value)}
                                             placeholder="0"
-                                            className="w-full h-12 px-4 rounded-xl border-2 border-emerald-300 dark:border-emerald-700 dark:bg-slate-800 dark:text-white font-bold text-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                                            className="w-full h-12 px-4 rounded-xl border-2 border-success-300 dark:border-success-700 dark:bg-slate-800 dark:text-white font-bold text-lg focus:ring-2 focus:ring-success-500 focus:border-success-500"
                                         />
                                         {data.status === 'waiting_stock' && totalAmount > 0 && (
                                             <p className="text-xs text-amber-700 dark:text-amber-400 mt-2 font-medium">
@@ -966,12 +966,12 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                         </div>
                                     </div>
 
-                                    <div className="pt-6 border-t-2 border-emerald-300 dark:border-emerald-600">
+                                    <div className="pt-6 border-t-2 border-success-300 dark:border-success-600">
                                         <button
                                             type="button"
                                             onClick={handleSubmit}
                                             disabled={processing}
-                                            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 text-white font-bold hover:from-emerald-700 hover:to-emerald-800 shadow-xl shadow-emerald-500/30 transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-success-600 to-success-700 text-white font-bold hover:from-success-700 hover:to-success-800 shadow-xl shadow-success-500/30 transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                                         >
                                             {processing ? (
                                                 <>
@@ -999,7 +999,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={processing}
-                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 text-white font-bold hover:from-emerald-700 hover:to-emerald-800 shadow-xl shadow-emerald-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-success-600 to-success-700 text-white font-bold hover:from-success-700 hover:to-success-800 shadow-xl shadow-success-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {processing ? (
                                     <>

@@ -16,7 +16,7 @@ import {
 
 const statusClassName = {
     queued: "bg-amber-100 text-amber-700",
-    sent: "bg-emerald-100 text-emerald-700",
+    sent: "bg-success-100 text-success-700",
     failed: "bg-red-100 text-red-700",
 };
 
@@ -135,8 +135,8 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
     const realtimeStatusBadge = {
         connected: {
             label: "Realtime Connected",
-            className: "border-emerald-200 bg-emerald-50 text-emerald-700",
-            dotClassName: "bg-emerald-500",
+            className: "border-success-200 bg-success-50 text-success-700",
+            dotClassName: "bg-success-500",
         },
         disconnected: {
             label: "Realtime Disconnected (Polling Aktif)",
@@ -208,7 +208,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
             </PageHeader>
 
             {flash?.success && (
-                <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                <div className="mb-4 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700">
                     {flash.success}
                 </div>
             )}
@@ -412,7 +412,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                                             <td className="px-3 py-2.5 font-medium text-slate-800">{row.event || "unknown"}</td>
                                             <td className="px-3 py-2.5">
                                                 {row.signature_valid ? (
-                                                    <span className="inline-flex rounded bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">valid</span>
+                                                    <span className="inline-flex rounded bg-success-100 px-2 py-1 text-xs font-medium text-success-700">valid</span>
                                                 ) : (
                                                     <span className="inline-flex rounded bg-red-100 px-2 py-1 text-xs font-medium text-red-700">invalid</span>
                                                 )}

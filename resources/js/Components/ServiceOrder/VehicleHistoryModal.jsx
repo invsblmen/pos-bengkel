@@ -135,7 +135,7 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
                                                         <div key={idx} className="flex items-center justify-between text-xs">
                                                             <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
                                                                 {detail.service ? (
-                                                                    <IconCircleCheck size={14} className="text-emerald-500" />
+                                                                    <IconCircleCheck size={14} className="text-success-500" />
                                                                 ) : detail.part ? (
                                                                     <IconCircle size={14} className="text-amber-500" />
                                                                 ) : null}

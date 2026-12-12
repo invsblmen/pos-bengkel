@@ -135,7 +135,7 @@ export default function Autocomplete({
                     disabled={disabled}
                     className={`block w-full rounded-xl border ${
                         errors ? 'border-red-500' : 'border-gray-300'
-                    } bg-white px-4 py-2.5 pr-20 text-gray-900 shadow-sm transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 ${inputClassName}`}
+                    } bg-white px-4 py-2.5 pr-20 text-gray-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 ${inputClassName}`}
                 />
 
                 <div className="absolute right-2 top-1/2 flex -translate-y-1/2 gap-1">
@@ -178,7 +178,7 @@ export default function Autocomplete({
                                             isDisabled
                                                 ? 'cursor-not-allowed opacity-60 bg-gray-50 dark:bg-gray-900'
                                                 : index === highlightedIndex
-                                                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
+                                                ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
                                                 : value === option.id
                                                 ? 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white'
                                                 : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700'
@@ -210,7 +210,7 @@ export default function Autocomplete({
                             <button
                                 type="button"
                                 onClick={handleCreateNew}
-                                className="flex w-full items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-900/30"
+                                className="flex w-full items-center gap-2 px-4 py-2 text-sm font-medium text-primary-600 transition hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-900/30"
                             >
                                 <IconPlus size={16} />
                                 <span>{createLabel}: "{searchTerm}"</span>

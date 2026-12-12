@@ -143,8 +143,8 @@ export default function Edit({ supplier }) {
                     <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
                         <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-700 dark:bg-slate-800/50">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/50">
-                                    <IconPhone size={20} className="text-emerald-600 dark:text-emerald-400" />
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-100 dark:bg-success-900/50">
+                                    <IconPhone size={20} className="text-success-600 dark:text-success-400" />
                                 </div>
                                 <div>
                                     <h3 className="text-lg font-semibold text-slate-900 dark:text-white">

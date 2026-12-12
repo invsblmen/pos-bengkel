@@ -9,7 +9,7 @@ export default function StatCard({ title, value, icon, tone = "slate", helper })
     const toneClass = {
         slate: "bg-slate-50 border-slate-200 text-slate-700",
         amber: "bg-amber-50 border-amber-200 text-amber-700",
-        emerald: "bg-emerald-50 border-emerald-200 text-emerald-700",
+        emerald: "bg-success-50 border-success-200 text-success-700",
         red: "bg-red-50 border-red-200 text-red-700",
         blue: "bg-blue-50 border-blue-200 text-blue-700",
     };

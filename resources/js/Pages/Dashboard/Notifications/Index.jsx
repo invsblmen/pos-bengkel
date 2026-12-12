@@ -21,7 +21,7 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
             return {
                 label: 'Lihat Part Sale',
                 href: route('part-sales.show', item.sale_id),
-                className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+                className: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300',
             };
         }
 
@@ -29,7 +29,7 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
             return {
                 label: 'Lihat Sparepart',
                 href: route('parts.edit', item.part_id),
-                className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300',
+                className: 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300',
             };
         }
 
@@ -105,7 +105,7 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
                             type="button"
                             onClick={() => applySource('all')}
                             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${activeSource === 'all'
-                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
+                                ? 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300'
                                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                             }`}
                         >
@@ -115,7 +115,7 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
                             type="button"
                             onClick={() => applySource('system')}
                             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${activeSource === 'system'
-                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
+                                ? 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300'
                                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                             }`}
                         >
@@ -125,7 +125,7 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
                             type="button"
                             onClick={() => applySource('low_stock')}
                             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${activeSource === 'low_stock'
-                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
+                                ? 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300'
                                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                             }`}
                         >

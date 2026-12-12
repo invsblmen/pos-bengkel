@@ -26,8 +26,8 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
     const workerBadge = monitoring?.worker_active
         ? {
             label: "Worker Aktif",
-            className: "border-emerald-200 bg-emerald-50 text-emerald-700",
-            dotClassName: "bg-emerald-500",
+            className: "border-success-200 bg-success-50 text-success-700",
+            dotClassName: "bg-success-500",
         }
         : {
             label: "Worker Tidak Aktif",
@@ -257,7 +257,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                     </button>
             </PageHeader>
 
-            <div className={`mb-6 rounded-2xl border px-4 py-3 text-sm ${queueAlert.tone === "emerald" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : queueAlert.tone === "amber" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-red-200 bg-red-50 text-red-700"}`}>
+            <div className={`mb-6 rounded-2xl border px-4 py-3 text-sm ${queueAlert.tone === "emerald" ? "border-success-200 bg-success-50 text-success-700" : queueAlert.tone === "amber" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-red-200 bg-red-50 text-red-700"}`}>
                 <div className="flex items-center gap-2 font-semibold">
                     {queueAlert.tone === "red" ? <IconAlertTriangle size={16} /> : <IconCheck size={16} />}
                     {queueAlert.text}
@@ -328,7 +328,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                         </div>
                         <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
                             <span>Sent</span>
-                            <span className="font-semibold text-emerald-700">{summary?.outbound_sent ?? 0}</span>
+                            <span className="font-semibold text-success-700">{summary?.outbound_sent ?? 0}</span>
                         </div>
                         <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
                             <span>Failed</span>
@@ -374,7 +374,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                                     <td className="px-3 py-3 whitespace-nowrap text-slate-700">{item.event_type}</td>
                                     <td className="px-3 py-3 whitespace-nowrap text-slate-700">{item.phone}</td>
                                     <td className="px-3 py-3 whitespace-nowrap">
-                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${item.status === "sent" ? "bg-emerald-100 text-emerald-700" : item.status === "failed" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
+                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${item.status === "sent" ? "bg-success-100 text-success-700" : item.status === "failed" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
                                             {item.status}
                                         </span>
                                     </td>

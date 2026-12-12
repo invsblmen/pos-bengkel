@@ -472,7 +472,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                     {/* Spesifikasi Teknis Section */}
                     <div className="space-y-4">
                         <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
-                            <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                            <div className="w-2 h-2 rounded-full bg-success-500"></div>
                             <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
                                 Spesifikasi Teknis
                             </h4>

@@ -59,8 +59,8 @@ function CustomerCard({ customer }) {
                     )}
                     {(customer.identity_type || customer.identity_number) && (
                         <div className="flex items-center gap-2.5 min-w-0 group/item">
-                            <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0 group-hover/item:bg-emerald-200 dark:group-hover/item:bg-emerald-900/50 transition-colors">
-                                <IconId size={15} className="text-emerald-600 dark:text-emerald-400" />
+                            <div className="w-8 h-8 rounded-lg bg-success-100 dark:bg-success-900/30 flex items-center justify-center flex-shrink-0 group-hover/item:bg-success-200 dark:group-hover/item:bg-success-900/50 transition-colors">
+                                <IconId size={15} className="text-success-600 dark:text-success-400" />
                             </div>
                             <span className="text-sm text-slate-700 dark:text-slate-300 truncate font-medium">
                                 {[customer.identity_type, customer.identity_number].filter(Boolean).join(' • ')}
@@ -115,7 +115,7 @@ function CustomerCard({ customer }) {
             <div className="flex items-center justify-end gap-1.5 pt-3.5 border-t border-slate-100 dark:border-slate-700">
                 <Link
                     href={route("customers.show", customer.id)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-emerald-700 transition-colors hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-success-700 transition-colors hover:bg-success-100 dark:text-success-300 dark:hover:bg-success-900/30"
                     title="Detail"
                 >
                     <IconEye size={14} />
@@ -375,7 +375,7 @@ export default function Index({ customers }) {
                                                 <div className="flex items-center justify-center gap-1">
                                                     <Link
                                                         href={route("customers.show", customer.id)}
-                                                        className="inline-flex items-center justify-center p-2 rounded-lg text-emerald-600 hover:bg-emerald-100 dark:text-emerald-400 dark:hover:bg-emerald-900/30 transition-colors"
+                                                        className="inline-flex items-center justify-center p-2 rounded-lg text-success-600 hover:bg-success-100 dark:text-success-400 dark:hover:bg-success-900/30 transition-colors"
                                                         title="Detail"
                                                     >
                                                         <IconEye size={16} />

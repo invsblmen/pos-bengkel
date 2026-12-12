@@ -118,7 +118,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                 <PageHeader
                     title="Kirim Pesan"
                     description="Kirim reminder servis dan broadcast promo langsung dari Laravel."
-                    icon={<IconBrandWhatsapp size={26} className="text-emerald-600" />}
+                    icon={<IconBrandWhatsapp size={26} className="text-success-600" />}
                 />
 
                 <div className="grid gap-6 xl:grid-cols-5">
@@ -188,7 +188,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
 
                     <div className="xl:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
-                            <IconGift size={20} className="text-emerald-600" />
+                            <IconGift size={20} className="text-success-600" />
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Broadcast Promo</h2>
                         </div>
 
@@ -199,14 +199,14 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                     <button
                                         type="button"
                                         onClick={() => setRecipientMode("selected")}
-                                        className={`rounded-xl border px-3 py-2 text-sm font-semibold ${recipientMode === "selected" ? "border-emerald-300 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-white text-slate-600"}`}
+                                        className={`rounded-xl border px-3 py-2 text-sm font-semibold ${recipientMode === "selected" ? "border-success-300 bg-success-50 text-success-700" : "border-slate-200 bg-white text-slate-600"}`}
                                     >
                                         Pilih Pelanggan
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setRecipientMode("all")}
-                                        className={`rounded-xl border px-3 py-2 text-sm font-semibold ${recipientMode === "all" ? "border-emerald-300 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-white text-slate-600"}`}
+                                        className={`rounded-xl border px-3 py-2 text-sm font-semibold ${recipientMode === "all" ? "border-success-300 bg-success-50 text-success-700" : "border-slate-200 bg-white text-slate-600"}`}
                                     >
                                         Semua Pelanggan
                                     </button>
@@ -219,7 +219,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                     type="text"
                                     value={headline}
                                     onChange={(event) => setHeadline(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                                 />
                             </div>
 
@@ -229,7 +229,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                     rows={6}
                                     value={body}
                                     onChange={(event) => setBody(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                                 />
                             </div>
 
@@ -239,7 +239,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                     rows={3}
                                     value={note}
                                     onChange={(event) => setNote(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                                     placeholder="Opsional"
                                 />
                             </div>
@@ -267,7 +267,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                                         type="checkbox"
                                                         checked={selectedCustomerIds.includes(Number(customer.id))}
                                                         onChange={() => toggleCustomer(customer.id)}
-                                                        className="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                                                        className="mt-1 rounded border-slate-300 text-success-600 focus:ring-success-500"
                                                     />
                                                     <div>
                                                         <div className="font-medium text-slate-900 dark:text-white">{customer.name}</div>
@@ -286,7 +286,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                             <button
                                 type="submit"
                                 disabled={broadcasting}
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <IconSend size={16} />
                                 {broadcasting ? "Mengirim..." : "Queue Broadcast Promo"}

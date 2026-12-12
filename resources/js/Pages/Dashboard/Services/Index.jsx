@@ -449,7 +449,7 @@ function Index({ services, categories = [] }) {
                         <button
                             type="button"
                             onClick={() => setShowQuickCreate(true)}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-success-600 hover:bg-success-700 text-white text-sm font-semibold"
                         >
                             <IconCirclePlus size={18} />
                             Quick Create

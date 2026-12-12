@@ -276,7 +276,7 @@ export default function Dashboard({
                         </Link>
                         <Link
                             href={route("part-sales.create")}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium transition-colors"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-success-500 hover:bg-success-600 text-white text-sm font-medium transition-colors"
                         >
                             <IconPackage size={18} />
                             <span>Input Penjualan Part</span>
@@ -291,7 +291,7 @@ export default function Dashboard({
                         value={formatCurrency(workshop.todayRevenue || 0)}
                         subtitle="Order service yang selesai"
                         icon={IconCoin}
-                        gradient="from-emerald-500 to-emerald-700"
+                        gradient="from-success-500 to-success-700"
                     />
                     <StatCard
                         title="Order Menunggu"

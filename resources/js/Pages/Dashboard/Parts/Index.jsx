@@ -29,8 +29,8 @@ const stockMeta = {
 const sdmsStatusMeta = {
     match: {
         label: 'Sesuai',
-        chip: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
-        panel: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200',
+        chip: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300',
+        panel: 'border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200',
     },
     local_lower: {
         label: 'Lokal Lebih Rendah',
@@ -354,7 +354,7 @@ export default function Index({ parts, filters, categories, suppliers, stats }) 
                                 </div>
                                 <div className="mt-3">
                                     {sdmsSessionState === 'active' && (
-                                        <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+                                        <span className="inline-flex items-center gap-2 rounded-full bg-success-100 px-3 py-1 text-xs font-bold text-success-800 dark:bg-success-950/40 dark:text-success-200">
                                             <IconCheck size={14} /> Sesi SDMS aktif
                                         </span>
                                     )}

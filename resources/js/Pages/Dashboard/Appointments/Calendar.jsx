@@ -46,14 +46,14 @@ const statusLabels = {
 const statusBadgeClass = {
     scheduled: "bg-amber-100 text-amber-700 border-amber-200",
     confirmed: "bg-blue-100 text-blue-700 border-blue-200",
-    completed: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    completed: "bg-success-100 text-success-700 border-success-200",
     cancelled: "bg-rose-100 text-rose-700 border-rose-200",
 };
 
 const statusDotClass = {
     scheduled: "bg-amber-500",
     confirmed: "bg-blue-500",
-    completed: "bg-emerald-500",
+    completed: "bg-success-500",
     cancelled: "bg-rose-500",
 };
 
@@ -271,7 +271,7 @@ export default function AppointmentCalendar({
             <Head title="Kalender Booking" />
 
             <div className="space-y-5">
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-sky-600 via-cyan-600 to-emerald-600 p-5 text-white shadow-lg">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-sky-600 via-cyan-600 to-success-600 p-5 text-white shadow-lg">
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div>
                             <h1 className="text-2xl font-bold tracking-tight">Kalender Booking</h1>
@@ -310,9 +310,9 @@ export default function AppointmentCalendar({
                         <p className="text-xs text-blue-700">Dikonfirmasi</p>
                         <p className="text-xl font-semibold text-blue-800">{stats.confirmed}</p>
                     </div>
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                        <p className="text-xs text-emerald-700">Selesai</p>
-                        <p className="text-xl font-semibold text-emerald-800">{stats.completed}</p>
+                    <div className="rounded-xl border border-success-200 bg-success-50 p-3">
+                        <p className="text-xs text-success-700">Selesai</p>
+                        <p className="text-xl font-semibold text-success-800">{stats.completed}</p>
                     </div>
                     <div className="rounded-xl border border-rose-200 bg-rose-50 p-3">
                         <p className="text-xs text-rose-700">Dibatalkan</p>

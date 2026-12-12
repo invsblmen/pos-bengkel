@@ -57,7 +57,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                                 type="text"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                                 required
                                 autoFocus
                             />
@@ -73,7 +73,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                                 value={data.phone}
                                 onChange={(e) => setData('phone', e.target.value)}
                                 placeholder="08123456789"
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                                 required
                             />
                             {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
@@ -86,7 +86,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                             <select
                                 value={data.identity_type}
                                 onChange={(e) => setData('identity_type', e.target.value)}
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                             >
                                 <option value="">Pilih tipe identitas</option>
                                 <option value="KTP">KTP</option>
@@ -105,7 +105,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                                 value={data.identity_number}
                                 onChange={(e) => setData('identity_number', e.target.value)}
                                 placeholder="Nomor KTP / SIM / Passport"
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                             />
                             {errors.identity_number && <p className="mt-1 text-sm text-red-600">{errors.identity_number}</p>}
                         </div>
@@ -119,7 +119,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 placeholder="pelanggan@email.com"
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                             />
                             {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
                         </div>
@@ -133,7 +133,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                                 onChange={(e) => setData('address', e.target.value)}
                                 placeholder="Alamat lengkap pelanggan"
                                 rows="3"
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                             />
                             {errors.address && <p className="mt-1 text-sm text-red-600">{errors.address}</p>}
                         </div>
@@ -150,7 +150,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50"
                         >
                             <IconDeviceFloppy size={16} />
                             {processing ? 'Menyimpan...' : 'Simpan'}

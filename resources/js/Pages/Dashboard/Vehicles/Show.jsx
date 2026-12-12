@@ -44,7 +44,7 @@ export default function Show({ vehicle, service_orders }) {
         const map = {
             pending: { label: 'Menunggu', color: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900 dark:text-amber-200 dark:border-amber-800' },
             in_progress: { label: 'Dikerjakan', color: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900 dark:text-blue-200 dark:border-blue-800' },
-            completed: { label: 'Selesai', color: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900 dark:text-emerald-200 dark:border-emerald-800' },
+            completed: { label: 'Selesai', color: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-900 dark:text-success-200 dark:border-success-800' },
             paid: { label: 'Sudah Dibayar', color: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-900 dark:text-primary-200 dark:border-primary-800' },
             cancelled: { label: 'Dibatalkan', color: 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900 dark:text-rose-200 dark:border-rose-800' },
         };
@@ -139,7 +139,7 @@ export default function Show({ vehicle, service_orders }) {
                         </Link>
                         <Link
                             href={`${route('service-orders.create')}?vehicle_id=${vehicle.id}`}
-                            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700"
+                            className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-success-700"
                         >
                             <IconTool size={18} />
                             Buat Service Order
@@ -178,7 +178,7 @@ export default function Show({ vehicle, service_orders }) {
                             <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Service Berikutnya</p>
                             <IconClock size={18} className="text-primary-500" />
                         </div>
-                        <p className="mt-3 text-2xl font-bold text-emerald-600 dark:text-emerald-300">{formatDate(vehicle.next_service_date)}</p>
+                        <p className="mt-3 text-2xl font-bold text-success-600 dark:text-success-300">{formatDate(vehicle.next_service_date)}</p>
                         <p className="text-xs text-gray-500 dark:text-gray-400">Pengingat terjadwal</p>
                     </div>
                 </div>
@@ -403,7 +403,7 @@ export default function Show({ vehicle, service_orders }) {
                                                 <p className="text-xs text-gray-500 dark:text-gray-400">Estimasi Selesai</p>
                                                 <p className="font-semibold text-gray-900 dark:text-white">{formatDateTime(order.estimated_finish_at)}</p>
                                                 {order.actual_finish_at && (
-                                                    <p className="text-xs text-emerald-600 dark:text-emerald-300">Aktual: {formatDateTime(order.actual_finish_at)}</p>
+                                                    <p className="text-xs text-success-600 dark:text-success-300">Aktual: {formatDateTime(order.actual_finish_at)}</p>
                                                 )}
                                             </div>
                                             <div className="rounded-lg border border-gray-100 bg-white p-3 dark:border-gray-800 dark:bg-gray-950">
@@ -419,7 +419,7 @@ export default function Show({ vehicle, service_orders }) {
                                                             <div key={detail.id} className="flex items-center justify-between text-xs">
                                                                 <div className="flex items-center gap-2 text-gray-700 dark:text-gray-200">
                                                                     {detail.service ? (
-                                                                        <IconCircleCheck size={14} className="text-emerald-500" />
+                                                                        <IconCircleCheck size={14} className="text-success-500" />
                                                                     ) : (
                                                                         <IconCircle size={14} className="text-amber-500" />
                                                                     )}

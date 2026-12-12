@@ -11,7 +11,7 @@ const statusColors = {
     confirmed: 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/40 dark:text-green-100',
     draft: 'bg-yellow-100 text-yellow-700 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-100',
     waiting_stock: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/40 dark:text-amber-100',
-    ready_to_notify: 'bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-100',
+    ready_to_notify: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-900/40 dark:text-primary-100',
     waiting_pickup: 'bg-cyan-100 text-cyan-700 border-cyan-200 dark:bg-cyan-900/40 dark:text-cyan-100',
     completed: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-100',
     cancelled: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/40 dark:text-red-100',
@@ -115,7 +115,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
 
         return {
             label: 'Aktif',
-            badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-100',
+            badgeClass: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-900/40 dark:text-success-100',
             canClaim: true,
             endDateLabel: formatDateShort(detail.warranty_end_date),
         };
@@ -347,7 +347,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
             <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-6">
                 <div className="space-y-6 print:hidden">
                     {/* Hero Header */}
-                    <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 dark:from-emerald-700 dark:to-emerald-800 rounded-2xl shadow-xl">
+                    <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-xl">
                         <div className="px-6 py-6">
                             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                                 <div className="flex items-center gap-4">
@@ -361,7 +361,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                     </div>
                                     <div>
                                         <h1 className="text-3xl font-bold text-white">{sale.sale_number}</h1>
-                                        <p className="text-emerald-100 mt-1">{formatDate(sale.sale_date || sale.created_at)}</p>
+                                        <p className="text-success-100 mt-1">{formatDate(sale.sale_date || sale.created_at)}</p>
                                     </div>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-3">
@@ -372,7 +372,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                     </span>
                                     <Link
                                         href={route('part-sales.print', sale.id)}
-                                        className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-emerald-700 shadow-xl hover:shadow-2xl hover:scale-105 transition-all"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-success-700 shadow-xl hover:shadow-2xl hover:scale-105 transition-all"
                                     >
                                         <IconPrinter size={18} /> Cetak
                                     </Link>
@@ -396,7 +396,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                         <button
                                             onClick={notifyWhatsApp}
                                             disabled={notifyingWhatsApp}
-                                            className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-emerald-700 shadow-xl hover:shadow-2xl hover:scale-105 transition-all disabled:opacity-50"
+                                            className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-success-700 shadow-xl hover:shadow-2xl hover:scale-105 transition-all disabled:opacity-50"
                                         >
                                             📲 {notifyingWhatsApp ? 'Mengirim...' : 'Beritahu Konsumen (WhatsApp)'}
                                         </button>
@@ -468,14 +468,14 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                                             )}
                                                         </div>
                                                     </td>
-                                                    <td className="px-6 py-4 text-right font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(calculateItemTotal(detail))}</td>
+                                                    <td className="px-6 py-4 text-right font-bold text-success-600 dark:text-success-400">{formatCurrency(calculateItemTotal(detail))}</td>
                                                 </tr>
                                             );})}
                                         </tbody>
                                         <tfoot className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800/60 dark:to-slate-900/60 border-t-2 border-slate-200 dark:border-slate-700">
                                             <tr>
                                                 <td colSpan="5" className="px-6 py-4 text-right font-bold text-slate-900 dark:text-white">Subtotal Item</td>
-                                                <td className="px-6 py-4 text-right font-bold text-xl text-emerald-600 dark:text-emerald-400">{formatCurrency(subtotal)}</td>
+                                                <td className="px-6 py-4 text-right font-bold text-xl text-success-600 dark:text-success-400">{formatCurrency(subtotal)}</td>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -539,8 +539,8 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                             </div>
 
                             {/* Summary Card */}
-                            <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/20 dark:to-emerald-800/20 rounded-2xl shadow-xl border-2 border-emerald-200 dark:border-emerald-700/30 overflow-hidden">
-                                <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 px-6 py-4">
+                            <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl shadow-xl border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
+                                <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-4">
                                     <div className="flex items-center gap-3">
                                         <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm">
                                             <IconReceipt size={20} className="text-white" />
@@ -550,11 +550,11 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                 </div>
                                 <div className="p-6 space-y-4">
                                     <div className="space-y-3 text-sm">
-                                        <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Subtotal</span>
                                             <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(subtotal)}</span>
                                         </div>
-                                        <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium flex items-center gap-1">
                                                 <IconDiscount size={14} className="text-red-500" />
                                                 Diskon
@@ -562,26 +562,26 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                             <span className="font-bold text-red-600 dark:text-red-400">-{formatCurrency(discountAmount)}</span>
                                         </div>
                                         {voucherDiscountAmount > 0 && (
-                                            <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                            <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                                 <span className="text-slate-600 dark:text-slate-400 font-medium">Voucher {sale.voucher_code ? `(${sale.voucher_code})` : ''}</span>
                                                 <span className="font-bold text-violet-600 dark:text-violet-400">-{formatCurrency(voucherDiscountAmount)}</span>
                                             </div>
                                         )}
-                                        <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pajak</span>
                                             <span className="font-bold text-green-600 dark:text-green-400">+{formatCurrency(taxAmount)}</span>
                                         </div>
                                         {roundingAdjustment !== 0 && (
-                                            <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                            <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                                 <span className="text-slate-600 dark:text-slate-400 font-medium">Pembulatan</span>
                                                 <span className={`font-bold ${roundingAdjustment > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                                                     {roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}
                                                 </span>
                                             </div>
                                         )}
-                                        <div className="flex items-center justify-between pt-2 pb-4 border-b-2 border-emerald-300 dark:border-emerald-600">
+                                        <div className="flex items-center justify-between pt-2 pb-4 border-b-2 border-success-300 dark:border-success-600">
                                             <span className="text-lg font-bold text-slate-900 dark:text-white">Total</span>
-                                            <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(grandTotal)}</span>
+                                            <span className="text-2xl font-bold text-success-600 dark:text-success-400">{formatCurrency(grandTotal)}</span>
                                         </div>
                                     </div>
 
@@ -866,7 +866,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                 {showPrintModal && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn print:hidden">
                         <div className="w-full max-w-lg rounded-2xl overflow-hidden bg-white dark:bg-slate-900 shadow-2xl border-2 border-slate-200 dark:border-slate-800 animate-slideUp">
-                            <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 px-6 py-5 flex items-center justify-between">
+                            <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-5 flex items-center justify-between">
                                 <h3 className="text-xl font-bold text-white">Pilih Format Cetak</h3>
                                 <button onClick={() => setShowPrintModal(false)} className="text-white hover:bg-white/10 rounded-xl w-10 h-10 inline-flex items-center justify-center">
                                     <IconX size={20} />
@@ -874,15 +874,15 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                             </div>
                             <div className="p-6 space-y-4">
                                 <div className="grid gap-3">
-                                    <button type="button" onClick={() => doPrint('invoice', 'a4')} className="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all">
+                                    <button type="button" onClick={() => doPrint('invoice', 'a4')} className="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-success-500 hover:bg-success-50 dark:hover:bg-success-900/20 transition-all">
                                         <p className="font-bold text-slate-900 dark:text-white">Invoice A4</p>
                                         <p className="text-sm text-slate-500 dark:text-slate-400">Layout lengkap untuk administrasi</p>
                                     </button>
-                                    <button type="button" onClick={() => doPrint('pos', '80mm')} className="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all">
+                                    <button type="button" onClick={() => doPrint('pos', '80mm')} className="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-success-500 hover:bg-success-50 dark:hover:bg-success-900/20 transition-all">
                                         <p className="font-bold text-slate-900 dark:text-white">POS Thermal 80mm</p>
                                         <p className="text-sm text-slate-500 dark:text-slate-400">Struk kasir ukuran 80mm</p>
                                     </button>
-                                    <button type="button" onClick={() => doPrint('pos', '58mm')} className="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all">
+                                    <button type="button" onClick={() => doPrint('pos', '58mm')} className="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-success-500 hover:bg-success-50 dark:hover:bg-success-900/20 transition-all">
                                         <p className="font-bold text-slate-900 dark:text-white">POS Thermal 58mm</p>
                                         <p className="text-sm text-slate-500 dark:text-slate-400">Struk kasir ukuran 58mm</p>
                                     </button>

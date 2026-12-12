@@ -4,8 +4,8 @@ import { IconAlertTriangle, IconRefresh } from "@tabler/icons-react";
 const serviceHealthBadge = {
     up: {
         label: "Go Service Up",
-        className: "border-emerald-200 bg-emerald-50 text-emerald-700",
-        dotClassName: "bg-emerald-500",
+        className: "border-success-200 bg-success-50 text-success-700",
+        dotClassName: "bg-success-500",
     },
     auth_required: {
         label: "Go Service Auth Required",
@@ -90,8 +90,8 @@ export default function HealthBadge({ monitoring = null, showWorker = false, det
     const workerBadge = monitoring?.worker_active
         ? {
             label: "Worker Aktif",
-            className: "border-emerald-200 bg-emerald-50 text-emerald-700",
-            dotClassName: "bg-emerald-500",
+            className: "border-success-200 bg-success-50 text-success-700",
+            dotClassName: "bg-success-500",
         }
         : {
             label: "Worker Tidak Aktif",

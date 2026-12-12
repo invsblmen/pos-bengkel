@@ -326,9 +326,9 @@ export default function Index({ purchases, suppliers, filters }) {
                                         )}
 
                                         {/* Total Amount */}
-                                        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-xl p-4 border border-emerald-100 dark:border-emerald-900/50">
-                                            <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold mb-1">Total Pembelian</div>
-                                            <div className="text-2xl font-bold text-emerald-900 dark:text-emerald-100">
+                                        <div className="bg-gradient-to-br from-success-50 to-teal-50 dark:from-success-900/20 dark:to-teal-900/20 rounded-xl p-4 border border-success-100 dark:border-success-900/50">
+                                            <div className="text-xs text-success-700 dark:text-success-400 font-semibold mb-1">Total Pembelian</div>
+                                            <div className="text-2xl font-bold text-success-900 dark:text-success-100">
                                                 {formatCurrency(p.total_amount)}
                                             </div>
                                         </div>

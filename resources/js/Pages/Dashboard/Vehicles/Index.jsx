@@ -15,7 +15,7 @@ function StatCard({ title, value, subtitle, icon, tone }) {
         blue:   'from-blue-50 to-blue-100 border-blue-200 dark:from-blue-900/20 dark:to-blue-800/20 dark:border-blue-800 text-blue-800 dark:text-blue-200',
         green:  'from-green-50 to-green-100 border-green-200 dark:from-green-900/20 dark:to-green-800/20 dark:border-green-800 text-green-800 dark:text-green-200',
         amber:  'from-amber-50 to-amber-100 border-amber-200 dark:from-amber-900/20 dark:to-amber-800/20 dark:border-amber-800 text-amber-800 dark:text-amber-200',
-        indigo: 'from-indigo-50 to-indigo-100 border-indigo-200 dark:from-indigo-900/20 dark:to-indigo-800/20 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200',
+        indigo: 'from-primary-50 to-primary-100 border-primary-200 dark:from-primary-900/20 dark:to-primary-800/20 dark:border-primary-800 text-primary-800 dark:text-primary-200',
     };
     return (
         <div className={`rounded-2xl border bg-gradient-to-br p-4 ${tones[tone]}`}>

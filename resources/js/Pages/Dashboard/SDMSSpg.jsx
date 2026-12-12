@@ -782,10 +782,10 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                     </div>
                 )}
 
-                <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900/70">
+                <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-success-50 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900/70">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-2xl space-y-2">
-                            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                            <div className="inline-flex items-center gap-2 rounded-full bg-success-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-success-700 dark:bg-success-950/40 dark:text-success-300">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="M3 17h13V6H3v11Z" />
                                     <path d="M16 10h3l2 3v4h-5v-7Z" />
@@ -807,7 +807,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                             </div>
                             <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
                                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Item</p>
-                                <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{items.length}</p>
+                                <p className="mt-2 text-2xl font-bold text-success-600 dark:text-success-400">{items.length}</p>
                             </div>
                             <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
                                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Surat Jalan</p>
@@ -825,7 +825,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 key={step.label}
                                 className={`flex items-start gap-3 rounded-2xl border p-4 ${
                                     step.done
-                                        ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/40 dark:bg-emerald-950/20'
+                                        ? 'border-success-200 bg-success-50/70 dark:border-success-900/40 dark:bg-success-950/20'
                                         : isCurrent
                                             ? 'border-sky-300 bg-sky-50 ring-1 ring-sky-200 dark:border-sky-800 dark:bg-sky-950/30 dark:ring-sky-900/50'
                                             : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950'
@@ -834,7 +834,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 <span
                                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                                         step.done
-                                            ? 'bg-emerald-600 text-white'
+                                            ? 'bg-success-600 text-white'
                                             : isCurrent
                                                 ? 'bg-sky-600 text-white'
                                                 : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
@@ -866,7 +866,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 <button
                                     onClick={() => loadSpg(idBilling)}
                                     disabled={loading}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-70"
                                 >
                                     <IconRefresh size={16} className={loading ? 'animate-spin' : ''} />
                                     {loading ? 'Memuat...' : 'Muat SPG'}
@@ -909,9 +909,9 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     value={suratJalan}
                                     onChange={(event) => setSuratJalan(event.target.value)}
                                     placeholder="Nomor surat jalan"
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-900/40"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
                                 />
-                                <p className={`text-xs ${suratJalan ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                                <p className={`text-xs ${suratJalan ? 'text-success-600 dark:text-success-400' : 'text-amber-600 dark:text-amber-400'}`}>
                                     {suratJalan ? '✓ Sudah terisi — dipakai sebagai nomor dokumen saat submit.' : 'Wajib diisi sebelum Submit SPG (Langkah 3).'}
                                 </p>
                             </div>
@@ -973,7 +973,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     value={query}
                                     onChange={(event) => setQuery(event.target.value)}
                                     placeholder="Cari part, gudang, rak..."
-                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-900/40"
+                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
                                 />
                             </div>
 
@@ -1002,7 +1002,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                             const row = draftRows[rowIndex] ?? { receivedQty: `${extractShipmentQty(item) ?? ''}`, damagedQty: '0' };
 
                                             return (
-                                                <tr key={rowIndex} className="transition hover:bg-emerald-50/60 dark:hover:bg-emerald-950/20">
+                                                <tr key={rowIndex} className="transition hover:bg-success-50/60 dark:hover:bg-success-950/20">
                                                     <td className="px-4 py-3 align-top text-slate-600 dark:text-slate-300">{extractShipmentIdProduct(item) || '-'}</td>
                                                     <td className="px-4 py-3 align-top font-medium text-slate-900 dark:text-white">{extractShipmentPartName(item) || '-'}</td>
                                                     <td className="px-4 py-3 align-top text-right">
@@ -1011,7 +1011,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                             min="0"
                                                             value={row.receivedQty}
                                                             onChange={(event) => updateDraftRow(rowIndex, 'receivedQty', event.target.value)}
-                                                            className="w-full min-w-[110px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-emerald-900/40"
+                                                            className="w-full min-w-[110px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-success-900/40"
                                                         />
                                                     </td>
                                                     <td className="px-4 py-3 align-top text-right">
@@ -1020,7 +1020,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                             min="0"
                                                             value={row.damagedQty}
                                                             onChange={(event) => updateDraftRow(rowIndex, 'damagedQty', event.target.value)}
-                                                            className="w-full min-w-[110px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-emerald-900/40"
+                                                            className="w-full min-w-[110px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-success-900/40"
                                                         />
                                                     </td>
                                                     <td className="px-4 py-3 align-top text-slate-600 dark:text-slate-300">{extractShipmentUnit(item) || '-'}</td>
@@ -1054,7 +1054,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                             <button
                                 onClick={handleCompare}
                                 disabled={compareLoading || !detail}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-600 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-950"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-success-600 bg-white px-4 py-2.5 text-sm font-semibold text-success-600 transition hover:bg-success-50 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-950"
                             >
                                 {compareLoading ? 'Membandingkan...' : 'Bandingkan'}
                             </button>
@@ -1075,7 +1075,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
                         {(compareResult || compareError) && (
                             <div className="grid gap-3">
-                                <div className={`rounded-2xl border p-4 ${compareError ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300' : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-300'}`}>
+                                <div className={`rounded-2xl border p-4 ${compareError ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300' : 'border-success-200 bg-success-50 text-success-700 dark:border-success-900/40 dark:bg-success-950/20 dark:text-success-300'}`}>
                                     <div className="flex items-center justify-between">
                                         <div>
                                             <p className="text-sm font-semibold">{compareError ? 'Kesalahan Bandingkan' : 'Hasil Bandingkan'}</p>
@@ -1085,7 +1085,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     </div>
                                     {!compareError && compareResult && (
                                         <div className="mt-3 flex flex-wrap gap-2">
-                                            <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                                            <span className="inline-flex items-center rounded-full bg-success-100 px-3 py-1 text-xs font-semibold text-success-700 dark:bg-success-900/40 dark:text-success-300">
                                                 ✓ {matchedCount} Matched
                                             </span>
                                             <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-200">
@@ -1134,21 +1134,21 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                                 return (
                                                                     <tr
                                                                         key={idx}
-                                                                        className={`transition ${isMatched ? 'hover:bg-emerald-50/60 dark:hover:bg-emerald-950/20' : 'bg-amber-50/60 hover:bg-amber-50 dark:bg-amber-950/20 dark:hover:bg-amber-950/30'}`}
+                                                                        className={`transition ${isMatched ? 'hover:bg-success-50/60 dark:hover:bg-success-950/20' : 'bg-amber-50/60 hover:bg-amber-50 dark:bg-amber-950/20 dark:hover:bg-amber-950/30'}`}
                                                                     >
                                                                         <td className="px-4 py-3 align-top text-slate-600 dark:text-slate-300">{partNum || '-'}</td>
                                                                         <td className="px-4 py-3 align-top font-medium text-slate-900 dark:text-white">{partName || '-'}</td>
                                                                         <td className="px-4 py-3 align-top text-right text-slate-900 dark:text-white">{qtyInvoice}</td>
                                                                         <td className="px-4 py-3 align-top text-right text-slate-900 dark:text-white">{qtyReceive}</td>
                                                                         <td className="px-4 py-3 align-top text-right text-slate-900 dark:text-white">{qtyRejected}</td>
-                                                                        <td className={`px-4 py-3 align-top text-right font-semibold ${delta === 0 ? 'text-emerald-600 dark:text-emerald-400' : delta > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-red-600 dark:text-red-400'}`}>
+                                                                        <td className={`px-4 py-3 align-top text-right font-semibold ${delta === 0 ? 'text-success-600 dark:text-success-400' : delta > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-red-600 dark:text-red-400'}`}>
                                                                             {delta > 0 ? '+' : ''}{delta}
                                                                         </td>
                                                                         <td className="px-4 py-3 align-top">
                                                                             <span
                                                                                 className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${
                                                                                     isMatched
-                                                                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                                                                        ? 'bg-success-100 text-success-700 dark:bg-success-900/40 dark:text-success-300'
                                                                                         : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
                                                                                 }`}
                                                                             >
@@ -1262,7 +1262,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
                                 <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                                     <div
-                                        className="h-full rounded-full bg-emerald-500 transition-all"
+                                        className="h-full rounded-full bg-success-500 transition-all"
                                         style={{ width: `${receivedParts.length ? Math.round((coveredCount / receivedParts.length) * 100) : 0}%` }}
                                     />
                                 </div>
@@ -1311,7 +1311,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                             <td className="px-4 py-3 align-top text-right text-slate-900 dark:text-white">{qtyRejected}</td>
                                                             <td className="px-4 py-3 align-top">
                                                                 {isAdded ? (
-                                                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                                                                    <span className="inline-flex items-center gap-1 rounded-full bg-success-100 px-2.5 py-1 text-xs font-semibold text-success-700 dark:bg-success-900/40 dark:text-success-300">
                                                                         <IconCheck size={14} />
                                                                         Sudah Ada
                                                                     </span>
@@ -1337,7 +1337,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     <button
                                         onClick={handleLanjutKePembelian}
                                         disabled={createPurchaseLoading || !allPartsAdded}
-                                        className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="w-full rounded-xl bg-success-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {createPurchaseLoading ? 'Membuat Purchase Order...' : '✓ Lanjut Ke Pembelian Sparepart (Langkah 4)'}
                                     </button>
@@ -1353,9 +1353,9 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                 </Card>
 
                 {createdPurchase && (
-                    <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-900/40 dark:bg-emerald-950/20">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-300">Langkah 4 · Selesai</p>
-                        <p className="mt-2 text-lg font-semibold text-emerald-900 dark:text-emerald-200">🎉 Purchase Order berhasil dibuat</p>
+                    <div className="rounded-3xl border border-success-200 bg-success-50 p-6 dark:border-success-900/40 dark:bg-success-950/20">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-success-700 dark:text-success-300">Langkah 4 · Selesai</p>
+                        <p className="mt-2 text-lg font-semibold text-success-900 dark:text-success-200">🎉 Purchase Order berhasil dibuat</p>
                         <div className="mt-3 text-sm text-slate-900 dark:text-slate-200">
                             <div><strong>Number:</strong> {createdPurchase.purchase_number || createdPurchase.purchase_number}</div>
                             <div className="mt-1"><strong>Notes:</strong> {createdPurchase.notes || '-'}</div>
@@ -1363,7 +1363,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                         {createdPurchase.id && (
                             <Link
                                 href={route('part-purchases.show', createdPurchase.id)}
-                                className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                                className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-success-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-success-700"
                             >
                                 Lihat Detail Pembelian
                             </Link>
@@ -1454,7 +1454,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     <button
                                         onClick={handleAddPartLocal}
                                         disabled={createSpareLoading}
-                                        className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="flex-1 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {createSpareLoading ? 'Menambah...' : 'Tambah Sparepart'}
                                     </button>

@@ -24,7 +24,7 @@ const sourceBadgeClass = {
 };
 
 const flowBadgeClass = {
-    in: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    in: "bg-success-100 text-success-700 border-success-200",
     out: "bg-rose-100 text-rose-700 border-rose-200",
     neutral: "bg-slate-100 text-slate-700 border-slate-200",
 };
@@ -36,15 +36,15 @@ const flowLabel = {
 };
 
 const statusBadgeClass = {
-    completed: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    completed: "bg-success-100 text-success-700 border-success-200",
     paid: "bg-green-100 text-green-700 border-green-200",
     draft: "bg-slate-100 text-slate-700 border-slate-200",
     confirmed: "bg-blue-100 text-blue-700 border-blue-200",
     waiting_stock: "bg-amber-100 text-amber-700 border-amber-200",
-    ready_to_notify: "bg-indigo-100 text-indigo-700 border-indigo-200",
+    ready_to_notify: "bg-primary-100 text-primary-700 border-primary-200",
     waiting_pickup: "bg-cyan-100 text-cyan-700 border-cyan-200",
     cancelled: "bg-rose-100 text-rose-700 border-rose-200",
-    income: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    income: "bg-success-100 text-success-700 border-success-200",
     expense: "bg-rose-100 text-rose-700 border-rose-200",
     change_given: "bg-orange-100 text-orange-700 border-orange-200",
     adjustment: "bg-violet-100 text-violet-700 border-violet-200",
@@ -256,7 +256,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                     <div className="flex items-center gap-2">
                         <button
                             onClick={handleExport}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-success-600 text-white hover:bg-success-700"
                         >
                             <IconDownload size={16} />
                             Export CSV
@@ -275,7 +275,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                             <span
                                 className={`inline-flex px-2 py-1 rounded-lg text-xs border ${
                                     savedFilterActive
-                                        ? "bg-emerald-100 text-emerald-700 border-emerald-200"
+                                        ? "bg-success-100 text-success-700 border-success-200"
                                         : "bg-slate-100 text-slate-600 border-slate-200"
                                 }`}
                             >
@@ -448,7 +448,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                         {item.label}
                                     </span>
                                     <p className="text-lg font-bold">{item.count} transaksi</p>
-                                    <p className={`text-sm font-semibold ${item.net_amount >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                                    <p className={`text-sm font-semibold ${item.net_amount >= 0 ? "text-success-600" : "text-rose-600"}`}>
                                         {formatCurrency(item.net_amount)}
                                     </p>
                                 </CardBody>
@@ -473,7 +473,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                     <Card>
                         <CardBody>
                             <p className="text-sm text-slate-500">Total Revenue</p>
-                            <p className="text-xl font-bold text-emerald-600">{formatCurrency(summary.total_revenue)}</p>
+                            <p className="text-xl font-bold text-success-600">{formatCurrency(summary.total_revenue)}</p>
                         </CardBody>
                     </Card>
                     <Card>
@@ -488,7 +488,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                     <Card>
                         <CardBody>
                             <p className="text-sm text-slate-500">Kas Masuk</p>
-                            <p className="text-xl font-bold text-emerald-600">{formatCurrency(summary.cash_in)}</p>
+                            <p className="text-xl font-bold text-success-600">{formatCurrency(summary.cash_in)}</p>
                         </CardBody>
                     </Card>
                     <Card>

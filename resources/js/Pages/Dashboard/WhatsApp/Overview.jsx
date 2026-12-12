@@ -47,7 +47,7 @@ export default function Overview({ summary = {}, monitoring = {}, recentFailed =
             <PageHeader
                 title="Ringkasan WhatsApp"
                 description="Satu tempat untuk menjawab: apakah WhatsApp sehat?"
-                icon={<IconBrandWhatsapp size={26} className="text-emerald-600" />}
+                icon={<IconBrandWhatsapp size={26} className="text-success-600" />}
             >
                 <Link
                     href={route("whatsapp.messages.index")}

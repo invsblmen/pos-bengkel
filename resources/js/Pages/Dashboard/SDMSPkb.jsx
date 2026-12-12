@@ -26,7 +26,7 @@ const extractDate = (item) => item.PkbDate ?? item.pkbDate ?? item.pkb_date ?? i
 const getStatusTone = (status) => {
     const text = normalizeText(status);
     if (text.includes('open') || text.includes('waiting') || text.includes('new')) {
-        return 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900/60';
+        return 'bg-success-50 text-success-700 ring-success-200 dark:bg-success-950/40 dark:text-success-300 dark:ring-success-900/60';
     }
     if (text.includes('close') || text.includes('done') || text.includes('finish') || text.includes('complete')) {
         return 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700';
@@ -126,10 +126,10 @@ export default function SDMSPkb({ sdms }) {
             <Head title="List PKB" />
 
             <div className="space-y-6">
-                <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-emerald-50 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900/70">
+                <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-success-50 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900/70">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-2xl space-y-2">
-                            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                            <div className="inline-flex items-center gap-2 rounded-full bg-success-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-success-700 dark:bg-success-950/40 dark:text-success-300">
                                 <IconFileDescription size={14} /> SDMS Reception
                             </div>
                             <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">List PKB</h1>
@@ -137,7 +137,7 @@ export default function SDMSPkb({ sdms }) {
                                 Ringkasan PKB dari SDMS dengan pencarian cepat dan tampilan yang mudah dibaca.
                             </p>
                             <div className="flex flex-wrap items-center gap-2 pt-1 text-sm text-slate-600 dark:text-slate-400">
-                                <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${isAuthenticated ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'}`}>
+                                <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${isAuthenticated ? 'bg-success-100 text-success-800 dark:bg-success-950/40 dark:text-success-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'}`}>
                                     {isAuthenticated ? 'Sesi SDMS aktif' : 'Sesi SDMS belum aktif'}
                                 </span>
                                 {isAuthenticated ? (
@@ -164,7 +164,7 @@ export default function SDMSPkb({ sdms }) {
                             {isAuthenticated && (
                                 <Link
                                     href={route('sdms.pkb.create')}
-                                    className="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                                    className="inline-flex items-center justify-center rounded-2xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700"
                                 >
                                     Create PKB
                                 </Link>
@@ -176,7 +176,7 @@ export default function SDMSPkb({ sdms }) {
                                 </div>
                                 <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
                                     <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Open</p>
-                                    <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{openCount}</p>
+                                    <p className="mt-2 text-2xl font-bold text-success-600 dark:text-success-400">{openCount}</p>
                                 </div>
                                 <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
                                     <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Tercari</p>
@@ -194,7 +194,7 @@ export default function SDMSPkb({ sdms }) {
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <Link
                                     href={route('sdms.pkb.create')}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-success-700"
                                 >
                                     <IconPlus size={17} />
                                     Buat PKB
@@ -205,13 +205,13 @@ export default function SDMSPkb({ sdms }) {
                                         value={query}
                                         onChange={(e) => setQuery(e.target.value)}
                                         placeholder="Cari nomor, customer, kendaraan, status..."
-                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-900/40"
+                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
                                     />
                                 </div>
                                 <button
                                     onClick={fetchPkb}
                                     disabled={loading}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-70"
                                 >
                                     <IconRefresh size={16} className={loading ? 'animate-spin' : ''} />
                                     {loading ? 'Memuat...' : 'Refresh'}
@@ -264,7 +264,7 @@ export default function SDMSPkb({ sdms }) {
                                                 const date = extractDate(it);
 
                                                 return (
-                                                    <tr key={idx} className="transition hover:bg-emerald-50/60 dark:hover:bg-emerald-950/20">
+                                                    <tr key={idx} className="transition hover:bg-success-50/60 dark:hover:bg-success-950/20">
                                                         <td className="px-4 py-3 align-top">
                                                             <div className="font-semibold text-slate-900 dark:text-white">{no || '-'}</div>
                                                             <div className="mt-1 text-xs text-slate-500">{date ? toDisplayDate(date) : '-'}</div>
@@ -285,7 +285,7 @@ export default function SDMSPkb({ sdms }) {
                                                                     setSelected(it);
                                                                     setShowDetail(true);
                                                                 }}
-                                                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+                                                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-success-300 hover:text-success-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
                                                             >
                                                                 Detail
                                                                 <IconFileDescription size={16} />
@@ -327,7 +327,7 @@ export default function SDMSPkb({ sdms }) {
                                         </div>
                                     </div>
 
-                                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-200">
+                                    <div className="rounded-2xl border border-success-200 bg-success-50/70 p-4 text-sm text-success-900 dark:border-success-900/40 dark:bg-success-950/20 dark:text-success-200">
                                         <div className="flex items-center gap-2 font-semibold">
                                             <IconTruck size={16} />
                                             Ringkasan PKB

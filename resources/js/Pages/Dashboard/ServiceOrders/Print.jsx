@@ -43,7 +43,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
         },
         completed: {
             label: "Selesai",
-            color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+            color: "bg-success-100 text-success-700 dark:bg-success-900/40 dark:text-success-300",
         },
         cancelled: {
             label: "Dibatalkan",
@@ -62,7 +62,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
         },
         paid: {
             label: "Lunas",
-            color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+            color: "bg-success-100 text-success-700 dark:bg-success-900/40 dark:text-success-300",
         },
     };
 
@@ -290,7 +290,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                         <div
                             className="service-order-print-sheet work-order-sheet mx-auto max-w-5xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:shadow-none print:border-0 print:rounded-none print:max-w-none"
                         >
-                            <div className="bg-gradient-to-r from-emerald-600 to-teal-700 px-6 py-6 text-white print:bg-white print:text-black print:border-b print:border-black print:px-0 print:py-2">
+                            <div className="bg-gradient-to-r from-success-600 to-teal-700 px-6 py-6 text-white print:bg-white print:text-black print:border-b print:border-black print:px-0 print:py-2">
                                 <div className="flex flex-wrap items-start justify-between gap-4 print:flex-nowrap print:gap-2">
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2 mb-2 print:mb-1">
@@ -545,7 +545,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                         <p className="text-sm text-blue-600 dark:text-blue-400 print:text-xs">Mulai: {formatDateTime(order.actual_start_at)}</p>
                                     )}
                                     {order?.actual_finish_at && (
-                                        <p className="text-sm text-emerald-600 dark:text-emerald-400 print:text-xs">Selesai: {formatDateTime(order.actual_finish_at)}</p>
+                                        <p className="text-sm text-success-600 dark:text-success-400 print:text-xs">Selesai: {formatDateTime(order.actual_finish_at)}</p>
                                     )}
                                 </div>
 
@@ -843,8 +843,8 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                     .service-order-work-order .bg-slate-800\/60,
                     .service-order-work-order .bg-slate-900,
                     .service-order-work-order .bg-slate-900\/40,
-                    .service-order-work-order .bg-emerald-50,
-                    .service-order-work-order .bg-emerald-900\/20 {
+                    .service-order-work-order .bg-success-50,
+                    .service-order-work-order .bg-success-900\/20 {
                         background: #fff !important;
                     }
 
@@ -894,9 +894,9 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                     .work-order-sheet .text-slate-700,
                     .work-order-sheet .text-slate-600,
                     .work-order-sheet .text-slate-500,
-                    .work-order-sheet .text-emerald-700,
+                    .work-order-sheet .text-success-700,
                     .work-order-sheet .text-blue-600,
-                    .work-order-sheet .text-emerald-600 {
+                    .work-order-sheet .text-success-600 {
                         color: #111827 !important;
                     }
 
@@ -931,8 +931,8 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                     .work-order-sheet .bg-slate-800\/60,
                     .work-order-sheet .bg-slate-900,
                     .work-order-sheet .bg-slate-900\/40,
-                    .work-order-sheet .bg-emerald-50,
-                    .work-order-sheet .bg-emerald-900\/20 {
+                    .work-order-sheet .bg-success-50,
+                    .work-order-sheet .bg-success-900\/20 {
                         background: #fff !important;
                     }
 

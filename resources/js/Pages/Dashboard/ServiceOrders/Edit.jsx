@@ -930,7 +930,7 @@ export default function Edit({
                                                             {serviceDiscount > 0 && ` - ${formatCurrency(serviceDiscount)}`}
                                                         </p>
                                                         {serviceDiscount > 0 && (
-                                                            <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                                                            <p className="text-[11px] text-success-600 dark:text-success-400">
                                                                 Diskon layanan: -{formatCurrency(serviceDiscount)}
                                                             </p>
                                                         )}
@@ -979,7 +979,7 @@ export default function Edit({
                                                                             {partData?.name || 'Sparepart'} {partNumber ? `(Kode: ${partNumber})` : ''} x{part.qty}
                                                                         </span>
                                                                         {partDiscount > 0 && (
-                                                                            <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                                                                            <p className="text-[11px] text-success-600 dark:text-success-400">
                                                                                 Diskon part: -{formatCurrency(partDiscount)}
                                                                             </p>
                                                                         )}

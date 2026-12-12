@@ -9,7 +9,7 @@ const statusColors = {
     confirmed: 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/40 dark:text-green-100',
     draft: 'bg-yellow-100 text-yellow-700 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-100',
     waiting_stock: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/40 dark:text-amber-100',
-    ready_to_notify: 'bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-100',
+    ready_to_notify: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-900/40 dark:text-primary-100',
     waiting_pickup: 'bg-cyan-100 text-cyan-700 border-cyan-200 dark:bg-cyan-900/40 dark:text-cyan-100',
     completed: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-100',
     cancelled: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/40 dark:text-red-100',
@@ -135,7 +135,7 @@ export default function Index({ sales, filters, customers = [] }) {
 
             <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-6">
                 {/* Hero Header */}
-                <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 dark:from-emerald-700 dark:to-emerald-800 rounded-2xl shadow-xl mb-6">
+                <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-xl mb-6">
                     <div className="px-6 py-6">
                         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                             <div className="flex items-center gap-4">
@@ -146,16 +146,16 @@ export default function Index({ sales, filters, customers = [] }) {
                                     <h1 className="text-3xl font-bold text-white flex items-center gap-3">
                                         Penjualan Sparepart
                                     </h1>
-                                    <p className="text-emerald-100 mt-1">{liveSales.length} transaksi penjualan</p>
+                                    <p className="text-success-100 mt-1">{liveSales.length} transaksi penjualan</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-4 lg:flex lg:gap-6">
                                 <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3">
-                                    <p className="text-emerald-100 text-xs font-medium mb-1">Total Transaksi</p>
+                                    <p className="text-success-100 text-xs font-medium mb-1">Total Transaksi</p>
                                     <p className="text-xl font-bold text-white">{liveSales.length}</p>
                                 </div>
                                 <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3">
-                                    <p className="text-emerald-100 text-xs font-medium mb-1">Nilai Penjualan</p>
+                                    <p className="text-success-100 text-xs font-medium mb-1">Nilai Penjualan</p>
                                     <p className="text-xl font-bold text-white">{formatCurrency(totalSalesValue)}</p>
                                 </div>
                             </div>
@@ -169,7 +169,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                     onClick={() => setViewMode('card')}
                                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
                                         viewMode === 'card'
-                                            ? 'bg-white text-emerald-700 shadow-lg'
+                                            ? 'bg-white text-success-700 shadow-lg'
                                             : 'text-white hover:bg-white/10'
                                     }`}
                                     title="Card view"
@@ -182,7 +182,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                     onClick={() => setViewMode('table')}
                                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
                                         viewMode === 'table'
-                                            ? 'bg-white text-emerald-700 shadow-lg'
+                                            ? 'bg-white text-success-700 shadow-lg'
                                             : 'text-white hover:bg-white/10'
                                     }`}
                                     title="Table view"
@@ -195,7 +195,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                 onClick={() => setShowFilters((v) => !v)}
                                 className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
                                     showFilters || hasActiveFilters
-                                        ? 'bg-white text-emerald-700 shadow-lg'
+                                        ? 'bg-white text-success-700 shadow-lg'
                                         : 'bg-white/10 border-2 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm'
                                 }`}
                             >
@@ -204,7 +204,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                 {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />}
                             </button>
                             <Link href={route('part-sales.create')}>
-                                <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-emerald-700 text-sm font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-200">
+                                <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-success-700 text-sm font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-200">
                                     <IconCirclePlus size={20} /> Penjualan Baru
                                 </button>
                             </Link>
@@ -238,7 +238,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                                 value={filterData.search}
                                                 onChange={(e) => handleChange('search', e.target.value)}
                                                 placeholder="Nomor penjualan, catatan..."
-                                                className="w-full h-11 pl-10 pr-4 rounded-xl border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                                className="w-full h-11 pl-10 pr-4 rounded-xl border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-success-500 focus:border-success-500 transition-all"
                                             />
                                         </div>
                                     </div>
@@ -247,7 +247,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                         <select
                                             value={filterData.customer_id}
                                             onChange={(e) => handleChange('customer_id', e.target.value)}
-                                            className="w-full h-11 px-4 rounded-xl border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all font-medium"
+                                            className="w-full h-11 px-4 rounded-xl border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-success-500 focus:border-success-500 transition-all font-medium"
                                         >
                                             <option value="">Semua Pelanggan</option>
                                             {customers.map((customer) => (
@@ -262,7 +262,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                         <select
                                             value={filterData.status}
                                             onChange={(e) => handleChange('status', e.target.value)}
-                                            className="w-full h-11 px-4 rounded-xl border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all font-medium"
+                                            className="w-full h-11 px-4 rounded-xl border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-success-500 focus:border-success-500 transition-all font-medium"
                                         >
                                             <option value="">Semua Status</option>
                                             <option value="draft">ðŸ“ Draft</option>
@@ -279,7 +279,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                         <select
                                             value={filterData.payment_status}
                                             onChange={(e) => handleChange('payment_status', e.target.value)}
-                                            className="w-full h-11 px-4 rounded-xl border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all font-medium"
+                                            className="w-full h-11 px-4 rounded-xl border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-success-500 focus:border-success-500 transition-all font-medium"
                                         >
                                             <option value="">Semua Pembayaran</option>
                                             <option value="unpaid">Belum Bayar</option>
@@ -300,7 +300,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                     )}
                                     <button
                                         type="submit"
-                                        className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-bold shadow-lg shadow-emerald-500/30 transition-all hover:scale-105"
+                                        className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-success-600 to-success-700 hover:from-success-700 hover:to-success-800 text-white font-bold shadow-lg shadow-success-500/30 transition-all hover:scale-105"
                                     >
                                         <IconSearch size={18} /> Terapkan Filter
                                     </button>
@@ -315,10 +315,10 @@ export default function Index({ sales, filters, customers = [] }) {
                     viewMode === 'card' ? (
                         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                                 {liveSales.map((sale) => (
-                                    <div key={sale.id} className="group rounded-2xl border-2 bg-gradient-to-br shadow-md hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] overflow-hidden border-slate-200 dark:border-slate-800 from-white to-slate-50 dark:from-slate-900 dark:to-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700">
-                                        <div className="bg-gradient-to-r from-emerald-50 to-emerald-100 dark:from-emerald-900/20 dark:to-emerald-800/20 px-5 py-4 border-b-2 border-emerald-200 dark:border-emerald-700/30">
+                                    <div key={sale.id} className="group rounded-2xl border-2 bg-gradient-to-br shadow-md hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] overflow-hidden border-slate-200 dark:border-slate-800 from-white to-slate-50 dark:from-slate-900 dark:to-slate-800 hover:border-success-300 dark:hover:border-success-700">
+                                        <div className="bg-gradient-to-r from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 px-5 py-4 border-b-2 border-success-200 dark:border-success-700/30">
                                             <div className="flex items-center justify-between">
-                                                <Link href={route('part-sales.show', sale.id)} className="text-lg font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors">
+                                                <Link href={route('part-sales.show', sale.id)} className="text-lg font-bold text-success-700 dark:text-success-400 hover:text-success-800 dark:hover:text-success-300 transition-colors">
                                                     {sale.sale_number}
                                                 </Link>
                                                 <StatusBadge status={sale.status} />
@@ -338,7 +338,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                             <div className="space-y-3">
                                                 <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700">
                                                     <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">Total Penjualan</span>
-                                                    <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(sale.grand_total)}</span>
+                                                    <span className="text-xl font-bold text-success-600 dark:text-success-400">{formatCurrency(sale.grand_total)}</span>
                                                 </div>
                                                 <div className="flex items-center justify-between">
                                                     <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">Status Bayar</span>
@@ -348,14 +348,14 @@ export default function Index({ sales, filters, customers = [] }) {
                                             <div className="flex items-center gap-2 pt-2">
                                                 <Link
                                                     href={route('part-sales.show', sale.id)}
-                                                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 text-white text-sm font-bold hover:from-emerald-700 hover:to-emerald-800 shadow-lg shadow-emerald-500/30 transition-all hover:scale-105"
+                                                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-success-600 to-success-700 text-white text-sm font-bold hover:from-success-700 hover:to-success-800 shadow-lg shadow-success-500/30 transition-all hover:scale-105"
                                                 >
                                                     <IconReceipt size={16} /> Lihat Detail
                                                 </Link>
                                                 {sale.status === 'draft' && (
                                                     <Link
                                                         href={route('part-sales.edit', sale.id)}
-                                                        className="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-emerald-500 hover:text-emerald-600 transition-all hover:scale-110"
+                                                        className="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-success-500 hover:text-success-600 transition-all hover:scale-110"
                                                         title="Edit Penjualan"
                                                     >
                                                         <IconPencil size={18} />
@@ -383,8 +383,8 @@ export default function Index({ sales, filters, customers = [] }) {
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                         {liveSales.map((sale) => (
-                                            <tr key={sale.id} className="transition-colors hover:bg-emerald-50 dark:hover:bg-slate-800/50">
-                                                <td className="px-6 py-4 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                                            <tr key={sale.id} className="transition-colors hover:bg-success-50 dark:hover:bg-slate-800/50">
+                                                <td className="px-6 py-4 text-sm font-bold text-success-600 dark:text-success-400">
                                                     <Link href={route('part-sales.show', sale.id)} className="hover:underline">
                                                         {sale.sale_number}
                                                     </Link>
@@ -393,7 +393,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                                 <td className="px-6 py-4 text-sm text-slate-700 dark:text-slate-300 font-medium">
                                                     {sale.sale_date ? new Date(sale.sale_date).toLocaleDateString('id-ID') : '-'}
                                                 </td>
-                                                <td className="px-6 py-4 text-sm text-right font-bold text-emerald-600 dark:text-emerald-400">
+                                                <td className="px-6 py-4 text-sm text-right font-bold text-success-600 dark:text-success-400">
                                                     {formatCurrency(sale.grand_total)}
                                                 </td>
                                                 <td className="px-6 py-4 text-center">
@@ -406,7 +406,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                                     <div className="inline-flex items-center gap-2">
                                                         <Link
                                                             href={route('part-sales.show', sale.id)}
-                                                            className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-900/30 transition-all"
+                                                            className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-success-600 hover:bg-success-50 dark:text-success-400 dark:hover:bg-success-900/30 transition-all"
                                                         >
                                                             Lihat
                                                         </Link>
@@ -440,7 +440,7 @@ export default function Index({ sales, filters, customers = [] }) {
                             {!hasActiveFilters && (
                                 <Link
                                     href={route('part-sales.create')}
-                                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 text-white font-bold shadow-lg shadow-emerald-500/30 hover:from-emerald-700 hover:to-emerald-800 transition-all hover:scale-105"
+                                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-success-600 to-success-700 text-white font-bold shadow-lg shadow-success-500/30 hover:from-success-700 hover:to-success-800 transition-all hover:scale-105"
                                 >
                                     <IconCirclePlus size={20} /> Buat Penjualan Baru
                                 </Link>

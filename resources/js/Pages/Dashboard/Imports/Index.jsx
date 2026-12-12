@@ -188,7 +188,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                     <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 mb-3">
                         Download template per jenis data sebelum export dari sistem lama.
                     </p>
-                    <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    <div className="mb-4 rounded-xl border border-success-200 bg-success-50 px-3 py-2 text-xs text-success-800 dark:border-success-900/60 dark:bg-success-950/40 dark:text-success-200">
                         Header bertanda * wajib diisi. Header berwarna biru adalah kolom rekomendasi.
                     </div>
 
@@ -264,7 +264,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                     </h2>
                     <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-3">
                         <SummaryCard title="Diproses" value={lastResult.processed_rows} />
-                        <SummaryCard title="Sukses" value={lastResult.successful_rows} className="border-emerald-200 dark:border-emerald-800" />
+                        <SummaryCard title="Sukses" value={lastResult.successful_rows} className="border-success-200 dark:border-success-800" />
                         <SummaryCard title="Baru" value={lastResult.created_rows} />
                         <SummaryCard title="Update" value={lastResult.updated_rows} />
                         <SummaryCard title="Gagal" value={lastResult.failed_rows} className="border-red-200 dark:border-red-800" />

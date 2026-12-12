@@ -121,7 +121,7 @@ export function Field({ label, required, error, className = '', children }) {
     );
 }
 
-const inputClass = 'mt-0 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
+const inputClass = 'mt-0 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
 
 const Input = ({ className = '', ...props }) => <input className={`${inputClass} ${className}`} {...props} />;
 const Select = ({ className = '', children, ...props }) => <select className={`${inputClass} ${className}`} {...props}>{children}</select>;
@@ -135,7 +135,7 @@ export function StepNavigation({ step, total, onBack, onNext }) {
             </button>
             <span className="text-xs font-medium text-slate-500">{step + 1} / {total}</span>
             <button type="button" onClick={onNext}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">
+                className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700">
                 {step === total - 1 ? 'Selesai' : 'Next'} <IconArrowRight size={17} />
             </button>
         </div>
@@ -615,7 +615,7 @@ function SuggestionList({ search, onSelect, renderLabel }) {
                     <li key={`${label.title}-${item.noMachine}-${index}`}>
                         <button
                             type="button"
-                            className="block w-full px-3 py-2 text-left hover:bg-emerald-50 dark:hover:bg-slate-800"
+                            className="block w-full px-3 py-2 text-left hover:bg-success-50 dark:hover:bg-slate-800"
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => onSelect(item)}
                         >
@@ -1328,7 +1328,7 @@ export function ConsumerStep({ data, setData, errors }) {
                             <SuggestionList search={nameSearch} onSelect={(item) => fetchCustomer(item.idCustomer)} renderLabel={(item) => ({ title: item.fullname, subtitle: item.idCustomer })} />
                         </div>
                         {customerLoading && <p className="mt-1 text-xs text-slate-500">Mengambil data konsumen dari SDMS...</p>}
-                        {isEmployee && <p className="mt-1 text-xs font-semibold text-emerald-600">Terdeteksi sebagai karyawan (NIK + nomor mesin)</p>}
+                        {isEmployee && <p className="mt-1 text-xs font-semibold text-success-600">Terdeteksi sebagai karyawan (NIK + nomor mesin)</p>}
                     </Field>
                     <Field label="Alamat" required error={errors['owner.address']}><Input value={data.owner.address} onChange={(e) => setOwner('address', e.target.value)} /></Field>
                     <Field label="NIK" required error={errors['owner.nik']}>
@@ -2066,7 +2066,7 @@ export function JobsStep({ data, setData }) {
                     {suggestedParts.length > 0 && <p className="mt-2 text-xs text-sky-800 dark:text-sky-300">Part disarankan: {suggestedParts.map((item) => item.name || item.Name || item.Value || item.idproduct || item.Key).filter(Boolean).join(', ')}</p>}
                 </div>
             )}
-            <div className="flex flex-wrap gap-2"><button type="button" onClick={addJob} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white"><IconPlus size={16} /> Pekerjaan</button></div>
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={addJob} className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-3 py-2 text-sm font-semibold text-white"><IconPlus size={16} /> Pekerjaan</button></div>
             {data.jobs.map((job, index) => {
                 const jobKey = job.id || index;
                 const groupId = effectiveGroupId(job);
@@ -2078,7 +2078,7 @@ export function JobsStep({ data, setData }) {
                             <div className="relative">
                                 <Input value={job.name} onChange={(e) => searchServices(job, index, e.target.value)} onFocus={() => { if ((serviceOptions[jobKey] || []).length) setServiceListOpen((current) => ({ ...current, [jobKey]: true })); }} onBlur={() => pickService(job, index)} placeholder={groupId ? 'Cari minimal 3 karakter' : 'Pilih kelompok dulu'} />
                                 {serviceSearching[jobKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari jasa di SDMS...</span>}
-                                {serviceListOpen[jobKey] && (serviceOptions[jobKey] || []).length > 0 && <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">{(serviceOptions[jobKey] || []).map((option) => <li key={option.Key}><button type="button" className="block w-full px-3 py-2 text-left hover:bg-emerald-50 dark:hover:bg-slate-800" onMouseDown={(e) => e.preventDefault()} onClick={() => pickService(job, index, option)}><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{(option.Value || '').includes(' - ') ? option.Value.split(' - ').slice(1).join(' - ') : option.Value}</span><span className="block text-xs text-slate-500">{option.Key}</span></button></li>)}</ul>}
+                                {serviceListOpen[jobKey] && (serviceOptions[jobKey] || []).length > 0 && <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">{(serviceOptions[jobKey] || []).map((option) => <li key={option.Key}><button type="button" className="block w-full px-3 py-2 text-left hover:bg-success-50 dark:hover:bg-slate-800" onMouseDown={(e) => e.preventDefault()} onClick={() => pickService(job, index, option)}><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{(option.Value || '').includes(' - ') ? option.Value.split(' - ').slice(1).join(' - ') : option.Value}</span><span className="block text-xs text-slate-500">{option.Key}</span></button></li>)}</ul>}
                             </div>
                         </Field>
                         <Field label="Disc"><Input type="number" min="0" value={job.discount} onChange={(e) => updateJob(index, 'discount', e.target.value)} /></Field>
@@ -2090,7 +2090,7 @@ export function JobsStep({ data, setData }) {
                     {job.parts?.length > 0 && <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs text-slate-500"><tr><th></th><th className="text-left">Parts</th><th>Qty</th><th>Avs</th><th>HET</th><th>Disc</th><th>Total</th><th></th></tr></thead><tbody>{job.parts.map((part, partIndex) => {
                         const total = Math.max(0, Number(part.qty || 0) * Number(part.het || 0) - Number(part.discount || 0));
                         const partKey = `${index}:${partIndex}`;
-                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><div className="min-w-52"><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onFocus={() => { if ((partOptions[partKey] || []).length) setPartListOpen((current) => ({ ...current, [partKey]: true })); }} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" />{partSearching[partKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari part di SDMS...</span>}{partListOpen[partKey] && (partOptions[partKey] || []).length > 0 && <ul className="mt-1 max-h-56 overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">{(partOptions[partKey] || []).map((option) => { const namePart = (option.Value || '').includes(' - ') ? option.Value.split(' - ').slice(1).join(' - ') : (option.name || option.Value || ''); return <li key={option.Key}><button type="button" className="block w-full px-3 py-2 text-left hover:bg-emerald-50 dark:hover:bg-slate-800" onMouseDown={(e) => e.preventDefault()} onClick={() => pickPart(index, partIndex, part, option)}><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{option.Key} — {namePart}</span><span className="block text-xs text-slate-500">{option.detailLoading ? 'Memuat stok & harga...' : option.het !== undefined ? `Stok: ${option.available ?? 0} \u2022 HET ${formatRupiah(option.het)}${option.blackList ? ' \u2022 BLACKLIST' : ''}` : 'Stok: -'}</span></button></li>; })}</ul>}</div></td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : part.available}</td><td className="text-right">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
+                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><div className="min-w-52"><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onFocus={() => { if ((partOptions[partKey] || []).length) setPartListOpen((current) => ({ ...current, [partKey]: true })); }} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" />{partSearching[partKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari part di SDMS...</span>}{partListOpen[partKey] && (partOptions[partKey] || []).length > 0 && <ul className="mt-1 max-h-56 overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">{(partOptions[partKey] || []).map((option) => { const namePart = (option.Value || '').includes(' - ') ? option.Value.split(' - ').slice(1).join(' - ') : (option.name || option.Value || ''); return <li key={option.Key}><button type="button" className="block w-full px-3 py-2 text-left hover:bg-success-50 dark:hover:bg-slate-800" onMouseDown={(e) => e.preventDefault()} onClick={() => pickPart(index, partIndex, part, option)}><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{option.Key} — {namePart}</span><span className="block text-xs text-slate-500">{option.detailLoading ? 'Memuat stok & harga...' : option.het !== undefined ? `Stok: ${option.available ?? 0} \u2022 HET ${formatRupiah(option.het)}${option.blackList ? ' \u2022 BLACKLIST' : ''}` : 'Stok: -'}</span></button></li>; })}</ul>}</div></td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : part.available}</td><td className="text-right">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
                     })}</tbody></table></div>}
                 </div>
                 );
@@ -2226,12 +2226,12 @@ export function EstimateStep({ data, setData }) {
                 <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800"><table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th className="px-3 py-3 text-left">Parts</th><th className="px-3 py-3 text-right">Jumlah</th><th className="px-3 py-3 text-right">Harga</th><th className="px-3 py-3 text-right">Diskon</th><th className="px-3 py-3 text-right">Subtotal</th><th className="px-3 py-3 text-left">Keterangan</th></tr></thead><tbody className="divide-y divide-slate-200 dark:divide-slate-800">{partRows.map((row, index) => <tr key={index}><td className="px-3 py-3">{row.name}</td><td className="px-3 py-3 text-right">{row.qty}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.discount)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.qty * row.price - row.discount)}</td><td className="px-3 py-3">{row.description || '-'}</td></tr>)}</tbody></table></div>
                 <div className="mt-3 grid gap-3 rounded-xl bg-slate-50 p-3 md:grid-cols-3 dark:bg-slate-900"><div className="font-semibold">Subtotal: {formatRupiah(partSubtotal)}</div><Field label="Diskon"><Input type="number" min="0" value={estimatedPartDiscount} onChange={(e) => updatePartAmount(e.target.value)} /></Field><Field label="Diskon (%)"><Input type="number" min="0" max="100" value={partDiscountPercent} onChange={(e) => updatePartPercent(e.target.value)} /></Field></div>
             </section>
-            <div className="grid gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 md:grid-cols-2 dark:border-emerald-900/40 dark:bg-emerald-950/20">
-                <div><p className="text-sm text-emerald-800 dark:text-emerald-300">Estimasi Total Biaya</p><p className="mt-1 text-2xl font-bold text-emerald-700">{formatRupiah(total)}</p></div>
+            <div className="grid gap-4 rounded-2xl border border-success-200 bg-success-50 p-4 md:grid-cols-2 dark:border-success-900/40 dark:bg-success-950/20">
+                <div><p className="text-sm text-success-800 dark:text-success-300">Estimasi Total Biaya</p><p className="mt-1 text-2xl font-bold text-success-700">{formatRupiah(total)}</p></div>
                 <div className="grid grid-cols-2 gap-3"><Field label="Saldo Deposit"><Input type="number" min="0" value={data.estimate.depositBalance} onChange={(e) => setEstimate('depositBalance', e.target.value)} /></Field><Field label="Total DP"><Input type="number" min="0" value={data.estimate.totalDownPayment} onChange={(e) => setEstimate('totalDownPayment', e.target.value)} /></Field></div>
             </div>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                <div><Field label="Estimasi Lama Pengerjaan (Menit)"><Input type="number" min="0" value={data.estimate.estimatedMinutes} onChange={(e) => setEstimate('estimatedMinutes', e.target.value)} /></Field>{totalFlatRate > 0 && Number(data.estimate.estimatedMinutes || 0) !== totalFlatRate && <button type="button" onClick={() => setEstimate('estimatedMinutes', totalFlatRate)} className="mt-1 text-xs font-semibold text-emerald-700">Pakai total flat rate pekerjaan: {totalFlatRate} menit</button>}</div>
+                <div><Field label="Estimasi Lama Pengerjaan (Menit)"><Input type="number" min="0" value={data.estimate.estimatedMinutes} onChange={(e) => setEstimate('estimatedMinutes', e.target.value)} /></Field>{totalFlatRate > 0 && Number(data.estimate.estimatedMinutes || 0) !== totalFlatRate && <button type="button" onClick={() => setEstimate('estimatedMinutes', totalFlatRate)} className="mt-1 text-xs font-semibold text-success-700">Pakai total flat rate pekerjaan: {totalFlatRate} menit</button>}</div>
                 <Field label="Jam Pendaftaran"><Input type="time" value={data.estimate.registrationTime} onChange={(e) => setEstimate('registrationTime', e.target.value)} /></Field>
                 <Field label="Estimasi Jam Pengerjaan"><Input type="time" value={startTime} onChange={(e) => setEstimate('startTime', e.target.value)} /></Field>
                 <Field label="Estimasi Jam Selesai"><Input type="time" value={estimatedFinish} readOnly /></Field>
@@ -2876,7 +2876,7 @@ export default function PkbCreateForm({
                     {steps.map((step, index) => (
                         <li key={step.title}>
                             <button type="button" onClick={() => setActiveStep(index)}
-                                className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${index === activeStep ? 'bg-emerald-600 text-white shadow-sm' : index < activeStep ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-900'}`}>
+                                className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${index === activeStep ? 'bg-success-600 text-white shadow-sm' : index < activeStep ? 'bg-success-50 text-success-700 dark:bg-success-950/30 dark:text-success-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-900'}`}>
                                 <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] ${index === activeStep ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-800'}`}>{index < activeStep ? <IconCheck size={12} /> : index + 1}</span>
                                 {step.title}
                             </button>
@@ -2897,7 +2897,7 @@ export default function PkbCreateForm({
                 </details>
             </div>}
 
-            {createdPkb && <div className={`rounded-2xl border p-4 text-sm ${createdPkb.cancelled ? 'border-slate-300 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200'}`}>
+            {createdPkb && <div className={`rounded-2xl border p-4 text-sm ${createdPkb.cancelled ? 'border-slate-300 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-900' : 'border-success-200 bg-success-50 text-success-900 dark:border-success-900 dark:bg-success-950/40 dark:text-success-200'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <p className="font-bold">{createdPkb.cancelled ? 'PKB sudah dibatalkan di SDMS' : 'PKB terbit di SDMS'}{createdPkb.noPkb ? ` — ${createdPkb.noPkb}` : ''}</p>
@@ -2909,7 +2909,7 @@ export default function PkbCreateForm({
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <div className="mb-5 flex items-center justify-between">
-                    <div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">Langkah {activeStep + 1}</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{mode === 'edit' ? 'Edit' : 'Create'} PKB - {steps[activeStep].title}</h2></div>
+                    <div><p className="text-xs font-semibold uppercase tracking-wider text-success-600">Langkah {activeStep + 1}</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{mode === 'edit' ? 'Edit' : 'Create'} PKB - {steps[activeStep].title}</h2></div>
                     {activeStep === 5 && <button type="button" onClick={saveCadAndPrint} disabled={cadSaving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={16} /> {cadSaving ? 'Menyimpan...' : 'Save and Print CAD'}</button>}
                 </div>
 
@@ -2928,7 +2928,7 @@ export default function PkbCreateForm({
                 {activeStep === 8 ? (
                     <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
                         <button type="button" onClick={() => setActiveStep((current) => Math.max(0, current - 1))} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700"><IconArrowLeft size={17} /> Back</button>
-                        <button type="button" onClick={submitPkb} disabled={finalSaving || Boolean(createdPkb)} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"><IconCheck size={17} /> {createdPkb ? 'PKB Sudah Terbit di SDMS' : finalSaving ? 'Menyimpan ke SDMS...' : 'Simpan / Selesai PKB'}</button>
+                        <button type="button" onClick={submitPkb} disabled={finalSaving || Boolean(createdPkb)} className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"><IconCheck size={17} /> {createdPkb ? 'PKB Sudah Terbit di SDMS' : finalSaving ? 'Menyimpan ke SDMS...' : 'Simpan / Selesai PKB'}</button>
                     </div>
                 ) : (
                     <StepNavigation step={activeStep} total={steps.length} onBack={() => setActiveStep((current) => Math.max(0, current - 1))} onNext={goNext} />

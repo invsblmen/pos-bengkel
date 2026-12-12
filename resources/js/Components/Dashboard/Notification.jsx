@@ -21,7 +21,7 @@ export default function Notification() {
             return {
                 label: 'Lihat Part Sale',
                 href: route('part-sales.show', notification.sale_id),
-                className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+                className: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300',
             };
         }
 

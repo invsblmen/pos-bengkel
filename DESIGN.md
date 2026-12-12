@@ -255,8 +255,9 @@ Danger Rose #e11d48.
    kebenaran sebaiknya dipilih; untuk sekarang Tailwind config yang hidup.
 2. ~~Dua bahasa visual~~ — komponen warisan Breeze (tombol, Card, input,
    GuestLayout) sudah disamakan ke slate+primary pada Fase 2 beres-beres.
-3. Accent cyan terdefinisi tetapi praktis mati; success token kalah oleh
-   emerald hardcoded.
+3. Accent cyan terdefinisi tetapi praktis mati. ~~success kalah oleh
+   emerald hardcoded~~ — kelas emerald/indigo hardcoded sudah dicodemod
+   ke token success/primary (Fase 3 beres-beres, nilai hex identik).
 4. ~~JetBrains Mono tidak dimuat; tabular-nums jarang~~ — font sudah
    dimuat dan tabel memakai tabular-nums global sejak Fase 1 beres-beres.
 5. Token target sentuh 44/48px dan utilitas `.glass`/`.touch-target`

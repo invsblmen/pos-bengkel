@@ -60,7 +60,7 @@ export default function Show({ customer }) {
     };
 
     const whatsappBadgeClass = whatsappCheck?.is_on_whatsapp
-        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+        ? "bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300"
         : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300";
 
     const statusLabel = (status) => {
@@ -127,7 +127,7 @@ export default function Show({ customer }) {
                                         type="button"
                                         onClick={handleWhatsAppCheck}
                                         disabled={checkingWhatsApp || !customer?.phone}
-                                        className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300"
+                                        className="inline-flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-3 py-1.5 text-xs font-semibold text-success-700 transition hover:bg-success-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-success-900/40 dark:bg-success-900/20 dark:text-success-300"
                                     >
                                         <IconRefresh size={14} className={checkingWhatsApp ? "animate-spin" : ""} />
                                         {checkingWhatsApp ? "Mengecek..." : "Cek WhatsApp"}

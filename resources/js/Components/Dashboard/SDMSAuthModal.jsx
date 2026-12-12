@@ -105,11 +105,11 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                         </div>
 
                         {sdms?.authenticated && (
-                            <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm text-emerald-50">
+                            <div className="rounded-2xl border border-success-400/20 bg-success-400/10 p-4 text-sm text-success-50">
                                 <div className="flex items-center gap-2 font-semibold">
                                     <IconCheck size={16} /> Sesi aktif terdeteksi
                                 </div>
-                                <p className="mt-2 leading-6 text-emerald-50/85">
+                                <p className="mt-2 leading-6 text-success-50/85">
                                     Anda sudah memiliki token SDMS tersimpan. Gunakan popup ini hanya jika ingin login ulang atau mengganti kredensial.
                                 </p>
                             </div>

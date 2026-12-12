@@ -271,7 +271,7 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
                                         errors={errors.minimal_stock}
                                     />
                                     {data.minimal_stock > 0 && (
-                                        <div className="flex items-center gap-1 mt-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+                                        <div className="flex items-center gap-1 mt-1.5 text-xs text-success-600 dark:text-success-400">
                                             <IconCheck size={12} />
                                             <span>Notifikasi stok minimal aktif</span>
                                         </div>
@@ -428,7 +428,7 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
                                                 <div
                                                     className={`h-full transition-all ${
                                                         previewData.stockStatus === 'out' ? 'bg-rose-400' :
-                                                        previewData.stockStatus === 'low' ? 'bg-amber-400' : 'bg-emerald-400'
+                                                        previewData.stockStatus === 'low' ? 'bg-amber-400' : 'bg-success-400'
                                                     }`}
                                                     style={{ width: data.minimal_stock > 0 ? `${Math.min((data.stock / data.minimal_stock) * 100, 100)}%` : '100%' }}
                                                 />
@@ -471,15 +471,15 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
                             </h3>
                             <div className="space-y-2 text-xs text-slate-500 dark:text-slate-400">
                                 <div className="flex items-start gap-2">
-                                    <IconCheck size={14} className="text-emerald-500 mt-0.5 flex-shrink-0" />
+                                    <IconCheck size={14} className="text-success-500 mt-0.5 flex-shrink-0" />
                                     <p>Stok awal otomatis 0. Gunakan menu "Sparepart Masuk" untuk menambah stok.</p>
                                 </div>
                                 <div className="flex items-start gap-2">
-                                    <IconCheck size={14} className="text-emerald-500 mt-0.5 flex-shrink-0" />
+                                    <IconCheck size={14} className="text-success-500 mt-0.5 flex-shrink-0" />
                                     <p>Kode part harus unik untuk setiap sparepart.</p>
                                 </div>
                                 <div className="flex items-start gap-2">
-                                    <IconCheck size={14} className="text-emerald-500 mt-0.5 flex-shrink-0" />
+                                    <IconCheck size={14} className="text-success-500 mt-0.5 flex-shrink-0" />
                                     <p>Notifikasi stok minimal aktif jika nilai &gt; 0.</p>
                                 </div>
                             </div>

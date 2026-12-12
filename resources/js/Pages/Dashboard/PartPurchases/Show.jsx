@@ -254,9 +254,9 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 </button>
                             </div>
                         ) : (
-                            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900/40 dark:bg-emerald-950/20">
-                                <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">✓ Selesai</p>
-                                <p className="mt-1 text-sm text-emerald-700/80 dark:text-emerald-300/80">Barang sudah diterima dan pembayaran lunas. Tidak ada tindakan lanjutan untuk pembelian ini.</p>
+                            <div className="rounded-2xl border border-success-200 bg-success-50 p-5 dark:border-success-900/40 dark:bg-success-950/20">
+                                <p className="text-sm font-semibold text-success-800 dark:text-success-300">✓ Selesai</p>
+                                <p className="mt-1 text-sm text-success-700/80 dark:text-success-300/80">Barang sudah diterima dan pembayaran lunas. Tidak ada tindakan lanjutan untuk pembelian ini.</p>
                             </div>
                         )}
 
@@ -310,7 +310,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             </div>
 
                             {/* Total Amount */}
-                            <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 text-white shadow-xl">
+                            <div className="bg-gradient-to-br from-success-500 to-teal-600 rounded-2xl p-6 text-white shadow-xl">
                                 <div className="flex items-start gap-4">
                                     <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
                                         <IconCurrencyDollar size={24} className="text-white" />
@@ -343,7 +343,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 </div>
                                 <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                                     <div
-                                        className={`h-full rounded-full transition-all ${paymentProgress >= 100 ? 'bg-emerald-500' : 'bg-sky-500'}`}
+                                        className={`h-full rounded-full transition-all ${paymentProgress >= 100 ? 'bg-success-500' : 'bg-sky-500'}`}
                                         style={{ width: `${paymentProgress}%` }}
                                     />
                                 </div>
@@ -383,7 +383,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     <button
                                         type="button"
                                         onClick={() => setShowPaymentModal(true)}
-                                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700"
                                     >
                                         <IconCreditCard size={16} />
                                         Bayar ke Supplier

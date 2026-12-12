@@ -20,7 +20,7 @@ import toast from 'react-hot-toast';
 const statusConfig = {
     active: {
         label: 'Aktif',
-        badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-100',
+        badgeClass: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-900/40 dark:text-success-100',
     },
     expiring: {
         label: 'Akan Habis',
@@ -87,7 +87,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
             title: 'Garansi Aktif',
             value: summary?.active || 0,
             icon: IconCheck,
-            className: 'from-emerald-600 to-emerald-700',
+            className: 'from-success-600 to-success-700',
         },
         {
             key: 'expiring',
@@ -206,7 +206,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                             <button
                                 type="button"
                                 onClick={handleExport}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-sm font-bold hover:bg-emerald-600 transition-all"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-success-500 text-white text-sm font-bold hover:bg-success-600 transition-all"
                             >
                                 <IconDownload size={16} /> Export CSV
                             </button>

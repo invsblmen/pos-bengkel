@@ -419,15 +419,15 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                             {/* Details Grid */}
                             <div className="grid gap-4 md:grid-cols-3">
                                 {/* Tanggal Pembelian */}
-                                <div className="p-4 bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-800/20 rounded-xl border border-emerald-200 dark:border-emerald-700/30">
-                                    <label className="block text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-2 uppercase tracking-wide">
+                                <div className="p-4 bg-gradient-to-br from-success-50 to-success-100/50 dark:from-success-900/20 dark:to-success-800/20 rounded-xl border border-success-200 dark:border-success-700/30">
+                                    <label className="block text-xs font-bold text-success-700 dark:text-success-400 mb-2 uppercase tracking-wide">
                                         📅 Tanggal Pembelian
                                     </label>
                                     <input
                                         type="date"
                                         value={formData.purchase_date}
                                         onChange={(e) => handleChange('purchase_date', e.target.value)}
-                                        className="w-full h-10 px-3 rounded-lg border-2 border-emerald-300 dark:border-emerald-700 dark:bg-emerald-900/30 text-sm font-semibold focus:ring-emerald-500 focus:border-emerald-500 transition-all dark:text-white"
+                                        className="w-full h-10 px-3 rounded-lg border-2 border-success-300 dark:border-success-700 dark:bg-success-900/30 text-sm font-semibold focus:ring-success-500 focus:border-success-500 transition-all dark:text-white"
                                         required
                                     />
                                 </div>
@@ -562,7 +562,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                             {part.part_number ? `Kode: ${part.part_number}` : 'Tanpa kode'} · Stok: {part.stock || 0}
                                                                         </div>
                                                                     </div>
-                                                                    <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                                                                    <div className="text-xs font-bold text-success-600 dark:text-success-400 whitespace-nowrap">
                                                                         {formatCurrency(part.buy_price || part.sell_price || 0)}
                                                                     </div>
                                                                 </div>
@@ -618,7 +618,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                 onClick={() => setItemDiscountType('fixed')}
                                                 className={`px-3 text-xs font-bold transition-all ${
                                                     itemDiscountType === 'fixed'
-                                                        ? 'bg-emerald-600 text-white'
+                                                        ? 'bg-success-600 text-white'
                                                         : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                                                 }`}
                                             >
@@ -725,7 +725,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                             onClick={() => updateItemDiscountType(idx, 'fixed')}
                                                                             className={`px-1.5 text-[10px] font-bold transition-all ${
                                                                                 item.discount_type === 'fixed'
-                                                                                    ? 'bg-emerald-600 text-white'
+                                                                                    ? 'bg-success-600 text-white'
                                                                                     : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                                                                             }`}
                                                                         >
@@ -757,7 +757,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                         Diskon: -{formatCurrency(discountAmount)}
                                                                     </div>
                                                                 )}
-                                                                <div className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">
+                                                                <div className="font-bold text-success-600 dark:text-success-400 text-sm">
                                                                     {formatCurrency(itemTotal)}
                                                                 </div>
                                                             </td>
@@ -844,7 +844,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                     onClick={() => updateItemDiscountType(idx, 'fixed')}
                                                                     className={`px-2 text-[10px] font-bold transition-all ${
                                                                         item.discount_type === 'fixed'
-                                                                            ? 'bg-emerald-600 text-white'
+                                                                            ? 'bg-success-600 text-white'
                                                                             : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                                                                     }`}
                                                                 >
@@ -880,7 +880,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                         Diskon: -{formatCurrency(discountAmount)}
                                                                     </div>
                                                                 )}
-                                                                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(itemTotal)}</span>
+                                                                <span className="text-sm font-bold text-success-600 dark:text-success-400">{formatCurrency(itemTotal)}</span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1021,8 +1021,8 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                         </div>
 
                         {/* Summary Panel */}
-                        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/20 dark:to-emerald-800/20 rounded-2xl shadow-xl border-2 border-emerald-200 dark:border-emerald-700/30 overflow-hidden">
-                            <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 px-6 py-4">
+                        <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl shadow-xl border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
+                            <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-4">
                                 <div className="flex items-center gap-3">
                                     <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm">
                                         <IconCash size={20} className="text-white" />
@@ -1032,24 +1032,24 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                             </div>
                             <div className="p-6 space-y-4">
                                 <div className="space-y-3 text-sm">
-                                    <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                    <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                         <span className="text-slate-600 dark:text-slate-400 font-medium">Subtotal ({formData.items.length} items)</span>
                                         <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(itemsSubtotal)}</span>
                                     </div>
                                     {transactionDiscount > 0 && (
-                                        <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Diskon</span>
                                             <span className="font-bold text-red-600 dark:text-red-400">-{formatCurrency(transactionDiscount)}</span>
                                         </div>
                                     )}
                                     {taxAmount > 0 && (
-                                        <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pajak</span>
                                             <span className="font-bold text-green-600 dark:text-green-400">+{formatCurrency(taxAmount)}</span>
                                         </div>
                                     )}
                                     {roundingAdjustment !== 0 && (
-                                        <div className="flex items-center justify-between pb-3 border-b border-emerald-200 dark:border-emerald-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pembulatan</span>
                                             <span className={`font-bold ${roundingAdjustment > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                                                 {roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}
@@ -1057,8 +1057,8 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                         </div>
                                     )}
                                     <div className="flex items-center justify-between pt-2">
-                                        <span className="text-base font-bold text-emerald-900 dark:text-white">Grand Total</span>
-                                        <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(grandTotal)}</span>
+                                        <span className="text-base font-bold text-success-900 dark:text-white">Grand Total</span>
+                                        <span className="text-2xl font-bold text-success-600 dark:text-success-400">{formatCurrency(grandTotal)}</span>
                                     </div>
                                 </div>
 
