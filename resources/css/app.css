@@ -9,7 +9,7 @@
  * file ini hanya memuat gaya dasar dan utilitas scrollbar yang dipakai.
  */
 html {
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }

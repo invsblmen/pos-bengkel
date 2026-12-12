@@ -105,8 +105,12 @@ integrasi SDMS (sistem dealer Honda) lewat proxy.
 
 - Tampilan mengikuti [DESIGN.md](DESIGN.md): slate + indigo primary,
   radius xl/2xl, teks Inter rapat, ikon Tabler, dan pasangan `dark:`
-  untuk setiap permukaan sejak awal. Komponen warisan Breeze abu-abu
-  (`PrimaryButton`, `Card` lama) tidak ditiru di halaman baru.
+  untuk setiap permukaan sejak awal. Warna selalu lewat token
+  (primary/success/warning/danger/slate), bukan keluarga bawaan Tailwind
+  (emerald/indigo/gray). Accent cyan hanya pendamping gradien primary
+  dan badge info, bukan tombol aksi. Token tunggal di
+  `tailwind.config.js`; jangan hidupkan lagi `design-tokens.css`.
+  Tombol ikon aksi utama kasir minimal 40px.
 - Form halaman memakai `useForm` Inertia; panggilan JSON memakai
   `axios`. Jangan memakai `fetch` mentah untuk kode baru.
 - URL selalu lewat `route('nama.route')` (Ziggy), jangan hardcode

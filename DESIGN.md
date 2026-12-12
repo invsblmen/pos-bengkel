@@ -112,9 +112,10 @@ slate-*); jangan campur keluarga gray baru di halaman dashboard.
 - **Workshop Indigo** (#4f46e5, primary-600; hover primary-700 #4338ca) —
   aksi utama, state aktif, fokus. Skala primary 50–950 = indigo Tailwind.
   ±1.405 pemakaian kelas primary-*.
-- **Signal Cyan** (#06b6d4, accent-500) — aksen sekunder yang terdefinisi di
-  token tetapi nyaris tidak dipakai (±12 pemakaian). Perlakukan sebagai
-  cadangan; jangan jadikan warna aksi kedua tanpa keputusan desain.
+- **Signal Cyan** (#06b6d4, accent-500) — keputusan Fase 5: dipertahankan
+  dengan peran terbatas sebagai pendamping gradien primary (indigo→cyan,
+  ±35 pemakaian di 6 file, terbanyak halaman Customers) dan badge info.
+  Jangan jadikan warna tombol aksi mandiri; aksi utama tetap primary.
 - Gradien (bg-gradient, ±223 pemakaian) dipakai sebagai penekanan terbatas,
   umumnya keluarga indigo — bukan latar halaman.
 
@@ -125,8 +126,7 @@ slate-*); jangan campur keluarga gray baru di halaman dashboard.
 
 ### Functional States
 - **Success Emerald** (#059669, success-600) — berhasil/lunas/selesai.
-  Catatan: di kode nyata emerald-* hardcoded jauh lebih sering (±608)
-  daripada token success-* (±55); samakan ke token saat menyentuh file lama.
+  Kelas emerald-* hardcoded sudah dicodemod ke success-* (Fase 3).
 - **Warning Amber** (#d97706, warning-600) — peringatan/menunggu
 - **Danger Rose** (#e11d48, danger-600) — error/hapus/batal (±266 pemakaian
   token danger-*, token fungsional paling konsisten dipakai)
@@ -134,26 +134,28 @@ slate-*); jangan campur keluarga gray baru di halaman dashboard.
 ## 3. Typography Rules
 
 ### Hierarchy & Weights
-- Keluarga: **Inter** utama, **Plus Jakarta Sans** pendamping (keduanya
-  dimuat dari Google Fonts di `app.blade.php`, bobot 300–800). Karakter:
-  netral, sangat terbaca di ukuran kecil — tepat untuk tabel dan form padat.
-- Mono: JetBrains Mono/Fira Code terdeklarasi di token, tetapi TIDAK dimuat
-  di blade — saat ini jatuh ke mono sistem. Muat font-nya atau terima
-  fallback secara sadar.
+- Keluarga: **Inter** tunggal (dimuat dari Google Fonts di
+  `app.blade.php`, bobot 300–800). Plus Jakarta Sans dibuang pada Fase 5
+  karena tidak pernah terpilih dari tumpukan font. Karakter Inter: netral,
+  sangat terbaca di ukuran kecil — tepat untuk tabel dan form padat.
+- Mono: **JetBrains Mono** (bobot 400–700, dimuat di blade sejak Fase 1)
+  untuk kode, nomor rangka/mesin, dan angka yang perlu sejajar.
 - Skala efektif: judul halaman ±text-2xl bold, judul seksi text-lg
   semibold, isi text-sm (±1.822 pemakaian), keterangan/label text-xs
   (±1.297). font-semibold (±1.314) adalah bobot kerja utama; font-bold
   (±741) untuk penekanan/angka penting.
-- Angka uang/tabel: gunakan tabular-nums — saat ini baru ±24 pemakaian,
-  padahal aplikasi ini penuh kolom rupiah. Ini celah konsistensi terbesar
-  di tipografi.
+- Angka uang/tabel: tabular-nums berlaku global untuk semua `table`
+  sejak Fase 1; di luar tabel tambahkan kelas `tabular-nums` pada angka
+  uang yang berdiri sendiri.
 
 ### Spacing Principles
 - Unit dasar 4px (skala Tailwind). Padding halaman: px-4 → md:px-6 → lg:px-8,
   py-6, dengan pb-20 di mobile (ruang navigasi bawah) → md:pb-6.
-- Target sentuh terdefinisi sebagai token: minimum 44px, nyaman 48px
-  (konteks tablet kasir) — tetapi kelas utilitasnya belum dipakai di JSX;
-  tombol ikon kecil perlu diaudit terhadap token ini.
+- Target sentuh (keputusan Fase 5): token minimum 44px/nyaman 48px
+  (`min-h-touch`/`min-w-touch`) untuk konteks tablet kasir. Aturan
+  praktisnya: tombol ikon aksi utama kasir minimal 40px (h-10 w-10),
+  diterapkan saat file disentuh — bukan codemod massal yang menggeser
+  tabel padat. Audit menyeluruh hanya bila kasir benar-benar pakai tablet.
 
 ## 4. Component Stylings
 
@@ -256,7 +258,8 @@ Danger Rose #e11d48.
    lama tinggal penanda deprecated dan aman dihapus.
 2. ~~Dua bahasa visual~~ — komponen warisan Breeze (tombol, Card, input,
    GuestLayout) sudah disamakan ke slate+primary pada Fase 2 beres-beres.
-3. Accent cyan terdefinisi tetapi praktis mati. ~~success kalah oleh
+3. ~~Accent cyan praktis mati~~ — dipertahankan dengan peran terbatas
+   (pendamping gradien + badge info) pada Fase 5. ~~success kalah oleh
    emerald hardcoded~~ — kelas emerald/indigo hardcoded sudah dicodemod
    ke token success/primary (Fase 3 beres-beres, nilai hex identik).
 4. ~~JetBrains Mono tidak dimuat; tabular-nums jarang~~ — font sudah
