@@ -25,7 +25,13 @@ export default function LinkItem({
     const { isFavorite, toggleFavorite } = useSidebar();
 
     const comparableHref = getComparableSidebarHref(href);
-    const isActive = comparableHref ? url.startsWith(comparableHref) : false;
+    const currentPath = url.split('?')[0];
+    const isActive = comparableHref
+        ? comparableHref === '/dashboard'
+            ? currentPath === '/dashboard'
+            : currentPath === comparableHref ||
+              currentPath.startsWith(`${comparableHref}/`)
+        : false;
     const canAccess = auth.super === true || access === true;
     const isFav = isFavorite(href);
 

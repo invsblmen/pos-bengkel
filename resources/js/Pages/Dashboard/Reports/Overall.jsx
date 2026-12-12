@@ -343,7 +343,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                 <div className="w-full grid grid-cols-2 gap-2">
                                     <button
                                         type="submit"
-                                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                                        className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
                                     >
                                         <IconFilter size={16} />
                                         Terapkan
