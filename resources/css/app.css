@@ -7,3 +7,8 @@
 @import 'tailwindcss/utilities';
 
 /* Google Fonts - loaded via HTML head for better performance */
+
+/* Angka di tabel selalu sejajar digitnya (kolom uang, stok, jumlah) */
+table {
+    font-variant-numeric: tabular-nums;
+}

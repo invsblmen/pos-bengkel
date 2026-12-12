@@ -19,9 +19,9 @@ Ringkasan aturan yang paling sering dilanggar agent:
   closure `DB::transaction(...)`. Jangan hitung uang di controller.
 - Frontend: form pakai `useForm`, JSON pakai `axios` (bukan `fetch`),
   notifikasi pakai toast/SweetAlert2 (bukan `alert`/`confirm`), format
-  uang/tanggal jangan definisikan `formatCurrency` lokal baru — pakai
-  definisi yang sudah ada di modul terdekat sampai helper bersama
-  `resources/js/Utils/format.js` dibuat.
+  uang/angka pakai helper bersama `resources/js/Utils/format.js`,
+  tanggal pakai `Utils/datetime.js` — jangan definisikan
+  `formatCurrency` lokal baru.
 - Tampilan: slate + indigo, radius xl/2xl, ikon Tabler, pasangan `dark:`
   selalu. Jangan meniru komponen warisan Breeze abu-abu.
 - Area sensitif: allowlist proxy SDMS dan webhook WhatsApp tidak diubah

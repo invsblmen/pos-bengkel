@@ -114,13 +114,14 @@ integrasi SDMS (sistem dealer Honda) lewat proxy.
 - Umpan balik: toast untuk notifikasi, SweetAlert2 untuk konfirmasi
   destruktif/penting. Dilarang `alert()`/`confirm()` bawaan browser
   untuk kode baru.
-- Format uang/tanggal/angka targetnya satu helper bersama di
-  `resources/js/Utils/format.js`. Per Desember 2026 helper itu belum
-  ada dan definisi lokal lama tersebar di banyak file (dimigrasi
-  bertahap) — sampai helper bersama dibuat, pakai definisi yang sudah
-  ada di modul terdekat dan JANGAN menambah definisi
-  `formatCurrency`/`formatDate` lokal baru. Angka uang di tabel memakai
-  `tabular-nums`.
+- Format uang/angka memakai helper bersama
+  `resources/js/Utils/format.js` (`formatCurrency`, alias
+  `formatPrice`/`formatRupiah`, `formatNumber`); format tanggal memakai
+  `resources/js/Utils/datetime.js`. JANGAN mendefinisikan
+  `formatCurrency`/`formatDate` lokal baru — definisi lokal lama yang
+  tersebar dimigrasi ke helper bersama secara bertahap per modul.
+  Angka uang di tabel memakai `tabular-nums` (sudah global untuk
+  elemen `table` di `resources/css/app.css`).
 - Halaman di `resources/js/Pages/Dashboard/<Modul>/`, komponen bersama
   di `resources/js/Components/`. Satu halaman = satu file yang fokus;
   pecah komponen bila file melewati ±600 baris.
