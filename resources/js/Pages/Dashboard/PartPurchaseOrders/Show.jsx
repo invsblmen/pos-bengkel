@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Head, useForm, Link } from '@inertiajs/react';
 import { IconArrowLeft, IconCalendar, IconUser, IconTruck, IconClipboardCheck } from '@tabler/icons-react';
 import { toDisplayDate } from '@/Utils/datetime';
+import { formatCurrency } from '@/Utils/format';
 
 const statusColors = {
     pending: 'bg-yellow-100 text-yellow-700 border-yellow-200',
@@ -28,13 +29,6 @@ export default function Show({ order }) {
         setData('actual_delivery_date', order.actual_delivery_date || '');
     }, [order.status, order.actual_delivery_date]);
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(value);
-    };
 
     const formatDate = (dateString) => (dateString ? toDisplayDate(dateString) : '-');
 

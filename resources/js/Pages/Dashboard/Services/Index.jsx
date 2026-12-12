@@ -25,13 +25,8 @@ import {
     IconCategory2,
     IconTool,
 } from '@tabler/icons-react';
+import { formatCurrency } from '@/Utils/format';
 
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-    }).format(value);
 
 const complexityBadge = {
     simple: { class: 'bg-success-100 text-success-700 dark:bg-success-900 dark:text-success-300', label: 'Sederhana' },

@@ -6,6 +6,7 @@ import { IconArrowLeft, IconPrinter, IconPencil, IconEdit, IconCheck, IconX, Ico
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { formatBusinessSocials } from '@/Utils/socialMediaFormatter';
+import { formatCurrency } from '@/Utils/format';
 
 const statusColors = {
     confirmed: 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/40 dark:text-green-100',
@@ -58,8 +59,6 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
         setNewStatus(sale.status || 'draft');
     }, [sale.status]);
 
-    const formatCurrency = (value = 0) =>
-        new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value || 0);
 
     const formatDate = (value) =>
         value

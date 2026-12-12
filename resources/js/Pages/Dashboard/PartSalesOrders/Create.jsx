@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, useForm, Link } from '@inertiajs/react';
 import { IconArrowLeft, IconPlus, IconX } from '@tabler/icons-react';
 import { todayLocalDate } from '@/Utils/datetime';
+import { formatCurrency } from '@/Utils/format';
 
 export default function Create({ customers, parts }) {
     const { data, setData, post, errors, processing } = useForm({
@@ -94,13 +95,6 @@ export default function Create({ customers, parts }) {
 
     const grandTotal = afterDiscount + taxAmount;
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(value);
-    };
 
     return (
         <>

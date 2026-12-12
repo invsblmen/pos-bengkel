@@ -24,6 +24,7 @@ import {
 import toast from 'react-hot-toast';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import OdometerCheckInModal from '@/Components/ServiceOrder/OdometerCheckInModal';
+import { formatPrice } from '@/Utils/format';
 
 const statusMeta = {
     all: { label: 'Semua', chip: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
@@ -201,12 +202,6 @@ export default function Index({ orders, stats, mechanics, filters }) {
         setOdometerOrder(null);
     };
 
-    const formatPrice = (price) =>
-        new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(Number(price || 0));
 
     const formatDate = (dateString) => (dateString ? toDisplayDateTime(dateString) : '-');
 

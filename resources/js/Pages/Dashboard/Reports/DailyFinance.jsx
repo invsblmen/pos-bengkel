@@ -11,13 +11,8 @@ import {
     IconWallet,
 } from "@tabler/icons-react";
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
+import { formatCurrency } from '@/Utils/format';
 
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value || 0);
 
 const sourceBadgeClass = {
     service_order: "bg-blue-100 text-blue-700 border-blue-200",

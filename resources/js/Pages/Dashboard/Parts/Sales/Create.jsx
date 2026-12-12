@@ -13,6 +13,7 @@ import VoucherInput from '@/Components/VoucherInput';
 import toast from 'react-hot-toast';
 import { todayLocalDate } from '@/Utils/datetime';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
+import { formatCurrency } from '@/Utils/format';
 
 export default function Create({ parts = [], customers = [], availableVouchers = [], cashDenominations = [] }) {
     const [localCustomers, setLocalCustomers] = useState(customers);
@@ -62,8 +63,6 @@ export default function Create({ parts = [], customers = [], availableVouchers =
         );
     }, [parts, searchPart]);
 
-    const formatCurrency = (value = 0) =>
-        new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value);
 
     const handlePaymentConfirm = (paymentData) => {
         const paymentReceivedAt = new Date().toISOString();

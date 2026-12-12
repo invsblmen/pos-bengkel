@@ -11,13 +11,8 @@ import {
     IconRefresh,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import { formatCurrency } from '@/Utils/format';
 
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value || 0);
 
 const transactionLabel = {
     income: "Pemasukan",

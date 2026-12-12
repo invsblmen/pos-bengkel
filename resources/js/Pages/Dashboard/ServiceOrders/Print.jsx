@@ -18,17 +18,12 @@ import {
     getCompactBusinessSocialDisplay,
     getGoogleBusinessQrUrl,
 } from "@/Utils/socialMediaFormatter";
+import { formatPrice } from '@/Utils/format';
 
 export default function Print({ order, businessProfile, printMode: initialPrintMode = "invoice" }) {
     const [printMode, setPrintMode] = useState(initialPrintMode);
     const { auth } = usePage().props;
 
-    const formatPrice = (price = 0) =>
-        Number(price || 0).toLocaleString("id-ID", {
-            style: "currency",
-            currency: "IDR",
-            minimumFractionDigits: 0,
-        });
 
     const formatDateTime = (value) => (value ? toDisplayDateTime(value) : "-");
 

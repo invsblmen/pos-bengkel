@@ -17,6 +17,7 @@ import {
 } from '@tabler/icons-react';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import toast from 'react-hot-toast';
+import { formatPrice } from '@/Utils/format';
 
 const getErrorMessage = (value, fallback) => {
     if (Array.isArray(value)) {
@@ -37,12 +38,6 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
 
     const currentOrder = liveOrder || order;
 
-    const formatPrice = (price) =>
-        new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(Number(price || 0));
 
     const formatDate = (dateString) => (dateString ? toDisplayDateTime(dateString) : '-');
     const normalizeMoney = (value) => Math.max(0, Number(value || 0));

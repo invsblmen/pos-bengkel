@@ -3,15 +3,8 @@ import { IconInfoCircle, IconPlus, IconTools, IconTrash, IconX } from '@tabler/i
 import Autocomplete from '@/Components/Dashboard/Autocomplete';
 import DiscountModeToggle from '@/Components/ServiceOrder/DiscountModeToggle';
 import toast from 'react-hot-toast';
+import { formatCurrency } from '@/Utils/format';
 
-const formatCurrency = (value) => {
-    return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-    }).format(value);
-};
 
 const getPartStock = (part) => {
     return part.stock ?? part.qty ?? 0;

@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { todayLocalDate } from '@/Utils/datetime';
 import AddSupplierModal from '@/Components/Dashboard/AddSupplierModal';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
+import { formatCurrency } from '@/Utils/format';
 
 export default function Create({ suppliers = [], parts = [], categories = [], cashDenominations = [] }) {
     const [localSuppliers, setLocalSuppliers] = useState(suppliers);
@@ -57,8 +58,6 @@ export default function Create({ suppliers = [], parts = [], categories = [], ca
         );
     }, [parts, searchPart]);
 
-    const formatCurrency = (value = 0) =>
-        new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value);
 
     const handlePaymentConfirm = (paymentData) => {
         const paymentReceivedAt = new Date().toISOString();

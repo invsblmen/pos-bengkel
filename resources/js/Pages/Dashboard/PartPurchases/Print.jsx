@@ -4,6 +4,7 @@ import { IconArrowLeft, IconPrinter, IconReceipt, IconFileInvoice } from '@table
 import ThermalReceipt, { ThermalReceipt58mm } from '@/Components/Receipt/ThermalReceipt';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { formatBusinessSocials, getCompactBusinessSocialDisplay, getGoogleBusinessQrUrl } from '@/Utils/socialMediaFormatter';
+import { formatCurrency } from '@/Utils/format';
 
 export default function Print({ purchase, businessProfile }) {
     const [printMode, setPrintMode] = useState('invoice');
@@ -19,12 +20,6 @@ export default function Print({ purchase, businessProfile }) {
         };
     };
 
-    const formatCurrency = (value = 0) =>
-        new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(value || 0);
 
     const subtotal = Number(purchase?.total_amount || 0);
     const discountAmount = Number(purchase?.discount_amount || 0);

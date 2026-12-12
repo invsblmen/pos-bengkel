@@ -11,6 +11,7 @@ import {
     IconX
 } from '@tabler/icons-react';
 import { useRealtimeReportHistoryReload } from '@/Hooks/useRealtimeReportHistoryReload';
+import { formatCurrency } from '@/Utils/format';
 
 export default function PartSalesProfit({ sales, summary, topParts, filters }) {
     useRealtimeReportHistoryReload();
@@ -81,13 +82,6 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
         window.location.href = route('reports.part-sales-profit.export', formFilters);
     };
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(value || 0);
-    };
 
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('id-ID', {

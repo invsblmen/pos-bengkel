@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import { IconFilter, IconSearch, IconX, IconCirclePlus, IconDatabaseOff, IconLayoutGrid, IconList, IconPencil, IconShoppingCart, IconReceipt, IconCheck, IconAlertCircle, IconPackage, IconBookmark, IconTarget, IconFileText, IconCircleFilled } from '@tabler/icons-react';
+import { formatCurrency } from '@/Utils/format';
 
 const defaultFilters = { search: '', status: '', payment_status: '', customer_id: '' };
 
@@ -122,8 +123,6 @@ export default function Index({ sales, filters, customers = [] }) {
         });
     };
 
-    const formatCurrency = (value = 0) =>
-        new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value);
 
     const hasActiveFilters = filterData.search || filterData.status || filterData.payment_status || filterData.customer_id;
 

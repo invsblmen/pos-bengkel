@@ -3,6 +3,7 @@ import { Head, router, Link } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import { IconFilter, IconSearch, IconX, IconCirclePlus, IconEye, IconDatabaseOff } from '@tabler/icons-react';
 import { toDisplayDate } from '@/Utils/datetime';
+import { formatCurrency } from '@/Utils/format';
 
 const defaultFilters = { q: '', customer_id: '', status: '', date_from: '', date_to: '' };
 
@@ -62,13 +63,6 @@ export default function Index({ orders, customers, filters }) {
         });
     };
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(value);
-    };
 
     const formatDate = (dateString) => (dateString ? toDisplayDate(dateString) : '-');
 

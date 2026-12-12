@@ -18,13 +18,8 @@ import {
     IconPackage,
     IconAlertTriangle,
 } from "@tabler/icons-react";
+import { formatCurrency } from '@/Utils/format';
 
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
 
 // Stat Card Component
 function StatCard({ title, value, subtitle, icon: Icon, gradient, trend }) {

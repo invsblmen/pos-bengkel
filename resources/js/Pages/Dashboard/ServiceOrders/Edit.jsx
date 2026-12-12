@@ -25,6 +25,7 @@ import {
 import toast from 'react-hot-toast';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
 import VoucherInput from '@/Components/VoucherInput';
+import { formatCurrency } from '@/Utils/format';
 
 export default function Edit({
     order,
@@ -107,14 +108,6 @@ export default function Edit({
     const [editingItemIndex, setEditingItemIndex] = useState(null);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(value);
-    };
 
     const normalizePartDiscountType = (part) => {
         const rawType = part?.discount_type || part?.discount_mode || 'none';

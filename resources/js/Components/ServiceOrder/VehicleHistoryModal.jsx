@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
 import { IconX, IconCalendar, IconUser, IconTool, IconReceipt, IconCircleCheck, IconCircle, IconFileText } from '@tabler/icons-react';
+import { formatPrice } from '@/Utils/format';
 
 export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHistory }) {
     if (!show || !vehicle) return null;
@@ -28,14 +29,6 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
         return <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${config.color}`}>{config.text}</span>;
     };
 
-    const formatPrice = (value) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(value || 0);
-    };
 
     const formatDateTime = (dateString) => {
         if (!dateString) return '-';

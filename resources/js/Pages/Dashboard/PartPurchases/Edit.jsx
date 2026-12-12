@@ -7,6 +7,7 @@ import { IconPlus, IconTrash, IconArrowLeft, IconPencil, IconTruck, IconCheck, I
 import { todayLocalDate, extractDateFromISO } from '@/Utils/datetime';
 import AddSupplierModal from '@/Components/Dashboard/AddSupplierModal';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
+import { formatCurrency } from '@/Utils/format';
 
 export default function Edit({ purchase, suppliers, parts, categories = [], cashDenominations = [] }) {
     const [localSuppliers, setLocalSuppliers] = useState(suppliers);
@@ -243,13 +244,6 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
     const rawGrandTotal = afterDiscount + taxAmount;
     const { roundingAdjustment, grandTotal } = roundToCashDenomination(rawGrandTotal);
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(value);
-    };
 
     const calculateSellingPrice = (item) => {
         const itemTotal = calculateItemTotal(item);

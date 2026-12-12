@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { IconArrowLeft, IconCalendar } from '@tabler/icons-react';
 import { toDisplayDate } from '@/Utils/datetime';
+import { formatCurrency } from '@/Utils/format';
 
 export default function Show({ order }) {
     const { data, setData, post, processing } = useForm({
@@ -35,13 +36,6 @@ export default function Show({ order }) {
         cancelled: 'Cancelled',
     };
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(value);
-    };
 
     const formatDate = (date) => (date ? toDisplayDate(date) : '-');
 

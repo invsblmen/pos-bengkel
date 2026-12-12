@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
 import { IconArrowLeft, IconCalendar, IconTruck, IconUser, IconEdit, IconReceipt, IconPackage, IconCurrencyDollar, IconPrinter, IconCreditCard } from '@tabler/icons-react';
 import { toDisplayDate, todayLocalDate } from '@/Utils/datetime';
+import { formatCurrency } from '@/Utils/format';
 
 const statusColors = {
     pending: 'bg-yellow-100 text-yellow-700 border-yellow-200',
@@ -58,13 +59,6 @@ export default function Show({ purchase, cashDenominations = [] }) {
     const [livePurchase, setLivePurchase] = useState(purchase);
     useEffect(() => { setLivePurchase(purchase); }, [purchase]);
 
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(value);
-    };
 
     const formatDate = (dateString) => (dateString ? toDisplayDate(dateString) : '-');
     const roundingAdjustment = Number(purchase.rounding_adjustment || 0);

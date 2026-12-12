@@ -16,6 +16,7 @@ import {
     IconFileText,
 } from '@tabler/icons-react';
 import { toDisplayDate, toDisplayDateTime } from '@/Utils/datetime';
+import { formatPrice } from '@/Utils/format';
 
 export default function Show({ vehicle, service_orders }) {
     const [liveVehicle, setLiveVehicle] = useState(vehicle);
@@ -29,13 +30,6 @@ export default function Show({ vehicle, service_orders }) {
     }, [vehicle]);
     const currentData = liveVehicle || vehicle;
 
-    const formatPrice = (price) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(price || 0);
-    };
 
     const formatDate = (dateString) => (dateString ? toDisplayDate(dateString) : '-');
     const formatDateTime = (dateString) => (dateString ? toDisplayDateTime(dateString) : '-');

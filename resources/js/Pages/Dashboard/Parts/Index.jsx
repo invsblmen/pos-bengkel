@@ -11,13 +11,8 @@ import {
     IconShieldCheck, IconAlertTriangle, IconRefresh, IconCloudSearch, IconCheck, IconAlertCircleFilled,
 } from '@tabler/icons-react';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
+import { formatCurrency } from '@/Utils/format';
 
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-    }).format(value);
 
 const stockMeta = {
     all:    { label: 'Semua',       chip: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },

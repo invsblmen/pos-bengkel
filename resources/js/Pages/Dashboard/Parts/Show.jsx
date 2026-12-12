@@ -23,6 +23,7 @@ import {
     IconExternalLink,
 } from '@tabler/icons-react';
 import { toDisplayDateTime } from '@/Utils/datetime';
+import { formatPrice } from '@/Utils/format';
 
 export default function Show({ part, stock_history }) {
     const [livePart, setLivePart] = useState(part);
@@ -35,13 +36,6 @@ export default function Show({ part, stock_history }) {
 
     const currentData = livePart || part;
 
-    const formatPrice = (price) => {
-        return new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-        }).format(price || 0);
-    };
 
     const formatDateTime = (dateString) => (dateString ? toDisplayDateTime(dateString) : '-');
 
