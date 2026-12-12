@@ -121,13 +121,18 @@ class PartSalesProfitExportTest extends TestCase
     }
 
     #[Test]
-    public function user_without_reports_permission_is_forbidden_from_exporting(): void
+    public function user_without_reports_permission_is_redirected_from_exporting(): void
     {
         $user = User::factory()->create();
 
+        // Export adalah request halaman/download, bukan JSON: handler
+        // UnauthorizedException di bootstrap/app.php mengarahkan user
+        // tanpa permission kembali dengan pesan error (403 hanya untuk
+        // request JSON, seperti endpoint by-supplier).
         $this->actingAs($user)
             ->get(route('reports.part-sales-profit.export'))
-            ->assertForbidden();
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('error', 'Anda tidak memiliki izin untuk mengakses halaman tersebut.');
     }
 
     private function createSale(
