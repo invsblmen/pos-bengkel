@@ -1,9 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from '@inertiajs/react';
 import { IconX, IconCalendar, IconUser, IconTool, IconReceipt, IconCircleCheck, IconCircle, IconFileText } from '@tabler/icons-react';
 import { formatPrice } from '@/Utils/format';
 
 export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHistory }) {
+    useEffect(() => {
+        if (!show) return;
+        const onKey = (e) => e.key === 'Escape' && onClose();
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [show, onClose]);
+
     if (!show || !vehicle) return null;
 
     const getStatusBadge = (status) => {
@@ -64,6 +71,8 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
                             </p>
                         </div>
                         <button
+                            type="button"
+                            aria-label="Tutup riwayat service"
                             onClick={onClose}
                             className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                         >

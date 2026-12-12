@@ -94,6 +94,7 @@ export default function AuthDropdown({ auth, isMobile }) {
                         <div className="w-full p-3 flex items-center gap-4 border-b border-t dark:bg-slate-950/50 dark:border-slate-900">
                             <img
                                 src={auth.user.avatar ? auth.user.avatar : "https://ui-avatars.com/api/?name=" + auth.user.name}
+                                alt={auth.user.name}
                                 className="w-12 h-12 rounded-full"
                             />
                             <div className="flex flex-col gap-0.5">

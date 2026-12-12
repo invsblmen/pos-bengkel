@@ -54,6 +54,13 @@ function MechanicCard({ mechanic, onQuickEdit, isHighlighted }) {
 export default function Index({ mechanics, filters }) {
     // edit modal state
     const [editModalOpen, setEditModalOpen] = useState(false);
+
+    useEffect(() => {
+        if (!editModalOpen) return;
+        const onKey = (e) => e.key === 'Escape' && setEditModalOpen(false);
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [editModalOpen]);
     const [editId, setEditId] = useState(null);
     const [editForm, setEditForm] = useState({ name: '', phone: '', employee_number: '', notes: '', hourly_rate: '', commission_percentage: '' });
     const [editing, setEditing] = useState(false);

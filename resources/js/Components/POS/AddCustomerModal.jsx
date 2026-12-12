@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import axios from "axios";
 import {
@@ -23,6 +23,13 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
     });
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKey = (e) => e.key === 'Escape' && onClose();
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [isOpen, onClose]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -136,6 +143,8 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                         </div>
                     </div>
                     <button
+                        type="button"
+                        aria-label="Tutup form pelanggan baru"
                         onClick={handleClose}
                         className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
                     >
