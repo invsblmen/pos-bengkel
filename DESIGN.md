@@ -1,0 +1,265 @@
+---
+name: pos-bengkel
+colors:
+  background: '#f1f5f9'
+  background-dark: '#020617'
+  surface: '#ffffff'
+  surface-dark: '#0f172a'
+  surface-container: '#f8fafc'
+  surface-container-dark: '#1e293b'
+  on-surface: '#0f172a'
+  on-surface-dark: '#f8fafc'
+  on-surface-variant: '#475569'
+  on-surface-variant-dark: '#cbd5e1'
+  outline: '#e2e8f0'
+  outline-dark: '#1e293b'
+  primary: '#4f46e5'
+  primary-hover: '#4338ca'
+  primary-container: '#eef2ff'
+  on-primary: '#ffffff'
+  accent: '#06b6d4'
+  success: '#059669'
+  warning: '#d97706'
+  danger: '#e11d48'
+  error: '#e11d48'
+typography:
+  page-title:
+    fontFamily: Inter
+    fontSize: 24px
+    fontWeight: '700'
+    lineHeight: 32px
+  section-title:
+    fontFamily: Inter
+    fontSize: 18px
+    fontWeight: '600'
+    lineHeight: 28px
+  body-base:
+    fontFamily: Inter
+    fontSize: 14px
+    fontWeight: '400'
+    lineHeight: 20px
+  body-small:
+    fontFamily: Inter
+    fontSize: 12px
+    fontWeight: '400'
+    lineHeight: 16px
+  label:
+    fontFamily: Inter
+    fontSize: 12px
+    fontWeight: '600'
+    lineHeight: 16px
+  mono:
+    fontFamily: JetBrains Mono
+    fontSize: 13px
+    fontWeight: '500'
+rounded:
+  sm: 0.375rem
+  DEFAULT: 0.5rem
+  md: 0.75rem
+  lg: 1rem
+  xl: 1.5rem
+  full: 9999px
+spacing:
+  unit: 4px
+  xs: 4px
+  sm: 8px
+  md: 16px
+  lg: 24px
+  xl: 32px
+  page-padding-mobile: 16px
+  page-padding-desktop: 32px
+  touch-min: 44px
+  touch-comfortable: 48px
+---
+
+# Design System: pos-bengkel
+
+Diekstrak 2026-12-12 dari source code `invsblmen/pos-bengkel` commit `4e39029`
+(Laravel + React 19 + Inertia 3 + Tailwind CSS 3) memakai skill
+`extract-design-md`. Sumber utama: `tailwind.config.js`,
+`resources/css/design-tokens.css`, `resources/js/Layouts/DashboardLayout.jsx`,
+dan pemakaian nyata di 185 file JSX. Angka pemakaian kelas di bawah dihitung
+dari seluruh `resources/js/**/*.jsx`.
+
+## 1. Visual Theme & Atmosphere
+
+Dashboard operasional bengkel yang padat data (density ±8/10), tenang, dan
+fungsional: kanvas slate sangat terang di mode terang dan slate nyaris hitam
+di mode gelap, permukaan putih/slate-900, satu warna aksi indigo, sudut
+membulat besar (xl–2xl), teks kecil rapat (text-sm/text-xs mendominasi).
+Suasananya "alat kerja kasir/admin yang modern", bukan landing page: variasi
+layout rendah, gerak seperlunya (transisi 150–200ms), hierarki dibangun dari
+ketebalan huruf dan kontras slate, bukan dekorasi.
+
+Mode gelap adalah warga kelas satu, bukan tempelan: strategi `darkMode:
+"class"` dengan ±6.930 varian `dark:` di seluruh JSX dan toggle tema di
+navbar. Setiap halaman/komponen baru wajib punya pasangan dark-nya.
+
+## 2. Color Palette & Roles
+
+### Primary Foundation
+- **Slate Mist** (#f1f5f9, slate-100) — latar aplikasi mode terang
+  (`bg-slate-100` di DashboardLayout)
+- **Midnight Slate** (#020617, slate-950) — latar aplikasi mode gelap
+- **Pure Surface** (#ffffff) — kartu/panel mode terang
+- **Deep Slate Surface** (#0f172a, slate-900) — kartu/panel mode gelap
+- **Whisper Border** (#e2e8f0, slate-200 / dark: slate-800) — garis pemisah 1px
+
+Keluarga slate adalah tulang punggung netral (±8.530 pemakaian kelas
+slate-*); jangan campur keluarga gray baru di halaman dashboard.
+
+### Accent & Interactive
+- **Workshop Indigo** (#4f46e5, primary-600; hover primary-700 #4338ca) —
+  aksi utama, state aktif, fokus. Skala primary 50–950 = indigo Tailwind.
+  ±1.405 pemakaian kelas primary-*.
+- **Signal Cyan** (#06b6d4, accent-500) — aksen sekunder yang terdefinisi di
+  token tetapi nyaris tidak dipakai (±12 pemakaian). Perlakukan sebagai
+  cadangan; jangan jadikan warna aksi kedua tanpa keputusan desain.
+- Gradien (bg-gradient, ±223 pemakaian) dipakai sebagai penekanan terbatas,
+  umumnya keluarga indigo — bukan latar halaman.
+
+### Typography & Text Hierarchy
+- **Slate Ink** (#0f172a, slate-900; dark: slate-50) — teks utama
+- **Slate Secondary** (#475569, slate-600; dark: slate-300) — teks pendukung
+- **Slate Muted** (#94a3b8, slate-400; dark: slate-500) — metadata/placeholder
+
+### Functional States
+- **Success Emerald** (#059669, success-600) — berhasil/lunas/selesai.
+  Catatan: di kode nyata emerald-* hardcoded jauh lebih sering (±608)
+  daripada token success-* (±55); samakan ke token saat menyentuh file lama.
+- **Warning Amber** (#d97706, warning-600) — peringatan/menunggu
+- **Danger Rose** (#e11d48, danger-600) — error/hapus/batal (±266 pemakaian
+  token danger-*, token fungsional paling konsisten dipakai)
+
+## 3. Typography Rules
+
+### Hierarchy & Weights
+- Keluarga: **Inter** utama, **Plus Jakarta Sans** pendamping (keduanya
+  dimuat dari Google Fonts di `app.blade.php`, bobot 300–800). Karakter:
+  netral, sangat terbaca di ukuran kecil — tepat untuk tabel dan form padat.
+- Mono: JetBrains Mono/Fira Code terdeklarasi di token, tetapi TIDAK dimuat
+  di blade — saat ini jatuh ke mono sistem. Muat font-nya atau terima
+  fallback secara sadar.
+- Skala efektif: judul halaman ±text-2xl bold, judul seksi text-lg
+  semibold, isi text-sm (±1.822 pemakaian), keterangan/label text-xs
+  (±1.297). font-semibold (±1.314) adalah bobot kerja utama; font-bold
+  (±741) untuk penekanan/angka penting.
+- Angka uang/tabel: gunakan tabular-nums — saat ini baru ±24 pemakaian,
+  padahal aplikasi ini penuh kolom rupiah. Ini celah konsistensi terbesar
+  di tipografi.
+
+### Spacing Principles
+- Unit dasar 4px (skala Tailwind). Padding halaman: px-4 → md:px-6 → lg:px-8,
+  py-6, dengan pb-20 di mobile (ruang navigasi bawah) → md:pb-6.
+- Target sentuh terdefinisi sebagai token: minimum 44px, nyaman 48px
+  (konteks tablet kasir) — tetapi kelas utilitasnya belum dipakai di JSX;
+  tombol ikon kecil perlu diaudit terhadap token ini.
+
+## 4. Component Stylings
+
+### Buttons
+- Pola dashboard: indigo solid untuk aksi utama, radius lg–xl, teks sm
+  semibold, transisi 150–200ms. Varian danger rose untuk destruktif.
+- Warisan Laravel Breeze yang masih hidup: `PrimaryButton` abu-abu gelap
+  (bg-gray-800, uppercase tracking-widest, text-xs, rounded-md) dan
+  `SecondaryButton`/`DangerButton` sekeluarga. Ini bahasa visual lama yang
+  berbeda dari dashboard — halaman baru jangan menirunya; migrasi bertahap
+  ke pola indigo bila menyentuh file tersebut.
+
+### Cards & Containers
+- Kartu: permukaan putih/slate-900, border 1px slate-200/slate-800,
+  radius dominan rounded-xl (±859) dan rounded-2xl (±447), shadow-sm untuk
+  elevasi dasar; shadow-lg/xl (±225) untuk modal/dropdown melayang.
+- Komponen `Card` lama masih gray-200/gray-900 + rounded-lg — sama seperti
+  tombol Breeze, perlakukan sebagai warisan.
+- Efek kaca (backdrop-blur, ±69) untuk header/modal; utilitas `.glass` di
+  CSS token terdefinisi tetapi tidak dipakai.
+
+### Navigation
+- Shell: sidebar kiri (dapat diciutkan, state tersimpan di localStorage) +
+  navbar atas berisi toggle sidebar dan switcher tema; konten scroll
+  mandiri di area utama (`h-screen overflow-hidden`).
+- Ikon: Tabler Icons (`@tabler/icons-react`, dipakai di 131 file) — satu
+  keluarga ikon, jangan campur emoji/ikon lain.
+- Umpan balik: toast react-hot-toast kanan-atas (radius 12px, mengikuti
+  tema) untuk notifikasi ringan; SweetAlert2 untuk konfirmasi penting.
+
+### Inputs & Forms
+- Plugin @tailwindcss/forms aktif. Pola lama `TextInput`: border-gray-300,
+  fokus indigo (border+ring), rounded-md, shadow-sm. Halaman dashboard
+  yang lebih baru memakai slate + radius lebih besar — samakan ke slate
+  dan fokus primary saat membuat form baru.
+- Label di atas input, error di bawah (InputLabel/InputError), sesuai pola
+  Breeze yang dipertahankan.
+
+### Domain-Specific Components
+- POS/kasir: kartu produk dengan hover angkat -2px + shadow-lg dan active
+  scale 0.98 (`.product-card`), tombol nominal cepat (`.quick-amount-btn`)
+  — gerak taktil singkat, khas layar sentuh kasir.
+- Wizard PKB SDMS: form multi-langkah padat; ikuti kepadatan text-sm,
+  kartu rounded-xl/2xl, dan status fungsional di atas.
+
+## 5. Layout Principles
+
+### Grid & Structure
+- Konten dashboard selebar area utama (tanpa max-width global); max-width
+  hanya untuk form/modal (2xl/md/3xl paling umum).
+- Breakpoint Tailwind standar; pemakaian nyata lg (±311) > md (±261) >
+  sm (±205) > xl (±50): desain desktop/tablet-first yang tetap rapi di
+  mobile, bukan mobile-first murni.
+
+### Whitespace Strategy
+- Rapat tetapi bernapas: gap antar kartu/blok umumnya 16–24px, padding
+  kartu 16–24px. Kepadatan informasi diutamakan daripada ruang kosong.
+
+### Alignment & Visual Balance
+- Rata kiri untuk teks dan tabel; angka uang rata kanan dengan tabular-nums.
+- Hierarki lewat bobot huruf + kontras slate; warna hanya untuk aksi/status.
+
+### Responsive Behavior & Touch
+- Sidebar diciutkan/di-toggle di layar kecil; padding bawah ekstra di mobile
+  untuk navigasi bawah. Target sentuh ideal 44–48px sesuai token.
+
+## 6. Generation Notes
+
+### Language to Use
+"Dashboard operasional bengkel padat data, kanvas slate-100 (gelap:
+slate-950), kartu putih rounded-2xl border slate-200, aksi utama indigo
+#4f46e5, teks Inter text-sm, judul semibold, ikon Tabler, mode gelap penuh
+dengan varian dark:, transisi 150–200ms."
+
+### Color References
+Workshop Indigo #4f46e5 (aksi), Slate Mist #f1f5f9 (latar terang), Midnight
+Slate #020617 (latar gelap), Success Emerald #059669, Warning Amber #d97706,
+Danger Rose #e11d48.
+
+### Component Prompts
+- "Halaman daftar dengan tabel padat: kartu putih rounded-2xl, header judul
+  text-2xl bold + tombol utama indigo rounded-xl, filter bar text-sm,
+  baris tabel border-b slate-100, badge status pill emerald/amber/rose,
+  pasangan dark: untuk semua permukaan."
+- "Form dua kolom di kartu rounded-2xl: label text-xs semibold di atas
+  input border slate-300 rounded-lg fokus ring indigo, error rose text-xs
+  di bawah field, footer tombol batal ghost + simpan indigo."
+
+### Incremental Iteration
+- Halaman baru: mulai dari pola dashboard (slate+primary), bukan komponen
+  Breeze gray. Sertakan dark: sejak awal, bukan menyusul.
+- Sentuh file lama: sekalian samakan emerald/gray hardcoded ke token
+  success/slate bila perubahan kecil dan aman.
+- Jangan menambah keluarga warna/font/ikon baru tanpa memperbarui dokumen ini.
+
+## Catatan inkonsistensi (temuan ekstraksi)
+
+1. Token terdefinisi dua kali — `tailwind.config.js` dan
+   `design-tokens.css` menduplikasi palet yang sama; variabel CSS-nya tidak
+   dipakai sama sekali di JSX (0 pemakaian `var(--...)`). Satu sumber
+   kebenaran sebaiknya dipilih; untuk sekarang Tailwind config yang hidup.
+2. Dua bahasa visual: dashboard slate+indigo rounded-xl/2xl vs warisan
+   Breeze gray uppercase rounded-md.
+3. Accent cyan terdefinisi tetapi praktis mati; success token kalah oleh
+   emerald hardcoded.
+4. JetBrains Mono terdeklarasi tetapi tidak dimuat; tabular-nums jarang
+   dipakai untuk angka uang.
+5. Token target sentuh 44/48px dan utilitas `.glass`/`.touch-target`
+   terdefinisi tetapi tidak digunakan.
