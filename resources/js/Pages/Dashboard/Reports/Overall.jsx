@@ -249,7 +249,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-3xl font-bold">Laporan Keseluruhan</h1>
-                        <p className="text-gray-600 dark:text-gray-400">
+                        <p className="text-slate-600 dark:text-slate-400">
                             Ringkasan performa bengkel dan detail transaksi gabungan.
                         </p>
                     </div>

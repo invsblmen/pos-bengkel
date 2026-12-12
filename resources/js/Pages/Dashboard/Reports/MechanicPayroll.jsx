@@ -38,7 +38,7 @@ export default function MechanicPayroll({ mechanics, filters, summary }) {
                 <div className="flex items-center justify-between gap-4">
                     <div>
                         <h1 className="text-3xl font-bold">Laporan Gaji Mekanik</h1>
-                        <p className="text-gray-600 dark:text-gray-400">
+                        <p className="text-slate-600 dark:text-slate-400">
                             Perhitungan gaji estimasi dari jam kerja layanan dan insentif layanan.
                         </p>
                     </div>
@@ -84,10 +84,10 @@ export default function MechanicPayroll({ mechanics, filters, summary }) {
                 </Card>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <Card><CardBody><p className="text-sm text-gray-500">Total Mekanik</p><p className="text-2xl font-bold">{summary.total_mechanics}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-gray-500">Total Gaji Pokok</p><p className="text-2xl font-bold">Rp {(summary.total_base_salary || 0).toLocaleString("id-ID")}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-gray-500">Total Insentif</p><p className="text-2xl font-bold">Rp {(summary.total_incentive || 0).toLocaleString("id-ID")}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-gray-500">Total Take Home Pay</p><p className="text-2xl font-bold">Rp {(summary.total_take_home_pay || 0).toLocaleString("id-ID")}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500">Total Mekanik</p><p className="text-2xl font-bold">{summary.total_mechanics}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500">Total Gaji Pokok</p><p className="text-2xl font-bold">Rp {(summary.total_base_salary || 0).toLocaleString("id-ID")}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500">Total Insentif</p><p className="text-2xl font-bold">Rp {(summary.total_incentive || 0).toLocaleString("id-ID")}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500">Total Take Home Pay</p><p className="text-2xl font-bold">Rp {(summary.total_take_home_pay || 0).toLocaleString("id-ID")}</p></CardBody></Card>
                 </div>
 
                 <Card>
@@ -111,7 +111,7 @@ export default function MechanicPayroll({ mechanics, filters, summary }) {
                                 </thead>
                                 <tbody className="divide-y">
                                     {mechanics.length > 0 ? mechanics.map((mechanic) => (
-                                        <tr key={mechanic.id} className="hover:bg-gray-50 dark:hover:bg-gray-900">
+                                        <tr key={mechanic.id} className="hover:bg-slate-50 dark:hover:bg-slate-900">
                                             <td className="py-3 px-4 font-medium">{mechanic.name}</td>
                                             <td className="py-3 px-4">{mechanic.employee_number || "-"}</td>
                                             <td className="py-3 px-4 text-center">{mechanic.total_orders}</td>
@@ -123,7 +123,7 @@ export default function MechanicPayroll({ mechanics, filters, summary }) {
                                         </tr>
                                     )) : (
                                         <tr>
-                                            <td colSpan="8" className="py-6 text-center text-gray-500">Tidak ada data</td>
+                                            <td colSpan="8" className="py-6 text-center text-slate-500">Tidak ada data</td>
                                         </tr>
                                     )}
                                 </tbody>

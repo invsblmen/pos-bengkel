@@ -36,7 +36,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                     <div className="flex items-center gap-4">
                         <Link
                             href={route("mechanics.performance.dashboard")}
-                            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
                         >
                             <IconArrowLeft
                                 size={20}
@@ -45,7 +45,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                         </Link>
                         <div>
                             <h1 className="text-3xl font-bold">{mechanic.name}</h1>
-                            <p className="text-gray-600 dark:text-gray-400">
+                            <p className="text-slate-600 dark:text-slate-400">
                                 {mechanic.specialty || "Mekanik"}
                             </p>
                         </div>
@@ -57,7 +57,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Total Service Orders
                                 </p>
                                 <p className="text-3xl font-bold">
@@ -75,7 +75,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Total Penghasilan
                                 </p>
                                 <p className="text-3xl font-bold">
@@ -93,7 +93,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Tingkat Penyelesaian
                                 </p>
                                 <p className="text-3xl font-bold">
@@ -120,7 +120,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                     className="text-green-500"
                                 />
                                 <div>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">
                                         Selesai
                                     </p>
                                     <p className="text-xl font-bold">
@@ -140,7 +140,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                     className="text-yellow-500"
                                 />
                                 <div>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">
                                         Menunggu
                                     </p>
                                     <p className="text-xl font-bold">
@@ -160,7 +160,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                     className="text-blue-500"
                                 />
                                 <div>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">
                                         Sedang Berjalan
                                     </p>
                                     <p className="text-xl font-bold">
@@ -174,7 +174,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                     <Card>
                         <CardBody>
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Nilai Rata-rata Pesanan
                                 </p>
                                 <p className="text-lg font-bold">
@@ -220,7 +220,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                         service_orders.data.map((order) => (
                                             <tr
                                                 key={order.id}
-                                                className="hover:bg-gray-50 dark:hover:bg-gray-900"
+                                                className="hover:bg-slate-50 dark:hover:bg-slate-900"
                                             >
                                                 <td className="py-3 px-4 font-medium">
                                                     <Link
@@ -255,7 +255,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                                         "id-ID"
                                                     )}
                                                 </td>
-                                                <td className="py-3 px-4 text-center text-sm text-gray-500">
+                                                <td className="py-3 px-4 text-center text-sm text-slate-500">
                                                     {toDisplayDate(order.created_at)}
                                                 </td>
                                             </tr>
@@ -264,7 +264,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                         <tr>
                                             <td
                                                 colSpan="6"
-                                                className="py-6 text-center text-gray-500"
+                                                className="py-6 text-center text-slate-500"
                                             >
                                                 Tidak ada service orders
                                             </td>
@@ -284,7 +284,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                         className={`px-3 py-2 text-sm rounded ${
                                             link.active
                                                 ? "bg-blue-500 text-white"
-                                                : "bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200"
+                                                : "bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200"
                                         }`}
                                         dangerouslySetInnerHTML={{
                                             __html: link.label,

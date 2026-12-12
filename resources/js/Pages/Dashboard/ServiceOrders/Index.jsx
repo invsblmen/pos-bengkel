@@ -37,7 +37,7 @@ const statusMeta = {
 const paymentColors = {
     paid: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-100',
     partial: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-100',
-    unpaid: 'bg-gray-100 text-gray-700 dark:bg-slate-800/60 dark:text-gray-100',
+    unpaid: 'bg-slate-100 text-slate-700 dark:bg-slate-800/60 dark:text-slate-100',
 };
 
 function StatCard({ title, value, subtitle, icon, tone }) {

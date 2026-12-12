@@ -19,7 +19,7 @@ export default function MechanicDashboard({ mechanics, summary }) {
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Total Mekanik
                                 </p>
                                 <p className="text-2xl font-bold">
@@ -37,7 +37,7 @@ export default function MechanicDashboard({ mechanics, summary }) {
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Total Service Orders
                                 </p>
                                 <p className="text-2xl font-bold">
@@ -55,7 +55,7 @@ export default function MechanicDashboard({ mechanics, summary }) {
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Total Penghasilan
                                 </p>
                                 <p className="text-2xl font-bold">
@@ -73,7 +73,7 @@ export default function MechanicDashboard({ mechanics, summary }) {
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Rata-rata Per Mekanik
                                 </p>
                                 <p className="text-2xl font-bold">
@@ -133,12 +133,12 @@ export default function MechanicDashboard({ mechanics, summary }) {
                                         mechanics.map((mechanic) => (
                                             <tr
                                                 key={mechanic.id}
-                                                className="hover:bg-gray-50 dark:hover:bg-gray-900"
+                                                className="hover:bg-slate-50 dark:hover:bg-slate-900"
                                             >
                                                 <td className="py-3 px-4 font-medium">
                                                     {mechanic.name}
                                                 </td>
-                                                <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                                                <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                                                     {mechanic.specialty || "-"}
                                                 </td>
                                                 <td className="py-3 px-4 text-center">
@@ -167,7 +167,7 @@ export default function MechanicDashboard({ mechanics, summary }) {
                                                 </td>
                                                 <td className="py-3 px-4 text-center">
                                                     <div className="flex items-center justify-center">
-                                                        <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                                                        <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
                                                             <span className="text-sm font-semibold">
                                                                 {mechanic.completion_rate}%
                                                             </span>
@@ -191,7 +191,7 @@ export default function MechanicDashboard({ mechanics, summary }) {
                                         <tr>
                                             <td
                                                 colSpan="9"
-                                                className="py-6 text-center text-gray-500"
+                                                className="py-6 text-center text-slate-500"
                                             >
                                                 Tidak ada data mekanik
                                             </td>

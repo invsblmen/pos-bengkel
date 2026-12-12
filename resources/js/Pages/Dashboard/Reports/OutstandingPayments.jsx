@@ -10,7 +10,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
     const paidStatusColors = {
         unpaid: "bg-yellow-100 text-yellow-700",
         partial: "bg-orange-100 text-orange-700",
-        unknown: "bg-gray-100 text-gray-700",
+        unknown: "bg-slate-100 text-slate-700",
     };
 
     const paidStatusLabels = {
@@ -30,7 +30,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                         <h1 className="text-3xl font-bold">
                             Laporan Pembayaran Tertunda
                         </h1>
-                        <p className="text-gray-600 dark:text-gray-400">
+                        <p className="text-slate-600 dark:text-slate-400">
                             Service orders yang belum dibayarkan
                         </p>
                     </div>
@@ -41,7 +41,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                                <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                     Total Tertunda
                                 </p>
                                 <p className="text-2xl font-bold">
@@ -62,7 +62,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                                <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                     Jumlah Pembayaran Tertunda
                                 </p>
                                 <p className="text-2xl font-bold">
@@ -129,7 +129,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                             return (
                                                 <tr
                                                     key={order.id}
-                                                    className="hover:bg-gray-50 dark:hover:bg-gray-900"
+                                                    className="hover:bg-slate-50 dark:hover:bg-slate-900"
                                                 >
                                                     <td className="py-3 px-4 font-medium">
                                                         <Link
@@ -145,7 +145,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                                     <td className="py-3 px-4">
                                                         {order.customer_name}
                                                     </td>
-                                                    <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                                                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                                                         {order.vehicle_plate || "-"}
                                                     </td>
                                                     <td className="py-3 px-4 text-right font-semibold">
@@ -164,7 +164,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                                     <td className="py-3 px-4 text-center font-semibold">
                                                         {order.days_outstanding} hari
                                                     </td>
-                                                    <td className="py-3 px-4 text-sm text-gray-500">
+                                                    <td className="py-3 px-4 text-sm text-slate-500">
                                                          {toDisplayDate(order.created_at)}
                                                     </td>
                                                 </tr>
@@ -174,7 +174,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                         <tr>
                                             <td
                                                 colSpan="7"
-                                                className="py-6 text-center text-gray-500"
+                                                className="py-6 text-center text-slate-500"
                                             >
                                                 Semua pembayaran sudah terselesaikan!
                                             </td>
@@ -194,7 +194,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                         className={`px-3 py-2 text-sm rounded ${
                                             link.active
                                                 ? "bg-blue-500 text-white"
-                                                : "bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200"
+                                                : "bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200"
                                         }`}
                                         dangerouslySetInnerHTML={{
                                             __html: link.label,

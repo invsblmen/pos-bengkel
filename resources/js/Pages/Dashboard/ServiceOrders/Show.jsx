@@ -62,7 +62,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
         const badges = {
             paid: { color: 'bg-green-100 text-green-700', label: '✓ Lunas' },
             partial: { color: 'bg-blue-100 text-blue-700', label: '◐ Sebagian' },
-            unpaid: { color: 'bg-gray-100 text-gray-700', label: '○ Belum Bayar' },
+            unpaid: { color: 'bg-slate-100 text-slate-700', label: '○ Belum Bayar' },
         };
         return badges[status] || badges.unpaid;
     };
@@ -277,12 +277,12 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
             <Head title={`Service Order ${currentOrder.order_number}`} />
 
             <div className="space-y-5">
-                <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">Service Order</p>
-                            <h1 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">Order #{currentOrder.order_number}</h1>
-                            <p className="mt-1 text-sm text-gray-500">{currentOrder.customer?.name || 'Tanpa pelanggan'} - {currentOrder.vehicle?.plate_number || 'Tanpa kendaraan'}</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Service Order</p>
+                            <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">Order #{currentOrder.order_number}</h1>
+                            <p className="mt-1 text-sm text-slate-500">{currentOrder.customer?.name || 'Tanpa pelanggan'} - {currentOrder.vehicle?.plate_number || 'Tanpa kendaraan'}</p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
@@ -297,13 +297,13 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                 <IconBrandWhatsapp size={16} />
                                 {sendingWhatsApp ? 'Mengirim...' : 'Kirim WhatsApp'}
                             </button>
-                            <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'invoice' })} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold">
+                            <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'invoice' })} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold">
                                 <IconPrinter size={16} /> Invoice
                             </Link>
                             <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'work_order' })} className="inline-flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 px-3 py-2 text-sm font-semibold text-success-700 transition hover:bg-success-100 dark:border-success-900/40 dark:bg-success-900/20 dark:text-success-300">
                                 <IconClipboardList size={16} /> WO
                             </Link>
-                            <Link href={route('service-orders.index')} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold">
+                            <Link href={route('service-orders.index')} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold">
                                 <IconArrowLeft size={16} /> Kembali
                             </Link>
                             <Link href={route('service-orders.edit', currentOrder.id)} className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
@@ -314,20 +314,20 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-4">
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                        <p className="mb-1 inline-flex items-center gap-1 text-xs text-gray-500">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <p className="mb-1 inline-flex items-center gap-1 text-xs text-slate-500">
                             <IconCurrencyDollar size={14} /> Biaya Jasa
                         </p>
                         <p className="mt-1 text-xl font-bold">{formatPrice(serviceCost)}</p>
                     </div>
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                        <p className="mb-1 inline-flex items-center gap-1 text-xs text-gray-500">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <p className="mb-1 inline-flex items-center gap-1 text-xs text-slate-500">
                             <IconCar size={14} /> Biaya Part
                         </p>
                         <p className="mt-1 text-xl font-bold">{formatPrice(partCost)}</p>
                     </div>
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                        <p className="mb-1 inline-flex items-center gap-1 text-xs text-gray-500">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <p className="mb-1 inline-flex items-center gap-1 text-xs text-slate-500">
                             <IconTool size={14} /> Item Pekerjaan
                         </p>
                         <p className="mt-1 text-xl font-bold">{totalItems}</p>
@@ -340,13 +340,13 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <p className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <p className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <IconUser size={14} /> Pelanggan
                         </p>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{currentOrder.customer?.name || '-'}</p>
-                        <p className="text-xs text-gray-500">{currentOrder.customer?.phone || 'No phone'}</p>
-                        <p className="mt-1 text-xs text-gray-500">{currentOrder.customer?.email || '-'}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{currentOrder.customer?.name || '-'}</p>
+                        <p className="text-xs text-slate-500">{currentOrder.customer?.phone || 'No phone'}</p>
+                        <p className="mt-1 text-xs text-slate-500">{currentOrder.customer?.email || '-'}</p>
                         {permissions?.can_view_customers && currentOrder.customer?.id && (
                             <div className="mt-3">
                                 <Link
@@ -359,13 +359,13 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         )}
                     </div>
 
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <p className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <p className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <IconCar size={14} /> Kendaraan
                         </p>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{currentOrder.vehicle ? `${currentOrder.vehicle.brand || ''} ${currentOrder.vehicle.model || ''}`.trim() : '-'}</p>
-                        <p className="text-xs text-gray-500">Plat: {currentOrder.vehicle?.plate_number || '-'}</p>
-                        <p className="mt-1 text-xs text-gray-500">Tahun: {currentOrder.vehicle?.year || '-'}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{currentOrder.vehicle ? `${currentOrder.vehicle.brand || ''} ${currentOrder.vehicle.model || ''}`.trim() : '-'}</p>
+                        <p className="text-xs text-slate-500">Plat: {currentOrder.vehicle?.plate_number || '-'}</p>
+                        <p className="mt-1 text-xs text-slate-500">Tahun: {currentOrder.vehicle?.year || '-'}</p>
                         {permissions?.can_view_vehicles && currentOrder.vehicle?.id && (
                             <div className="mt-3">
                                 <Link
@@ -378,12 +378,12 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         )}
                     </div>
 
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <p className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <p className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <IconTool size={14} /> Mekanik
                         </p>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{currentOrder.mechanic?.name || 'Belum ditentukan'}</p>
-                        <p className="text-xs text-gray-500">Spesialisasi: {currentOrder.mechanic?.specialty || '-'}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{currentOrder.mechanic?.name || 'Belum ditentukan'}</p>
+                        <p className="text-xs text-slate-500">Spesialisasi: {currentOrder.mechanic?.specialty || '-'}</p>
                         {permissions?.can_view_mechanics && mechanicHref && (
                             <div className="mt-3">
                                 <Link
@@ -397,11 +397,11 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                    <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Detail Layanan & Sparepart</h2>
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Detail Layanan & Sparepart</h2>
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                            <thead className="bg-gray-50 dark:bg-gray-800">
+                        <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
+                            <thead className="bg-slate-50 dark:bg-slate-800">
                                 <tr>
                                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase">Item</th>
                                     <th className="px-4 py-3 text-center text-xs font-semibold uppercase">Qty</th>
@@ -411,7 +411,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                     <th className="px-4 py-3 text-right text-xs font-semibold uppercase">Subtotal</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                            <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                                 {details.map((detail) => {
                                     const warranty = getWarrantyMeta(detail);
                                     const itemBaseAmount = normalizeMoney(detail.amount ?? detail.price * (detail.qty || 0) ?? 0);
@@ -422,8 +422,8 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                     return (
                                         <tr key={detail.id}>
                                             <td className="px-4 py-3 text-sm">
-                                                <div className="font-medium text-gray-900 dark:text-gray-100">{detail.service?.title || detail.part?.name || '-'}</div>
-                                                <div className="text-xs text-gray-500">{detail.service ? 'Layanan' : detail.part ? 'Sparepart' : '-'}</div>
+                                                <div className="font-medium text-slate-900 dark:text-slate-100">{detail.service?.title || detail.part?.name || '-'}</div>
+                                                <div className="text-xs text-slate-500">{detail.service ? 'Layanan' : detail.part ? 'Sparepart' : '-'}</div>
                                                 {detailDiscount > 0 && (
                                                     <div className="mt-1 flex flex-wrap gap-1 text-[11px] font-medium">
                                                         {autoDiscount > 0 && (
@@ -445,7 +445,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                                 {detailDiscount > 0 ? (
                                                     <span className="font-semibold text-rose-600">-{formatPrice(detailDiscount)}</span>
                                                 ) : (
-                                                    <span className="text-gray-400">-</span>
+                                                    <span className="text-slate-400">-</span>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3 text-center">
@@ -463,7 +463,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                                         </button>
                                                     )}
                                                     {warranty.periodDays > 0 && (
-                                                        <span className="text-[10px] text-gray-500">
+                                                        <span className="text-[10px] text-slate-500">
                                                             {warranty.periodDays} hari, s.d. {formatDate(warranty.endDate)}
                                                         </span>
                                                     )}
@@ -475,14 +475,14 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                     );
                                 })}
                             </tbody>
-                            <tfoot className="bg-gray-50 dark:bg-gray-800">
+                            <tfoot className="bg-slate-50 dark:bg-slate-800">
                                 <tr>
-                                    <td colSpan="5" className="px-4 py-2 text-right text-xs text-gray-500">Subtotal bruto</td>
+                                    <td colSpan="5" className="px-4 py-2 text-right text-xs text-slate-500">Subtotal bruto</td>
                                     <td className="px-4 py-2 text-right text-sm font-semibold">{formatPrice(grossSubtotal)}</td>
                                 </tr>
                                 {itemDiscountTotal > 0 && (
                                     <tr>
-                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-gray-500">
+                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-slate-500">
                                             Diskon item
                                         </td>
                                         <td className="px-4 py-2 text-right text-sm font-semibold text-red-600">-{formatPrice(itemDiscountTotal)}</td>
@@ -490,7 +490,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                 )}
                                 {orderDiscountAmount > 0 && (
                                     <tr>
-                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-gray-500">
+                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-slate-500">
                                             Diskon order {currentOrder.discount_type === 'percent' ? `(${currentOrder.discount_value || 0}%)` : '(Fixed)'}
                                         </td>
                                         <td className="px-4 py-2 text-right text-sm font-semibold text-red-600">-{formatPrice(orderDiscountAmount)}</td>
@@ -498,26 +498,26 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                 )}
                                 {voucherAmount > 0 && (
                                     <tr>
-                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-gray-500">Voucher {currentOrder.voucher_code ? `(${currentOrder.voucher_code})` : ''}</td>
+                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-slate-500">Voucher {currentOrder.voucher_code ? `(${currentOrder.voucher_code})` : ''}</td>
                                         <td className="px-4 py-2 text-right text-sm font-semibold text-violet-600">-{formatPrice(voucherAmount)}</td>
                                     </tr>
                                 )}
                                 {taxAmount > 0 && (
                                     <tr>
-                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-gray-500">Pajak</td>
+                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-slate-500">Pajak</td>
                                         <td className="px-4 py-2 text-right text-sm font-semibold text-success-600">+{formatPrice(taxAmount)}</td>
                                     </tr>
                                 )}
                                 {roundingAdjustment !== 0 && (
                                     <tr>
-                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-gray-500">Pembulatan</td>
+                                        <td colSpan="5" className="px-4 py-2 text-right text-xs text-slate-500">Pembulatan</td>
                                         <td className={`px-4 py-2 text-right text-sm font-semibold ${roundingAdjustment > 0 ? 'text-success-600' : 'text-rose-600'}`}>
                                             {roundingAdjustment > 0 ? '+' : '-'}{formatPrice(Math.abs(roundingAdjustment))}
                                         </td>
                                     </tr>
                                 )}
-                                <tr className="border-t border-gray-300 dark:border-gray-600">
-                                    <td colSpan="5" className="px-4 py-3 text-right text-sm font-semibold text-gray-900 dark:text-gray-100">Grand Total</td>
+                                <tr className="border-t border-slate-300 dark:border-slate-600">
+                                    <td colSpan="5" className="px-4 py-3 text-right text-sm font-semibold text-slate-900 dark:text-slate-100">Grand Total</td>
                                     <td className="px-4 py-3 text-right text-base font-bold text-primary-700 dark:text-primary-300">{formatPrice(grandTotal)}</td>
                                 </tr>
                             </tfoot>
@@ -526,29 +526,29 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                 </div>
 
                 {currentOrder.notes && (
-                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <h2 className="mb-3 text-lg font-semibold text-gray-900 dark:text-white">Catatan</h2>
-                        <p className="whitespace-pre-line text-sm text-gray-700 dark:text-gray-300">{currentOrder.notes}</p>
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-white">Catatan</h2>
+                        <p className="whitespace-pre-line text-sm text-slate-700 dark:text-slate-300">{currentOrder.notes}</p>
                     </div>
                 )}
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                        <p className="mb-1 inline-flex items-center gap-1 text-xs text-gray-500">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <p className="mb-1 inline-flex items-center gap-1 text-xs text-slate-500">
                             <IconClock size={14} /> Estimasi Mulai
                         </p>
                         <p className="text-sm font-semibold">{formatDate(currentOrder.estimated_start_at)}</p>
-                        <p className="mt-3 text-xs text-gray-500">Estimasi Selesai</p>
+                        <p className="mt-3 text-xs text-slate-500">Estimasi Selesai</p>
                         <p className="text-sm font-semibold">{formatDate(currentOrder.estimated_finish_at)}</p>
-                        <p className="mt-3 text-xs text-gray-500">Dibuat</p>
+                        <p className="mt-3 text-xs text-slate-500">Dibuat</p>
                         <p className="text-sm font-semibold">{formatDate(currentOrder.created_at)}</p>
                     </div>
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                        <p className="text-xs text-gray-500">Aktual Mulai</p>
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <p className="text-xs text-slate-500">Aktual Mulai</p>
                         <p className="text-sm font-semibold">{formatDate(currentOrder.actual_start_at)}</p>
-                        <p className="mt-3 text-xs text-gray-500">Aktual Selesai</p>
+                        <p className="mt-3 text-xs text-slate-500">Aktual Selesai</p>
                         <p className="text-sm font-semibold">{formatDate(currentOrder.actual_finish_at)}</p>
-                        <p className="mt-3 text-xs text-gray-500">Odometer</p>
+                        <p className="mt-3 text-xs text-slate-500">Odometer</p>
                         <p className="text-sm font-semibold">{currentOrder.odometer_km ? `${Number(currentOrder.odometer_km).toLocaleString('id-ID')} km` : '-'}</p>
                     </div>
                 </div>

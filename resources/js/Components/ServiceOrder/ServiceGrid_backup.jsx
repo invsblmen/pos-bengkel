@@ -156,7 +156,7 @@ export default function ServiceGrid({
                                                     const stock = getPartStock(p);
                                                     return (
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <span className={isDisabled ? 'text-gray-400 dark:text-gray-500' : ''}>
+                                                            <span className={isDisabled ? 'text-slate-400 dark:text-slate-500' : ''}>
                                                                 {p.name} - {formatCurrency(p.sell_price)}
                                                             </span>
                                                             {stock === 0 && (

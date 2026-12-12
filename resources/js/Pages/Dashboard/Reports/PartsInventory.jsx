@@ -25,7 +25,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                     <h1 className="text-3xl font-bold">
                         Laporan Inventori Sparepart
                     </h1>
-                    <p className="text-gray-600 dark:text-gray-400">
+                    <p className="text-slate-600 dark:text-slate-400">
                         Analisis stok dan nilai inventori sparepart
                     </p>
                 </div>
@@ -34,7 +34,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Total Sparepart
                             </p>
                             <p className="text-2xl font-bold">
@@ -45,7 +45,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
 
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Total Nilai Stok
                             </p>
                             <p className="text-2xl font-bold">
@@ -57,7 +57,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                                <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                     Stok Rendah
                                 </p>
                                 <p className="text-2xl font-bold">
@@ -82,7 +82,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                 className={`px-4 py-2 rounded-lg transition ${
                                     selectedStatus === "all"
                                         ? "bg-blue-500 text-white"
-                                        : "bg-gray-100 dark:bg-gray-800 hover:bg-gray-200"
+                                        : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200"
                                 }`}
                             >
                                 Semua
@@ -92,7 +92,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                 className={`px-4 py-2 rounded-lg transition ${
                                     selectedStatus === "low"
                                         ? "bg-red-500 text-white"
-                                        : "bg-gray-100 dark:bg-gray-800 hover:bg-gray-200"
+                                        : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200"
                                 }`}
                             >
                                 Stok Rendah
@@ -139,7 +139,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                         parts.map((part) => (
                                             <tr
                                                 key={part.id}
-                                                className={`hover:bg-gray-50 dark:hover:bg-gray-900 ${
+                                                className={`hover:bg-slate-50 dark:hover:bg-slate-900 ${
                                                     part.status === "low"
                                                         ? "bg-red-50 dark:bg-red-900/20"
                                                         : ""
@@ -148,13 +148,13 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                                 <td className="py-3 px-4 font-medium">
                                                     {part.name}
                                                 </td>
-                                                <td className="py-3 px-4 text-gray-600 dark:text-gray-400">
+                                                <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                                                     {part.category || "-"}
                                                 </td>
                                                 <td className="py-3 px-4 text-center font-semibold">
                                                     {part.stock}
                                                 </td>
-                                                <td className="py-3 px-4 text-center text-gray-600">
+                                                <td className="py-3 px-4 text-center text-slate-600">
                                                     {part.reorder_level}
                                                 </td>
                                                 <td className="py-3 px-4 text-right">
@@ -184,7 +184,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                         <tr>
                                             <td
                                                 colSpan="7"
-                                                className="py-6 text-center text-gray-500"
+                                                className="py-6 text-center text-slate-500"
                                             >
                                                 Tidak ada data
                                             </td>

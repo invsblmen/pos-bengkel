@@ -47,7 +47,7 @@ export default function MechanicProductivityReport({
                         <h1 className="text-3xl font-bold">
                             Laporan Produktivitas Mekanik
                         </h1>
-                        <p className="text-gray-600 dark:text-gray-400">
+                        <p className="text-slate-600 dark:text-slate-400">
                             Analisis performa dan produktivitas per mekanik
                         </p>
                     </div>
@@ -106,7 +106,7 @@ export default function MechanicProductivityReport({
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Total Mekanik
                             </p>
                             <p className="text-2xl font-bold">
@@ -117,7 +117,7 @@ export default function MechanicProductivityReport({
 
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Total Pendapatan
                             </p>
                             <p className="text-2xl font-bold">
@@ -128,7 +128,7 @@ export default function MechanicProductivityReport({
 
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Total Service Orders
                             </p>
                             <p className="text-2xl font-bold">
@@ -139,7 +139,7 @@ export default function MechanicProductivityReport({
 
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Total Insentif
                             </p>
                             <p className="text-2xl font-bold">
@@ -150,7 +150,7 @@ export default function MechanicProductivityReport({
 
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Total Gaji (Estimasi)
                             </p>
                             <p className="text-2xl font-bold">
@@ -182,9 +182,9 @@ export default function MechanicProductivityReport({
                                 <tbody className="divide-y">
                                     {mechanics.length > 0 ? (
                                         mechanics.map((mechanic) => (
-                                            <tr key={mechanic.id} className="hover:bg-gray-50 dark:hover:bg-gray-900">
+                                            <tr key={mechanic.id} className="hover:bg-slate-50 dark:hover:bg-slate-900">
                                                 <td className="py-3 px-4 font-medium">{mechanic.name}</td>
-                                                <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{mechanic.specialty || "-"}</td>
+                                                <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{mechanic.specialty || "-"}</td>
                                                 <td className="py-3 px-4 text-center">{mechanic.total_orders}</td>
                                                 <td className="py-3 px-4 text-right font-semibold">Rp {mechanic.total_revenue.toLocaleString("id-ID")}</td>
                                                 <td className="py-3 px-4 text-right">Rp {mechanic.average_order_value.toLocaleString("id-ID")}</td>
@@ -195,7 +195,7 @@ export default function MechanicProductivityReport({
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan="8" className="py-6 text-center text-gray-500">Tidak ada data</td>
+                                            <td colSpan="8" className="py-6 text-center text-slate-500">Tidak ada data</td>
                                         </tr>
                                     )}
                                 </tbody>

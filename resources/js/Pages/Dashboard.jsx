@@ -12,28 +12,28 @@ export default function Dashboard() {
                 <Widget
                     title={'Kategori'}
                     subtitle={'Total Kategori'}
-                    color={'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'}
+                    color={'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}
                     icon={<IconCategory size={'20'} strokeWidth={'1.5'} />}
                     total={20}
                 />
                 <Widget
                     title={'Produk'}
                     subtitle={'Total Produk'}
-                    color={'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'}
+                    color={'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}
                     icon={<IconBox size={'20'} strokeWidth={'1.5'} />}
                     total={30}
                 />
                 <Widget
                     title={'Transaksi'}
                     subtitle={'Total Transaksi'}
-                    color={'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'}
+                    color={'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}
                     icon={<IconMoneybag size={'20'} strokeWidth={'1.5'} />}
                     total={45}
                 />
                 <Widget
                     title={'Pengguna'}
                     subtitle={'Total Pengguna'}
-                    color={'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'}
+                    color={'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}
                     icon={<IconUsers size={'20'} strokeWidth={'1.5'} />}
                     total={2}
                 />

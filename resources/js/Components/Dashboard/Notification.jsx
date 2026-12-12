@@ -83,7 +83,7 @@ export default function Notification() {
                                 {unreadCount}
                             </div>
                         )}
-                        <IconBell strokeWidth={1.5} size={18} className='text-gray-700 dark:text-gray-400' />
+                        <IconBell strokeWidth={1.5} size={18} className='text-slate-700 dark:text-slate-400' />
                     </Menu.Button>
                     <Transition
                         enter="transition duration-100 ease-out"
@@ -93,15 +93,15 @@ export default function Notification() {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className='absolute rounded-lg w-[500px] border md:right-0 z-[100] bg-white dark:bg-gray-950 dark:border-gray-900'>
-                            <div className='flex justify-between items-center gap-2 p-4 border-b dark:border-gray-900'>
-                                <div className='text-lg font-bold text-gray-700 dark:text-gray-200'>Notifikasi</div>
-                                <IconDots className='text-gray-500 dark:text-gray-200' size={24} />
+                        <Menu.Items className='absolute rounded-lg w-[500px] border md:right-0 z-[100] bg-white dark:bg-slate-950 dark:border-slate-900'>
+                            <div className='flex justify-between items-center gap-2 p-4 border-b dark:border-slate-900'>
+                                <div className='text-lg font-bold text-slate-700 dark:text-slate-200'>Notifikasi</div>
+                                <IconDots className='text-slate-500 dark:text-slate-200' size={24} />
                             </div>
                             <div className='p-4'>
                                 <div className='flex flex-col gap-2 items-start h-60 overflow-y-auto'>
                                     {purchaseNotifications.length === 0 && alerts.length === 0 && (
-                                        <div className='text-sm text-gray-500 dark:text-gray-400'>Tidak ada notifikasi</div>
+                                        <div className='text-sm text-slate-500 dark:text-slate-400'>Tidak ada notifikasi</div>
                                     )}
                                     {purchaseNotifications.map((notification) => {
                                         const action = getAction(notification);
@@ -112,21 +112,21 @@ export default function Notification() {
                                         <Wrapper
                                             key={notification.id}
                                             {...wrapperProps}
-                                            className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-900'
+                                            className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-900'
                                         >
                                             <div className='flex items-center gap-4'>
                                                 <IconShoppingCart size={20} className='text-amber-500' />
                                                 <div>
-                                                    <div className='font-semibold text-sm text-gray-700 dark:text-gray-200'>
+                                                    <div className='font-semibold text-sm text-slate-700 dark:text-slate-200'>
                                                         {notification.title}
                                                         {notification.created_at && (
-                                                            <sup className='text-xs font-mono text-gray-400 ml-1'>{notification.created_at}</sup>
+                                                            <sup className='text-xs font-mono text-slate-400 ml-1'>{notification.created_at}</sup>
                                                         )}
                                                     </div>
-                                                    <div className='text-gray-500 text-sm'>
+                                                    <div className='text-slate-500 text-sm'>
                                                         {notification.message}
                                                         {notification.reference && (
-                                                            <span className='text-gray-400'> · Ref: {notification.reference}</span>
+                                                            <span className='text-slate-400'> · Ref: {notification.reference}</span>
                                                         )}
                                                     </div>
                                                     {action && (
@@ -137,30 +137,30 @@ export default function Notification() {
                                                 </div>
                                             </div>
                                             {notification.read_at ? (
-                                                <IconCircleCheckFilled size={20} strokeWidth={1.5} className='text-gray-500 dark:text-gray-400' />
+                                                <IconCircleCheckFilled size={20} strokeWidth={1.5} className='text-slate-500 dark:text-slate-400' />
                                             ) : (
-                                                <IconCircleCheck size={20} strokeWidth={1.5} className='text-gray-500 dark:text-gray-400' />
+                                                <IconCircleCheck size={20} strokeWidth={1.5} className='text-slate-500 dark:text-slate-400' />
                                             )}
                                         </Wrapper>
                                         );
                                     })}
                                     {alerts.map((alert) => (
-                                        <div className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-900' key={alert.id}>
+                                        <div className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-900' key={alert.id}>
                                             <div className='flex items-center gap-4'>
                                                 <IconAlertCircle size={20} className='text-rose-500' />
                                                 <div>
-                                                    <div className='font-semibold text-sm text-gray-700 dark:text-gray-200'>
-                                                        Stok Minim <sup className='text-xs font-mono text-gray-400 ml-1'>{alert.created_at}</sup>
+                                                    <div className='font-semibold text-sm text-slate-700 dark:text-slate-200'>
+                                                        Stok Minim <sup className='text-xs font-mono text-slate-400 ml-1'>{alert.created_at}</sup>
                                                     </div>
-                                                    <div className='text-gray-500 text-sm'>
+                                                    <div className='text-slate-500 text-sm'>
                                                         {alert.part?.name || 'Part'} ({alert.current_stock}/{alert.minimal_stock})
                                                     </div>
                                                 </div>
                                             </div>
                                             {alert.is_read ? (
-                                                <IconCircleCheckFilled size={20} strokeWidth={1.5} className='text-gray-500 dark:text-gray-400' />
+                                                <IconCircleCheckFilled size={20} strokeWidth={1.5} className='text-slate-500 dark:text-slate-400' />
                                             ) : (
-                                                <IconCircleCheck size={20} strokeWidth={1.5} className='text-gray-500 dark:text-gray-400' />
+                                                <IconCircleCheck size={20} strokeWidth={1.5} className='text-slate-500 dark:text-slate-400' />
                                             )}
                                         </div>
                                     ))}
@@ -181,17 +181,17 @@ export default function Notification() {
                                 {unreadCount}
                             </div>
                         )}
-                        <IconBell strokeWidth={1.5} size={18} className='text-gray-500 dark:text-gray-400' />
+                        <IconBell strokeWidth={1.5} size={18} className='text-slate-500 dark:text-slate-400' />
                     </button>
-                    <div className={`${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-full'} fixed top-0 right-0 z-50 w-[300px] h-full transition-all duration-300 transform border-l bg-white dark:bg-gray-950 dark:border-gray-900`}>
-                        <div className='flex justify-between items-center gap-2 p-4 border-b mt-2 dark:border-gray-900 '>
-                            <div className='text-base font-bold text-gray-500 dark:text-gray-400 '>Notifications</div>
-                            <IconDots className='text-gray-500 dark:text-gray-400' size={24} />
+                    <div className={`${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-full'} fixed top-0 right-0 z-50 w-[300px] h-full transition-all duration-300 transform border-l bg-white dark:bg-slate-950 dark:border-slate-900`}>
+                        <div className='flex justify-between items-center gap-2 p-4 border-b mt-2 dark:border-slate-900 '>
+                            <div className='text-base font-bold text-slate-500 dark:text-slate-400 '>Notifications</div>
+                            <IconDots className='text-slate-500 dark:text-slate-400' size={24} />
                         </div>
                         <div className='p-4'>
                             <div className='flex flex-col gap-2 items-start overflow-y-auto h-screen'>
                                 {purchaseNotifications.length === 0 && alerts.length === 0 && (
-                                    <div className='text-sm text-gray-500 dark:text-gray-400'>Tidak ada notifikasi</div>
+                                    <div className='text-sm text-slate-500 dark:text-slate-400'>Tidak ada notifikasi</div>
                                 )}
                                 {purchaseNotifications.map((notification) => {
                                     const action = getAction(notification);
@@ -202,21 +202,21 @@ export default function Notification() {
                                     <Wrapper
                                         key={notification.id}
                                         {...wrapperProps}
-                                        className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-900'
+                                        className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-900'
                                     >
                                         <div className='flex items-center gap-4'>
                                             <IconShoppingCart size={18} className='text-amber-500' />
                                             <div className='w-full'>
-                                                <div className='font-semibold text-sm line-clamp-1 text-gray-700 dark:text-gray-200'>
+                                                <div className='font-semibold text-sm line-clamp-1 text-slate-700 dark:text-slate-200'>
                                                     {notification.title}
                                                     {notification.created_at && (
-                                                        <sup className='text-xs font-mono text-gray-400 ml-1'>{notification.created_at}</sup>
+                                                        <sup className='text-xs font-mono text-slate-400 ml-1'>{notification.created_at}</sup>
                                                     )}
                                                 </div>
-                                                <div className='text-gray-500 text-sm line-clamp-1 max-w-[155px]'>
+                                                <div className='text-slate-500 text-sm line-clamp-1 max-w-[155px]'>
                                                     {notification.message}
                                                     {notification.reference && (
-                                                        <span className='text-gray-400'> · Ref: {notification.reference}</span>
+                                                        <span className='text-slate-400'> · Ref: {notification.reference}</span>
                                                     )}
                                                 </div>
                                                 {action && (
@@ -227,30 +227,30 @@ export default function Notification() {
                                             </div>
                                         </div>
                                         {notification.read_at ? (
-                                            <IconCircleCheckFilled size={20} strokeWidth={1.5} className='text-gray-500 dark:text-gray-400' />
+                                            <IconCircleCheckFilled size={20} strokeWidth={1.5} className='text-slate-500 dark:text-slate-400' />
                                         ) : (
-                                            <IconCircleCheck size={20} strokeWidth={1.5} className='text-gray-500 dark:text-gray-400' />
+                                            <IconCircleCheck size={20} strokeWidth={1.5} className='text-slate-500 dark:text-slate-400' />
                                         )}
                                     </Wrapper>
                                     );
                                 })}
                                 {alerts.map((alert) => (
-                                    <div className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-900' key={alert.id}>
+                                    <div className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-900' key={alert.id}>
                                         <div className='flex items-center gap-4'>
                                             <IconAlertCircle size={18} className='text-rose-500' />
                                             <div className='w-full'>
-                                                <div className='font-semibold text-sm line-clamp-1 text-gray-700 dark:text-gray-200'>
-                                                    Stok Minim <sup className='text-xs font-mono text-gray-400 ml-1'>{alert.created_at}</sup>
+                                                <div className='font-semibold text-sm line-clamp-1 text-slate-700 dark:text-slate-200'>
+                                                    Stok Minim <sup className='text-xs font-mono text-slate-400 ml-1'>{alert.created_at}</sup>
                                                 </div>
-                                                <div className='text-gray-500 text-sm line-clamp-1 max-w-[155px]'>
+                                                <div className='text-slate-500 text-sm line-clamp-1 max-w-[155px]'>
                                                     {alert.part?.name || 'Part'} ({alert.current_stock}/{alert.minimal_stock})
                                                 </div>
                                             </div>
                                         </div>
                                         {alert.is_read ? (
-                                            <IconCircleCheckFilled size={20} strokeWidth={1.5} className='text-gray-500 dark:text-gray-400' />
+                                            <IconCircleCheckFilled size={20} strokeWidth={1.5} className='text-slate-500 dark:text-slate-400' />
                                         ) : (
-                                            <IconCircleCheck size={20} strokeWidth={1.5} className='text-gray-500 dark:text-gray-400' />
+                                            <IconCircleCheck size={20} strokeWidth={1.5} className='text-slate-500 dark:text-slate-400' />
                                         )}
                                     </div>
                                 ))}

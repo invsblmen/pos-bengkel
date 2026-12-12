@@ -46,16 +46,16 @@ export default function QuickCreateServiceModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white shadow-xl dark:bg-gray-800">
+            <div className="w-full max-w-md rounded-2xl bg-white shadow-xl dark:bg-slate-800">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-gray-200 p-6 dark:border-gray-700">
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                <div className="flex items-center justify-between border-b border-slate-200 p-6 dark:border-slate-700">
+                    <h3 className="text-xl font-semibold text-slate-900 dark:text-white">
                         Tambah Layanan Baru
                     </h3>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+                        className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300"
                     >
                         <IconX size={20} />
                     </button>
@@ -66,7 +66,7 @@ export default function QuickCreateServiceModal({
                     <div className="space-y-4">
                         {/* Title */}
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Nama Layanan <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -75,8 +75,8 @@ export default function QuickCreateServiceModal({
                                 onChange={(e) => setData('title', e.target.value)}
                                 placeholder="Contoh: Service Berkala"
                                 className={`block w-full rounded-xl border ${
-                                    errors.title ? 'border-red-300' : 'border-gray-300'
-                                } bg-white px-4 py-2.5 text-gray-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100`}
+                                    errors.title ? 'border-red-300' : 'border-slate-300'
+                                } bg-white px-4 py-2.5 text-slate-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
                                 autoFocus
                             />
                             {errors.title && (
@@ -88,7 +88,7 @@ export default function QuickCreateServiceModal({
 
                         {/* Description */}
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Deskripsi
                             </label>
                             <textarea
@@ -97,8 +97,8 @@ export default function QuickCreateServiceModal({
                                 placeholder="Deskripsi layanan (opsional)"
                                 rows="3"
                                 className={`block w-full rounded-xl border ${
-                                    errors.description ? 'border-red-300' : 'border-gray-300'
-                                } bg-white px-4 py-2.5 text-gray-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100`}
+                                    errors.description ? 'border-red-300' : 'border-slate-300'
+                                } bg-white px-4 py-2.5 text-slate-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
                             />
                             {errors.description && (
                                 <p className="mt-1 text-xs text-red-600 dark:text-red-400">
@@ -109,7 +109,7 @@ export default function QuickCreateServiceModal({
 
                         {/* Price */}
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Harga <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -119,8 +119,8 @@ export default function QuickCreateServiceModal({
                                 onChange={(e) => setData('price', e.target.value)}
                                 placeholder="0"
                                 className={`block w-full rounded-xl border ${
-                                    errors.price ? 'border-red-300' : 'border-gray-300'
-                                } bg-white px-4 py-2.5 text-gray-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100`}
+                                    errors.price ? 'border-red-300' : 'border-slate-300'
+                                } bg-white px-4 py-2.5 text-slate-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
                             />
                             {errors.price && (
                                 <p className="mt-1 text-xs text-red-600 dark:text-red-400">
@@ -135,7 +135,7 @@ export default function QuickCreateServiceModal({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                            className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600"
                         >
                             Batal
                         </button>

@@ -211,7 +211,7 @@ export default function Index({ orders, customers, filters }) {
                                                     {formatCurrency(o.total_amount)}
                                                 </td>
                                                 <td className="px-4 py-4 text-center">
-                                                    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border ${statusColors[o.status] || 'bg-gray-100 text-gray-700 border-gray-200'}`}>
+                                                    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium border ${statusColors[o.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                                                         {statusLabels[o.status] || o.status}
                                                     </span>
                                                 </td>

@@ -59,7 +59,7 @@ export default function ServiceRevenueReport({
                         <h1 className="text-3xl font-bold">
                             Laporan Pendapatan Service
                         </h1>
-                        <p className="text-gray-600 dark:text-gray-400">
+                        <p className="text-slate-600 dark:text-slate-400">
                             Analisis pendapatan layanan service dan komponen biaya
                         </p>
                     </div>
@@ -136,7 +136,7 @@ export default function ServiceRevenueReport({
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Total Pendapatan
                             </p>
                             <p className="text-2xl font-bold">
@@ -147,7 +147,7 @@ export default function ServiceRevenueReport({
 
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Total Pesanan
                             </p>
                             <p className="text-2xl font-bold">
@@ -158,7 +158,7 @@ export default function ServiceRevenueReport({
 
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Biaya Tenaga Kerja
                             </p>
                             <p className="text-2xl font-bold">
@@ -169,7 +169,7 @@ export default function ServiceRevenueReport({
 
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Biaya Material
                             </p>
                             <p className="text-2xl font-bold">
@@ -180,7 +180,7 @@ export default function ServiceRevenueReport({
 
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                 Nilai Rata-rata
                             </p>
                             <p className="text-2xl font-bold">
@@ -260,7 +260,7 @@ export default function ServiceRevenueReport({
                                             return (
                                                 <tr
                                                     key={index}
-                                                    className="hover:bg-gray-50 dark:hover:bg-gray-900"
+                                                    className="hover:bg-slate-50 dark:hover:bg-slate-900"
                                                 >
                                                     <td className="py-3 px-4 font-medium">
                                                         {dateLabel}
@@ -297,7 +297,7 @@ export default function ServiceRevenueReport({
                                         <tr>
                                             <td
                                                 colSpan="6"
-                                                className="py-6 text-center text-gray-500"
+                                                className="py-6 text-center text-slate-500"
                                             >
                                                 Tidak ada data
                                             </td>

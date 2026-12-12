@@ -15,7 +15,7 @@ export default function SDMSAuth({ sdms }) {
             <div className="space-y-6">
                 <div>
                     <h1 className="text-3xl font-bold">Autentikasi SDMS</h1>
-                    <p className="text-gray-600">Halaman fallback untuk login SDMS via popup.</p>
+                    <p className="text-slate-600">Halaman fallback untuk login SDMS via popup.</p>
                 </div>
 
                 <SDMSSessionStatus sdms={sdms} />
@@ -26,7 +26,7 @@ export default function SDMSAuth({ sdms }) {
                     </CardHeader>
                     <CardBody>
                         <div className="space-y-3">
-                            <p className="text-sm text-gray-600">
+                            <p className="text-sm text-slate-600">
                                 {isAuthenticated ? 'Sesi SDMS sudah aktif. Anda bisa mengganti kredensial lewat popup.' : 'Popup login SDMS akan terbuka otomatis.'}
                             </p>
                             <button

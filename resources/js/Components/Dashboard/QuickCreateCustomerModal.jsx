@@ -34,14 +34,14 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-900">
+            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900">
                 <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                         Tambah Pelanggan Baru
                     </h2>
                     <button
                         onClick={onClose}
-                        className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
+                        className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
                     >
                         <IconX size={20} />
                     </button>
@@ -50,14 +50,14 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Nama <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                                 required
                                 autoFocus
                             />
@@ -65,7 +65,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Telepon <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -73,20 +73,20 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                                 value={data.phone}
                                 onChange={(e) => setData('phone', e.target.value)}
                                 placeholder="08123456789"
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                                 required
                             />
                             {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Tipe Identitas
                             </label>
                             <select
                                 value={data.identity_type}
                                 onChange={(e) => setData('identity_type', e.target.value)}
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                             >
                                 <option value="">Pilih tipe identitas</option>
                                 <option value="KTP">KTP</option>
@@ -97,7 +97,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Nomor Identitas
                             </label>
                             <input
@@ -105,13 +105,13 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                                 value={data.identity_number}
                                 onChange={(e) => setData('identity_number', e.target.value)}
                                 placeholder="Nomor KTP / SIM / Passport"
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                             />
                             {errors.identity_number && <p className="mt-1 text-sm text-red-600">{errors.identity_number}</p>}
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Email
                             </label>
                             <input
@@ -119,13 +119,13 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 placeholder="pelanggan@email.com"
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                             />
                             {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Alamat
                             </label>
                             <textarea
@@ -133,7 +133,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                                 onChange={(e) => setData('address', e.target.value)}
                                 placeholder="Alamat lengkap pelanggan"
                                 rows="3"
-                                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                             />
                             {errors.address && <p className="mt-1 text-sm text-red-600">{errors.address}</p>}
                         </div>
@@ -143,7 +143,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                         >
                             Batal
                         </button>

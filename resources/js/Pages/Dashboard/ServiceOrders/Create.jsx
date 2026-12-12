@@ -696,7 +696,7 @@ export default function Create({ customers, mechanics, services, parts, vehicles
                                         const statusInfo = getVehicleServiceStatus(v.id);
                                         return (
                                             <div className="flex items-center justify-between gap-2 flex-1">
-                                                <span className={isDisabled ? 'text-gray-400 dark:text-gray-500' : ''}>
+                                                <span className={isDisabled ? 'text-slate-400 dark:text-slate-500' : ''}>
                                                     {v.plate_number} - {v.brand} {v.model}
                                                 </span>
                                                 {isDisabled && statusInfo && (
@@ -837,7 +837,7 @@ export default function Create({ customers, mechanics, services, parts, vehicles
                                         const statusInfo = getVehicleServiceStatus(v.id);
                                         return (
                                             <div className="flex items-center justify-between gap-2 flex-1">
-                                                <span className={isDisabled ? 'text-gray-400 dark:text-gray-500' : ''}>
+                                                <span className={isDisabled ? 'text-slate-400 dark:text-slate-500' : ''}>
                                                     {v.plate_number} - {v.brand} {v.model}
                                                 </span>
                                                 {isDisabled && statusInfo && (

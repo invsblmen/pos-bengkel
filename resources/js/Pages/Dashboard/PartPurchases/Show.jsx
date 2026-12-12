@@ -23,7 +23,7 @@ const getPaymentBadge = (status) => {
     const badges = {
         paid: { color: 'bg-green-100 text-green-700 border-green-200', label: '✓ Lunas' },
         partial: { color: 'bg-blue-100 text-blue-700 border-blue-200', label: '◐ Sebagian' },
-        unpaid: { color: 'bg-gray-100 text-gray-700 border-gray-200', label: '○ Belum Bayar' },
+        unpaid: { color: 'bg-slate-100 text-slate-700 border-slate-200', label: '○ Belum Bayar' },
     };
     return badges[status] || badges.unpaid;
 };
@@ -184,7 +184,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                             <div className="text-sm font-medium text-amber-100 mb-1">Pembelian Sparepart</div>
                                             <h1 className="text-3xl font-bold text-white mb-2">{purchase.purchase_number}</h1>
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium border ${statusColors[purchase.status] || 'bg-gray-100 text-gray-700 border-gray-200'}`}>
+                                                <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium border ${statusColors[purchase.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                                                     {statusLabels[purchase.status] || purchase.status}
                                                 </span>
                                                 <span className="text-amber-100 text-sm">
@@ -636,7 +636,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusColors[purchase.status] || 'bg-gray-100 text-gray-700 border-gray-200'}`}>
+                                        <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusColors[purchase.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                                             {statusLabels[purchase.status] || purchase.status}
                                         </span>
                                     </div>

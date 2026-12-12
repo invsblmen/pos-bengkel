@@ -31,7 +31,7 @@ const statusLabels = {
 const paymentStatusColors = {
     paid: 'bg-green-100 text-green-700 border-green-200',
     partial: 'bg-blue-100 text-blue-700 border-blue-200',
-    unpaid: 'bg-gray-100 text-gray-700 border-gray-200',
+    unpaid: 'bg-slate-100 text-slate-700 border-slate-200',
 };
 
 const paymentStatusLabels = {
@@ -275,7 +275,7 @@ export default function Index({ purchases, suppliers, filters }) {
                                                     <div className="text-lg font-bold text-white">{p.purchase_number}</div>
                                                 </div>
                                             </div>
-                                            <span className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold border ${statusColors[p.status] || 'bg-gray-100 text-gray-700 border-gray-200'}`}>
+                                            <span className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold border ${statusColors[p.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                                                 {statusLabels[p.status] || p.status}
                                             </span>
                                         </div>
@@ -414,7 +414,7 @@ export default function Index({ purchases, suppliers, filters }) {
                                                         {formatCurrency(p.total_amount)}
                                                     </td>
                                                     <td className="px-6 py-4 text-center">
-                                                        <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold border ${statusColors[p.status] || 'bg-gray-100 text-gray-700 border-gray-200'}`}>
+                                                        <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold border ${statusColors[p.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                                                             {statusLabels[p.status] || p.status}
                                                         </span>
                                                     </td>

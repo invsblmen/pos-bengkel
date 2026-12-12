@@ -18,7 +18,7 @@ function ScopeBadge({ scope }) {
         item_part: { bg: 'bg-orange-100', text: 'text-orange-700', label: 'Sparepart' },
         item_service: { bg: 'bg-purple-100', text: 'text-purple-700', label: 'Service' },
     };
-    const config = scopeConfig[scope] || { bg: 'bg-gray-100', text: 'text-gray-700', label: scope };
+    const config = scopeConfig[scope] || { bg: 'bg-slate-100', text: 'text-slate-700', label: scope };
     return <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}>{config.label}</span>;
 }
 

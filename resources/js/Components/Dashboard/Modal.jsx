@@ -44,7 +44,7 @@ export default function Modal({
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <div className="absolute inset-0 bg-gray-500/75" />
+                    <div className="absolute inset-0 bg-slate-500/75" />
                 </Transition.Child>
 
                 <Transition.Child
@@ -57,10 +57,10 @@ export default function Modal({
                     leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                 >
                     <Dialog.Panel
-                        className={`mb-10 max-h-[calc(100vh-5rem)] overflow-hidden bg-white dark:bg-gray-950 rounded-lg shadow-xl transform transition-all w-full sm:mx-auto ${maxWidthClass}`}
+                        className={`mb-10 max-h-[calc(100vh-5rem)] overflow-hidden bg-white dark:bg-slate-950 rounded-lg shadow-xl transform transition-all w-full sm:mx-auto ${maxWidthClass}`}
                     >
                         {title ? (
-                            <Dialog.Title className={'border-b px-4 py-3 font-semibold text-base flex items-center gap-2 text-gray-700 dark:border-gray-900 dark:text-gray-300'}>
+                            <Dialog.Title className={'border-b px-4 py-3 font-semibold text-base flex items-center gap-2 text-slate-700 dark:border-slate-900 dark:text-slate-300'}>
                                 {title}
                             </Dialog.Title>
                         ) : null}

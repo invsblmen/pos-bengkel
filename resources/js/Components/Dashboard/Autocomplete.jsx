@@ -115,7 +115,7 @@ export default function Autocomplete({
     return (
         <div className="relative z-50" ref={wrapperRef}>
             {label && (
-                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                     {label} {required && <span className="text-red-500">*</span>}
                 </label>
             )}
@@ -134,8 +134,8 @@ export default function Autocomplete({
                     placeholder={placeholder}
                     disabled={disabled}
                     className={`block w-full rounded-xl border ${
-                        errors ? 'border-red-500' : 'border-gray-300'
-                    } bg-white px-4 py-2.5 pr-20 text-gray-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 ${inputClassName}`}
+                        errors ? 'border-red-500' : 'border-slate-300'
+                    } bg-white px-4 py-2.5 pr-20 text-slate-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 ${inputClassName}`}
                 />
 
                 <div className="absolute right-2 top-1/2 flex -translate-y-1/2 gap-1">
@@ -143,7 +143,7 @@ export default function Autocomplete({
                         <button
                             type="button"
                             onClick={handleClear}
-                            className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700"
+                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700"
                         >
                             <IconX size={16} />
                         </button>
@@ -152,7 +152,7 @@ export default function Autocomplete({
                         type="button"
                         onClick={() => setIsOpen(!isOpen)}
                         disabled={disabled}
-                        className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700"
+                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700"
                     >
                         <IconChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
@@ -163,7 +163,7 @@ export default function Autocomplete({
 
             {/* Dropdown */}
             {isOpen && (
-                <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
                     {filteredOptions.length > 0 ? (
                         <div className="py-1">
                             {filteredOptions.map((option, index) => {
@@ -176,12 +176,12 @@ export default function Autocomplete({
                                         disabled={isDisabled}
                                         className={`w-full px-4 py-2 text-left text-sm transition ${
                                             isDisabled
-                                                ? 'cursor-not-allowed opacity-60 bg-gray-50 dark:bg-gray-900'
+                                                ? 'cursor-not-allowed opacity-60 bg-slate-50 dark:bg-slate-900'
                                                 : index === highlightedIndex
                                                 ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
                                                 : value === option.id
-                                                ? 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white'
-                                                : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700'
+                                                ? 'bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-white'
+                                                : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700'
                                         }`}
                                     >
                                         {renderOption ? (
@@ -196,7 +196,7 @@ export default function Autocomplete({
                             })}
                         </div>
                     ) : (
-                        <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
+                        <div className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
                             <div className="flex items-center gap-2">
                                 <IconSearch size={16} />
                                 <span>Tidak ditemukan</span>
@@ -206,7 +206,7 @@ export default function Autocomplete({
 
                     {/* Create New Button */}
                     {onCreateNew && searchTerm && (
-                        <div className="border-t border-gray-200 dark:border-gray-700">
+                        <div className="border-t border-slate-200 dark:border-slate-700">
                             <button
                                 type="button"
                                 onClick={handleCreateNew}

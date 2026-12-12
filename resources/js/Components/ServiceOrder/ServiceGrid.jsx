@@ -349,7 +349,7 @@ export default function ServiceGrid({
                                             const partNumber = getPartNumber(p);
                                             return (
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <div className={isDisabled ? 'text-gray-400 dark:text-gray-500' : ''}>
+                                                    <div className={isDisabled ? 'text-slate-400 dark:text-slate-500' : ''}>
                                                         <div>{p.name} - {formatCurrency(getPartPrice(p))}</div>
                                                         <div className="text-[11px] text-slate-500 dark:text-slate-400">
                                                             {partNumber ? `Kode: ${partNumber}` : 'Tanpa kode'} · Stok: {stock}

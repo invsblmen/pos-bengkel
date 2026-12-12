@@ -15,7 +15,7 @@ export default function SDMSDashboard({ sdms }) {
             <div className="space-y-6">
                 <div>
                     <h1 className="text-3xl font-bold">SDMS Dashboard</h1>
-                    <p className="text-gray-600">Status koneksi dan token untuk SDMS Dealer API.</p>
+                    <p className="text-slate-600">Status koneksi dan token untuk SDMS Dealer API.</p>
                 </div>
 
                 <SDMSSessionStatus sdms={sdms} />
@@ -27,7 +27,7 @@ export default function SDMSDashboard({ sdms }) {
                     <CardBody>
                         {!isAuthenticated ? (
                             <div className="space-y-3">
-                                <p className="text-sm text-gray-600">Anda belum login ke SDMS.</p>
+                                <p className="text-sm text-slate-600">Anda belum login ke SDMS.</p>
                                 <div className="flex flex-wrap gap-3">
                                     <button
                                         type="button"
@@ -47,9 +47,9 @@ export default function SDMSDashboard({ sdms }) {
                             </div>
                         ) : (
                             <div className="space-y-3">
-                                <p className="text-sm text-gray-600">Sesi SDMS aktif. Token tersimpan di session server dan tidak dikirim ke browser.</p>
-                                {sdms.token_type && <p className="text-xs text-gray-500">Type: {sdms.token_type}</p>}
-                                {sdms.expires_in && <p className="text-xs text-gray-500">Expires in: {sdms.expires_in} seconds</p>}
+                                <p className="text-sm text-slate-600">Sesi SDMS aktif. Token tersimpan di session server dan tidak dikirim ke browser.</p>
+                                {sdms.token_type && <p className="text-xs text-slate-500">Type: {sdms.token_type}</p>}
+                                {sdms.expires_in && <p className="text-xs text-slate-500">Expires in: {sdms.expires_in} seconds</p>}
                                 <div className="flex gap-3">
                                     <a href={(window && window.__SDMS_BASE_URL__) || '/'} target="_blank" rel="noreferrer" className="px-4 py-2 border rounded-lg">
                                         Buka SDMS (external)
@@ -57,7 +57,7 @@ export default function SDMSDashboard({ sdms }) {
                                     <button
                                         type="button"
                                         onClick={() => setShowLoginModal(true)}
-                                        className="px-4 py-2 bg-gray-200 rounded-lg"
+                                        className="px-4 py-2 bg-slate-200 rounded-lg"
                                     >
                                         Login Ulang / Ganti Kredensial
                                     </button>

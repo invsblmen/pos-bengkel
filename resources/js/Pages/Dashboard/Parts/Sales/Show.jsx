@@ -30,7 +30,7 @@ const statusLabel = {
 const paymentColors = {
     paid: 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/40 dark:text-green-100',
     partial: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-100',
-    unpaid: 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-slate-800/60 dark:text-gray-100',
+    unpaid: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800/60 dark:text-slate-100',
 };
 
 export default function Show({ sale, businessProfile, cashDenominations = [] }) {
@@ -521,7 +521,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                         <div className="flex items-center justify-between py-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Status Penjualan</span>
                                             <span className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold border-2 shadow-sm ${
-                                                statusColors[sale.status] || 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-slate-800 dark:text-gray-200'
+                                                statusColors[sale.status] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200'
                                             }`}>
                                                 {statusLabel[sale.status] || sale.status}
                                             </span>

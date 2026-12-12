@@ -24,7 +24,7 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
                 text: 'Dibatalkan'
             },
         };
-        const config = statusConfig[status] || { color: 'border-gray-200 bg-gray-50 text-gray-700', text: status };
+        const config = statusConfig[status] || { color: 'border-slate-200 bg-slate-50 text-slate-700', text: status };
         return <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${config.color}`}>{config.text}</span>;
     };
 

@@ -243,8 +243,9 @@ Danger Rose #e11d48.
 ### Incremental Iteration
 - Halaman baru: mulai dari pola dashboard (slate+primary) dan komponen
   bersama. Sertakan dark: sejak awal, bukan menyusul.
-- Sentuh file lama: sekalian samakan emerald/gray hardcoded ke token
-  success/slate bila perubahan kecil dan aman.
+- Kelas warna hardcoded emerald/indigo/gray sudah dicodemod ke token
+  success/primary/slate (Fase 3 beres-beres); file baru langsung pakai
+  token, jangan kenalkan lagi keluarga warna bawaan Tailwind.
 - Jangan menambah keluarga warna/font/ikon baru tanpa memperbarui dokumen ini.
 
 ## Catatan inkonsistensi (temuan ekstraksi)

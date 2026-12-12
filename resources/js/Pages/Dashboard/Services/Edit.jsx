@@ -128,26 +128,26 @@ function Edit({ auth, service, categories, mechanics, services }) {
                     <div className="mb-6">
                         <Link
                             href={route('services.index')}
-                            className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-4 transition-colors"
+                            className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white mb-4 transition-colors"
                         >
                             <IconArrowLeft size={20} />
                             <span>Kembali ke Daftar</span>
                         </Link>
-                        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                             Edit Layanan
                         </h1>
-                        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                             Ubah informasi layanan yang sudah ada
                         </p>
                     </div>
 
                     {/* Form Wrapper */}
-                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+                    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6">
                         <form onSubmit={handleSubmit} className="space-y-6">
                             {/* Category & Name Row */}
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div>
-                                    <label htmlFor="service_category_id" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="service_category_id" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Kategori Layanan <span className="text-red-500">*</span>
                                     </label>
                                     <select
@@ -157,8 +157,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                             errors.service_category_id
                                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                                : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                        } bg-white dark:bg-gray-900 text-gray-900 dark:text-white`}
+                                                : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
                                     >
                                         <option value="">Pilih Kategori</option>
                                         {categories.map((category) => (
@@ -173,7 +173,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="name" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Nama Layanan <span className="text-red-500">*</span>
                                     </label>
                                     <input
@@ -184,8 +184,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                             errors.name
                                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                                : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                        } bg-white dark:bg-gray-900 text-gray-900 dark:text-white`}
+                                                : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
                                         placeholder="Contoh: Ganti Oli Mesin"
                                     />
                                     {errors.name && (
@@ -196,7 +196,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
 
                             {/* Description */}
                             <div>
-                                <label htmlFor="description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <label htmlFor="description" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                     Deskripsi
                                 </label>
                                 <textarea
@@ -207,8 +207,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                     className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                         errors.description
                                             ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                            : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                    } bg-white dark:bg-gray-900 text-gray-900 dark:text-white`}
+                                            : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                    } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
                                     placeholder="Masukkan deskripsi layanan..."
                                 />
                                 {errors.description && (
@@ -219,7 +219,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                             {/* Price, Duration, Complexity Row */}
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                                 <div>
-                                    <label htmlFor="price" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="price" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Harga (Rp) <span className="text-red-500">*</span>
                                     </label>
                                     <input
@@ -230,8 +230,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                             errors.price
                                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                                : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                        } bg-white dark:bg-gray-900 text-gray-900 dark:text-white`}
+                                                : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
                                         placeholder="50000"
                                         min="0"
                                         step="1000"
@@ -242,7 +242,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="duration" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="duration" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Durasi (menit) <span className="text-red-500">*</span>
                                     </label>
                                     <input
@@ -253,8 +253,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                             errors.duration
                                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                                : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                        } bg-white dark:bg-gray-900 text-gray-900 dark:text-white`}
+                                                : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
                                         placeholder="30"
                                         min="1"
                                     />
@@ -264,7 +264,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="complexity_level" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="complexity_level" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Kompleksitas
                                     </label>
                                     <select
@@ -274,8 +274,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                             errors.complexity_level
                                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                                : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                        } bg-white dark:bg-gray-900 text-gray-900 dark:text-white`}
+                                                : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
                                     >
                                         <option value="simple">Sederhana</option>
                                         <option value="medium">Menengah</option>
@@ -290,7 +290,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                             {/* Tools & Status Row */}
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Alat yang Dibutuhkan
                                     </label>
                                     <div className="flex gap-2">
@@ -307,8 +307,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                             className={`flex-1 px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                                 errors.required_tools
                                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                                    : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                            } bg-white dark:bg-gray-900 text-gray-900 dark:text-white`}
+                                                    : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                            } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
                                             placeholder="Contoh: Kunci pas"
                                         />
                                         <button
@@ -340,16 +340,16 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                             ))}
                                         </div>
                                     ) : (
-                                        <p className="mt-2 text-sm italic text-gray-400 dark:text-gray-500">Belum ada alat ditambahkan</p>
+                                        <p className="mt-2 text-sm italic text-slate-400 dark:text-slate-500">Belum ada alat ditambahkan</p>
                                     )}
-                                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Ketik nama alat lalu tekan Enter atau tombol Tambah.</p>
+                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Ketik nama alat lalu tekan Enter atau tombol Tambah.</p>
                                     {errors.required_tools && (
                                         <p className="mt-1 text-sm text-red-500">{errors.required_tools}</p>
                                     )}
                                 </div>
 
                                 <div>
-                                    <label htmlFor="status" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="status" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Status
                                     </label>
                                     <select
@@ -359,8 +359,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                             errors.status
                                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                                : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                        } bg-white dark:bg-gray-900 text-gray-900 dark:text-white`}
+                                                : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
                                     >
                                         <option value="active">Aktif</option>
                                         <option value="inactive">Nonaktif</option>
@@ -371,9 +371,9 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                 </div>
                             </div>
 
-                            <div className="space-y-4 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-                                <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">Kebijakan Garansi</h3>
-                                <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                            <div className="space-y-4 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+                                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Kebijakan Garansi</h3>
+                                <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                                     <input
                                         type="checkbox"
                                         checked={data.has_warranty}
@@ -384,13 +384,13 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                                 setData('warranty_duration_days', '');
                                             }
                                         }}
-                                        className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                                        className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                                     />
                                     <span>Layanan ini memiliki garansi</span>
                                 </label>
 
                                 <div>
-                                    <label htmlFor="warranty_duration_days" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="warranty_duration_days" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Durasi Garansi (hari)
                                     </label>
                                     <input
@@ -401,8 +401,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                             errors.warranty_duration_days
                                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                                : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                        } bg-white dark:bg-gray-900 text-gray-900 dark:text-white disabled:bg-gray-100 dark:disabled:bg-gray-800`}
+                                                : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-white disabled:bg-slate-100 dark:disabled:bg-slate-800`}
                                         placeholder="Contoh: 30"
                                         min="0"
                                         disabled={!data.has_warranty}
@@ -413,7 +413,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="warranty_terms" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="warranty_terms" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Syarat Garansi
                                     </label>
                                     <textarea
@@ -424,8 +424,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
                                             errors.warranty_terms
                                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                                : 'border-gray-200 dark:border-gray-700 focus:border-transparent'
-                                        } bg-white dark:bg-gray-900 text-gray-900 dark:text-white`}
+                                                : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
                                         placeholder="Contoh: Garansi tidak berlaku untuk kerusakan akibat modifikasi tidak resmi."
                                     />
                                     {errors.warranty_terms && (
@@ -436,21 +436,21 @@ function Edit({ auth, service, categories, mechanics, services }) {
 
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div>
-                                    <label htmlFor="incentive_mode" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="incentive_mode" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Mode Insentif Mekanik
                                     </label>
                                     <select
                                         id="incentive_mode"
                                         value={data.incentive_mode}
                                         onChange={(e) => setData('incentive_mode', e.target.value)}
-                                        className="w-full px-4 py-2.5 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                                     >
                                         <option value="same">Sama untuk semua mekanik</option>
                                         <option value="by_mechanic">Berbeda per mekanik</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label htmlFor="default_incentive_percentage" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <label htmlFor="default_incentive_percentage" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Persen Insentif Default (%)
                                     </label>
                                     <input
@@ -461,7 +461,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         step="0.01"
                                         value={data.default_incentive_percentage}
                                         onChange={(e) => setData('default_incentive_percentage', e.target.value)}
-                                        className="w-full px-4 py-2.5 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                                         placeholder="0"
                                     />
                                 </div>
@@ -469,8 +469,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
 
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">Aturan Potongan Otomatis</h3>
-                                    <button type="button" onClick={addPriceAdjustment} className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-sm">
+                                    <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Aturan Potongan Otomatis</h3>
+                                    <button type="button" onClick={addPriceAdjustment} className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm">
                                         Tambah Aturan
                                     </button>
                                 </div>
@@ -479,7 +479,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         <select
                                             value={rule.trigger_service_id}
                                             onChange={(e) => updatePriceAdjustment(index, 'trigger_service_id', e.target.value)}
-                                            className="px-3 py-2 border rounded-lg bg-white dark:bg-gray-900"
+                                            className="px-3 py-2 border rounded-lg bg-white dark:bg-slate-900"
                                         >
                                             <option value="">Pilih layanan pemicu</option>
                                             {services.map((svc) => (
@@ -489,7 +489,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                         <select
                                             value={rule.discount_type}
                                             onChange={(e) => updatePriceAdjustment(index, 'discount_type', e.target.value)}
-                                            className="px-3 py-2 border rounded-lg bg-white dark:bg-gray-900"
+                                            className="px-3 py-2 border rounded-lg bg-white dark:bg-slate-900"
                                         >
                                             <option value="fixed">Nominal</option>
                                             <option value="percent">Persen</option>
@@ -500,7 +500,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                             step="0.01"
                                             value={rule.discount_value}
                                             onChange={(e) => updatePriceAdjustment(index, 'discount_value', e.target.value)}
-                                            className="px-3 py-2 border rounded-lg bg-white dark:bg-gray-900"
+                                            className="px-3 py-2 border rounded-lg bg-white dark:bg-slate-900"
                                             placeholder="Nilai diskon"
                                         />
                                         <button type="button" onClick={() => removePriceAdjustment(index)} className="px-3 py-2 rounded-lg bg-red-100 text-red-700">
@@ -513,8 +513,8 @@ function Edit({ auth, service, categories, mechanics, services }) {
                             {data.incentive_mode === 'by_mechanic' && (
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between">
-                                        <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">Insentif Per Mekanik (%)</h3>
-                                        <button type="button" onClick={addMechanicIncentive} className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-sm">
+                                        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Insentif Per Mekanik (%)</h3>
+                                        <button type="button" onClick={addMechanicIncentive} className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm">
                                             Tambah Mekanik
                                         </button>
                                     </div>
@@ -523,7 +523,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                             <select
                                                 value={rule.mechanic_id}
                                                 onChange={(e) => updateMechanicIncentive(index, 'mechanic_id', e.target.value)}
-                                                className="px-3 py-2 border rounded-lg bg-white dark:bg-gray-900"
+                                                className="px-3 py-2 border rounded-lg bg-white dark:bg-slate-900"
                                             >
                                                 <option value="">Pilih mekanik</option>
                                                 {mechanics.map((mechanic) => (
@@ -537,7 +537,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                                 step="0.01"
                                                 value={rule.incentive_percentage}
                                                 onChange={(e) => updateMechanicIncentive(index, 'incentive_percentage', e.target.value)}
-                                                className="px-3 py-2 border rounded-lg bg-white dark:bg-gray-900"
+                                                className="px-3 py-2 border rounded-lg bg-white dark:bg-slate-900"
                                                 placeholder="Persen"
                                             />
                                             <button type="button" onClick={() => removeMechanicIncentive(index)} className="px-3 py-2 rounded-lg bg-red-100 text-red-700">
@@ -549,7 +549,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                             )}
 
                             {/* Buttons */}
-                            <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <div className="flex gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
                                 <button
                                     type="submit"
                                     disabled={processing}
@@ -560,7 +560,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                                 </button>
                                 <Link
                                     href={route('services.index')}
-                                    className="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white font-medium rounded-xl transition-colors"
+                                    className="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white font-medium rounded-xl transition-colors"
                                 >
                                     Batal
                                 </Link>

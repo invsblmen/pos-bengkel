@@ -171,7 +171,7 @@ export default function Print({ sale, businessProfile }) {
 
                     {printMode === 'invoice' && (
                         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:w-full print:max-w-none print:p-0 print:m-0 print:shadow-none print:border-0 print:rounded-none">
-                            <div className="bg-gradient-to-r from-primary-500 to-primary-700 px-6 py-6 text-white print:bg-none print:bg-white print:text-black print:border-b print:border-gray-300 print:px-4 print:py-2">
+                            <div className="bg-gradient-to-r from-primary-500 to-primary-700 px-6 py-6 text-white print:bg-none print:bg-white print:text-black print:border-b print:border-slate-300 print:px-4 print:py-2">
                                 <div className="flex flex-wrap items-start justify-between gap-4 print:flex-nowrap print:gap-3">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2 print:mb-1">
