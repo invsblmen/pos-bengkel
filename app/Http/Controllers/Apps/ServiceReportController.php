@@ -401,7 +401,7 @@ class ServiceReportController extends Controller
             ->where('service_orders.status', '!=', 'cancelled')
             ->where('service_orders.paid_amount', '>', 0)
             ->whereRaw("{$serviceDateExpression} BETWEEN ? AND ?", [$startDate, $endDate])
-            ->selectRaw("{$serviceDateExpression} as event_at, 'service_order' as source, service_orders.id as source_id, service_orders.order_number as reference, TRIM(CONCAT_WS(' | ', customers.name, vehicles.plate_number)) as description, 'in' as flow, COALESCE(service_orders.paid_amount, 0) as amount, COALESCE(service_orders.payment_status, 'unpaid') as status");
+            ->selectRaw("{$serviceDateExpression} as event_at, 'service_order' as source, service_orders.id as source_id, service_orders.order_number as reference, {$this->customerVehicleDescriptionExpression()} as description, 'in' as flow, COALESCE(service_orders.paid_amount, 0) as amount, COALESCE(service_orders.payment_status, 'unpaid') as status");
 
         $partRows = DB::table('part_sales')
             ->leftJoin('customers', 'part_sales.customer_id', '=', 'customers.id')
@@ -433,7 +433,7 @@ class ServiceReportController extends Controller
                             ->whereBetween('created_at', [$startDate, $endDate]);
                     });
             })
-            ->selectRaw("COALESCE(cash_transactions.happened_at, cash_transactions.created_at) as event_at, 'cash_transaction' as source, cash_transactions.id as source_id, CONCAT('CASH-', LPAD(cash_transactions.id, 6, '0')) as reference, cash_transactions.description as description, CASE WHEN cash_transactions.transaction_type = 'income' THEN 'in' WHEN cash_transactions.transaction_type IN ('expense','change_given') THEN 'out' ELSE 'neutral' END as flow, cash_transactions.amount as amount, cash_transactions.transaction_type as status");
+            ->selectRaw("COALESCE(cash_transactions.happened_at, cash_transactions.created_at) as event_at, 'cash_transaction' as source, cash_transactions.id as source_id, {$this->cashReferenceExpression()} as reference, cash_transactions.description as description, CASE WHEN cash_transactions.transaction_type = 'income' THEN 'in' WHEN cash_transactions.transaction_type IN ('expense','change_given') THEN 'out' ELSE 'neutral' END as flow, cash_transactions.amount as amount, cash_transactions.transaction_type as status");
 
         return $serviceRows->unionAll($partRows)->unionAll($partPurchaseRows)->unionAll($cashRows);
     }
@@ -494,14 +494,18 @@ class ServiceReportController extends Controller
                 ->orderBy('date')
                 ->get();
         } elseif ($period === 'weekly') {
-            $data = $query->selectRaw('YEAR(event_at) as year, WEEK(event_at) as week, COUNT(*) as count, COALESCE(SUM(COALESCE(total, 0)), 0) as revenue, COALESCE(SUM(COALESCE(labor_cost, 0)), 0) as labor_cost, COALESCE(SUM(COALESCE(material_cost, 0)), 0) as material_cost')
-                ->groupByRaw('YEAR(event_at), WEEK(event_at)')
+            $yearExpression = $this->datePartExpression('year', 'event_at');
+            $weekExpression = $this->datePartExpression('week', 'event_at');
+            $data = $query->selectRaw("{$yearExpression} as year, {$weekExpression} as week, COUNT(*) as count, COALESCE(SUM(COALESCE(total, 0)), 0) as revenue, COALESCE(SUM(COALESCE(labor_cost, 0)), 0) as labor_cost, COALESCE(SUM(COALESCE(material_cost, 0)), 0) as material_cost")
+                ->groupByRaw("{$yearExpression}, {$weekExpression}")
                 ->orderBy('year')
                 ->orderBy('week')
                 ->get();
         } else { // monthly
-            $data = $query->selectRaw('YEAR(event_at) as year, MONTH(event_at) as month, COUNT(*) as count, COALESCE(SUM(COALESCE(total, 0)), 0) as revenue, COALESCE(SUM(COALESCE(labor_cost, 0)), 0) as labor_cost, COALESCE(SUM(COALESCE(material_cost, 0)), 0) as material_cost')
-                ->groupByRaw('YEAR(event_at), MONTH(event_at)')
+            $yearExpression = $this->datePartExpression('year', 'event_at');
+            $monthExpression = $this->datePartExpression('month', 'event_at');
+            $data = $query->selectRaw("{$yearExpression} as year, {$monthExpression} as month, COUNT(*) as count, COALESCE(SUM(COALESCE(total, 0)), 0) as revenue, COALESCE(SUM(COALESCE(labor_cost, 0)), 0) as labor_cost, COALESCE(SUM(COALESCE(material_cost, 0)), 0) as material_cost")
+                ->groupByRaw("{$yearExpression}, {$monthExpression}")
                 ->orderBy('year')
                 ->orderBy('month')
                 ->get();
@@ -696,12 +700,71 @@ class ServiceReportController extends Controller
 
     private function serviceOrderEventAtExpression(string $table): string
     {
-        return "COALESCE(STR_TO_DATE(JSON_UNQUOTE(JSON_EXTRACT({$table}.payment_meta, '$.payment_received_at')), '%Y-%m-%dT%H:%i:%s.%fZ'), {$table}.updated_at, {$table}.created_at)";
+        return $this->paymentEventAtExpression($table);
     }
 
     private function transactionEventAtExpression(string $table): string
     {
+        return $this->paymentEventAtExpression($table);
+    }
+
+    /**
+     * Waktu transaksi = payment_received_at di payment_meta (ISO-8601 UTC),
+     * jatuh ke updated_at/created_at bila kosong. Ekspresi MySQL adalah
+     * perilaku produksi yang sudah berjalan; SQLite memakai padanannya
+     * agar laporan bisa diuji di test/CI dan lab.
+     */
+    private function paymentEventAtExpression(string $table): string
+    {
+        if ($this->isSqlite()) {
+            return "COALESCE(datetime(json_extract({$table}.payment_meta, '$.payment_received_at')), {$table}.updated_at, {$table}.created_at)";
+        }
+
         return "COALESCE(STR_TO_DATE(JSON_UNQUOTE(JSON_EXTRACT({$table}.payment_meta, '$.payment_received_at')), '%Y-%m-%dT%H:%i:%s.%fZ'), {$table}.updated_at, {$table}.created_at)";
+    }
+
+    private function customerVehicleDescriptionExpression(): string
+    {
+        if ($this->isSqlite()) {
+            return "TRIM(COALESCE(customers.name, '') || CASE WHEN customers.name IS NOT NULL AND vehicles.plate_number IS NOT NULL THEN ' | ' ELSE '' END || COALESCE(vehicles.plate_number, ''))";
+        }
+
+        return "TRIM(CONCAT_WS(' | ', customers.name, vehicles.plate_number))";
+    }
+
+    private function cashReferenceExpression(): string
+    {
+        if ($this->isSqlite()) {
+            return "printf('CASH-%06d', cash_transactions.id)";
+        }
+
+        return "CONCAT('CASH-', LPAD(cash_transactions.id, 6, '0'))";
+    }
+
+    private function datePartExpression(string $part, string $column): string
+    {
+        if ($this->isSqlite()) {
+            $format = match ($part) {
+                'year' => '%Y',
+                'month' => '%m',
+                'week' => '%W',
+                default => '%Y',
+            };
+
+            return "CAST(strftime('{$format}', {$column}) AS INTEGER)";
+        }
+
+        return match ($part) {
+            'year' => "YEAR({$column})",
+            'month' => "MONTH({$column})",
+            'week' => "WEEK({$column})",
+            default => "YEAR({$column})",
+        };
+    }
+
+    private function isSqlite(): bool
+    {
+        return DB::connection()->getDriverName() === 'sqlite';
     }
 
     /**
