@@ -246,7 +246,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
 
                             {recipientMode === "selected" && (
                                 <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-                                    <div className="mb-3 flex items-center gap-2">
+                                    <div className="mb-3 flex items-center gap-2 rounded-lg px-2 py-1 focus-within:ring-2 focus-within:ring-success-500/40">
                                         <IconSearch size={16} className="text-slate-400" />
                                         <input
                                             type="text"

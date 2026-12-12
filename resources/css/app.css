@@ -121,3 +121,16 @@ input:disabled {
         scroll-behavior: auto !important;
     }
 }
+
+/* Jaring pengaman indikator fokus keyboard (anti-slop R-32):
+   tombol dan tautan yang memakai focus:outline-none tanpa ring
+   pengganti tetap menunjukkan fokus saat dinavigasi keyboard.
+   Selektor [class] menaikkan spesifisitas di atas utilitas Tailwind
+   focus:outline-none; klik mouse tidak memicu :focus-visible. */
+button[class]:focus-visible,
+a[class]:focus-visible,
+summary[class]:focus-visible,
+[role='button'][class]:focus-visible {
+    outline: 2px solid #6366f1; /* primary-500 */
+    outline-offset: 2px;
+}
