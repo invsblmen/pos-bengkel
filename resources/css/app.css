@@ -1,14 +1,93 @@
-/* Import design tokens first */
-@import './design-tokens.css';
-
 /* Tailwind directives */
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
-/* Google Fonts - loaded via HTML head for better performance */
+/*
+ * Gaya dasar global.
+ * Token warna/font tunggal ada di tailwind.config.js (lihat DESIGN.md);
+ * file ini hanya memuat gaya dasar dan utilitas scrollbar yang dipakai.
+ */
+html {
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: #f8fafc; /* slate-50 */
+    color: #0f172a; /* slate-900 */
+}
+
+body.dark {
+    background-color: #020617; /* slate-950 */
+    color: #f8fafc; /* slate-50 */
+}
 
 /* Angka di tabel selalu sejajar digitnya (kolom uang, stok, jumlah) */
 table {
     font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar tipis untuk area scroll kecil */
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #cbd5e1; /* slate-300 */
+    border-radius: 9999px;
+}
+
+.dark .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #334155; /* slate-700 */
+}
+
+/* Scrollbar sidebar: tersembunyi sampai di-hover */
+.scrollbar-sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.scrollbar-sidebar:hover {
+    scrollbar-color: #94a3b8 transparent; /* slate-400 */
+}
+
+.dark .scrollbar-sidebar:hover {
+    scrollbar-color: #475569 transparent; /* slate-600 */
+}
+
+.scrollbar-sidebar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollbar-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollbar-sidebar::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.scrollbar-sidebar:hover::-webkit-scrollbar-thumb {
+    background: #94a3b8; /* slate-400 */
+    background-clip: content-box;
+}
+
+.dark .scrollbar-sidebar::-webkit-scrollbar-thumb {
+    background: #334155; /* slate-700 */
+    background-clip: content-box;
+}
+
+.dark .scrollbar-sidebar:hover::-webkit-scrollbar-thumb {
+    background: #475569; /* slate-600 */
+    background-clip: content-box;
 }

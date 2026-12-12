@@ -250,10 +250,10 @@ Danger Rose #e11d48.
 
 ## Catatan inkonsistensi (temuan ekstraksi)
 
-1. Token terdefinisi dua kali — `tailwind.config.js` dan
-   `design-tokens.css` menduplikasi palet yang sama; variabel CSS-nya tidak
-   dipakai sama sekali di JSX (0 pemakaian `var(--...)`). Satu sumber
-   kebenaran sebaiknya dipilih; untuk sekarang Tailwind config yang hidup.
+1. ~~Token terdefinisi dua kali~~ — `design-tokens.css` sudah dikosongkan
+   (Fase 4 beres-beres): token tunggal di `tailwind.config.js`, gaya dasar
+   dan utilitas scrollbar yang masih hidup dipindah ke `app.css`. File
+   lama tinggal penanda deprecated dan aman dihapus.
 2. ~~Dua bahasa visual~~ — komponen warisan Breeze (tombol, Card, input,
    GuestLayout) sudah disamakan ke slate+primary pada Fase 2 beres-beres.
 3. Accent cyan terdefinisi tetapi praktis mati. ~~success kalah oleh
@@ -261,5 +261,6 @@ Danger Rose #e11d48.
    ke token success/primary (Fase 3 beres-beres, nilai hex identik).
 4. ~~JetBrains Mono tidak dimuat; tabular-nums jarang~~ — font sudah
    dimuat dan tabel memakai tabular-nums global sejak Fase 1 beres-beres.
-5. Token target sentuh 44/48px dan utilitas `.glass`/`.touch-target`
-   terdefinisi tetapi tidak digunakan.
+5. Token target sentuh 44/48px terdefinisi di config tetapi utilitasnya
+   belum dipakai; `.glass`/`.touch-target` lama sudah dibuang bersama
+   `design-tokens.css`.
