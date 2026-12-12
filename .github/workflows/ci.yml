@@ -1,0 +1,75 @@
+name: CI
+
+# Menjaga test suite dan build frontend tetap hijau di Linux.
+# Berjalan pada setiap push ke main dan setiap pull request
+# (termasuk PR GitHub Copilot), memakai data dummy sepenuhnya:
+# SQLite in-memory dari phpunit.xml, WhatsApp mati, tanpa kredensial.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: PHPUnit + Vite build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, curl, zip, gd, intl, bcmath, sqlite3, pdo_sqlite
+          tools: composer
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Siapkan .env dummy
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env
+          sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=file/' .env
+          sed -i 's/^SESSION_COOKIE=.*/SESSION_COOKIE=pos_bengkel_ci_session/' .env
+          sed -i 's/^CACHE_STORE=.*/CACHE_STORE=file/' .env
+          sed -i 's/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env
+          sed -i 's/^WHATSAPP_ENABLED=.*/WHATSAPP_ENABLED=false/' .env
+          touch database/database.sqlite
+
+      - name: Install dependensi PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Generate APP_KEY
+        run: php artisan key:generate
+
+      - name: Install dependensi JS
+        run: npm ci --no-audit --no-fund
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Jalankan test
+        run: php artisan test
