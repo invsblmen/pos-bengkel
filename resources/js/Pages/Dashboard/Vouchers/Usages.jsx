@@ -27,7 +27,7 @@ export default function Usages() {
 
     return (
         <>
-            <Head title={`Pemakaian Voucher — ${voucher.code || ''}`} />
+            <Head title={`Pemakaian Voucher: ${voucher.code || ''}`} />
 
             <div className="space-y-6">
                 <div className="flex items-center gap-3">

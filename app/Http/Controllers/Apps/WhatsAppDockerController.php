@@ -284,7 +284,7 @@ class WhatsAppDockerController extends Controller
         return response()->json(['success' => true, 'containers' => $summary], 200);
     }
 
-    // --- Local binary control (non-Docker) ---------------------------------
+    // Local binary control (non-Docker)
     public function localStart(Request $request): JsonResponse
     {
         $bin = $this->localBinaryPath();

@@ -33,10 +33,10 @@ export default function SDMSPkbCreate({ sdms, pkb = null, localContext = {}, qrA
     };
 
     const save = async (payload, mode) => {
-        // Temuan 9.1 — pelindung klik ganda: abaikan pemanggilan selama
+        // Temuan 9.1, pelindung klik ganda: abaikan pemanggilan selama
         // request simpan masih berjalan, supaya satu klik tidak membuat dua PKB.
         if (saving) return false;
-        // Temuan 9.3 — catatan mode edit: `mode` diterima tapi sengaja belum
+        // Temuan 9.3, catatan mode edit: `mode` diterima tapi sengaja belum
         // dipakai untuk membedakan endpoint. Metode update SDMS yang benar
         // (POST dengan id, atau method/endpoint lain) belum terkonfirmasi,
         // jadi edit saat ini masih POST ke endpoint create yang sama.
@@ -57,7 +57,7 @@ export default function SDMSPkbCreate({ sdms, pkb = null, localContext = {}, qrA
         }
     };
 
-    // Temuan 9.4 — Save and Print benar-benar mencetak, dan hanya bila
+    // Temuan 9.4, Save and Print benar-benar mencetak, dan hanya bila
     // simpan berhasil. Sebelumnya onSaveAndPrint === onSave, jadi tombol
     // ini hanya menyimpan tanpa pernah mencetak.
     const saveAndPrint = async (payload, mode) => {

@@ -318,7 +318,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
 
             setOrderItems(list || []);
             if ((!list || list.length === 0) && d && Object.keys(d).length > 0) {
-                setOrderItemsError('Tidak ada item DO untuk fill yang diberikan — respons upstream berisi data tetapi tidak ditemukan array item. Cek Proxy Debug.');
+                setOrderItemsError('Tidak ada item DO untuk fill yang diberikan, respons upstream berisi data tetapi tidak ditemukan array item. Cek Proxy Debug.');
             }
         } catch (err) {
             setOrderItemsError(err.response?.data?.message || err.message || 'Gagal memuat item DO');

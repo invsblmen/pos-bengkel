@@ -227,7 +227,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             <div className="rounded-2xl border border-sky-200 bg-sky-50 p-5 dark:border-sky-900/40 dark:bg-sky-950/20">
                                 <p className="text-sm font-semibold text-sky-900 dark:text-sky-200">Langkah berikutnya: tandai barang diterima</p>
                                 <p className="mt-1 text-sm text-sky-800/80 dark:text-sky-300/80">
-                                    Setelah barang datang dan dicek, ubah status menjadi <strong>Received</strong> lewat tombol Ubah Status di atas — stok sparepart bertambah otomatis.
+                                    Setelah barang datang dan dicek, ubah status menjadi <strong>Received</strong> lewat tombol Ubah Status di atas, stok sparepart bertambah otomatis.
                                     {(purchase.remaining_amount || 0) > 0 && <> Pembayaran sebesar {formatCurrency(purchase.remaining_amount)} juga masih outstanding dan bisa dicatat di bagian Pembayaran di bawah.</>}
                                 </p>
                             </div>
@@ -236,7 +236,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 <div>
                                     <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">Langkah berikutnya: selesaikan pembayaran</p>
                                     <p className="mt-1 text-sm text-amber-800/80 dark:text-amber-300/80">
-                                        Barang sudah diterima. Sisa pembayaran <strong>{formatCurrency(purchase.remaining_amount)}</strong> belum dibayar — catat lewat bagian Pembayaran di bawah.
+                                        Barang sudah diterima. Sisa pembayaran <strong>{formatCurrency(purchase.remaining_amount)}</strong> belum dibayar, catat lewat bagian Pembayaran di bawah.
                                     </p>
                                 </div>
                                 <button

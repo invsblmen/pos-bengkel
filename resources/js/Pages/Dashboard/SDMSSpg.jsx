@@ -737,7 +737,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
     const steps = [
         {
             label: 'Muat & Periksa',
-            desc: detail ? `${items.length} item termuat — periksa qty diterima & rusak` : 'Muat data SPG dari SDMS',
+            desc: detail ? `${items.length} item termuat, periksa qty diterima & rusak` : 'Muat data SPG dari SDMS',
             done: Boolean(detail),
         },
         {
@@ -914,7 +914,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
                                 />
                                 <p className={`text-xs ${suratJalan ? 'text-success-600 dark:text-success-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                                    {suratJalan ? '✓ Sudah terisi — dipakai sebagai nomor dokumen saat submit.' : 'Wajib diisi sebelum Submit SPG (Langkah 3).'}
+                                    {suratJalan ? '✓ Sudah terisi, dipakai sebagai nomor dokumen saat submit.' : 'Wajib diisi sebelum Submit SPG (Langkah 3).'}
                                 </p>
                             </div>
 
@@ -1051,7 +1051,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                             <div>
                                 <CardTitle>Langkah 2 · Bandingkan dengan PS</CardTitle>
-                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Pastikan semua item cocok dengan PS sebelum submit — selisih dan item di luar PS ditandai otomatis.</p>
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Pastikan semua item cocok dengan PS sebelum submit, selisih dan item di luar PS ditandai otomatis.</p>
                             </div>
                             <button
                                 onClick={handleCompare}
@@ -1065,7 +1065,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                     <CardBody>
                         {!detail && (
                             <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
-                                Selesaikan Langkah 1 dulu — tombol Bandingkan aktif setelah data SPG termuat.
+                                Selesaikan Langkah 1 dulu, tombol Bandingkan aktif setelah data SPG termuat.
                             </div>
                         )}
 

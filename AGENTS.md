@@ -153,3 +153,17 @@ integrasi SDMS (sistem dealer Honda) lewat proxy.
   dibutuhkan fitur, dengan nilai placeholder aman.
 - Mengarang data, angka, atau status fitur di dokumen/PR — laporkan
   hanya yang terverifikasi dari kode atau hasil test.
+
+## Anti-slop (filter UI/teks/komentar)
+
+Untuk pekerjaan UI, teks antarmuka, atau komentar kode, terapkan
+filter anti-slop (adopsi miqdadbadjuber/anti-slop): arah visual
+tetap dari `DESIGN.md`, filter ini menolak teknik tanpa tujuan.
+Ringkasnya: tanpa data/angka/klaim karangan, tanpa tombol atau
+tautan mati, state kosong/loading/error wajib, kontras WCAG AA,
+keyboard dan fokus terlihat, viewport tidak memblokir zoom,
+`cursor: pointer` untuk elemen interaktif, gerak menghormati
+`prefers-reduced-motion`, tanpa em dash di teks antarmuka, komentar
+kode pendek dan menjelaskan mengapa (bukan mengulang kode).
+Sebelum menyerahkan, jalankan build/test dan laporkan bukti
+verifikasinya; jangan menyatakan selesai tanpa menjalankannya.

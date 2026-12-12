@@ -36,7 +36,7 @@ const prettyBody = (body) => {
 export default function SDMSProxyLab({ qrAgent = {} }) {
     const presets = useMemo(() => [
         {
-            label: 'QR Code — checkQrCode (POST)',
+            label: 'QR Code: checkQrCode (POST)',
             method: 'POST',
             path: 'reception/qrcode/checkQrCode',
             query: '',
@@ -57,7 +57,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
             ].join('\n'),
         },
         {
-            label: 'Cari Kendaraan — vehicleidentification (GET)',
+            label: 'Cari Kendaraan: vehicleidentification (GET)',
             method: 'GET',
             path: 'reception/vehicleidentification',
             query: 'page=1\nsize=10\nfilterData={"vehiclenumber":"AG 8778","SearchType":"Old","IdTypePkb":1}',
@@ -65,7 +65,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
             body: '',
         },
         {
-            label: 'Tanggal Faktur — GetDateBuy (GET)',
+            label: 'Tanggal Faktur: GetDateBuy (GET)',
             method: 'GET',
             path: 'reception/vehicleidentification/GetDateBuy',
             query: 'idmachine=JM01E1229887\nidframe=JM0115MK230878',
@@ -73,7 +73,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
             body: '',
         },
         {
-            label: 'Warna — lov/color (GET)',
+            label: 'Warna: lov/color (GET)',
             method: 'GET',
             path: 'lov/color',
             query: 'idVehicleType=LNL',
@@ -115,7 +115,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                 try {
                     jsonBody = body.trim() ? JSON.parse(body) : {};
                 } catch {
-                    setResult({ error: 'Body JSON tidak valid — periksa lagi sebelum mengirim.' });
+                    setResult({ error: 'Body JSON tidak valid, periksa lagi sebelum mengirim.' });
                     setSending(false);
                     return;
                 }
@@ -163,7 +163,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                     <p className="mt-1 text-sm text-slate-500">
                         Halaman diagnostik lokal. Request diteruskan lewat proxy aplikasi ke SDMS asli dengan sesi yang
                         sedang aktif, dan respons mentahnya ditampilkan apa adanya. Hanya endpoint yang sudah masuk
-                        allowlist <code>/api/docs-proxy</code> yang bisa dipanggil — di luar itu hasilnya 404.
+                        allowlist <code>/api/docs-proxy</code> yang bisa dipanggil, di luar itu hasilnya 404.
                         Hati-hati: endpoint tulis (POST/PUT/DELETE) benar-benar dijalankan di SDMS.
                     </p>
                 </div>

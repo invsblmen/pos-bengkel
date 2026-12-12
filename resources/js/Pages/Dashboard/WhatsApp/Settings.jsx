@@ -199,7 +199,7 @@ export default function Settings({ setting }) {
                             value={data.api_password}
                             onChange={(e) => setData("api_password", e.target.value)}
                             errors={errors?.api_password}
-                            placeholder={setting?.has_password ? "•••••••• (tersimpan — kosongkan bila tidak diubah)" : "Belum diatur"}
+                            placeholder={setting?.has_password ? "•••••••• (tersimpan, kosongkan bila tidak diubah)" : "Belum diatur"}
                         />
                     </div>
                 </div>

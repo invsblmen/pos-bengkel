@@ -293,7 +293,7 @@ const parseLovList = parseLovColors;
 
 // Cache respons LOV per sesi halaman: daftar wilayah/tipe bersifat
 // statis dan sering diminta berulang (pemilik + pembawa, masuk ulang
-// langkah, rantai yang sama) — tanpa cache tiap permintaan adalah
+// langkah, rantai yang sama), tanpa cache tiap permintaan adalah
 // perjalanan baru browser -> proxy -> SDMS yang terasa sebagai delay.
 const lovCache = new Map();
 const fetchLov = (level, idparent = '') => {
@@ -310,7 +310,7 @@ const fetchLov = (level, idparent = '') => {
 };
 
 // Respons LOV/customername: daftar { Key: idCustomer, Value: pasangan
-// name1/name2/fullname } — Value-nya objek bersarang, bukan string polos.
+// name1/name2/fullname }, Value-nya objek bersarang, bukan string polos.
 // Bentuknya terverifikasi dari SDMS pada Des 2026.
 const parseCustomerNameResults = (payload) => {
     if (typeof payload === 'string') {
@@ -365,7 +365,7 @@ const parseCustomerNameResults = (payload) => {
     }).filter((item) => item.idCustomer && item.fullname);
 };
 
-// Respons customertab1 (CustomerTab1VM): satu record konsumen lengkap —
+// Respons customertab1 (CustomerTab1VM): satu record konsumen lengkap,
 // nama, alamat, NIK, tanggal lahir, HP, email, CustType, GUID
 // province/city/district/village, plus record pembawa di dalamnya.
 // Email placeholder SDMS ("null"/"0"/"S") dianggap kosong.
@@ -848,7 +848,7 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
                 },
             }));
         } catch (error) {
-            // Temuan 9.5 — lookup yang gagal (mis. sesi SDMS kedaluwarsa)
+            // Temuan 9.5, lookup yang gagal (mis. sesi SDMS kedaluwarsa)
             // sebelumnya diam saja karena hanya ada try/finally tanpa catch.
             toast.error(error.response?.data?.message || 'Gagal mengambil data kendaraan dari SDMS');
         } finally {
@@ -1037,7 +1037,7 @@ export function ConsumerStep({ data, setData, errors }) {
     const loadChainFor = async (chain, region) => {
         if (!region?.province) return;
         // Semua idparent sudah diketahui dari record, jadi ketiga level
-        // dimuat sejajar — tidak menunggu berurutan satu per satu.
+        // dimuat sejajar, tidak menunggu berurutan satu per satu.
         const jobs = [chain.load('city', region.province)];
         if (region.city) jobs.push(chain.load('district', region.city));
         if (region.district) jobs.push(chain.load('village', region.district));
@@ -1066,7 +1066,7 @@ export function ConsumerStep({ data, setData, errors }) {
     }, []);
 
     // Nilai wilayah pembawa bisa terisi tanpa interaksi dropdown
-    // pembawa — dari centang "sama dengan pemilik" atau dari record
+    // pembawa, dari centang "sama dengan pemilik" atau dari record
     // pembawa konsumen. Daftar opsi kota/kecamatan/desanya harus ikut
     // dimuat, kalau tidak dropdown tampil kosong walau nilainya ada.
     const carrierChainKey = useRef('');
@@ -1236,7 +1236,7 @@ export function ConsumerStep({ data, setData, errors }) {
 
     // Sama seperti SDMS: bila kendaraan di Step 1 dipilih dari
     // saran/QR, identitas pemiliknya ikut terbawa dan Data Konsumen di
-    // langkah ini langsung dimuat dari customertab1 — lewat idcustomer
+    // langkah ini langsung dimuat dari customertab1, lewat idcustomer
     // bila ada, atau lewat NIK (LOV/nik) sebagai cadangan untuk hasil
     // pencarian nopol yang idcustomer-nya kosong. Hanya berjalan bila
     // Data Pemilik masih kosong, jadi pilihan manual tidak ditimpa.
@@ -1725,7 +1725,7 @@ const mapCadRow = (row, previous) => {
 
 // Combobox kode part CAD: opsi dimuat sekali per baris dari
 // GET lov/RemPartAvailable (param kosong, vehicleType=kode tipe,
-// idcategory=kategori baris) — persis panggilan tab CAD SDMS, yang
+// idcategory=kategori baris), persis panggilan tab CAD SDMS, yang
 // responsnya berisi daftar part tersedia per kategori (Key = kode
 // part, Value = "KODE - NAMA"). Opsi datalist memakai Key sebagai
 // value sehingga pilihan mengisi kode part saja; ketik bebas tetap
@@ -2086,7 +2086,7 @@ export function JobsStep({ data, setData }) {
                     {job.parts?.length > 0 && <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs text-slate-500"><tr><th></th><th className="text-left">Parts</th><th>Qty</th><th>Avs</th><th>HET</th><th>Disc</th><th>Total</th><th></th></tr></thead><tbody>{job.parts.map((part, partIndex) => {
                         const total = Math.max(0, Number(part.qty || 0) * Number(part.het || 0) - Number(part.discount || 0));
                         const partKey = `${index}:${partIndex}`;
-                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><div className="min-w-52"><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onFocus={() => { if ((partOptions[partKey] || []).length) setPartListOpen((current) => ({ ...current, [partKey]: true })); }} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" />{partSearching[partKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari part di SDMS...</span>}{partListOpen[partKey] && (partOptions[partKey] || []).length > 0 && <ul className="mt-1 max-h-56 overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">{(partOptions[partKey] || []).map((option) => { const namePart = (option.Value || '').includes(' - ') ? option.Value.split(' - ').slice(1).join(' - ') : (option.name || option.Value || ''); return <li key={option.Key}><button type="button" className="block w-full px-3 py-2 text-left hover:bg-success-50 dark:hover:bg-slate-800" onMouseDown={(e) => e.preventDefault()} onClick={() => pickPart(index, partIndex, part, option)}><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{option.Key} — {namePart}</span><span className="block text-xs text-slate-500">{option.detailLoading ? 'Memuat stok & harga...' : option.het !== undefined ? `Stok: ${option.available ?? 0} \u2022 HET ${formatRupiah(option.het)}${option.blackList ? ' \u2022 BLACKLIST' : ''}` : 'Stok: -'}</span></button></li>; })}</ul>}</div></td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : part.available}</td><td className="text-right">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
+                        return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><div className="min-w-52"><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onFocus={() => { if ((partOptions[partKey] || []).length) setPartListOpen((current) => ({ ...current, [partKey]: true })); }} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" />{partSearching[partKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari part di SDMS...</span>}{partListOpen[partKey] && (partOptions[partKey] || []).length > 0 && <ul className="mt-1 max-h-56 overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">{(partOptions[partKey] || []).map((option) => { const namePart = (option.Value || '').includes(' - ') ? option.Value.split(' - ').slice(1).join(' - ') : (option.name || option.Value || ''); return <li key={option.Key}><button type="button" className="block w-full px-3 py-2 text-left hover:bg-success-50 dark:hover:bg-slate-800" onMouseDown={(e) => e.preventDefault()} onClick={() => pickPart(index, partIndex, part, option)}><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{option.Key} : {namePart}</span><span className="block text-xs text-slate-500">{option.detailLoading ? 'Memuat stok & harga...' : option.het !== undefined ? `Stok: ${option.available ?? 0} \u2022 HET ${formatRupiah(option.het)}${option.blackList ? ' \u2022 BLACKLIST' : ''}` : 'Stok: -'}</span></button></li>; })}</ul>}</div></td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : part.available}</td><td className="text-right">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
                     })}</tbody></table></div>}
                 </div>
                 );
@@ -2427,7 +2427,7 @@ export default function PkbCreateForm({
     // reception/Cad/insertCadPrint membuat record CAD dan membalas
     // idmpmcad, (3) PDF print_CAD/CetakCAD dibuka untuk dicetak.
     // Kode part terpilih dikirim sebagai singleValuePart berbentuk
-    // OBJEK { Key, Value } seperti model SDMS — string kode polos
+    // OBJEK { Key, Value } seperti model SDMS, string kode polos
     // membuat server SDMS membalas HTTP 500.
     const buildCadDraft = () => {
         const v = data.vehicle || {};
@@ -2793,7 +2793,7 @@ export default function PkbCreateForm({
         return Object.keys(nextErrors).length === 0;
     };
 
-    // Temuan 9.2 — saat submit, validasi semua langkah yang punya field
+    // Temuan 9.2, saat submit, validasi semua langkah yang punya field
     // wajib (0 kendaraan, 1 pemilik/pembawa, 2 LCR), bukan hanya langkah
     // yang sedang aktif. Kalau ada yang kosong, lompat ke langkah pertama
     // yang bermasalah supaya user langsung melihat field-nya.
@@ -2896,7 +2896,7 @@ export default function PkbCreateForm({
             {createdPkb && <div className={`rounded-2xl border p-4 text-sm ${createdPkb.cancelled ? 'border-slate-300 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-900' : 'border-success-200 bg-success-50 text-success-900 dark:border-success-900 dark:bg-success-950/40 dark:text-success-200'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p className="font-bold">{createdPkb.cancelled ? 'PKB sudah dibatalkan di SDMS' : 'PKB terbit di SDMS'}{createdPkb.noPkb ? ` — ${createdPkb.noPkb}` : ''}</p>
+                        <p className="font-bold">{createdPkb.cancelled ? 'PKB sudah dibatalkan di SDMS' : 'PKB terbit di SDMS'}{createdPkb.noPkb ? `: ${createdPkb.noPkb}` : ''}</p>
                         <p className="mt-0.5 text-xs opacity-80">IdPkb: {createdPkb.idPkb}{createdPkb.note ? ` • Catatan SDMS: ${createdPkb.note}` : ''}</p>
                     </div>
                     {!createdPkb.cancelled && <button type="button" onClick={cancelFinalPkb} disabled={cancellingPkb} className="rounded-xl border border-red-300 bg-white px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-60 dark:border-red-900 dark:bg-slate-950">{cancellingPkb ? 'Membatalkan...' : 'Batalkan PKB'}</button>}

@@ -363,7 +363,7 @@ export default function VoucherForm({ data, setData, errors, parts = [], partCat
                                     </div>
                                     {preview.voucher && (
                                         <div className="text-xs text-slate-600 dark:text-slate-400">
-                                            {preview.voucher.code} — {preview.voucher.discount_type === 'percent' ? `${preview.voucher.discount_value}%` : `Rp ${Number(preview.voucher.discount_value).toLocaleString('id-ID')}`}
+                                            {preview.voucher.code} : {preview.voucher.discount_type === 'percent' ? `${preview.voucher.discount_value}%` : `Rp ${Number(preview.voucher.discount_value).toLocaleString('id-ID')}`}
                                         </div>
                                     )}
                                 </div>

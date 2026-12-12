@@ -104,7 +104,7 @@ export default function VoucherInput({ value = '', onChange, availableVouchers =
                             >
                                 <div className="flex justify-between items-center">
                                     <div>
-                                        <div className="font-semibold text-sm">{v.code} — {v.name}</div>
+                                        <div className="font-semibold text-sm">{v.code} : {v.name}</div>
                                         <div className="text-xs text-slate-500">{v.scope || '-'} • {v.starts_at ? new Date(v.starts_at).toLocaleDateString() : '-'} → {v.ends_at ? new Date(v.ends_at).toLocaleDateString() : '-'}</div>
                                     </div>
                                     <div className="text-sm font-bold text-success-600">{v.discount_type === 'percent' ? `${v.discount_value}%` : `Rp ${Number(v.discount_value || 0).toLocaleString()}`}</div>
