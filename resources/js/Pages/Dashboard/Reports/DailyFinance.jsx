@@ -104,7 +104,7 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                             </div>
                         </div>
 
-                        <form onSubmit={submitFilter} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
+                        <form onSubmit={submitFilter} className="rounded-2xl border border-white/15 bg-white/10 p-4">
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
                                 <div>
                                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-white/70">Tanggal</label>

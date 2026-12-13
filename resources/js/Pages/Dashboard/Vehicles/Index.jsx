@@ -136,7 +136,7 @@ export default function Index({ vehicles, filters, stats }) {
                 <div className="relative space-y-2">
                     <div className="text-2xl font-bold text-white">{vehicle.plate_number}</div>
                     <div className="flex items-center gap-2">
-                        <span className="inline-block rounded-lg bg-white/20 px-3 py-1 text-sm font-semibold text-white backdrop-blur-sm">{vehicle.brand}</span>
+                        <span className="inline-block rounded-lg bg-white/20 px-3 py-1 text-sm font-semibold text-white">{vehicle.brand}</span>
                         <span className="text-sm text-white/80">{vehicle.model}</span>
                     </div>
                     {vehicle.transmission_type && (

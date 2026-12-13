@@ -77,7 +77,7 @@ export default function Create({ customers }) {
                     <div className="absolute right-0 top-0 h-64 w-64 -translate-y-1/3 translate-x-1/3 rounded-full bg-white/10"></div>
                     <div className="relative flex items-center justify-between">
                         <div className="flex items-center gap-4">
-                            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm">
+                            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20">
                                 <IconCar size={32} className="text-white" />
                             </div>
                             <div>
@@ -91,7 +91,7 @@ export default function Create({ customers }) {
                         </div>
                         <Link
                             href={route('vehicles.index')}
-                            className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/30"
+                            className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/30"
                         >
                             <IconArrowLeft size={18} />
                             Kembali
