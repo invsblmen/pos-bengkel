@@ -30,6 +30,14 @@ class WhatsAppWebhookController extends Controller
         $signature = (string) $request->header('X-Hub-Signature-256', '');
         $signatureValid = $this->isValidSignature($rawBody, $signature);
 
+        // Tolak sebelum simpan/siaran: pengirim tanpa secret sah tidak
+        // boleh menulis log webhook atau memicu broadcast.
+        if (config('whatsapp.webhook.verify_signature', true) && !$signatureValid) {
+            return response()->json([
+                'message' => 'Invalid webhook signature.',
+            ], 401);
+        }
+
         $webhookEvent = WhatsAppWebhookEvent::create([
             'event' => (string) $request->input('event', 'unknown'),
             'device_id' => $request->input('device_id'),
@@ -40,12 +48,6 @@ class WhatsAppWebhookController extends Controller
         ]);
 
         event(new WhatsAppWebhookReceived($webhookEvent));
-
-        if (config('whatsapp.webhook.verify_signature', true) && !$signatureValid) {
-            return response()->json([
-                'message' => 'Invalid webhook signature.',
-            ], 401);
-        }
 
         return response()->json([
             'status' => 'ok',

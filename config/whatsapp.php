@@ -21,7 +21,8 @@ return [
     ],
 
     'webhook' => [
-        'secret' => env('WHATSAPP_WEBHOOK_SECRET', 'secret'),
+        // Tanpa nilai bawaan: secret kosong membuat webhook gagal tertutup.
+        'secret' => env('WHATSAPP_WEBHOOK_SECRET'),
         'verify_signature' => env('WHATSAPP_WEBHOOK_VERIFY_SIGNATURE', true),
     ],
 
