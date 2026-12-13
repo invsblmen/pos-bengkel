@@ -22,28 +22,32 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-slate-900">Profile Information</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                    Informasi Profil
+                </h2>
 
-                <p className="mt-1 text-sm text-slate-600">
-                    Update your account's profile information and email address.
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Perbarui nama dan alamat email akunmu.
                 </p>
             </header>
 
-            <form onSubmit={submit} className="mt-6 space-y-6">
+            <form onSubmit={submit} className="mt-6 space-y-5">
                 <div>
-                    <InputLabel htmlFor="name" value="Name" />
+                    <InputLabel htmlFor="name" value="Nama" />
 
                     <TextInput
                         id="name"
-                        className="mt-1 block w-full"
+                        className="mt-1.5 block w-full"
                         value={data.name}
                         onChange={(e) => setData('name', e.target.value)}
                         required
                         isFocused
                         autoComplete="name"
+                        aria-invalid={errors.name ? true : undefined}
+                        aria-describedby={errors.name ? 'name-error' : undefined}
                     />
 
-                    <InputError className="mt-2" message={errors.name} />
+                    <InputError id="name-error" className="mt-2" message={errors.name} />
                 </div>
 
                 <div>
@@ -52,40 +56,44 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                     <TextInput
                         id="email"
                         type="email"
-                        className="mt-1 block w-full"
+                        className="mt-1.5 block w-full"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
                         required
                         autoComplete="username"
+                        aria-invalid={errors.email ? true : undefined}
+                        aria-describedby={errors.email ? 'email-error' : undefined}
                     />
 
-                    <InputError className="mt-2" message={errors.email} />
+                    <InputError id="email-error" className="mt-2" message={errors.email} />
                 </div>
 
                 {mustVerifyEmail && user.email_verified_at === null && (
-                    <div>
-                        <p className="text-sm mt-2 text-slate-800">
-                            Your email address is unverified.
+                    <div className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 dark:border-warning-900 dark:bg-warning-950/50">
+                        <p className="text-sm text-warning-800 dark:text-warning-400">
+                            Alamat emailmu belum terverifikasi.{' '}
                             <Link
                                 href={route('verification.send')}
                                 method="post"
                                 as="button"
-                                className="underline text-sm text-slate-600 hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                className="inline-flex min-h-10 items-center rounded-lg px-1 font-medium underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-primary-500/25"
                             >
-                                Click here to re-send the verification email.
+                                Kirim ulang email verifikasi
                             </Link>
                         </p>
 
                         {status === 'verification-link-sent' && (
-                            <div className="mt-2 font-medium text-sm text-green-600">
-                                A new verification link has been sent to your email address.
+                            <div role="status" className="mt-2 text-sm font-medium text-success-700 dark:text-success-400">
+                                Tautan verifikasi baru sudah dikirim ke alamat emailmu.
                             </div>
                         )}
                     </div>
                 )}
 
                 <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
+                    <PrimaryButton disabled={processing}>
+                        {processing ? 'Menyimpan...' : 'Simpan'}
+                    </PrimaryButton>
 
                     <Transition
                         show={recentlySuccessful}
@@ -94,7 +102,9 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-slate-600">Saved.</p>
+                        <p role="status" className="text-sm font-medium text-success-700 dark:text-success-400">
+                            Tersimpan.
+                        </p>
                     </Transition>
                 </div>
             </form>

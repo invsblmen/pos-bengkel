@@ -60,14 +60,14 @@ export default function LinkItem({
 
     const baseClasses = `
         flex items-center gap-3
-        transition-all duration-200
+        transition-colors duration-200
         text-slate-600 dark:text-slate-400
         relative group
     `;
 
     const activeClasses = isActive
-        ? "bg-primary-50 dark:bg-primary-950/50 text-primary-700 dark:text-primary-400 border-l-[3px] border-primary-500"
-        : "hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200 border-l-[3px] border-transparent";
+        ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-50 border-l-[3px] border-primary-500"
+        : "hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-50 border-l-[3px] border-transparent";
 
     if (sidebarOpen) {
         if (isStaticOrExternal) {
@@ -95,7 +95,7 @@ export default function LinkItem({
                         title={isFav ? "Remove from favorites" : "Add to favorites"}
                     >
                         {isFav ? (
-                            <IconHeartFilled size={16} className="text-red-500" />
+                            <IconHeartFilled size={16} className="text-danger-500" />
                         ) : (
                             <IconHeart size={16} className="text-slate-400" />
                         )}
@@ -129,7 +129,7 @@ export default function LinkItem({
                     title={isFav ? "Remove from favorites" : "Add to favorites"}
                 >
                     {isFav ? (
-                        <IconHeartFilled size={16} className="text-red-500" />
+                        <IconHeartFilled size={16} className="text-danger-500" />
                     ) : (
                         <IconHeart size={16} className="text-slate-400" />
                     )}
@@ -147,10 +147,10 @@ export default function LinkItem({
                 rel={rel}
                 className={`
                 w-full flex justify-center py-3
-                transition-all duration-200
+                transition-colors duration-200
                 ${
                     isActive
-                        ? "text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/50"
+                        ? "text-slate-900 dark:text-slate-50 bg-slate-100 dark:bg-slate-800"
                         : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                 }
                 relative group
@@ -161,7 +161,7 @@ export default function LinkItem({
             >
                 {icon}
                 {isFav && (
-                    <IconHeartFilled size={12} className="absolute top-1 right-1 text-red-500" />
+                    <IconHeartFilled size={12} className="absolute top-1 right-1 text-danger-500" />
                 )}
             </a>
         );
@@ -175,10 +175,10 @@ export default function LinkItem({
             rel={rel}
             className={`
                 w-full flex justify-center py-3
-                transition-all duration-200
+                transition-colors duration-200
                 ${
                     isActive
-                        ? "text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/50"
+                        ? "text-slate-900 dark:text-slate-50 bg-slate-100 dark:bg-slate-800"
                         : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                 }
                 relative group
@@ -189,7 +189,7 @@ export default function LinkItem({
         >
             {icon}
             {isFav && (
-                <IconHeartFilled size={12} className="absolute top-1 right-1 text-red-500" />
+                <IconHeartFilled size={12} className="absolute top-1 right-1 text-danger-500" />
             )}
         </Link>
     );

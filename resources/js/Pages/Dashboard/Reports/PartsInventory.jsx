@@ -22,11 +22,11 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
             <div className="space-y-6">
                 {/* Header */}
                 <div>
-                    <h1 className="text-3xl font-bold">
+                    <h1 className="text-2xl font-semibold tracking-tight">
                         Laporan Inventori Sparepart
                     </h1>
-                    <p className="text-slate-600 dark:text-slate-400">
-                        Analisis stok dan nilai inventori sparepart
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        Analisis stok dan nilai inventori sparepart.
                     </p>
                 </div>
 
@@ -67,7 +67,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                             <IconAlertTriangle
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-red-500"
+                                className="text-danger-600 dark:text-danger-300"
                             />
                         </CardBody>
                     </Card>
@@ -79,20 +79,20 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                         <div className="flex gap-2">
                             <button
                                 onClick={() => handleStatusChange("all")}
-                                className={`px-4 py-2 rounded-lg transition ${
+                                className={`min-h-10 rounded-lg px-4 py-2 text-sm font-medium transition ${
                                     selectedStatus === "all"
-                                        ? "bg-blue-500 text-white"
-                                        : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200"
+                                        ? "bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-900"
+                                        : "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 }`}
                             >
                                 Semua
                             </button>
                             <button
                                 onClick={() => handleStatusChange("low")}
-                                className={`px-4 py-2 rounded-lg transition ${
+                                className={`min-h-10 rounded-lg px-4 py-2 text-sm font-medium transition ${
                                     selectedStatus === "low"
-                                        ? "bg-red-500 text-white"
-                                        : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200"
+                                        ? "bg-danger-600 text-white"
+                                        : "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 }`}
                             >
                                 Stok Rendah
@@ -104,12 +104,12 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                 {/* Parts Table */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>Daftar Sparepart</CardTitle>
+                        <CardTitle>Sparepart mana yang stoknya perlu diperhatikan?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b">
+                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                     <tr>
                                         <th scope="col" className="text-left py-3 px-4 font-semibold">
                                             Nama Sparepart
@@ -121,7 +121,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                             Stok
                                         </th>
                                         <th scope="col" className="text-center py-3 px-4 font-semibold">
-                                            Level Reorder
+                                            Batas Pesan Ulang
                                         </th>
                                         <th scope="col" className="text-right py-3 px-4 font-semibold">
                                             Harga Satuan
@@ -134,14 +134,14 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                     {parts.length > 0 ? (
                                         parts.map((part) => (
                                             <tr
                                                 key={part.id}
-                                                className={`hover:bg-slate-50 dark:hover:bg-slate-900 ${
+                                                className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
                                                     part.status === "low"
-                                                        ? "bg-red-50 dark:bg-red-900/20"
+                                                        ? "bg-danger-50 dark:bg-danger-900/20"
                                                         : ""
                                                 }`}
                                             >
@@ -154,7 +154,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                                 <td className="py-3 px-4 text-center font-semibold">
                                                     {part.stock}
                                                 </td>
-                                                <td className="py-3 px-4 text-center text-slate-600">
+                                                <td className="py-3 px-4 text-center text-slate-600 dark:text-slate-300">
                                                     {part.reorder_level}
                                                 </td>
                                                 <td className="py-3 px-4 text-right">
@@ -169,11 +169,11 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                                 </td>
                                                 <td className="py-3 px-4 text-center">
                                                     {part.status === "low" ? (
-                                                        <span className="inline-block px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">
+                                                        <span className="inline-block rounded-md border border-danger-200 bg-danger-100 px-2.5 py-1 text-xs font-medium text-danger-700 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-300">
                                                             Rendah
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                                        <span className="inline-block px-2.5 py-1 bg-success-100 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50 rounded-md text-xs font-medium">
                                                             Normal
                                                         </span>
                                                     )}
@@ -184,9 +184,9 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                         <tr>
                                             <td
                                                 colSpan="7"
-                                                className="py-6 text-center text-slate-500"
+                                                className="py-6 text-center text-slate-500 dark:text-slate-400"
                                             >
-                                                Tidak ada data
+                                                {selectedStatus === "low" ? "Tidak ada sparepart dengan stok rendah." : "Belum ada data sparepart."}
                                             </td>
                                         </tr>
                                     )}

@@ -26,7 +26,7 @@ export default function DashboardLayout({ children }) {
 
     return (
         <DashboardLayoutContext.Provider value={true}>
-            <div className="h-screen overflow-hidden flex bg-slate-100 dark:bg-slate-950 transition-colors duration-200">
+            <div className="h-screen overflow-hidden flex bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
                 <Sidebar sidebarOpen={sidebarOpen} />
                 <div className="flex-1 flex flex-col h-screen overflow-hidden">
                     <Navbar
@@ -44,10 +44,11 @@ export default function DashboardLayout({ children }) {
                                     success: { duration: 3000, ariaProps: { role: "status", "aria-live": "polite" } },
                                     error: { duration: 8000, ariaProps: { role: "alert", "aria-live": "assertive" } },
                                     style: {
-                                        background: darkMode ? "#1e293b" : "#fff",
-                                        color: darkMode ? "#f1f5f9" : "#1e293b",
-                                        border: `1px solid ${darkMode ? "#334155" : "#e2e8f0"}`,
-                                        borderRadius: "12px",
+                                        background: darkMode ? "#18181b" : "#fff",
+                                        color: darkMode ? "#fafafa" : "#18181b",
+                                        border: `1px solid ${darkMode ? "#27272a" : "#e4e4e7"}`,
+                                        borderRadius: "8px",
+                                        boxShadow: "0 8px 24px rgba(9, 9, 11, 0.12)",
                                     },
                                 }}
                             />

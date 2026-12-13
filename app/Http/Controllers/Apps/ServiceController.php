@@ -71,7 +71,13 @@ class ServiceController extends Controller
                         'incentive_percentage' => (float) $incentive->incentive_percentage,
                     ];
                 })->values(),
-                'created_at' => $service->created_at,
+                'vehicle_types' => $service->vehicleTypes()->get(['vehicle_types.id', 'brand', 'model', 'variant', 'year_from', 'year_to']),
+            'vehicle_prices' => $service->vehiclePrices()->with('vehicleType:id,brand,model,variant,year_from,year_to')->get()->map(fn ($price) => [
+                'vehicle_type_id' => $price->vehicle_type_id,
+                'price' => (int) $price->price,
+                'vehicle_type' => $price->vehicleType,
+            ])->values(),
+            'created_at' => $service->created_at,
                 'updated_at' => $service->updated_at,
             ];
         });
@@ -118,6 +124,11 @@ class ServiceController extends Controller
             'mechanic_incentives' => 'nullable|array',
             'mechanic_incentives.*.mechanic_id' => 'required|exists:mechanics,id',
             'mechanic_incentives.*.incentive_percentage' => 'required|numeric|min:0|max:100',
+            'vehicle_type_ids' => 'nullable|array',
+            'vehicle_type_ids.*' => 'exists:vehicle_types,id',
+            'vehicle_prices' => 'nullable|array',
+            'vehicle_prices.*.vehicle_type_id' => 'required|exists:vehicle_types,id',
+            'vehicle_prices.*.price' => 'required|integer|min:0',
         ]);
 
         $hasWarranty = (bool) ($validated['has_warranty'] ?? false);
@@ -137,7 +148,7 @@ class ServiceController extends Controller
         $data = [
             'service_category_id' => $validated['service_category_id'],
             'title' => $validated['name'],
-            'description' => $validated['description'],
+            'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
             'est_time_minutes' => $validated['duration'],
             'complexity_level' => $this->mapComplexityLevel($validated['complexity_level']),
@@ -153,6 +164,7 @@ class ServiceController extends Controller
 
         $service = Service::create($data);
         $this->syncPricingAndIncentives($service, $validated);
+        $this->syncVehicleCatalog($service, $validated);
 
         // Broadcast service created event
         $service->loadMissing('category');
@@ -236,6 +248,11 @@ class ServiceController extends Controller
             'mechanic_incentives' => 'nullable|array',
             'mechanic_incentives.*.mechanic_id' => 'required|exists:mechanics,id',
             'mechanic_incentives.*.incentive_percentage' => 'required|numeric|min:0|max:100',
+            'vehicle_type_ids' => 'nullable|array',
+            'vehicle_type_ids.*' => 'exists:vehicle_types,id',
+            'vehicle_prices' => 'nullable|array',
+            'vehicle_prices.*.vehicle_type_id' => 'required|exists:vehicle_types,id',
+            'vehicle_prices.*.price' => 'required|integer|min:0',
         ]);
 
         $hasWarranty = (bool) ($validated['has_warranty'] ?? false);
@@ -255,7 +272,7 @@ class ServiceController extends Controller
         $data = [
             'service_category_id' => $validated['service_category_id'],
             'title' => $validated['name'],
-            'description' => $validated['description'],
+            'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
             'est_time_minutes' => $validated['duration'],
             'complexity_level' => $this->mapComplexityLevel($validated['complexity_level']),
@@ -270,6 +287,7 @@ class ServiceController extends Controller
 
         $service->update($data);
         $this->syncPricingAndIncentives($service, $validated);
+        $this->syncVehicleCatalog($service, $validated);
 
         // Refresh service to broadcast updated data with relationships
         $service->refresh();
@@ -282,6 +300,24 @@ class ServiceController extends Controller
         );
 
         return $this->jsonOrRedirect('services.index', [], 'Layanan berhasil diperbarui', $service->toArray());
+    }
+
+    // Kesesuaian tipe motor dan harga khusus per tipe; kunci yang tidak
+    // dikirim tidak disentuh, array kosong mengosongkan.
+    private function syncVehicleCatalog(Service $service, array $validated): void
+    {
+        if (array_key_exists('vehicle_type_ids', $validated)) {
+            $service->vehicleTypes()->sync($validated['vehicle_type_ids'] ?? []);
+        }
+        if (array_key_exists('vehicle_prices', $validated)) {
+            $service->vehiclePrices()->delete();
+            foreach (collect($validated['vehicle_prices'] ?? [])->unique('vehicle_type_id') as $row) {
+                $service->vehiclePrices()->create([
+                    'vehicle_type_id' => $row['vehicle_type_id'],
+                    'price' => (int) $row['price'],
+                ]);
+            }
+        }
     }
 
     public function destroy(Service $service)

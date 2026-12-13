@@ -183,14 +183,14 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                     <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
                         <Link
                             href={route("service-orders.show", order?.id)}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                         >
                             <IconArrowLeft size={18} />
                             Kembali ke detail
                         </Link>
 
                         <div className="flex items-center gap-2">
-                            <div className="flex bg-slate-200 dark:bg-slate-800 rounded-xl p-1">
+                            <div className="flex bg-slate-200 dark:bg-slate-800 rounded-lg p-1">
                                 <button
                                     type="button"
                                     onClick={() => setPrintMode("invoice")}
@@ -244,7 +244,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                             <button
                                 type="button"
                                 onClick={handlePrint}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-sm font-semibold text-white shadow-lg shadow-primary-500/30 transition-colors"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-500 hover:bg-primary-600 text-sm font-semibold text-white shadow-lg shadow-primary-500/30 transition-colors"
                             >
                                 <IconPrinter size={18} />
                                 Cetak
@@ -254,7 +254,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
 
                     {(activePrintMode === "thermal80" || activePrintMode === "thermal58") && (
                         <div className="flex justify-center print:block">
-                            <div className="bg-white rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl p-4 print:shadow-none print:border-0 print:p-0 print:rounded-none">
+                            <div className="bg-white rounded-xl border border-slate-200 dark:border-slate-700 shadow-xl p-4 print:shadow-none print:border-0 print:p-0 print:rounded-none">
                                 {activePrintMode === "thermal80" ? (
                                     <ThermalReceipt
                                         transaction={thermalPayload}
@@ -283,7 +283,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
 
                     {activePrintMode === "work_order" && (
                         <div
-                            className="service-order-print-sheet work-order-sheet mx-auto max-w-5xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:shadow-none print:border-0 print:rounded-none print:max-w-none"
+                            className="service-order-print-sheet work-order-sheet mx-auto max-w-5xl bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:shadow-none print:border-0 print:rounded-none print:max-w-none"
                         >
                             <div className="bg-gradient-to-r from-success-600 to-teal-700 px-6 py-6 text-white print:bg-white print:text-black print:border-b print:border-black print:px-0 print:py-2">
                                 <div className="flex flex-wrap items-start justify-between gap-4 print:flex-nowrap print:gap-2">
@@ -356,14 +356,14 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                 {hasWorkOrderSideInfo && (
                                 <div className="space-y-4 print:space-y-2">
                                     {order?.maintenance_type && (
-                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 print:p-2.5">
+                                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 print:p-2.5">
                                             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Jenis Pekerjaan</p>
                                             <p className="text-sm font-medium text-slate-700 dark:text-slate-300 print:text-xs">{order.maintenance_type}</p>
                                         </div>
                                     )}
 
                                     {order?.next_service_km && (
-                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 print:p-2.5">
+                                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 print:p-2.5">
                                             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Tindak Lanjut</p>
                                             <p className="text-sm text-slate-700 dark:text-slate-300 print:text-xs">Servis berikutnya di {Number(order.next_service_km).toLocaleString("id-ID")} km</p>
                                         </div>
@@ -371,7 +371,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                 </div>
                                 )}
 
-                                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 print:p-2.5">
+                                <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 print:p-2.5">
                                     <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Daftar Pekerjaan</p>
                                     <div className="grid gap-3 md:grid-cols-2 print:grid-cols-2 print:gap-2">
                                         <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3 print:p-2">
@@ -434,11 +434,11 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                         <p className="whitespace-pre-line leading-6 print:leading-tight">{workOrderNote}</p>
                                     </div>
                                     <div className="grid grid-cols-2 gap-3 print:gap-2">
-                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-center print:p-2.5">
+                                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 text-center print:p-2.5">
                                             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 print:text-[10px]">SA</p>
                                             <div className="mt-8 h-10 border-t border-slate-300 dark:border-slate-700 pt-2 text-xs text-slate-500 print:mt-3 print:h-12 print:text-[11px]">SA</div>
                                         </div>
-                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-center print:p-2.5">
+                                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 text-center print:p-2.5">
                                             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 print:text-[10px]">Mekanik</p>
                                             <div className="mt-8 h-10 border-t border-slate-300 dark:border-slate-700 pt-2 text-xs text-slate-500 print:mt-3 print:h-12 print:text-[11px]">Mekanik</div>
                                         </div>
@@ -449,14 +449,14 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                     )}
 
                     {activePrintMode === "invoice" && (
-                        <div className="service-order-print-sheet service-order-invoice bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:w-full print:max-w-none print:shadow-none print:border-0 print:rounded-none">
+                        <div className="service-order-print-sheet service-order-invoice bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:w-full print:max-w-none print:shadow-none print:border-0 print:rounded-none">
                             {/* Header */}
                             <div className="bg-gradient-to-r from-primary-500 to-primary-700 px-6 py-6 text-white print:bg-white print:text-black print:border-b print:border-black print:px-3 print:py-2">
                                 <div className="flex flex-wrap items-start justify-between gap-4 print:flex-nowrap print:gap-2">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2 print:mb-1">
                                             <IconReceipt size={24} className="print:w-5 print:h-5" />
-                                            <span className="text-sm font-medium opacity-90 print:opacity-100 print:text-xs">SERVICE ORDER</span>
+                                            <span className="text-sm font-medium opacity-90 print:opacity-100 print:text-xs">ORDER SERVICE</span>
                                         </div>
                                         <p className="text-2xl font-bold print:text-lg">{order?.order_number}</p>
                                         <p className="text-sm opacity-80 print:opacity-100 mt-1 print:mt-0.5 print:text-xs">{formatDateTime(order?.created_at)}</p>
@@ -906,7 +906,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                     .work-order-sheet .bg-slate-50,
                     .work-order-sheet .bg-slate-100,
 
-                    .work-order-sheet .rounded-xl,
+                    .work-order-sheet .rounded-lg,
                     .work-order-sheet .rounded-lg {
                         border-radius: 1.8mm !important;
                     }
@@ -1033,8 +1033,8 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                         margin-top: 1.4mm !important;
                     }
 
-                    .service-order-print-sheet .rounded-2xl,
                     .service-order-print-sheet .rounded-xl,
+                    .service-order-print-sheet .rounded-lg,
                     .service-order-print-sheet .rounded-lg,
                     .service-order-print-sheet .rounded-full {
                         border-radius: 0 !important;

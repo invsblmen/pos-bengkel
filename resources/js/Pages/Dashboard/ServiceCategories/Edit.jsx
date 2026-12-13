@@ -32,42 +32,41 @@ function Edit({ auth, category, parentCategories = [] }) {
         <>
             <Head title="Edit Kategori Layanan" />
 
-            <div className="p-6">
-                <div className="max-w-3xl mx-auto">
+            <div className="mx-auto max-w-3xl">
                     {/* Header */}
                     <div className="mb-6">
                         <Link
                             href={route('service-categories.index')}
-                            className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white mb-4 transition-colors"
+                            className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50"
                         >
                             <IconArrowLeft size={20} />
-                            <span>Kembali ke Daftar</span>
+                            <span>Kembali ke Kategori Layanan</span>
                         </Link>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             Edit Kategori Layanan
                         </h1>
-                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                            Perbarui informasi kategori layanan servis
+                        <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+                            Perbarui nama, deskripsi, dan urutan kategori ini.
                         </p>
                     </div>
 
                     {/* Form */}
-                    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <form onSubmit={handleSubmit} className="space-y-6">
                             {/* Parent Category */}
                             <div>
-                                <label htmlFor="parent_id" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="parent_id" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Kategori Induk
                                 </label>
                                 <select
                                     id="parent_id"
                                     value={data.parent_id}
                                     onChange={(e) => setData('parent_id', e.target.value)}
-                                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
-                                        errors.parent_id
-                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                            : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
-                                    } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
+                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+ errors.parent_id
+ ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
+ : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
+ } bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50`}
                                 >
                                     <option value="">Tidak ada (kategori utama)</option>
                                     {parentCategories.map((parent) => {
@@ -80,36 +79,36 @@ function Edit({ auth, category, parentCategories = [] }) {
                                     })}
                                 </select>
                                 {errors.parent_id && (
-                                    <p className="mt-1 text-sm text-red-500">{errors.parent_id}</p>
+                                    <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.parent_id}</p>
                                 )}
                             </div>
 
                             {/* Name */}
                             <div>
-                                <label htmlFor="name" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    Nama Kategori <span className="text-red-500">*</span>
+                                <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Nama Kategori <span className="text-danger-600 dark:text-danger-400">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     id="name"
                                     value={data.name}
                                     onChange={(e) => setData('name', e.target.value)}
-                                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
-                                        errors.name
-                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                            : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
-                                    } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
-                                    placeholder="Contoh: Tune Up & Maintenance"
+                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+ errors.name
+ ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
+ : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
+ } bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50`}
+                                    placeholder="Contoh: Servis Berkala"
                                     required
                                 />
                                 {errors.name && (
-                                    <p className="mt-1 text-sm text-red-500">{errors.name}</p>
+                                    <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.name}</p>
                                 )}
                             </div>
 
                             {/* Description */}
                             <div>
-                                <label htmlFor="description" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="description" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Deskripsi
                                 </label>
                                 <textarea
@@ -117,40 +116,40 @@ function Edit({ auth, category, parentCategories = [] }) {
                                     value={data.description}
                                     onChange={(e) => setData('description', e.target.value)}
                                     rows={4}
-                                    className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-primary-500 transition-colors ${
-                                        errors.description
-                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-                                            : 'border-slate-200 dark:border-slate-700 focus:border-transparent'
-                                    } bg-white dark:bg-slate-900 text-slate-900 dark:text-white`}
-                                    placeholder="Deskripsi singkat tentang kategori ini"
+                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+ errors.description
+ ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
+ : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
+ } bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50`}
+                                    placeholder="Jelaskan jenis jasa dalam kategori ini"
                                 />
                                 {errors.description && (
-                                    <p className="mt-1 text-sm text-red-500">{errors.description}</p>
+                                    <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.description}</p>
                                 )}
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {/* Icon */}
                                 <div>
-                                    <label htmlFor="icon" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Icon (Opsional)
+                                    <label htmlFor="icon" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                        Simbol Kategori (Opsional)
                                     </label>
                                     <input
                                         type="text"
                                         id="icon"
                                         value={data.icon}
                                         onChange={(e) => setData('icon', e.target.value)}
-                                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-                                        placeholder="Contoh: 🔧"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        placeholder="Kosongkan untuk ikon bawaan"
                                     />
                                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                        Gunakan emoji jika ingin tampil sebagai simbol. Jika kosong, sistem akan memakai ikon default.
+                                        Boleh diisi satu emoji. Bila kosong, ikon bawaan akan dipakai.
                                     </p>
                                 </div>
 
                                 {/* Sort Order */}
                                 <div>
-                                    <label htmlFor="sort_order" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    <label htmlFor="sort_order" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Urutan Tampilan
                                     </label>
                                     <input
@@ -158,35 +157,34 @@ function Edit({ auth, category, parentCategories = [] }) {
                                         id="sort_order"
                                         value={data.sort_order}
                                         onChange={(e) => setData('sort_order', parseInt(e.target.value) || 0)}
-                                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         min="0"
                                     />
                                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                        Urutan lebih kecil tampil lebih dulu
+                                        Urutan lebih kecil tampil lebih dulu.
                                     </p>
                                 </div>
                             </div>
 
                             {/* Buttons */}
-                            <div className="flex gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                            <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white sm:order-2"
                                 >
                                     <IconDeviceFloppy size={20} />
                                     {processing ? 'Menyimpan...' : 'Simpan Perubahan'}
                                 </button>
                                 <Link
                                     href={route('service-categories.index')}
-                                    className="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white font-medium rounded-xl transition-colors"
+                                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:order-1"
                                 >
                                     Batal
                                 </Link>
                             </div>
                         </form>
                     </div>
-                </div>
             </div>
         </>
     );

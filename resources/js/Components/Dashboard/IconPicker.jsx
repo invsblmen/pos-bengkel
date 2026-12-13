@@ -72,7 +72,7 @@ export default function IconPicker({ label, value, onChange, errors }) {
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
                     className={`w-full flex items-center justify-between px-4 py-2 border rounded-lg bg-white dark:bg-slate-700 text-left focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                        errors ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'
+                        errors ? 'border-danger-500' : 'border-slate-300 dark:border-slate-600'
                     }`}
                 >
                     <span className="flex items-center gap-3">
@@ -119,7 +119,7 @@ export default function IconPicker({ label, value, onChange, errors }) {
                                     <button
                                         type="button"
                                         onClick={() => handleSelect('')}
-                                        className="text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
+                                        className="text-sm text-danger-600 dark:text-danger-400 hover:text-danger-700 dark:hover:text-danger-300"
                                     >
                                         Hapus icon
                                     </button>
@@ -131,7 +131,7 @@ export default function IconPicker({ label, value, onChange, errors }) {
             </div>
 
             {errors && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors}</p>
+                <p className="mt-1 text-sm text-danger-600 dark:text-danger-400">{errors}</p>
             )}
         </div>
     );

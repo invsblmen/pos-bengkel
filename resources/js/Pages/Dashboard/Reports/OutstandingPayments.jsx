@@ -8,9 +8,9 @@ import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistory
 export default function OutstandingPaymentsReport({ orders, summary }) {
     useRealtimeReportHistoryReload();
     const paidStatusColors = {
-        unpaid: "bg-yellow-100 text-yellow-700",
-        partial: "bg-orange-100 text-orange-700",
-        unknown: "bg-slate-100 text-slate-700",
+        unpaid: "bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
+        partial: "bg-primary-100 text-primary-700 border border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
+        unknown: "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
     };
 
     const paidStatusLabels = {
@@ -25,13 +25,13 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
 
             <div className="space-y-6">
                 {/* Header */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-bold">
+                        <h1 className="text-2xl font-semibold tracking-tight">
                             Laporan Pembayaran Tertunda
                         </h1>
-                        <p className="text-slate-600 dark:text-slate-400">
-                            Service orders yang belum dibayarkan
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Order servis yang belum lunas dan perlu ditagih.
                         </p>
                     </div>
                 </div>
@@ -54,7 +54,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                             <IconAlertCircle
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-red-500"
+                                className="text-danger-600 dark:text-danger-300"
                             />
                         </CardBody>
                     </Card>
@@ -72,7 +72,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                             <IconClock
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-orange-500"
+                                className="text-warning-700 dark:text-warning-300"
                             />
                         </CardBody>
                     </Card>
@@ -81,12 +81,12 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                 {/* Outstanding Payments Table */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>Daftar Pembayaran Tertunda</CardTitle>
+                        <CardTitle>Tagihan mana yang belum lunas?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b">
+                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                     <tr>
                                         <th scope="col" className="text-left py-3 px-4 font-semibold">
                                             No. SO
@@ -111,7 +111,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                     {orders.data.length > 0 ? (
                                         orders.data.map((order) => {
                                             const paymentStatus =
@@ -129,7 +129,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                             return (
                                                 <tr
                                                     key={order.id}
-                                                    className="hover:bg-slate-50 dark:hover:bg-slate-900"
+                                                    className="hover:bg-slate-50 dark:hover:bg-slate-800/50"
                                                 >
                                                     <td className="py-3 px-4 font-medium">
                                                         <Link
@@ -137,7 +137,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                                                 "service-orders.show",
                                                                 order.id
                                                             )}
-                                                            className="text-blue-500 hover:underline"
+                                                            className="text-primary-600 dark:text-primary-300 hover:underline"
                                                         >
                                                             {order.order_number}
                                                         </Link>
@@ -156,7 +156,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                                     </td>
                                                     <td className="py-3 px-4 text-center">
                                                         <span
-                                                            className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${statusClass}`}
+                                                            className={`inline-block rounded-md px-2.5 py-1 text-xs font-medium ${statusClass}`}
                                                         >
                                                             {statusLabel}
                                                         </span>
@@ -164,7 +164,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                                     <td className="py-3 px-4 text-center font-semibold">
                                                         {order.days_outstanding} hari
                                                     </td>
-                                                    <td className="py-3 px-4 text-sm text-slate-500">
+                                                    <td className="py-3 px-4 text-sm text-slate-500 dark:text-slate-400">
                                                          {toDisplayDate(order.created_at)}
                                                     </td>
                                                 </tr>
@@ -174,9 +174,9 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                         <tr>
                                             <td
                                                 colSpan="7"
-                                                className="py-6 text-center text-slate-500"
+                                                className="py-6 text-center text-slate-500 dark:text-slate-400"
                                             >
-                                                Semua pembayaran sudah terselesaikan!
+                                                Semua pembayaran sudah terselesaikan. Tidak ada tagihan tertunda.
                                             </td>
                                         </tr>
                                     )}
@@ -191,10 +191,10 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                     <Link
                                         key={index}
                                         href={link.url || "#"}
-                                        className={`px-3 py-2 text-sm rounded ${
+                                        className={`inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium ${
                                             link.active
-                                                ? "bg-blue-500 text-white"
-                                                : "bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200"
+                                                ? "bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-900"
+                                                : "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                         }`}
                                         dangerouslySetInnerHTML={{
                                             __html: link.label,

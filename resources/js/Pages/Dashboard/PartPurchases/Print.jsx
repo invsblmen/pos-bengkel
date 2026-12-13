@@ -69,21 +69,22 @@ export default function Print({ purchase, businessProfile }) {
                     <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
                         <Link
                             href={route('part-purchases.show', purchase?.id)}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 py-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                         >
                             <IconArrowLeft size={18} />
                             Kembali ke detail
                         </Link>
 
                         <div className="flex items-center gap-2">
-                            <div className="flex bg-slate-200 dark:bg-slate-800 rounded-xl p-1">
+                            <div className="flex bg-slate-200 dark:bg-slate-800 rounded-lg p-1">
                                 <button
                                     type="button"
+                                    aria-pressed={printMode === 'invoice'}
                                     onClick={() => setPrintMode('invoice')}
-                                    className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                                    className={`min-h-10 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                                         printMode === 'invoice'
-                                            ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow'
-                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
+                                            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-50'
+                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50'
                                     }`}
                                 >
                                     <IconFileInvoice size={16} className="inline mr-1" />
@@ -91,11 +92,12 @@ export default function Print({ purchase, businessProfile }) {
                                 </button>
                                 <button
                                     type="button"
+                                    aria-pressed={printMode === 'thermal80'}
                                     onClick={() => setPrintMode('thermal80')}
-                                    className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                                    className={`min-h-10 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                                         printMode === 'thermal80'
-                                            ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow'
-                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
+                                            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-50'
+                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50'
                                     }`}
                                 >
                                     <IconReceipt size={16} className="inline mr-1" />
@@ -103,11 +105,12 @@ export default function Print({ purchase, businessProfile }) {
                                 </button>
                                 <button
                                     type="button"
+                                    aria-pressed={printMode === 'thermal58'}
                                     onClick={() => setPrintMode('thermal58')}
-                                    className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                                    className={`min-h-10 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                                         printMode === 'thermal58'
-                                            ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow'
-                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
+                                            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-50'
+                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50'
                                     }`}
                                 >
                                     <IconReceipt size={16} className="inline mr-1" />
@@ -118,7 +121,7 @@ export default function Print({ purchase, businessProfile }) {
                             <button
                                 type="button"
                                 onClick={() => window.print()}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-sm font-semibold text-white shadow-lg shadow-primary-500/30 transition-colors"
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                             >
                                 <IconPrinter size={18} />
                                 Cetak
@@ -128,7 +131,7 @@ export default function Print({ purchase, businessProfile }) {
 
                     {(printMode === 'thermal80' || printMode === 'thermal58') && (
                         <div className="flex justify-center print:block">
-                            <div className="bg-white rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl p-4 print:shadow-none print:border-0 print:p-0 print:rounded-none">
+                            <div className="bg-white rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 print:shadow-none print:border-0 print:p-0 print:rounded-none">
                                 {printMode === 'thermal80' ? (
                                     <ThermalReceipt
                                         transaction={thermalPayload}
@@ -160,15 +163,15 @@ export default function Print({ purchase, businessProfile }) {
                     )}
 
                     {printMode === 'invoice' && (
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:w-full print:max-w-none print:m-0 print:shadow-none print:border-0 print:rounded-none">
-                            <div className="bg-gradient-to-r from-primary-500 to-primary-700 px-6 py-6 text-white print:bg-none print:bg-white print:text-black print:border-b print:border-black print:px-4 print:py-2">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm print:w-full print:max-w-none print:m-0 print:shadow-none print:border-0 print:rounded-none">
+                            <div className="px-6 py-6 print:bg-none print:bg-white print:text-black print:border-b print:border-black print:px-4 print:py-2 border-b border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
                                 <div className="flex flex-wrap items-start justify-between gap-4 print:flex-nowrap print:gap-3">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2">
                                             <IconReceipt size={24} />
                                             <span className="text-sm font-medium opacity-90 print:opacity-100">INVOICE PEMBELIAN SPAREPART</span>
                                         </div>
-                                        <p className="text-2xl font-bold">{purchase?.purchase_number}</p>
+                                        <p className="text-2xl font-semibold tracking-tight">{purchase?.purchase_number}</p>
                                         <p className="text-sm opacity-80 print:opacity-100 mt-1">
                                             {toDisplayDateTime(purchase?.purchase_date || purchase?.created_at)}
                                         </p>
@@ -184,19 +187,19 @@ export default function Print({ purchase, businessProfile }) {
 
                             <div className="grid md:grid-cols-2 print:grid-cols-2 gap-6 px-6 py-6 border-b border-slate-100 dark:border-slate-800 print:gap-3 print:px-4 print:py-2">
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Supplier</p>
-                                    <p className="text-base font-semibold text-slate-900 dark:text-white">{purchase?.supplier?.name || '-'}</p>
+                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">Supplier</p>
+                                    <p className="text-base font-semibold text-slate-900 dark:text-slate-50">{purchase?.supplier?.name || '-'}</p>
                                     {purchase?.supplier?.phone && <p className="text-sm text-slate-600 dark:text-slate-400">{purchase.supplier.phone}</p>}
                                     {purchase?.supplier?.address && <p className="text-sm text-slate-600 dark:text-slate-400">{purchase.supplier.address}</p>}
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Pengiriman</p>
+                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">Pengiriman</p>
                                     <p className="text-sm text-slate-700 dark:text-slate-300">Estimasi: {toDisplayDateTime(purchase?.expected_delivery_date)}</p>
                                     {purchase?.actual_delivery_date && (
                                         <p className="text-sm text-slate-700 dark:text-slate-300">Aktual: {toDisplayDateTime(purchase.actual_delivery_date)}</p>
                                     )}
                                     {(purchaseReferences.billingNumber || purchaseReferences.psNumber) && (
-                                        <div className="mt-3 rounded-lg border border-cyan-200 bg-cyan-50 p-3 text-sm text-cyan-900 dark:border-cyan-900/40 dark:bg-cyan-950/20 dark:text-cyan-100">
+                                        <div className="mt-3 rounded-lg border border-accent-200 bg-accent-50 p-3 text-sm text-accent-900 dark:border-accent-900/40 dark:bg-accent-950/20 dark:text-accent-100">
                                             {purchaseReferences.billingNumber && <div>Billing: {purchaseReferences.billingNumber}</div>}
                                             {purchaseReferences.psNumber && <div>PS: {purchaseReferences.psNumber}</div>}
                                         </div>
@@ -208,22 +211,22 @@ export default function Print({ purchase, businessProfile }) {
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b border-slate-100 dark:border-slate-800">
-                                            <th scope="col" className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Item</th>
-                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Harga</th>
-                                            <th scope="col" className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Qty</th>
-                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Subtotal</th>
+                                            <th scope="col" className="pb-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400">Item</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-medium text-slate-500 dark:text-slate-400">Harga</th>
+                                            <th scope="col" className="pb-3 text-center text-xs font-medium text-slate-500 dark:text-slate-400">Jumlah</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-medium text-slate-500 dark:text-slate-400">Subtotal</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                         {(purchase?.details || []).map((detail) => (
                                             <tr key={detail.id}>
                                                 <td className="py-3 print:py-1.5">
-                                                    <p className="font-medium text-slate-900 dark:text-white">{detail.part?.name || '-'}</p>
+                                                    <p className="font-medium text-slate-900 dark:text-slate-50">{detail.part?.name || '-'}</p>
                                                     {detail.part?.part_number && <p className="text-xs text-slate-500 dark:text-slate-400">Kode: {detail.part.part_number}</p>}
                                                 </td>
                                                 <td className="py-3 print:py-1.5 text-right text-slate-600 dark:text-slate-400">{formatCurrency(detail.unit_price)}</td>
                                                 <td className="py-3 print:py-1.5 text-center text-slate-600 dark:text-slate-400">{detail.quantity}</td>
-                                                <td className="py-3 print:py-1.5 text-right font-semibold text-slate-900 dark:text-white">{formatCurrency(detail.final_amount || detail.subtotal)}</td>
+                                                <td className="py-3 print:py-1.5 text-right font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(detail.final_amount || detail.subtotal)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -256,7 +259,7 @@ export default function Print({ purchase, businessProfile }) {
                                         </div>
                                     </div>
 
-                                    <div className="w-full max-w-xs ml-auto space-y-1 text-sm print:text-xs">
+                                    <div className="ml-auto w-full max-w-xs space-y-1 text-sm tabular-nums print:text-xs">
                                         <div className="flex justify-between text-slate-600 dark:text-slate-400">
                                             <span>Subtotal</span>
                                             <span>{formatCurrency(subtotal)}</span>
@@ -279,7 +282,7 @@ export default function Print({ purchase, businessProfile }) {
                                                 <span>{roundingAdjustment > 0 ? '+ ' : ''}{formatCurrency(roundingAdjustment)}</span>
                                             </div>
                                         )}
-                                        <div className="flex justify-between text-lg font-bold text-slate-900 dark:text-white pt-1 border-t border-slate-200 dark:border-slate-700 print:text-sm">
+                                        <div className="flex justify-between text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-50 pt-1 border-t border-slate-200 dark:border-slate-700 print:text-sm">
                                             <span>Total</span>
                                             <span>{formatCurrency(grandTotal)}</span>
                                         </div>
@@ -292,7 +295,7 @@ export default function Print({ purchase, businessProfile }) {
                                     <p className="font-semibold mb-1">Catatan</p>
                                     <p className="whitespace-pre-line">{purchase.notes}</p>
                                     {(purchaseReferences.billingNumber || purchaseReferences.psNumber) && (
-                                        <div className="mt-2 text-xs text-cyan-700 dark:text-cyan-300">
+                                        <div className="mt-2 text-xs text-accent-700 dark:text-accent-300">
                                             {purchaseReferences.billingNumber && <div>Billing: {purchaseReferences.billingNumber}</div>}
                                             {purchaseReferences.psNumber && <div>PS: {purchaseReferences.psNumber}</div>}
                                         </div>
@@ -303,14 +306,14 @@ export default function Print({ purchase, businessProfile }) {
                                             <div className="h-16 print:h-12" />
                                             <div className="border-t border-slate-400 pt-1">
                                                 <p>Supplier</p>
-                                                <p className="font-semibold text-slate-900 dark:text-white">{purchase?.supplier?.name || '-'}</p>
+                                                <p className="font-semibold text-slate-900 dark:text-slate-50">{purchase?.supplier?.name || '-'}</p>
                                             </div>
                                         </div>
                                         <div>
                                             <div className="h-16 print:h-12" />
                                             <div className="border-t border-slate-400 pt-1">
                                                 <p>Admin</p>
-                                                <p className="font-semibold text-slate-900 dark:text-white">{purchase?.creator?.name || '-'}</p>
+                                                <p className="font-semibold text-slate-900 dark:text-slate-50">{purchase?.creator?.name || '-'}</p>
                                             </div>
                                         </div>
                                     </div>

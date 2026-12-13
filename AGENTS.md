@@ -103,14 +103,21 @@ integrasi SDMS (sistem dealer Honda) lewat proxy.
 
 ## Frontend (React + Inertia)
 
-- Tampilan mengikuti [DESIGN.md](DESIGN.md): slate + indigo primary,
-  radius xl/2xl, teks Inter rapat, ikon Tabler, dan pasangan `dark:`
-  untuk setiap permukaan sejak awal. Warna selalu lewat token
-  (primary/success/warning/danger/slate), bukan keluarga bawaan Tailwind
-  (emerald/indigo/gray). Accent cyan hanya pendamping gradien primary
-  dan badge info, bukan tombol aksi. Token tunggal di
-  `tailwind.config.js`; jangan hidupkan lagi `design-tokens.css`.
-  Tombol ikon aksi utama kasir minimal 40px.
+- Tampilan mengikuti [DESIGN.md](DESIGN.md) Rasa 3: netral zinc lewat
+  token slate, tombol utama netral slate-900/slate-50, indigo primary
+  sebagai aksen fokus/penanda aktif, radius kartu xl dan kontrol lg,
+  teks Inter rapat, ikon Tabler, dan pasangan `dark:` untuk setiap
+  permukaan sejak awal. Warna selalu lewat token
+  (primary/success/warning/danger/slate), bukan keluarga bawaan
+  Tailwind (emerald/indigo/gray/zinc). Accent cyan hanya pendamping
+  gradien Velora dan badge info, bukan tombol aksi. Sentuhan Velora
+  (aurora, border beam, teks gradien, shimmer, animasi notifikasi,
+  number ticker) hanya di login, header/kartu unggulan dashboard
+  utama, notifikasi, dan loading; kasir, tabel padat, wizard PKB,
+  halaman SDMS, dan struk bebas dekorasi. Animasi wajib mati pada
+  `prefers-reduced-motion`. Token tunggal di `tailwind.config.js`;
+  jangan hidupkan lagi `design-tokens.css`. Tombol ikon aksi utama
+  kasir minimal 40px.
 - Form halaman memakai `useForm` Inertia; panggilan JSON memakai
   `axios`. Jangan memakai `fetch` mentah untuk kode baru.
 - URL selalu lewat `route('nama.route')` (Ziggy), jangan hardcode

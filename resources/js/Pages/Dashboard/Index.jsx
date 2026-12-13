@@ -1,167 +1,281 @@
 import { Head, Link, usePage } from "@inertiajs/react";
 import { useEffect, useMemo, useRef } from "react";
 import {
-    IconBox,
-    IconCategory,
-    IconMoneybag,
-    IconUsers,
-    IconCoin,
-    IconReceipt,
-    IconTrendingUp,
-    IconArrowUpRight,
-    IconArrowDownRight,
-    IconShoppingCart,
+    IconAlertTriangle,
+    IconArrowRight,
+    IconCalendarEvent,
+    IconCash,
     IconChartBar,
     IconClock,
+    IconCoin,
+    IconPackage,
+    IconReceipt,
+    IconShoppingCart,
     IconTool,
     IconUser,
-    IconPackage,
-    IconAlertTriangle,
+    IconWallet,
 } from "@tabler/icons-react";
-import { formatCurrency } from '@/Utils/format';
+import { formatCurrency, formatNumber } from "@/Utils/format";
+import { toDisplayDateLong, toDisplayDateTime, toDisplayTime } from "@/Utils/datetime";
 
+// Number ticker Velora: nilai akhir selalu persis data server dan
+// reduced-motion langsung menampilkan nilai final.
+function AnimatedNumber({ value, format = "number" }) {
+    const target = Number(value) || 0;
+    const nodeRef = useRef(null);
+    const currentRef = useRef(0);
+    const render = (number) =>
+        format === "currency" ? formatCurrency(number) : formatNumber(number);
 
-// Stat Card Component
-function StatCard({ title, value, subtitle, icon: Icon, gradient, trend }) {
+    useEffect(() => {
+        const node = nodeRef.current;
+        if (!node) return undefined;
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            currentRef.current = target;
+            node.textContent = render(target);
+            return undefined;
+        }
+
+        const from = currentRef.current;
+        if (from === target) {
+            node.textContent = render(target);
+            return undefined;
+        }
+
+        let frame;
+        const startedAt = performance.now();
+        const duration = 600;
+        const tick = (now) => {
+            const progress = Math.min((now - startedAt) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const next = from + (target - from) * eased;
+            currentRef.current = next;
+            node.textContent = render(next);
+            if (progress < 1) frame = requestAnimationFrame(tick);
+        };
+
+        frame = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(frame);
+        // render stabil untuk format yang sama.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [target, format]);
+
     return (
-        <div
-            className={`
-            relative overflow-hidden rounded-2xl p-5
-            bg-gradient-to-br ${gradient}
-            text-white shadow-lg
-        `}
-        >
-            {/* Background Pattern */}
-            <div className="absolute top-0 right-0 w-32 h-32 opacity-20">
-                <Icon
-                    size={128}
-                    strokeWidth={0.5}
-                    className="transform translate-x-8 -translate-y-8"
-                />
-            </div>
-
-            <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-3">
-                    <div className="p-2 rounded-xl bg-white/20">
-                        <Icon size={20} strokeWidth={1.5} />
-                    </div>
-                    <span className="text-sm font-medium opacity-90">
-                        {title}
-                    </span>
-                </div>
-
-                <p className="text-3xl font-bold">{value}</p>
-
-                {subtitle && (
-                    <p className="mt-2 text-sm opacity-80 flex items-center gap-1">
-                        {trend === "up" && <IconArrowUpRight size={14} />}
-                        {trend === "down" && <IconArrowDownRight size={14} />}
-                        {subtitle}
-                    </p>
-                )}
-            </div>
-        </div>
+        <>
+            <span ref={nodeRef} aria-hidden="true">
+                {render(0)}
+            </span>
+            <span className="sr-only">{render(target)}</span>
+        </>
     );
 }
 
-// Info Card Component
-function InfoCard({ title, value, subtitle, icon: Icon }) {
-    return (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 transition-all hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700">
-            <div className="flex items-center justify-between">
-                <div>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        {title}
-                    </p>
-                    <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                        {value}
-                    </p>
-                    {subtitle && (
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                            <Icon size={14} />
-                            {subtitle}
-                        </p>
-                    )}
-                </div>
-                <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
-                    <Icon
-                        size={24}
-                        className="text-slate-600 dark:text-slate-400"
-                        strokeWidth={1.5}
-                    />
-                </div>
-            </div>
-        </div>
-    );
-}
-
-// List Card Component
-function ListCard({ title, subtitle, icon: Icon, children, emptyMessage }) {
-    return (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-            <div className="p-5 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-lg bg-primary-100 dark:bg-primary-900/30">
-                        <Icon
-                            size={18}
-                            className="text-primary-600 dark:text-primary-400"
-                        />
-                    </div>
-                    <div>
-                        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                            {title}
-                        </h3>
-                        {subtitle && (
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                {subtitle}
-                            </p>
-                        )}
-                    </div>
-                </div>
-            </div>
-            <div className="p-5">
-                {children || (
-                    <div className="flex h-32 items-center justify-center text-sm text-slate-500 dark:text-slate-400">
-                        {emptyMessage}
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-}
-
-export default function Dashboard({
-    revenueTrend,
-    workshop = {},
+function MetricCard({
+    title,
+    value,
+    subtitle,
+    detail,
+    icon: Icon,
+    href,
+    featured = false,
+    format = "number",
+    index = 0,
 }) {
-    const { auth } = usePage().props;
-    const canSeeManagerial = Boolean(
-        auth?.super || auth?.permissions?.["reports-access"]
+    const spotFrame = useRef(null);
+
+    const handleSpotlight = (event) => {
+        if (!featured) return;
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+        const element = event.currentTarget;
+        const { clientX, clientY } = event;
+        if (spotFrame.current) return;
+
+        spotFrame.current = requestAnimationFrame(() => {
+            spotFrame.current = null;
+            const rect = element.getBoundingClientRect();
+            element.style.setProperty("--velora-spot-x", `${clientX - rect.left}px`);
+            element.style.setProperty("--velora-spot-y", `${clientY - rect.top}px`);
+        });
+    };
+
+    const content = (
+        <>
+            <div className="relative flex items-start justify-between gap-3">
+                <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                    {title}
+                </span>
+                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                    <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                </span>
+            </div>
+            <p
+                className={`relative mt-3 text-3xl font-semibold tracking-tight tabular-nums ${
+                    featured ? "velora-gradient-text" : "text-slate-900 dark:text-slate-50"
+                }`}
+            >
+                <AnimatedNumber value={value} format={format} />
+            </p>
+            <p className="relative mt-2 text-sm text-slate-500 dark:text-slate-400">
+                {subtitle}
+            </p>
+            {detail && (
+                <p className="relative mt-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    {detail}
+                </p>
+            )}
+            {href && (
+                <span className="relative mt-4 inline-flex min-h-10 items-center gap-1 text-sm font-medium text-primary-700 dark:text-primary-300">
+                    Buka daftar
+                    <IconArrowRight size={16} aria-hidden="true" />
+                </span>
+            )}
+        </>
     );
+
+    const className = `velora-rise velora-card-hover relative block min-h-40 overflow-hidden rounded-xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50 ${
+        featured ? "velora-border-beam velora-spotlight" : ""
+    } ${href ? "transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:border-slate-700" : ""}`;
+
+    if (!href) {
+        return (
+            <div
+                onMouseMove={handleSpotlight}
+                style={{ "--velora-delay": `${index * 70}ms` }}
+                className={className}
+            >
+                {content}
+            </div>
+        );
+    }
+
+    return (
+        <Link
+            href={href}
+            onMouseMove={handleSpotlight}
+            style={{ "--velora-delay": `${index * 70}ms` }}
+            className={className}
+            aria-label={`${title}: ${format === "currency" ? formatCurrency(value) : formatNumber(value)}. ${subtitle}`}
+        >
+            {content}
+        </Link>
+    );
+}
+
+function ListCard({ title, subtitle, icon: Icon, action, children }) {
+    return (
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-5 dark:border-slate-800">
+                <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                        <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                        <h2 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                            {title}
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
+                    </div>
+                </div>
+                {action}
+            </div>
+            <div className="p-5">{children}</div>
+        </section>
+    );
+}
+
+function EmptyState({ title, description }) {
+    return (
+        <div className="flex min-h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center dark:border-slate-800">
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{title}</p>
+            <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+                {description}
+            </p>
+        </div>
+    );
+}
+
+const statusMeta = {
+    pending: {
+        label: "Menunggu",
+        className:
+            "border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300",
+    },
+    in_progress: {
+        label: "Dikerjakan",
+        className:
+            "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300",
+    },
+    ready_to_pickup: {
+        label: "Siap Diambil",
+        className:
+            "border-accent-200 bg-accent-50 text-accent-700 dark:border-accent-800 dark:bg-accent-950/40 dark:text-accent-300",
+    },
+    ready_to_notify: {
+        label: "Siap Diberitahu",
+        className:
+            "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300",
+    },
+    waiting_pickup: {
+        label: "Menunggu Diambil",
+        className:
+            "border-accent-200 bg-accent-50 text-accent-700 dark:border-accent-800 dark:bg-accent-950/40 dark:text-accent-300",
+    },
+    scheduled: {
+        label: "Terjadwal",
+        className:
+            "border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300",
+    },
+    confirmed: {
+        label: "Dikonfirmasi",
+        className:
+            "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300",
+    },
+};
+
+function StatusBadge({ status }) {
+    const meta = statusMeta[status] ?? {
+        label: status,
+        className:
+            "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200",
+    };
+
+    return (
+        <span
+            className={`inline-flex flex-none items-center rounded-md border px-2 py-1 text-xs font-semibold ${meta.className}`}
+        >
+            {meta.label}
+        </span>
+    );
+}
+
+export default function Dashboard({ revenueTrend, workshop = {} }) {
+    const { auth } = usePage().props;
+    const can = (permission) =>
+        Boolean(auth?.super || auth?.permissions?.[permission]);
+    const canSeeManagerial = can("reports-access");
 
     const chartRef = useRef(null);
     const chartInstance = useRef(null);
-
     const chartData = useMemo(() => revenueTrend ?? [], [revenueTrend]);
-    const recentWorkshopOrders = workshop?.recentOrders ?? [];
+    const priorityQueue = workshop?.priorityQueue ?? [];
+    const todayAppointments = workshop?.todayAppointments ?? [];
     const urgentLowStockParts = workshop?.urgentLowStockParts ?? [];
+    const today = workshop?.date;
 
-    // Setup chart
     useEffect(() => {
-        if (!chartRef.current) return;
+        if (!chartRef.current || !chartData.length) return undefined;
 
         if (chartInstance.current) {
             chartInstance.current.destroy();
             chartInstance.current = null;
         }
 
-        if (!chartData.length) return;
-
         const labels = chartData.map((item) => item.label);
         const totals = chartData.map((item) => item.total);
-
-        const ctx = chartRef.current.getContext("2d");
-        const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+        const context = chartRef.current.getContext("2d");
+        const gradient = context.createLinearGradient(0, 0, 0, 200);
         gradient.addColorStop(0, "rgba(99, 102, 241, 0.3)");
         gradient.addColorStop(1, "rgba(99, 102, 241, 0.01)");
 
@@ -171,71 +285,79 @@ export default function Dashboard({
             if (cancelled || !chartRef.current) return;
 
             chartInstance.current = new Chart(chartRef.current, {
-            type: "line",
-            data: {
-                labels,
-                datasets: [
-                    {
-                        label: "Pendapatan (Part + Service)",
-                        data: totals,
-                        borderColor: "#6366f1",
-                        backgroundColor: gradient,
-                        borderWidth: 3,
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 0,
-                        pointHoverRadius: 6,
-                        pointHoverBackgroundColor: "#6366f1",
-                        pointHoverBorderColor: "#fff",
-                        pointHoverBorderWidth: 2,
-                    },
-                ],
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: {
-                    intersect: false,
-                    mode: "index",
+                type: "line",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "Pendapatan service + sparepart",
+                            data: totals,
+                            borderColor: "#6366f1",
+                            backgroundColor: gradient,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            pointHoverRadius: 6,
+                            pointHoverBackgroundColor: "#6366f1",
+                            pointHoverBorderColor: "#fff",
+                            pointHoverBorderWidth: 2,
+                        },
+                    ],
                 },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: "#1e293b",
-                        titleColor: "#f1f5f9",
-                        bodyColor: "#f1f5f9",
-                        padding: 12,
-                        borderRadius: 8,
-                        displayColors: false,
-                        callbacks: {
-                            label: (ctx) => formatCurrency(ctx.raw),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: "index" },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: "#18181b",
+                            titleColor: "#fafafa",
+                            bodyColor: "#fafafa",
+                            padding: 12,
+                            borderRadius: 8,
+                            displayColors: false,
+                            callbacks: {
+                                label: (item) => {
+                                    const row = chartData[item.dataIndex];
+                                    return [
+                                        `Total: ${formatCurrency(row.total)}`,
+                                        `Service: ${formatCurrency(row.service_total)}`,
+                                        `Sparepart: ${formatCurrency(row.part_total)}`,
+                                    ];
+                                },
+                            },
+                        },
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: Math.max(...totals, 100000),
+                            ticks: {
+                                precision: 0,
+                                callback: (value) => formatCurrency(value),
+                                color: "#71717a",
+                                font: { size: 11 },
+                            },
+                            grid: {
+                                color: "rgba(113, 113, 122, 0.14)",
+                                drawBorder: false,
+                            },
+                            border: { display: false },
+                        },
+                        x: {
+                            ticks: {
+                                color: "#71717a",
+                                font: { size: 11 },
+                                maxRotation: 0,
+                                autoSkipPadding: 12,
+                            },
+                            grid: { display: false },
+                            border: { display: false },
                         },
                     },
                 },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: (value) => formatCurrency(value),
-                            color: "#94a3b8",
-                            font: { size: 11 },
-                        },
-                        grid: {
-                            color: "rgba(148, 163, 184, 0.1)",
-                            drawBorder: false,
-                        },
-                        border: { display: false },
-                    },
-                    x: {
-                        ticks: {
-                            color: "#94a3b8",
-                            font: { size: 11 },
-                        },
-                        grid: { display: false },
-                        border: { display: false },
-                    },
-                },
-            },
             });
         });
 
@@ -246,217 +368,445 @@ export default function Dashboard({
         };
     }, [chartData]);
 
+    const primaryButtonClass =
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white";
+    const secondaryButtonClass =
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
+
     return (
         <>
             <Head title="Dashboard" />
 
-            <div className="space-y-6">
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="relative isolate flex flex-col gap-6">
+                <div
+                    aria-hidden="true"
+                    className="velora-aurora-header absolute -inset-x-4 -top-6 -z-10 h-80 md:-inset-x-6 lg:-inset-x-8"
+                />
+
+                <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             Dashboard Bengkel
                         </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Fokus operasional harian: service, mekanik, dan sparepart
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            {today
+                                ? `Antrean kerja dan keuangan ${toDisplayDateLong(`${today} 00:00:00`)}.`
+                                : "Antrean kerja dan keuangan hari ini."}
+                        </p>
+                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                            <IconUser size={14} aria-hidden="true" />
+                            Mekanik aktif {formatNumber(workshop.activeMechanics)} dari{" "}
+                            {formatNumber(workshop.totalMechanics)}
+                            {workshop.waitingStockSales > 0 &&
+                                ` · ${formatNumber(workshop.waitingStockSales)} penjualan menunggu stok`}
                         </p>
                     </div>
+
                     <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                            href={route("service-orders.create")}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors shadow-lg shadow-primary-500/30"
-                        >
-                            <IconTool size={18} />
-                            <span>Service Order Baru</span>
-                        </Link>
-                        <Link
-                            href={route("part-sales.create")}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-success-500 hover:bg-success-600 text-white text-sm font-medium transition-colors"
-                        >
-                            <IconPackage size={18} />
-                            <span>Input Penjualan Part</span>
-                        </Link>
+                        {can("service-orders-create") && (
+                            <Link href={route("service-orders.create")} className={primaryButtonClass}>
+                                <IconTool size={18} aria-hidden="true" />
+                                Order Service Baru
+                            </Link>
+                        )}
+                        {can("service-orders-create") && (
+                            <Link
+                                href={route("service-orders.quick-intake.create")}
+                                className={secondaryButtonClass}
+                            >
+                                <IconClock size={18} aria-hidden="true" />
+                                Penerimaan Cepat
+                            </Link>
+                        )}
+                        {can("part-sales-create") && (
+                            <Link href={route("part-sales.create")} className={secondaryButtonClass}>
+                                <IconPackage size={18} aria-hidden="true" />
+                                Input Penjualan Part
+                            </Link>
+                        )}
                     </div>
-                </div>
+                </header>
 
-                {/* Main Stat Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <StatCard
-                        title="Pendapatan Service Hari Ini"
-                        value={formatCurrency(workshop.todayRevenue || 0)}
-                        subtitle="Order service yang selesai"
-                        icon={IconCoin}
-                        gradient="from-success-500 to-success-700"
-                    />
-                    <StatCard
-                        title="Order Menunggu"
-                        value={workshop.pendingOrders || 0}
-                        subtitle="Belum mulai dikerjakan"
-                        icon={IconClock}
-                        gradient="from-amber-500 to-amber-600"
-                    />
-                    <StatCard
-                        title="Sedang Dikerjakan"
-                        value={workshop.inProgressOrders || 0}
-                        subtitle="Service order aktif"
-                        icon={IconTool}
-                        gradient="from-blue-500 to-blue-700"
-                    />
-                    <StatCard
-                        title="Selesai Hari Ini"
-                        value={workshop.completedOrdersToday || 0}
-                        subtitle="Order yang rampung"
-                        icon={IconReceipt}
-                        gradient="from-green-500 to-green-700"
-                        trend="up"
-                    />
-                </div>
+                <section aria-labelledby="dashboard-queue-title">
+                    <div className="mb-3">
+                        <h2
+                            id="dashboard-queue-title"
+                            className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+                        >
+                            Perlu Tindakan
+                        </h2>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Klik kartu untuk membuka daftar yang sudah tersaring.
+                        </p>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <MetricCard
+                            title="Order Menunggu"
+                            value={workshop.pendingOrders}
+                            subtitle="Belum mulai dikerjakan"
+                            icon={IconClock}
+                            index={0}
+                            href={
+                                can("service-orders-access")
+                                    ? route("service-orders.index", { status: "pending" })
+                                    : undefined
+                            }
+                        />
+                        <MetricCard
+                            title="Sedang Dikerjakan"
+                            value={workshop.inProgressOrders}
+                            subtitle="Order Service sedang dikerjakan"
+                            icon={IconTool}
+                            index={1}
+                            href={
+                                can("service-orders-access")
+                                    ? route("service-orders.index", { status: "in_progress" })
+                                    : undefined
+                            }
+                        />
+                        <MetricCard
+                            title="Siap Diambil / Diingatkan"
+                            value={workshop.readyPickupTotal ?? workshop.readyPickupSales}
+                            subtitle="Order Service dan penjualan part menunggu diambil"
+                            detail={
+                                workshop.readyPickupOrders !== undefined
+                                    ? `Order Service ${formatNumber(workshop.readyPickupOrders)} · Penjualan part ${formatNumber(workshop.readyPickupSales)}`
+                                    : undefined
+                            }
+                            icon={IconShoppingCart}
+                            index={2}
+                            href={
+                                can("service-orders-access")
+                                    ? route("service-orders.index", {
+                                          status: "ready_to_pickup",
+                                      })
+                                    : can("part-sales-access")
+                                      ? route("part-sales.index", {
+                                            status: "ready_or_waiting_pickup",
+                                        })
+                                      : undefined
+                            }
+                        />
+                        <MetricCard
+                            title="Appointment Hari Ini"
+                            value={workshop.appointmentsToday}
+                            subtitle="Booking terjadwal atau terkonfirmasi"
+                            icon={IconCalendarEvent}
+                            index={3}
+                            href={
+                                can("appointments-access") && today
+                                    ? route("appointments.calendar", { date: today })
+                                    : undefined
+                            }
+                        />
+                    </div>
+                </section>
 
-                {/* Workshop Secondary Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <InfoCard
-                        title="Total Service Order"
-                        value={workshop.totalServiceOrders || 0}
-                        subtitle="Semua waktu"
-                        icon={IconTool}
-                    />
-                    <InfoCard
-                        title="Mekanik Aktif"
-                        value={`${workshop.activeMechanics || 0}/${workshop.totalMechanics || 0}`}
-                        subtitle="Aktif / total"
-                        icon={IconUser}
-                    />
-                    <InfoCard
-                        title="Part Menunggu Stok"
-                        value={workshop.waitingStockSales || 0}
-                        subtitle="Penjualan status waiting stock"
-                        icon={IconAlertTriangle}
-                    />
-                    <InfoCard
-                        title="Siap Diambil"
-                        value={workshop.readyPickupSales || 0}
-                        subtitle="Siap diingatkan / menunggu diambil"
-                        icon={IconShoppingCart}
-                    />
-                </div>
+                <section aria-labelledby="dashboard-finance-title">
+                    <div className="mb-3">
+                        <h2
+                            id="dashboard-finance-title"
+                            className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+                        >
+                            Keuangan Hari Ini
+                        </h2>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Pendapatan memakai transaksi selesai; kas memakai transaksi kas
+                            bertipe masuk.
+                        </p>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <MetricCard
+                            title="Pendapatan Hari Ini"
+                            value={workshop.todayRevenue}
+                            format="currency"
+                            featured
+                            index={0}
+                            subtitle="Service selesai + penjualan part selesai"
+                            detail={`Service ${formatCurrency(workshop.todayServiceRevenue)} · Part ${formatCurrency(workshop.todayPartRevenue)}`}
+                            icon={IconCoin}
+                            href={
+                                canSeeManagerial && today
+                                    ? route("reports.overall.index", {
+                                          start_date: today,
+                                          end_date: today,
+                                      })
+                                    : undefined
+                            }
+                        />
+                        <MetricCard
+                            title="Selesai Hari Ini"
+                            value={workshop.completedOrdersToday}
+                            subtitle="Order Service selesai hari ini"
+                            icon={IconReceipt}
+                            index={1}
+                            href={
+                                can("service-orders-access")
+                                    ? route("service-orders.index", { status: "completed" })
+                                    : undefined
+                            }
+                        />
+                        <MetricCard
+                            title="Kas Masuk Hari Ini"
+                            value={workshop.cashInToday}
+                            format="currency"
+                            subtitle="Transaksi kas bertipe masuk hari ini"
+                            icon={IconCash}
+                            index={2}
+                            href={can("cash-management-access") ? route("cash-management.index") : undefined}
+                        />
+                        <MetricCard
+                            title="Pembayaran Tertunggak"
+                            value={workshop.outstandingAmount}
+                            format="currency"
+                            subtitle={`${formatNumber(workshop.outstandingCount)} order selesai belum lunas`}
+                            icon={IconWallet}
+                            index={3}
+                            href={
+                                canSeeManagerial
+                                    ? route("reports.outstanding-payments.index")
+                                    : undefined
+                            }
+                        />
+                    </div>
+                </section>
 
-                {/* Charts and Lists Row */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Revenue Chart */}
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <ListCard
-                        title="Tren Pendapatan Service"
-                        subtitle="12 hari terakhir order selesai"
-                        icon={IconChartBar}
-                        emptyMessage="Belum ada data pendapatan"
+                        title="Antrean Prioritas"
+                        subtitle="Siap diberitahu, menunggu diambil, lalu order tertua"
+                        icon={IconClock}
                     >
-                        {chartData.length > 0 && (
-                            <div className="h-64">
-                                <canvas ref={chartRef} />
-                            </div>
+                        {priorityQueue.length ? (
+                            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+                                {priorityQueue.map((item, index) => {
+                                    const href =
+                                        item.kind === "service_order" && can("service-orders-access")
+                                            ? route("service-orders.show", item.id)
+                                            : item.kind === "part_sale" && can("part-sales-show")
+                                              ? route("part-sales.show", item.id)
+                                              : null;
+                                    const row = (
+                                        <>
+                                            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-slate-100 text-xs font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                                {index + 1}
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="flex flex-wrap items-center gap-2">
+                                                    <span className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+                                                        {item.reference}
+                                                    </span>
+                                                    <StatusBadge status={item.status} />
+                                                </span>
+                                                <span className="mt-1 block truncate text-sm text-slate-600 dark:text-slate-300">
+                                                    {item.customer} · {item.context}
+                                                </span>
+                                                <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                                                    {item.action_label} · sejak{" "}
+                                                    {toDisplayDateTime(item.since)}
+                                                </span>
+                                            </span>
+                                            {href && (
+                                                <IconArrowRight
+                                                    size={18}
+                                                    className="flex-none text-slate-400"
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                        </>
+                                    );
+
+                                    return (
+                                        <li key={item.key}>
+                                            {href ? (
+                                                <Link
+                                                    href={href}
+                                                    className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
+                                                >
+                                                    {row}
+                                                </Link>
+                                            ) : (
+                                                <div className="flex min-h-16 items-center gap-3 px-2 py-3">
+                                                    {row}
+                                                </div>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : (
+                            <EmptyState
+                                title="Antrean prioritas kosong"
+                                description="Belum ada penjualan siap diserahkan atau Order Service yang menunggu tindakan."
+                            />
                         )}
                     </ListCard>
 
-                    {/* Recent Service Orders */}
                     <ListCard
-                        title="Service Order Terbaru"
-                        subtitle="Prioritas operasional saat ini"
-                        icon={IconTool}
-                        emptyMessage="Belum ada service order"
+                        title="Appointment Hari Ini"
+                        subtitle="Booking terjadwal dan terkonfirmasi menurut jam"
+                        icon={IconCalendarEvent}
+                        action={
+                            can("appointments-access") && today ? (
+                                <Link
+                                    href={route("appointments.calendar", { date: today })}
+                                    className="inline-flex min-h-10 flex-none items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
+                                >
+                                    Kalender
+                                    <IconArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            ) : null
+                        }
                     >
-                        {recentWorkshopOrders.length > 0 && (
-                            <ul className="space-y-3">
-                                {recentWorkshopOrders.map((order, index) => (
+                        {todayAppointments.length ? (
+                            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+                                {todayAppointments.map((appointment) => (
                                     <li
-                                        key={index}
-                                        className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                                        key={appointment.id}
+                                        className="flex min-h-16 items-center gap-3 px-2 py-3"
                                     >
-                                        <div className="flex items-center gap-3">
-                                            <span className="w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-600 dark:text-primary-400 text-xs font-bold flex items-center justify-center">
-                                                {index + 1}
+                                        <span className="w-14 flex-none text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                            {toDisplayTime(appointment.scheduled_at)}
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+                                                {appointment.customer}
                                             </span>
-                                            <div>
-                                                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                                                    {order.order_number}
-                                                </p>
-                                                <p className="text-xs text-slate-500">
-                                                    {order.customer} • {order.vehicle}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                            {order.status}
-                                        </p>
+                                            <span className="mt-1 block truncate text-sm text-slate-500 dark:text-slate-400">
+                                                {appointment.vehicle} · {appointment.mechanic}
+                                            </span>
+                                        </span>
+                                        <StatusBadge status={appointment.status} />
                                     </li>
                                 ))}
                             </ul>
+                        ) : (
+                            <EmptyState
+                                title="Tidak ada appointment hari ini"
+                                description="Belum ada booking terjadwal atau terkonfirmasi untuk hari ini."
+                            />
                         )}
                     </ListCard>
                 </div>
 
-                {/* Bottom Row */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Urgent Low Stock */}
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <ListCard
+                        title="Tren Pendapatan 14 Hari"
+                        subtitle="Service selesai + penjualan part selesai, termasuk hari kosong"
+                        icon={IconChartBar}
+                    >
+                        <div className="h-64">
+                            <canvas
+                                ref={chartRef}
+                                role="img"
+                                aria-label="Grafik tren pendapatan service dan sparepart selama 14 hari kalender terakhir"
+                            />
+                        </div>
+                    </ListCard>
+
                     <ListCard
                         title="Sparepart Perlu Restock"
-                        subtitle="Top 5 yang paling mendesak"
+                        subtitle="Lima stok paling mendesak"
                         icon={IconAlertTriangle}
-                        emptyMessage="Semua stok sparepart aman"
                     >
-                        {urgentLowStockParts.length > 0 && (
-                            <div className="space-y-3">
-                                {urgentLowStockParts.map((part, index) => (
-                                    <div
-                                        key={index}
-                                        className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50"
-                                    >
-                                        <div>
-                                            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                                {part.name}
-                                            </p>
-                                            <p className="text-xs text-slate-500 mt-0.5">
-                                                Stok: {part.stock} • Reorder: {part.reorder_level}
-                                            </p>
-                                        </div>
-                                        <Link
-                                            href={route("parts.index", { filter: "low_stock", q: part.name })}
-                                            className="text-sm font-bold text-primary-600 dark:text-primary-400"
-                                        >
-                                            Buka
-                                        </Link>
-                                    </div>
-                                ))}
-                            </div>
+                        {urgentLowStockParts.length ? (
+                            <ul className="space-y-3">
+                                {urgentLowStockParts.map((part) => {
+                                    const row = (
+                                        <>
+                                            <span className="min-w-0">
+                                                <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+                                                    {part.name}
+                                                </span>
+                                                <span className="mt-0.5 block text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                                                    Stok {formatNumber(part.stock)} · batas restock{" "}
+                                                    {formatNumber(part.reorder_level)}
+                                                </span>
+                                            </span>
+                                            {can("parts-access") && (
+                                                <span className="inline-flex min-h-10 flex-none items-center gap-1 text-sm font-medium text-primary-700 dark:text-primary-300">
+                                                    Buka
+                                                    <IconArrowRight size={16} aria-hidden="true" />
+                                                </span>
+                                            )}
+                                        </>
+                                    );
+
+                                    return (
+                                        <li key={part.id}>
+                                            {can("parts-access") ? (
+                                                <Link
+                                                    href={route("parts.index", {
+                                                        filter: "low_stock",
+                                                        q: part.name,
+                                                    })}
+                                                    className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 transition-colors hover:border-slate-300 hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700 dark:hover:bg-slate-900"
+                                                >
+                                                    {row}
+                                                </Link>
+                                            ) : (
+                                                <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+                                                    {row}
+                                                </div>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : (
+                            <EmptyState
+                                title="Stok sparepart aman"
+                                description="Tidak ada sparepart aktif yang mencapai batas restock."
+                            />
                         )}
                     </ListCard>
-
-                    {canSeeManagerial && (
-                        <ListCard
-                            title="Monitoring Laporan Bengkel"
-                            subtitle="Akses cepat laporan yang relevan"
-                            icon={IconChartBar}
-                            emptyMessage=""
-                        >
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <Link href={route("reports.service-revenue.index")} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Revenue Service</p>
-                                    <p className="text-xs text-slate-500">Analisis pendapatan layanan</p>
-                                </Link>
-                                <Link href={route("reports.mechanic-productivity.index")} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Produktivitas Mekanik</p>
-                                    <p className="text-xs text-slate-500">Order, revenue, dan performa</p>
-                                </Link>
-                                <Link href={route("reports.mechanic-payroll.index")} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Gaji Mekanik</p>
-                                    <p className="text-xs text-slate-500">Estimasi take-home pay</p>
-                                </Link>
-                                <Link href={route("reports.outstanding-payments.index")} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Pembayaran Tertunda</p>
-                                    <p className="text-xs text-slate-500">Pantau tagihan service</p>
-                                </Link>
-                            </div>
-                        </ListCard>
-                    )}
                 </div>
+
+                {canSeeManagerial && (
+                    <ListCard
+                        title="Monitoring Laporan Bengkel"
+                        subtitle="Akses cepat laporan yang relevan"
+                        icon={IconChartBar}
+                    >
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            {[
+                                [
+                                    "reports.service-revenue.index",
+                                    "Pendapatan Service",
+                                    "Analisis pendapatan layanan",
+                                ],
+                                [
+                                    "reports.mechanic-productivity.index",
+                                    "Produktivitas Mekanik",
+                                    "Order dan performa mekanik",
+                                ],
+                                [
+                                    "reports.mechanic-payroll.index",
+                                    "Gaji Mekanik",
+                                    "Estimasi gaji yang dibawa pulang",
+                                ],
+                                [
+                                    "reports.outstanding-payments.index",
+                                    "Pembayaran Tertunggak",
+                                    "Pantau tagihan service belum lunas",
+                                ],
+                            ].map(([routeName, title, description]) => (
+                                <Link
+                                    key={routeName}
+                                    href={route(routeName)}
+                                    className="min-h-20 rounded-lg border border-slate-200 p-4 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                                >
+                                    <span className="block text-sm font-medium text-slate-900 dark:text-slate-50">
+                                        {title}
+                                    </span>
+                                    <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                                        {description}
+                                    </span>
+                                </Link>
+                            ))}
+                        </div>
+                    </ListCard>
+                )}
             </div>
         </>
     );

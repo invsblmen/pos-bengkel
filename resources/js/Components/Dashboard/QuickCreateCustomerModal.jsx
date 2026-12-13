@@ -45,7 +45,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
 
     return (
         <Modal show={isOpen} onClose={handleClose} maxWidth="2xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
-            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900">
+            <div className="w-full max-w-2xl rounded-xl bg-white p-6 shadow-xl dark:bg-slate-900">
                 <div className="mb-4 flex items-center justify-between">
                     <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                         Tambah Pelanggan Baru

@@ -39,16 +39,18 @@ export default function UpdatePasswordForm({ className = '' }) {
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-slate-900">Update Password</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                    Perbarui Password
+                </h2>
 
-                <p className="mt-1 text-sm text-slate-600">
-                    Ensure your account is using a long, random password to stay secure.
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Gunakan password yang panjang dan tidak mudah ditebak agar akun tetap aman.
                 </p>
             </header>
 
-            <form onSubmit={updatePassword} className="mt-6 space-y-6">
+            <form onSubmit={updatePassword} className="mt-6 space-y-5">
                 <div>
-                    <InputLabel htmlFor="current_password" value="Current Password" />
+                    <InputLabel htmlFor="current_password" value="Password saat ini" />
 
                     <TextInput
                         id="current_password"
@@ -56,15 +58,18 @@ export default function UpdatePasswordForm({ className = '' }) {
                         value={data.current_password}
                         onChange={(e) => setData('current_password', e.target.value)}
                         type="password"
-                        className="mt-1 block w-full"
+                        className="mt-1.5 block w-full"
                         autoComplete="current-password"
+                        required
+                        aria-invalid={errors.current_password ? true : undefined}
+                        aria-describedby={errors.current_password ? 'current-password-error' : undefined}
                     />
 
-                    <InputError message={errors.current_password} className="mt-2" />
+                    <InputError id="current-password-error" message={errors.current_password} className="mt-2" />
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="password" value="New Password" />
+                    <InputLabel htmlFor="password" value="Password baru" />
 
                     <TextInput
                         id="password"
@@ -72,30 +77,45 @@ export default function UpdatePasswordForm({ className = '' }) {
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
                         type="password"
-                        className="mt-1 block w-full"
+                        className="mt-1.5 block w-full"
                         autoComplete="new-password"
+                        required
+                        aria-invalid={errors.password ? true : undefined}
+                        aria-describedby={errors.password ? 'password-error' : 'password-hint'}
                     />
 
-                    <InputError message={errors.password} className="mt-2" />
+                    <p id="password-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        Minimal 8 karakter.
+                    </p>
+                    <InputError id="password-error" message={errors.password} className="mt-2" />
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="password_confirmation" value="Confirm Password" />
+                    <InputLabel htmlFor="password_confirmation" value="Konfirmasi password baru" />
 
                     <TextInput
                         id="password_confirmation"
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
                         type="password"
-                        className="mt-1 block w-full"
+                        className="mt-1.5 block w-full"
                         autoComplete="new-password"
+                        required
+                        aria-invalid={errors.password_confirmation ? true : undefined}
+                        aria-describedby={errors.password_confirmation ? 'password-confirmation-error' : undefined}
                     />
 
-                    <InputError message={errors.password_confirmation} className="mt-2" />
+                    <InputError
+                        id="password-confirmation-error"
+                        message={errors.password_confirmation}
+                        className="mt-2"
+                    />
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
+                    <PrimaryButton disabled={processing}>
+                        {processing ? 'Menyimpan...' : 'Simpan Password'}
+                    </PrimaryButton>
 
                     <Transition
                         show={recentlySuccessful}
@@ -104,7 +124,9 @@ export default function UpdatePasswordForm({ className = '' }) {
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-slate-600">Saved.</p>
+                        <p role="status" className="text-sm font-medium text-success-700 dark:text-success-400">
+                            Tersimpan.
+                        </p>
                     </Transition>
                 </div>
             </form>

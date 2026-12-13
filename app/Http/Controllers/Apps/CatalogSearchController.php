@@ -1,0 +1,248 @@
+<?php
+
+namespace App\Http\Controllers\Apps;
+
+use App\Http\Controllers\Controller;
+use App\Models\Part;
+use App\Models\Service;
+use App\Models\VehicleType;
+use Illuminate\Http\Request;
+
+// Pencarian katalog server untuk formulir Order Service. Part berjumlah
+// ratusan ribu macam, jadi hasil selalu terbatas dan tidak pernah
+// memuat seluruh katalog ke browser. Kesesuaian tipe motor: baris
+// kesesuaian yang tercatat untuk tipe lain disembunyikan saat saringan
+// aktif; tanpa baris kesesuaian berarti universal/belum tercatat dan
+// tetap tampil.
+class CatalogSearchController extends Controller
+{
+    private const MAX_LIMIT = 20;
+
+    public function parts(Request $request)
+    {
+        $validated = $this->validateSearch($request);
+        $q = trim((string) ($validated['q'] ?? ''));
+        if ($q === '') {
+            return $this->ok([]);
+        }
+
+        $vehicleTypeId = $validated['vehicle_type_id'] ?? null;
+        $compatibleOnly = $this->compatibleOnly($request, $vehicleTypeId);
+        $code = $this->normalizeCode($q);
+        $like = '%' . $this->escapeLike($q) . '%';
+        $codeLike = '%' . $this->escapeLike($code) . '%';
+
+        $query = Part::query()
+            ->with(['category:id,name', 'aliases:id,part_id,alias'])
+            ->withCount('vehicleTypes')
+            ->when($vehicleTypeId, fn ($query) => $query->withCount([
+                'vehicleTypes as compatible_types_count' => fn ($q2) => $q2->where('vehicle_types.id', $vehicleTypeId),
+            ]))
+            ->where(function ($query) use ($q, $like, $code, $codeLike) {
+                $query->where('name', 'like', $like)
+                    ->orWhere('barcode', 'like', $like)
+                    ->orWhereHas('aliases', fn ($alias) => $alias->where('alias', 'like', $like));
+                if ($code !== '') {
+                    foreach (['part_number', 'local_code'] as $column) {
+                        $query->orWhereRaw($this->normalizedColumn($column) . ' like ?', [$codeLike]);
+                    }
+                }
+            })
+            ->when($compatibleOnly, fn ($query) => $query->where(function ($query) use ($vehicleTypeId) {
+                $query->whereDoesntHave('vehicleTypes')
+                    ->orWhereHas('vehicleTypes', fn ($types) => $types->where('vehicle_types.id', $vehicleTypeId));
+            }));
+
+        // Urutan: kode persis, awalan kode, nama/alias, stok tersedia.
+        $rank = 'CASE'
+            . ' WHEN ' . $this->normalizedColumn('part_number') . ' = ? THEN 0'
+            . ' WHEN ' . $this->normalizedColumn('local_code') . ' = ? THEN 0'
+            . ' WHEN barcode = ? THEN 0'
+            . ' WHEN ' . $this->normalizedColumn('part_number') . ' like ? THEN 1'
+            . ' WHEN ' . $this->normalizedColumn('local_code') . ' like ? THEN 1'
+            . ' WHEN name like ? THEN 2'
+            . ' ELSE 3 END';
+        $prefix = $this->escapeLike($code) . '%';
+
+        $parts = $query
+            ->orderByRaw($rank, [$code, $code, $q, $prefix, $prefix, $this->escapeLike($q) . '%'])
+            ->orderByRaw('CASE WHEN stock > 0 THEN 0 ELSE 1 END')
+            ->orderBy('name')
+            ->limit($this->limit($request))
+            ->get();
+
+        return $this->ok($parts->map(fn (Part $part) => [
+            'id' => $part->id,
+            'code' => $part->displayCode(),
+            'part_number' => $part->part_number,
+            'local_code' => $part->local_code,
+            'name' => $part->name,
+            'matched_alias' => $this->matchedAlias($part, $q),
+            'category' => $part->category?->name,
+            'stock' => (int) $part->stock,
+            'minimal_stock' => $part->minimal_stock !== null ? (int) $part->minimal_stock : null,
+            'sell_price' => (int) $part->sell_price,
+            'rack_location' => $part->rack_location,
+            'compatibility' => $this->compatibility($part, $vehicleTypeId),
+        ])->all());
+    }
+
+    public function services(Request $request)
+    {
+        $validated = $this->validateSearch($request);
+        $q = trim((string) ($validated['q'] ?? ''));
+        $vehicleTypeId = $validated['vehicle_type_id'] ?? null;
+        $compatibleOnly = $this->compatibleOnly($request, $vehicleTypeId);
+        $like = '%' . $this->escapeLike($q) . '%';
+        $code = $this->normalizeCode($q);
+
+        $services = Service::query()
+            ->with([
+                'category:id,name',
+                'vehiclePrices' => fn ($prices) => $prices->when(
+                    $vehicleTypeId,
+                    fn ($prices) => $prices->where('vehicle_type_id', $vehicleTypeId)
+                ),
+            ])
+            ->withCount('vehicleTypes')
+            ->when($vehicleTypeId, fn ($query) => $query->withCount([
+                'vehicleTypes as compatible_types_count' => fn ($q2) => $q2->where('vehicle_types.id', $vehicleTypeId),
+            ]))
+            ->when($q !== '', fn ($query) => $query->where(function ($query) use ($like, $code) {
+                $query->where('title', 'like', $like)
+                    ->orWhere('description', 'like', $like);
+                if ($code !== '') {
+                    $query->orWhereRaw(
+                        $this->normalizedColumn('code') . ' like ?',
+                        ['%' . $this->escapeLike($code) . '%']
+                    );
+                }
+            }))
+            ->when($compatibleOnly, fn ($query) => $query->where(function ($query) use ($vehicleTypeId) {
+                $query->whereDoesntHave('vehicleTypes')
+                    ->orWhereHas('vehicleTypes', fn ($types) => $types->where('vehicle_types.id', $vehicleTypeId));
+            }))
+            // Tanpa kata kunci: jasa yang cocok untuk tipe ini duluan,
+            // lalu universal, terbatas hasil.
+            ->orderByRaw($vehicleTypeId
+                ? 'CASE WHEN compatible_types_count > 0 THEN 0 ELSE 1 END'
+                : '0')
+            ->orderBy('title')
+            ->limit($this->limit($request))
+            ->get();
+
+        return $this->ok($services->map(fn (Service $service) => [
+            'id' => $service->id,
+            'code' => $service->code,
+            'title' => $service->title,
+            'description' => $service->description,
+            'category' => $service->category?->name,
+            'est_time_minutes' => $service->est_time_minutes,
+            'base_price' => (int) $service->price,
+            'price' => $service->priceForVehicleType($vehicleTypeId ? (int) $vehicleTypeId : null),
+            'has_type_price' => $vehicleTypeId
+                && $service->vehiclePrices->contains('vehicle_type_id', (int) $vehicleTypeId),
+            'compatibility' => $this->compatibility($service, $vehicleTypeId),
+        ])->all());
+    }
+
+    public function vehicleTypes(Request $request)
+    {
+        $validated = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'limit' => 'nullable|integer|min:1|max:20',
+        ]);
+        $q = trim((string) ($validated['q'] ?? ''));
+        $like = '%' . $this->escapeLike($q) . '%';
+
+        $types = VehicleType::query()
+            ->where('is_active', true)
+            ->when($q !== '', fn ($query) => $query->where(function ($query) use ($like) {
+                $query->where('brand', 'like', $like)
+                    ->orWhere('model', 'like', $like)
+                    ->orWhere('variant', 'like', $like);
+            }))
+            ->orderBy('brand')->orderBy('model')->orderBy('variant')
+            ->limit($this->limit($request))
+            ->get(['id', 'brand', 'model', 'variant', 'year_from', 'year_to']);
+
+        return $this->ok($types->map(fn (VehicleType $type) => [
+            'id' => $type->id,
+            'brand' => $type->brand,
+            'model' => $type->model,
+            'variant' => $type->variant,
+            'year_from' => $type->year_from,
+            'year_to' => $type->year_to,
+            'label' => $type->label,
+        ])->all());
+    }
+
+    private function validateSearch(Request $request): array
+    {
+        return $request->validate([
+            'q' => 'nullable|string|max:100',
+            'vehicle_type_id' => 'nullable|integer|exists:vehicle_types,id',
+            'compatible_only' => 'nullable|boolean',
+            'limit' => 'nullable|integer|min:1|max:20',
+        ]);
+    }
+
+    private function compatibleOnly(Request $request, $vehicleTypeId): bool
+    {
+        if (!$vehicleTypeId) {
+            return false;
+        }
+
+        return $request->boolean('compatible_only', true);
+    }
+
+    private function limit(Request $request): int
+    {
+        return min(self::MAX_LIMIT, max(1, (int) $request->input('limit', self::MAX_LIMIT)));
+    }
+
+    private function compatibility($model, $vehicleTypeId): string
+    {
+        if (!$vehicleTypeId) {
+            return 'unknown';
+        }
+        if (($model->compatible_types_count ?? 0) > 0) {
+            return 'compatible';
+        }
+
+        return ($model->vehicle_types_count ?? 0) > 0 ? 'incompatible' : 'universal';
+    }
+
+    private function matchedAlias(Part $part, string $q): ?string
+    {
+        $needle = mb_strtolower($q);
+        foreach ($part->aliases as $alias) {
+            if (str_contains(mb_strtolower($alias->alias), $needle)) {
+                return $alias->alias;
+            }
+        }
+
+        return null;
+    }
+
+    // Kode toleran strip, spasi, dan titik: 06430-KVB-T01 = 06430 KVBT01.
+    private function normalizeCode(string $value): string
+    {
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $value) ?? '');
+    }
+
+    private function normalizedColumn(string $column): string
+    {
+        return "UPPER(REPLACE(REPLACE(REPLACE(COALESCE({$column}, ''), '-', ''), ' ', ''), '.', ''))";
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+    }
+
+    private function ok(array $data)
+    {
+        return response()->json(['success' => true, 'data' => $data]);
+    }
+}

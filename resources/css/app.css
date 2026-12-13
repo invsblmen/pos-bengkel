@@ -8,6 +8,11 @@
  * Token warna/font tunggal ada di tailwind.config.js (lihat DESIGN.md);
  * file ini hanya memuat gaya dasar dan utilitas scrollbar yang dipakai.
  */
+:root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -15,13 +20,13 @@ html {
 }
 
 body {
-    background-color: #f8fafc; /* slate-50 */
-    color: #0f172a; /* slate-900 */
+    background-color: #fafafa; /* slate-50 zinc */
+    color: #18181b; /* slate-900 zinc */
 }
 
 body.dark {
-    background-color: #020617; /* slate-950 */
-    color: #f8fafc; /* slate-50 */
+    background-color: #09090b; /* slate-950 zinc */
+    color: #fafafa; /* slate-50 zinc */
 }
 
 /* Angka di tabel selalu sejajar digitnya (kolom uang, stok, jumlah) */
@@ -40,12 +45,12 @@ table {
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #cbd5e1; /* slate-300 */
+    background: #d4d4d8; /* slate-300 zinc */
     border-radius: 9999px;
 }
 
 .dark .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #334155; /* slate-700 */
+    background: #3f3f46; /* slate-700 zinc */
 }
 
 /* Scrollbar sidebar: tersembunyi sampai di-hover */
@@ -55,11 +60,11 @@ table {
 }
 
 .scrollbar-sidebar:hover {
-    scrollbar-color: #94a3b8 transparent; /* slate-400 */
+    scrollbar-color: #a1a1aa transparent; /* slate-400 zinc */
 }
 
 .dark .scrollbar-sidebar:hover {
-    scrollbar-color: #475569 transparent; /* slate-600 */
+    scrollbar-color: #52525b transparent; /* slate-600 zinc */
 }
 
 .scrollbar-sidebar::-webkit-scrollbar {
@@ -78,17 +83,17 @@ table {
 }
 
 .scrollbar-sidebar:hover::-webkit-scrollbar-thumb {
-    background: #94a3b8; /* slate-400 */
+    background: #a1a1aa; /* slate-400 zinc */
     background-clip: content-box;
 }
 
 .dark .scrollbar-sidebar::-webkit-scrollbar-thumb {
-    background: #334155; /* slate-700 */
+    background: #3f3f46; /* slate-700 zinc */
     background-clip: content-box;
 }
 
 .dark .scrollbar-sidebar:hover::-webkit-scrollbar-thumb {
-    background: #475569; /* slate-600 */
+    background: #52525b; /* slate-600 zinc */
     background-clip: content-box;
 }
 
@@ -109,15 +114,270 @@ input:disabled {
     cursor: not-allowed;
 }
 
+/*
+ * Sentuhan Velora (Rasa 3): polesan gerak hanya untuk momen pantas,
+ * yaitu login, header dashboard utama, kartu unggulan, notifikasi,
+ * dan loading. Area kerja kasir, tabel padat, wizard PKB, dan struk
+ * bebas dekorasi. Semua animasi di bawah hanya hidup bila pengguna
+ * tidak meminta gerak dikurangi.
+ */
+.velora-aurora {
+    pointer-events: none;
+    background:
+        radial-gradient(420px 260px at 82% -40px, rgba(99, 102, 241, 0.20), transparent 70%),
+        radial-gradient(380px 240px at 96% 30px, rgba(6, 182, 212, 0.14), transparent 70%),
+        radial-gradient(340px 220px at 64% 10px, rgba(168, 85, 247, 0.12), transparent 70%),
+        linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px);
+    background-size: auto, auto, auto, 34px 34px, 34px 34px;
+    -webkit-mask-image: radial-gradient(720px 340px at 80% 0%, #000 25%, transparent 78%);
+    mask-image: radial-gradient(720px 340px at 80% 0%, #000 25%, transparent 78%);
+}
+
+.dark .velora-aurora {
+    background:
+        radial-gradient(420px 260px at 82% -40px, rgba(99, 102, 241, 0.30), transparent 70%),
+        radial-gradient(380px 240px at 96% 30px, rgba(6, 182, 212, 0.20), transparent 70%),
+        radial-gradient(340px 220px at 64% 10px, rgba(168, 85, 247, 0.18), transparent 70%),
+        linear-gradient(to right, rgba(250, 250, 250, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(250, 250, 250, 0.05) 1px, transparent 1px);
+    background-size: auto, auto, auto, 34px 34px, 34px 34px;
+}
+
+/* Varian header dashboard: warna menyentuh tepi atas area konten,
+   tanpa pita kosong di bawah navbar, lalu memudar ke bawah. */
+.velora-aurora-header {
+    background:
+        radial-gradient(520px 300px at 84% 0px, rgba(99, 102, 241, 0.22), transparent 72%),
+        radial-gradient(460px 280px at 100% 0px, rgba(6, 182, 212, 0.16), transparent 72%),
+        radial-gradient(420px 260px at 62% 0px, rgba(168, 85, 247, 0.14), transparent 72%),
+        linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px);
+    background-size: auto, auto, auto, 34px 34px, 34px 34px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+}
+
+.dark .velora-aurora-header {
+    background:
+        radial-gradient(520px 300px at 84% 0px, rgba(99, 102, 241, 0.32), transparent 72%),
+        radial-gradient(460px 280px at 100% 0px, rgba(6, 182, 212, 0.22), transparent 72%),
+        radial-gradient(420px 260px at 62% 0px, rgba(168, 85, 247, 0.20), transparent 72%),
+        linear-gradient(to right, rgba(250, 250, 250, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(250, 250, 250, 0.05) 1px, transparent 1px);
+    background-size: auto, auto, auto, 34px 34px, 34px 34px;
+}
+
+@property --velora-beam-angle {
+    syntax: "<angle>";
+    initial-value: 210deg;
+    inherits: false;
+}
+
+.velora-aurora-on-dark {
+    background:
+        radial-gradient(38rem 18rem at 82% 0%, rgba(99, 102, 241, 0.42), transparent 62%),
+        radial-gradient(30rem 16rem at 100% 18%, rgba(34, 211, 238, 0.30), transparent 62%),
+        radial-gradient(26rem 14rem at 58% 0%, rgba(168, 85, 247, 0.28), transparent 62%);
+}
+
+.velora-border-beam {
+    --velora-beam-surface: #ffffff;
+    border-color: transparent;
+    background:
+        linear-gradient(var(--velora-beam-surface), var(--velora-beam-surface)) padding-box,
+        conic-gradient(
+            from var(--velora-beam-angle),
+            rgba(228, 228, 231, 0.9) 0 68%,
+            #6366f1 82%,
+            #06b6d4 92%,
+            rgba(228, 228, 231, 0.9) 100%
+        ) border-box;
+}
+
+.dark .velora-aurora-on-dark {
+    background:
+        radial-gradient(38rem 18rem at 82% 0%, rgba(99, 102, 241, 0.42), transparent 62%),
+        radial-gradient(30rem 16rem at 100% 18%, rgba(34, 211, 238, 0.30), transparent 62%),
+        radial-gradient(26rem 14rem at 58% 0%, rgba(168, 85, 247, 0.28), transparent 62%);
+}
+
+.dark .velora-border-beam {
+    --velora-beam-surface: #18181b;
+    background:
+        linear-gradient(var(--velora-beam-surface), var(--velora-beam-surface)) padding-box,
+        conic-gradient(
+            from var(--velora-beam-angle),
+            rgba(63, 63, 70, 0.9) 0 68%,
+            #818cf8 82%,
+            #22d3ee 92%,
+            rgba(63, 63, 70, 0.9) 100%
+        ) border-box;
+}
+
+.velora-gradient-text {
+    background: linear-gradient(92deg, #4f46e5, #0891b2, #7c3aed, #4f46e5);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.dark .velora-gradient-text {
+    background: linear-gradient(92deg, #a5b4fc, #67e8f9, #c4b5fd, #a5b4fc);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.velora-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.velora-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+        100deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.55) 50%,
+        transparent 80%
+    );
+}
+
+.dark .velora-shimmer::after {
+    background: linear-gradient(
+        100deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.10) 50%,
+        transparent 80%
+    );
+}
+
+.velora-card-hover {
+    transition: border-color 150ms ease, box-shadow 150ms ease, transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .velora-card-hover:hover {
+        border-color: #d4d4d8;
+        box-shadow: 0 8px 24px rgba(9, 9, 11, 0.07);
+    }
+
+    .dark .velora-card-hover:hover {
+        border-color: #3f3f46;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .velora-spotlight:hover::before {
+        opacity: 1;
+    }
+}
+
+.velora-spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+    background: radial-gradient(
+        240px circle at var(--velora-spot-x, 50%) var(--velora-spot-y, 50%),
+        rgba(99, 102, 241, 0.13),
+        transparent 65%
+    );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .velora-gradient-text {
+        animation: velora-gradient-slide 7s ease-in-out infinite alternate;
+    }
+
+    .velora-rise {
+        animation: velora-notify-rise 260ms var(--ease-out) both;
+        animation-delay: var(--velora-delay, 0ms);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .velora-card-hover:hover {
+            transform: translateY(-2px);
+        }
+    }
+    .velora-aurora {
+        animation: velora-aurora-drift 16s ease-in-out infinite alternate;
+    }
+
+    .velora-aurora-on-dark {
+    background:
+        radial-gradient(38rem 18rem at 82% 0%, rgba(99, 102, 241, 0.42), transparent 62%),
+        radial-gradient(30rem 16rem at 100% 18%, rgba(34, 211, 238, 0.30), transparent 62%),
+        radial-gradient(26rem 14rem at 58% 0%, rgba(168, 85, 247, 0.28), transparent 62%);
+}
+
+.velora-border-beam {
+        animation: velora-beam-spin 6s linear infinite;
+    }
+
+    .velora-shimmer::after {
+        animation: velora-shimmer-slide 1.7s linear infinite;
+    }
+
+    .velora-notify-in {
+        animation: velora-notify-rise 220ms var(--ease-out) both;
+    }
+}
+
+/* Drift lewat transform (composite-only), bukan background-position
+   yang menggambar ulang permukaan besar tiap frame. */
+@keyframes velora-aurora-drift {
+    from { transform: translate3d(0, 0, 0) scale(1.04); }
+    to { transform: translate3d(-14px, 8px, 0) scale(1.04); }
+}
+
+@keyframes velora-beam-spin {
+    to { --velora-beam-angle: 570deg; }
+}
+
+@keyframes velora-shimmer-slide {
+    to { transform: translateX(100%); }
+}
+
+@keyframes velora-gradient-slide {
+    from { background-position: 0% 50%; }
+    to { background-position: 100% 50%; }
+}
+
+@keyframes velora-notify-rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
 /* Hormati preferensi gerak pengguna: matikan animasi dan transisi
    non-esensial (anti-slop R-39) */
 @media (prefers-reduced-motion: reduce) {
+    /* Gerak posisi dan dekorasi mati; transisi opacity/warna yang
+       membantu pemahaman tetap hidup (bukan pembunuh global). */
+    .velora-aurora,
+    .velora-aurora-on-dark,
+    .velora-border-beam,
+    .velora-gradient-text,
+    .velora-marquee,
+    .velora-rise,
+    .velora-notify-in,
+    .velora-shimmer::after {
+        animation: none !important;
+    }
+
+    .velora-card-hover:hover {
+        transform: none;
+    }
+
     *,
     *::before,
     *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
 }
@@ -133,4 +393,19 @@ summary[class]:focus-visible,
 [role='button'][class]:focus-visible {
     outline: 2px solid #6366f1; /* primary-500 */
     outline-offset: 2px;
+}
+
+/* Marquee modul di landing page: bergerak hanya bila gerak diizinkan. */
+@media (prefers-reduced-motion: no-preference) {
+    .velora-marquee {
+        animation: velora-marquee-slide 36s linear infinite;
+    }
+
+    .velora-marquee:hover {
+        animation-play-state: paused;
+    }
+}
+
+@keyframes velora-marquee-slide {
+    to { transform: translateX(-50%); }
 }

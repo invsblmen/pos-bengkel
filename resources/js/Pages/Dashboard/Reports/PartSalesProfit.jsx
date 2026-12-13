@@ -13,6 +13,11 @@ import {
 import { useRealtimeReportHistoryReload } from '@/Hooks/useRealtimeReportHistoryReload';
 import { formatCurrency } from '@/Utils/format';
 
+const formatDateId = (value) =>
+    value
+        ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T00:00:00`))
+        : "-";
+
 export default function PartSalesProfit({ sales, summary, topParts, filters }) {
     useRealtimeReportHistoryReload();
     const [showFilters, setShowFilters] = useState(false);
@@ -100,27 +105,27 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
             <div className="space-y-6">
 
             {/* Header */}
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconTrendingUp size={28} className="text-primary-500" />
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconTrendingUp size={20} /></span>
                             Laporan Profit Sparepart
                         </h1>
-                        <p className="text-sm text-slate-500 mt-1">
-                            Analisis keuntungan berdasarkan FIFO costing dengan margin per supplier
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Analisis keuntungan penjualan sparepart berdasarkan biaya FIFO dan margin per supplier.
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
                         <button
                             onClick={handleExport}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-green-500 text-white hover:bg-green-600 transition-colors"
+                            className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconDownload size={18} />
-                            Export CSV
+                            Ekspor CSV
                         </button>
                         <button
                             onClick={() => setShowFilters(!showFilters)}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-500 text-white hover:bg-primary-600 transition-colors"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconFilter size={18} />
                             Filter
@@ -130,62 +135,65 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
 
             {/* Filter Panel */}
             {showFilters && (
-                    <div className="mb-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                    <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Filter Laporan</h3>
+                            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Filter Laporan</h3>
                             <button
                                 onClick={() => setShowFilters(false)}
-                                className="text-slate-400 hover:text-slate-600"
+                                aria-label="Tutup filter" title="Tutup filter" className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                             >
                                 <IconX size={20} />
                             </button>
                         </div>
                         <div className="grid gap-4 md:grid-cols-3">
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="profit-start-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Dari Tanggal
                                 </label>
                                 <input
+                                    id="profit-start-date"
                                     type="date"
                                     value={formFilters.start_date}
                                     onChange={(e) => handleFilterChange('start_date', e.target.value)}
-                                    className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="profit-end-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Sampai Tanggal
                                 </label>
                                 <input
+                                    id="profit-end-date"
                                     type="date"
                                     value={formFilters.end_date}
                                     onChange={(e) => handleFilterChange('end_date', e.target.value)}
-                                    className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="profit-invoice" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Invoice
                                 </label>
                                 <input
+                                    id="profit-invoice"
                                     type="text"
                                     value={formFilters.invoice}
                                     onChange={(e) => handleFilterChange('invoice', e.target.value)}
                                     placeholder="Cari invoice..."
-                                    className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                         </div>
                         <div className="flex gap-3 mt-4">
                             <button
                                 onClick={applyFilters}
-                                className="px-4 py-2 rounded-xl bg-primary-500 text-white hover:bg-primary-600 transition-colors"
+                                className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                             >
                                 Terapkan Filter
                             </button>
                             <button
                                 onClick={clearFilters}
-                                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
+                                className="inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 Reset
                             </button>
@@ -195,81 +203,81 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
 
             {/* Summary Cards */}
             <div className="grid gap-4 md:grid-cols-4 mb-6">
-                    <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 text-white">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium opacity-90">Total Keuntungan</span>
-                            <IconTrendingUp size={24} className="opacity-75" />
+                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Keuntungan</span>
+                            <IconTrendingUp size={24} className="text-success-700 dark:text-success-300" />
                         </div>
-                        <div className="text-2xl font-bold">{formatCurrency(summary.total_profit)}</div>
-                        <div className="text-xs mt-1 opacity-75">Margin: {summary.profit_margin}%</div>
+                        <div className="text-2xl font-bold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(summary.total_profit)}</div>
+                        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">Margin: {summary.profit_margin}%</div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Revenue</span>
-                            <IconChartBar size={24} className="text-blue-500" />
+                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Pendapatan</span>
+                            <IconChartBar size={24} className="text-primary-600 dark:text-primary-300" />
                         </div>
-                        <div className="text-2xl font-bold text-slate-900 dark:text-white">
+                        <div className="text-2xl font-bold text-slate-900 dark:text-slate-50">
                             {formatCurrency(summary.total_revenue)}
                         </div>
-                        <div className="text-xs text-slate-500 mt-1">Modal: {formatCurrency(summary.total_cost)}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Modal: {formatCurrency(summary.total_cost)}</div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Transaksi</span>
-                            <IconShoppingCart size={24} className="text-purple-500" />
+                            <IconShoppingCart size={24} className="text-primary-600 dark:text-primary-300" />
                         </div>
-                        <div className="text-2xl font-bold text-slate-900 dark:text-white">
+                        <div className="text-2xl font-bold text-slate-900 dark:text-slate-50">
                             {summary.orders_count}
                         </div>
-                        <div className="text-xs text-slate-500 mt-1">
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                             Rata-rata: {formatCurrency(summary.average_profit_per_order)}
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Item Terjual</span>
-                            <IconPackage size={24} className="text-orange-500" />
+                            <IconPackage size={24} className="text-warning-700 dark:text-warning-300" />
                         </div>
-                        <div className="text-2xl font-bold text-slate-900 dark:text-white">
+                        <div className="text-2xl font-bold text-slate-900 dark:text-slate-50">
                             {summary.items_sold}
                         </div>
-                        <div className="text-xs text-slate-500 mt-1">Total sparepart</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Total sparepart</div>
                     </div>
                 </div>
 
             {/* Top Performing Parts */}
             {topParts && topParts.length > 0 && (
-                    <div className="mb-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
-                            Top 10 Sparepart Paling Untung
+                    <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">
+                            Sparepart mana yang paling menguntungkan?
                         </h3>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-slate-200 dark:border-slate-700">
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Part</th>
-                                        <th scope="col" className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Qty Terjual</th>
-                                        <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Profit</th>
-                                        <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Avg Margin</th>
+                                    <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Sparepart</th>
+                                        <th scope="col" className="px-4 py-3 text-center font-semibold">Jumlah Terjual</th>
+                                        <th scope="col" className="px-4 py-3 text-right font-semibold">Total Keuntungan</th>
+                                        <th scope="col" className="px-4 py-3 text-right font-semibold">Margin Rata-rata</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {topParts.map((part, idx) => (
-                                        <tr key={idx} className="border-b border-slate-100 dark:border-slate-800">
+                                        <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
                                             <td className="px-4 py-3">
-                                                <div className="font-medium text-slate-900 dark:text-white">{part.part_name}</div>
-                                                <div className="text-xs text-slate-500">{part.part_number}</div>
+                                                <div className="font-medium text-slate-900 dark:text-slate-50">{part.part_name}</div>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400">{part.part_number}</div>
                                             </td>
                                             <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300">
                                                 {part.total_quantity}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold text-green-600">
+                                            <td className="px-4 py-3 text-right font-semibold text-success-700 dark:text-success-300">
                                                 {formatCurrency(part.total_profit)}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-blue-600 font-medium">
+                                            <td className="px-4 py-3 text-right text-primary-600 dark:text-primary-300 font-medium">
                                                 {part.avg_margin.toFixed(2)}%
                                             </td>
                                         </tr>
@@ -281,19 +289,19 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                 )}
 
             {/* Sales Table */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Detail Transaksi</h3>
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h3 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">Transaksi apa saja yang membentuk keuntungan?</h3>
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-slate-200 dark:border-slate-700">
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Invoice</th>
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Tanggal</th>
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Kasir</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Modal</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Revenue</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Profit</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Margin</th>
+                                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Invoice</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Tanggal</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Kasir</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Modal</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Keuntungan</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Margin</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -301,7 +309,7 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                                     sales.data.map((sale) => (
                                         <tr key={sale.id} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                             <td className="px-4 py-3">
-                                                <span className="font-medium text-primary-600">{sale.invoice}</span>
+                                                <span className="font-medium text-primary-600 dark:text-primary-300">{sale.invoice}</span>
                                             </td>
                                             <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
                                                 {formatDate(sale.created_at)}
@@ -312,19 +320,19 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                                             <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
                                                 {formatCurrency(sale.total_cost)}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-medium text-slate-900 dark:text-white">
+                                            <td className="px-4 py-3 text-right font-medium text-slate-900 dark:text-slate-50">
                                                 {formatCurrency(sale.total_revenue)}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold text-green-600">
+                                            <td className="px-4 py-3 text-right font-semibold text-success-700 dark:text-success-300">
                                                 {formatCurrency(sale.total_profit)}
                                             </td>
                                             <td className="px-4 py-3 text-right">
-                                                <span className={`inline-flex px-2 py-1 rounded text-xs font-medium ${
+                                                <span className={`inline-flex rounded-md px-2 py-1 text-xs font-medium ${
                                                     sale.profit_margin >= 20
-                                                        ? 'bg-green-100 text-green-700'
+                                                        ? 'bg-success-100 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50'
                                                         : sale.profit_margin >= 10
-                                                        ? 'bg-yellow-100 text-yellow-700'
-                                                        : 'bg-red-100 text-red-700'
+                                                        ? 'bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50'
+                                                        : 'bg-danger-100 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-900/50'
                                                 }`}>
                                                     {sale.profit_margin.toFixed(2)}%
                                                 </span>
@@ -333,8 +341,8 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500">
-                                            Tidak ada data transaksi
+                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                                            Tidak ada data transaksi pada rentang {formatDateId(formFilters.start_date)} sampai {formatDateId(formFilters.end_date)}. Coba ubah filter.
                                         </td>
                                     </tr>
                                 )}
@@ -350,12 +358,12 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                                     key={index}
                                     onClick={() => link.url && router.get(link.url)}
                                     disabled={!link.url}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                    className={`inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                                         link.active
-                                            ? 'bg-primary-500 text-white'
+                                            ? 'bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-900'
                                             : link.url
                                             ? 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
-                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
+                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
                                     }`}
                                     dangerouslySetInnerHTML={{ __html: link.label }}
                                 />
@@ -363,53 +371,53 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                         </div>
                     )}
                 {/* Info Box */}
-                <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+                <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
                     <div className="flex gap-3">
                         <div className="flex-shrink-0">
-                            <IconChartBar size={20} className="text-blue-600" />
+                            <IconChartBar size={20} className="text-slate-600 dark:text-slate-300" />
                         </div>
-                        <div className="text-sm text-blue-900 dark:text-blue-200">
-                            <p className="font-semibold mb-1">Tentang Laporan FIFO Costing</p>
+                        <div className="text-sm text-slate-700 dark:text-slate-300">
+                            <p className="font-semibold mb-1">Tentang perhitungan biaya FIFO</p>
                             <p>
-                                Profit dihitung menggunakan <strong>metode FIFO</strong> (First In First Out).
+                                Keuntungan dihitung menggunakan <strong>metode FIFO</strong> (First In First Out).
                                 Setiap penjualan menggunakan harga beli dari batch pembelian tertua yang tersedia.
                                 Margin berbeda per supplier dan batch pembelian, sehingga laporan ini memberikan
-                                gambaran profit yang akurat berdasarkan biaya aktual.
+                                gambaran keuntungan yang akurat berdasarkan biaya aktual.
                             </p>
                         </div>
                     </div>
                 </div>
             </div>
 
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                    <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white mb-4">
-                        <IconChartBar size={20} className="text-primary-500" />
-                        Profit per Supplier
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">
+                        <IconChartBar size={20} className="text-slate-600 dark:text-slate-300" />
+                        Supplier mana yang paling menguntungkan?
                     </h3>
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-slate-200 dark:border-slate-700">
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Supplier</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Revenue</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Cost</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Profit</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Margin %</th>
-                                    <th scope="col" className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Sales Count</th>
-                                    <th scope="col" className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Items Sold</th>
+                                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Supplier</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Total Pendapatan</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Total Modal</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Total Keuntungan</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Margin %</th>
+                                    <th scope="col" className="px-4 py-3 text-center font-semibold">Jumlah Penjualan</th>
+                                    <th scope="col" className="px-4 py-3 text-center font-semibold">Item Terjual</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {supplierLoading ? (
                                     <tr>
-                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500">
-                                            Loading supplier profit...
+                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                                            Memuat keuntungan per supplier...
                                         </td>
                                     </tr>
                                 ) : supplierPerformance.length > 0 ? (
                                     supplierPerformance.map((supplier) => (
-                                        <tr key={supplier.supplier_id} className="border-b border-slate-100 dark:border-slate-800">
-                                            <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
+                                        <tr key={supplier.supplier_id} className="border-b border-slate-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
+                                            <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
                                                 {supplier.supplier_name}
                                             </td>
                                             <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
@@ -418,10 +426,10 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                                             <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
                                                 {formatCurrency(supplier.total_cost)}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold text-green-600">
+                                            <td className="px-4 py-3 text-right font-semibold text-success-700 dark:text-success-300">
                                                 {formatCurrency(supplier.total_profit)}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-blue-600 font-medium">
+                                            <td className="px-4 py-3 text-right text-primary-600 dark:text-primary-300 font-medium">
                                                 {Number(supplier.profit_margin || 0).toFixed(2)}%
                                             </td>
                                             <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300">
@@ -434,8 +442,8 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500">
-                                            No supplier profit data for the selected period
+                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                                            Tidak ada data keuntungan supplier pada periode ini.
                                         </td>
                                     </tr>
                                 )}

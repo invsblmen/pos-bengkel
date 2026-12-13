@@ -1,8 +1,9 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function ForgotPassword({ status }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -17,31 +18,58 @@ export default function ForgotPassword({ status }) {
 
     return (
         <GuestLayout>
-            <Head title="Forgot Password" />
+            <Head title="Lupa Password" />
 
-            <div className="mb-4 text-sm text-slate-600">
-                Forgot your password? No problem. Just let us know your email address and we will email you a password
-                reset link that will allow you to choose a new one.
-            </div>
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                Lupa Password
+            </h1>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                Masukkan alamat email akunmu. Kami akan mengirim tautan untuk membuat password baru.
+            </p>
 
-            {status && <div className="mb-4 font-medium text-sm text-green-600">{status}</div>}
+            {status && (
+                <div
+                    role="status"
+                    className="mt-4 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm font-medium text-success-700 dark:border-success-900 dark:bg-success-950/50 dark:text-success-400"
+                >
+                    {status}
+                </div>
+            )}
 
-            <form onSubmit={submit}>
-                <TextInput
-                    id="email"
-                    type="email"
-                    name="email"
-                    value={data.email}
-                    className="mt-1 block w-full"
-                    isFocused={true}
-                    onChange={(e) => setData('email', e.target.value)}
-                />
+            <form onSubmit={submit} className="mt-6">
+                <div>
+                    <InputLabel htmlFor="email" value="Email" />
 
-                <InputError message={errors.email} className="mt-2" />
+                    <TextInput
+                        id="email"
+                        type="email"
+                        name="email"
+                        value={data.email}
+                        className="mt-1.5 block w-full"
+                        isFocused={true}
+                        autoComplete="username"
+                        required
+                        placeholder="nama@email.com"
+                        aria-invalid={errors.email ? true : undefined}
+                        aria-describedby={errors.email ? 'email-error' : 'email-hint'}
+                        onChange={(e) => setData('email', e.target.value)}
+                    />
 
-                <div className="flex items-center justify-end mt-4">
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Email Password Reset Link
+                    <p id="email-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        Gunakan email yang terdaftar pada akun pos-bengkel.
+                    </p>
+                    <InputError id="email-error" message={errors.email} className="mt-2" />
+                </div>
+
+                <div className="mt-6 flex items-center justify-between gap-3">
+                    <Link
+                        href={route('login')}
+                        className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-primary-600 underline-offset-4 hover:text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-400"
+                    >
+                        Kembali masuk
+                    </Link>
+                    <PrimaryButton disabled={processing}>
+                        {processing ? 'Mengirim...' : 'Kirim Tautan Reset'}
                     </PrimaryButton>
                 </div>
             </form>

@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 import Modal from '@/Components/Dashboard/Modal';
 
 /**
- * AddCustomerModal - Modal to add new customer from transaction page
+ * Modal tambah pelanggan dari halaman transaksi kasir.
  */
 export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
     const [form, setForm] = useState({
@@ -109,29 +109,30 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
 
     return (
         <Modal show={isOpen} onClose={handleClose} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
-            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3 text-white">
-                        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+                    <div className="flex items-center gap-3">
+                        <div aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                             <IconUserPlus size={20} />
                         </div>
                         <div>
-                            <h3 className="font-semibold text-lg">
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                                 Tambah Pelanggan
-                            </h3>
-                            <p className="text-sm text-white/80">
-                                Daftarkan pelanggan baru
+                            </h2>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                                Daftarkan pelanggan baru untuk transaksi ini.
                             </p>
                         </div>
                     </div>
                     <button
                         type="button"
                         aria-label="Tutup form pelanggan baru"
+                        title="Tutup form pelanggan baru"
                         onClick={handleClose}
-                        className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50"
                     >
-                        <IconX size={18} />
+                        <IconX size={18} aria-hidden="true" />
                     </button>
                 </div>
 
@@ -139,25 +140,30 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                     {/* Name */}
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                        <label htmlFor="customer-name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                             Nama Pelanggan{" "}
-                            <span className="text-danger-600 dark:text-danger-400">*</span>
+                            <span aria-hidden="true" className="text-danger-600 dark:text-danger-400">*</span><span className="sr-only">(wajib diisi)</span>
                         </label>
                         <input
+                            id="customer-name"
                             type="text"
                             name="name"
+                            autoComplete="name"
+                            required
+                            aria-invalid={errors.name ? true : undefined}
+                            aria-describedby={errors.name ? "customer-name-error" : undefined}
                             value={form.name}
                             onChange={handleChange}
                             placeholder="Masukkan nama lengkap"
-                            className={`w-full h-11 px-4 rounded-xl border ${
+                            className={`h-11 w-full rounded-lg border px-3.5 text-sm ${
                                 errors.name
-                                    ? "border-danger-500 focus:ring-danger-500/20"
-                                    : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    ? "border-danger-500"
+                                    : "border-slate-300 dark:border-slate-700"
+                            } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`}
                             autoFocus
                         />
                         {errors.name && (
-                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
+                            <p id="customer-name-error" role="alert" className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.name}
                             </p>
                         )}
@@ -165,24 +171,33 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
 
                     {/* Phone */}
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                        <label htmlFor="customer-phone" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                             No. Telepon{" "}
-                            <span className="text-danger-600 dark:text-danger-400">*</span>
+                            <span aria-hidden="true" className="text-danger-600 dark:text-danger-400">*</span><span className="sr-only">(wajib diisi)</span>
                         </label>
                         <input
+                            id="customer-phone"
                             type="tel"
                             name="phone"
+                            autoComplete="tel"
+                            inputMode="tel"
+                            required
+                            aria-invalid={errors.phone ? true : undefined}
+                            aria-describedby={errors.phone ? "customer-phone-error" : "customer-phone-hint"}
                             value={form.phone}
                             onChange={handleChange}
                             placeholder="Contoh: 08123456789"
-                            className={`w-full h-11 px-4 rounded-xl border ${
+                            className={`h-11 w-full rounded-lg border px-3.5 text-sm ${
                                 errors.phone
-                                    ? "border-danger-500 focus:ring-danger-500/20"
-                                    : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    ? "border-danger-500"
+                                    : "border-slate-300 dark:border-slate-700"
+                            } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`}
                         />
+                        <p id="customer-phone-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                            Nomor ini dipakai untuk notifikasi WhatsApp.
+                        </p>
                         {errors.phone && (
-                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
+                            <p id="customer-phone-error" role="alert" className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.phone}
                             </p>
                         )}
@@ -190,14 +205,17 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
 
                     {/* Identity Type */}
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                        <label htmlFor="customer-identity-type" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                             Tipe Identitas
                         </label>
                         <select
+                            id="customer-identity-type"
                             name="identity_type"
+                            aria-invalid={errors.identity_type ? true : undefined}
+                            aria-describedby={errors.identity_type ? "customer-identity-type-error" : undefined}
                             value={form.identity_type}
                             onChange={handleChange}
-                            className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-primary-500/20 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all"
+                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                         >
                             <option value="">Pilih tipe identitas</option>
                             <option value="KTP">KTP</option>
@@ -205,7 +223,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                             <option value="Passport">Passport</option>
                         </select>
                         {errors.identity_type && (
-                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
+                            <p id="customer-identity-type-error" role="alert" className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.identity_type}
                             </p>
                         )}
@@ -213,19 +231,22 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
 
                     {/* Identity Number */}
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                        <label htmlFor="customer-identity-number" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                             Nomor Identitas
                         </label>
                         <input
+                            id="customer-identity-number"
                             type="text"
                             name="identity_number"
+                            aria-invalid={errors.identity_number ? true : undefined}
+                            aria-describedby={errors.identity_number ? "customer-identity-number-error" : undefined}
                             value={form.identity_number}
                             onChange={handleChange}
                             placeholder="Nomor KTP / SIM / Passport"
-                            className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-primary-500/20 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all"
+                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                         />
                         {errors.identity_number && (
-                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
+                            <p id="customer-identity-number-error" role="alert" className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.identity_number}
                             </p>
                         )}
@@ -233,23 +254,27 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
 
                     {/* Email (optional) */}
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                        <label htmlFor="customer-email" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                             Email (opsional)
                         </label>
                         <input
+                            id="customer-email"
                             type="email"
                             name="email"
+                            autoComplete="email"
+                            aria-invalid={errors.email ? true : undefined}
+                            aria-describedby={errors.email ? "customer-email-error" : undefined}
                             value={form.email}
                             onChange={handleChange}
                             placeholder="pelanggan@email.com"
-                            className={`w-full h-11 px-4 rounded-xl border ${
+                            className={`h-11 w-full rounded-lg border px-3.5 text-sm ${
                                 errors.email
-                                    ? "border-danger-500 focus:ring-danger-500/20"
-                                    : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    ? "border-danger-500"
+                                    : "border-slate-300 dark:border-slate-700"
+                            } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`}
                         />
                         {errors.email && (
-                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
+                            <p id="customer-email-error" role="alert" className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.email}
                             </p>
                         )}
@@ -257,23 +282,28 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
 
                     {/* Address */}
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            Alamat <span className="text-danger-600 dark:text-danger-400">*</span>
+                        <label htmlFor="customer-address" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Alamat <span aria-hidden="true" className="text-danger-600 dark:text-danger-400">*</span><span className="sr-only">(wajib diisi)</span>
                         </label>
                         <textarea
+                            id="customer-address"
                             name="address"
+                            autoComplete="street-address"
+                            required
+                            aria-invalid={errors.address ? true : undefined}
+                            aria-describedby={errors.address ? "customer-address-error" : undefined}
                             value={form.address}
                             onChange={handleChange}
                             placeholder="Masukkan alamat lengkap"
                             rows={3}
-                            className={`w-full px-4 py-3 rounded-xl border ${
+                            className={`w-full rounded-lg border px-3.5 py-3 text-sm ${
                                 errors.address
-                                    ? "border-danger-500 focus:ring-danger-500/20"
-                                    : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all resize-none`}
+                                    ? "border-danger-500"
+                                    : "border-slate-300 dark:border-slate-700"
+                            } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400 resize-none`}
                         />
                         {errors.address && (
-                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
+                            <p id="customer-address-error" role="alert" className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.address}
                             </p>
                         )}
@@ -284,26 +314,27 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 h-11 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+                            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-slate-900 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                         >
                             {isSubmitting ? (
                                 <>
                                     <IconLoader2
                                         size={18}
+                                        aria-hidden="true"
                                         className="animate-spin"
                                     />
                                     Menyimpan...
                                 </>
                             ) : (
                                 <>
-                                    <IconCheck size={18} />
+                                    <IconCheck size={18} aria-hidden="true" />
                                     Simpan
                                 </>
                             )}
@@ -316,19 +347,18 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
 }
 
 /**
- * AddCustomerButton - Compact button to trigger modal
+ * Tombol ringkas untuk membuka modal tambah pelanggan.
  */
 export function AddCustomerButton({ onClick, className = "" }) {
     return (
         <button
             type="button"
             onClick={onClick}
-            className={`h-12 px-4 rounded-xl border-2 border-dashed border-primary-300 dark:border-primary-700
-                text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/30
-                font-medium flex items-center gap-2 transition-colors ${className}`}
+            className={`flex h-12 items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-slate-50 ${className}`}
             title="Tambah pelanggan baru"
+            aria-label="Tambah pelanggan baru"
         >
-            <IconUserPlus size={18} />
+            <IconUserPlus size={18} aria-hidden="true" />
             <span className="hidden sm:inline">Tambah</span>
         </button>
     );

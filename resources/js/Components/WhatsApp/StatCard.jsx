@@ -2,27 +2,38 @@ import React from "react";
 
 /**
  * Kartu statistik bersama area WhatsApp.
- * Diekstrak dari StatCard lokal di Manage.jsx dan SummaryCard di QueueMonitor.jsx
- * (gabungan keduanya: nilai + ikon + teks bantuan opsional).
+ * Permukaan selalu netral; warna tone hanya aksen kecil pada kotak ikon.
+ * Nama tone lama (amber/emerald/red/blue) tetap diterima sebagai alias.
  */
 export default function StatCard({ title, value, icon, tone = "slate", helper }) {
     const toneClass = {
-        slate: "bg-slate-50 border-slate-200 text-slate-700",
-        amber: "bg-amber-50 border-amber-200 text-amber-700",
-        emerald: "bg-success-50 border-success-200 text-success-700",
-        red: "bg-red-50 border-red-200 text-red-700",
-        blue: "bg-blue-50 border-blue-200 text-blue-700",
+        slate: "text-slate-600 dark:text-slate-300",
+        primary: "text-primary-600 dark:text-primary-400",
+        success: "text-success-600 dark:text-success-400",
+        warning: "text-warning-600 dark:text-warning-400",
+        danger: "text-danger-600 dark:text-danger-400",
+        amber: "text-warning-600 dark:text-warning-400",
+        emerald: "text-success-600 dark:text-success-400",
+        red: "text-danger-600 dark:text-danger-400",
+        blue: "text-primary-600 dark:text-primary-400",
     };
 
     return (
-        <div className={`rounded-2xl border p-4 ${toneClass[tone] ?? toneClass.slate}`}>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-start justify-between gap-3">
-                <div>
-                    <p className="text-sm font-medium">{title}</p>
-                    <p className="mt-1 text-2xl font-bold">{value ?? 0}</p>
-                    {helper ? <p className="mt-1 text-xs opacity-80">{helper}</p> : null}
+                <div className="min-w-0">
+                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{title}</p>
+                    <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{value ?? 0}</p>
+                    {helper ? <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{helper}</p> : null}
                 </div>
-                {icon}
+                {icon ? (
+                    <span
+                        aria-hidden="true"
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 ${toneClass[tone] ?? toneClass.slate}`}
+                    >
+                        {icon}
+                    </span>
+                ) : null}
             </div>
         </div>
     );

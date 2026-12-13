@@ -120,22 +120,22 @@ export default function Edit({ appointment, mechanics }) {
 
     return (
         <>
-            <Head title="Edit Appointment" />
+            <Head title="Edit Booking" />
 
             <div className="space-y-6">
                 {/* Header */}
                 <div className="flex items-center gap-4">
                     <Link
                         href={route('appointments.index')}
-                        className="inline-flex items-center gap-2 px-3 py-2 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50"
                     >
                         <IconArrowLeft size={20} />
                         Kembali
                     </Link>
                     <div>
-                        <h1 className="text-3xl font-bold">Edit Appointment</h1>
-                        <p className="text-slate-600 dark:text-slate-400">
-                            Ubah detail appointment #{appointment.id}
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Edit Booking</h1>
+                        <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+                            Ubah detail booking #{appointment.id}
                         </p>
                     </div>
                 </div>
@@ -145,12 +145,12 @@ export default function Edit({ appointment, mechanics }) {
                     <CardBody>
                         <div className="grid md:grid-cols-2 gap-4">
                             <div>
-                                <p className="text-sm text-slate-500 mb-1">Tanggal & Waktu Saat Ini</p>
-                                <p className="text-lg font-semibold">{toDisplayDateLong(appointment.scheduled_at)} {toDisplayTime(appointment.scheduled_at)}</p>
+                                <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">Tanggal & Waktu Saat Ini</p>
+                                <p className="text-lg font-semibold text-slate-900 dark:text-slate-50">{toDisplayDateLong(appointment.scheduled_at)} {toDisplayTime(appointment.scheduled_at)}</p>
                             </div>
                             <div>
-                                <p className="text-sm text-slate-500 mb-1">Mekanik Saat Ini</p>
-                                <p className="text-lg font-semibold">{appointment.mechanic?.name}</p>
+                                <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">Mekanik Saat Ini</p>
+                                <p className="text-lg font-semibold text-slate-900 dark:text-slate-50">{appointment.mechanic?.name}</p>
                             </div>
                         </div>
                     </CardBody>
@@ -159,17 +159,17 @@ export default function Edit({ appointment, mechanics }) {
                 {/* Form */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>Edit Detail Appointment</CardTitle>
+                        <CardTitle>Detail Booking</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <form onSubmit={handleSubmit} className="space-y-6">
                             {/* Customer */}
                             <div>
-                                <label className="block text-sm font-medium mb-2">
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Pelanggan
                                 </label>
                                 {selectedCustomer ? (
-                                    <div className="flex items-center justify-between px-4 py-3 border rounded-lg bg-slate-50 dark:bg-slate-800">
+                                    <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
                                         <div className="flex items-center gap-2">
                                             <IconUser size={18} className="text-slate-400" />
                                             <div>
@@ -179,7 +179,7 @@ export default function Edit({ appointment, mechanics }) {
                                         </div>
                                         <button
                                             type="button"
-                                            className="text-sm text-blue-600 hover:underline"
+                                            className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"
                                             onClick={() => {
                                                 setSelectedCustomer(null);
                                                 setFormData({ ...formData, customer_id: null });
@@ -196,26 +196,27 @@ export default function Edit({ appointment, mechanics }) {
                                             </span>
                                             <input
                                                 type="text"
-                                                placeholder="Cari nama/telepon..."
+                                                placeholder="Cari nama atau nomor telepon"
                                                 value={customerQuery}
                                                 onChange={(e) => handleCustomerSearch(e.target.value)}
-                                                className="w-full pl-10 pr-4 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+                                                aria-label="Cari pelanggan"
+                                                className="w-full pl-10 pr-4 h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             />
                                         </div>
                                         {customerLoading && (
-                                            <p className="text-xs text-slate-500 mt-2">Mencari...</p>
+                                            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Mencari...</p>
                                         )}
                                         {!customerLoading && customerQuery && customerResults.length === 0 && (
-                                            <p className="text-xs text-slate-500 mt-2">Tidak ada hasil.</p>
+                                            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Tidak ada hasil.</p>
                                         )}
                                         {customerResults.length > 0 && (
-                                            <div className="mt-2 max-h-40 overflow-y-auto border rounded-lg divide-y">
+                                            <div className="mt-2 max-h-40 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
                                                 {customerResults.map((c) => (
                                                     <button
                                                         type="button"
                                                         key={c.id}
                                                         onClick={() => handleSelectCustomer(c)}
-                                                        className="w-full text-left px-4 py-2 hover:bg-slate-50 dark:hover:bg-slate-800"
+                                                        className="min-h-10 w-full px-4 py-2 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800"
                                                     >
                                                         <p className="font-medium text-sm">{c.name}</p>
                                                         <p className="text-xs text-slate-500">{c.phone}</p>
@@ -225,13 +226,13 @@ export default function Edit({ appointment, mechanics }) {
                                         )}
                                     </div>
                                 )}
-                                <p className="mt-1 text-xs text-slate-500">Opsional</p>
+                                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Opsional, kosongkan bila pelanggan belum ditentukan.</p>
                             </div>
 
                             {/* Mechanic */}
                             <div>
-                                <label className="block text-sm font-medium mb-2">
-                                    Mekanik <span className="text-red-600">*</span>
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Mekanik <span className="text-danger-600">*</span>
                                 </label>
                                 <div className="flex items-center gap-2">
                                     <IconTool size={18} className="text-slate-400" />
@@ -241,7 +242,7 @@ export default function Edit({ appointment, mechanics }) {
                                             setFormData({ ...formData, mechanic_id: e.target.value });
                                             setAvailableSlots([]);
                                         }}
-                                        className="flex-1 px-4 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+                                        className="flex-1 h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     >
                                         {mechanics.map((m) => (
                                             <option key={m.id} value={m.id}>
@@ -251,14 +252,14 @@ export default function Edit({ appointment, mechanics }) {
                                     </select>
                                 </div>
                                 {errors.mechanic_id && (
-                                    <p className="text-xs text-red-600 mt-1">{errors.mechanic_id}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.mechanic_id}</p>
                                 )}
                             </div>
 
                             {/* Date & Time */}
                             <div>
-                                <label className="block text-sm font-medium mb-2">
-                                    Tanggal & Waktu <span className="text-red-600">*</span>
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Tanggal & Waktu <span className="text-danger-600">*</span>
                                 </label>
                                 <div className="flex items-center gap-2">
                                     <IconCalendar size={18} className="text-slate-400" />
@@ -266,29 +267,29 @@ export default function Edit({ appointment, mechanics }) {
                                         type="datetime-local"
                                         value={scheduledAtInput}
                                         onChange={(e) => setScheduledAtInput(e.target.value)}
-                                        className="flex-1 px-4 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+                                        className="flex-1 h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                 </div>
                                 {errors.scheduled_at && (
-                                    <p className="text-xs text-red-600 mt-1">{errors.scheduled_at}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.scheduled_at}</p>
                                 )}
                             </div>
 
                             {/* Available Slots */}
                             {availableSlotsLoading && (
-                                <div className="text-sm text-slate-600">Memuat slot tersedia...</div>
+                                <div className="text-sm text-slate-500 dark:text-slate-400" role="status">Memuat slot tersedia...</div>
                             )}
 
                             {!availableSlotsLoading && availableSlots.length > 0 && (
                                 <div>
-                                    <p className="text-sm text-slate-600 mb-2">Slot tersedia untuk mekanik ini:</p>
+                                    <p className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-200">Slot tersedia untuk mekanik ini</p>
                                     <div className="grid grid-cols-3 gap-2">
                                         {availableSlots.map((slot, idx) => (
                                             <button
                                                 type="button"
                                                 key={idx}
                                                 onClick={() => setScheduledAtInput(toInputValue(slot.timestamp))}
-                                                className="px-3 py-2 text-sm border rounded hover:bg-blue-50 dark:hover:bg-blue-900"
+                                                className="min-h-10 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                             >
                                                 {slot.display}
                                             </button>
@@ -299,31 +300,31 @@ export default function Edit({ appointment, mechanics }) {
 
                             {/* Notes */}
                             <div>
-                                <label className="block text-sm font-medium mb-2">
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Catatan (opsional)
                                 </label>
                                 <textarea
                                     value={formData.notes}
                                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                                    placeholder="Tambahkan catatan atau permintaan khusus..."
+                                    placeholder="Tambahkan catatan atau permintaan khusus"
                                     rows={4}
-                                    className="w-full px-4 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
 
                             {/* Actions */}
-                            <div className="flex gap-4 pt-4">
+                            <div className="flex gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
                                 <button
                                     type="button"
                                     onClick={() => router.get(route('appointments.index'))}
-                                    className="flex-1 px-4 py-2 border rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Batal
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     {submitting ? 'Menyimpan...' : 'Simpan Perubahan'}
                                 </button>

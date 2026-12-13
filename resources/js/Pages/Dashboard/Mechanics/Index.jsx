@@ -19,34 +19,34 @@ import toast from 'react-hot-toast';
 
 function MechanicCard({ mechanic, onQuickEdit, isHighlighted }) {
     return (
-        <div className={`group rounded-2xl border overflow-hidden hover:shadow-lg transition-all duration-200 ${isHighlighted ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'}`}>
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+        <div className={`overflow-hidden rounded-xl border shadow-sm transition-colors hover:border-slate-300 dark:hover:border-slate-700 ${isHighlighted ? 'bg-warning-50 dark:bg-warning-900/20 border-warning-300 dark:border-warning-700' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'}`}>
+            <div className="border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <span className="h-10 w-10 rounded-full bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 flex items-center justify-center font-bold">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200" aria-hidden="true">
                             {mechanic.name?.charAt(0) || 'M'}
                         </span>
                         <div>
-                            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{mechanic.name}</p>
+                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{mechanic.name}</p>
                             <p className="text-xs text-slate-500 dark:text-slate-400">{mechanic.employee_number || 'No. Pegawai belum ada'}</p>
                         </div>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
                         <IconIdBadge size={14} /> Mekanik
                     </span>
                 </div>
             </div>
             <div className="p-4 space-y-3">
                 <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                    <IconPhone size={16} />
+                    <IconPhone size={16} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                     <span>{mechanic.phone || '-'}</span>
                 </div>
                 <p className="text-sm text-slate-600 dark:text-slate-400 min-h-[40px]">{mechanic.notes || 'Belum ada catatan'}</p>
                 <div className="flex gap-2 pt-2">
-                    <button onClick={() => onQuickEdit(mechanic)} className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-warning-100 text-warning-700 hover:bg-warning-200 dark:bg-warning-900/50 dark:text-warning-300 text-sm font-medium transition-colors">
+                    <button onClick={() => onQuickEdit(mechanic)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                         <IconPencilCog size={16} /> Edit Cepat
                     </button>
-                    <Button type="delete" icon={<IconTrash size={16} />} className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-danger-100 text-danger-700 hover:bg-danger-200 dark:bg-danger-900/50 dark:text-danger-300 text-sm font-medium" url={route('mechanics.destroy', mechanic.id)} label="Hapus" />
+                    <Button type="delete" icon={<IconTrash size={16} />} className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 transition-colors hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-900/20 dark:text-danger-300 dark:hover:bg-danger-900/40" url={route('mechanics.destroy', mechanic.id)} label="Hapus" />
                 </div>
             </div>
         </div>
@@ -106,28 +106,32 @@ export default function Index({ mechanics, filters }) {
 
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Mekanik</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">{totalMechanics} mekanik terdaftar</p>
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Mekanik</h1>
+                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{mechanics.total ?? totalMechanics} mekanik terdaftar untuk penugasan order layanan.</p>
                 </div>
                     <div className="flex items-center gap-2 w-full sm:w-auto">
-                        <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1">
+                        <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-1">
                             <button
                                 onClick={() => setViewMode('grid')}
-                                className={`p-2 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-primary-500 text-white' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
-                                title="Grid View"
+                                aria-label="Tampilan kartu"
+                                aria-pressed={viewMode === 'grid'}
+                                className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+                                title="Tampilan kartu"
                             >
                                 <IconLayoutGrid size={18} />
                             </button>
                             <button
                                 onClick={() => setViewMode('list')}
-                                className={`p-2 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-primary-500 text-white' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
-                                title="List View"
+                                aria-label="Tampilan daftar"
+                                aria-pressed={viewMode === 'list'}
+                                className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'list' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+                                title="Tampilan daftar"
                             >
                                 <IconList size={18} />
                             </button>
                         </div>
                         <div className="w-full sm:w-64">
-                            <Search route={route('mechanics.index')} placeholder="Cari mekanik..." initialValue={initialSearch} />
+                            <Search route={route('mechanics.index')} placeholder="Cari nama mekanik" initialValue={initialSearch} />
                         </div>
                         <Button type="link" href={route('mechanics.create')} icon={<IconCirclePlus size={18} />} label="Tambah Mekanik" />
                     </div>
@@ -142,36 +146,36 @@ export default function Index({ mechanics, filters }) {
                                 ))}
                             </div>
                         ) : (
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                                 <Table>
                                         <Table.Thead>
                                             <tr>
-                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">No</Table.Th>
-                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Nama</Table.Th>
-                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Kontak</Table.Th>
-                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">No. Pegawai</Table.Th>
-                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Tarif/Jam</Table.Th>
-                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Komisi</Table.Th>
-                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Catatan</Table.Th>
-                                                <Table.Th className="text-right text-xs font-semibold uppercase tracking-wider">Aksi</Table.Th>
+                                                <Table.Th>No</Table.Th>
+                                                <Table.Th>Nama</Table.Th>
+                                                <Table.Th>Kontak</Table.Th>
+                                                <Table.Th>No. Pegawai</Table.Th>
+                                                <Table.Th className="text-right">Tarif per Jam</Table.Th>
+                                                <Table.Th className="text-right">Komisi</Table.Th>
+                                                <Table.Th>Catatan</Table.Th>
+                                                <Table.Th className="text-right">Aksi</Table.Th>
                                             </tr>
                                         </Table.Thead>
                                         <Table.Tbody>
                                             {liveItems.map((m, idx) => (
                                                 <tr key={m.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                                     <Table.Td>{idx + 1 + ((mechanics.current_page || 1) - 1) * (mechanics.per_page || mechanics.data.length)}</Table.Td>
-                                                    <Table.Td className="font-semibold text-slate-900 dark:text-white">{m.name}</Table.Td>
+                                                    <Table.Td className="font-medium text-slate-900 dark:text-slate-50">{m.name}</Table.Td>
                                                     <Table.Td>{m.phone || '-'}</Table.Td>
                                                     <Table.Td>{m.employee_number || '-'}</Table.Td>
-                                                    <Table.Td>Rp {(m.hourly_rate || 0).toLocaleString('id-ID')}</Table.Td>
-                                                    <Table.Td>{Number(m.commission_percentage || 0).toLocaleString('id-ID')}%</Table.Td>
+                                                    <Table.Td className="text-right tabular-nums">Rp {(m.hourly_rate || 0).toLocaleString('id-ID')}</Table.Td>
+                                                    <Table.Td className="text-right tabular-nums">{Number(m.commission_percentage || 0).toLocaleString('id-ID')}%</Table.Td>
                                                     <Table.Td>{m.notes || '-'}</Table.Td>
                                                     <Table.Td className="text-right">
                                                         <div className="flex items-center justify-end gap-2">
-                                                            <button onClick={() => openEdit(m)} className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium text-primary-700 bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:text-primary-200 dark:hover:bg-primary-900/50 transition-colors">
+                                                            <button onClick={() => openEdit(m)} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                                                 <IconPencilCog size={14} className="mr-1" /> Edit
                                                             </button>
-                                                            <Button type="delete" icon={<IconTrash size={14} />} className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium text-danger-700 bg-danger-50 hover:bg-danger-100 dark:bg-danger-900/30 dark:text-danger-300 dark:hover:bg-danger-900/50" url={route('mechanics.destroy', m.id)} label="Hapus" />
+                                                            <Button type="delete" icon={<IconTrash size={14} />} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 px-3 py-1.5 text-xs font-medium text-danger-700 transition-colors hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-900/20 dark:text-danger-300 dark:hover:bg-danger-900/40" url={route('mechanics.destroy', m.id)} label="Hapus" />
                                                         </div>
                                                     </Table.Td>
                                                 </tr>
@@ -182,13 +186,17 @@ export default function Index({ mechanics, filters }) {
                         )}
                     </>
                 ) : (
-                    <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                        <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                            <IconDatabaseOff size={32} className="text-slate-400" strokeWidth={1.5} />
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+                            <IconDatabaseOff size={28} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         </div>
-                        <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">Belum Ada Mekanik</h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Mekanik akan muncul di sini setelah dibuat.</p>
-                        <Button type="link" href={route('mechanics.create')} icon={<IconCirclePlus size={18} />} label="Tambah Mekanik Pertama" />
+                        <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{initialSearch ? 'Tidak ada mekanik yang cocok' : 'Belum ada mekanik'}</h3>
+                        <p className="mb-5 max-w-md text-sm text-slate-500 dark:text-slate-400">{initialSearch ? 'Tidak ada mekanik untuk pencarian ini. Reset pencarian untuk melihat semua mekanik.' : 'Tambahkan mekanik agar order layanan bisa ditugaskan.'}</p>
+                        {initialSearch ? (
+                            <button type="button" onClick={() => router.get(route('mechanics.index'))} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Reset Pencarian</button>
+                        ) : (
+                            <Button type="link" href={route('mechanics.create')} icon={<IconCirclePlus size={18} />} label="Tambah Mekanik Pertama" />
+                        )}
                     </div>
                 )}
 
@@ -197,19 +205,20 @@ export default function Index({ mechanics, filters }) {
 
 
             <Modal show={editModalOpen} onClose={() => setEditModalOpen(false)} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
-                    <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-6 max-w-md w-full">
-                        <h3 className="text-lg font-bold mb-3">Edit Mekanik</h3>
+                    <div className="relative w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+                        <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Edit Mekanik</h2>
+                        <p className="mb-4 mt-0.5 text-sm text-slate-500 dark:text-slate-400">Perbarui data mekanik untuk penugasan dan komisi.</p>
                         <div className="space-y-3">
-                            <input placeholder="Nama" value={editForm.name} onChange={(e) => setEditForm({...editForm, name: e.target.value})} className="w-full h-10 rounded-xl border px-3" />
-                            <input placeholder="Phone" value={editForm.phone} onChange={(e) => setEditForm({...editForm, phone: e.target.value})} className="w-full h-10 rounded-xl border px-3" />
-                            <input placeholder="Employee Number" value={editForm.employee_number} onChange={(e) => setEditForm({...editForm, employee_number: e.target.value})} className="w-full h-10 rounded-xl border px-3" />
-                            <input type="number" min="0" placeholder="Tarif per Jam (Rp)" value={editForm.hourly_rate} onChange={(e) => setEditForm({...editForm, hourly_rate: e.target.value})} className="w-full h-10 rounded-xl border px-3" />
-                            <input type="number" min="0" max="100" step="0.01" placeholder="Komisi Default (%)" value={editForm.commission_percentage} onChange={(e) => setEditForm({...editForm, commission_percentage: e.target.value})} className="w-full h-10 rounded-xl border px-3" />
-                            <textarea placeholder="Notes" value={editForm.notes} onChange={(e) => setEditForm({...editForm, notes: e.target.value})} className="w-full rounded-xl border px-3 py-2" rows={3} />
+                            <div><label htmlFor="edit-mechanic-name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Nama Mekanik</label><input id="edit-mechanic-name" placeholder="Nama Mekanik" value={editForm.name} onChange={(e) => setEditForm({...editForm, name: e.target.value})} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" /></div>
+                            <div><label htmlFor="edit-mechanic-phone" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">No. Telepon</label><input id="edit-mechanic-phone" placeholder="No. Telepon" value={editForm.phone} onChange={(e) => setEditForm({...editForm, phone: e.target.value})} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" /></div>
+                            <div><label htmlFor="edit-mechanic-number" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">No. Pegawai</label><input id="edit-mechanic-number" placeholder="No. Pegawai" value={editForm.employee_number} onChange={(e) => setEditForm({...editForm, employee_number: e.target.value})} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" /></div>
+                            <div><label htmlFor="edit-mechanic-rate" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Tarif per Jam (Rp)</label><input id="edit-mechanic-rate" type="number" min="0" placeholder="Tarif per Jam (Rp)" value={editForm.hourly_rate} onChange={(e) => setEditForm({...editForm, hourly_rate: e.target.value})} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" /></div>
+                            <div><label htmlFor="edit-mechanic-commission" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Komisi Default (%)</label><input id="edit-mechanic-commission" type="number" min="0" max="100" step="0.01" placeholder="Komisi Default (%)" value={editForm.commission_percentage} onChange={(e) => setEditForm({...editForm, commission_percentage: e.target.value})} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" /></div>
+                            <div><label htmlFor="edit-mechanic-notes" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Catatan</label><textarea id="edit-mechanic-notes" placeholder="Catatan mekanik" value={editForm.notes} onChange={(e) => setEditForm({...editForm, notes: e.target.value})} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" rows={3} /></div>
 
-                            <div className="flex justify-end gap-2">
-                                <button onClick={() => setEditModalOpen(false)} className="px-4 py-2 rounded-xl border">Batal</button>
-                                <button onClick={submitEdit} disabled={editing} className="px-4 py-2 rounded-xl bg-primary-500 text-white">{editing ? 'Menyimpan...' : 'Simpan Perubahan'}</button>
+                            <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+                                <button type="button" onClick={() => setEditModalOpen(false)} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</button>
+                                <button onClick={submitEdit} disabled={editing} className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">{editing ? 'Menyimpan...' : 'Simpan Perubahan'}</button>
                             </div>
                         </div>
                     </div>

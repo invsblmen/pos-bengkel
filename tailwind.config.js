@@ -21,7 +21,22 @@ export default {
                 ],
             },
             colors: {
-                // Primary - Indigo
+                // Netral zinc rasa shadcn, nama token tetap slate agar
+                // seluruh pemakaian lama ikut bergeser tanpa codemod warna.
+                slate: {
+                    50: "#fafafa",
+                    100: "#f4f4f5",
+                    200: "#e4e4e7",
+                    300: "#d4d4d8",
+                    400: "#a1a1aa",
+                    500: "#71717a",
+                    600: "#52525b",
+                    700: "#3f3f46",
+                    800: "#27272a",
+                    900: "#18181b",
+                    950: "#09090b",
+                },
+                // Primary - Indigo, aksen identitas bengkel
                 primary: {
                     50: "#eef2ff",
                     100: "#e0e7ff",

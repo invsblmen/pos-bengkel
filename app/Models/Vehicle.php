@@ -10,7 +10,7 @@ class Vehicle extends Model
     use HasFactory;
 
     protected $fillable = [
-        'customer_id', 'plate_number', 'brand', 'model', 'year', 'notes',
+        'customer_id', 'vehicle_type_id', 'plate_number', 'brand', 'model', 'year', 'notes',
         'engine_type', 'transmission_type', 'color', 'cylinder_volume',
         'features',
         'chassis_number', 'engine_number', 'manufacture_year',
@@ -24,6 +24,11 @@ class Vehicle extends Model
     ];
 
     protected $appends = ['formatted_plate_number'];
+
+    public function vehicleType()
+    {
+        return $this->belongsTo(VehicleType::class);
+    }
 
     public function customer()
     {

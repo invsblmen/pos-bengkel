@@ -1,19 +1,21 @@
 ---
 name: pos-bengkel
 colors:
-  background: '#f1f5f9'
-  background-dark: '#020617'
+  background: '#fafafa'
+  background-dark: '#09090b'
   surface: '#ffffff'
-  surface-dark: '#0f172a'
-  surface-container: '#f8fafc'
-  surface-container-dark: '#1e293b'
-  on-surface: '#0f172a'
-  on-surface-dark: '#f8fafc'
-  on-surface-variant: '#475569'
-  on-surface-variant-dark: '#cbd5e1'
-  outline: '#e2e8f0'
-  outline-dark: '#1e293b'
+  surface-dark: '#18181b'
+  surface-container: '#f4f4f5'
+  surface-container-dark: '#27272a'
+  on-surface: '#18181b'
+  on-surface-dark: '#fafafa'
+  on-surface-variant: '#52525b'
+  on-surface-variant-dark: '#d4d4d8'
+  outline: '#e4e4e7'
+  outline-dark: '#27272a'
   primary: '#4f46e5'
+  neutral-action: '#18181b'
+  neutral-action-dark: '#fafafa'
   primary-hover: '#4338ca'
   primary-container: '#eef2ff'
   on-primary: '#ffffff'
@@ -26,7 +28,7 @@ typography:
   page-title:
     fontFamily: Inter
     fontSize: 24px
-    fontWeight: '700'
+    fontWeight: '600'
     lineHeight: 32px
   section-title:
     fontFamily: Inter
@@ -53,11 +55,11 @@ typography:
     fontSize: 13px
     fontWeight: '500'
 rounded:
-  sm: 0.375rem
-  DEFAULT: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.5rem
+  sm: 0.25rem
+  DEFAULT: 0.375rem
+  md: 0.375rem
+  lg: 0.5rem
+  xl: 0.75rem
   full: 9999px
 spacing:
   unit: 4px
@@ -83,53 +85,67 @@ dari seluruh `resources/js/**/*.jsx`.
 
 ## 1. Visual Theme & Atmosphere
 
-Dashboard operasional bengkel yang padat data (density ±8/10), tenang, dan
-fungsional: kanvas slate sangat terang di mode terang dan slate nyaris hitam
-di mode gelap, permukaan putih/slate-900, satu warna aksi indigo, sudut
-membulat besar (xl–2xl), teks kecil rapat (text-sm/text-xs mendominasi).
-Suasananya "alat kerja kasir/admin yang modern", bukan landing page: variasi
-layout rendah, gerak seperlunya (transisi 150–200ms), hierarki dibangun dari
-ketebalan huruf dan kontras slate, bukan dekorasi.
+Bahasa visual pos-bengkel adalah **Rasa 3**: fondasi shadcn yang tenang
+dan netral, ditambah sentuhan Velora hanya pada momen yang pantas.
+Ini bahasa visual yang diambil ke komponen sendiri, bukan adopsi library
+shadcn atau Velora dan bukan dependency baru. Dashboard operasional
+tetap padat data (density ±8/10), fungsional, teks kecil rapat
+(text-sm/text-xs mendominasi), dan hierarki dibangun dari bobot huruf,
+kontras netral, serta border halus. Suasananya alat kerja kasir/admin
+yang modern dan tenang, bukan landing page.
 
-Mode gelap adalah warga kelas satu, bukan tempelan: strategi `darkMode:
-"class"` dengan ±6.930 varian `dark:` di seluruh JSX dan toggle tema di
-navbar. Setiap halaman/komponen baru wajib punya pasangan dark-nya.
+Token `slate` sengaja dipertahankan namanya, tetapi nilainya kini skala
+zinc netral di `tailwind.config.js`: 50 `#fafafa`, 100 `#f4f4f5`, 200
+`#e4e4e7`, 300 `#d4d4d8`, 400 `#a1a1aa`, 500 `#71717a`, 600 `#52525b`,
+700 `#3f3f46`, 800 `#27272a`, 900 `#18181b`, 950 `#09090b`. Jangan
+menambah keluarga `zinc-*` atau `gray-*` baru; tulis tetap `slate-*`.
+
+Mode gelap adalah warga kelas satu, bukan tempelan: strategi
+`darkMode: "class"` dan toggle tema di navbar. Setiap halaman/komponen
+baru wajib punya pasangan dark-nya.
 
 ## 2. Color Palette & Roles
 
 ### Primary Foundation
-- **Slate Mist** (#f1f5f9, slate-100) — latar aplikasi mode terang
-  (`bg-slate-100` di DashboardLayout)
-- **Midnight Slate** (#020617, slate-950) — latar aplikasi mode gelap
+- **Zinc Canvas** (#fafafa, slate-50) — latar aplikasi mode terang
+- **Zinc Night** (#09090b, slate-950) — latar aplikasi mode gelap
 - **Pure Surface** (#ffffff) — kartu/panel mode terang
-- **Deep Slate Surface** (#0f172a, slate-900) — kartu/panel mode gelap
-- **Whisper Border** (#e2e8f0, slate-200 / dark: slate-800) — garis pemisah 1px
+- **Zinc Surface** (#18181b, slate-900) — kartu/panel mode gelap
+- **Whisper Border** (#e4e4e7, slate-200 / dark: slate-800 #27272a)
+  — garis pemisah 1px
 
-Keluarga slate adalah tulang punggung netral (±8.530 pemakaian kelas
-slate-*); jangan campur keluarga gray baru di halaman dashboard.
+Keluarga slate bernilai zinc adalah tulang punggung netral; jangan
+campur keluarga gray/zinc baru di halaman dashboard.
 
-### Accent & Interactive
-- **Workshop Indigo** (#4f46e5, primary-600; hover primary-700 #4338ca) —
-  aksi utama, state aktif, fokus. Skala primary 50–950 = indigo Tailwind.
-  ±1.405 pemakaian kelas primary-*.
-- **Signal Cyan** (#06b6d4, accent-500) — keputusan Fase 5: dipertahankan
-  dengan peran terbatas sebagai pendamping gradien primary (indigo→cyan,
-  ±35 pemakaian di 6 file, terbanyak halaman Customers) dan badge info.
-  Jangan jadikan warna tombol aksi mandiri; aksi utama tetap primary.
-- Gradien (bg-gradient, ±223 pemakaian) dipakai sebagai penekanan terbatas,
-  umumnya keluarga indigo — bukan latar halaman.
+### Aksi dan Aksen
+- **Neutral Action** (#18181b, slate-900; dark: #fafafa slate-50
+  dengan teks slate-900) — tombol utama komponen bersama dan aksi
+  utama dashboard. Ini pola shadcn: aksi utama hampir hitam di terang
+  dan hampir putih di gelap.
+- **Workshop Indigo** (#4f46e5, primary-600) — aksen identitas bengkel:
+  ring fokus, penanda aktif kecil, tautan penting, dan gradien Velora.
+  Bukan lagi warna tombol utama bawaan. Pemanggil lama yang masih
+  memberi warna primary lewat `className` disamakan bertahap per modul,
+  bukan codemod warna massal.
+- **Signal Cyan** (#06b6d4, accent-500) — pendamping gradien Velora
+  indigo ke cyan dan badge info terbatas. Bukan tombol aksi mandiri.
+- Gradien penuh hanya untuk teks angka unggulan dan aurora Velora;
+  kartu statistik tidak lagi memakai gradien warna penuh.
 
 ### Typography & Text Hierarchy
-- **Slate Ink** (#0f172a, slate-900; dark: slate-50) — teks utama
-- **Slate Secondary** (#475569, slate-600; dark: slate-300) — teks pendukung
-- **Slate Muted** (#94a3b8, slate-400; dark: slate-500) — metadata/placeholder
+- **Zinc Ink** (#18181b, slate-900; dark: slate-50) — teks utama
+- **Zinc Secondary** (#52525b, slate-600; dark: slate-300) — teks pendukung
+- **Zinc Muted** (#71717a, slate-500; dark: slate-400) — metadata.
+  Slate-500 di atas putih berkontras 4,83:1 dan lolos AA untuk teks
+  kecil. Slate-400 hanya untuk dekorasi, ikon non-esensial, dan
+  placeholder, bukan teks informasi.
 
 ### Functional States
 - **Success Emerald** (#059669, success-600) — berhasil/lunas/selesai.
-  Kelas emerald-* hardcoded sudah dicodemod ke success-* (Fase 3).
-- **Warning Amber** (#d97706, warning-600) — peringatan/menunggu
-- **Danger Rose** (#e11d48, danger-600) — error/hapus/batal (±266 pemakaian
-  token danger-*, token fungsional paling konsisten dipakai)
+- **Warning Amber** (#d97706, warning-600) — peringatan/menunggu.
+- **Danger Rose** (#e11d48, danger-600) — error/hapus/batal.
+- Badge status baru memakai latar lembut, teks fungsional, dan border
+  tipis sekeluarga; status tidak pernah dibedakan warna saja.
 
 ## 3. Typography Rules
 
@@ -160,46 +176,73 @@ slate-*); jangan campur keluarga gray baru di halaman dashboard.
 ## 4. Component Stylings
 
 ### Buttons
-- Pola dashboard: indigo solid untuk aksi utama, radius lg–xl, teks sm
-  semibold, transisi 150–200ms. Varian danger rose untuk destruktif.
-- Komponen tombol bersama (`PrimaryButton` primary-600, `SecondaryButton`
-  slate, `DangerButton` danger-600) sudah disamakan ke pola dashboard:
-  rounded-xl, teks sm semibold, pasangan dark:. Dipakai halaman
-  Auth/Profile; halaman dashboard boleh memakainya atau pola setara.
+- Tombol utama komponen bersama netral: slate-900/teks putih di terang,
+  slate-50/teks slate-900 di gelap, radius lg, teks sm medium,
+  shadow-sm, tinggi minimal 40px, transisi warna 150ms.
+- `Dashboard/Button` mendukung `variant`: `primary` (netral),
+  `outline`, `ghost`, dan `danger`. Tanpa `variant` dan tanpa
+  `className`, tombol menjadi primary netral. Pemanggil lama yang
+  memberi warna lewat `className` tidak ditimpa, agar migrasi warna
+  bisa bertahap dan terukur.
+- Tombol sekunder outline putih/slate-900 dengan border slate-300/
+  slate-700. Danger tetap rose. Target ikon aksi kasir minimal 40px.
 
 ### Cards & Containers
 - Kartu: permukaan putih/slate-900, border 1px slate-200/slate-800,
-  radius dominan rounded-xl (±859) dan rounded-2xl (±447), shadow-sm untuk
-  elevasi dasar; shadow-lg/xl (±172) hanya untuk modal/dropdown melayang,
-  hover interaktif, dan tombol aksi utama — bukan kartu/header konten.
-- Komponen `Card` bersama sudah slate-200/slate-900 + rounded-2xl,
-  sekeluarga dengan kartu dashboard.
-- Efek kaca (backdrop-blur, ±22): di luar halaman SDMS hanya untuk
-  overlay modal dan navbar sticky; utilitas `.glass` di
-  CSS token terdefinisi tetapi tidak dipakai.
+  radius xl untuk kartu dan lg untuk kontrol, shadow-sm tipis.
+  Shadow-lg/xl hanya untuk modal, dropdown, dan permukaan melayang.
+- Codemod radius Fase Visual 1 menggeser `rounded-2xl` menjadi
+  `rounded-xl` dan `rounded-xl` menjadi `rounded-lg` di luar area
+  SDMS dan struk termal. Komponen baru langsung memakai skala ini.
 
 ### Navigation
-- Shell: sidebar kiri (dapat diciutkan, state tersimpan di localStorage) +
-  navbar atas berisi toggle sidebar dan switcher tema; konten scroll
-  mandiri di area utama (`h-screen overflow-hidden`).
-- Ikon: Tabler Icons (`@tabler/icons-react`, dipakai di 131 file) — satu
-  keluarga ikon, jangan campur emoji/ikon lain.
-- Umpan balik: toast react-hot-toast kanan-atas (radius 12px, mengikuti
-  tema) untuk notifikasi ringan; SweetAlert2 untuk konfirmasi penting.
+- Shell: sidebar slate-50/slate-950 dengan border slate-200/slate-800,
+  navbar putih/slate-950 tembus pandang dengan blur tipis, logo mark
+  netral slate-900/slate-50. Keadaan menu aktif netral slate-100/
+  slate-800 dengan penanda indigo kecil.
+- Ikon: Tabler Icons, satu keluarga ikon, jangan campur emoji/ikon lain.
+- Umpan balik: toast react-hot-toast kanan-atas radius lg mengikuti
+  tema; SweetAlert2 untuk konfirmasi penting.
 
 ### Inputs & Forms
-- Plugin @tailwindcss/forms aktif. `TextInput` bersama: border slate-300
-  (dark: slate-700), permukaan putih/slate-900, fokus primary
-  (border+ring), rounded-lg, shadow-sm, teks sm.
-- Label di atas input, error di bawah (InputLabel/InputError), sesuai pola
-  Breeze yang dipertahankan.
+- Input, select, textarea, autocomplete, dan search: tinggi 40-44px,
+  radius lg, border slate-300/slate-700, latar putih/slate-950,
+  shadow-sm, teks sm, fokus border primary + ring primary/25.
+- Label di atas input, error di bawah dan terhubung untuk pembaca
+  layar. Placeholder bukan label dan tidak membawa informasi penting.
+
+### Sentuhan Velora
+Utilitas CSS murni di `resources/css/app.css`, tanpa dependency
+Motion: `velora-aurora`, `velora-border-beam`,
+`velora-gradient-text`, `velora-shimmer`, `velora-notify-in`,
+`velora-rise`, `velora-card-hover`, dan `velora-spotlight`. Alasan
+pemakaiannya adalah polesan momen, bukan dekorasi merata:
+
+- Aurora berdrift pelan hanya di login/GuestLayout dan area header
+  dashboard utama. Border beam berputar, spotlight mengikuti kursor,
+  dan angka gradien bergeser pelan hanya pada satu kartu statistik
+  unggulan dashboard utama.
+- Number ticker angka statistik dashboard utama memakai
+  requestAnimationFrame dan easing, format lewat helper bersama,
+  nilai akhir persis data server, dan perubahan data beranimasi dari
+  nilai tampil terakhir, bukan kembali ke nol.
+- Kartu statistik masuk berurutan (stagger fade dan rise), item
+  notifikasi serta daftar dashboard utama masuk berurutan, kartu
+  dashboard terangkat sangat tipis saat hover, dan tombol utama
+  bertransisi halus.
+- Shimmer hanya untuk skeleton/loading. Marquee, meteors, sparkles,
+  dan typewriter tidak dipakai di dashboard operasional.
+- Semua animasi hanya hidup pada `prefers-reduced-motion:
+  no-preference` dan mati pada reduce. Aurora tidak boleh menutupi
+  atau menurunkan kontras konten.
+- Area bebas dekorasi: kasir/POS, tabel padat, wizard PKB SDMS,
+  halaman SDMS, dan struk termal. Di area itu kecepatan dan kejelasan
+  adalah desainnya.
 
 ### Domain-Specific Components
-- POS/kasir: kartu produk dengan hover angkat -2px + shadow-lg dan active
-  scale 0.98 (`.product-card`), tombol nominal cepat (`.quick-amount-btn`)
-  — gerak taktil singkat, khas layar sentuh kasir.
-- Wizard PKB SDMS: form multi-langkah padat; ikuti kepadatan text-sm,
-  kartu rounded-xl/2xl, dan status fungsional di atas.
+- POS/kasir: target sentuh dan kepadatan dipertahankan; radius mengikuti
+  skala baru, tanpa aurora, beam, atau animasi dekoratif.
+- Wizard PKB SDMS dan struk termal tidak disentuh paket visual ini.
 
 ## 5. Layout Principles
 
@@ -225,40 +268,48 @@ slate-*); jangan campur keluarga gray baru di halaman dashboard.
 ## 6. Generation Notes
 
 ### Language to Use
-"Dashboard operasional bengkel padat data, kanvas slate-100 (gelap:
-slate-950), kartu putih rounded-2xl border slate-200, aksi utama indigo
-#4f46e5, teks Inter text-sm, judul semibold, ikon Tabler, mode gelap penuh
-dengan varian dark:, transisi 150–200ms."
+"Dashboard operasional bengkel padat data rasa shadcn tenang: kanvas
+zinc slate-50 (gelap slate-950), kartu putih/slate-900 rounded-xl
+border slate-200/slate-800 shadow-sm, tombol utama netral slate-900
+(gelap slate-50), aksen indigo kecil untuk fokus dan penanda aktif,
+teks Inter text-sm, judul semibold tracking rapat, ikon Tabler, mode
+gelap penuh, transisi warna 150ms. Sentuhan Velora hanya di login,
+header dashboard utama, satu kartu unggulan, notifikasi, dan loading."
 
 ### Color References
-Workshop Indigo #4f46e5 (aksi), Slate Mist #f1f5f9 (latar terang), Midnight
-Slate #020617 (latar gelap), Success Emerald #059669, Warning Amber #d97706,
-Danger Rose #e11d48.
+Neutral Action #18181b / gelap #fafafa, Zinc Canvas #fafafa, Zinc
+Night #09090b, Workshop Indigo #4f46e5 sebagai aksen, Signal Cyan
+#06b6d4 pendamping gradien, Success Emerald #059669, Warning Amber
+#d97706, Danger Rose #e11d48.
 
 ### Component Prompts
-- "Halaman daftar dengan tabel padat: kartu putih rounded-2xl, header judul
-  text-2xl bold + tombol utama indigo rounded-xl, filter bar text-sm,
-  baris tabel border-b slate-100, badge status pill emerald/amber/rose,
-  pasangan dark: untuk semua permukaan."
-- "Form dua kolom di kartu rounded-2xl: label text-xs semibold di atas
-  input border slate-300 rounded-lg fokus ring indigo, error rose text-xs
-  di bawah field, footer tombol batal ghost + simpan indigo."
+- "Halaman daftar dengan tabel padat: kartu putih rounded-xl border
+  slate-200 shadow-sm, judul semibold, tombol utama netral slate-900
+  rounded-lg, filter text-sm, header tabel slate-50, badge status
+  lembut berborder, pasangan dark: slate-900/slate-800 untuk semua
+  permukaan. Tanpa aurora di halaman kerja."
+- "Form di kartu rounded-xl: label text-sm medium di atas input
+  h-11 border slate-300 rounded-lg shadow-sm fokus ring indigo,
+  error danger text-xs di bawah field, footer tombol outline batal
+  dan tombol utama netral simpan."
 
 ### Incremental Iteration
-- Halaman baru: mulai dari pola dashboard (slate+primary) dan komponen
-  bersama. Sertakan dark: sejak awal, bukan menyusul.
-- Kelas warna hardcoded emerald/indigo/gray sudah dicodemod ke token
-  success/primary/slate (Fase 3 beres-beres); file baru langsung pakai
-  token, jangan kenalkan lagi keluarga warna bawaan Tailwind.
-- Jangan menambah keluarga warna/font/ikon baru tanpa memperbarui dokumen ini.
+- Halaman baru memakai Rasa 3 dan komponen bersama sejak awal,
+  termasuk dark:. Jangan menghidupkan lagi radius 2xl untuk kartu
+  biasa, gradien kartu statistik, atau tombol utama indigo bawaan.
+- Pemanggil lama berwarna primary disamakan per modul saat file
+  disentuh. Jangan codemod warna primary massal tanpa penilaian
+  visual per modul.
+- Jangan menambah keluarga warna/font/ikon atau dependency visual
+  baru tanpa memperbarui dokumen ini.
 
 ## 7. Katalog Komponen Bersama
 
 Daftar ini sumber kebenaran komponen yang sudah ada. Cek katalog ini dan
 pola modul terdekat sebelum membuat komponen baru; jangan menciptakan
 komponen ketiga untuk tugas yang sudah punya komponen. Import memakai
-alias `@/Components/...`. Katalog disusun 2026-12-13 dari kode pada
-commit `98a9a7d`; menambah atau mengubah komponen bersama wajib
+alias `@/Components/...`. Katalog disusun 2026-12-13 dan diperbarui pada Paket Visual
+Rasa 3; menambah atau mengubah komponen bersama wajib
 memperbarui katalog ini pada commit yang sama.
 
 Aturan pakai:
@@ -286,8 +337,8 @@ Aturan pakai:
 
 | Komponen | Pakai untuk | Props kunci dan catatan |
 |---|---|---|
-| `Dashboard/Button` | Tombol aksi dashboard | `type`: `link`, `button`, `submit`, `delete`, `modal`, `edit`, `bulk`; `label`, `icon`, `href`/`url`, `loading`, `className`. Warna ditentukan pemanggil lewat `className`; prop `variant` ada tetapi belum berfungsi, jangan diandalkan. `type="delete"` sudah berisi konfirmasi, hapus, dan reload sendiri. |
-| `Dashboard/Input` | Input teks/angka/tanggal satu baris | `label`, `type`, `errors`, `id`, sisanya diteruskan ke elemen input. Tinggi 44px, rounded-xl. |
+| `Dashboard/Button` | Tombol aksi dashboard | `type`: `link`, `button`, `submit`, `delete`, `modal`, `edit`, `bulk`; `label`, `icon`, `href`/`url`, `loading`, `className`. `variant`: `primary` netral, `outline`, `ghost`, `danger`. Tanpa variant dan tanpa `className` menjadi primary netral; warna `className` pemanggil lama tidak ditimpa. `type="delete"` sudah berisi konfirmasi, hapus, dan reload sendiri. |
+| `Dashboard/Input` | Input teks/angka/tanggal satu baris | `label`, `type`, `errors`, `id`, sisanya diteruskan ke elemen input. Tinggi 44px, rounded-lg. |
 | `Dashboard/Select` | Pilihan native satu nilai | `label`, `value`, `onChange`, `errors`, `required`; opsi sebagai `children` elemen `option`. |
 | `Dashboard/TextArea` | Teks multi-baris | `label`, `errors`, `rows`, `id`. |
 | `Dashboard/Checkbox` | Checkbox berlabel | `label`, `errors`, `id`; `checked`/`onChange` diteruskan. |
@@ -314,7 +365,7 @@ Aturan pakai:
 |---|---|---|
 | `Dashboard/Modal` | Wadah modal, kanonis | `show`, `onClose`, `title`, `maxWidth` (`sm` sampai `5xl`), `closeable`, `scrollable`, `panelClassName`. |
 | `Dashboard/AddSupplierModal`, `Dashboard/AddPartCategoryModal` | Tambah cepat supplier/kategori part | `isOpen`, `onClose`, `onSuccess`. |
-| `Dashboard/QuickCreatePartModal`, `Dashboard/QuickCreateVehicleModal` | Buat cepat part/kendaraan dari form lain | `isOpen`, `onClose`, `initialName`/`initialPlateNumber`, `onSuccess`. |
+| `Dashboard/QuickCreatePartModal`, `Dashboard/QuickCreateVehicleModal` | Buat cepat part/kendaraan dari form lain; kendaraan bisa memilih tipe motor dari master lintas merek, merek/model manual tetap bisa | `isOpen`, `onClose`, `initialName`/`initialPlateNumber`, `onSuccess`. |
 | `POS/AddCustomerModal` | Tambah pelanggan di kasir | `isOpen`, `onClose`, `onSuccess`. |
 | `Dashboard/SDMSAuthModal` + `Dashboard/SDMSSessionStatus` | Login dan status sesi SDMS | `show`, `onClose`, `sdms`, `redirectTo`; status: `sdms`, `compact`. |
 | `PaymentReceiptModal` | Struk pembayaran | `show`, `onClose`. |
@@ -330,10 +381,32 @@ Dilarang `alert()`/`confirm()` bawaan browser.
 Komponen berikut terikat modulnya; ikuti polanya di dalam modul yang
 sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
 
-- Service order: `ServiceOrder/CustomerSelect`, `VehicleSelect`,
+- Service order: `Dashboard/ServiceOrderForm` (formulir bersama Buat
+  dan Edit Order Service; `Create.jsx`/`Edit.jsx` hanya pembungkus
+  tipis mode create/edit; alur jasa di awal, part menyusul, mekanik
+  boleh kosong sampai mulai dikerjakan, pembayaran pilihan; kolom
+  identitas ringkas: pencarian di atas, isi manual dilipat, kartu
+  identitas sesudah pelanggan dan kendaraan terpilih; kolom tengah
+  pencarian katalog server jasa/sparepart terbatas 20 hasil (part tidak pernah dimuat seluruhnya; kode, nama resmi, dan alias pasaran dalam satu kolom; saringan kesesuaian tipe motor dengan saklar tampilkan semua; harga jasa mengikuti tipe terpilih) dengan lencana jumlah
+  terpilih, pemilih jasa tujuan sparepart, dan daftar item terpilih
+  berkelompok part di bawah jasanya untuk ubah jumlah, harga, dan
+  diskon),
+  `ServiceOrder/CustomerSelect`, `VehicleSelect`,
   `MechanicSelect` (pemilih dengan pencarian dan buat cepat),
-  `ServiceOrder/ServiceGrid` (baris jasa dan part),
-  `ServiceOrder/DiscountModeToggle`.
+  `ServiceOrder/DiscountModeToggle`,
+  `Dashboard/ServiceOrderStatus` (badge status kerja, pembayaran, dan
+  PKB SDMS, tombol tindakan berikutnya, menu aksi sekunder order,
+  `MechanicPickerModal` untuk memilih mekanik saat Mulai Kerjakan),
+  `Dashboard/QuickIntakeSearch` (pencarian hibrida lokal dan SDMS
+  untuk Penerimaan Cepat dan formulir Order Service lewat varian
+  `compact`, degradasi rapi saat SDMS tidak terjangkau).
+- Katalog tipe motor: `Dashboard/VehicleTypePicker` (pemilih tipe
+  motor pencarian server terbatas hasil, mode banyak berchip untuk
+  kesesuaian dan mode satu untuk kendaraan) dan
+  `Dashboard/CatalogCompatibility` (bagian kesesuaian katalog pada
+  form sparepart dan jasa: tipe yang cocok, alias nama pasaran, kode
+  lokal part generik, harga khusus jasa per tipe; kosong berarti
+  universal atau belum tercatat).
 - Transaksi: `TransactionPaymentSection` (ringkasan pembayaran),
   `VoucherInput`, `PaymentReceiptModal`, `Receipt/ThermalReceipt`
   (format struk termal; satu-satunya pengecualian helper format lokal).
@@ -367,8 +440,7 @@ baru. Hooks bersama: `Hooks/useRealtimeEvents`,
 
 `PrimaryButton`, `SecondaryButton`, `DangerButton`, `TextInput`,
 `InputLabel`, `InputError`, `Modal` (root), `Dropdown`, `NavLink`,
-`ResponsiveNavLink`, `ApplicationLogo`. Tampilannya sudah disamakan ke
-slate dan primary, tetapi halaman dashboard baru memakai set Dashboard
+`ResponsiveNavLink`, `ApplicationLogo`. Tampilannya mengikuti Rasa 3, tetapi halaman dashboard baru memakai set Dashboard
 di atas, bukan set ini. `Checkbox` root tidak terpakai; yang hidup
 `Dashboard/Checkbox`.
 
@@ -377,6 +449,8 @@ di atas, bukan set ini. `Checkbox` root tidak terpakai; yang hidup
 Komponen dan utilitas berikut tidak punya pemanggil pada saat katalog
 disusun: `Dashboard/InputSelect`, `Dashboard/PartAutocomplete`,
 `Dashboard/LazyImage`, `Dashboard/Header`,
+`ServiceOrder/ServiceGrid` (penyusun item lama, digantikan katalog dan
+daftar item terpilih di `Dashboard/ServiceOrderForm`),
 `ServiceOrder/ServiceGrid_backup`, `Utils/Permission.jsx`,
 `Utils/imageUrl.js`, `Hooks/useBarcodeScanner`,
 `Hooks/useRealtimeToggle`, `Hooks/useReportRealtimeEvents`. Bila

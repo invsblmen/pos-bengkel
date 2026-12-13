@@ -12,6 +12,16 @@ class Part extends Model
 
     protected static function booted()
     {
+        // Part generik tanpa part number resmi mendapat kode lokal unik
+        // agar tetap bisa dicari dan dirujuk; part resmi tidak diubah.
+        static::created(function (self $part) {
+            if (empty($part->part_number) && empty($part->local_code)) {
+                $part->forceFill([
+                    'local_code' => 'GEN-' . str_pad((string) $part->id, 5, '0', STR_PAD_LEFT),
+                ])->saveQuietly();
+            }
+        });
+
         static::saved(function (self $part) {
             if ($part->minimal_stock > 0 && $part->stock <= $part->minimal_stock) {
                 LowStockAlert::updateOrCreate(
@@ -28,7 +38,7 @@ class Part extends Model
     }
 
     protected $fillable = [
-        'part_number', 'barcode', 'name', 'description', 'buy_price', 'sell_price', 'stock', 'minimal_stock', 'rack_location',
+        'part_number', 'local_code', 'barcode', 'name', 'description', 'buy_price', 'sell_price', 'stock', 'minimal_stock', 'rack_location',
         'supplier_id', 'part_category_id', 'unit_measure', 'reorder_level', 'status',
         'has_warranty', 'warranty_duration_days', 'warranty_terms'
     ];
@@ -42,6 +52,21 @@ class Part extends Model
         'has_warranty' => 'boolean',
         'warranty_duration_days' => 'integer',
     ];
+
+    public function aliases()
+    {
+        return $this->hasMany(PartAlias::class);
+    }
+
+    public function vehicleTypes()
+    {
+        return $this->belongsToMany(VehicleType::class, 'part_vehicle_types')->withTimestamps();
+    }
+
+    public function displayCode(): ?string
+    {
+        return $this->part_number ?: $this->local_code;
+    }
 
     public function category()
     {

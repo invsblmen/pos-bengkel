@@ -18,7 +18,7 @@ export default function Create({ type, parts, suppliers }) {
         e.preventDefault();
         const routeName = type === 'in' ? 'parts.stock.in.store' : 'parts.stock.out.store';
         post(route(routeName), {
-            onSuccess: () => { toast.success('Berhasil'); router.reload(); },
+            onSuccess: () => { toast.success(type === 'in' ? 'Stok masuk berhasil dicatat' : 'Stok keluar berhasil dicatat'); router.reload(); },
             onError: () => toast.error('Gagal menyimpan'),
         });
     };
@@ -28,33 +28,34 @@ export default function Create({ type, parts, suppliers }) {
             <Head title={type === 'in' ? 'Sparepart Masuk' : 'Sparepart Keluar'} />
 
             <div className="mb-6">
-                <Link href={route('part-stock-history.index')} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600 mb-3">
+                <Link href={route('part-stock-history.index')} className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50">
                     <IconArrowLeft size={16} />
-                    Kembali ke History Sparepart
+                    Kembali ke Riwayat Sparepart
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    {type === 'in' ? <IconArrowUp size={28} className="text-primary-500" /> : <IconArrowDown size={28} className="text-danger-600 dark:text-danger-400" />}
+                <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                    {type === 'in' ? <IconArrowUp size={28} className="text-primary-700" /> : <IconArrowDown size={24} className="text-danger-700 dark:text-danger-300" />}
                     {type === 'in' ? 'Sparepart Masuk' : 'Sparepart Keluar'}
                 </h1>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{type === 'in' ? 'Catat stok sparepart yang masuk ke gudang.' : 'Catat stok sparepart yang keluar dari gudang.'}</p>
             </div>
 
             <form onSubmit={submit}>
                 <div className="max-w-2xl">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="space-y-4">
                             <Select label="Sparepart" value={data.part_id} onChange={(e) => setData('part_id', e.target.value)} errors={errors.part_id}>
                                 <option value="">Pilih sparepart</option>
                                 {parts.map(p => <option key={p.id} value={p.id}>{p.name} ({p.part_number || '-'})</option>)}
                             </Select>
-                            <Input label="Jumlah" type="number" value={data.qty} onChange={(e) => setData('qty', e.target.value)} errors={errors.qty} />
+                            <Input label="Jumlah" min="1" type="number" value={data.qty} onChange={(e) => setData('qty', e.target.value)} errors={errors.qty} />
                             {type === 'in' && (
                                 <Input label="Harga Satuan" value={data.unit_price} onChange={(e) => setData('unit_price', e.target.value)} errors={errors.unit_price} />
                             )}
                             {type === 'in' && (
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Supplier</label>
-                                    <select value={data.supplier_id} onChange={(e) => setData('supplier_id', e.target.value)} className="w-full h-11 rounded-xl border px-3">
-                                        <option value="">Pilih Supplier (opsional)</option>
+                                    <label htmlFor="stock-supplier" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Supplier</label>
+                                    <select id="stock-supplier" value={data.supplier_id} onChange={(e) => setData('supplier_id', e.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                        <option value="">Pilih supplier (opsional)</option>
                                         {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                                     </select>
                                 </div>
@@ -63,8 +64,8 @@ export default function Create({ type, parts, suppliers }) {
                         </div>
 
                         <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
-                            <Link href={route('part-stock-history.index')} className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors">Batal</Link>
-                            <button type="submit" disabled={processing} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"><IconDeviceFloppy size={18} />{processing ? 'Menyimpan...' : 'Simpan'}</button>
+                            <Link href={route('part-stock-history.index')} className="inline-flex min-h-10 items-center rounded-lg px-5 py-2.5 font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</Link>
+                            <button type="submit" disabled={processing} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-5 py-2.5 text-white shadow-sm font-medium transition-colors disabled:opacity-50 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"><IconDeviceFloppy size={18} />{processing ? 'Menyimpan...' : 'Simpan'}</button>
                         </div>
                     </div>
                 </div>

@@ -34,9 +34,12 @@ export default function Edit({ voucher, parts, partCategories, services, service
             <Head title="Edit Voucher" />
 
             <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Edit Voucher</h1>
-                    <Link href={route('vouchers.index')} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700 dark:text-white">Kembali</Link>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Edit Voucher</h1>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Perbarui kode, nilai diskon, periode, dan kuota voucher.</p>
+                    </div>
+                    <Link href={route('vouchers.index')} className="inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Kembali</Link>
                 </div>
 
                 <VoucherForm
@@ -51,10 +54,11 @@ export default function Edit({ voucher, parts, partCategories, services, service
                 />
 
                 <div className="flex gap-3">
-                    <button type="submit" disabled={processing} className="rounded-lg bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-60">
+
+                    <Link href={route('vouchers.index')} className="inline-flex min-h-10 items-center rounded-lg px-6 py-2.5 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</Link>
+                    <button type="submit" disabled={processing} className="inline-flex min-h-10 items-center rounded-lg px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                         {processing ? 'Menyimpan...' : 'Perbarui Voucher'}
                     </button>
-                    <Link href={route('vouchers.index')} className="rounded-lg border border-slate-300 px-6 py-2.5 text-sm font-medium dark:border-slate-700 dark:text-white">Batal</Link>
                 </div>
             </form>
         </>

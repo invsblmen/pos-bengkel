@@ -50,16 +50,65 @@ class ServiceOrderController extends Controller
 
     public function index(Request $request)
     {
-        $query = ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part');
+        $query = $this->applyIndexFilters(
+            ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part'),
+            $request
+        );
 
-        // Search filter
+        // Urutan bawaan antrean kerja: siap diambil tertua, menunggu
+        // tertua, dikerjakan tertua, lalu selesai/batal terbaru.
+        // sort=latest mengembalikan urutan terbaru seperti sebelumnya.
+        $sort = $request->input('sort') === 'latest' ? 'latest' : 'queue';
+        if ($sort === 'latest') {
+            $query->orderByDesc('created_at')->orderByDesc('id');
+        } else {
+            $query->orderByRaw("CASE status WHEN 'ready_to_pickup' THEN 0 WHEN 'pending' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'completed' THEN 3 WHEN 'cancelled' THEN 4 ELSE 5 END")
+                ->orderByRaw("CASE WHEN status IN ('completed', 'cancelled') THEN created_at END DESC")
+                ->orderByRaw("CASE WHEN status IN ('completed', 'cancelled') THEN NULL ELSE created_at END ASC")
+                ->orderBy('id');
+        }
+
+        $orders = $query->paginate(15)->withQueryString();
+
+        // Stats for dashboard cards
+        $stats = [
+            'pending' => ServiceOrder::where('status', 'pending')->count(),
+            'in_progress' => ServiceOrder::where('status', 'in_progress')->count(),
+            'ready_to_pickup' => ServiceOrder::where('status', ServiceOrder::STATUS_READY_TO_PICKUP)->count(),
+            'completed' => ServiceOrder::where('status', 'completed')->count(),
+            'completed_today' => ServiceOrder::where('status', 'completed')
+                ->whereDate(DB::raw('COALESCE(actual_finish_at, updated_at)'), now()->toDateString())
+                ->count(),
+            'cancelled' => ServiceOrder::where('status', 'cancelled')->count(),
+            'paid' => ServiceOrder::where('payment_status', 'paid')->count(),
+            'total_revenue' => ServiceOrder::where('status', 'completed')->sum('total'),
+        ];
+
+        $payload = [
+            'orders' => $orders,
+            'board' => $this->kanbanBoard($request),
+            'stats' => $stats,
+            'mechanics' => \App\Models\Mechanic::all(['id', 'name']),
+            'filters' => array_merge(
+                $request->only(['search', 'status', 'date_from', 'date_to', 'mechanic_id', 'payment_status']),
+                ['sort' => $sort]
+            ),
+        ];
+
+        return inertia('Dashboard/ServiceOrders/Index', $payload);
+    }
+
+    // Filter daftar bersama tabel dan papan kanban. Filter status bisa
+    // dilewati papan karena kolomnya sendiri yang memisahkan status.
+    private function applyIndexFilters($query, Request $request, bool $includeStatus = true)
+    {
         if ($request->search) {
-            $query->where(function($q) use ($request) {
+            $query->where(function ($q) use ($request) {
                 $q->where('order_number', 'like', '%' . $request->search . '%')
-                  ->orWhereHas('customer', function($q) use ($request) {
+                  ->orWhereHas('customer', function ($q) use ($request) {
                       $q->where('name', 'like', '%' . $request->search . '%');
                   })
-                  ->orWhereHas('vehicle', function($q) use ($request) {
+                  ->orWhereHas('vehicle', function ($q) use ($request) {
                       $q->where('plate_number', 'like', '%' . $request->search . '%')
                         ->orWhere('brand', 'like', '%' . $request->search . '%')
                         ->orWhere('model', 'like', '%' . $request->search . '%');
@@ -67,12 +116,10 @@ class ServiceOrderController extends Controller
             });
         }
 
-        // Status filter
-        if ($request->status && $request->status !== 'all') {
+        if ($includeStatus && $request->status && $request->status !== 'all') {
             $query->where('status', $request->status);
         }
 
-        // Date range filter
         if ($request->date_from) {
             $query->whereDate('created_at', '>=', $request->date_from);
         }
@@ -80,49 +127,80 @@ class ServiceOrderController extends Controller
             $query->whereDate('created_at', '<=', $request->date_to);
         }
 
-        // Mechanic filter
         if ($request->mechanic_id && $request->mechanic_id !== 'all') {
             $query->where('mechanic_id', $request->mechanic_id);
         }
 
-        // Payment status filter
         if ($request->payment_status && $request->payment_status !== 'all') {
             $query->where('payment_status', $request->payment_status);
         }
 
-        $orders = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        return $query;
+    }
 
-        // Stats for dashboard cards
-        $stats = [
-            'pending' => ServiceOrder::where('status', 'pending')->count(),
-            'in_progress' => ServiceOrder::where('status', 'in_progress')->count(),
-            'completed' => ServiceOrder::where('status', 'completed')->count(),
-            'paid' => ServiceOrder::where('payment_status', 'paid')->count(),
-            'total_revenue' => ServiceOrder::where('status', 'completed')->sum('total'),
+    // Data papan kanban: seluruh order aktif dan selesai hari ini yang
+    // cocok dengan pencarian/filter, bukan hanya halaman pertama tabel.
+    // Batal tidak masuk papan. Tiap kolom dibatasi dan batasnya
+    // dinyatakan ke UI lewat counts dan truncated.
+    private function kanbanBoard(Request $request): array
+    {
+        $limit = 100;
+        $statusFilter = $request->input('status');
+        $columns = [];
+        $counts = [];
+        $truncated = false;
+
+        $definitions = [
+            ServiceOrder::STATUS_PENDING => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
+            ServiceOrder::STATUS_IN_PROGRESS => fn ($q) => $q
+                ->orderByRaw('COALESCE(actual_start_at, created_at) ASC')->orderBy('id'),
+            ServiceOrder::STATUS_READY_TO_PICKUP => fn ($q) => $q
+                ->orderByRaw('COALESCE(ready_to_pickup_at, updated_at) ASC')->orderBy('id'),
+            ServiceOrder::STATUS_COMPLETED => fn ($q) => $q
+                ->whereDate(DB::raw('COALESCE(actual_finish_at, updated_at)'), now()->toDateString())
+                ->orderByRaw('COALESCE(actual_finish_at, updated_at) DESC')->orderByDesc('id'),
         ];
 
-        $payload = [
-            'orders' => $orders,
-            'stats' => $stats,
-            'mechanics' => \App\Models\Mechanic::all(['id', 'name']),
-            'filters' => $request->only(['search', 'status', 'date_from', 'date_to', 'mechanic_id', 'payment_status']),
-        ];
+        foreach ($definitions as $status => $order) {
+            if ($statusFilter && $statusFilter !== 'all' && $statusFilter !== $status) {
+                $columns[$status] = [];
+                $counts[$status] = 0;
+                continue;
+            }
 
-        return inertia('Dashboard/ServiceOrders/Index', $payload);
+            $base = $this->applyIndexFilters(
+                ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part')
+                    ->where('status', $status),
+                $request,
+                includeStatus: false
+            );
+            if ($status === ServiceOrder::STATUS_COMPLETED) {
+                $base->whereDate(DB::raw('COALESCE(actual_finish_at, updated_at)'), now()->toDateString());
+            }
+
+            $counts[$status] = (clone $base)->count();
+            $truncated = $truncated || $counts[$status] > $limit;
+            $columns[$status] = $order($base)->limit($limit)->get();
+        }
+
+        return [
+            'columns' => $columns,
+            'counts' => $counts,
+            'limit' => $limit,
+            'truncated' => $truncated,
+        ];
     }
 
     public function create()
     {
         // Get active service orders (pending and in_progress) to prevent double booking
-        $activeServiceOrders = ServiceOrder::whereIn('status', ['pending', 'in_progress'])
+        $activeServiceOrders = ServiceOrder::whereIn('status', ['pending', 'in_progress', 'ready_to_pickup'])
             ->get(['id', 'vehicle_id', 'status', 'order_number']);
 
         return inertia('Dashboard/ServiceOrders/Create', [
             'customers' => \App\Models\Customer::with('vehicles')->get(),
             'vehicles' => \App\Models\Vehicle::with('customer')->get(),
             'mechanics' => \App\Models\Mechanic::all(),
-            'services' => \App\Models\Service::all(),
-            'parts' => \App\Models\Part::with('category')->get(),
             'tags' => \App\Models\Tag::all(),
             'activeServiceOrders' => $activeServiceOrders,
             'cashDenominations' => $this->getCashDenominations(),
@@ -158,6 +236,8 @@ class ServiceOrderController extends Controller
                 }
                 $currentItem = [
                     'service_id' => $detail->service_id,
+                    'service_title' => $detail->service?->title,
+                    'service_price' => (int) $detail->price,
                     'service_discount_type' => $detail->discount_type,
                     'service_discount_value' => $detail->discount_value,
                     'parts' => [],
@@ -174,7 +254,9 @@ class ServiceOrderController extends Controller
                     'discount_value' => $detail->discount_value,
                     'discount_amount' => $detail->discount_amount,
                     'final_amount' => $detail->final_amount,
-                    'part_number' => $detail->part?->part_number,
+                    'part_number' => $detail->part?->displayCode(),
+                    'part_name' => $detail->part?->name,
+                    'part_stock' => $detail->part ? (int) $detail->part->stock : null,
                 ];
             }
         }
@@ -189,7 +271,7 @@ class ServiceOrderController extends Controller
         // Get active service orders for vehicle-in-service check
         $activeServiceOrders = ServiceOrder::query()
             ->where('id', '!=', $id)
-            ->whereIn('status', ['pending', 'in_progress'])
+            ->whereIn('status', ['pending', 'in_progress', 'ready_to_pickup'])
             ->select('id', 'vehicle_id', 'order_number', 'status')
             ->get();
 
@@ -198,8 +280,6 @@ class ServiceOrderController extends Controller
             'customers' => \App\Models\Customer::with('vehicles')->get(),
             'vehicles' => \App\Models\Vehicle::with('customer')->get(),
             'mechanics' => \App\Models\Mechanic::all(),
-            'services' => \App\Models\Service::all(),
-            'parts' => \App\Models\Part::with('category')->get(),
             'tags' => \App\Models\Tag::all(),
             'activeServiceOrders' => $activeServiceOrders,
             'cashDenominations' => $this->getCashDenominations(),
@@ -245,6 +325,7 @@ class ServiceOrderController extends Controller
             'order' => $order,
             'warrantyRegistrations' => $warrantyMap,
             'permissions' => $permissions,
+            'mechanics' => Mechanic::all(['id', 'name']),
             'cashDenominations' => $this->getCashDenominations(),
         ]);
     }
@@ -285,8 +366,11 @@ class ServiceOrderController extends Controller
             'submission_token' => 'required|string|max:100',
             'customer_id' => 'nullable|exists:customers,id',
             'vehicle_id' => 'nullable|exists:vehicles,id',
-            'mechanic_id' => 'nullable|exists:mechanics,id',
-            'status' => 'nullable|in:pending,in_progress,completed,cancelled',
+            // Mekanik boleh kosong saat penerimaan; wajib bila order
+            // langsung dikerjakan. Status awal hanya Menunggu atau
+            // Dikerjakan, status lain dicapai lewat transisi.
+            'mechanic_id' => 'required_if:status,in_progress|nullable|exists:mechanics,id',
+            'status' => 'nullable|in:pending,in_progress',
             'odometer_km' => 'required|integer|min:0|max:1000000',
             'estimated_start_at' => 'nullable|date',
             'estimated_finish_at' => 'nullable|date',
@@ -371,6 +455,11 @@ class ServiceOrderController extends Controller
                 'tax_value' => $request->tax_value ?? 0,
             ]);
 
+            // Order yang langsung dibuat di status lanjut tetap tercatat
+            // waktu mulai/siap/selesainya sejak awal.
+            $order->applyWorkStatusTimestamps(null, $order->status);
+            $order->save();
+
             // Attach tags
             if ($request->tags) {
                 $order->tags()->sync($request->tags);
@@ -424,10 +513,10 @@ class ServiceOrderController extends Controller
             'submit_mode' => 'nullable|in:view_detail,create_again',
         ]);
 
-        $normalizedPlate = strtoupper(preg_replace('/\s+/', '', $validated['plate_number']));
+        $normalizedPlate = self::normalizePlate($validated['plate_number']);
 
         $vehicle = \App\Models\Vehicle::query()
-            ->whereRaw("REPLACE(UPPER(plate_number), ' ', '') = ?", [$normalizedPlate])
+            ->whereRaw(self::normalizedPlateSql('plate_number') . ' = ?', [$normalizedPlate])
             ->first();
 
         if ($vehicle) {
@@ -452,10 +541,13 @@ class ServiceOrderController extends Controller
                 ]);
             }
         } else {
-            $customer = \App\Models\Customer::create([
-                'name' => $validated['customer_name'],
-                'phone' => $validated['customer_phone'],
-            ]);
+            // Plat baru tetapi nomor telepon sudah dikenal: pakai pelanggan
+            // lama agar tidak tercipta duplikat orang yang sama.
+            $customer = self::findCustomerByNormalizedPhone($validated['customer_phone'])
+                ?? \App\Models\Customer::create([
+                    'name' => $validated['customer_name'],
+                    'phone' => $validated['customer_phone'],
+                ]);
 
             $vehicle = \App\Models\Vehicle::create([
                 'customer_id' => $customer->id,
@@ -469,6 +561,7 @@ class ServiceOrderController extends Controller
             'order_number' => 'SO-' . strtoupper(Str::random(8)),
             'customer_id' => $vehicle->customer_id,
             'vehicle_id' => $vehicle->id,
+            'vehicle_type_id' => $vehicle->vehicle_type_id,
             'mechanic_id' => $validated['mechanic_id'] ?? null,
             'status' => 'pending',
             'odometer_km' => $validated['odometer_km'],
@@ -638,12 +731,23 @@ class ServiceOrderController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:pending,in_progress,completed,cancelled',
+            'status' => 'required|in:' . implode(',', ServiceOrder::STATUSES),
             'odometer_km' => 'nullable|integer|min:0|max:1000000',
+            // Mekanik ditentukan saat mulai dikerjakan; boleh dikirim
+            // bersama transisi dan disimpan dalam permintaan yang sama.
+            'mechanic_id' => 'nullable|exists:mechanics,id',
+        ], [
+            'mechanic_id.exists' => 'Mekanik yang dipilih tidak ditemukan.',
         ]);
 
         $order = ServiceOrder::findOrFail($id);
         $oldStatus = $order->status;
+
+        if (! $order->canTransitionTo($request->status)) {
+            throw ValidationException::withMessages([
+                'status' => "Status tidak bisa diubah dari {$oldStatus} ke {$request->status}.",
+            ]);
+        }
 
         // If moving to completed, require odometer (either existing or provided now)
         if ($request->status === 'completed') {
@@ -665,7 +769,12 @@ class ServiceOrderController extends Controller
             }
         }
 
+        if ($request->filled('mechanic_id')) {
+            $order->mechanic_id = (int) $request->mechanic_id;
+        }
+
         $order->status = $request->status;
+        $order->applyWorkStatusTimestamps($oldStatus, $request->status);
 
         // When status changes to completed, deduct parts from inventory
         // Only deduct if previous status was not completed (to avoid double deduction)
@@ -705,6 +814,178 @@ class ServiceOrderController extends Controller
         }
 
         return $this->jsonOrRedirect(null, [], 'Status updated.', $order->toArray());
+    }
+
+    /**
+     * Catat status PKB SDMS secara manual. Endpoint ini tidak memanggil
+     * SDMS; nomor PKB wajib berasal dari pengguna saat status issued.
+     */
+    public function updatePkbStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'sdms_pkb_status' => 'required|in:' . implode(',', ServiceOrder::SDMS_PKB_STATUSES),
+            'sdms_pkb_number' => 'required_if:sdms_pkb_status,issued|nullable|string|max:100',
+        ], [
+            'sdms_pkb_number.required_if' => 'Nomor PKB wajib diisi saat PKB sudah terbit.',
+        ]);
+
+        $order = ServiceOrder::findOrFail($id);
+        $status = $validated['sdms_pkb_status'];
+        $number = isset($validated['sdms_pkb_number']) ? trim($validated['sdms_pkb_number']) : null;
+
+        $order->sdms_pkb_status = $status;
+        if ($status === ServiceOrder::SDMS_PKB_ISSUED) {
+            $order->sdms_pkb_number = $number;
+            $order->sdms_pkb_synced_at = now();
+        } elseif ($status === ServiceOrder::SDMS_PKB_NOT_NEEDED) {
+            $order->sdms_pkb_number = null;
+            $order->sdms_pkb_synced_at = null;
+        } else {
+            // pending/failed: belum terbit, jadi belum ada waktu sinkron.
+            // Nomor lama dipertahankan kecuali pengguna mengirim nomor baru.
+            if ($number !== null && $number !== '') {
+                $order->sdms_pkb_number = $number;
+            }
+            $order->sdms_pkb_synced_at = null;
+        }
+        $order->save();
+
+        return $this->jsonOrRedirect(null, [], 'Status PKB berhasil diperbarui.', [
+            'id' => $order->id,
+            'sdms_pkb_status' => $order->sdms_pkb_status,
+            'sdms_pkb_number' => $order->sdms_pkb_number,
+            'sdms_pkb_synced_at' => $order->sdms_pkb_synced_at?->toISOString(),
+        ]);
+    }
+
+    /**
+     * Pencarian pelanggan/kendaraan lokal untuk penerimaan hibrida:
+     * satu kata kunci dicocokkan ke nomor polisi, telepon, dan nama.
+     */
+    public function localSearch(Request $request)
+    {
+        $keyword = trim((string) $request->input('q', ''));
+        if (mb_strlen($keyword) < 2) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Kata kunci minimal 2 karakter.',
+                'data' => [],
+            ]);
+        }
+
+        $plateKeyword = self::normalizePlate($keyword);
+        // Fragmen tanpa awalan 0/62 agar cocok dengan format tersimpan
+        // 08..., +628..., maupun 628....
+        $phoneKeyword = substr(ltrim(self::normalizePhone($keyword), '0'), -9);
+        $like = '%' . $keyword . '%';
+
+        $vehicles = \App\Models\Vehicle::query()
+            ->with('customer:id,name,phone')
+            ->withMax('serviceOrders', 'odometer_km')
+            ->where(function ($query) use ($like, $plateKeyword, $phoneKeyword) {
+                $query->where('plate_number', 'like', $like)
+                    ->orWhereHas('customer', function ($customerQuery) use ($like, $phoneKeyword) {
+                        $customerQuery->where('name', 'like', $like);
+                        if ($phoneKeyword !== '') {
+                            $customerQuery->orWhere('phone', 'like', '%' . $phoneKeyword . '%');
+                        }
+                    });
+                if ($plateKeyword !== '') {
+                    $query->orWhereRaw(self::normalizedPlateSql('plate_number') . ' LIKE ?', ['%' . $plateKeyword . '%']);
+                }
+            })
+            ->orderBy('plate_number')
+            ->limit(8)
+            ->get();
+
+        $data = $vehicles->map(fn ($vehicle) => [
+            'customer_id' => $vehicle->customer_id,
+            'customer_name' => $vehicle->customer?->name,
+            'customer_phone' => $vehicle->customer?->phone,
+            'vehicle_id' => $vehicle->id,
+            'vehicle_type_id' => $vehicle->vehicle_type_id,
+            'plate_number' => $vehicle->plate_number,
+            'brand' => $vehicle->brand,
+            'model' => $vehicle->model,
+            'last_odometer_km' => $vehicle->service_orders_max_odometer_km !== null
+                ? (int) $vehicle->service_orders_max_odometer_km
+                : null,
+        ])->values();
+
+        // Pelanggan yang cocok tetapi kendaraannya belum tercatat tetap
+        // ditawarkan, selama kuota hasil belum penuh.
+        if ($data->count() < 8) {
+            $knownCustomerIds = $data->pluck('customer_id')->filter()->all();
+            $customers = \App\Models\Customer::query()
+                ->where(function ($query) use ($like, $phoneKeyword) {
+                    $query->where('name', 'like', $like);
+                    if ($phoneKeyword !== '') {
+                        $query->orWhere('phone', 'like', '%' . $phoneKeyword . '%');
+                    }
+                })
+                ->when($knownCustomerIds !== [], fn ($query) => $query->whereNotIn('id', $knownCustomerIds))
+                ->orderBy('name')
+                ->limit(8 - $data->count())
+                ->get(['id', 'name', 'phone']);
+
+            foreach ($customers as $customer) {
+                $data->push([
+                    'customer_id' => $customer->id,
+                    'customer_name' => $customer->name,
+                    'customer_phone' => $customer->phone,
+                    'vehicle_id' => null,
+                    'plate_number' => null,
+                    'brand' => null,
+                    'model' => null,
+                    'last_odometer_km' => null,
+                ]);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Hasil pencarian pelanggan lokal.',
+            'data' => $data->values(),
+        ]);
+    }
+
+    private static function normalizePlate(?string $plate): string
+    {
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $plate));
+    }
+
+    /** Ekspresi SQL plat ternormalisasi yang portabel MySQL/SQLite. */
+    private static function normalizedPlateSql(string $column): string
+    {
+        return "REPLACE(REPLACE(REPLACE(UPPER({$column}), ' ', ''), '-', ''), '.', '')";
+    }
+
+    /** Samakan format telepon Indonesia: +62/62/8... menjadi 08... */
+    private static function normalizePhone(?string $phone): string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+        if (str_starts_with($digits, '62')) {
+            $digits = '0' . substr($digits, 2);
+        } elseif (str_starts_with($digits, '8')) {
+            $digits = '0' . $digits;
+        }
+
+        return $digits;
+    }
+
+    private static function findCustomerByNormalizedPhone(string $phone): ?\App\Models\Customer
+    {
+        $normalized = self::normalizePhone($phone);
+        if (strlen($normalized) < 9) {
+            return null;
+        }
+
+        // Saring kasar memakai 9 digit terakhir, lalu cocokkan persis
+        // sesudah normalisasi di PHP (format tersimpan bisa beragam).
+        return \App\Models\Customer::query()
+            ->where('phone', 'like', '%' . substr($normalized, -9) . '%')
+            ->get()
+            ->first(fn ($customer) => self::normalizePhone($customer->phone) === $normalized);
     }
 
     public function updatePayment(Request $request, $id)
@@ -999,7 +1280,18 @@ class ServiceOrderController extends Controller
             ->values()
             ->all();
 
-        $servicesById = \App\Models\Service::with(['priceAdjustments.triggerService', 'mechanicIncentives'])
+        $vehicleTypeId = $order->vehicle_id
+            ? \App\Models\Vehicle::whereKey($order->vehicle_id)->value('vehicle_type_id')
+            : null;
+
+        $servicesById = \App\Models\Service::with([
+                'priceAdjustments.triggerService',
+                'mechanicIncentives',
+                'vehiclePrices' => fn ($prices) => $prices->when(
+                    $vehicleTypeId,
+                    fn ($prices) => $prices->where('vehicle_type_id', $vehicleTypeId)
+                ),
+            ])
             ->whereIn('id', $selectedServiceIds)
             ->get()
             ->keyBy('id');
@@ -1010,7 +1302,7 @@ class ServiceOrderController extends Controller
             // Add service if exists
             if (!empty($item['service_id'])) {
                 $service = $servicesById->get((int) $item['service_id']);
-                $servicePrice = $service ? (int) $service->price : 0;
+                $servicePrice = $service ? $service->priceForVehicleType($vehicleTypeId ? (int) $vehicleTypeId : null) : 0;
 
                 $autoDiscount = $service
                     ? WorkshopPricingService::calculateAutoDiscount($service, $servicePrice, $selectedServiceIds)

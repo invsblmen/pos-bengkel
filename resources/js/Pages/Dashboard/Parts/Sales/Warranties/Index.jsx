@@ -20,19 +20,19 @@ import toast from 'react-hot-toast';
 const statusConfig = {
     active: {
         label: 'Aktif',
-        badgeClass: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-900/40 dark:text-success-100',
+        badgeClass: 'bg-success-100 text-success-700 border-success-200 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
     },
     expiring: {
         label: 'Akan Habis',
-        badgeClass: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/40 dark:text-amber-100',
+        badgeClass: 'bg-warning-100 text-warning-700 border-warning-200 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300',
     },
     expired: {
-        label: 'Expired',
-        badgeClass: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/40 dark:text-red-100',
+        label: 'Kedaluwarsa',
+        badgeClass: 'bg-danger-100 text-danger-700 border-danger-200 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300',
     },
     claimed: {
         label: 'Sudah Diklaim',
-        badgeClass: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-100',
+        badgeClass: 'bg-primary-100 text-primary-700 border-primary-200 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
     },
 };
 
@@ -46,7 +46,7 @@ function formatDate(value) {
 }
 
 function sourceLabel(sourceType) {
-    if ((sourceType || '').includes('PartSale')) return 'Part Sale';
+    if ((sourceType || '').includes('PartSale')) return 'Penjualan Sparepart';
     if ((sourceType || '').includes('ServiceOrder')) return 'Service Order';
     return '-';
 }
@@ -73,7 +73,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
         { value: 'all', label: 'Semua' },
         { value: 'active', label: 'Aktif' },
         { value: 'expiring', label: 'Akan Habis' },
-        { value: 'expired', label: 'Expired' },
+        { value: 'expired', label: 'Kedaluwarsa' },
         { value: 'claimed', label: 'Sudah Diklaim' },
     ];
 
@@ -83,36 +83,31 @@ export default function Index({ warranties, summary, filters, customers = [], ve
             title: 'Total Garansi',
             value: summary?.all || 0,
             icon: IconShieldCheck,
-            className: 'from-slate-600 to-slate-700',
-        },
+                    },
         {
             key: 'active',
             title: 'Garansi Aktif',
             value: summary?.active || 0,
             icon: IconCheck,
-            className: 'from-success-600 to-success-700',
-        },
+                    },
         {
             key: 'expiring',
-            title: 'Akan Expired',
+            title: 'Akan Kedaluwarsa',
             value: summary?.expiring || 0,
             icon: IconClock,
-            className: 'from-amber-500 to-amber-600',
-        },
+                    },
         {
             key: 'expired',
-            title: 'Sudah Expired',
+            title: 'Sudah Kedaluwarsa',
             value: summary?.expired || 0,
             icon: IconAlertTriangle,
-            className: 'from-rose-600 to-rose-700',
-        },
+                    },
         {
             key: 'claimed',
             title: 'Sudah Diklaim',
             value: summary?.claimed || 0,
             icon: IconReceipt,
-            className: 'from-blue-600 to-blue-700',
-        },
+                    },
     ]), [summary]);
 
     const applyFilters = (nextFilters) => {
@@ -195,36 +190,36 @@ export default function Index({ warranties, summary, filters, customers = [], ve
         <>
             <Head title="Manajemen Garansi" />
 
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6 space-y-6">
-                <div className="bg-gradient-to-r from-cyan-600 to-blue-700 rounded-2xl shadow-sm">
+            <div className="min-h-screen -m-6 p-4 sm:p-5 lg:p-6 space-y-6">
+                <div className="rounded-xl shadow-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                     <div className="px-6 py-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3">
-                                <IconShieldCheck size={30} />
+                            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-3">
+                                <IconShieldCheck size={24} className="text-slate-500 dark:text-slate-400" />
                                 Manajemen Garansi Terpadu
                             </h1>
-                            <p className="text-cyan-100 mt-1">Pantau garansi Part Sale dan Service Order dari satu halaman.</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Pantau garansi penjualan sparepart dan service order dari satu halaman.</p>
                         </div>
                         <div className="flex items-center gap-2">
                             <Link
                                 href={route('part-sales.index')}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-semibold hover:bg-white/20 transition-all"
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium shadow-sm border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"
                             >
                                 <IconReceipt size={16} /> Transaksi
                             </Link>
                             <button
                                 type="button"
                                 onClick={handleExport}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-success-500 text-white text-sm font-bold hover:bg-success-600 transition-all"
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                             >
-                                <IconDownload size={16} /> Export CSV
+                                <IconDownload size={16} /> Ekspor CSV
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyFilters(currentFilters)}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-blue-700 text-sm font-bold hover:bg-blue-50 transition-all"
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium shadow-sm border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"
                             >
-                                <IconRefresh size={16} /> Refresh
+                                <IconRefresh size={16} /> Muat Ulang
                             </button>
                         </div>
                     </div>
@@ -238,58 +233,62 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                 key={card.key}
                                 type="button"
                                 onClick={() => applyFilters({ ...currentFilters, warranty_status: card.key === 'all' ? 'all' : card.key })}
-                                className={`text-left rounded-2xl p-4 bg-gradient-to-r ${card.className} text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all`}
+                                aria-pressed={currentFilters.warranty_status === card.key}
+                                className={`rounded-xl border p-4 text-left shadow-sm transition-colors ${currentFilters.warranty_status === card.key ? 'border-primary-600 bg-primary-50 ring-1 ring-primary-600 dark:border-primary-400 dark:bg-primary-950/40 dark:ring-primary-400' : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800'}`}
                             >
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium text-white/90">{card.title}</span>
-                                    <Icon size={18} className="text-white/90" />
+                                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{card.title}</span>
+                                    <Icon size={18} className="text-slate-500 dark:text-slate-400" />
                                 </div>
-                                <div className="mt-3 text-3xl font-bold">{card.value}</div>
+                                <div className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{card.value}</div>
                             </button>
                         );
                     })}
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-                    <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40">
-                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold">
-                            <IconFilter size={16} /> Filter Garansi
-                        </div>
+                <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
+                        <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-50">
+                            <IconFilter size={16} className="text-slate-500 dark:text-slate-400" /> Filter Garansi
+                        </h2>
                     </div>
                     <div className="p-5 grid gap-4 md:grid-cols-12">
                         <div className="md:col-span-4">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Cari</label>
+                            <label htmlFor="warranty-search" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Cari</label>
                             <div className="relative mt-1">
-                                <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                                 <input
                                     type="text"
+                                    id="warranty-search"
                                     value={currentFilters.search}
                                     onChange={(e) => applyFilters({ ...currentFilters, search: e.target.value })}
-                                    placeholder="Ref transaksi, item, pelanggan"
-                                    className="w-full h-10 pl-9 pr-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
+                                    placeholder="Nomor referensi, item, atau pelanggan"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 shadow-sm placeholder-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                 />
                             </div>
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Sumber</label>
+                            <label htmlFor="warranty-source" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Sumber</label>
                             <select
-                                value={currentFilters.source_type}
+                                id="warranty-source"
+                                    value={currentFilters.source_type}
                                 onChange={(e) => applyFilters({ ...currentFilters, source_type: e.target.value })}
-                                className="mt-1 w-full h-10 px-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 <option value="all">Semua</option>
-                                <option value="part_sale">Part Sale</option>
+                                <option value="part_sale">Penjualan Sparepart</option>
                                 <option value="service_order">Service Order</option>
                             </select>
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Tipe Item</label>
+                            <label htmlFor="warranty-item-type" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Tipe Item</label>
                             <select
-                                value={currentFilters.item_type}
+                                id="warranty-item-type"
+                                    value={currentFilters.item_type}
                                 onChange={(e) => applyFilters({ ...currentFilters, item_type: e.target.value })}
-                                className="mt-1 w-full h-10 px-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 <option value="all">Semua</option>
                                 <option value="part">Sparepart</option>
@@ -298,11 +297,12 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Status</label>
+                            <label htmlFor="warranty-status" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Status</label>
                             <select
-                                value={currentFilters.warranty_status}
+                                id="warranty-status"
+                                    value={currentFilters.warranty_status}
                                 onChange={(e) => applyFilters({ ...currentFilters, warranty_status: e.target.value })}
-                                className="mt-1 w-full h-10 px-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 {statusOptions.map((option) => (
                                     <option key={option.value} value={option.value}>{option.label}</option>
@@ -311,23 +311,25 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Akan Expired (hari)</label>
+                            <label htmlFor="warranty-expiring" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Akan Kedaluwarsa (hari)</label>
                             <input
                                 type="number"
                                 min="1"
                                 max="365"
-                                value={currentFilters.expiring_in_days}
+                                id="warranty-expiring"
+                                    value={currentFilters.expiring_in_days}
                                 onChange={(e) => applyFilters({ ...currentFilters, expiring_in_days: Number(e.target.value) || 30 })}
-                                className="mt-1 w-full h-10 px-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
 
                         <div className="md:col-span-3">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Pelanggan</label>
+                            <label htmlFor="warranty-customer" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Pelanggan</label>
                             <select
-                                value={currentFilters.customer_id}
+                                id="warranty-customer"
+                                    value={currentFilters.customer_id}
                                 onChange={(e) => applyFilters({ ...currentFilters, customer_id: e.target.value })}
-                                className="mt-1 w-full h-10 px-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 <option value="">Semua Pelanggan</option>
                                 {customers.map((customer) => (
@@ -337,11 +339,12 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                         </div>
 
                         <div className="md:col-span-3">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Kendaraan</label>
+                            <label htmlFor="warranty-vehicle" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Kendaraan</label>
                             <select
-                                value={currentFilters.vehicle_id}
+                                id="warranty-vehicle"
+                                    value={currentFilters.vehicle_id}
                                 onChange={(e) => applyFilters({ ...currentFilters, vehicle_id: e.target.value })}
-                                className="mt-1 w-full h-10 px-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 <option value="">Semua Kendaraan</option>
                                 {vehicles.map((vehicle) => (
@@ -353,11 +356,12 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Mekanik</label>
+                            <label htmlFor="warranty-mechanic" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Mekanik</label>
                             <select
-                                value={currentFilters.mechanic_id}
+                                id="warranty-mechanic"
+                                    value={currentFilters.mechanic_id}
                                 onChange={(e) => applyFilters({ ...currentFilters, mechanic_id: e.target.value })}
-                                className="mt-1 w-full h-10 px-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 <option value="">Semua Mekanik</option>
                                 {mechanics.map((mechanic) => (
@@ -367,22 +371,24 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Tanggal Mulai</label>
+                            <label htmlFor="warranty-from" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Tanggal Mulai</label>
                             <input
                                 type="date"
-                                value={currentFilters.date_from}
+                                id="warranty-from"
+                                    value={currentFilters.date_from}
                                 onChange={(e) => applyFilters({ ...currentFilters, date_from: e.target.value })}
-                                className="mt-1 w-full h-10 px-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Tanggal Akhir</label>
+                            <label htmlFor="warranty-to" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Tanggal Akhir</label>
                             <input
                                 type="date"
-                                value={currentFilters.date_to}
+                                id="warranty-to"
+                                    value={currentFilters.date_to}
                                 onChange={(e) => applyFilters({ ...currentFilters, date_to: e.target.value })}
-                                className="mt-1 w-full h-10 px-3 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
 
@@ -393,25 +399,25 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                     search: '', warranty_status: 'all', source_type: 'all', item_type: 'all',
                                     customer_id: '', vehicle_id: '', mechanic_id: '', date_from: '', date_to: '', expiring_in_days: 30,
                                 })}
-                                className="h-10 inline-flex items-center justify-center gap-2 rounded-lg border-2 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-200 px-4 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                className="h-10 inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-200 px-4 hover:bg-slate-100 dark:hover:bg-slate-800"
                             >
-                                <IconX size={16} /> Reset
+                                <IconX size={16} /> Atur Ulang
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
                                 <tr>
-                                    <th scope="col" className="px-5 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Sumber</th>
-                                    <th scope="col" className="px-5 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Pelanggan / Kendaraan</th>
-                                    <th scope="col" className="px-5 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Item</th>
-                                    <th scope="col" className="px-5 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Periode</th>
-                                    <th scope="col" className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300">Status</th>
-                                    <th scope="col" className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300">Aksi</th>
+                                    <th scope="col" className="px-5 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Sumber</th>
+                                    <th scope="col" className="px-5 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Pelanggan / Kendaraan</th>
+                                    <th scope="col" className="px-5 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Item</th>
+                                    <th scope="col" className="px-5 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Periode</th>
+                                    <th scope="col" className="px-5 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Status</th>
+                                    <th scope="col" className="px-5 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -422,11 +428,11 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                     return (
                                         <tr key={item.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
                                             <td className="px-5 py-4">
-                                                <div className="font-bold text-cyan-700 dark:text-cyan-400">{item.reference_number || '-'}</div>
-                                                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{sourceLabel(item.source_type)} â€¢ {formatDate(item.source_date)}</div>
+                                                <div className="font-semibold text-slate-900 dark:text-slate-50">{item.reference_number || '-'}</div>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{sourceLabel(item.source_type)} • {formatDate(item.source_date)}</div>
                                             </td>
                                             <td className="px-5 py-4">
-                                                <div className="font-semibold text-slate-900 dark:text-white">{item.customer_name || '-'}</div>
+                                                <div className="font-semibold text-slate-900 dark:text-slate-50">{item.customer_name || '-'}</div>
                                                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
                                                     <span className="inline-flex items-center gap-1"><IconCar size={12} /> {item.vehicle_label || '-'}</span>
                                                     {(item.source_type || '').includes('ServiceOrder') && (
@@ -435,19 +441,19 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                                 </div>
                                             </td>
                                             <td className="px-5 py-4">
-                                                <div className="font-semibold text-slate-900 dark:text-white">{item.item_name || '-'}</div>
+                                                <div className="font-semibold text-slate-900 dark:text-slate-50">{item.item_name || '-'}</div>
                                                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                                    {(item.item_type || '').toLowerCase() === 'service' ? 'Layanan' : 'Sparepart'} {item.item_number && item.item_number !== '-' ? `â€¢ ${item.item_number}` : ''}
+                                                    {(item.item_type || '').toLowerCase() === 'service' ? 'Layanan' : 'Sparepart'} {item.item_number && item.item_number !== '-' ? `• ${item.item_number}` : ''}
                                                 </div>
                                             </td>
                                             <td className="px-5 py-4 text-right">
-                                                <div className="font-semibold text-slate-800 dark:text-slate-100">{item.warranty_period_days || 0} hari</div>
+                                                <div className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{item.warranty_period_days || 0} hari</div>
                                                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                                     {formatDate(item.warranty_start_date)} - {formatDate(item.warranty_end_date)}
                                                 </div>
                                             </td>
                                             <td className="px-5 py-4 text-center">
-                                                <span className={`inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold border ${conf.badgeClass}`}>
+                                                <span className={`inline-flex items-center rounded-md border px-3 py-1 text-xs font-semibold ${conf.badgeClass}`}>
                                                     {conf.label}
                                                 </span>
                                                 {item.claimed_at && (
@@ -462,20 +468,22 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                                         type="button"
                                                         onClick={() => handleClaim(item)}
                                                         disabled={pendingActions.has(`${item.id}:claim`)}
-                                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                                                        className="inline-flex min-h-10 items-center gap-1 rounded-md border border-primary-200 bg-white px-3 py-1.5 text-xs font-medium text-primary-700 transition-colors hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary-800 dark:bg-slate-900 dark:text-primary-300 dark:hover:bg-primary-950/40"
                                                     >
                                                         <IconShieldCheck size={14} /> {pendingActions.has(`${item.id}:claim`) ? 'Memproses...' : 'Klaim'}
                                                     </button>
                                                 ) : (
-                                                    <span className="text-xs text-slate-400">-</span>
+                                                    <span className="text-xs text-slate-500 dark:text-slate-400">-</span>
                                                 )}
                                             </td>
                                         </tr>
                                     );
                                 }) : (
                                     <tr>
-                                        <td colSpan="6" className="px-5 py-10 text-center text-slate-500 dark:text-slate-400">
-                                            Data garansi tidak ditemukan untuk filter saat ini.
+                                        <td colSpan="6" className="px-5 py-12 text-center">
+                                            <IconShieldCheck size={48} className="mx-auto mb-4 text-slate-300 dark:text-slate-600" />
+                                            <p className="font-medium text-slate-900 dark:text-slate-50">Tidak ada garansi yang cocok</p>
+                                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Coba longgarkan atau atur ulang filter di atas.</p>
                                         </td>
                                     </tr>
                                 )}

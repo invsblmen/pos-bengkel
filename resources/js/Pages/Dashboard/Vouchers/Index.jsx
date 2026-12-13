@@ -15,25 +15,25 @@ function formatDateTime(value) {
 
 function ScopeBadge({ scope }) {
     const scopeConfig = {
-        transaction: { bg: 'bg-blue-100', text: 'text-blue-700', label: 'Transaksi' },
-        item_part: { bg: 'bg-orange-100', text: 'text-orange-700', label: 'Sparepart' },
-        item_service: { bg: 'bg-purple-100', text: 'text-purple-700', label: 'Service' },
+        transaction: { bg: 'bg-primary-100 border border-primary-200 dark:bg-primary-950/40 dark:border-primary-900/50', text: 'text-primary-700 dark:text-primary-300', label: 'Transaksi' },
+        item_part: { bg: 'bg-warning-100 border border-warning-200 dark:bg-warning-950/40 dark:border-warning-900/50', text: 'text-warning-700 dark:text-warning-300', label: 'Sparepart' },
+        item_service: { bg: 'bg-accent-100 border border-accent-200 dark:bg-accent-950/40 dark:border-accent-900/50', text: 'text-accent-700 dark:text-accent-300', label: 'Servis' },
     };
-    const config = scopeConfig[scope] || { bg: 'bg-slate-100', text: 'text-slate-700', label: scope };
-    return <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${config.bg} ${config.text}`}>{config.label}</span>;
+    const config = scopeConfig[scope] || { bg: 'bg-slate-100 border border-slate-200 dark:bg-slate-800 dark:border-slate-700', text: 'text-slate-700 dark:text-slate-300', label: scope };
+    return <span className={`inline-block rounded-md px-2.5 py-1 text-xs font-semibold ${config.bg} ${config.text}`}>{config.label}</span>;
 }
 
 function StatusBadge({ isActive, isExpired, quotaFull }) {
     if (!isActive) {
-        return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700"><IconAlertTriangle size={14} /> Nonaktif</span>;
+        return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"><IconAlertTriangle size={14} /> Nonaktif</span>;
     }
     if (isExpired) {
-        return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700"><IconAlertTriangle size={14} /> Kedaluwarsa</span>;
+        return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-danger-100 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-900/50"><IconAlertTriangle size={14} /> Kedaluwarsa</span>;
     }
     if (quotaFull) {
-        return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700"><IconAlertTriangle size={14} /> Kuota Habis</span>;
+        return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50"><IconAlertTriangle size={14} /> Kuota Habis</span>;
     }
-    return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700"><IconCheck size={14} /> Aktif</span>;
+    return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-success-100 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50"><IconCheck size={14} /> Aktif</span>;
 }
 
 export default function Index({ vouchers, filters = {} }) {
@@ -84,14 +84,14 @@ export default function Index({ vouchers, filters = {} }) {
             <Head title="Voucher" />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Master Voucher</h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Kelola diskon dan promosi untuk transaksi sparepart dan service order.</p>
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Voucher</h1>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Kelola diskon dan promosi untuk transaksi sparepart dan order servis.</p>
                     </div>
                     <Link
                         href={route('vouchers.create')}
-                        className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-primary-600 to-primary-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg hover:shadow-xl hover:from-primary-700 hover:to-primary-800 transition-all"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                     >
                         <IconPlus size={18} />
                         Tambah Voucher
@@ -99,33 +99,39 @@ export default function Index({ vouchers, filters = {} }) {
                 </div>
 
                 {/* Filter Section */}
-                <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 shadow-sm">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-4">
                         <div className="relative">
-                            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                            <label htmlFor="voucher-search" className="sr-only">Cari voucher</label>
+                            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" size={18} />
                             <input
+                                id="voucher-search"
                                 type="text"
                                 placeholder="Cari kode atau nama..."
                                 value={current.q}
                                 onChange={(e) => applyFilter({ ...current, q: e.target.value })}
-                                className="h-10 w-full rounded-lg border border-slate-300 pl-10 pr-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                                className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
+                        <label htmlFor="voucher-status" className="sr-only">Status voucher</label>
                         <select
+                            id="voucher-status"
                             value={current.status}
                             onChange={(e) => applyFilter({ ...current, status: e.target.value })}
-                            className="h-10 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         >
                             <option value="all">Semua Status</option>
                             <option value="active">Aktif</option>
                             <option value="inactive">Nonaktif</option>
                         </select>
+                        <label htmlFor="voucher-scope" className="sr-only">Cakupan voucher</label>
                         <select
+                            id="voucher-scope"
                             value={current.scope}
                             onChange={(e) => applyFilter({ ...current, scope: e.target.value })}
-                            className="h-10 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         >
-                            <option value="all">Semua Scope</option>
+                            <option value="all">Semua Cakupan</option>
                             <option value="transaction">Transaksi</option>
                             <option value="item_part">Item Sparepart</option>
                             <option value="item_service">Item Layanan</option>
@@ -133,7 +139,7 @@ export default function Index({ vouchers, filters = {} }) {
                         <button
                             type="button"
                             onClick={() => applyFilter({ q: '', status: 'all', scope: 'all' })}
-                            className="h-10 rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            className="h-10 rounded-lg px-3 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             Reset Filter
                         </button>
@@ -141,27 +147,27 @@ export default function Index({ vouchers, filters = {} }) {
                 </div>
 
                 {/* Vouchers List */}
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 shadow-sm">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     {vouchers?.data?.length ? (
                         <div className="overflow-x-auto">
                             <table className="min-w-full text-sm">
-                                <thead className="bg-slate-50 dark:bg-slate-800/60">
+                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                     <tr>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Kode</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Nama</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Scope</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Diskon</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Periode</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Kuota</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Status</th>
-                                        <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Aksi</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Kode</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Nama</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Cakupan</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Diskon</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Periode</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Kuota</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Status</th>
+                                        <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                     {vouchers.data.map((voucher) => (
                                         <tr key={voucher.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
                                             <td className="px-4 py-3">
-                                                <div className="font-semibold text-slate-900 dark:text-white">{voucher.code}</div>
+                                                <div className="font-semibold text-slate-900 dark:text-slate-50">{voucher.code}</div>
                                             </td>
                                             <td className="px-4 py-3">
                                                 <div className="text-slate-700 dark:text-slate-300">{voucher.name}</div>
@@ -171,7 +177,7 @@ export default function Index({ vouchers, filters = {} }) {
                                                 <ScopeBadge scope={voucher.scope} />
                                             </td>
                                             <td className="px-4 py-3">
-                                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold">
+                                                <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold tabular-nums text-slate-900 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-50">
                                                     {voucher.discount_type === 'percent' ? (
                                                         <>
                                                             <IconTag size={14} />
@@ -192,7 +198,7 @@ export default function Index({ vouchers, filters = {} }) {
                                                 <div className="space-y-1.5">
                                                     <div className="w-24 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                                         <div
-                                                            className={`h-full rounded-full transition-all ${quotaPercent(voucher) >= 90 ? 'bg-red-500' : quotaPercent(voucher) >= 70 ? 'bg-amber-500' : 'bg-green-500'}`}
+                                                            className={`h-full rounded-full transition-[width,background-color] duration-300 ease-out ${quotaPercent(voucher) >= 90 ? 'bg-danger-500' : quotaPercent(voucher) >= 70 ? 'bg-warning-500' : 'bg-success-500'}`}
                                                             style={{ width: `${quotaPercent(voucher)}%` }}
                                                         />
                                                     </div>
@@ -206,7 +212,7 @@ export default function Index({ vouchers, filters = {} }) {
                                                 <div className="inline-flex items-center gap-2">
                                                     <Link
                                                         href={route('vouchers.edit', voucher.id)}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 transition-colors"
+                                                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                     >
                                                         <IconEdit size={14} />
                                                         Edit
@@ -215,7 +221,7 @@ export default function Index({ vouchers, filters = {} }) {
                                                         type="button"
                                                         onClick={() => handleDelete(voucher)}
                                                         disabled={pendingActions.has(`${voucher.id}:delete`)}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                                                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-danger-200 bg-white px-3 py-1.5 text-xs font-semibold text-danger-700 shadow-sm transition hover:bg-danger-50 dark:border-danger-900/50 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/30 disabled:cursor-not-allowed disabled:opacity-60"
                                                     >
                                                         <IconTrash size={14} />
                                                         {pendingActions.has(`${voucher.id}:delete`) ? 'Menghapus...' : 'Hapus'}
@@ -229,9 +235,10 @@ export default function Index({ vouchers, filters = {} }) {
                         </div>
                     ) : (
                         <div className="px-8 py-12 text-center">
-                            <div className="text-slate-500 dark:text-slate-400 text-lg font-semibold mb-2">Belum ada voucher</div>
-                            <p className="text-slate-500 dark:text-slate-400 text-sm mb-4">Buat voucher pertama Anda untuk mulai memberikan diskon kepada pelanggan.</p>
-                            <Link href={route('vouchers.create')} className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700 transition-colors">
+                            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300"><IconTag size={22} /></div>
+                            <div className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{current.q || current.status !== 'all' || current.scope !== 'all' ? 'Tidak ada voucher untuk filter ini' : 'Belum ada voucher'}</div>
+                            <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">{current.q || current.status !== 'all' || current.scope !== 'all' ? 'Coba ubah pencarian atau reset filter untuk melihat semua voucher.' : 'Buat voucher pertama untuk mulai memberikan diskon kepada pelanggan.'}</p>
+                            <Link href={route('vouchers.create')} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                                 <IconPlus size={18} />
                                 Buat Voucher
                             </Link>

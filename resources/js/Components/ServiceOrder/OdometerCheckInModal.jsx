@@ -60,25 +60,25 @@ export default function OdometerCheckInModal({
 
     return (
         <Modal show={isOpen} onClose={handleClose} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
-            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-xl shadow-xl overflow-hidden">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3 text-white">
-                        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <div className="border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3 text-slate-900 dark:text-slate-50">
+                        <div className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 flex items-center justify-center">
                             <IconGauge size={20} />
                         </div>
                         <div>
                             <h3 className="font-semibold text-lg">
                                 Check-in Kendaraan
                             </h3>
-                            <p className="text-sm text-white/80">
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
                                 Catat odometer masuk
                             </p>
                         </div>
                     </div>
                     <button aria-label="Tutup"
                         onClick={handleClose}
-                        className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                        className="w-10 h-10 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-colors"
                     >
                         <IconX size={18} />
                     </button>
@@ -99,7 +99,7 @@ export default function OdometerCheckInModal({
                             placeholder="Masukkan pembacaan odometer"
                             min="0"
                             autoFocus
-                            className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                            className="w-full h-11 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
                         />
                     </div>
 
@@ -114,14 +114,14 @@ export default function OdometerCheckInModal({
                             onChange={handleChange}
                             placeholder="Deskripsi keluhan atau kondisi kendaraan..."
                             rows={4}
-                            className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all resize-none"
+                            className="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none"
                         />
                     </div>
 
                     {/* Info */}
                     {prevKm !== null && (
-                        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800">
-                            <p className="text-xs text-blue-700 dark:text-blue-400">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-lg border border-primary-100 dark:border-primary-800">
+                            <p className="text-xs text-primary-700 dark:text-primary-400">
                                 <span className="font-semibold">Odometer terakhir:</span> {prevKm.toLocaleString('id-ID')} km
                             </p>
                         </div>
@@ -132,14 +132,14 @@ export default function OdometerCheckInModal({
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            className="flex-1 h-11 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 h-11 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+                            className="flex-1 h-11 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
                         >
                             {isSubmitting ? (
                                 <>

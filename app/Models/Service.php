@@ -26,6 +26,31 @@ class Service extends Model
         'warranty_duration_days' => 'integer',
     ];
 
+    public function vehicleTypes()
+    {
+        return $this->belongsToMany(VehicleType::class, 'service_vehicle_types')->withTimestamps();
+    }
+
+    public function vehiclePrices()
+    {
+        return $this->hasMany(ServiceVehiclePrice::class);
+    }
+
+    // Harga khusus tipe motor menang atas harga dasar jasa.
+    public function priceForVehicleType(?int $vehicleTypeId): int
+    {
+        if ($vehicleTypeId) {
+            $special = $this->relationLoaded('vehiclePrices')
+                ? $this->vehiclePrices->firstWhere('vehicle_type_id', $vehicleTypeId)
+                : $this->vehiclePrices()->where('vehicle_type_id', $vehicleTypeId)->first();
+            if ($special) {
+                return (int) $special->price;
+            }
+        }
+
+        return (int) $this->price;
+    }
+
     public function category()
     {
         return $this->belongsTo(ServiceCategory::class, 'service_category_id');

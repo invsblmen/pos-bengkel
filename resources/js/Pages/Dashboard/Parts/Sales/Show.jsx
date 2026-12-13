@@ -10,28 +10,28 @@ import { formatBusinessSocials } from '@/Utils/socialMediaFormatter';
 import { formatCurrency } from '@/Utils/format';
 
 const statusColors = {
-    confirmed: 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/40 dark:text-green-100',
-    draft: 'bg-yellow-100 text-yellow-700 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-100',
-    waiting_stock: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/40 dark:text-amber-100',
-    ready_to_notify: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-900/40 dark:text-primary-100',
-    waiting_pickup: 'bg-cyan-100 text-cyan-700 border-cyan-200 dark:bg-cyan-900/40 dark:text-cyan-100',
-    completed: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-100',
-    cancelled: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/40 dark:text-red-100',
+    confirmed: 'bg-success-100 text-success-700 border-success-200 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
+    draft: 'bg-warning-100 text-warning-700 border-warning-200 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300',
+    waiting_stock: 'bg-warning-100 text-warning-700 border-warning-200 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300',
+    ready_to_notify: 'bg-primary-100 text-primary-700 border-primary-200 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
+    waiting_pickup: 'bg-accent-100 text-accent-700 border-accent-200 dark:border-accent-800 dark:bg-accent-950/40 dark:text-accent-300',
+    completed: 'bg-primary-100 text-primary-700 border-primary-200 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
+    cancelled: 'bg-danger-100 text-danger-700 border-danger-200 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300',
 };
 
 const statusLabel = {
-    draft: '📝 Draft',
-    confirmed: '✅ Dikonfirmasi',
-    waiting_stock: '📦 Pemesanan',
-    ready_to_notify: '🔔 Siap Diberitahu',
-    waiting_pickup: '🛵 Menunggu Diambil',
-    completed: '🎯 Selesai',
-    cancelled: '❌ Dibatalkan',
+    draft: 'Draf',
+    confirmed: 'Dikonfirmasi',
+    waiting_stock: 'Pemesanan',
+    ready_to_notify: 'Siap Diberitahu',
+    waiting_pickup: 'Menunggu Diambil',
+    completed: 'Selesai',
+    cancelled: 'Dibatalkan',
 };
 
 const paymentColors = {
-    paid: 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/40 dark:text-green-100',
-    partial: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-100',
+    paid: 'bg-success-100 text-success-700 border-success-200 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
+    partial: 'bg-primary-100 text-primary-700 border-primary-200 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
     unpaid: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800/60 dark:text-slate-100',
 };
 
@@ -94,7 +94,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
         if (detail.warranty_claimed_at) {
             return {
                 label: 'Sudah Diklaim',
-                badgeClass: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-100',
+                badgeClass: 'bg-primary-100 text-primary-700 border-primary-200 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
                 canClaim: false,
                 endDateLabel: formatDateShort(detail.warranty_end_date),
             };
@@ -108,7 +108,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
         if (today > endDate) {
             return {
                 label: 'Expired',
-                badgeClass: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/40 dark:text-red-100',
+                badgeClass: 'bg-danger-100 text-danger-700 border-danger-200 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300',
                 canClaim: false,
                 endDateLabel: formatDateShort(detail.warranty_end_date),
             };
@@ -116,7 +116,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
 
         return {
             label: 'Aktif',
-            badgeClass: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-900/40 dark:text-success-100',
+            badgeClass: 'bg-success-100 text-success-700 border-success-200 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
             canClaim: true,
             endDateLabel: formatDateShort(detail.warranty_end_date),
         };
@@ -210,7 +210,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success('Pesan WhatsApp berhasil di-queue ke konsumen');
+                    toast.success('Pesan WhatsApp masuk antrean untuk konsumen');
                     router.reload();
                 },
                 onError: (errors) => {
@@ -348,42 +348,42 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
         <>
             <Head title={`Penjualan ${sale.sale_number}`} />
 
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-6">
+            <div className="min-h-screen -m-6 p-6">
                 <div className="space-y-6 print:hidden">
-                    {/* Hero Header */}
-                    <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-sm">
+                    {/* Header halaman */}
+                    <div className="rounded-xl shadow-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                         <div className="px-6 py-6">
                             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                                 <div className="flex items-center gap-4">
                                     <Link href={route('part-sales.index')}>
-                                        <button aria-label="Kembali" className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 hover:scale-105">
+                                        <button aria-label="Kembali" title="Kembali" className="flex items-center justify-center w-12 h-12 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors duration-150">
                                             <IconArrowLeft size={20} />
                                         </button>
                                     </Link>
-                                    <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10">
-                                        <IconShoppingCart size={28} className="text-white" />
+                                    <div className="flex items-center justify-center w-14 h-14 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                        <IconShoppingCart size={24} className="text-slate-600 dark:text-slate-300" />
                                     </div>
                                     <div>
-                                        <h1 className="text-3xl font-bold text-white">{sale.sale_number}</h1>
-                                        <p className="text-success-100 mt-1">{formatDate(sale.sale_date || sale.created_at)}</p>
+                                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{sale.sale_number}</h1>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{formatDate(sale.sale_date || sale.created_at)}</p>
                                     </div>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <span className={`inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold border-2 shadow-lg ${
-                                        statusColors[sale.status] || 'bg-white/10 text-white border-white/20'
+                                    <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-sm font-semibold ${
+                                        statusColors[sale.status] || 'bg-slate-100 text-slate-700 border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                                     }`}>
                                         {statusLabel[sale.status] || sale.status}
                                     </span>
                                     <Link
                                         href={route('part-sales.print', sale.id)}
-                                        className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-success-700 shadow-sm hover:shadow-md hover:scale-105 transition-all"
+                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                     >
                                         <IconPrinter size={18} /> Cetak
                                     </Link>
                                     {sale.status === 'draft' && (
                                         <Link
                                             href={route('part-sales.edit', sale.id)}
-                                            className="inline-flex items-center gap-2 rounded-xl bg-white/10 border-2 border-white/20 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition-all"
+                                            className="inline-flex items-center gap-2 rounded-lg min-h-10 px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"
                                         >
                                             <IconPencil size={18} /> Edit
                                         </Link>
@@ -391,16 +391,16 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                     {canChangeStatus() && (
                                         <button
                                             onClick={() => setShowStatusModal(true)}
-                                            className="inline-flex items-center gap-2 rounded-xl bg-white/10 border-2 border-white/20 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition-all"
+                                            className="inline-flex items-center gap-2 rounded-lg min-h-10 px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"
                                         >
-                                            <IconEdit size={18} /> Update Status
+                                            <IconEdit size={18} /> Ubah Status
                                         </button>
                                     )}
                                     {['ready_to_notify', 'waiting_pickup'].includes(sale.status) && (
                                         <button
                                             onClick={notifyWhatsApp}
                                             disabled={notifyingWhatsApp}
-                                            className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-success-700 shadow-sm hover:shadow-md hover:scale-105 transition-all disabled:opacity-50"
+                                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                         >
                                             {notifyingWhatsApp ? 'Mengirim...' : 'Beritahu Konsumen (WhatsApp)'}
                                         </button>
@@ -412,29 +412,29 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
 
                     <div className="grid gap-6 lg:grid-cols-3">
                         <div className="lg:col-span-2 space-y-6">
-                            {/* Details Section */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 px-6 py-4 border-b border-purple-200 dark:border-purple-700/30">
+                            {/* Detail item */}
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                                <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-purple-500 text-white shadow-lg shadow-purple-500/30">
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
                                             <IconReceipt size={20} />
                                         </div>
                                         <div>
-                                            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Detail Penjualan</h2>
-                                            <p className="text-sm text-slate-600 dark:text-slate-400">{sale.details.length} item sparepart</p>
+                                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Detail Penjualan</h2>
+                                            <p className="text-sm text-slate-500 dark:text-slate-400">{sale.details.length} item sparepart</p>
                                         </div>
                                     </div>
                                 </div>
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-sm">
-                                        <thead className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border-b-2 border-slate-200 dark:border-slate-700">
+                                        <thead className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                                             <tr>
-                                                <th scope="col" className="px-6 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Sparepart</th>
-                                                <th scope="col" className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Qty</th>
-                                                <th scope="col" className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Harga</th>
-                                                <th scope="col" className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Diskon</th>
-                                                <th scope="col" className="px-6 py-3 text-center font-bold text-slate-700 dark:text-slate-300">Garansi</th>
-                                                <th scope="col" className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Total</th>
+                                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Sparepart</th>
+                                                <th scope="col" className="px-6 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Jumlah</th>
+                                                <th scope="col" className="px-6 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Harga</th>
+                                                <th scope="col" className="px-6 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Diskon</th>
+                                                <th scope="col" className="px-6 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Garansi</th>
+                                                <th scope="col" className="px-6 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Total</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -444,20 +444,20 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                                 return (
                                                 <tr key={detail.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
                                                     <td className="px-6 py-4">
-                                                        <div className="font-bold text-slate-900 dark:text-white">{detail.part?.name || '-'}</div>
+                                                        <div className="font-semibold text-slate-900 dark:text-slate-50">{detail.part?.name || '-'}</div>
                                                         <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail.part?.part_number || '-'}</div>
                                                     </td>
-                                                    <td className="px-6 py-4 text-right font-bold text-slate-900 dark:text-white">{detail.quantity}</td>
-                                                    <td className="px-6 py-4 text-right font-semibold text-slate-900 dark:text-white">{formatCurrency(detail.unit_price)}</td>
-                                                    <td className="px-6 py-4 text-right font-bold text-red-600 dark:text-red-400">-{formatCurrency(calculateItemDiscount(detail))}</td>
+                                                    <td className="px-6 py-4 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">{detail.quantity}</td>
+                                                    <td className="px-6 py-4 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(detail.unit_price)}</td>
+                                                    <td className="px-6 py-4 text-right font-semibold tabular-nums text-danger-700 dark:text-danger-300">-{formatCurrency(calculateItemDiscount(detail))}</td>
                                                     <td className="px-6 py-4 text-center">
                                                         <div className="flex flex-col items-center gap-2">
-                                                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${warranty.badgeClass}`}>
+                                                            <span className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold ${warranty.badgeClass}`}>
                                                                 <IconShieldCheck size={13} />
                                                                 {warranty.label}
                                                             </span>
                                                             {Number(detail.warranty_period_days || 0) > 0 && (
-                                                                <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                                                                <span className="text-[11px] text-slate-500 dark:text-slate-400">
                                                                     {detail.warranty_period_days} hari • s.d. {warranty.endDateLabel}
                                                                 </span>
                                                             )}
@@ -466,21 +466,21 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                                                     type="button"
                                                                     onClick={() => handleClaimWarranty(detail)}
                                                                     disabled={claimingDetailId !== null}
-                                                                    className="inline-flex min-h-10 items-center rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold px-3 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                                                                    className="inline-flex min-h-10 items-center rounded-md border border-primary-200 bg-white px-3 py-1 text-xs font-medium text-primary-700 transition-colors hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary-800 dark:bg-slate-900 dark:text-primary-300 dark:hover:bg-primary-950/40"
                                                                 >
                                                                     {claimingDetailId === detail.id ? 'Memproses...' : 'Klaim'}
                                                                 </button>
                                                             )}
                                                         </div>
                                                     </td>
-                                                    <td className="px-6 py-4 text-right font-bold text-success-600 dark:text-success-400">{formatCurrency(calculateItemTotal(detail))}</td>
+                                                    <td className="px-6 py-4 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(calculateItemTotal(detail))}</td>
                                                 </tr>
                                             );})}
                                         </tbody>
-                                        <tfoot className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800/60 dark:to-slate-900/60 border-t-2 border-slate-200 dark:border-slate-700">
+                                        <tfoot className="border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                                             <tr>
-                                                <td colSpan="5" className="px-6 py-4 text-right font-bold text-slate-900 dark:text-white">Subtotal Item</td>
-                                                <td className="px-6 py-4 text-right font-bold text-xl text-success-600 dark:text-success-400">{formatCurrency(subtotal)}</td>
+                                                <td colSpan="5" className="px-6 py-4 text-right font-medium text-slate-700 dark:text-slate-300">Subtotal Item</td>
+                                                <td className="px-6 py-4 text-right text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(subtotal)}</td>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -488,10 +488,10 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                             </div>
 
                             {sale.notes && (
-                                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                    <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 px-6 py-4 border-b border-blue-200 dark:border-blue-700/30">
-                                        <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                            <IconReceipt size={18} className="text-blue-600 dark:text-blue-400" />
+                                <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                                    <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+                                        <h3 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-50">
+                                            <IconReceipt size={18} className="text-slate-500 dark:text-slate-400" />
                                             Catatan Penjualan
                                         </h3>
                                     </div>
@@ -503,29 +503,29 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                         </div>
 
                         <div className="space-y-6">
-                            {/* Info Card */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 px-6 py-4 border-b border-blue-200 dark:border-blue-700/30">
+                            {/* Informasi */}
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                                <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-500 text-white shadow-lg shadow-blue-500/30">
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
                                             <IconUser size={20} />
                                         </div>
-                                        <h3 className="font-bold text-slate-900 dark:text-white">Informasi</h3>
+                                        <h3 className="font-semibold text-slate-900 dark:text-slate-50">Informasi</h3>
                                     </div>
                                 </div>
                                 <div className="p-6 space-y-4">
                                     <div className="space-y-3 text-sm">
                                         <div className="flex items-center justify-between py-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pelanggan</span>
-                                            <span className="font-bold text-slate-900 dark:text-white">{sale.customer?.name || '-'}</span>
+                                            <span className="font-semibold text-slate-900 dark:text-slate-50">{sale.customer?.name || '-'}</span>
                                         </div>
                                         <div className="flex items-center justify-between py-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Dibuat oleh</span>
-                                            <span className="font-bold text-slate-900 dark:text-white">{sale.creator?.name || '-'}</span>
+                                            <span className="font-semibold text-slate-900 dark:text-slate-50">{sale.creator?.name || '-'}</span>
                                         </div>
                                         <div className="flex items-center justify-between py-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Status Penjualan</span>
-                                            <span className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold border-2 shadow-sm ${
+                                            <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${
                                                 statusColors[sale.status] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200'
                                             }`}>
                                                 {statusLabel[sale.status] || sale.status}
@@ -533,94 +533,94 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                         </div>
                                         <div className="flex items-center justify-between py-3">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Status Pembayaran</span>
-                                            <span className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold border-2 shadow-sm ${
+                                            <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${
                                                 paymentColors[sale.payment_status] || paymentColors.unpaid
                                             }`}>
-                                                {sale.payment_status === 'paid' ? '✓ Lunas' : sale.payment_status === 'partial' ? '◐ Sebagian' : '○ Belum Bayar'}
+                                                {sale.payment_status === 'paid' ? 'Lunas' : sale.payment_status === 'partial' ? 'Sebagian' : 'Belum Bayar'}
                                             </span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Summary Card */}
-                            <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl shadow-sm border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
-                                <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-4">
+                            {/* Ringkasan */}
+                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20">
-                                            <IconReceipt size={20} className="text-white" />
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                            <IconReceipt size={20} className="text-slate-600 dark:text-slate-300" />
                                         </div>
-                                        <h3 className="font-bold text-white text-lg">Ringkasan Penjualan</h3>
+                                        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Ringkasan Penjualan</h3>
                                     </div>
                                 </div>
                                 <div className="p-6 space-y-4">
                                     <div className="space-y-3 text-sm">
-                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Subtotal</span>
-                                            <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(subtotal)}</span>
+                                            <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(subtotal)}</span>
                                         </div>
-                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium flex items-center gap-1">
-                                                <IconDiscount size={14} className="text-red-500" />
+                                                <IconDiscount size={14} className="text-danger-700" />
                                                 Diskon
                                             </span>
-                                            <span className="font-bold text-red-600 dark:text-red-400">-{formatCurrency(discountAmount)}</span>
+                                            <span className="font-semibold tabular-nums text-danger-700 dark:text-danger-300">-{formatCurrency(discountAmount)}</span>
                                         </div>
                                         {voucherDiscountAmount > 0 && (
-                                            <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                                 <span className="text-slate-600 dark:text-slate-400 font-medium">Voucher {sale.voucher_code ? `(${sale.voucher_code})` : ''}</span>
-                                                <span className="font-bold text-violet-600 dark:text-violet-400">-{formatCurrency(voucherDiscountAmount)}</span>
+                                                <span className="font-semibold tabular-nums text-danger-700 dark:text-danger-300">-{formatCurrency(voucherDiscountAmount)}</span>
                                             </div>
                                         )}
-                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pajak</span>
-                                            <span className="font-bold text-green-600 dark:text-green-400">+{formatCurrency(taxAmount)}</span>
+                                            <span className="font-semibold tabular-nums text-success-700 dark:text-success-300">+{formatCurrency(taxAmount)}</span>
                                         </div>
                                         {roundingAdjustment !== 0 && (
-                                            <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                                 <span className="text-slate-600 dark:text-slate-400 font-medium">Pembulatan</span>
-                                                <span className={`font-bold ${roundingAdjustment > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                                <span className={`font-semibold tabular-nums ${roundingAdjustment > 0 ? 'text-success-700 dark:text-success-300' : 'text-danger-700 dark:text-danger-300'}`}>
                                                     {roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}
                                                 </span>
                                             </div>
                                         )}
-                                        <div className="flex items-center justify-between pt-2 pb-4 border-b-2 border-success-300 dark:border-success-600">
-                                            <span className="text-lg font-bold text-slate-900 dark:text-white">Total</span>
-                                            <span className="text-2xl font-bold text-success-600 dark:text-success-400">{formatCurrency(grandTotal)}</span>
+                                        <div className="flex items-center justify-between pt-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+                                            <span className="text-lg font-semibold text-slate-900 dark:text-slate-50">Total</span>
+                                            <span className="text-2xl font-semibold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(grandTotal)}</span>
                                         </div>
                                     </div>
 
                                     <div className="space-y-3 text-sm">
                                         <div className="flex items-center justify-between">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Nominal Dibayar</span>
-                                            <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(paidAmount)}</span>
+                                            <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(paidAmount)}</span>
                                         </div>
                                         {cashReceivedTotal > 0 && (
                                             <div className="flex items-center justify-between">
-                                                <span className="text-slate-600 dark:text-slate-400 font-medium">Cash Diterima</span>
-                                                <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(cashReceivedTotal)}</span>
+                                                <span className="text-slate-600 dark:text-slate-400 font-medium">Tunai Diterima</span>
+                                                <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(cashReceivedTotal)}</span>
                                             </div>
                                         )}
                                         {paymentMeta.cash_due_amount !== undefined && (
                                             <div className="flex items-center justify-between">
-                                                <span className="text-slate-600 dark:text-slate-400 font-medium">Cash Wajib Diterima</span>
-                                                <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(Number(paymentMeta.cash_due_amount || 0))}</span>
+                                                <span className="text-slate-600 dark:text-slate-400 font-medium">Tunai Wajib Diterima</span>
+                                                <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(Number(paymentMeta.cash_due_amount || 0))}</span>
                                             </div>
                                         )}
                                         {cashChangeAmount > 0 && (
-                                            <div className="px-4 py-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700/30">
+                                            <div className="rounded-lg border border-primary-200 bg-primary-50 px-4 py-3 dark:border-primary-800 dark:bg-primary-950/40">
                                                 <div className="flex items-center justify-between">
-                                                    <span className="font-bold text-blue-700 dark:text-blue-400">Kembalian</span>
-                                                    <span className="font-bold text-blue-600 dark:text-blue-400">{formatCurrency(cashChangeAmount)}</span>
+                                                    <span className="font-semibold text-primary-700 dark:text-primary-300">Kembalian</span>
+                                                    <span className="font-semibold tabular-nums text-danger-700 dark:text-danger-300">{formatCurrency(cashChangeAmount)}</span>
                                                 </div>
                                             </div>
                                         )}
                                         <div className="flex items-center justify-between">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Sisa Setelah Dibayar</span>
-                                            <span className={`font-bold ${
+                                            <span className={`font-semibold tabular-nums ${
                                                 remainingAmount <= 0
-                                                    ? 'text-green-600 dark:text-green-400'
-                                                    : 'text-slate-900 dark:text-white'
+                                                    ? 'text-success-700 dark:text-success-300'
+                                                    : 'text-slate-900 dark:text-slate-50'
                                             }`}>
                                                 {remainingAmount > 0 ? formatCurrency(remainingAmount) : '-'}
                                             </span>
@@ -629,7 +629,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                 </div>
                             </div>
 
-                            {/* Payment Section */}
+                            {/* Pembayaran */}
                             {remainingAmount > 0 && sale.status !== 'draft' && (
                                 <TransactionPaymentSection
                                     title="Pembayaran"
@@ -639,7 +639,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                     transferDestination={sale.transfer_destination || ''}
                                     formatCurrency={formatCurrency}
                                     onOpenPaymentModal={() => setShowPaymentModal(true)}
-                                    note="Tekan tombol terima pembayaran untuk mencatat pembayaran penjualan part ini."
+                                    note="Tekan tombol terima pembayaran untuk mencatat pembayaran penjualan sparepart ini."
                                 />
                             )}
                         </div>
@@ -661,14 +661,14 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                     formatCurrency={formatCurrency}
                 />
 
-                {/* Print View - Invoice */}
+                {/* Cetak invoice */}
                 {printMode === 'invoice' && (
                     <div className="hidden print:block">
                         <div className="mx-auto max-w-[900px] text-slate-900 print:text-black">
-                            <div className="border-b-2 border-slate-300 pb-4 mb-4">
+                            <div className="border-b border-slate-300 pb-4 mb-4">
                                 <div className="flex items-start justify-between">
                                     <div>
-                                        <h1 className="text-2xl font-bold tracking-wide">INVOICE PENJUALAN SPAREPART</h1>
+                                        <h1 className="text-2xl font-semibold tracking-tight">Invoice Penjualan Sparepart</h1>
                                         <p className="text-sm text-slate-600">{sale.sale_number}</p>
                                         <p className="text-sm text-slate-600 mt-1">{businessName}</p>
                                         {businessPhone && <p className="text-xs text-slate-500">{businessPhone}</p>}
@@ -693,16 +693,16 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                 </div>
                                 <div className="border border-slate-300 rounded-md p-3 text-right">
                                     <p className="font-semibold mb-1">Pembayaran</p>
-                                    <p>{sale.payment_status}</p>
+                                    <p>{sale.payment_status === 'paid' ? 'Lunas' : sale.payment_status === 'partial' ? 'Sebagian' : 'Belum Bayar'}</p>
                                 </div>
                             </div>
 
-                            <table className="w-full text-sm border border-slate-300">
+                            <table className="w-full border border-slate-300 text-sm tabular-nums">
                                 <thead className="bg-slate-100">
                                     <tr>
                                         <th scope="col" className="px-3 py-2 text-left border-b border-slate-300">Sparepart</th>
                                         <th scope="col" className="px-3 py-2 text-right border-b border-slate-300">Harga</th>
-                                        <th scope="col" className="px-3 py-2 text-right border-b border-slate-300">Qty</th>
+                                        <th scope="col" className="px-3 py-2 text-right border-b border-slate-300">Jumlah</th>
                                         <th scope="col" className="px-3 py-2 text-right border-b border-slate-300">Diskon</th>
                                         <th scope="col" className="px-3 py-2 text-right border-b border-slate-300">Total</th>
                                     </tr>
@@ -721,7 +721,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                             </table>
 
                             <div className="mt-4 flex justify-end">
-                                <div className="w-80 border border-slate-300 rounded-md p-3 space-y-2 text-sm">
+                                <div className="w-80 space-y-2 rounded-md border border-slate-300 p-3 text-sm tabular-nums">
                                     <div className="flex justify-between"><span>Subtotal</span><span>{formatCurrency(subtotal)}</span></div>
                                     <div className="flex justify-between"><span>Diskon</span><span>-{formatCurrency(discountAmount)}</span></div>
                                     {voucherDiscountAmount > 0 && <div className="flex justify-between"><span>Voucher {sale.voucher_code ? `(${sale.voucher_code})` : ''}</span><span>-{formatCurrency(voucherDiscountAmount)}</span></div>}
@@ -741,7 +741,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                     </div>
                 )}
 
-                {/* Print View - POS */}
+                {/* Cetak struk */}
                 {printMode === 'pos' && (
                     <div className="hidden print:block">
                         <div className={`${paperSize === '58mm' ? 'mx-auto w-[58mm]' : 'mx-auto w-[80mm]'} text-[11px] leading-tight text-black`}>
@@ -779,7 +779,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                 {voucherDiscountAmount > 0 && <div className="flex justify-between"><span>Voucher {sale.voucher_code ? `(${sale.voucher_code})` : ''}</span><span>-{formatCurrency(voucherDiscountAmount)}</span></div>}
                                 <div className="flex justify-between"><span>Pajak</span><span>+{formatCurrency(taxAmount)}</span></div>
                                 {roundingAdjustment !== 0 && <div className="flex justify-between"><span>Pembulatan</span><span>{roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}</span></div>}
-                                <div className="flex justify-between font-bold text-sm pt-1"><span>Total</span><span>{formatCurrency(grandTotal)}</span></div>
+                                <div className="flex justify-between font-bold tabular-nums text-sm pt-1"><span>Total</span><span>{formatCurrency(grandTotal)}</span></div>
                                 <div className="flex justify-between"><span>Bayar</span><span>{formatCurrency(paidAmount)}</span></div>
                                 <div className="flex justify-between"><span>Sisa</span><span>{formatCurrency(remainingAmount)}</span></div>
                             </div>
@@ -791,53 +791,57 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                     </div>
                 )}
 
-                {/* Status Update Modal */}
+                {/* Modal ubah status */}
                 <Modal show={showStatusModal} onClose={() => setShowStatusModal(false)} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
-                        <div className="w-full max-w-md rounded-2xl overflow-hidden bg-white dark:bg-slate-900 shadow-2xl border-2 border-slate-200 dark:border-slate-800 animate-slideUp">
-                            <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 flex items-center justify-between">
+                        <div className="w-full max-w-md rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 motion-safe:animate-slide-up">
+                            <div className="px-6 py-5 flex items-center justify-between bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20">
-                                        <IconEdit size={20} className="text-white" />
+                                    <div className="flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                        <IconEdit size={20} className="text-slate-600 dark:text-slate-300" />
                                     </div>
-                                    <h3 className="text-xl font-bold text-white">Update Status</h3>
+                                    <h3 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Ubah Status</h3>
                                 </div>
                                 <button
+                                    type="button"
+                                    aria-label="Tutup"
+                                    title="Tutup"
                                     onClick={() => setShowStatusModal(false)}
-                                    className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-white/10 text-white transition-all duration-200"
+                                    className="flex items-center justify-center w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors duration-150"
                                 >
                                     <IconX size={20} />
                                 </button>
                             </div>
                             <div className="p-6 space-y-4">
                                 <div>
-                                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                                    <label htmlFor="sale-new-status" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                         Status Baru
                                     </label>
                                     <select
+                                        id="sale-new-status"
                                         value={newStatus}
                                         onChange={(e) => setNewStatus(e.target.value)}
-                                        className="w-full h-12 px-4 rounded-xl border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors"
                                     >
-                                        <option value="draft">📝 Draft</option>
-                                        <option value="confirmed">✅ Dikonfirmasi</option>
-                                        <option value="waiting_stock">📦 Pemesanan</option>
-                                        <option value="ready_to_notify">🔔 Siap Diberitahu</option>
-                                        <option value="waiting_pickup">🛵 Menunggu Diambil</option>
-                                        <option value="completed">🎯 Selesai</option>
-                                        <option value="cancelled">❌ Dibatalkan</option>
+                                        <option value="draft">Draf</option>
+                                        <option value="confirmed">Dikonfirmasi</option>
+                                        <option value="waiting_stock">Pemesanan</option>
+                                        <option value="ready_to_notify">Siap Diberitahu</option>
+                                        <option value="waiting_pickup">Menunggu Diambil</option>
+                                        <option value="completed">Selesai</option>
+                                        <option value="cancelled">Dibatalkan</option>
                                     </select>
                                     {newStatus === 'waiting_stock' && grandTotal > 0 && (
-                                        <p className="text-xs text-amber-700 dark:text-amber-400 mt-2 font-medium">
+                                        <p className="mt-2 text-xs font-medium text-warning-700 dark:text-warning-300">
                                             Pengingat pemesanan: DP disarankan minimal {formatCurrency(minimumDownPaymentReminder)} (50% dari total).
                                         </p>
                                     )}
                                 </div>
                             </div>
-                            <div className="flex items-center justify-end gap-3 px-6 py-5 border-t-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
+                            <div className="flex items-center justify-end gap-3 px-6 py-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
                                 <button
                                     type="button"
                                     onClick={() => setShowStatusModal(false)}
-                                    className="px-5 py-2.5 rounded-xl border-2 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+                                    className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                 >
                                     Batal
                                 </button>
@@ -845,7 +849,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                     type="button"
                                     onClick={updateStatus}
                                     disabled={updatingStatus}
-                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold hover:from-blue-700 hover:to-blue-800 shadow-lg shadow-blue-500/30 disabled:opacity-70 transition-all hover:scale-105"
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-70 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     {updatingStatus ? (
                                         <>
@@ -865,27 +869,27 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                         </div>
                 </Modal>
 
-                {/* Print Options Modal */}
+                {/* Modal pilihan cetak */}
                 <Modal show={showPrintModal} onClose={() => setShowPrintModal(false)} maxWidth="lg" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
-                        <div className="w-full max-w-lg rounded-2xl overflow-hidden bg-white dark:bg-slate-900 shadow-2xl border-2 border-slate-200 dark:border-slate-800 animate-slideUp">
-                            <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-5 flex items-center justify-between">
-                                <h3 className="text-xl font-bold text-white">Pilih Format Cetak</h3>
-                                <button onClick={() => setShowPrintModal(false)} className="text-white hover:bg-white/10 rounded-xl w-10 h-10 inline-flex items-center justify-center">
+                        <div className="w-full max-w-lg rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 motion-safe:animate-slide-up">
+                            <div className="px-6 py-5 flex items-center justify-between bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                                <h3 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pilih Format Cetak</h3>
+                                <button type="button" aria-label="Tutup" title="Tutup" onClick={() => setShowPrintModal(false)} className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200">
                                     <IconX size={20} />
                                 </button>
                             </div>
                             <div className="p-6 space-y-4">
                                 <div className="grid gap-3">
-                                    <button type="button" onClick={() => doPrint('invoice', 'a4')} className="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-success-500 hover:bg-success-50 dark:hover:bg-success-900/20 transition-all">
-                                        <p className="font-bold text-slate-900 dark:text-white">Invoice A4</p>
-                                        <p className="text-sm text-slate-500 dark:text-slate-400">Layout lengkap untuk administrasi</p>
+                                    <button type="button" onClick={() => doPrint('invoice', 'a4')} className="w-full text-left p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-slate-800">
+                                        <p className="font-semibold text-slate-900 dark:text-slate-50">Invoice A4</p>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">Tata letak lengkap untuk administrasi</p>
                                     </button>
-                                    <button type="button" onClick={() => doPrint('pos', '80mm')} className="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-success-500 hover:bg-success-50 dark:hover:bg-success-900/20 transition-all">
-                                        <p className="font-bold text-slate-900 dark:text-white">POS Thermal 80mm</p>
+                                    <button type="button" onClick={() => doPrint('pos', '80mm')} className="w-full text-left p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-slate-800">
+                                        <p className="font-semibold text-slate-900 dark:text-slate-50">POS Thermal 80mm</p>
                                         <p className="text-sm text-slate-500 dark:text-slate-400">Struk kasir ukuran 80mm</p>
                                     </button>
-                                    <button type="button" onClick={() => doPrint('pos', '58mm')} className="w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-success-500 hover:bg-success-50 dark:hover:bg-success-900/20 transition-all">
-                                        <p className="font-bold text-slate-900 dark:text-white">POS Thermal 58mm</p>
+                                    <button type="button" onClick={() => doPrint('pos', '58mm')} className="w-full text-left p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-slate-800">
+                                        <p className="font-semibold text-slate-900 dark:text-slate-50">POS Thermal 58mm</p>
                                         <p className="text-sm text-slate-500 dark:text-slate-400">Struk kasir ukuran 58mm</p>
                                     </button>
                                 </div>

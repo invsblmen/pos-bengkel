@@ -14,7 +14,11 @@ export default function MechanicDashboard({ mechanics, summary }) {
             <Head title="Dashboard Performa Mekanik" />
 
             <div className="space-y-6">
-                {/* Summary Stats */}
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Performa Mekanik</h1>
+                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Bandingkan beban order, penyelesaian, dan penghasilan tiap mekanik.</p>
+                </div>
+                {/* Ringkasan */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
                     <Card>
                         <CardBody className="flex items-center justify-between">
@@ -22,14 +26,14 @@ export default function MechanicDashboard({ mechanics, summary }) {
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Total Mekanik
                                 </p>
-                                <p className="text-2xl font-bold">
+                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
                                     {summary.total_mechanics}
                                 </p>
                             </div>
                             <IconUsers
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-blue-500"
+                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
                             />
                         </CardBody>
                     </Card>
@@ -38,16 +42,16 @@ export default function MechanicDashboard({ mechanics, summary }) {
                         <CardBody className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Total Service Orders
+                                    Total Order Layanan
                                 </p>
-                                <p className="text-2xl font-bold">
+                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
                                     {summary.total_service_orders}
                                 </p>
                             </div>
                             <IconFileDescription
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-green-500"
+                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
                             />
                         </CardBody>
                     </Card>
@@ -58,14 +62,14 @@ export default function MechanicDashboard({ mechanics, summary }) {
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Total Penghasilan
                                 </p>
-                                <p className="text-2xl font-bold">
+                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
                                     Rp {summary.total_earnings.toLocaleString('id-ID')}
                                 </p>
                             </div>
                             <IconTrendingUp
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-purple-500"
+                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
                             />
                         </CardBody>
                     </Card>
@@ -74,16 +78,16 @@ export default function MechanicDashboard({ mechanics, summary }) {
                         <CardBody className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Rata-rata Per Mekanik
+                                    Rata-rata per Mekanik
                                 </p>
-                                <p className="text-2xl font-bold">
+                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
                                     Rp {summary.average_earnings_per_mechanic.toLocaleString('id-ID')}
                                 </p>
                             </div>
                             <IconAward
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-yellow-500"
+                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
                             />
                         </CardBody>
                     </Card>
@@ -97,75 +101,75 @@ export default function MechanicDashboard({ mechanics, summary }) {
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b">
+                                <thead className="border-b border-slate-200 dark:border-slate-800">
                                     <tr>
-                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Nama
                                         </th>
-                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Spesialisasi
                                         </th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
-                                            Total Pesanan
+                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                            Total Order
                                         </th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Selesai
                                         </th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Menunggu
                                         </th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
-                                            Sedang Berjalan
+                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                            Dikerjakan
                                         </th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Penghasilan
                                         </th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Tingkat Selesai
                                         </th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Aksi
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                     {mechanics.length > 0 ? (
                                         mechanics.map((mechanic) => (
                                             <tr
                                                 key={mechanic.id}
-                                                className="hover:bg-slate-50 dark:hover:bg-slate-900"
+                                                className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
                                             >
-                                                <td className="py-3 px-4 font-medium">
+                                                <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
                                                     {mechanic.name}
                                                 </td>
                                                 <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                                                     {mechanic.specialty || "-"}
                                                 </td>
-                                                <td className="py-3 px-4 text-center">
+                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
                                                     {mechanic.total_service_orders}
                                                 </td>
-                                                <td className="py-3 px-4 text-center">
-                                                    <span className="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
+                                                    <span className="inline-block px-3 py-1 bg-success-100 border border-success-200 text-success-700 rounded-md text-xs font-medium dark:bg-success-900/30 dark:text-success-300 dark:border-success-800">
                                                         {mechanic.completed_orders}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 px-4 text-center">
-                                                    <span className="inline-block px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">
+                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
+                                                    <span className="inline-block px-3 py-1 bg-warning-100 border border-warning-200 text-warning-700 rounded-md text-xs font-medium dark:bg-warning-900/30 dark:text-warning-300 dark:border-warning-800">
                                                         {mechanic.pending_orders}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 px-4 text-center">
-                                                    <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
+                                                    <span className="inline-block px-3 py-1 bg-primary-100 border border-primary-200 text-primary-700 rounded-md text-xs font-medium dark:bg-primary-900/30 dark:text-primary-300 dark:border-primary-800">
                                                         {mechanic.in_progress_orders}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 px-4 text-right font-semibold">
+                                                <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900 dark:text-slate-50">
                                                     Rp{" "}
                                                     {mechanic.total_earnings.toLocaleString(
                                                         "id-ID"
                                                     )}
                                                 </td>
-                                                <td className="py-3 px-4 text-center">
+                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
                                                     <div className="flex items-center justify-center">
                                                         <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
                                                             <span className="text-sm font-semibold">
@@ -174,13 +178,13 @@ export default function MechanicDashboard({ mechanics, summary }) {
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="py-3 px-4 text-center">
+                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
                                                     <a
                                                         href={route(
                                                             "mechanics.performance.show",
                                                             mechanic.id
                                                         )}
-                                                        className="text-blue-500 hover:text-blue-700 font-medium text-sm"
+                                                        className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                     >
                                                         Detail
                                                     </a>
@@ -189,11 +193,10 @@ export default function MechanicDashboard({ mechanics, summary }) {
                                         ))
                                     ) : (
                                         <tr>
-                                            <td
-                                                colSpan="9"
-                                                className="py-6 text-center text-slate-500"
-                                            >
-                                                Tidak ada data mekanik
+                                            <td colSpan="9" className="px-4 py-10 text-center">
+                                                <IconUsers size={28} className="mx-auto mb-3 text-slate-400" aria-hidden="true" />
+                                                <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Belum ada data mekanik</p>
+                                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Performa akan tampil setelah mekanik dan order layanan tercatat.</p>
                                             </td>
                                         </tr>
                                     )}

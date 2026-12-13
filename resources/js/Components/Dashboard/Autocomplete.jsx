@@ -115,8 +115,8 @@ export default function Autocomplete({
     return (
         <div className="relative z-50" ref={wrapperRef}>
             {label && (
-                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                    {label} {required && <span className="text-red-500">*</span>}
+                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    {label} {required && <span className="text-danger-600 dark:text-danger-400">*</span>}
                 </label>
             )}
 
@@ -133,9 +133,9 @@ export default function Autocomplete({
                     onKeyDown={handleKeyDown}
                     placeholder={placeholder}
                     disabled={disabled}
-                    className={`block w-full rounded-xl border ${
-                        errors ? 'border-red-500' : 'border-slate-300'
-                    } bg-white px-4 py-2.5 pr-20 text-slate-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 ${inputClassName}`}
+                    className={`block w-full rounded-lg border ${
+                        errors ? 'border-danger-500' : 'border-slate-300 dark:border-slate-700'
+                    } h-11 bg-white px-3.5 pr-20 text-sm text-slate-900 placeholder-slate-500 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:opacity-50 dark:bg-slate-950 dark:text-slate-50 ${inputClassName}`}
                 />
 
                 <div className="absolute right-2 top-1/2 flex -translate-y-1/2 gap-1">
@@ -143,7 +143,7 @@ export default function Autocomplete({
                         <button aria-label="Hapus pilihan"
                             type="button"
                             onClick={handleClear}
-                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700"
+                            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                         >
                             <IconX size={16} />
                         </button>
@@ -152,18 +152,18 @@ export default function Autocomplete({
                         type="button"
                         onClick={() => setIsOpen(!isOpen)}
                         disabled={disabled}
-                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700"
+                        className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                     >
                         <IconChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
                 </div>
             </div>
 
-            {errors && <p className="mt-1 text-sm text-red-600">{errors}</p>}
+            {errors && <p className="mt-1 text-sm text-danger-600 dark:text-danger-400">{errors}</p>}
 
             {/* Dropdown */}
             {isOpen && (
-                <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
+                <div className="absolute z-50 mt-1.5 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900">
                     {filteredOptions.length > 0 ? (
                         <div className="py-1">
                             {filteredOptions.map((option, index) => {
@@ -174,14 +174,14 @@ export default function Autocomplete({
                                         type="button"
                                         onClick={() => handleSelect(option)}
                                         disabled={isDisabled}
-                                        className={`w-full px-4 py-2 text-left text-sm transition ${
+                                        className={`w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${
                                             isDisabled
-                                                ? 'cursor-not-allowed opacity-60 bg-slate-50 dark:bg-slate-900'
+                                                ? 'cursor-not-allowed opacity-60 bg-slate-50 dark:bg-slate-950'
                                                 : index === highlightedIndex
-                                                ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
+                                                ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-50'
                                                 : value === option.id
-                                                ? 'bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-white'
-                                                : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700'
+                                                ? 'bg-slate-100 font-medium text-slate-900 dark:bg-slate-800 dark:text-slate-50'
+                                                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
                                         }`}
                                     >
                                         {renderOption ? (
@@ -206,11 +206,11 @@ export default function Autocomplete({
 
                     {/* Create New Button */}
                     {onCreateNew && searchTerm && (
-                        <div className="border-t border-slate-200 dark:border-slate-700">
+                        <div className="border-t border-slate-200 dark:border-slate-800">
                             <button
                                 type="button"
                                 onClick={handleCreateNew}
-                                className="flex w-full items-center gap-2 px-4 py-2 text-sm font-medium text-primary-600 transition hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-900/30"
+                                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-primary-600 transition-colors hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-950/40"
                             >
                                 <IconPlus size={16} />
                                 <span>{createLabel}: "{searchTerm}"</span>

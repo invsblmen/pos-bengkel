@@ -15,11 +15,11 @@ export default function Index() {
             <div className="mb-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconKey size={28} className="text-primary-500" />
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconKey size={20} /></span>
                             Hak Akses
                         </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             {permissions.total || permissions.data?.length || 0}{" "}
                             hak akses terdaftar
                         </p>
@@ -41,16 +41,16 @@ export default function Index() {
                     {permissions.data.map((permission, i) => (
                         <div
                             key={permission.id || i}
-                            className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 hover:shadow-md hover:border-primary-300 dark:hover:border-primary-700 transition-all"
+                            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
                         >
                             <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/50 flex items-center justify-center">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
                                     <IconShield
                                         size={16}
-                                        className="text-primary-600 dark:text-primary-400"
+
                                     />
                                 </div>
-                                <span className="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">
+                                <span title={permission.name} className="truncate text-sm font-medium text-slate-700 dark:text-slate-200">
                                     {permission.name}
                                 </span>
                             </div>
@@ -58,19 +58,18 @@ export default function Index() {
                     ))}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
                         <IconDatabaseOff
-                            size={32}
-                            className="text-slate-400"
+                            size={24}
                             strokeWidth={1.5}
                         />
                     </div>
                     <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Hak Akses
+                        Hak akses tidak ditemukan
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Hak akses tidak ditemukan.
+                        Tidak ada hak akses yang cocok dengan pencarian. Coba kata kunci lain.
                     </p>
                 </div>
             )}

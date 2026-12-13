@@ -151,6 +151,12 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middleware('permission:vehicles-access')
         ->name('vehicles.maintenance-schedule');
 
+    // Tipe Motor (master lintas merek)
+    Route::get('/vehicle-types', [\App\Http\Controllers\Apps\VehicleTypeController::class, 'index'])->middleware('permission:vehicle-types-access')->name('vehicle-types.index');
+    Route::post('/vehicle-types', [\App\Http\Controllers\Apps\VehicleTypeController::class, 'store'])->middleware('permission:vehicle-types-create')->name('vehicle-types.store');
+    Route::put('/vehicle-types/{vehicleType}', [\App\Http\Controllers\Apps\VehicleTypeController::class, 'update'])->middleware('permission:vehicle-types-update')->name('vehicle-types.update');
+    Route::delete('/vehicle-types/{vehicleType}', [\App\Http\Controllers\Apps\VehicleTypeController::class, 'destroy'])->middleware('permission:vehicle-types-delete')->name('vehicle-types.destroy');
+
     // Service Categories
     Route::resource('service-categories', ServiceCategoryController::class)
         ->middlewareFor(['index', 'show'], 'permission:service-categories-access')
@@ -344,11 +350,18 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     //route customer store via AJAX (no redirect)
     Route::post('/customers/store-ajax', [CustomerController::class, 'storeAjax'])->middleware('permission:customers-create')->name('customers.storeAjax');
 
+    // Pencarian katalog server untuk formulir Order Service; hasil
+    // terbatas, katalog part tidak pernah dimuat seluruhnya.
+    Route::get('/catalog/search/parts', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'parts'])->middleware('permission:service-orders-create|service-orders-update')->name('catalog.search.parts');
+    Route::get('/catalog/search/services', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'services'])->middleware('permission:service-orders-create|service-orders-update')->name('catalog.search.services');
+    Route::get('/catalog/search/vehicle-types', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'vehicleTypes'])->middleware('permission:service-orders-create|service-orders-update|vehicles-create|vehicles-edit|parts-create|parts-update|services-create|services-edit|vehicle-types-access')->name('catalog.search.vehicle-types');
+
     // service orders
     Route::get('/service-orders', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'index'])->middleware('permission:service-orders-access')->name('service-orders.index');
     Route::get('/service-orders/create', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'create'])->middleware('permission:service-orders-create')->name('service-orders.create');
     Route::get('/service-orders/quick-intake', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'createQuick'])->middleware('permission:service-orders-create')->name('service-orders.quick-intake.create');
     Route::post('/service-orders/quick-intake', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'storeQuick'])->middleware('permission:service-orders-create')->name('service-orders.quick-intake.store');
+    Route::get('/service-orders/local-search', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'localSearch'])->middleware('permission:service-orders-create')->name('service-orders.local-search');
     Route::get('/service-orders/{id}/print', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'print'])->middleware('permission:service-orders-access')->name('service-orders.print');
     Route::get('/service-orders/{id}', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'show'])->middleware('permission:service-orders-access')->name('service-orders.show');
     Route::post('/service-orders/{id}/whatsapp/send', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'sendWhatsAppSummary'])->middleware('permission:service-orders-access')->name('service-orders.whatsapp.send');
@@ -356,6 +369,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/service-orders', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'store'])->middleware('permission:service-orders-create')->name('service-orders.store');
     Route::put('/service-orders/{id}', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'update'])->middleware('permission:service-orders-update')->name('service-orders.update');
     Route::post('/service-orders/{id}/status', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'updateStatus'])->middleware('permission:service-orders-update')->name('service-orders.update-status');
+    Route::post('/service-orders/{id}/pkb-status', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'updatePkbStatus'])->middleware('permission:service-orders-update')->name('service-orders.update-pkb-status');
     Route::post('/service-orders/{id}/payment', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'updatePayment'])->middleware('permission:service-orders-update')->name('service-orders.update-payment');
     Route::post('/service-orders/{id}/details/{detailId}/claim-warranty', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'claimWarranty'])->middleware('permission:service-orders-update')->name('service-orders.details.claim-warranty');
     Route::delete('/service-orders/{id}', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'destroy'])->middleware('permission:service-orders-delete')->name('service-orders.destroy');

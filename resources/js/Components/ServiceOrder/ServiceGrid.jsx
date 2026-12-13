@@ -259,7 +259,7 @@ export default function ServiceGrid({
         <div className="flex h-full min-h-0 flex-col overflow-visible bg-slate-100 dark:bg-slate-950">
             <div className="flex-1 min-h-0 overflow-y-auto space-y-4">
                 {/* Service Selection */}
-                <div className="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-800">
+                <div className="bg-white dark:bg-slate-900 rounded-lg p-3 border border-slate-200 dark:border-slate-800">
                     <label className="block text-sm font-semibold text-slate-900 dark:text-white mb-0">
                         Pilih Layanan Service
                     </label>
@@ -321,7 +321,7 @@ export default function ServiceGrid({
 
                 {/* Parts Section */}
                 {selectedService && (
-                    <div className="rounded-2xl p-3 border border-slate-200 bg-gradient-to-br from-white to-slate-50/60 p-0 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-2">
                             <div className="grid items-end gap-2.5 lg:grid-cols-12">
                                 <div className="lg:col-span-5">
@@ -349,7 +349,7 @@ export default function ServiceGrid({
                                                         </div>
                                                     </div>
                                                     {stock === 0 && (
-                                                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700 dark:bg-red-900/30 dark:text-red-400">
+                                                        <span className="rounded-full bg-danger-100 px-2 py-0.5 text-xs text-danger-700 dark:bg-danger-900/30 dark:text-danger-400">
                                                             Stok Habis
                                                         </span>
                                                     )}
@@ -428,7 +428,7 @@ export default function ServiceGrid({
 
                         {serviceParts.length > 0 ? (
                             <>
-                                <div className="hidden lg:block rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+                                <div className="hidden lg:block rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
                                     <div className="grid grid-cols-[minmax(0,1fr)_52px_minmax(0,140px)_70px_minmax(0,120px)] items-end gap-2 border-b border-slate-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400">
                                         <span className="min-w-0 pr-2 border-r border-slate-200 dark:border-slate-700">Sparepart</span>
                                         <span className="text-center flex-shrink-0">Qty</span>
@@ -517,7 +517,7 @@ export default function ServiceGrid({
                                                     <div className="p-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                                                         <div className="text-xs text-slate-600 dark:text-slate-400 flex-1">
                                                             {partDiscountAmount > 0 ? (
-                                                                <span>Diskon: <span className="text-red-600 dark:text-red-400 font-semibold">-{formatCurrency(partDiscountAmount)}</span></span>
+                                                                <span>Diskon: <span className="text-danger-600 dark:text-danger-400 font-semibold">-{formatCurrency(partDiscountAmount)}</span></span>
                                                             ) : (
                                                                 <span className="text-slate-500 dark:text-slate-400">Tanpa diskon</span>
                                                             )}
@@ -528,7 +528,7 @@ export default function ServiceGrid({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleRemovePart(index)}
-                                                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-600 transition hover:bg-red-100 dark:border-red-900/50 dark:bg-red-900/10 dark:text-red-400 flex-shrink-0"
+                                                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 text-danger-600 transition hover:bg-danger-100 dark:border-danger-900/50 dark:bg-danger-900/10 dark:text-danger-400 flex-shrink-0"
                                                             title="Hapus part"
                                                         >
                                                             <IconTrash size={14} />
@@ -560,7 +560,7 @@ export default function ServiceGrid({
                                         const partTotal = Math.max(0, (partPrice * partQty) - partDiscountAmount);
 
                                         return (
-                                            <div key={index} className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/40">
+                                            <div key={index} className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/40">
                                                 {/* Row 1: Part Info | Qty | Harga | Diskon Toggle | Diskon Value */}
                                                     <div className="flex items-end gap-2 mb-2">
                                                     {/* Part Name + Code + Stock */}
@@ -620,7 +620,7 @@ export default function ServiceGrid({
                                                 <div className="flex items-center justify-between gap-2 text-xs border-t border-slate-200 dark:border-slate-700 pt-2">
                                                     <div className="text-slate-600 dark:text-slate-400 flex-1">
                                                         {partDiscountAmount > 0 ? (
-                                                            <span>Diskon: <span className="text-red-600 dark:text-red-400 font-semibold">-{formatCurrency(partDiscountAmount)}</span></span>
+                                                            <span>Diskon: <span className="text-danger-600 dark:text-danger-400 font-semibold">-{formatCurrency(partDiscountAmount)}</span></span>
                                                         ) : (
                                                             <span className="text-slate-500 dark:text-slate-400">Tanpa diskon</span>
                                                         )}
@@ -631,7 +631,7 @@ export default function ServiceGrid({
                                                     <button
                                                         type="button"
                                                         onClick={() => handleRemovePart(index)}
-                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-600 dark:border-red-900/50 dark:bg-red-900/10 dark:text-red-400 flex-shrink-0"
+                                                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 text-danger-600 dark:border-danger-900/50 dark:bg-danger-900/10 dark:text-danger-400 flex-shrink-0"
                                                         title="Hapus part"
                                                     >
                                                         <IconTrash size={14} />
@@ -652,13 +652,13 @@ export default function ServiceGrid({
 
                 {/* Summary */}
                 {selectedService && (
-                    <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between text-sm">
                             <span className="text-slate-600 dark:text-slate-400">Harga Layanan</span>
                             <span className="font-medium tabular-nums text-slate-900 dark:text-white">{formatCurrency(servicePrice)}</span>
                         </div>
                         {serviceDiscount.value > 0 && (
-                            <div className="flex items-center justify-between text-sm text-red-600 dark:text-red-400">
+                            <div className="flex items-center justify-between text-sm text-danger-600 dark:text-danger-400">
                                 <span>Diskon {serviceDiscountMode === 'percent' ? '(%)' : '(Rp)'}</span>
                                 <span className="tabular-nums">-{formatCurrency(serviceDiscountAmount)}</span>
                             </div>
@@ -680,7 +680,7 @@ export default function ServiceGrid({
                         <button
                             type="button"
                             onClick={handleAddToOrder}
-                            className="flex-1 h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold shadow-lg shadow-primary-500/30 transition-all flex items-center justify-center gap-2"
+                            className="flex-1 h-12 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:hover:bg-white text-white dark:text-slate-900 font-medium shadow-sm transition flex items-center justify-center gap-2"
                         >
                             <IconPlus size={18} />
                             {editingItemIndex !== null ? 'Simpan Perubahan' : 'Tambahkan ke Pesanan'}
@@ -689,7 +689,7 @@ export default function ServiceGrid({
                             <button
                                 type="button"
                                 onClick={handleCancelEdit}
-                                className="flex-1 h-12 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-semibold transition-all flex items-center justify-center gap-2 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-white"
+                                className="flex-1 h-12 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-semibold transition-colors flex items-center justify-center gap-2 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-white"
                             >
                                 <IconX size={18} />
                                 Batal

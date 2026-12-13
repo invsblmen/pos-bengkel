@@ -15,16 +15,16 @@ import { formatCurrency } from '@/Utils/format';
 
 
 const sourceBadgeClass = {
-    service_order: "bg-blue-100 text-blue-700 border-blue-200",
-    part_sale: "bg-cyan-100 text-cyan-700 border-cyan-200",
-    part_purchase: "bg-orange-100 text-orange-700 border-orange-200",
-    cash_transaction: "bg-violet-100 text-violet-700 border-violet-200",
+    service_order: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
+    part_sale: "bg-accent-100 text-accent-700 border-accent-200 dark:bg-accent-950/40 dark:text-accent-300 dark:border-accent-900/50",
+    part_purchase: "bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
+    cash_transaction: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
 };
 
 const flowBadgeClass = {
-    in: "bg-success-100 text-success-700 border-success-200",
-    out: "bg-rose-100 text-rose-700 border-rose-200",
-    neutral: "bg-slate-100 text-slate-700 border-slate-200",
+    in: "bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50",
+    out: "bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-900/50",
+    neutral: "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
 };
 
 const flowLabel = {
@@ -34,13 +34,13 @@ const flowLabel = {
 };
 
 const statusBadgeClass = {
-    unpaid: "bg-slate-100 text-slate-700 border-slate-200",
-    partial: "bg-amber-100 text-amber-700 border-amber-200",
-    paid: "bg-success-100 text-success-700 border-success-200",
-    income: "bg-success-100 text-success-700 border-success-200",
-    expense: "bg-rose-100 text-rose-700 border-rose-200",
-    change_given: "bg-orange-100 text-orange-700 border-orange-200",
-    adjustment: "bg-violet-100 text-violet-700 border-violet-200",
+    unpaid: "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+    partial: "bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
+    paid: "bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50",
+    income: "bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50",
+    expense: "bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-900/50",
+    change_given: "bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
+    adjustment: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
 };
 
 const toDateInput = (date) => {
@@ -90,35 +90,36 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
             <Head title="Monitoring Keuangan Harian" />
 
             <div className="space-y-6">
-                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-success-900 p-6 text-white shadow-sm">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-3xl space-y-3">
-                            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
+                            <div className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
                                 Monitoring Harian
                             </div>
                             <div>
-                                <h1 className="text-3xl font-bold leading-tight md:text-4xl">Neraca keluar masuk uang per hari.</h1>
-                                <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80 md:text-base">
+                                <h1 className="text-2xl font-semibold tracking-tight">Monitoring Keuangan Harian</h1>
+                                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
                                     Pantau saldo awal, uang masuk, uang keluar, dan saldo akhir dari seluruh transaksi bengkel pada tanggal yang dipilih.
                                 </p>
                             </div>
                         </div>
 
-                        <form onSubmit={submitFilter} className="rounded-2xl border border-white/15 bg-white/10 p-4">
+                        <form onSubmit={submitFilter} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
                                 <div>
-                                    <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-white/70">Tanggal</label>
+                                    <label htmlFor="daily-finance-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Tanggal</label>
                                     <input
+                                        id="daily-finance-date"
                                         type="date"
                                         value={formData.date}
                                         onChange={(event) => setFormData((prev) => ({ ...prev, date: event.target.value }))}
-                                        className="w-full rounded-xl border-white/20 bg-white px-3 py-2 text-sm text-slate-900"
+                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                                     />
                                 </div>
                                 <div className="flex items-end">
                                     <button
                                         type="submit"
-                                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-success-300"
+                                        className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         <IconFilter size={16} />
                                         Tampilkan
@@ -129,14 +130,14 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                                 <button
                                     type="button"
                                     onClick={() => applyDate(today)}
-                                    className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/85 hover:bg-white/10"
+                                    className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Hari Ini
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => applyDate(yesterday)}
-                                    className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/85 hover:bg-white/10"
+                                    className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Kemarin
                                 </button>
@@ -149,11 +150,11 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                     <Card>
                         <CardBody>
                             <div className="flex items-center gap-3">
-                                <div className="rounded-2xl bg-slate-100 p-3 text-slate-700">
+                                <div className="rounded-lg border border-slate-200 bg-white p-3 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                     <IconWallet size={22} />
                                 </div>
                                 <div>
-                                    <p className="text-sm text-slate-500">Saldo Awal</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">Saldo Awal</p>
                                     <p className="text-xl font-bold">{formatCurrency(summary.opening_balance)}</p>
                                 </div>
                             </div>
@@ -162,12 +163,12 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                     <Card>
                         <CardBody>
                             <div className="flex items-center gap-3">
-                                <div className="rounded-2xl bg-success-100 p-3 text-success-700">
+                                <div className="rounded-lg border border-slate-200 bg-white p-3 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                     <IconArrowUpRight size={22} />
                                 </div>
                                 <div>
-                                    <p className="text-sm text-slate-500">Uang Masuk</p>
-                                    <p className="text-xl font-bold text-success-600">{formatCurrency(summary.money_in)}</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">Uang Masuk</p>
+                                    <p className="text-xl font-bold text-success-700 dark:text-success-300">{formatCurrency(summary.money_in)}</p>
                                 </div>
                             </div>
                         </CardBody>
@@ -175,12 +176,12 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                     <Card>
                         <CardBody>
                             <div className="flex items-center gap-3">
-                                <div className="rounded-2xl bg-rose-100 p-3 text-rose-700">
+                                <div className="rounded-lg border border-slate-200 bg-white p-3 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                     <IconArrowDownRight size={22} />
                                 </div>
                                 <div>
-                                    <p className="text-sm text-slate-500">Uang Keluar</p>
-                                    <p className="text-xl font-bold text-rose-600">{formatCurrency(summary.money_out)}</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">Uang Keluar</p>
+                                    <p className="text-xl font-bold text-danger-600 dark:text-danger-300">{formatCurrency(summary.money_out)}</p>
                                 </div>
                             </div>
                         </CardBody>
@@ -188,12 +189,12 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                     <Card>
                         <CardBody>
                             <div className="flex items-center gap-3">
-                                <div className="rounded-2xl bg-blue-100 p-3 text-blue-700">
+                                <div className="rounded-lg border border-slate-200 bg-white p-3 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                     <IconReportMoney size={22} />
                                 </div>
                                 <div>
-                                    <p className="text-sm text-slate-500">Neto Hari Ini</p>
-                                    <p className={`text-xl font-bold ${summary.net_movement >= 0 ? "text-blue-600" : "text-rose-600"}`}>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">Neto Hari Ini</p>
+                                    <p className={`text-xl font-bold ${summary.net_movement >= 0 ? "text-primary-600 dark:text-primary-300" : "text-danger-600 dark:text-danger-300"}`}>
                                         {formatCurrency(summary.net_movement)}
                                     </p>
                                 </div>
@@ -203,11 +204,11 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                     <Card>
                         <CardBody>
                             <div className="flex items-center gap-3">
-                                <div className="rounded-2xl bg-amber-100 p-3 text-amber-700">
+                                <div className="rounded-lg border border-slate-200 bg-white p-3 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                     <IconCalendar size={22} />
                                 </div>
                                 <div>
-                                    <p className="text-sm text-slate-500">Saldo Akhir</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">Saldo Akhir</p>
                                     <p className="text-xl font-bold">{formatCurrency(summary.closing_balance)}</p>
                                 </div>
                             </div>
@@ -217,33 +218,33 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Neraca Per Sumber Transaksi</CardTitle>
+                        <CardTitle>Dari sumber apa uang masuk dan keluar?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
                             {sourceSummary.length === 0 ? (
-                                <div className="rounded-2xl border border-slate-200 p-4 text-sm text-slate-500 lg:col-span-4">
-                                    Belum ada arus uang pada tanggal ini.
+                                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-sm text-slate-500 dark:text-slate-400 lg:col-span-4">
+                                    Belum ada arus uang pada tanggal {formData.date}. Coba pilih tanggal lain.
                                 </div>
                             ) : (
                                 sourceSummary.map((item) => (
-                                    <div key={item.source} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                                        <span className={`inline-flex rounded-lg border px-2 py-1 text-xs font-semibold ${sourceBadgeClass[item.source] || "bg-slate-100 text-slate-700 border-slate-200"}`}>
+                                    <div key={item.source} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+                                        <span className={`inline-flex rounded-md border px-2 py-1 text-xs font-semibold ${sourceBadgeClass[item.source] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}>
                                             {item.source_label}
                                         </span>
-                                        <p className="mt-3 text-sm text-slate-500">{item.transaction_count} transaksi</p>
+                                        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{item.transaction_count} transaksi</p>
                                         <div className="mt-3 space-y-1 text-sm">
                                             <div className="flex justify-between">
-                                                <span className="text-slate-500">Masuk</span>
-                                                <span className="font-semibold text-success-600">{formatCurrency(item.money_in)}</span>
+                                                <span className="text-slate-500 dark:text-slate-400">Masuk</span>
+                                                <span className="font-semibold text-success-700 dark:text-success-300">{formatCurrency(item.money_in)}</span>
                                             </div>
                                             <div className="flex justify-between">
-                                                <span className="text-slate-500">Keluar</span>
-                                                <span className="font-semibold text-rose-600">{formatCurrency(item.money_out)}</span>
+                                                <span className="text-slate-500 dark:text-slate-400">Keluar</span>
+                                                <span className="font-semibold text-danger-600 dark:text-danger-300">{formatCurrency(item.money_out)}</span>
                                             </div>
                                             <div className="flex justify-between border-t pt-2">
-                                                <span className="text-slate-500">Neto</span>
-                                                <span className={`font-bold ${item.net_amount >= 0 ? "text-slate-900" : "text-rose-600"}`}>
+                                                <span className="text-slate-500 dark:text-slate-400">Neto</span>
+                                                <span className={`font-bold ${item.net_amount >= 0 ? "text-slate-900 dark:text-slate-50" : "text-danger-600 dark:text-danger-300"}`}>
                                                     {formatCurrency(item.net_amount)}
                                                 </span>
                                             </div>
@@ -257,12 +258,12 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Detail Arus Uang Harian</CardTitle>
+                        <CardTitle>Transaksi apa saja yang menggerakkan saldo?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b">
+                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                     <tr>
                                         <th scope="col" className="px-3 py-3 text-left font-semibold">Waktu</th>
                                         <th scope="col" className="px-3 py-3 text-left font-semibold">Sumber</th>
@@ -275,47 +276,47 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                                         <th scope="col" className="px-3 py-3 text-right font-semibold">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                     {transactionData.length === 0 ? (
                                         <tr>
-                                            <td colSpan={9} className="py-8 text-center text-slate-500">
-                                                Tidak ada transaksi pada tanggal ini.
+                                            <td colSpan={9} className="py-8 text-center text-slate-500 dark:text-slate-400">
+                                                Tidak ada transaksi pada tanggal {formData.date}.
                                             </td>
                                         </tr>
                                     ) : (
                                         transactionData.map((item) => (
-                                            <tr key={item.id} className="hover:bg-slate-50">
+                                            <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                                 <td className="whitespace-nowrap px-3 py-3">{item.date || "-"}</td>
                                                 <td className="px-3 py-3">
-                                                    <span className={`inline-flex rounded-lg border px-2 py-1 text-xs font-semibold ${sourceBadgeClass[item.source] || "bg-slate-100 text-slate-700 border-slate-200"}`}>
+                                                    <span className={`inline-flex rounded-md border px-2 py-1 text-xs font-semibold ${sourceBadgeClass[item.source] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}>
                                                         {item.source_label}
                                                     </span>
                                                 </td>
                                                 <td className="px-3 py-3 font-medium">{item.reference || "-"}</td>
                                                 <td className="px-3 py-3">{item.description || "-"}</td>
                                                 <td className="px-3 py-3 text-center">
-                                                    <span className={`inline-flex rounded-lg border px-2 py-1 text-xs font-semibold ${flowBadgeClass[item.flow] || flowBadgeClass.neutral}`}>
+                                                    <span className={`inline-flex rounded-md border px-2 py-1 text-xs font-semibold ${flowBadgeClass[item.flow] || flowBadgeClass.neutral}`}>
                                                         {flowLabel[item.flow] || item.flow}
                                                     </span>
                                                 </td>
-                                                <td className="px-3 py-3 text-right font-semibold">{formatCurrency(item.amount)}</td>
+                                                <td className="px-3 py-3 text-right font-semibold tabular-nums">{formatCurrency(item.amount)}</td>
                                                 <td className="px-3 py-3">
-                                                    <span className={`inline-flex rounded-lg border px-2 py-1 text-xs font-semibold ${statusBadgeClass[item.status] || "bg-slate-100 text-slate-700 border-slate-200"}`}>
+                                                    <span className={`inline-flex rounded-md border px-2 py-1 text-xs font-semibold ${statusBadgeClass[item.status] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}>
                                                         {item.status_label || item.status || "-"}
                                                     </span>
                                                 </td>
-                                                <td className="px-3 py-3 text-right font-semibold">{formatCurrency(item.running_balance)}</td>
+                                                <td className="px-3 py-3 text-right font-semibold tabular-nums">{formatCurrency(item.running_balance)}</td>
                                                 <td className="px-3 py-3 text-right">
                                                     {item.detail_url ? (
                                                         <a
                                                             href={item.detail_url}
-                                                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                                                            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         >
                                                             <IconExternalLink size={14} />
                                                             Buka
                                                         </a>
                                                     ) : (
-                                                        <span className="text-xs text-slate-400">Tidak tersedia</span>
+                                                        <span className="text-xs text-slate-500 dark:text-slate-400">Tidak tersedia</span>
                                                     )}
                                                 </td>
                                             </tr>
@@ -327,7 +328,7 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
 
                         {!Array.isArray(transactions) && transactions?.last_page > 1 && (
                             <div className="mt-4 flex items-center justify-between">
-                                <p className="text-sm text-slate-500">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Halaman {transactions.current_page} dari {transactions.last_page}
                                 </p>
                                 <div className="flex items-center gap-2">
@@ -335,7 +336,7 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                                         type="button"
                                         onClick={() => handlePaginate(transactions.current_page - 1)}
                                         disabled={transactions.current_page <= 1}
-                                        className="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-50"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Sebelumnya
                                     </button>
@@ -343,7 +344,7 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                                         type="button"
                                         onClick={() => handlePaginate(transactions.current_page + 1)}
                                         disabled={transactions.current_page >= transactions.last_page}
-                                        className="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-50"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Berikutnya
                                     </button>

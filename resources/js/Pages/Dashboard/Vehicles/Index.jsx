@@ -11,21 +11,27 @@ import {
 } from '@tabler/icons-react';
 
 function StatCard({ title, value, subtitle, icon, tone }) {
-    const tones = {
-        blue:   'from-blue-50 to-blue-100 border-blue-200 dark:from-blue-900/20 dark:to-blue-800/20 dark:border-blue-800 text-blue-800 dark:text-blue-200',
-        green:  'from-green-50 to-green-100 border-green-200 dark:from-green-900/20 dark:to-green-800/20 dark:border-green-800 text-green-800 dark:text-green-200',
-        amber:  'from-amber-50 to-amber-100 border-amber-200 dark:from-amber-900/20 dark:to-amber-800/20 dark:border-amber-800 text-amber-800 dark:text-amber-200',
-        indigo: 'from-primary-50 to-primary-100 border-primary-200 dark:from-primary-900/20 dark:to-primary-800/20 dark:border-primary-800 text-primary-800 dark:text-primary-200',
+    const iconTones = {
+        yellow: 'text-warning-700 dark:text-warning-300',
+        blue: 'text-primary-700 dark:text-primary-300',
+        green: 'text-success-700 dark:text-success-300',
+        amber: 'text-warning-700 dark:text-warning-300',
+        indigo: 'text-primary-700 dark:text-primary-300',
+        primary: 'text-primary-700 dark:text-primary-300',
+        success: 'text-success-700 dark:text-success-300',
+        warning: 'text-warning-700 dark:text-warning-300',
+        slate: 'text-slate-600 dark:text-slate-300',
     };
+
     return (
-        <div className={`rounded-2xl border bg-gradient-to-br p-4 ${tones[tone]}`}>
+        <div className="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between gap-3">
-                <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{title}</p>
-                    <p className="mt-1 text-2xl font-black">{value}</p>
-                    <p className="text-xs opacity-80">{subtitle}</p>
+                <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{title}</p>
+                    <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{value}</p>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
                 </div>
-                <div className="rounded-xl bg-white/70 dark:bg-slate-900/40 p-2.5">{icon}</div>
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 ${iconTones[tone] || iconTones.slate}`}>{icon}</div>
             </div>
         </div>
     );
@@ -34,26 +40,26 @@ function StatCard({ title, value, subtitle, icon, tone }) {
 function EmptyState({ hasFilters, onReset }) {
     return (
         <div className="py-16 text-center">
-            <div className="inline-flex h-20 w-20 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-700 mb-4">
-                <IconCar size={40} className="text-slate-500 dark:text-slate-400" />
+            <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+                <IconCar size={28} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
             </div>
-            <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-100">Belum ada kendaraan</h3>
+            <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{hasFilters ? 'Tidak ada kendaraan yang cocok' : 'Belum ada kendaraan'}</h3>
             <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
                 {hasFilters
                     ? 'Tidak ada kendaraan yang sesuai dengan filter yang diterapkan.'
-                    : 'Mulai dengan mendaftarkan kendaraan pertama Anda.'}
+                    : 'Daftarkan kendaraan pertama untuk mencatat riwayat servisnya.'}
             </p>
             {hasFilters ? (
                 <button
                     onClick={onReset}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 font-medium rounded-xl transition-colors"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconX size={18} /> Reset Filter
                 </button>
             ) : (
                 <Link
                     href={route('vehicles.create')}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors shadow-sm"
+                    className="inline-flex min-h-10 items-center gap-2 px-5 py-2.5 text-sm bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white font-medium rounded-lg transition-colors shadow-sm"
                 >
                     <IconPlus size={18} /> Tambah Kendaraan
                 </Link>
@@ -127,22 +133,21 @@ export default function Index({ vehicles, filters, stats }) {
     /*  VehicleCard (grid tile)  */
     const VehicleCard = ({ vehicle }) => {
         return (
-            <div className="group overflow-hidden rounded-2xl shadow-sm ring-1 transition-all duration-200 hover:shadow-lg bg-white ring-slate-200 hover:ring-primary-300 dark:bg-slate-800 dark:ring-slate-700 dark:hover:ring-primary-700">
-            {/* Gradient header */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-primary-500 to-accent-500 p-4">
-                <div className="absolute right-0 top-0 -mr-6 -mt-6 opacity-10 transition-transform duration-300 group-hover:scale-110">
-                    <IconCar size={100} />
-                </div>
-                <div className="relative space-y-2">
-                    <div className="text-2xl font-bold text-white">{vehicle.plate_number}</div>
-                    <div className="flex items-center gap-2">
-                        <span className="inline-block rounded-lg bg-white/20 px-3 py-1 text-sm font-semibold text-white">{vehicle.brand}</span>
-                        <span className="text-sm text-white/80">{vehicle.model}</span>
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+            <div className="border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="space-y-2">
+                    <div className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{vehicle.plate_number}</div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-block rounded-md border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">{vehicle.brand}</span>
+                        <span className="text-sm text-slate-600 dark:text-slate-300">{vehicle.model}</span>
+                        {vehicle.vehicle_type && (
+                            <span className="inline-block rounded-md border border-primary-200 bg-primary-50 px-2.5 py-1 text-xs font-medium text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300">{vehicle.vehicle_type.label}</span>
+                        )}
                     </div>
                     {vehicle.transmission_type && (
-                        <div className="flex items-center gap-2 pt-1">
-                            <span className="inline-block rounded-lg bg-white/20 px-3 py-1 text-xs font-medium capitalize text-white">{vehicle.transmission_type}</span>
-                            {vehicle.year && <span className="text-xs text-white/80">Tahun {vehicle.year}</span>}
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <span className="inline-block rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium capitalize text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">{vehicle.transmission_type}</span>
+                            {vehicle.year && <span className="text-xs text-slate-500 dark:text-slate-400">Tahun {vehicle.year}</span>}
                         </div>
                     )}
                 </div>
@@ -150,39 +155,39 @@ export default function Index({ vehicles, filters, stats }) {
             {/* Body */}
             <div className="p-4 space-y-3">
                 <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                        <span className="text-slate-600 dark:text-slate-400">Mesin</span>
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                        <span className="text-slate-500 dark:text-slate-400">Mesin</span>
                         <div className="flex items-center gap-1">
-                            {vehicle.engine_type && <span className="rounded-lg bg-blue-100 px-2 py-0.5 font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{vehicle.engine_type}</span>}
-                            {vehicle.cylinder_volume && <span className="text-slate-900 dark:text-slate-100 font-medium">{vehicle.cylinder_volume} cc</span>}
+                            {vehicle.engine_type && <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">{vehicle.engine_type}</span>}
+                            {vehicle.cylinder_volume && <span className="font-medium text-slate-900 dark:text-slate-50">{vehicle.cylinder_volume} cc</span>}
                         </div>
                     </div>
                     {vehicle.km && (
-                        <div className="flex items-center justify-between text-xs">
-                            <span className="text-slate-600 dark:text-slate-400">Km</span>
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                            <span className="text-slate-500 dark:text-slate-400">Odometer</span>
                             <span className="font-medium text-slate-900 dark:text-slate-100">{vehicle.km.toLocaleString('id-ID')} km</span>
                         </div>
                     )}
                     {vehicle.customer && (
-                        <div className="flex items-center justify-between text-xs">
-                            <span className="text-slate-600 dark:text-slate-400">Pemilik</span>
-                            <span className="font-medium text-slate-900 dark:text-slate-100 line-clamp-1">{vehicle.customer.name}</span>
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                            <span className="text-slate-500 dark:text-slate-400">Pemilik</span>
+                            <span className="line-clamp-1 font-medium text-slate-900 dark:text-slate-50">{vehicle.customer.name}</span>
                         </div>
                     )}
                 </div>
                 {vehicle.last_service_date && (
-                    <div className="flex items-center gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-700/30">
-                        <IconCalendar size={14} className="text-primary-600 dark:text-primary-400 shrink-0" />
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-900">
+                        <IconCalendar size={16} className="shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         <div className="flex-1 min-w-0">
-                            <p className="text-xs font-medium text-slate-900 dark:text-slate-100">Service: {formatDate(vehicle.last_service_date)}</p>
+                            <p className="text-xs font-medium text-slate-900 dark:text-slate-50">Servis terakhir: {formatDate(vehicle.last_service_date)}</p>
                             {vehicle.next_service_date && <p className="text-xs text-slate-500 dark:text-slate-400">Berikutnya: {formatDate(vehicle.next_service_date)}</p>}
                         </div>
                     </div>
                 )}
-                <div className="flex gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
-                    <Link href={route('vehicles.show', vehicle.id)} className="flex-1 rounded-lg bg-blue-100 py-2 text-center text-xs font-semibold text-blue-700 transition hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50">Detail</Link>
-                    <Link href={route('vehicles.edit', vehicle.id)} className="flex-1 rounded-lg bg-amber-100 py-2 text-center text-xs font-semibold text-amber-700 transition hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:hover:bg-amber-900/50">Edit</Link>
-                    <Button type="delete" label="Hapus" icon={null} url={route('vehicles.destroy', vehicle.id)} className="flex-1 flex items-center justify-center rounded-lg bg-red-100 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-200 dark:bg-red-900/30 dark:text-red-300 dark:hover:bg-red-900/50" />
+                <div className="flex gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+                    <Link href={route('vehicles.show', vehicle.id)} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Detail</Link>
+                    <Link href={route('vehicles.edit', vehicle.id)} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Edit</Link>
+                    <Button type="delete" label="Hapus" icon={null} url={route('vehicles.destroy', vehicle.id)} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 transition-colors hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-900/20 dark:text-danger-300 dark:hover:bg-danger-900/40" />
                 </div>
             </div>
         </div>
@@ -195,20 +200,19 @@ export default function Index({ vehicles, filters, stats }) {
             <div className="space-y-6">
 
                 {/*  Hero Banner  */}
-                <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-white via-primary-50/50 to-slate-100 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 p-5 md:p-6">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:p-6">
                     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                         <div>
-                            <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary-600 dark:text-primary-400">Fleet Management</p>
-                            <h1 className="mt-1 text-2xl font-black text-slate-900 dark:text-white">Kendaraan</h1>
-                            <p className="text-sm text-slate-600 dark:text-slate-400">Kelola data kendaraan, riwayat service, dan jadwal perawatan.</p>
+                            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Kendaraan</h1>
+                            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Kelola data kendaraan, riwayat servis, dan jadwal perawatan.</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             {/* View mode toggle */}
-                            <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-1">
-                                <button type="button" onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-primary-500 text-white' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}><IconLayoutGrid size={18} /></button>
-                                <button type="button" onClick={() => setViewMode('list')} className={`p-2 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-primary-500 text-white' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}><IconList size={18} /></button>
+                            <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
+                                <button type="button" onClick={() => setViewMode('grid')} aria-label="Tampilan kartu" title="Tampilan kartu" aria-pressed={viewMode === 'grid'} className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}><IconLayoutGrid size={18} /></button>
+                                <button type="button" onClick={() => setViewMode('list')} aria-label="Tampilan daftar" title="Tampilan daftar" aria-pressed={viewMode === 'list'} className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'list' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}><IconList size={18} /></button>
                             </div>
-                            <Link href={route('vehicles.create')} className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl text-sm shadow-sm transition-colors">
+                            <Link href={route('vehicles.create')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                                 <IconPlus size={18} /> Tambah Kendaraan
                             </Link>
                         </div>
@@ -217,14 +221,14 @@ export default function Index({ vehicles, filters, stats }) {
                     {/* Stat cards */}
                     <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
                         <StatCard title="Total Kendaraan" value={stats?.total          ?? vehicles?.total ?? 0} subtitle="Semua terdaftar"   icon={<IconCar size={20} />}           tone="blue"   />
-                        <StatCard title="Pernah Service"  value={stats?.serviced        ?? 0}                   subtitle="Ada riwayat"       icon={<IconShieldCheck size={20} />}   tone="green"  />
-                        <StatCard title="Belum Service"   value={stats?.never_serviced  ?? 0}                   subtitle="Perlu perhatian"   icon={<IconAlertTriangle size={20} />} tone="amber"  />
-                        <StatCard title="Bulan Ini"       value={stats?.this_month      ?? 0}                   subtitle="Service bulan ini" icon={<IconCalendar size={20} />}      tone="indigo" />
+                        <StatCard title="Pernah Servis"  value={stats?.serviced        ?? 0}                   subtitle="Ada riwayat"       icon={<IconShieldCheck size={20} />}   tone="green"  />
+                        <StatCard title="Belum Servis"   value={stats?.never_serviced  ?? 0}                   subtitle="Perlu perhatian"   icon={<IconAlertTriangle size={20} />} tone="amber"  />
+                        <StatCard title="Bulan Ini"       value={stats?.this_month      ?? 0}                   subtitle="Servis bulan ini" icon={<IconCalendar size={20} />}      tone="indigo" />
                     </div>
                 </div>
 
                 {/*  Filter Bar  */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-4">
+                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-col lg:flex-row gap-3">
                         {/* Search */}
                         <div className="flex-1 relative">
@@ -233,8 +237,9 @@ export default function Index({ vehicles, filters, stats }) {
                                 type="text" value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleFilter()}
-                                placeholder="Cari no. plat, merek, model, pemilik..."
-                                className="w-full pl-9 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 text-sm"
+                                placeholder="Cari nomor plat, merek, model, atau pemilik"
+                                aria-label="Cari kendaraan"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-4 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
                         <div className="flex items-center gap-2">
@@ -242,28 +247,29 @@ export default function Index({ vehicles, filters, stats }) {
                             <select
                                 value={filters?.per_page || 8}
                                 onChange={(e) => router.get(route('vehicles.index'), { ...filters, per_page: parseInt(e.target.value) }, { preserveState: true, preserveScroll: true })}
-                                className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-sm focus:ring-2 focus:ring-primary-500"
+                                aria-label="Jumlah kendaraan per halaman"
+                                className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
-                                <option value="8">8</option>
-                                <option value="12">12</option>
-                                <option value="16">16</option>
-                                <option value="24">24</option>
+                                <option value="8">8 per halaman</option>
+                                <option value="12">12 per halaman</option>
+                                <option value="16">16 per halaman</option>
+                                <option value="24">24 per halaman</option>
                             </select>
                             {/* Export */}
-                            <button onClick={handleExportCSV} title="Export CSV" className="inline-flex items-center rounded-xl px-3 py-2.5 text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"><IconDownload size={16} /></button>
+                            <button type="button" onClick={handleExportCSV} title="Ekspor CSV" aria-label="Ekspor data kendaraan ke CSV" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconDownload size={18} /></button>
                             {/* Print */}
-                            <button onClick={() => window.print()} title="Print" className="inline-flex items-center rounded-xl px-3 py-2.5 text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"><IconPrinter size={16} /></button>
+                            <button type="button" onClick={() => window.print()} title="Cetak" aria-label="Cetak daftar kendaraan" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconPrinter size={18} /></button>
                             {/* Filter toggle */}
                             <button
                                 type="button" onClick={() => setShowFilters(prev => !prev)}
-                                className={`relative inline-flex items-center gap-2 px-4 py-2.5 border rounded-xl font-semibold text-sm transition-colors ${showFilters || activeFiltersCount > 0 ? 'bg-primary-50 border-primary-300 text-primary-700 dark:bg-primary-900/30 dark:border-primary-700 dark:text-primary-300' : 'bg-white border-slate-300 text-slate-700 dark:bg-slate-900 dark:border-slate-600 dark:text-slate-300'}`}
+                                className={`relative inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors ${showFilters || activeFiltersCount > 0 ? 'bg-primary-50 border-primary-300 text-primary-700 dark:bg-primary-900/30 dark:border-primary-700 dark:text-primary-300' : 'bg-white border-slate-300 text-slate-700 dark:bg-slate-900 dark:border-slate-600 dark:text-slate-300'}`}
                             >
                                 <IconFilter size={16} /> Filter
                                 {activeFiltersCount > 0 && (
-                                    <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary-500 text-[10px] font-bold text-white">{activeFiltersCount}</span>
+                                    <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-semibold tabular-nums text-white dark:bg-slate-50 dark:text-slate-900">{activeFiltersCount}</span>
                                 )}
                             </button>
-                            <button type="button" onClick={handleFilter} className="px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold rounded-xl">Terapkan</button>
+                            <button type="button" onClick={handleFilter} className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">Terapkan</button>
                         </div>
                     </div>
 
@@ -272,49 +278,49 @@ export default function Index({ vehicles, filters, stats }) {
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 pt-3 border-t border-slate-200 dark:border-slate-700">
                             {/* Merek */}
                             <div>
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Merek</label>
-                                <select value={activeFilters.brand} onChange={(e) => setActiveFilters(p => ({ ...p, brand: e.target.value }))} className="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white">
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Merek</label>
+                                <select value={activeFilters.brand} onChange={(e) => setActiveFilters(p => ({ ...p, brand: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Merek</option>
                                     {['Honda','Yamaha','Suzuki','Kawasaki','TVS','Viar'].map(b => <option key={b} value={b}>{b}</option>)}
                                 </select>
                             </div>
                             {/* Tahun */}
                             <div>
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tahun</label>
-                                <select value={activeFilters.year} onChange={(e) => setActiveFilters(p => ({ ...p, year: e.target.value }))} className="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white">
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Tahun</label>
+                                <select value={activeFilters.year} onChange={(e) => setActiveFilters(p => ({ ...p, year: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Tahun</option>
                                     {Array.from({ length: 15 }, (_, i) => new Date().getFullYear() - i).map(y => <option key={y} value={y}>{y}</option>)}
                                 </select>
                             </div>
                             {/* Transmisi */}
                             <div>
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Transmisi</label>
-                                <select value={activeFilters.transmission} onChange={(e) => setActiveFilters(p => ({ ...p, transmission: e.target.value }))} className="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white">
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Transmisi</label>
+                                <select value={activeFilters.transmission} onChange={(e) => setActiveFilters(p => ({ ...p, transmission: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Transmisi</option>
                                     <option value="manual">Manual</option>
-                                    <option value="automatic">Automatic</option>
-                                    <option value="semi-automatic">Semi-Automatic</option>
+                                    <option value="automatic">Otomatis</option>
+                                    <option value="semi-automatic">Semi-otomatis</option>
                                 </select>
                             </div>
                             {/* Status Service */}
                             <div>
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status Service</label>
-                                <select value={activeFilters.service_status} onChange={(e) => setActiveFilters(p => ({ ...p, service_status: e.target.value }))} className="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white">
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Status Servis</label>
+                                <select value={activeFilters.service_status} onChange={(e) => setActiveFilters(p => ({ ...p, service_status: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Status</option>
-                                    <option value="serviced">Pernah Service</option>
+                                    <option value="serviced">Pernah Servis</option>
                                     <option value="never">Belum Pernah</option>
                                 </select>
                             </div>
                             <div className="md:col-span-4 flex justify-end gap-2 mt-1">
-                                <button type="button" onClick={handleReset} className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-xl"><IconX size={16} /> Reset</button>
-                                <button type="button" onClick={handleFilter} className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold rounded-xl"><IconFilter size={16} /> Terapkan</button>
+                                <button type="button" onClick={handleReset} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconX size={16} /> Reset</button>
+                                <button type="button" onClick={handleFilter} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"><IconFilter size={16} /> Terapkan</button>
                             </div>
                         </div>
                     )}
                 </div>
 
                 {/*  Data Container  */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
                     {liveItems && liveItems.length > 0 ? (
                         <>
                             {/* Grid view */}
@@ -330,12 +336,12 @@ export default function Index({ vehicles, filters, stats }) {
                                     <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
                                         <thead className="bg-slate-50 dark:bg-slate-800/70">
                                             <tr>
-                                                <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500 dark:text-slate-300"><button onClick={() => handleSort('plate_number')} className="flex items-center gap-1.5 hover:text-primary-600 dark:hover:text-primary-400">No. Plat {getSortIcon('plate_number')}</button></th>
-                                                <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500 dark:text-slate-300"><button onClick={() => handleSort('brand')} className="flex items-center gap-1.5 hover:text-primary-600 dark:hover:text-primary-400">Kendaraan {getSortIcon('brand')}</button></th>
-                                                <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Pemilik</th>
-                                                <th scope="col" className="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500 dark:text-slate-300"><button onClick={() => handleSort('year')} className="flex items-center justify-center gap-1.5 w-full hover:text-primary-600 dark:hover:text-primary-400">Spesifikasi {getSortIcon('year')}</button></th>
-                                                <th scope="col" className="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Service Terakhir</th>
-                                                <th scope="col" className="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Aksi</th>
+                                                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400"><button onClick={() => handleSort('plate_number')} className="flex items-center gap-1.5 transition-colors hover:text-slate-900 dark:hover:text-slate-50">No. Plat {getSortIcon('plate_number')}</button></th>
+                                                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400"><button onClick={() => handleSort('brand')} className="flex items-center gap-1.5 transition-colors hover:text-slate-900 dark:hover:text-slate-50">Kendaraan {getSortIcon('brand')}</button></th>
+                                                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400">Pemilik</th>
+                                                <th scope="col" className="px-4 py-3 text-center text-xs font-medium text-slate-500 dark:text-slate-400"><button onClick={() => handleSort('year')} className="flex items-center justify-center gap-1.5 w-full transition-colors hover:text-slate-900 dark:hover:text-slate-50">Spesifikasi {getSortIcon('year')}</button></th>
+                                                <th scope="col" className="px-4 py-3 text-center text-xs font-medium text-slate-500 dark:text-slate-400">Servis Terakhir</th>
+                                                <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-slate-500 dark:text-slate-400">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -343,18 +349,18 @@ export default function Index({ vehicles, filters, stats }) {
                                                 <tr key={v.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
                                                     <td className="px-4 py-3">
                                                         <div className="flex items-center gap-3">
-                                                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-accent-500 shrink-0">
-                                                                <IconCar size={18} className="text-white" />
+                                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                                                <IconCar size={18} aria-hidden="true" />
                                                             </div>
-                                                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{v.plate_number}</span>
+                                                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{v.plate_number}</span>
                                                         </div>
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{v.brand} {v.model}</div>
+                                                        <div className="text-sm font-medium text-slate-900 dark:text-slate-50">{v.brand} {v.model}</div>
                                                         <div className="text-xs text-slate-500 dark:text-slate-400">{v.year && `Tahun ${v.year}`}{v.color && `  ${v.color}`}</div>
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{v.customer?.name || '-'}</div>
+                                                        <div className="text-sm font-medium text-slate-900 dark:text-slate-50">{v.customer?.name || '-'}</div>
                                                         {v.customer?.phone && <div className="text-xs text-slate-500 dark:text-slate-400">{v.customer.phone}</div>}
                                                     </td>
                                                     <td className="px-4 py-3 text-center text-xs text-slate-600 dark:text-slate-400">
@@ -367,17 +373,17 @@ export default function Index({ vehicles, filters, stats }) {
                                                         {v.last_service_date ? (
                                                             <div className="flex flex-col items-center gap-0.5">
                                                                 <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400"><IconCalendar size={13} />{formatDate(v.last_service_date)}</div>
-                                                                {v.next_service_date && <div className="text-xs text-primary-600 dark:text-primary-400">Next: {formatDate(v.next_service_date)}</div>}
+                                                                {v.next_service_date && <div className="text-xs text-slate-500 dark:text-slate-400">Berikutnya: {formatDate(v.next_service_date)}</div>}
                                                             </div>
                                                         ) : (
-                                                            <span className="text-xs text-slate-400">Belum pernah</span>
+                                                            <span className="text-xs text-slate-500 dark:text-slate-400">Belum pernah</span>
                                                         )}
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <div className="flex items-center justify-center gap-1">
-                                                            <Link href={route('vehicles.show', v.id)} className="inline-flex items-center gap-1 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2.5 py-1.5 text-xs font-semibold hover:bg-blue-200 dark:hover:bg-blue-900/50"><IconEye size={14} /> Detail</Link>
-                                                            <Link href={route('vehicles.edit', v.id)} className="inline-flex items-center gap-1 rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 px-2.5 py-1.5 text-xs font-semibold hover:bg-amber-200 dark:hover:bg-amber-900/50"><IconEdit size={14} /> Edit</Link>
-                                                            <Button type="delete" icon={<IconTrash size={14} />} label="Hapus" url={route('vehicles.destroy', v.id)} className="inline-flex items-center gap-1 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-2.5 py-1.5 text-xs font-semibold hover:bg-red-200 dark:hover:bg-red-900/50" />
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            <Link href={route('vehicles.show', v.id)} className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-300 dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2.5 min-h-10 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 dark:border-slate-700 shadow-sm"><IconEye size={14} /> Detail</Link>
+                                                            <Link href={route('vehicles.edit', v.id)} className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-300 dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2.5 min-h-10 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 dark:border-slate-700 shadow-sm"><IconEdit size={14} /> Edit</Link>
+                                                            <Button type="delete" icon={<IconTrash size={14} />} label="Hapus" url={route('vehicles.destroy', v.id)} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-danger-200 bg-danger-50 px-2.5 py-1.5 text-xs font-semibold text-danger-700 transition-colors hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-900/20 dark:text-danger-300 dark:hover:bg-danger-900/40" />
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -390,7 +396,7 @@ export default function Index({ vehicles, filters, stats }) {
                             {/* Pagination */}
                             <div className="border-t border-slate-200 dark:border-slate-700 px-4 py-3 bg-slate-50 dark:bg-slate-900 flex items-center justify-between gap-4">
                                 <p className="text-sm text-slate-600 dark:text-slate-400">
-                                    Menampilkan <span className="font-semibold">{vehicles.from}</span><span className="font-semibold">{vehicles.to}</span> dari <span className="font-semibold">{vehicles.total}</span> kendaraan
+                                    Menampilkan <span className="font-semibold tabular-nums">{vehicles.from}</span> sampai <span className="font-semibold tabular-nums">{vehicles.to}</span> dari <span className="font-semibold tabular-nums">{vehicles.total}</span> kendaraan
                                 </p>
                                 <Pagination links={vehicles.links} />
                             </div>

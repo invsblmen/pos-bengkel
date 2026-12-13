@@ -46,17 +46,17 @@ const statusLabels = {
 };
 
 const statusBadgeClass = {
-    scheduled: "bg-amber-100 text-amber-700 border-amber-200",
-    confirmed: "bg-blue-100 text-blue-700 border-blue-200",
-    completed: "bg-success-100 text-success-700 border-success-200",
-    cancelled: "bg-rose-100 text-rose-700 border-rose-200",
+    scheduled: "bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-900/30 dark:text-warning-300 dark:border-warning-800",
+    confirmed: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-900/30 dark:text-primary-300 dark:border-primary-800",
+    completed: "bg-success-100 text-success-700 border-success-200 dark:bg-success-900/30 dark:text-success-300 dark:border-success-800",
+    cancelled: "bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-900/30 dark:text-danger-300 dark:border-danger-800",
 };
 
 const statusDotClass = {
-    scheduled: "bg-amber-500",
-    confirmed: "bg-blue-500",
+    scheduled: "bg-warning-500",
+    confirmed: "bg-primary-500",
     completed: "bg-success-500",
-    cancelled: "bg-rose-500",
+    cancelled: "bg-danger-500",
 };
 
 export default function AppointmentCalendar({
@@ -64,11 +64,14 @@ export default function AppointmentCalendar({
     year,
     month,
     mechanics,
+    selected_date = null,
 }) {
     const { props } = usePage();
     const csrfToken = props.csrf_token;
+    // Sorotan realtime belum terhubung; daftar kosong menjaga render tetap aman.
+    const highlightedAppointmentIds = [];
 
-    const [selectedDate, setSelectedDate] = useState(null);
+    const [selectedDate, setSelectedDate] = useState(selected_date);
     const [showModal, setShowModal] = useState(false);
     const [booking, setBooking] = useState(false);
 
@@ -265,7 +268,7 @@ export default function AppointmentCalendar({
                     if (errors.scheduled_at) {
                         toast.error(errors.scheduled_at);
                     } else {
-                        toast.error("Gagal membuat appointment. Silakan coba lagi.");
+                        toast.error("Gagal membuat booking. Silakan coba lagi.");
                     }
                 },
             }
@@ -277,24 +280,24 @@ export default function AppointmentCalendar({
             <Head title="Kalender Booking" />
 
             <div className="space-y-5">
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-sky-600 via-cyan-600 to-success-600 p-5 text-white shadow-lg">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight">Kalender Booking</h1>
-                            <p className="text-sm text-white/90 mt-1">
-                                Tampilan compact untuk booking cepat, monitoring slot, dan kontrol agenda harian.
+                            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Kalender Booking</h1>
+                            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+                                Pantau slot dan agenda booking harian, lalu pilih tanggal untuk membuat booking.
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <button
                                 onClick={handleGoToday}
-                                className="px-3 py-2 text-sm rounded-xl bg-white/20 hover:bg-white/30 transition"
+                                className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 Hari Ini
                             </button>
                             <Link
                                 href={route("appointments.index")}
-                                className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-xl bg-white text-slate-900 hover:bg-slate-100 transition"
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                             >
                                 <IconList size={16} />
                                 Daftar Appointment
@@ -304,25 +307,25 @@ export default function AppointmentCalendar({
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
-                        <p className="text-xs text-slate-500">Total Bulan Ini</p>
-                        <p className="text-xl font-semibold text-slate-900 dark:text-slate-100">{stats.total}</p>
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"><span className="h-2 w-2 rounded-full bg-slate-400" aria-hidden="true" />Total Bulan Ini</p>
+                        <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{stats.total}</p>
                     </div>
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                        <p className="text-xs text-amber-700">Terjadwal</p>
-                        <p className="text-xl font-semibold text-amber-800">{stats.scheduled}</p>
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"><span className="h-2 w-2 rounded-full bg-warning-500" aria-hidden="true" />Terjadwal</p>
+                        <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{stats.scheduled}</p>
                     </div>
-                    <div className="rounded-xl border border-blue-200 bg-blue-50 p-3">
-                        <p className="text-xs text-blue-700">Dikonfirmasi</p>
-                        <p className="text-xl font-semibold text-blue-800">{stats.confirmed}</p>
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"><span className="h-2 w-2 rounded-full bg-primary-500" aria-hidden="true" />Dikonfirmasi</p>
+                        <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{stats.confirmed}</p>
                     </div>
-                    <div className="rounded-xl border border-success-200 bg-success-50 p-3">
-                        <p className="text-xs text-success-700">Selesai</p>
-                        <p className="text-xl font-semibold text-success-800">{stats.completed}</p>
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"><span className="h-2 w-2 rounded-full bg-success-500" aria-hidden="true" />Selesai</p>
+                        <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{stats.completed}</p>
                     </div>
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-3">
-                        <p className="text-xs text-rose-700">Dibatalkan</p>
-                        <p className="text-xl font-semibold text-rose-800">{stats.cancelled}</p>
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"><span className="h-2 w-2 rounded-full bg-danger-500" aria-hidden="true" />Dibatalkan</p>
+                        <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{stats.cancelled}</p>
                     </div>
                 </div>
 
@@ -335,13 +338,15 @@ export default function AppointmentCalendar({
                                         <div className="flex items-center gap-2">
                                             <button aria-label="Bulan sebelumnya"
                                                 onClick={handlePrevMonth}
-                                                className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                                                title="Bulan sebelumnya"
+                                                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                             >
                                                 <IconChevronLeft size={18} />
                                             </button>
                                             <button aria-label="Bulan berikutnya"
                                                 onClick={handleNextMonth}
-                                                className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                                                title="Bulan berikutnya"
+                                                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                             >
                                                 <IconChevronRight size={18} />
                                             </button>
@@ -350,8 +355,9 @@ export default function AppointmentCalendar({
                                         <div className="flex items-center gap-2">
                                             <select
                                                 value={month}
+                                                aria-label="Bulan"
                                                 onChange={handleMonthChange}
-                                                className="px-3 py-2 text-sm border rounded-lg dark:bg-slate-900 dark:border-slate-700"
+                                                className="h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             >
                                                 {MONTHS.map((name, idx) => (
                                                     <option key={name} value={idx + 1}>
@@ -361,8 +367,9 @@ export default function AppointmentCalendar({
                                             </select>
                                             <select
                                                 value={year}
+                                                aria-label="Tahun"
                                                 onChange={handleYearChange}
-                                                className="px-3 py-2 text-sm border rounded-lg dark:bg-slate-900 dark:border-slate-700"
+                                                className="h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             >
                                                 {Array.from({ length: 11 }, (_, i) => year - 5 + i).map((y) => (
                                                     <option key={y} value={y}>
@@ -374,14 +381,15 @@ export default function AppointmentCalendar({
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm">
+                                        <div className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
                                             <IconFilter size={15} />
                                             <span>Filter</span>
                                         </div>
                                         <select
                                             value={viewMechanicId}
+                                            aria-label="Filter mekanik"
                                             onChange={(e) => setViewMechanicId(e.target.value)}
-                                            className="px-3 py-2 text-sm border rounded-lg dark:bg-slate-900 dark:border-slate-700"
+                                            className="h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         >
                                             <option value="">Semua Mekanik</option>
                                             {mechanics.map((m) => (
@@ -392,8 +400,9 @@ export default function AppointmentCalendar({
                                         </select>
                                         <select
                                             value={viewStatus}
+                                            aria-label="Filter status"
                                             onChange={(e) => setViewStatus(e.target.value)}
-                                            className="px-3 py-2 text-sm border rounded-lg dark:bg-slate-900 dark:border-slate-700"
+                                            className="h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         >
                                             <option value="all">Semua Status</option>
                                             {Object.keys(statusLabels).map((key) => (
@@ -411,7 +420,7 @@ export default function AppointmentCalendar({
                                     {WEEKDAYS.map((day) => (
                                         <div
                                             key={day}
-                                            className="text-center text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400 py-2"
+                                            className="py-2 text-center text-xs font-medium text-slate-500 dark:text-slate-400"
                                         >
                                             {day}
                                         </div>
@@ -424,7 +433,7 @@ export default function AppointmentCalendar({
                                             return (
                                                 <div
                                                     key={`empty-${index}`}
-                                                    className="min-h-[112px] rounded-xl bg-slate-50/70 dark:bg-slate-900/30"
+                                                    className="min-h-[112px] rounded-lg bg-slate-50/70 dark:bg-slate-900/30"
                                                 />
                                             );
                                         }
@@ -439,24 +448,26 @@ export default function AppointmentCalendar({
                                             <button
                                                 key={day.date}
                                                 onClick={() => handleSelectDate(day)}
-                                                className={`min-h-[112px] p-2 rounded-xl border text-left transition ${
-                                                    isSelected
-                                                        ? "border-cyan-500 ring-2 ring-cyan-200 dark:ring-cyan-900"
-                                                        : isDayHighlighted
-                                                            ? "border-amber-300 dark:border-amber-700"
-                                                            : "border-slate-200 hover:border-cyan-400 dark:border-slate-700"
-                                                } ${isToday ? "bg-cyan-50/70 dark:bg-cyan-950/30" : isDayHighlighted ? "bg-amber-50 dark:bg-amber-900/20" : "bg-white dark:bg-slate-900"}`}
+                                                aria-pressed={isSelected}
+                                                aria-label={`${toDisplayDateLong(`${day.date} 00:00:00`)}${appointments.length ? `, ${appointments.length} booking` : ""}`}
+                                                className={`min-h-[112px] rounded-lg border p-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+ isSelected
+ ? "border-primary-500 ring-2 ring-primary-500/25"
+ : isDayHighlighted
+ ? "border-warning-300 dark:border-warning-700"
+ : "border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700"
+ } ${isToday ? "bg-primary-50/60 dark:bg-primary-950/30" : isDayHighlighted ? "bg-warning-50 dark:bg-warning-900/20" : "bg-white dark:bg-slate-900"}`}
                                             >
                                                 <div className="flex items-center justify-between">
                                                     <span
                                                         className={`text-sm font-semibold inline-flex h-7 w-7 items-center justify-center rounded-full ${
-                                                            isToday ? "bg-cyan-600 text-white" : "text-slate-800 dark:text-slate-200"
-                                                        }`}
+ isToday ? "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900" : "text-slate-800 dark:text-slate-200"
+ }`}
                                                     >
                                                         {dayNum}
                                                     </span>
                                                     {appointments.length > 0 && (
-                                                        <span className="text-[10px] text-slate-500">
+                                                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
                                                             {appointments.length} booking
                                                         </span>
                                                     )}
@@ -469,13 +480,13 @@ export default function AppointmentCalendar({
                                                             className="flex items-center gap-1.5 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-1"
                                                         >
                                                             <span className={`h-2 w-2 rounded-full ${statusDotClass[apt.status] || "bg-slate-400"}`} />
-                                                            <span className="text-[10px] text-slate-700 dark:text-slate-200 truncate">
-                                                                {toDisplayTime(apt.scheduled_at)} {apt.customer?.name || "No Name"}
+                                                            <span className="truncate text-[11px] text-slate-700 dark:text-slate-200">
+                                                                {toDisplayTime(apt.scheduled_at)} {apt.customer?.name || "Tanpa nama"}
                                                             </span>
                                                         </div>
                                                     ))}
                                                     {appointments.length > 3 && (
-                                                        <p className="text-[10px] text-slate-500">+{appointments.length - 3} lainnya</p>
+                                                        <p className="text-[11px] text-slate-500 dark:text-slate-400">+{appointments.length - 3} lainnya</p>
                                                     )}
                                                 </div>
                                             </button>
@@ -498,7 +509,7 @@ export default function AppointmentCalendar({
                                     {selectedDate && (
                                         <button
                                             onClick={() => setSelectedDate(null)}
-                                            className="text-xs px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
+                                            className="inline-flex min-h-9 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                         >
                                             Reset
                                         </button>
@@ -511,31 +522,36 @@ export default function AppointmentCalendar({
                                     <input
                                         value={agendaQuery}
                                         onChange={(e) => setAgendaQuery(e.target.value)}
-                                        placeholder="Cari customer/mekanik/status..."
-                                        className="w-full pl-8 pr-3 py-2 text-sm border rounded-lg dark:bg-slate-900 dark:border-slate-700"
+                                        placeholder="Cari pelanggan, mekanik, atau status"
+                                        aria-label="Cari agenda booking"
+                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white py-2 pl-8 pr-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                 </div>
 
                                 <div className="space-y-2 max-h-[560px] overflow-y-auto pr-1">
                                     {agendaItems.length === 0 ? (
-                                        <div className="text-sm text-slate-500">Tidak ada booking yang cocok.</div>
+                                        <div className="py-10 text-center">
+                                            <IconCalendar size={28} className="mx-auto mb-3 text-slate-400" aria-hidden="true" />
+                                            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Tidak ada booking yang cocok</p>
+                                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Coba ubah kata kunci atau filter agenda.</p>
+                                        </div>
                                     ) : (
                                         agendaItems.map((apt) => (
                                             <div
                                                 key={apt.id}
-                                                className={`rounded-xl border p-3 transition-colors ${highlightedAppointmentIds.includes(String(apt.id)) ? 'border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/20' : 'border-slate-200 dark:border-slate-700'}`}
+                                                className={`rounded-lg border p-3 transition-colors ${highlightedAppointmentIds.includes(String(apt.id)) ? 'border-warning-300 bg-warning-50 dark:border-warning-700 dark:bg-warning-900/20' : 'border-slate-200 dark:border-slate-700'}`}
                                             >
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div>
                                                         <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                                                             {apt.customer?.name || "Belum dipilih"}
                                                         </p>
-                                                        <p className="text-xs text-slate-500 mt-0.5">
+                                                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                                             {toDisplayDateLong(apt.scheduled_at)}
                                                         </p>
                                                     </div>
                                                     <span
-                                                        className={`text-[10px] px-2 py-1 rounded-full border ${statusBadgeClass[apt.status] || "bg-slate-100 text-slate-700 border-slate-200"}`}
+                                                        className={`text-[11px] font-medium px-2 py-1 rounded-md border ${statusBadgeClass[apt.status] || "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
                                                     >
                                                         {statusLabels[apt.status] || apt.status}
                                                     </span>
@@ -561,11 +577,11 @@ export default function AppointmentCalendar({
 
                 <Modal show={showModal} onClose={() => setShowModal(false)} maxWidth="2xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
                         <div className="mx-auto max-w-2xl">
-                            <Card className="shadow-2xl">
+                            <Card className="shadow-sm">
                                 <CardHeader>
                                     <div className="flex items-center justify-between gap-3">
                                         <div>
-                                            <CardTitle>Booking Appointment</CardTitle>
+                                            <CardTitle>Buat Booking</CardTitle>
                                             <p className="text-xs text-slate-500 mt-1">
                                                 {selectedDate
                                                     ? toDisplayDateLong(`${selectedDate} 00:00:00`)
@@ -573,8 +589,11 @@ export default function AppointmentCalendar({
                                             </p>
                                         </div>
                                         <button
+                                            type="button"
                                             onClick={() => setShowModal(false)}
-                                            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                                            aria-label="Tutup formulir booking"
+                                            title="Tutup"
+                                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                                         >
                                             <IconX size={18} />
                                         </button>
@@ -585,13 +604,13 @@ export default function AppointmentCalendar({
                                     <form onSubmit={handleBookAppointment} className="space-y-4">
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div>
-                                                <label className="block text-sm font-medium mb-1">Mekanik</label>
+                                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Mekanik</label>
                                                 <select
                                                     value={selectedMechanic}
                                                     onChange={(e) => handleMechanicSelect(e.target.value)}
-                                                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-900 dark:border-slate-700"
+                                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                 >
-                                                    <option value="">-- Pilih Mekanik --</option>
+                                                    <option value="">Pilih mekanik</option>
                                                     {mechanics.map((mechanic) => (
                                                         <option key={mechanic.id} value={mechanic.id}>
                                                             {mechanic.name}
@@ -602,14 +621,14 @@ export default function AppointmentCalendar({
                                             </div>
 
                                             <div>
-                                                <label className="block text-sm font-medium mb-1">Slot Waktu</label>
+                                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Slot Waktu</label>
                                                 <div className="min-h-[42px] rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1.5 bg-slate-50 dark:bg-slate-900">
                                                     {availableSlotsLoading ? (
                                                         <p className="text-sm text-slate-500">Memuat slot...</p>
                                                     ) : !selectedMechanic ? (
                                                         <p className="text-sm text-slate-500">Pilih mekanik terlebih dahulu</p>
                                                     ) : availableSlots.length === 0 ? (
-                                                        <p className="text-sm text-amber-600">Tidak ada slot tersedia</p>
+                                                        <p className="text-sm font-medium text-warning-700 dark:text-warning-300">Tidak ada slot tersedia pada tanggal ini.</p>
                                                     ) : (
                                                         <div className="flex flex-wrap gap-1.5">
                                                             {availableSlots.map((slot) => (
@@ -617,11 +636,12 @@ export default function AppointmentCalendar({
                                                                     type="button"
                                                                     key={slot.timestamp}
                                                                     onClick={() => setSelectedSlot(slot.timestamp)}
-                                                                    className={`px-2.5 py-1 rounded-md text-xs border transition ${
-                                                                        selectedSlot === slot.timestamp
-                                                                            ? "bg-cyan-600 text-white border-cyan-600"
-                                                                            : "bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 hover:border-cyan-500"
-                                                                    }`}
+                                                                    aria-pressed={selectedSlot === slot.timestamp}
+                                                                        className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+ selectedSlot === slot.timestamp
+ ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+ : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+ }`}
                                                                 >
                                                                     {slot.display}
                                                                 </button>
@@ -633,7 +653,7 @@ export default function AppointmentCalendar({
                                         </div>
 
                                         <div>
-                                            <label className="block text-sm font-medium mb-1">Pelanggan (opsional)</label>
+                                            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Pelanggan (opsional)</label>
                                             {selectedCustomer ? (
                                                 <div className="flex items-center justify-between px-3 py-2 border rounded-lg bg-slate-50 dark:bg-slate-800">
                                                     <div>
@@ -642,7 +662,7 @@ export default function AppointmentCalendar({
                                                     </div>
                                                     <button
                                                         type="button"
-                                                        className="text-xs text-rose-600 hover:underline"
+                                                        className="text-xs font-medium text-danger-600 hover:underline dark:text-danger-400"
                                                         onClick={() => setSelectedCustomer(null)}
                                                     >
                                                         Ganti
@@ -677,11 +697,11 @@ export default function AppointmentCalendar({
                                                                 }
                                                             }}
                                                             placeholder="Cari nama atau telepon pelanggan"
-                                                            className="w-full pl-8 pr-3 py-2 border rounded-lg dark:bg-slate-900 dark:border-slate-700"
+                                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-8 pr-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                         />
                                                     </div>
 
-                                                    {customerError && <p className="text-xs text-rose-600 mt-1">{customerError}</p>}
+                                                    {customerError && <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{customerError}</p>}
                                                     {customerLoading && <p className="text-xs text-slate-500 mt-1">Mencari pelanggan...</p>}
 
                                                     {!customerLoading && customerQuery && customerResults.length === 0 && !showNewCustomerForm && (
@@ -694,7 +714,7 @@ export default function AppointmentCalendar({
                                                                         setShowNewCustomerForm(true);
                                                                         setNewCustomerName(customerQuery);
                                                                     }}
-                                                                    className="text-xs text-cyan-600 hover:underline"
+                                                                    className="text-xs font-medium text-primary-700 hover:underline dark:text-primary-300"
                                                                 >
                                                                     Tambah pelanggan baru
                                                                 </button>
@@ -725,36 +745,40 @@ export default function AppointmentCalendar({
                                                         <div className="mt-2 p-3 border rounded-lg space-y-2 dark:border-slate-700">
                                                             <input
                                                                 type="text"
-                                                                className="w-full px-3 py-2 border rounded dark:bg-slate-900 dark:border-slate-700"
+                                                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                                 value={newCustomerName}
                                                                 onChange={(e) => setNewCustomerName(e.target.value)}
+                                                                aria-label="Nama"
                                                                 placeholder="Nama"
                                                             />
                                                             <input
                                                                 type="text"
-                                                                className="w-full px-3 py-2 border rounded dark:bg-slate-900 dark:border-slate-700"
+                                                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                                 value={newCustomerPhone}
                                                                 onChange={(e) => setNewCustomerPhone(e.target.value)}
+                                                                aria-label="No. Telepon"
                                                                 placeholder="No. Telepon"
                                                             />
                                                             <input
                                                                 type="email"
-                                                                className="w-full px-3 py-2 border rounded dark:bg-slate-900 dark:border-slate-700"
+                                                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                                 value={newCustomerEmail}
                                                                 onChange={(e) => setNewCustomerEmail(e.target.value)}
+                                                                aria-label="Email (opsional)"
                                                                 placeholder="Email (opsional)"
                                                             />
                                                             <textarea
-                                                                className="w-full px-3 py-2 border rounded dark:bg-slate-900 dark:border-slate-700"
+                                                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                                 rows={2}
                                                                 value={newCustomerAddress}
                                                                 onChange={(e) => setNewCustomerAddress(e.target.value)}
+                                                                aria-label="Alamat"
                                                                 placeholder="Alamat"
                                                             />
                                                             <div className="flex items-center gap-2">
                                                                 <button
                                                                     type="button"
-                                                                    className="px-3 py-2 bg-cyan-600 text-white rounded disabled:opacity-50"
+                                                                    className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                                                     disabled={
                                                                         creatingCustomer ||
                                                                         !newCustomerName ||
@@ -805,7 +829,7 @@ export default function AppointmentCalendar({
                                                                 </button>
                                                                 <button
                                                                     type="button"
-                                                                    className="px-3 py-2 border rounded"
+                                                                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                                     onClick={() => setShowNewCustomerForm(false)}
                                                                 >
                                                                     Batal
@@ -818,13 +842,13 @@ export default function AppointmentCalendar({
                                         </div>
 
                                         <div>
-                                            <label className="block text-sm font-medium mb-1">Catatan</label>
+                                            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Catatan</label>
                                             <textarea
                                                 value={notes}
                                                 onChange={(e) => setNotes(e.target.value)}
                                                 rows={3}
-                                                placeholder="Keluhan, request, atau catatan teknis"
-                                                className="w-full px-3 py-2 border rounded-lg dark:bg-slate-900 dark:border-slate-700"
+                                                placeholder="Keluhan, permintaan, atau catatan teknis"
+                                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             />
                                         </div>
 
@@ -832,17 +856,17 @@ export default function AppointmentCalendar({
                                             <button
                                                 type="button"
                                                 onClick={() => setShowModal(false)}
-                                                className="flex-1 px-4 py-2 border rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800"
+                                                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                             >
                                                 Tutup
                                             </button>
                                             <button
                                                 type="submit"
                                                 disabled={!selectedSlot || booking}
-                                                className="flex-1 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50 inline-flex items-center justify-center gap-1"
+                                                className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                             >
                                                 <IconPlus size={16} />
-                                                {booking ? 'Memproses...' : 'Booking Sekarang'}
+                                                {booking ? 'Memproses...' : 'Buat Booking'}
                                             </button>
                                         </div>
                                     </form>

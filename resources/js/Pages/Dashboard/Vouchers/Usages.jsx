@@ -30,76 +30,78 @@ export default function Usages() {
             <Head title={`Pemakaian Voucher: ${voucher.code || ''}`} />
 
             <div className="space-y-6">
-                <div className="flex items-center gap-3">
-                    <Link href={route('vouchers.index')} className="inline-flex items-center gap-2 text-sm text-slate-600 hover:underline">
+                <div>
+                    <Link href={route('vouchers.index')} className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50">
                         <IconChevronLeft size={18} /> Kembali ke Voucher
                     </Link>
-                    <h1 className="text-2xl font-bold">Riwayat Pemakaian: {voucher.code}</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Riwayat Pemakaian: {voucher.code}</h1>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Transaksi yang memakai voucher ini, beserta nilai diskonnya.</p>
                 </div>
 
-                <div className="rounded-xl border bg-white p-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-4 gap-3">
                         <div>
-                            <label className="text-xs font-semibold">Cari</label>
+                            <label htmlFor="usage-q" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Cari</label>
                             <div className="relative">
-                                <input value={q} onChange={(e) => setQ(e.target.value)} className="w-full h-9 px-3 rounded-lg border" placeholder="cari metadata atau jumlah" />
-                                <IconSearch className="absolute right-2 top-2 text-slate-400" size={16} />
+                                <input id="usage-q" value={q} onChange={(e) => setQ(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="Cari data tambahan atau jumlah" />
+                                <IconSearch className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" size={16} />
                             </div>
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold">ID Pelanggan</label>
-                            <input value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="w-full h-9 px-3 rounded-lg border" placeholder="customer id" />
+                            <label htmlFor="usage-customer" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">ID Pelanggan</label>
+                            <input id="usage-customer" value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="ID pelanggan" />
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold">Sumber</label>
-                            <input value={sourceType} onChange={(e) => setSourceType(e.target.value)} className="w-full h-9 px-3 rounded-lg border" placeholder="App\\Models\\PartSale" />
+                            <label htmlFor="usage-source" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Sumber</label>
+                            <input id="usage-source" value={sourceType} onChange={(e) => setSourceType(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="App\\Models\\PartSale" />
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold">Dari</label>
-                            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-full h-9 px-3 rounded-lg border" />
+                            <label htmlFor="usage-from" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Dari</label>
+                            <input id="usage-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold">Sampai</label>
-                            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-full h-9 px-3 rounded-lg border" />
+                            <label htmlFor="usage-to" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Sampai</label>
+                            <input id="usage-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
 
                         <div className="flex items-end gap-2">
-                            <button type="submit" className="h-9 px-3 rounded-lg bg-primary-600 text-white">Filter</button>
-                            <a href={route('vouchers.usages.export', { voucher: voucher.id, q, customer_id: customerId, source_type: sourceType, from, to })} className="h-9 px-3 rounded-lg bg-slate-200 text-slate-700 flex items-center">Export CSV</a>
+                            <button type="submit" className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">Terapkan</button>
+                            <button type="button" onClick={() => applyFilter({ q: '', customer_id: '', source_type: '', from: '', to: '' })} className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Reset</button>
+                            <a href={route('vouchers.usages.export', { voucher: voucher.id, q, customer_id: customerId, source_type: sourceType, from, to })} className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Ekspor CSV</a>
                         </div>
                     </form>
                 </div>
 
-                <div className="rounded-xl border bg-white">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="overflow-x-auto">
                         <table className="min-w-full text-sm">
-                            <thead className="bg-slate-50">
+                            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                 <tr>
                                     <th scope="col" className="px-4 py-3 text-left font-semibold">Waktu</th>
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Customer</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Pelanggan</th>
                                     <th scope="col" className="px-4 py-3 text-left font-semibold">Sumber</th>
                                     <th scope="col" className="px-4 py-3 text-left font-semibold">ID Sumber</th>
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Diskon</th>
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Metadata</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Diskon</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Data Tambahan</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y">
+                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                 {usages.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="px-4 py-6 text-center text-slate-500">Belum ada pemakaian untuk voucher ini.</td>
+                                        <td colSpan={6} className="px-4 py-6 text-center text-slate-500 dark:text-slate-400">Belum ada pemakaian untuk voucher ini pada filter yang dipilih.</td>
                                     </tr>
                                 ) : (
                                     usages.data.map((u) => (
-                                        <tr key={u.id}>
+                                        <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                             <td className="px-4 py-3">{u.used_at}</td>
                                             <td className="px-4 py-3">{u.customer ? u.customer.name : '-'}</td>
                                             <td className="px-4 py-3">{u.source_type}</td>
                                             <td className="px-4 py-3">{u.source_id}</td>
-                                            <td className="px-4 py-3">Rp {Number(u.discount_amount || 0).toLocaleString('id-ID')}</td>
+                                            <td className="px-4 py-3 text-right font-semibold tabular-nums">Rp {Number(u.discount_amount || 0).toLocaleString('id-ID')}</td>
                                             <td className="px-4 py-3"><pre className="text-xs whitespace-pre-wrap">{JSON.stringify(u.metadata || {}, null, 2)}</pre></td>
                                         </tr>
                                     ))
@@ -108,11 +110,11 @@ export default function Usages() {
                         </table>
                     </div>
 
-                    <div className="p-4 border-t flex items-center justify-between">
-                        <div className="text-xs text-slate-600">Menampilkan {usages.from || 0} - {usages.to || 0} dari {usages.total || 0}</div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4 dark:border-slate-800">
+                        <div className="text-sm text-slate-500 dark:text-slate-400">Menampilkan {usages.from || 0} - {usages.to || 0} dari {usages.total || 0}</div>
                         <div>
                             {usages.links && usages.links.map((l, idx) => (
-                                <Link key={idx} href={l.url || '#'} dangerouslySetInnerHTML={{ __html: l.label }} className={`px-2 py-1 rounded ml-1 ${l.active ? 'bg-primary-600 text-white' : 'text-slate-700 border'}`} />
+                                <Link key={idx} href={l.url || '#'} dangerouslySetInnerHTML={{ __html: l.label }} className={`ml-1 inline-flex min-h-10 items-center rounded-lg px-3 py-1 text-sm font-medium ${l.active ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'}`} />
                             ))}
                         </div>
                     </div>

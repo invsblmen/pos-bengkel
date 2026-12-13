@@ -32,26 +32,25 @@ export default function Edit({ supplier }) {
             <Head title="Edit Supplier" />
 
             <div className="space-y-6">
-                {/* Header with Gradient */}
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700 p-8 shadow-lg">
-                    <div className="absolute right-0 top-0 h-64 w-64 -translate-y-1/3 translate-x-1/3 rounded-full bg-white/10"></div>
-                    <div className="relative flex items-center justify-between">
+                {/* Header */}
+                <div>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="flex items-center gap-4">
-                            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20">
-                                <IconTruck size={32} className="text-white" />
+                            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                <IconTruck size={24} />
                             </div>
                             <div>
-                                <h1 className="text-3xl font-bold text-white">
+                                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                                     Edit Supplier
                                 </h1>
-                                <p className="mt-1 text-sm text-white/80">
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                     {supplier.name}
                                 </p>
                             </div>
                         </div>
                         <Link
                             href={route('suppliers.index')}
-                            className="inline-flex items-center gap-2 rounded-xl bg-white/20 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/30"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconArrowLeft size={18} />
                             Kembali
@@ -62,14 +61,14 @@ export default function Edit({ supplier }) {
                 {/* Form */}
                 <form onSubmit={submit} className="space-y-6">
                     {/* Informasi Dasar */}
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-                        <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-700 dark:bg-slate-800/50">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/50">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/50">
-                                    <IconInfoCircle size={20} className="text-primary-600 dark:text-primary-400" />
+                                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                    <IconInfoCircle size={20} />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
                                         Informasi Supplier
                                     </h3>
                                     <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -82,57 +81,60 @@ export default function Edit({ supplier }) {
                             <div className="grid gap-6 md:grid-cols-2">
                                 {/* Name */}
                                 <div className="md:col-span-2">
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    <label htmlFor="supplier-name" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Nama Supplier <span className="text-danger-600 dark:text-danger-400">*</span>
                                     </label>
                                     <input
                                         type="text"
+                                        id="supplier-name"
                                         value={data.name}
                                         onChange={(e) => setData('name', e.target.value)}
                                         placeholder="Masukkan nama supplier"
-                                        className={`w-full h-11 px-4 rounded-xl border ${
+                                        className={`h-10 w-full rounded-lg border px-3 ${
                                             errors.name
-                                                ? 'border-danger-500'
-                                                : 'border-slate-200 dark:border-slate-700'
-                                        } bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all`}
+                                                ? 'border-danger-500 dark:border-danger-500'
+                                                : 'border-slate-300 dark:border-slate-700'
+                                        } bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50`}
                                         required
                                     />
                                     {errors.name && (
-                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.name}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-300">{errors.name}</p>
                                     )}
                                 </div>
 
                                 {/* Email */}
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    <label htmlFor="supplier-email" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Email
                                     </label>
                                     <input
                                         type="email"
+                                        id="supplier-email"
                                         value={data.email}
                                         onChange={(e) => setData('email', e.target.value)}
                                         placeholder="email@supplier.com"
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.email && (
-                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.email}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-300">{errors.email}</p>
                                     )}
                                 </div>
 
-                                {/* Contact Person */}
+                                {/* Nama Kontak (PIC) */}
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Contact Person
+                                    <label htmlFor="supplier-contact" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                        Nama Kontak (PIC)
                                     </label>
                                     <input
                                         type="text"
+                                        id="supplier-contact"
                                         value={data.contact_person}
                                         onChange={(e) => setData('contact_person', e.target.value)}
                                         placeholder="Nama PIC"
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.contact_person && (
-                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.contact_person}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-300">{errors.contact_person}</p>
                                     )}
                                 </div>
                             </div>
@@ -140,14 +142,14 @@ export default function Edit({ supplier }) {
                     </div>
 
                     {/* Kontak */}
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-                        <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-700 dark:bg-slate-800/50">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/50">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-100 dark:bg-success-900/50">
-                                    <IconPhone size={20} className="text-success-600 dark:text-success-400" />
+                                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                    <IconPhone size={20} />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
                                         Informasi Kontak
                                     </h3>
                                     <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -158,32 +160,33 @@ export default function Edit({ supplier }) {
                         </div>
                         <div className="p-6">
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="supplier-phone" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Nomor Telepon
                                 </label>
                                 <input
                                     type="text"
+                                    id="supplier-phone"
                                     value={data.phone}
                                     onChange={(e) => setData('phone', e.target.value)}
                                     placeholder="08123456789"
-                                    className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                                 {errors.phone && (
-                                    <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.phone}</p>
+                                    <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-300">{errors.phone}</p>
                                 )}
                             </div>
                         </div>
                     </div>
 
                     {/* Alamat */}
-                    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-                        <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-700 dark:bg-slate-800/50">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/50">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/50">
-                                    <IconMapPin size={20} className="text-amber-600 dark:text-amber-400" />
+                                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                    <IconMapPin size={20} />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
                                         Alamat Supplier
                                     </h3>
                                     <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -193,35 +196,37 @@ export default function Edit({ supplier }) {
                             </div>
                         </div>
                         <div className="p-6">
+                            <label htmlFor="supplier-address" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Alamat</label>
                             <textarea
+                                id="supplier-address"
                                 value={data.address}
                                 onChange={(e) => setData('address', e.target.value)}
                                 rows="4"
                                 placeholder="Masukkan alamat lengkap supplier"
-                                className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all resize-none"
+                                className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                             {errors.address && (
-                                <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.address}</p>
+                                <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-300">{errors.address}</p>
                             )}
                         </div>
                     </div>
 
                     {/* Submit Buttons */}
-                    <div className="flex flex-col sm:flex-row gap-4 sticky bottom-0 bg-slate-50 dark:bg-slate-900 p-6 rounded-2xl shadow-lg ring-1 ring-slate-200 dark:ring-slate-700">
-                        <button
+                    <div className="sticky bottom-0 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end">
+
+                        <Link
+                            href={route('suppliers.index')}
+                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                            Batal
+                        </Link>                        <button
                             type="submit"
                             disabled={processing}
-                            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-600 to-primary-700 px-6 py-3.5 font-semibold text-white shadow-lg shadow-primary-500/30 transition hover:shadow-xl hover:shadow-primary-500/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconDeviceFloppy size={20} />
                             {processing ? 'Menyimpan...' : 'Simpan Perubahan'}
                         </button>
-                        <Link
-                            href={route('suppliers.index')}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-6 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
-                        >
-                            Batal
-                        </Link>
                     </div>
                 </form>
             </div>

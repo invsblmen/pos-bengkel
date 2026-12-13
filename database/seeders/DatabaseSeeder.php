@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             PartCategorySeeder::class,
             PartSeeder::class,
             VehicleSeeder::class,
+            VehicleTypeSeeder::class,
         ]);
     }
 }

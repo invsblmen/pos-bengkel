@@ -22,7 +22,7 @@ export default function Search({ route: routeUrl, url, placeholder = 'Cari...', 
                     type="text"
                     value={data.search}
                     onChange={(e) => setData('search', e.target.value)}
-                    className="py-2 px-4 pr-11 block w-full rounded-lg text-sm border focus:outline-none focus:ring-0 focus:ring-slate-400 text-slate-700 bg-white border-slate-200 focus:border-slate-200 dark:focus:ring-slate-500 dark:focus:border-slate-800 dark:text-slate-200 dark:bg-slate-950 dark:border-slate-900"
+                    className="h-10 px-3.5 pr-11 block w-full rounded-lg text-sm border shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 text-slate-900 placeholder-slate-500 bg-white border-slate-300 dark:text-slate-50 dark:bg-slate-950 dark:border-slate-700 transition-colors"
                     placeholder={placeholder}
                 />
                 <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none pr-4">

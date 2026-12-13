@@ -8,24 +8,24 @@ import { toDisplayDate, todayLocalDate } from '@/Utils/datetime';
 import { formatCurrency } from '@/Utils/format';
 
 const statusColors = {
-    pending: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-    ordered: 'bg-blue-100 text-blue-700 border-blue-200',
-    received: 'bg-green-100 text-green-700 border-green-200',
-    cancelled: 'bg-red-100 text-red-700 border-red-200',
+    pending: 'bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800',
+    ordered: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-800',
+    received: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800',
+    cancelled: 'bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800',
 };
 
 const statusLabels = {
-    pending: 'Pending',
-    ordered: 'Ordered',
-    received: 'Received',
-    cancelled: 'Cancelled',
+    pending: 'Menunggu',
+    ordered: 'Dipesan',
+    received: 'Diterima',
+    cancelled: 'Dibatalkan',
 };
 
 const getPaymentBadge = (status) => {
     const badges = {
-        paid: { color: 'bg-green-100 text-green-700 border-green-200', label: '✓ Lunas' },
-        partial: { color: 'bg-blue-100 text-blue-700 border-blue-200', label: '◐ Sebagian' },
-        unpaid: { color: 'bg-slate-100 text-slate-700 border-slate-200', label: '○ Belum Bayar' },
+        paid: { color: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800', label: 'Lunas' },
+        partial: { color: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-800', label: 'Sebagian' },
+        unpaid: { color: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Belum Bayar' },
     };
     return badges[status] || badges.unpaid;
 };
@@ -163,31 +163,34 @@ export default function Show({ purchase, cashDenominations = [] }) {
     return (
         <>
             <div className="print:hidden">
-                <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6">
+                <div className="min-h-screen -m-6 p-4 sm:p-5 lg:p-6">
                     <div className="space-y-6">
 
-                        {/* Header Card */}
-                        <div className="bg-gradient-to-r from-amber-600 to-amber-700 dark:from-amber-700 dark:to-amber-800 rounded-2xl shadow-sm">
+                        {/* Header halaman */}
+                        <div className="rounded-xl shadow-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                             <div className="px-6 py-5">
                                 <div className="flex flex-wrap justify-between items-start gap-4">
                                     <div className="flex items-start gap-4">
                                         <button
+                                            type="button"
+                                            aria-label="Kembali"
+                                            title="Kembali"
                                             onClick={() => router.visit(route('part-purchases.index'))}
-                                            className="flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 hover:scale-105"
+                                            className="flex items-center justify-center flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors duration-150"
                                         >
                                             <IconArrowLeft size={22} />
                                         </button>
-                                        <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center">
-                                            <IconReceipt size={28} className="text-white" />
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
+                                            <IconReceipt size={24} className="text-slate-600 dark:text-slate-300" />
                                         </div>
                                         <div>
-                                            <div className="text-sm font-medium text-amber-100 mb-1">Pembelian Sparepart</div>
-                                            <h1 className="text-3xl font-bold text-white mb-2">{purchase.purchase_number}</h1>
+                                            <div className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Pembelian Sparepart</div>
+                                            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 mb-2">{purchase.purchase_number}</h1>
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium border ${statusColors[purchase.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+                                                <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-sm font-semibold ${statusColors[purchase.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                                                     {statusLabels[purchase.status] || purchase.status}
                                                 </span>
-                                                <span className="text-amber-100 text-sm">
+                                                <span className="text-slate-500 dark:text-slate-400 text-sm">
                                                     {formatDate(purchase.purchase_date)}
                                                 </span>
                                             </div>
@@ -196,7 +199,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     <div className="flex gap-2">
                                         <Link
                                             href={route('part-purchases.print', purchase.id)}
-                                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all duration-200 border border-white/20"
+                                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-colors duration-150"
                                         >
                                             <IconPrinter size={18} />
                                             <span>Cetak</span>
@@ -204,7 +207,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                         {(purchase.status === 'pending' || purchase.status === 'ordered') && (
                                             <Link
                                                 href={route('part-purchases.edit', purchase.id)}
-                                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all duration-200 border border-white/20"
+                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-colors duration-150"
                                             >
                                                 <IconEdit size={18} />
                                                 <span>Edit</span>
@@ -213,7 +216,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                         {canChangeStatus() && (
                                             <button
                                                 onClick={() => setShowStatusModal(true)}
-                                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-amber-600 hover:bg-white/90 font-medium transition-all duration-200 shadow-lg"
+                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white font-medium transition-colors duration-150 shadow-sm"
                                             >
                                                 Ubah Status
                                             </button>
@@ -225,52 +228,52 @@ export default function Show({ purchase, cashDenominations = [] }) {
 
                         {/* Langkah Berikutnya */}
                         {purchase.status === 'cancelled' ? (
-                            <div className="rounded-2xl border border-red-200 bg-red-50 p-5 dark:border-red-900/40 dark:bg-red-950/20">
-                                <p className="text-sm font-semibold text-red-800 dark:text-red-300">Pembelian dibatalkan</p>
-                                <p className="mt-1 text-sm text-red-700/80 dark:text-red-300/80">Pembelian ini sudah dibatalkan dan tidak dapat diubah atau dibayar lagi.</p>
+                            <div className="rounded-xl border border-danger-200 bg-danger-50 p-5 dark:border-danger-800 dark:bg-danger-950/40">
+                                <p className="text-sm font-semibold text-danger-800 dark:text-danger-300">Pembelian dibatalkan</p>
+                                <p className="mt-1 text-sm text-danger-800 dark:text-danger-300">Pembelian ini sudah dibatalkan dan tidak dapat diubah atau dibayar lagi.</p>
                             </div>
                         ) : purchase.status !== 'received' ? (
-                            <div className="rounded-2xl border border-sky-200 bg-sky-50 p-5 dark:border-sky-900/40 dark:bg-sky-950/20">
-                                <p className="text-sm font-semibold text-sky-900 dark:text-sky-200">Langkah berikutnya: tandai barang diterima</p>
-                                <p className="mt-1 text-sm text-sky-800/80 dark:text-sky-300/80">
-                                    Setelah barang datang dan dicek, ubah status menjadi <strong>Received</strong> lewat tombol Ubah Status di atas, stok sparepart bertambah otomatis.
-                                    {(purchase.remaining_amount || 0) > 0 && <> Pembayaran sebesar {formatCurrency(purchase.remaining_amount)} juga masih outstanding dan bisa dicatat di bagian Pembayaran di bawah.</>}
+                            <div className="rounded-xl border border-primary-200 bg-primary-50 p-5 dark:border-primary-800 dark:bg-primary-950/40">
+                                <p className="text-sm font-semibold text-primary-900 dark:text-primary-300">Langkah berikutnya: tandai barang diterima</p>
+                                <p className="mt-1 text-sm text-primary-800 dark:text-primary-300">
+                                    Setelah barang datang dan dicek, ubah status menjadi <strong>Diterima</strong> lewat tombol Ubah Status di atas, stok sparepart bertambah otomatis.
+                                    {(purchase.remaining_amount || 0) > 0 && <> Pembayaran sebesar {formatCurrency(purchase.remaining_amount)} juga masih belum dibayar dan bisa dicatat di bagian Pembayaran di bawah.</>}
                                 </p>
                             </div>
                         ) : (purchase.remaining_amount || 0) > 0 ? (
-                            <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/40 dark:bg-amber-950/20 md:flex-row md:items-center md:justify-between">
+                            <div className="flex flex-col gap-3 rounded-xl border border-warning-200 bg-warning-50 p-5 dark:border-warning-800 dark:bg-warning-950/40 md:flex-row md:items-center md:justify-between">
                                 <div>
-                                    <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">Langkah berikutnya: selesaikan pembayaran</p>
-                                    <p className="mt-1 text-sm text-amber-800/80 dark:text-amber-300/80">
+                                    <p className="text-sm font-semibold text-warning-900 dark:text-warning-300">Langkah berikutnya: selesaikan pembayaran</p>
+                                    <p className="mt-1 text-sm text-warning-800 dark:text-warning-300">
                                         Barang sudah diterima. Sisa pembayaran <strong>{formatCurrency(purchase.remaining_amount)}</strong> belum dibayar, catat lewat bagian Pembayaran di bawah.
                                     </p>
                                 </div>
                                 <button
                                     onClick={() => setShowPaymentModal(true)}
-                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-700"
+                                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     <IconCreditCard size={16} />
                                     Catat Pembayaran
                                 </button>
                             </div>
                         ) : (
-                            <div className="rounded-2xl border border-success-200 bg-success-50 p-5 dark:border-success-900/40 dark:bg-success-950/20">
-                                <p className="text-sm font-semibold text-success-800 dark:text-success-300">✓ Selesai</p>
-                                <p className="mt-1 text-sm text-success-700/80 dark:text-success-300/80">Barang sudah diterima dan pembayaran lunas. Tidak ada tindakan lanjutan untuk pembelian ini.</p>
+                            <div className="rounded-xl border border-success-200 bg-success-50 p-5 dark:border-success-800 dark:bg-success-950/40">
+                                <p className="text-sm font-semibold text-success-800 dark:text-success-300">Selesai</p>
+                                <p className="mt-1 text-sm text-success-800 dark:text-success-300">Barang sudah diterima dan pembayaran lunas. Tidak ada tindakan lanjutan untuk pembelian ini.</p>
                             </div>
                         )}
 
-                        {/* Purchase Info Grid */}
+                        {/* Ringkasan supplier, pengiriman, total */}
                         <div className="grid md:grid-cols-3 gap-6">
-                            {/* Supplier Info */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
+                            {/* Supplier */}
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
                                 <div className="flex items-start gap-4">
-                                    <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0">
-                                        <IconTruck size={24} className="text-blue-600 dark:text-blue-400" />
+                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800">
+                                        <IconTruck size={24} className="text-slate-600 dark:text-slate-300" />
                                     </div>
                                     <div className="flex-1">
                                         <div className="text-sm text-slate-500 dark:text-slate-400 mb-1">Supplier</div>
-                                        <div className="font-bold text-lg text-slate-900 dark:text-white mb-1">{purchase.supplier?.name || '-'}</div>
+                                        <div className="mb-1 text-lg font-semibold text-slate-900 dark:text-slate-50">{purchase.supplier?.name || '-'}</div>
                                         {purchase.supplier?.phone && (
                                             <div className="text-sm text-slate-600 dark:text-slate-400">{purchase.supplier.phone}</div>
                                         )}
@@ -281,25 +284,25 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 </div>
                             </div>
 
-                            {/* Delivery Info */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
+                            {/* Pengiriman */}
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
                                 <div className="flex items-start gap-4">
-                                    <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center flex-shrink-0">
-                                        <IconCalendar size={24} className="text-amber-600 dark:text-amber-400" />
+                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800">
+                                        <IconCalendar size={24} className="text-slate-600 dark:text-slate-300" />
                                     </div>
                                     <div className="flex-1">
                                         <div className="text-sm text-slate-500 dark:text-slate-400 mb-1">Pengiriman</div>
                                         <div className="space-y-2">
                                             <div>
-                                                <div className="text-xs text-slate-500">Perkiraan</div>
-                                                <div className="font-semibold text-slate-900 dark:text-white">
+                                                <div className="text-xs text-slate-500 dark:text-slate-400">Perkiraan</div>
+                                                <div className="font-semibold text-slate-900 dark:text-slate-50">
                                                     {formatDate(purchase.expected_delivery_date)}
                                                 </div>
                                             </div>
                                             {purchase.actual_delivery_date && (
                                                 <div>
-                                                    <div className="text-xs text-slate-500">Aktual</div>
-                                                    <div className="font-semibold text-green-600">
+                                                    <div className="text-xs text-slate-500 dark:text-slate-400">Aktual</div>
+                                                    <div className="font-semibold text-success-700 dark:text-success-300">
                                                         {formatDate(purchase.actual_delivery_date)}
                                                     </div>
                                                 </div>
@@ -309,15 +312,15 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 </div>
                             </div>
 
-                            {/* Total Amount */}
-                            <div className="bg-gradient-to-br from-success-500 to-teal-600 rounded-2xl p-6 text-white shadow-sm">
+                            {/* Total */}
+                            <div className="rounded-xl p-6 shadow-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                                 <div className="flex items-start gap-4">
-                                    <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
-                                        <IconCurrencyDollar size={24} className="text-white" />
+                                    <div className="w-12 h-12 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 flex items-center justify-center flex-shrink-0">
+                                        <IconCurrencyDollar size={24} className="text-slate-600 dark:text-slate-300" />
                                     </div>
                                     <div className="flex-1">
-                                        <div className="text-sm text-white/80 mb-1">Grand Total</div>
-                                        <div className="text-2xl font-bold">
+                                        <div className="text-sm text-slate-500 dark:text-slate-400 mb-1">Total Keseluruhan</div>
+                                        <div className="text-2xl font-semibold tracking-tight tabular-nums">
                                             {formatCurrency(purchase.grand_total || purchase.total_amount)}
                                         </div>
                                     </div>
@@ -325,11 +328,11 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             </div>
                         </div>
 
-                        {/* Payment Status Card */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
+                        {/* Pembayaran */}
+                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Pembayaran</h2>
-                                <span className={`inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold border ${getPaymentBadge(purchase.payment_status).color}`}>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Pembayaran</h2>
+                                <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-sm font-semibold ${getPaymentBadge(purchase.payment_status).color}`}>
                                     {getPaymentBadge(purchase.payment_status).label}
                                 </span>
                             </div>
@@ -339,11 +342,11 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     <span className="text-slate-500 dark:text-slate-400">
                                         Terbayar {formatCurrency(purchase.paid_amount || 0)} dari {formatCurrency(purchase.grand_total || purchase.total_amount)}
                                     </span>
-                                    <span className="font-semibold text-slate-900 dark:text-white">{paymentProgress}%</span>
+                                    <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{paymentProgress}%</span>
                                 </div>
                                 <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                                     <div
-                                        className={`h-full rounded-full transition-all ${paymentProgress >= 100 ? 'bg-success-500' : 'bg-sky-500'}`}
+                                        className={`h-full rounded-full transition-colors ${paymentProgress >= 100 ? 'bg-success-500' : 'bg-primary-500'}`}
                                         style={{ width: `${paymentProgress}%` }}
                                     />
                                 </div>
@@ -352,11 +355,11 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             <div className="mt-5 grid md:grid-cols-2 gap-6">
                                 <div className="flex flex-col items-start gap-2">
                                     <div className="text-sm text-slate-500 dark:text-slate-400 font-medium">Metode Pembayaran</div>
-                                    <div className="text-base font-semibold text-slate-900 dark:text-white">
+                                    <div className="text-base font-semibold text-slate-900 dark:text-slate-50">
                                         {purchase.payment_method ? (
                                             <span className="capitalize">{purchase.payment_method}</span>
                                         ) : (
-                                            <span className="text-slate-400 italic">-</span>
+                                            <span className="text-slate-500 dark:text-slate-400">-</span>
                                         )}
                                     </div>
                                 </div>
@@ -364,11 +367,11 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 <div className="space-y-2">
                                     <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800">
                                         <span className="text-sm text-slate-500 dark:text-slate-400">Sudah Dibayar</span>
-                                        <span className="font-semibold text-green-600">{formatCurrency(purchase.paid_amount || 0)}</span>
+                                        <span className="font-semibold text-success-700 dark:text-success-300">{formatCurrency(purchase.paid_amount || 0)}</span>
                                     </div>
                                     <div className="flex justify-between items-center py-2">
                                         <span className="text-sm text-slate-500 dark:text-slate-400">Sisa Pembayaran</span>
-                                        <span className={`font-semibold ${(purchase.remaining_amount || 0) > 0 ? 'text-orange-600' : 'text-green-600'}`}>
+                                        <span className={`font-semibold tabular-nums ${(purchase.remaining_amount || 0) > 0 ? 'text-warning-700 dark:text-warning-300' : 'text-success-700 dark:text-success-300'}`}>
                                             {formatCurrency(purchase.remaining_amount || 0)}
                                         </span>
                                     </div>
@@ -383,7 +386,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     <button
                                         type="button"
                                         onClick={() => setShowPaymentModal(true)}
-                                        className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700"
+                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         <IconCreditCard size={16} />
                                         Bayar ke Supplier
@@ -392,25 +395,25 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             )}
                         </div>
 
-                        {/* Items */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-                            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border-b border-slate-200 dark:border-slate-700">
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Item Pembelian</h2>
-                                <span className="rounded-full bg-slate-200/70 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                        {/* Item */}
+                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Item Pembelian</h2>
+                                <span className="rounded-md bg-slate-200/70 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
                                     {purchase.details?.length || 0} item
                                 </span>
                             </div>
                             <div className="overflow-x-auto">
-                                <table className="w-full">
+                                <table className="w-full tabular-nums">
                                     <thead>
                                         <tr className="border-b border-slate-100 dark:border-slate-800">
-                                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">No</th>
-                                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Part</th>
-                                            <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Qty</th>
-                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Harga Satuan</th>
-                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Subtotal</th>
-                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Diskon</th>
-                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total</th>
+                                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">No</th>
+                                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Sparepart</th>
+                                            <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Jumlah</th>
+                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Harga Satuan</th>
+                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Subtotal</th>
+                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Diskon</th>
+                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Total</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -418,13 +421,13 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                             <tr key={detail.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                                 <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{idx + 1}</td>
                                                 <td className="px-6 py-4">
-                                                    <div className="text-sm font-semibold text-slate-900 dark:text-white">{detail.part?.name || '-'}</div>
-                                                    <div className="text-xs text-slate-500">
+                                                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">{detail.part?.name || '-'}</div>
+                                                    <div className="text-xs text-slate-500 dark:text-slate-400">
                                                         Kode: {detail.part?.part_number || '-'}
                                                         {detail.part?.category && ` | ${detail.part.category.name}`}
                                                     </div>
                                                     {detail.discount_type && detail.discount_type !== 'none' && (
-                                                        <div className="text-xs text-slate-500 mt-0.5">
+                                                        <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                                             Diskon: {detail.discount_type === 'percent' ? `${detail.discount_value}%` : `Rp ${new Intl.NumberFormat('id-ID').format(detail.discount_value)}`}
                                                         </div>
                                                     )}
@@ -434,12 +437,12 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                                 <td className="px-6 py-4 text-right text-sm text-slate-600 dark:text-slate-400">{formatCurrency(detail.subtotal)}</td>
                                                 <td className="px-6 py-4 text-right text-sm">
                                                     {(detail.discount_amount || 0) > 0 ? (
-                                                        <span className="text-red-600 font-medium">-{formatCurrency(detail.discount_amount)}</span>
+                                                        <span className="font-medium text-danger-700 dark:text-danger-300">-{formatCurrency(detail.discount_amount)}</span>
                                                     ) : (
-                                                        <span className="text-slate-400">-</span>
+                                                        <span className="text-slate-500">-</span>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4 text-right text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(detail.final_amount || detail.subtotal)}</td>
+                                                <td className="px-6 py-4 text-right text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(detail.final_amount || detail.subtotal)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -447,15 +450,15 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             </div>
                         </div>
 
-                        {/* Payment Summary & Notes */}
+                        {/* Ringkasan dan catatan */}
                         <div className="grid md:grid-cols-2 gap-6">
-                            {/* Payment Breakdown */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Ringkasan Pembayaran</h2>
+                            {/* Ringkasan pembayaran */}
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">Ringkasan Pembayaran</h2>
                                 <div className="space-y-2">
                                     <div className="flex justify-between text-sm">
                                         <span className="text-slate-500 dark:text-slate-400">Subtotal</span>
-                                        <span className="font-medium text-slate-900 dark:text-white">{formatCurrency(purchase.total_amount)}</span>
+                                        <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.total_amount)}</span>
                                     </div>
 
                                     {purchase.discount_amount > 0 && (
@@ -463,7 +466,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                             <span className="text-slate-500 dark:text-slate-400">
                                                 Diskon {purchase.discount_type === 'percent' ? `(${purchase.discount_value}%)` : '(Tetap)'}
                                             </span>
-                                            <span className="font-medium text-red-600">-{formatCurrency(purchase.discount_amount)}</span>
+                                            <span className="font-medium tabular-nums text-danger-700 dark:text-danger-300">-{formatCurrency(purchase.discount_amount)}</span>
                                         </div>
                                     )}
 
@@ -472,53 +475,53 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                             <span className="text-slate-500 dark:text-slate-400">
                                                 Pajak {purchase.tax_type === 'percent' ? `(${purchase.tax_value}%)` : '(Tetap)'}
                                             </span>
-                                            <span className="font-medium text-green-600">+{formatCurrency(purchase.tax_amount)}</span>
+                                            <span className="font-medium tabular-nums text-success-700 dark:text-success-300">+{formatCurrency(purchase.tax_amount)}</span>
                                         </div>
                                     )}
 
                                     {roundingAdjustment !== 0 && (
                                         <div className="flex justify-between text-sm border-t border-slate-100 dark:border-slate-800 pt-2">
                                             <span className="text-slate-500 dark:text-slate-400">Pembulatan</span>
-                                            <span className={`font-medium ${roundingAdjustment > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                            <span className={`font-medium tabular-nums ${roundingAdjustment > 0 ? 'text-success-700 dark:text-success-300' : 'text-danger-700 dark:text-danger-300'}`}>
                                                 {roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}
                                             </span>
                                         </div>
                                     )}
 
-                                    <div className="flex justify-between border-t-2 border-slate-200 dark:border-slate-700 pt-2">
-                                        <span className="text-sm text-slate-700 dark:text-slate-300 font-semibold">Grand Total</span>
-                                        <span className="text-2xl font-bold text-primary-600">{formatCurrency(purchase.grand_total || purchase.total_amount)}</span>
+                                    <div className="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2">
+                                        <span className="text-sm text-slate-700 dark:text-slate-300 font-semibold">Total Keseluruhan</span>
+                                        <span className="text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.grand_total || purchase.total_amount)}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Notes & References */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Catatan & Referensi</h2>
+                            {/* Catatan dan referensi */}
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">Catatan dan Referensi</h2>
                                 {hasReferences && (
                                     <div className="mb-4 grid gap-3 sm:grid-cols-2">
                                         {purchaseReferences.billingNumber && (
                                             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
-                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Billing</div>
-                                                <div className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-white">{purchaseReferences.billingNumber}</div>
+                                                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Billing</div>
+                                                <div className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-slate-50">{purchaseReferences.billingNumber}</div>
                                             </div>
                                         )}
                                         {purchaseReferences.psNumber && (
                                             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
-                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">PS</div>
-                                                <div className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-white">{purchaseReferences.psNumber}</div>
+                                                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">PS</div>
+                                                <div className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-slate-50">{purchaseReferences.psNumber}</div>
                                             </div>
                                         )}
                                         {purchaseReferences.spgId && (
                                             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
-                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">SPG (idBilling)</div>
-                                                <div className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-white">{purchaseReferences.spgId}</div>
+                                                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">SPG (idBilling)</div>
+                                                <div className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-slate-50">{purchaseReferences.spgId}</div>
                                             </div>
                                         )}
                                         {purchaseReferences.suratJalan && (
                                             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
-                                                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Surat Jalan</div>
-                                                <div className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-white">{purchaseReferences.suratJalan}</div>
+                                                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Surat Jalan</div>
+                                                <div className="mt-0.5 break-all text-sm font-semibold text-slate-900 dark:text-slate-50">{purchaseReferences.suratJalan}</div>
                                             </div>
                                         )}
                                     </div>
@@ -528,7 +531,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                         <p className="text-sm text-slate-700 dark:text-slate-300">{purchase.notes}</p>
                                     </div>
                                 ) : !purchase.notes ? (
-                                    <div className="text-sm text-slate-500 dark:text-slate-400 italic">Tidak ada catatan</div>
+                                    <div className="text-sm text-slate-500 dark:text-slate-400">Tidak ada catatan</div>
                                 ) : null}
                             </div>
                         </div>
@@ -536,51 +539,53 @@ export default function Show({ purchase, cashDenominations = [] }) {
                     </div>
                 </div>
 
-                {/* Status Update Modal */}
+                {/* Modal ubah status */}
                 <Modal show={showStatusModal} onClose={() => setShowStatusModal(false)} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full">
-                            <div className="p-6 border-b border-slate-200">
-                                <h3 className="text-lg font-semibold">Ubah Status Pembelian</h3>
+                        <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+                            <div className="border-b border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-800">
+                                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Ubah Status Pembelian</h3>
                             </div>
                             <div className="p-6 space-y-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    <label htmlFor="purchase-new-status" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                         Status Baru
                                     </label>
                                     <select
+                                        id="purchase-new-status"
                                         value={newStatus}
                                         onChange={(e) => setNewStatus(e.target.value)}
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     >
-                                        <option value="pending">Pending</option>
-                                        <option value="ordered">Ordered</option>
-                                        <option value="received">Received</option>
-                                        <option value="cancelled">Cancelled</option>
+                                        <option value="pending">Menunggu</option>
+                                        <option value="ordered">Dipesan</option>
+                                        <option value="received">Diterima</option>
+                                        <option value="cancelled">Dibatalkan</option>
                                     </select>
                                 </div>
                                 {newStatus === 'received' && (
                                     <div>
-                                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                        <label htmlFor="purchase-actual-delivery" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                             Tanggal Penerimaan Aktual
                                         </label>
                                         <input
+                                            id="purchase-actual-delivery"
                                             type="date"
                                             value={actualDeliveryDate}
                                             onChange={(e) => setActualDeliveryDate(e.target.value)}
-                                            className="w-full h-11 px-4 rounded-xl border border-slate-200"
+                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         />
-                                        <p className="text-xs text-slate-500 mt-1">
-                                            Saat status diubah menjadi "Received", stok sparepart diperbarui otomatis.
+                                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                            Saat status diubah menjadi "Diterima", stok sparepart diperbarui otomatis.
                                         </p>
                                     </div>
                                 )}
                             </div>
-                            <div className="p-6 border-t border-slate-200 flex justify-end gap-3">
+                            <div className="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900/60">
                                 <button
                                     type="button"
                                     onClick={() => setShowStatusModal(false)}
                                     disabled={updating}
-                                    className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50"
+                                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                 >
                                     Batal
                                 </button>
@@ -588,7 +593,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     type="button"
                                     onClick={updateStatus}
                                     disabled={updating}
-                                    className="px-4 py-2 rounded-xl bg-primary-500 text-white hover:bg-primary-600 transition-colors disabled:opacity-50"
+                                    className="min-h-10 rounded-lg px-4 py-2 font-medium text-white shadow-sm transition-colors disabled:opacity-50 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     {updating ? 'Menyimpan...' : 'Simpan Status'}
                                 </button>
@@ -612,7 +617,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
             />
             </div>
 
-            {/* Print-Only Invoice Layout */}
+            {/* Invoice cetak */}
             <div className="hidden print:block">
                 <div className="min-h-screen bg-white p-0">
                     <div className="max-w-4xl mx-auto">
@@ -622,11 +627,11 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     <div>
                                         <div className="flex items-center gap-2 mb-2">
                                             <IconReceipt size={22} className="text-slate-700" />
-                                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                                Purchase Invoice
+                                            <span className="text-sm font-medium text-slate-500">
+                                                Invoice Pembelian
                                             </span>
                                         </div>
-                                        <p className="text-2xl font-bold text-slate-900">
+                                        <p className="text-2xl font-semibold tracking-tight text-slate-900">
                                             {purchase.purchase_number}
                                         </p>
                                         <p className="text-sm text-slate-600 mt-1">
@@ -634,7 +639,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusColors[purchase.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+                                        <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-md ${statusColors[purchase.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                                             {statusLabels[purchase.status] || purchase.status}
                                         </span>
                                     </div>
@@ -643,7 +648,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
 
                             <div className="grid md:grid-cols-2 gap-6 px-6 py-6 border-b border-slate-100">
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Supplier</p>
+                                    <p className="mb-2 text-xs font-medium text-slate-500">Supplier</p>
                                     <p className="text-base font-semibold text-slate-900">
                                         {purchase.supplier?.name || '-'}
                                     </p>
@@ -655,27 +660,27 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     )}
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Delivery</p>
+                                    <p className="mb-2 text-xs font-medium text-slate-500">Pengiriman</p>
                                     <p className="text-sm text-slate-700">
-                                        Expected: {formatDate(purchase.expected_delivery_date)}
+                                        Perkiraan: {formatDate(purchase.expected_delivery_date)}
                                     </p>
                                     {purchase.actual_delivery_date && (
                                         <p className="text-sm text-slate-700">
-                                            Actual: {formatDate(purchase.actual_delivery_date)}
+                                            Aktual: {formatDate(purchase.actual_delivery_date)}
                                         </p>
                                     )}
                                 </div>
                             </div>
 
                             <div className="px-6 py-6">
-                                <table className="w-full text-sm">
+                                <table className="w-full text-sm tabular-nums">
                                     <thead>
                                         <tr className="border-b border-slate-100">
-                                            <th scope="col" className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Part</th>
-                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Harga</th>
-                                            <th scope="col" className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-400">Qty</th>
-                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Diskon</th>
-                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Total</th>
+                                            <th scope="col" className="pb-3 text-left text-xs font-semibold text-slate-500">Sparepart</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold text-slate-500">Harga</th>
+                                            <th scope="col" className="pb-3 text-center text-xs font-semibold text-slate-500">Jumlah</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold text-slate-500">Diskon</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold text-slate-500">Total</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
@@ -686,7 +691,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                                         {detail.part?.name || '-'}
                                                     </p>
                                                     {detail.part?.part_number && (
-                                                        <p className="text-xs text-slate-500">
+                                                        <p className="text-xs text-slate-500 dark:text-slate-400">
                                                             Kode: {detail.part.part_number}
                                                         </p>
                                                     )}
@@ -712,7 +717,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             </div>
 
                             <div className="bg-slate-50 px-6 py-6">
-                                <div className="max-w-xs ml-auto space-y-2 text-sm">
+                                <div className="ml-auto max-w-xs space-y-2 text-sm tabular-nums">
                                     <div className="flex justify-between text-slate-600">
                                         <span>Subtotal</span>
                                         <span>{formatCurrency(purchase.total_amount)}</span>
@@ -735,7 +740,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                             <span>{roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}</span>
                                         </div>
                                     )}
-                                    <div className="flex justify-between text-lg font-bold text-slate-900 pt-2 border-t border-slate-200">
+                                    <div className="flex justify-between text-lg font-semibold tabular-nums text-slate-900 pt-2 border-t border-slate-200">
                                         <span>Total</span>
                                         <span>{formatCurrency(purchase.grand_total || purchase.total_amount)}</span>
                                     </div>
@@ -744,13 +749,13 @@ export default function Show({ purchase, cashDenominations = [] }) {
 
                             {purchase.notes && (
                                 <div className="px-6 py-4 border-t border-slate-100">
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Catatan</p>
+                                    <p className="mb-2 text-xs font-medium text-slate-500">Catatan</p>
                                     <p className="text-sm text-slate-700">{purchase.notes}</p>
                                 </div>
                             )}
 
                             <div className="px-6 py-4 text-center border-t border-slate-100">
-                                <p className="text-xs text-slate-400 uppercase tracking-widest">
+                                <p className="text-xs text-slate-500">
                                     Dokumen Pembelian Sparepart
                                 </p>
                             </div>

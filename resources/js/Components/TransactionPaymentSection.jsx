@@ -46,9 +46,9 @@ export default function TransactionPaymentSection({
             : 'Kredit / Non-Tunai';
 
     return (
-        <div className="rounded-2xl border border-success-200 bg-success-50/70 p-5 shadow-sm dark:border-success-900/40 dark:bg-success-950/20">
+        <div className="rounded-xl border border-success-200 bg-success-50/70 p-5 shadow-sm dark:border-success-900/40 dark:bg-success-950/20">
             <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-600 text-white shadow-lg shadow-success-500/30">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-success-200 bg-success-50 text-success-700 dark:border-success-900 dark:bg-success-950/40 dark:text-success-400">
                     <IconReceipt size={20} />
                 </div>
                 <div>
@@ -58,7 +58,7 @@ export default function TransactionPaymentSection({
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl bg-white px-4 py-3 shadow-sm dark:bg-slate-950">
+                <div className="rounded-lg bg-white px-4 py-3 shadow-sm dark:bg-slate-950">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Metode Saat Ini</p>
                     <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                         {paymentMethod === 'cash' ? <IconCash size={16} /> : <IconCreditCard size={16} />}
@@ -71,7 +71,7 @@ export default function TransactionPaymentSection({
                     )}
                 </div>
 
-                <div className="rounded-xl bg-white px-4 py-3 shadow-sm dark:bg-slate-950">
+                <div className="rounded-lg bg-white px-4 py-3 shadow-sm dark:bg-slate-950">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Status Pembayaran</p>
                     <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                         <IconReceiptRefund size={16} />
@@ -91,7 +91,7 @@ export default function TransactionPaymentSection({
                 <button
                     type="button"
                     onClick={onOpenPaymentModal}
-                    className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700"
+                    className="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700"
                 >
                     <IconReceipt size={16} />
                     {isPay ? 'Bayar ke Supplier' : 'Terima Pembayaran'}

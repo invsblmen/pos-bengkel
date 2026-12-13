@@ -16,29 +16,29 @@ const normalizeFilters = (incoming = {}) => ({
 });
 
 const statusColors = {
-    pending: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-    ordered: 'bg-blue-100 text-blue-700 border-blue-200',
-    received: 'bg-green-100 text-green-700 border-green-200',
-    cancelled: 'bg-red-100 text-red-700 border-red-200',
+    pending: 'bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800',
+    ordered: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-800',
+    received: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800',
+    cancelled: 'bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800',
 };
 
 const statusLabels = {
-    pending: 'Pending',
-    ordered: 'Ordered',
-    received: 'Received',
-    cancelled: 'Cancelled',
+    pending: 'Menunggu',
+    ordered: 'Dipesan',
+    received: 'Diterima',
+    cancelled: 'Dibatalkan',
 };
 
 const paymentStatusColors = {
-    paid: 'bg-green-100 text-green-700 border-green-200',
-    partial: 'bg-blue-100 text-blue-700 border-blue-200',
-    unpaid: 'bg-slate-100 text-slate-700 border-slate-200',
+    paid: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800',
+    partial: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-800',
+    unpaid: 'bg-slate-100 text-slate-700 border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
 };
 
 const paymentStatusLabels = {
-    paid: '✓ Lunas',
-    partial: '◐ Sebagian',
-    unpaid: '○ Belum Bayar',
+    paid: 'Lunas',
+    partial: 'Sebagian',
+    unpaid: 'Belum Bayar',
 };
 
 export default function Index({ purchases, suppliers, filters }) {
@@ -91,23 +91,23 @@ export default function Index({ purchases, suppliers, filters }) {
 
     return (
         <>
-            <Head title="Part Purchases" />
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6">
-                {/* Hero Header */}
-                <div className="bg-gradient-to-r from-amber-600 to-amber-700 dark:from-amber-700 dark:to-amber-800 rounded-2xl shadow-sm mb-6">
+            <Head title="Pembelian Sparepart" />
+            <div className="min-h-screen -m-6 p-4 sm:p-5 lg:p-6">
+                {/* Header halaman */}
+                <div className="rounded-xl shadow-sm mb-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                     <div className="px-6 py-5">
                         <div className="flex items-center justify-between gap-6">
                             <div>
-                                <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                                    <IconTruck size={32} className="text-white/90" />
+                                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-3">
+                                    <IconTruck size={24} className="text-slate-500 dark:text-slate-400" />
                                     Pembelian Sparepart
                                 </h1>
-                                <p className="text-amber-100 mt-1">Kelola transaksi pembelian dari supplier</p>
+                                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola transaksi pembelian dari supplier</p>
                             </div>
                             <div className="hidden lg:flex items-center gap-4">
                                 <div className="text-right">
-                                    <p className="text-amber-100 text-sm font-medium">Total Pembelian</p>
-                                    <p className="text-3xl font-bold text-white">{liveItems.length}</p>
+                                    <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">Total Pembelian</p>
+                                    <p className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{liveItems.length}</p>
                                 </div>
                             </div>
                         </div>
@@ -115,16 +115,17 @@ export default function Index({ purchases, suppliers, filters }) {
                 </div>
 
                 <div className="space-y-6">
-                    {/* Controls */}
+                    {/* Kontrol tampilan dan filter */}
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div className="flex items-center gap-2 flex-wrap">
-                            {/* View Toggle */}
-                            <div className="inline-flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1 shadow-sm">
+                            {/* Toggle tampilan */}
+                            <div className="inline-flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-1 shadow-sm">
                                 <button
+                                    aria-pressed={viewMode === 'card'}
                                     onClick={() => setViewMode('card')}
-                                    className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                    className={`inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ${
                                         viewMode === 'card'
-                                            ? 'bg-amber-500 text-white shadow-md'
+                                            ? 'bg-slate-900 text-white shadow-sm dark:bg-slate-50 dark:text-slate-900'
                                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300'
                                     }`}
                                 >
@@ -132,10 +133,11 @@ export default function Index({ purchases, suppliers, filters }) {
                                     <span className="hidden sm:inline">Kartu</span>
                                 </button>
                                 <button
+                                    aria-pressed={viewMode === 'table'}
                                     onClick={() => setViewMode('table')}
-                                    className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                    className={`inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ${
                                         viewMode === 'table'
-                                            ? 'bg-amber-500 text-white shadow-md'
+                                            ? 'bg-slate-900 text-white shadow-sm dark:bg-slate-50 dark:text-slate-900'
                                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300'
                                     }`}
                                 >
@@ -145,48 +147,52 @@ export default function Index({ purchases, suppliers, filters }) {
                             </div>
 
                             <button
+                                type="button"
+                                aria-expanded={showFilters}
                                 onClick={() => setShowFilters(!showFilters)}
-                                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium transition-all duration-200 ${
+                                className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium shadow-sm transition-colors duration-150 ${
                                     showFilters || hasActiveFilters
-                                        ? "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 shadow-sm"
-                                        : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700"
+                                        ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+                                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                 }`}
                             >
                                 <IconFilter size={18} />
                                 <span>Filter</span>
-                                {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-amber-500"></span>}
+                                {hasActiveFilters && <span className="h-2 w-2 rounded-full bg-primary-500"></span>}
                             </button>
                         </div>
                         <Link
                             href={route('part-purchases.create')}
-                            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white inline-flex items-center gap-2 font-medium shadow-sm hover:shadow-md transition-all duration-200"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 font-medium text-white shadow-sm transition-colors duration-150 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconCirclePlus size={18} />
                             <span>Buat Pembelian</span>
                         </Link>
                     </div>
 
-                {/* Filters Panel */}
+                {/* Panel filter */}
                 {showFilters && (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm animate-slide-up">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm motion-safe:animate-slide-up">
                         <form onSubmit={applyFilters}>
                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Cari</label>
+                                    <label htmlFor="purchase-filter-q" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Cari</label>
                                     <input
                                         type="text"
-                                        placeholder="No pembelian, catatan..."
+                                        placeholder="Nomor pembelian atau catatan"
+                                        id="purchase-filter-q"
                                         value={filterData.q}
                                         onChange={(e) => handleChange('q', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm placeholder-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Supplier</label>
+                                    <label htmlFor="purchase-filter-supplier" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Supplier</label>
                                     <select
+                                        id="purchase-filter-supplier"
                                         value={filterData.supplier_id}
                                         onChange={(e) => handleChange('supplier_id', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
                                     >
                                         <option value="">Semua Supplier</option>
                                         {suppliers.map(s => (
@@ -195,50 +201,53 @@ export default function Index({ purchases, suppliers, filters }) {
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Status</label>
+                                    <label htmlFor="purchase-filter-status" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Status</label>
                                     <select
+                                        id="purchase-filter-status"
                                         value={filterData.status}
                                         onChange={(e) => handleChange('status', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
                                     >
                                         <option value="">Semua Status</option>
-                                        <option value="pending">Pending</option>
-                                        <option value="ordered">Ordered</option>
-                                        <option value="received">Received</option>
-                                        <option value="cancelled">Cancelled</option>
+                                        <option value="pending">Menunggu</option>
+                                        <option value="ordered">Dipesan</option>
+                                        <option value="received">Diterima</option>
+                                        <option value="cancelled">Dibatalkan</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Dari Tanggal</label>
+                                    <label htmlFor="purchase-filter-from" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Dari Tanggal</label>
                                     <input
                                         type="date"
+                                        id="purchase-filter-from"
                                         value={filterData.date_from}
                                         onChange={(e) => handleChange('date_from', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Sampai Tanggal</label>
+                                    <label htmlFor="purchase-filter-to" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Sampai Tanggal</label>
                                     <input
                                         type="date"
+                                        id="purchase-filter-to"
                                         value={filterData.date_to}
                                         onChange={(e) => handleChange('date_to', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
                                     />
                                 </div>
                                 <div className="flex items-end gap-2">
                                     <button
                                         type="submit"
-                                        className="flex-1 h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium shadow-md hover:shadow-lg transition-all duration-200"
+                                        className="flex-1 h-11 inline-flex items-center justify-center gap-2 rounded-lg font-medium shadow-sm hover:shadow-sm transition-colors duration-150 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50"
                                     >
                                         <IconSearch size={18} />
                                         <span>Cari</span>
                                     </button>
                                     {hasActiveFilters && (
-                                        <button aria-label="Reset filter"
+                                        <button aria-label="Atur ulang filter" title="Atur ulang filter"
                                             type="button"
                                             onClick={resetFilters}
-                                            className="h-11 px-4 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                                            className="h-11 px-4 inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                                         >
                                             <IconX size={18} />
                                         </button>
@@ -249,93 +258,93 @@ export default function Index({ purchases, suppliers, filters }) {
                     </div>
                 )}
 
-                {/* Purchase List */}
+                {/* Daftar pembelian */}
                 {liveItems && liveItems.length > 0 ? (
                     <>
-                        {/* Card View */}
+                        {/* Tampilan kartu */}
                         {viewMode === 'card' && (
                             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                                 {liveItems.map((p, idx) => (
-                                <div key={p.id} className="rounded-2xl border hover:shadow-xl transition-all duration-200 overflow-hidden shadow-lg bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-amber-300 dark:hover:border-amber-700">
-                                    {/* Card Header */}
-                                    <div className="bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-700 px-6 py-4">
+                                <div key={p.id} className="rounded-xl border hover:shadow-sm transition-colors duration-150 overflow-hidden shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-warning-300 dark:hover:border-warning-700">
+                                    {/* Kepala kartu */}
+                                    <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
-                                                    <IconReceipt size={20} className="text-white" />
+                                                <div className="w-10 h-10 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 flex items-center justify-center">
+                                                    <IconReceipt size={20} className="text-slate-600 dark:text-slate-300" />
                                                 </div>
                                                 <div>
-                                                    <div className="text-xs font-medium text-amber-100">Pembelian #{idx + 1 + ((purchases.current_page || 1) - 1) * (purchases.per_page || purchases.data.length)}</div>
-                                                    <div className="text-lg font-bold text-white">{p.purchase_number}</div>
+                                                    <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Pembelian #{idx + 1 + ((purchases.current_page || 1) - 1) * (purchases.per_page || purchases.data.length)}</div>
+                                                    <div className="text-lg font-semibold text-slate-900 dark:text-slate-50">{p.purchase_number}</div>
                                                 </div>
                                             </div>
-                                            <span className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold border ${statusColors[p.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+                                            <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${statusColors[p.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                                                 {statusLabels[p.status] || p.status}
                                             </span>
                                         </div>
                                     </div>
 
-                                    {/* Card Body */}
+                                    {/* Isi kartu */}
                                     <div className="p-6 space-y-4">
                                         {/* Supplier */}
                                         <div className="flex items-start gap-3">
-                                            <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0">
-                                                <IconTruck size={20} className="text-blue-600 dark:text-blue-400" />
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800">
+                                                <IconTruck size={20} className="text-slate-600 dark:text-slate-300" />
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-0.5">Supplier</div>
-                                                <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                                <div className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
                                                     {p.supplier?.name || '-'}
                                                 </div>
                                             </div>
                                         </div>
 
-                                        {/* Date & Items */}
+                                        {/* Tanggal dan item */}
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="flex items-start gap-2">
-                                                <IconCalendar size={18} className="text-slate-400 mt-0.5 flex-shrink-0" />
+                                                <IconCalendar size={18} className="text-slate-500 mt-0.5 flex-shrink-0" />
                                                 <div className="flex-1 min-w-0">
                                                     <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Tanggal</div>
-                                                    <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                                                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">
                                                         {formatDate(p.purchase_date)}
                                                     </div>
                                                 </div>
                                             </div>
                                             <div className="flex items-start gap-2">
-                                                <IconPackage size={18} className="text-slate-400 mt-0.5 flex-shrink-0" />
+                                                <IconPackage size={18} className="text-slate-500 mt-0.5 flex-shrink-0" />
                                                 <div className="flex-1 min-w-0">
                                                     <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Item</div>
-                                                    <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                                                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">
                                                         {p.details?.length || 0} item
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        {/* Notes */}
+                                        {/* Catatan */}
                                         {p.notes && (
                                             <div className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 rounded-lg p-3 line-clamp-2 border border-slate-100 dark:border-slate-700">
                                                 {p.notes}
                                             </div>
                                         )}
 
-                                        {/* Total Amount */}
-                                        <div className="bg-gradient-to-br from-success-50 to-teal-50 dark:from-success-900/20 dark:to-teal-900/20 rounded-xl p-4 border border-success-100 dark:border-success-900/50">
-                                            <div className="text-xs text-success-700 dark:text-success-400 font-semibold mb-1">Total Pembelian</div>
-                                            <div className="text-2xl font-bold text-success-900 dark:text-success-100">
+                                        {/* Total */}
+                                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                                            <div className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">Total Pembelian</div>
+                                            <div className="text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">
                                                 {formatCurrency(p.total_amount)}
                                             </div>
                                         </div>
 
-                                        {/* Payment Status */}
+                                        {/* Status pembayaran */}
                                         <div className="space-y-2">
-                                            <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Status Pembayaran</div>
+                                            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Status Pembayaran</div>
                                             <div className="flex items-center justify-between">
-                                                <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold border ${paymentStatusColors[p.payment_status] || paymentStatusColors.unpaid}`}>
+                                                <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${paymentStatusColors[p.payment_status] || paymentStatusColors.unpaid}`}>
                                                     {paymentStatusLabels[p.payment_status] || 'Belum Bayar'}
                                                 </span>
                                                 {(p.remaining_amount || 0) > 0 && (
-                                                    <div className="text-xs text-orange-600 dark:text-orange-400 font-semibold">
+                                                    <div className="text-xs font-semibold tabular-nums text-warning-700 dark:text-warning-300">
                                                         Sisa: {formatCurrency(p.remaining_amount || 0)}
                                                     </div>
                                                 )}
@@ -343,11 +352,11 @@ export default function Index({ purchases, suppliers, filters }) {
                                         </div>
                                     </div>
 
-                                    {/* Card Footer */}
+                                    {/* Kaki kartu */}
                                     <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 flex gap-2">
                                         <Link
                                             href={route('part-purchases.show', p.id)}
-                                            className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 hover:border-slate-300 dark:hover:border-slate-500 transition-all duration-200"
+                                            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                         >
                                             <IconEye size={16} />
                                             <span>Lihat</span>
@@ -355,7 +364,7 @@ export default function Index({ purchases, suppliers, filters }) {
                                         {(p.status === 'pending' || p.status === 'ordered') && (
                                             <Link
                                                 href={route('part-purchases.edit', p.id)}
-                                                className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-all duration-200 shadow-md hover:shadow-lg"
+                                                className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                             >
                                                 <IconEdit size={16} />
                                                 <span>Edit</span>
@@ -367,22 +376,22 @@ export default function Index({ purchases, suppliers, filters }) {
                             </div>
                         )}
 
-                        {/* Table View */}
+                        {/* Tampilan tabel */}
                         {viewMode === 'table' && (
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
                                 <div className="overflow-x-auto">
                                     <table className="w-full">
                                         <thead>
-                                            <tr className="border-b border-slate-200 dark:border-slate-700 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900">
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">No</th>
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">No Pembelian</th>
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Supplier</th>
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Tanggal</th>
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Item</th>
-                                                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Total</th>
-                                                <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Status</th>
-                                                <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Pembayaran</th>
-                                                <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Aksi</th>
+                                            <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">No</th>
+                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">No Pembelian</th>
+                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Supplier</th>
+                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Tanggal</th>
+                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Item</th>
+                                                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Total</th>
+                                                <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Status</th>
+                                                <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Pembayaran</th>
+                                                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
@@ -392,7 +401,7 @@ export default function Index({ purchases, suppliers, filters }) {
                                                         {idx + 1 + ((purchases.current_page || 1) - 1) * (purchases.per_page || purchases.data.length)}
                                                     </td>
                                                     <td className="px-6 py-4">
-                                                        <div className="text-sm font-semibold text-slate-900 dark:text-white">{p.purchase_number}</div>
+                                                        <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">{p.purchase_number}</div>
                                                         {p.notes && <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{p.notes}</div>}
                                                     </td>
                                                     <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
@@ -404,31 +413,31 @@ export default function Index({ purchases, suppliers, filters }) {
                                                     <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
                                                         {p.details?.length || 0} item
                                                     </td>
-                                                    <td className="px-6 py-4 text-sm text-right font-semibold text-slate-900 dark:text-white">
+                                                    <td className="px-6 py-4 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                                         {formatCurrency(p.total_amount)}
                                                     </td>
                                                     <td className="px-6 py-4 text-center">
-                                                        <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold border ${statusColors[p.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+                                                        <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${statusColors[p.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                                                             {statusLabels[p.status] || p.status}
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <div className="flex flex-col items-center gap-2">
-                                                            <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold border ${paymentStatusColors[p.payment_status] || paymentStatusColors.unpaid}`}>
+                                                            <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${paymentStatusColors[p.payment_status] || paymentStatusColors.unpaid}`}>
                                                                 {paymentStatusLabels[p.payment_status] || 'Belum Bayar'}
                                                             </span>
                                                             {(p.remaining_amount || 0) > 0 && (
-                                                                <div className="text-xs text-orange-600 dark:text-orange-400 font-semibold">
+                                                                <div className="text-xs font-semibold tabular-nums text-warning-700 dark:text-warning-300">
                                                                     Sisa: {formatCurrency(p.remaining_amount || 0)}
                                                                 </div>
                                                             )}
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4">
-                                                        <div className="flex items-center justify-center gap-2">
+                                                        <div className="flex items-center justify-end gap-2">
                                                             <Link
                                                                 href={route('part-purchases.show', p.id)}
-                                                                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all duration-200"
+                                                                className="inline-flex min-h-10 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                                             >
                                                                 <IconEye size={16} />
                                                                 <span>Lihat</span>
@@ -436,7 +445,7 @@ export default function Index({ purchases, suppliers, filters }) {
                                                             {(p.status === 'pending' || p.status === 'ordered') && (
                                                                 <Link
                                                                     href={route('part-purchases.edit', p.id)}
-                                                                    className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-all duration-200"
+                                                                    className="inline-flex min-h-10 items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                                                                 >
                                                                     <IconEdit size={16} />
                                                                     <span>Edit</span>
@@ -457,16 +466,24 @@ export default function Index({ purchases, suppliers, filters }) {
                         </div>
                     </>
                 ) : (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center shadow-lg">
-                        <IconDatabaseOff size={52} className="mx-auto text-slate-300 dark:text-slate-600 mb-4" />
-                        <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-2">Pembelian tidak ditemukan</h3>
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center shadow-sm">
+                        <IconDatabaseOff size={48} className="mx-auto text-slate-300 dark:text-slate-400 mb-4" />
+                        <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{hasActiveFilters ? 'Tidak ada pembelian yang cocok' : 'Belum ada pembelian'}</h3>
                         <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-                            {hasActiveFilters ? 'Coba sesuaikan filter Anda' : 'Buat pembelian pertama Anda'}
+                            {hasActiveFilters ? 'Coba longgarkan atau atur ulang filter.' : 'Buat pembelian sparepart pertama dari supplier.'}
                         </p>
-                        {!hasActiveFilters && (
+                        {hasActiveFilters ? (
+                            <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                            >
+                                Atur Ulang Filter
+                            </button>
+                        ) : (
                             <Link
                                 href={route('part-purchases.create')}
-                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium shadow-sm hover:shadow-md transition-all duration-200"
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 font-medium text-white shadow-sm transition-colors duration-150 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                             >
                                 <IconCirclePlus size={18} />
                                 <span>Buat Pembelian Baru</span>

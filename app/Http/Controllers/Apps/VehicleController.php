@@ -29,7 +29,7 @@ class VehicleController extends Controller
         $transmission = $request->input('transmission');
         $serviceStatus = $request->input('service_status');
 
-        $vehicles = Vehicle::with('customer')
+        $vehicles = Vehicle::with(['customer', 'vehicleType'])
             ->when($search, function ($query) use ($search) {
                 $query->where('plate_number', 'like', '%' . $search . '%')
                     ->orWhere('brand', 'like', '%' . $search . '%')
@@ -111,8 +111,9 @@ class VehicleController extends Controller
         $request->validate([
             'customer_id' => 'required|exists:customers,id',
             'plate_number' => 'required|string|max:20|unique:vehicles,plate_number|regex:/^[A-Z0-9]{1,20}$/i',
-            'brand' => 'required|string|max:100',
-            'model' => 'required|string|max:100',
+            'vehicle_type_id' => 'nullable|integer|exists:vehicle_types,id',
+            'brand' => 'required_without:vehicle_type_id|nullable|string|max:100',
+            'model' => 'required_without:vehicle_type_id|nullable|string|max:100',
             'year' => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
             'color' => 'nullable|string|max:50',
             'engine_type' => 'nullable|string|max:100',
@@ -134,12 +135,16 @@ class VehicleController extends Controller
 
         // Normalize plate number: remove all spaces and convert to uppercase
         $platNumber = preg_replace('/\s+/', '', strtoupper($request->plate_number));
+        $vehicleType = $request->vehicle_type_id
+            ? \App\Models\VehicleType::find($request->vehicle_type_id)
+            : null;
 
         $vehicle = Vehicle::create([
             'customer_id' => $request->customer_id,
             'plate_number' => $platNumber,
-            'brand' => $request->brand,
-            'model' => $request->model,
+            'vehicle_type_id' => $vehicleType?->id,
+            'brand' => $request->brand ?: $vehicleType?->brand,
+            'model' => $request->model ?: $vehicleType?->model,
             'year' => $request->year,
             'color' => $request->color,
             'engine_type' => $request->engine_type,
@@ -175,7 +180,7 @@ class VehicleController extends Controller
 
     public function edit($id)
     {
-        $vehicle = Vehicle::findOrFail($id);
+        $vehicle = Vehicle::with('vehicleType')->findOrFail($id);
         $customers = Customer::orderBy('name')->get();
 
         return inertia('Dashboard/Vehicles/Edit', [
@@ -263,8 +268,9 @@ class VehicleController extends Controller
         $request->validate([
             'customer_id' => 'required|exists:customers,id',
             'plate_number' => 'required|string|max:20|unique:vehicles,plate_number,' . $id . '|regex:/^[A-Z0-9]{1,20}$/i',
-            'brand' => 'required|string|max:100',
-            'model' => 'required|string|max:100',
+            'vehicle_type_id' => 'nullable|integer|exists:vehicle_types,id',
+            'brand' => 'required_without:vehicle_type_id|nullable|string|max:100',
+            'model' => 'required_without:vehicle_type_id|nullable|string|max:100',
             'year' => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
             'color' => 'nullable|string|max:50',
             'engine_type' => 'nullable|string|max:100',
@@ -286,12 +292,16 @@ class VehicleController extends Controller
 
         // Normalize plate number: remove all spaces and convert to uppercase
         $platNumber = preg_replace('/\s+/', '', strtoupper($request->plate_number));
+        $vehicleType = $request->vehicle_type_id
+            ? \App\Models\VehicleType::find($request->vehicle_type_id)
+            : null;
 
         $vehicle->update([
             'customer_id' => $request->customer_id,
             'plate_number' => $platNumber,
-            'brand' => $request->brand,
-            'model' => $request->model,
+            'vehicle_type_id' => $vehicleType?->id,
+            'brand' => $request->brand ?: $vehicleType?->brand,
+            'model' => $request->model ?: $vehicleType?->model,
             'year' => $request->year,
             'color' => $request->color,
             'engine_type' => $request->engine_type,

@@ -69,9 +69,14 @@ class PartSaleController extends Controller
         $query = PartSale::with(['customer', 'creator', 'salesOrder'])
             ->orderBy('created_at', 'desc');
 
-        // Filter by status
+        // Filter by status. Nilai gabungan dipakai kartu dashboard agar
+        // penjualan siap diberitahu dan menunggu diambil tampil bersama.
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            if ($request->status === 'ready_or_waiting_pickup') {
+                $query->whereIn('status', ['ready_to_notify', 'waiting_pickup']);
+            } else {
+                $query->where('status', $request->status);
+            }
         }
 
         // Filter by payment status

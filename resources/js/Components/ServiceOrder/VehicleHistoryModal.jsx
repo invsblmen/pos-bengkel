@@ -9,19 +9,19 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
     const getStatusBadge = (status) => {
         const statusConfig = {
             pending: {
-                color: 'border-yellow-200 bg-yellow-50 text-yellow-700 dark:border-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+                color: 'border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-800 dark:bg-warning-900/30 dark:text-warning-400',
                 text: 'Menunggu'
             },
             in_progress: {
-                color: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+                color: 'border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-900/30 dark:text-primary-400',
                 text: 'Dikerjakan'
             },
             completed: {
-                color: 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-900/30 dark:text-green-400',
+                color: 'border-success-200 bg-success-50 text-success-700 dark:border-success-800 dark:bg-success-900/30 dark:text-success-400',
                 text: 'Selesai'
             },
             cancelled: {
-                color: 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400',
+                color: 'border-danger-200 bg-danger-50 text-danger-700 dark:border-danger-800 dark:bg-danger-900/30 dark:text-danger-400',
                 text: 'Dibatalkan'
             },
         };
@@ -44,7 +44,7 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
 
     return (
         <Modal show={show} onClose={onClose} maxWidth="4xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-visible">
-                <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-h-[90vh] overflow-hidden flex flex-col">
+                <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-xl shadow-xl max-h-[90vh] overflow-hidden flex flex-col">
                     {/* Header - Fixed */}
                     <div className="flex items-start justify-between p-6 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
                         <div>
@@ -75,7 +75,7 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
                                 {serviceHistory.map((order) => (
                                     <div
                                         key={order.id}
-                                        className="relative rounded-xl border border-slate-100 bg-slate-50 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                                        className="relative rounded-lg border border-slate-100 bg-slate-50 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                                     >
                                         {/* Timeline dot */}
                                         <div className="absolute -left-[7px] top-5 flex h-4 w-4 items-center justify-center rounded-full bg-white ring-2 ring-primary-500 dark:bg-slate-900" />
@@ -106,7 +106,7 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
                                                     Total {formatPrice(order.total)}
                                                 </span>
                                                 {order.odometer_km && (
-                                                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-100 dark:bg-blue-900/30 dark:text-blue-200 dark:ring-blue-800">
+                                                    <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 ring-1 ring-primary-100 dark:bg-primary-900/30 dark:text-primary-200 dark:ring-primary-800">
                                                         {order.odometer_km.toLocaleString('id-ID')} km
                                                     </span>
                                                 )}
@@ -124,7 +124,7 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
                                                                 {detail.service ? (
                                                                     <IconCircleCheck size={14} className="text-success-500" />
                                                                 ) : detail.part ? (
-                                                                    <IconCircle size={14} className="text-amber-500" />
+                                                                    <IconCircle size={14} className="text-warning-500" />
                                                                 ) : null}
                                                                 <span>{detail.service?.name || detail.part?.name || '-'}</span>
                                                             </div>

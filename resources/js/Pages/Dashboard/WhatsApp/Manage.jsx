@@ -63,7 +63,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success("Reminder servis berhasil di-queue.");
+                    toast.success("Pengingat servis masuk antrean kirim.");
                 },
                 onError: (errors) => {
                     toast.error(getErrorMessage(errors?.phone, getErrorMessage(errors?.error, "Gagal mengirim reminder servis.")));
@@ -92,7 +92,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success("Broadcast promo berhasil di-queue.");
+                    toast.success("Broadcast promo masuk antrean kirim.");
                     setSelectedCustomerIds([]);
                 },
                 onError: (errors) => {
@@ -117,23 +117,23 @@ export default function Manage({ summary = {}, customers = [], appointments = []
             <div className="space-y-6">
                 <PageHeader
                     title="Kirim Pesan"
-                    description="Kirim reminder servis dan broadcast promo langsung dari Laravel."
+                    description="Kirim pengingat servis dan broadcast promo ke pelanggan lewat WhatsApp."
                     icon={<IconBrandWhatsapp size={26} className="text-success-600" />}
                 />
 
                 <div className="grid gap-6 xl:grid-cols-5">
-                    <div className="xl:col-span-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="xl:col-span-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center justify-between gap-3">
                             <div>
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Reminder Servis Mendatang</h2>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">Klik untuk mengirim pengingat ke pelanggan yang sudah punya jadwal.</p>
+                                <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pengingat Servis Mendatang</h2>
+                                <p className="text-sm text-slate-500 dark:text-slate-400">Kirim pengingat ke pelanggan yang sudah punya jadwal servis.</p>
                             </div>
                         </div>
 
                         <div className="overflow-x-auto">
                             <table className="min-w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800">
+                                    <tr className="border-y border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
                                         <th scope="col" className="py-3 pr-4">Pelanggan</th>
                                         <th scope="col" className="py-3 pr-4">Jadwal</th>
                                         <th scope="col" className="py-3 pr-4">Kendaraan</th>
@@ -145,19 +145,19 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                     {appointments.length === 0 ? (
                                         <tr>
                                             <td colSpan={5} className="py-8 text-center text-slate-500">
-                                                Belum ada appointment mendatang.
+                                                Belum ada jadwal servis mendatang. Pengingat bisa dikirim setelah pelanggan membuat janji servis.
                                             </td>
                                         </tr>
                                     ) : (
                                         appointments.map((appointment) => (
                                             <tr key={appointment.id} className="border-b border-slate-100 dark:border-slate-800">
                                                 <td className="py-3 pr-4">
-                                                    <div className="font-medium text-slate-900 dark:text-white">{appointment.customer?.name || "-"}</div>
-                                                    <div className="text-xs text-slate-500">{appointment.customer?.phone || "No phone"}</div>
+                                                    <div className="font-medium text-slate-900 dark:text-slate-50">{appointment.customer?.name || "-"}</div>
+                                                    <div className="text-xs text-slate-500">{appointment.customer?.phone || "Nomor belum diisi"}</div>
                                                 </td>
                                                 <td className="py-3 pr-4 text-slate-700 dark:text-slate-300">
                                                     <span className="inline-flex items-center gap-1.5">
-                                                        <IconCalendar size={14} className="text-slate-400" />
+                                                        <IconCalendar size={14} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
                                                         {toDisplayDateTime(appointment.scheduled_at)}
                                                     </span>
                                                 </td>
@@ -172,10 +172,10 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                                         type="button"
                                                         onClick={() => sendReminder(appointment.id)}
                                                         disabled={sendingReminderId === appointment.id}
-                                                        className="inline-flex items-center gap-2 rounded-xl border border-primary-200 px-3 py-2 text-xs font-semibold text-primary-700 hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                     >
-                                                        <IconBellRinging size={14} />
-                                                        {sendingReminderId === appointment.id ? "Mengirim..." : "Kirim Reminder"}
+                                                        <IconBellRinging size={14} aria-hidden="true" />
+                                                        {sendingReminderId === appointment.id ? "Mengirim..." : "Kirim Pengingat"}
                                                     </button>
                                                 </td>
                                             </tr>
@@ -186,27 +186,29 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                         </div>
                     </div>
 
-                    <div className="xl:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
-                            <IconGift size={20} className="text-success-600" />
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Broadcast Promo</h2>
+                            <IconGift size={20} aria-hidden="true" className="text-success-600 dark:text-success-400" />
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Broadcast Promo</h2>
                         </div>
 
                         <form className="space-y-4" onSubmit={submitBroadcast}>
                             <div>
-                                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Mode Penerima</label>
-                                <div className="grid grid-cols-2 gap-2">
+                                <span id="recipient-mode-label" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Mode penerima</span>
+                                <div role="group" aria-labelledby="recipient-mode-label" className="grid grid-cols-2 gap-2">
                                     <button
                                         type="button"
+                                        aria-pressed={recipientMode === "selected"}
                                         onClick={() => setRecipientMode("selected")}
-                                        className={`rounded-xl border px-3 py-2 text-sm font-semibold ${recipientMode === "selected" ? "border-success-300 bg-success-50 text-success-700" : "border-slate-200 bg-white text-slate-600"}`}
+                                        className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${recipientMode === "selected" ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`}
                                     >
                                         Pilih Pelanggan
                                     </button>
                                     <button
                                         type="button"
+                                        aria-pressed={recipientMode === "all"}
                                         onClick={() => setRecipientMode("all")}
-                                        className={`rounded-xl border px-3 py-2 text-sm font-semibold ${recipientMode === "all" ? "border-success-300 bg-success-50 text-success-700" : "border-slate-200 bg-white text-slate-600"}`}
+                                        className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${recipientMode === "all" ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`}
                                     >
                                         Semua Pelanggan
                                     </button>
@@ -214,65 +216,72 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Headline</label>
+                                <label htmlFor="broadcast-headline" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Judul promo</label>
                                 <input
+                                    id="broadcast-headline"
                                     type="text"
                                     value={headline}
                                     onChange={(event) => setHeadline(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                                    className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Isi Pesan</label>
+                                <label htmlFor="broadcast-body" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Isi pesan</label>
                                 <textarea
+                                    id="broadcast-body"
                                     rows={6}
                                     value={body}
                                     onChange={(event) => setBody(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                                    className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Catatan Tambahan</label>
+                                <label htmlFor="broadcast-note" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Catatan tambahan <span className="font-normal text-slate-500 dark:text-slate-400">(opsional)</span></label>
                                 <textarea
+                                    id="broadcast-note"
                                     rows={3}
                                     value={note}
                                     onChange={(event) => setNote(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                                    placeholder="Opsional"
+                                    className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                                    placeholder="Catatan untuk tim, bila ada"
                                 />
                             </div>
 
                             {recipientMode === "selected" && (
-                                <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-                                    <div className="mb-3 flex items-center gap-2 rounded-lg px-2 py-1 focus-within:ring-2 focus-within:ring-success-500/40">
-                                        <IconSearch size={16} className="text-slate-400" />
+                                <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                                    <label htmlFor="customer-filter" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Pilih pelanggan <span className="font-normal text-slate-500 dark:text-slate-400">({selectedCustomerIds.length} terpilih)</span>
+                                    </label>
+                                    <div className="mb-3 flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 shadow-sm focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950">
+                                        <IconSearch size={16} aria-hidden="true" className="shrink-0 text-slate-500 dark:text-slate-400" />
                                         <input
-                                            type="text"
+                                            id="customer-filter"
+                                            type="search"
                                             value={customerFilter}
                                             onChange={(event) => setCustomerFilter(event.target.value)}
                                             placeholder="Cari pelanggan atau nomor"
-                                            className="w-full border-0 bg-transparent p-0 text-sm outline-none placeholder:text-slate-500"
+                                            className="w-full border-0 bg-transparent p-0 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:ring-0 dark:text-slate-50 dark:placeholder:text-slate-400"
                                         />
                                     </div>
 
                                     <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                                         {filteredCustomers.length === 0 ? (
-                                            <p className="text-sm text-slate-500">Tidak ada pelanggan yang cocok.</p>
+                                            <p className="text-sm text-slate-500 dark:text-slate-400">{customers.length === 0 ? "Belum ada pelanggan siap kirim. Tambahkan nomor WhatsApp pelanggan terlebih dahulu." : "Tidak ada pelanggan yang cocok dengan pencarian ini. Coba kata kunci lain."}</p>
                                         ) : (
                                             filteredCustomers.map((customer) => (
-                                                <label key={customer.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800">
+                                                <label key={customer.id} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800">
                                                     <input
                                                         type="checkbox"
                                                         checked={selectedCustomerIds.includes(Number(customer.id))}
                                                         onChange={() => toggleCustomer(customer.id)}
-                                                        className="mt-1 rounded border-slate-300 text-success-600 focus:ring-success-500"
+                                                        className="mt-0.5 h-4 w-4 rounded border-slate-400 text-slate-900 focus:ring-primary-500/25 dark:border-slate-600 dark:text-slate-50"
                                                     />
                                                     <div>
-                                                        <div className="font-medium text-slate-900 dark:text-white">{customer.name}</div>
+                                                        <div className="font-medium text-slate-900 dark:text-slate-50">{customer.name}</div>
                                                         <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                                                            <IconPhone size={12} />
+                                                            <IconPhone size={12} aria-hidden="true" />
                                                             {customer.phone}
                                                         </div>
                                                     </div>
@@ -286,10 +295,10 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                             <button
                                 type="submit"
                                 disabled={broadcasting}
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                             >
-                                <IconSend size={16} />
-                                {broadcasting ? "Mengirim..." : "Queue Broadcast Promo"}
+                                <IconSend size={16} aria-hidden="true" />
+                                {broadcasting ? "Mengantrekan..." : "Antrekan Broadcast Promo"}
                             </button>
                         </form>
                     </div>

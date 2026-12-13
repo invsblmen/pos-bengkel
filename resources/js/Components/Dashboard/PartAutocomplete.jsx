@@ -65,7 +65,7 @@ export default function PartAutocomplete({ parts, value, onChange, placeholder =
                     onChange={handleInputChange}
                     onFocus={() => setShowDropdown(true)}
                     placeholder={placeholder}
-                    className={`w-full h-11 pl-10 pr-10 rounded-xl border ${error ? 'border-red-500' : 'border-slate-200'} focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-colors`}
+                    className={`w-full h-11 pl-10 pr-10 rounded-lg border ${error ? 'border-danger-500' : 'border-slate-200'} focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-colors`}
                 />
                 <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                 {query && (
@@ -79,10 +79,10 @@ export default function PartAutocomplete({ parts, value, onChange, placeholder =
                 )}
             </div>
 
-            {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+            {error && <p className="mt-1 text-sm text-danger-500">{error}</p>}
 
             {showDropdown && filteredParts.length > 0 && (
-                <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-auto">
+                <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-60 overflow-auto">
                     {filteredParts.map((part) => (
                         <button
                             key={part.id}
@@ -101,7 +101,7 @@ export default function PartAutocomplete({ parts, value, onChange, placeholder =
             )}
 
             {showDropdown && query && filteredParts.length === 0 && (
-                <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg p-4 text-center text-sm text-slate-500">
+                <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg p-4 text-center text-sm text-slate-500">
                     Tidak ada sparepart ditemukan
                 </div>
             )}

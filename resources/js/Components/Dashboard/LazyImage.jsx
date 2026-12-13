@@ -144,7 +144,7 @@ export function CategoryImage({ image, name = "Category", className = "" }) {
         <LazyImage
             src={src}
             alt={name}
-            className={`w-full aspect-video rounded-xl ${className}`}
+            className={`w-full aspect-video rounded-lg ${className}`}
             fallback={<IconPhoto size={32} className="text-slate-400" />}
         />
     );

@@ -3,23 +3,23 @@ import { IconAlertTriangle, IconRefresh } from "@tabler/icons-react";
 
 const serviceHealthBadge = {
     up: {
-        label: "Go Service Up",
-        className: "border-success-200 bg-success-50 text-success-700",
+        label: "Layanan Go aktif",
+        className: "border-success-200 bg-success-50 dark:border-success-900 dark:bg-success-950/50 text-success-700 dark:text-success-400",
         dotClassName: "bg-success-500",
     },
     auth_required: {
-        label: "Go Service Auth Required",
-        className: "border-amber-200 bg-amber-50 text-amber-700",
-        dotClassName: "bg-amber-500",
+        label: "Layanan Go butuh autentikasi",
+        className: "border-warning-200 bg-warning-50 dark:border-warning-900 dark:bg-warning-950/50 text-warning-700 dark:text-warning-400",
+        dotClassName: "bg-warning-500",
     },
     down: {
-        label: "Go Service Down",
-        className: "border-red-200 bg-red-50 text-red-700",
-        dotClassName: "bg-red-500",
+        label: "Layanan Go tidak aktif",
+        className: "border-danger-200 bg-danger-50 dark:border-danger-900 dark:bg-danger-950/50 text-danger-700 dark:text-danger-400",
+        dotClassName: "bg-danger-500",
     },
     unknown: {
-        label: "Go Service Unknown",
-        className: "border-slate-200 bg-slate-50 text-slate-700",
+        label: "Status layanan Go belum diketahui",
+        className: "border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800 text-slate-700 dark:text-slate-300",
         dotClassName: "bg-slate-500",
     },
 };
@@ -89,24 +89,24 @@ export default function HealthBadge({ monitoring = null, showWorker = false, det
 
     const workerBadge = monitoring?.worker_active
         ? {
-            label: "Worker Aktif",
-            className: "border-success-200 bg-success-50 text-success-700",
+            label: "Worker antrean aktif",
+            className: "border-success-200 bg-success-50 dark:border-success-900 dark:bg-success-950/50 text-success-700 dark:text-success-400",
             dotClassName: "bg-success-500",
         }
         : {
-            label: "Worker Tidak Aktif",
-            className: "border-red-200 bg-red-50 text-red-700",
-            dotClassName: "bg-red-500",
+            label: "Worker antrean tidak aktif",
+            className: "border-danger-200 bg-danger-50 dark:border-danger-900 dark:bg-danger-950/50 text-danger-700 dark:text-danger-400",
+            dotClassName: "bg-danger-500",
         };
 
     const pills = (
         <>
-            <div className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${activeServiceHealthBadge.className}`}>
+            <div className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium ${activeServiceHealthBadge.className}`}>
                 <span className={`h-2 w-2 rounded-full ${activeServiceHealthBadge.dotClassName}`}></span>
                 <span>{activeServiceHealthBadge.label}</span>
             </div>
             {showWorker && monitoring ? (
-                <div className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${workerBadge.className}`}>
+                <div className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium ${workerBadge.className}`}>
                     <span className={`h-2 w-2 rounded-full ${workerBadge.dotClassName}`}></span>
                     <span>{workerBadge.label}</span>
                 </div>
@@ -116,10 +116,10 @@ export default function HealthBadge({ monitoring = null, showWorker = false, det
                     type="button"
                     onClick={checkHealth}
                     disabled={isCheckingHealth}
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                    <IconRefresh size={16} className={isCheckingHealth ? "animate-spin" : ""} />
-                    <span>{isCheckingHealth ? "Mengecek..." : "Cek Kesehatan Go"}</span>
+                    <IconRefresh size={16} aria-hidden="true" className={isCheckingHealth ? "animate-spin" : ""} />
+                    <span>{isCheckingHealth ? "Memeriksa..." : "Periksa Layanan Go"}</span>
                 </button>
             ) : null}
         </>
@@ -133,22 +133,48 @@ export default function HealthBadge({ monitoring = null, showWorker = false, det
         <div>
             <div className="flex flex-wrap items-center gap-2">{pills}</div>
 
-            <div className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-                <div className="font-medium">Status WhatsApp Go: {serviceHealth.message}</div>
-                <div className="text-xs text-slate-500 mt-1">
-                    HTTP: {serviceHealth.http_status ?? "-"} | Latency: {serviceHealth.latency_ms ?? "-"} ms
-                    {lastHealthCheckedAt ? ` | Last Check: ${lastHealthCheckedAt.toLocaleTimeString()}` : ""}
+            <div role="status" aria-live="polite" className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                <div className="font-medium">
+                    {isCheckingHealth
+                        ? "Sedang memeriksa koneksi layanan WhatsApp Go..."
+                        : serviceHealth.status === "up"
+                          ? "Layanan WhatsApp Go terhubung dan siap mengirim pesan."
+                          : serviceHealth.status === "auth_required"
+                            ? "Layanan WhatsApp Go berjalan, sesi WhatsApp perlu masuk ulang."
+                            : serviceHealth.status === "down"
+                              ? "Layanan WhatsApp Go belum bisa dihubungi."
+                              : "Status layanan WhatsApp Go belum diketahui."}
                 </div>
+                <details className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                    <summary className="cursor-pointer font-medium">Detail teknis</summary>
+                    <div className="mt-1 break-words">{serviceHealth.message}</div>
+                    <div className="mt-1">
+                        HTTP: {serviceHealth.http_status ?? "-"} | Latensi: {serviceHealth.latency_ms ?? "-"} ms
+                        {lastHealthCheckedAt ? ` | Terakhir diperiksa: ${lastHealthCheckedAt.toLocaleTimeString("id-ID")}` : ""}
+                    </div>
+                </details>
             </div>
 
             {serviceHealth.status === "down" && (
-                <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div role="alert" className="mt-4 rounded-lg border border-danger-200 bg-danger-50 dark:border-danger-900 dark:bg-danger-950/50 px-4 py-3 text-sm text-danger-700 dark:text-danger-400">
                     <div className="flex items-center gap-2 font-semibold">
-                        <IconAlertTriangle size={16} />
-                        Service WhatsApp Go sedang tidak sehat
+                        <IconAlertTriangle size={16} aria-hidden="true" />
+                        Layanan WhatsApp Go tidak terhubung
                     </div>
-                    <div className="mt-1 text-xs text-red-600">
-                        Auto-check berjalan setiap {pollSeconds} detik. Kamu juga bisa klik tombol Cek Kesehatan Go untuk cek manual.
+                    <div className="mt-1 text-xs text-danger-600 dark:text-danger-400">
+                        Pesan WhatsApp belum bisa terkirim selama layanan mati. Nyalakan layanan di halaman Perangkat GOWA, lalu tekan Periksa Layanan Go. Pemeriksaan otomatis berjalan setiap {pollSeconds} detik.
+                    </div>
+                </div>
+            )}
+
+            {serviceHealth.status === "auth_required" && (
+                <div role="alert" className="mt-4 rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400">
+                    <div className="flex items-center gap-2 font-semibold">
+                        <IconAlertTriangle size={16} aria-hidden="true" />
+                        Perangkat WhatsApp belum terhubung
+                    </div>
+                    <div className="mt-1 text-xs">
+                        Layanan Go berjalan, tetapi sesi WhatsApp belum login atau sudah kedaluwarsa. Buka dashboard GOWA dari halaman Perangkat GOWA, lalu pindai ulang kode QR dengan WhatsApp di ponsel bengkel.
                     </div>
                 </div>
             )}

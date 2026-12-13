@@ -14,6 +14,7 @@ import {
     IconCircle,
     IconAlertCircle,
     IconFileText,
+    IconX,
 } from '@tabler/icons-react';
 import { toDisplayDate, toDisplayDateTime } from '@/Utils/datetime';
 import { formatPrice } from '@/Utils/format';
@@ -36,11 +37,11 @@ export default function Show({ vehicle, service_orders }) {
 
     const statusBadge = (status) => {
         const map = {
-            pending: { label: 'Menunggu', color: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900 dark:text-amber-200 dark:border-amber-800' },
-            in_progress: { label: 'Dikerjakan', color: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900 dark:text-blue-200 dark:border-blue-800' },
+            pending: { label: 'Menunggu', color: 'bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-900 dark:text-warning-200 dark:border-warning-800' },
+            in_progress: { label: 'Dikerjakan', color: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-900 dark:text-primary-200 dark:border-primary-800' },
             completed: { label: 'Selesai', color: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-900 dark:text-success-200 dark:border-success-800' },
             paid: { label: 'Sudah Dibayar', color: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-900 dark:text-primary-200 dark:border-primary-800' },
-            cancelled: { label: 'Dibatalkan', color: 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900 dark:text-rose-200 dark:border-rose-800' },
+            cancelled: { label: 'Dibatalkan', color: 'bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-900 dark:text-danger-200 dark:border-danger-800' },
         };
         return map[status] || map.pending;
     };
@@ -95,6 +96,8 @@ export default function Show({ vehicle, service_orders }) {
         return filtered;
     }, [service_orders, statusFilter, mechanicFilter, dateFrom, dateTo]);
 
+    const hasHistoryFilter = statusFilter !== 'all' || dateFrom || dateTo || mechanicFilter !== 'all';
+
     return (
         <>
             <Head title={`Kendaraan ${currentData.plate_number}`} />
@@ -103,76 +106,75 @@ export default function Show({ vehicle, service_orders }) {
                 {/* Header */}
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
-                        <p className="text-sm uppercase tracking-wide text-slate-500 dark:text-slate-400">Kendaraan</p>
-                        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             {currentData.brand} {currentData.model}
                         </h1>
                         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 font-medium text-blue-700 ring-1 ring-blue-100 dark:bg-blue-900/30 dark:text-blue-200 dark:ring-blue-800">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
                                 <IconCar size={16} /> {currentData.plate_number}
                             </span>
-                            {currentData.year && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Tahun {currentData.year}</span>}
-                            {currentData.color && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{currentData.color}</span>}
-                            {currentData.km && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{currentData.km.toLocaleString('id-ID')} km</span>}
+                            {currentData.year && <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">Tahun {currentData.year}</span>}
+                            {currentData.color && <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">{currentData.color}</span>}
+                            {currentData.km && <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">{currentData.km.toLocaleString('id-ID')} km</span>}
                         </div>
                     </div>
                     <div className="flex flex-wrap gap-3">
                         <Link
                             href={route('vehicles.index')}
-                            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-700"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconArrowLeft size={18} />
                             Kembali
                         </Link>
                         <Link
                             href={route('vehicles.edit', vehicle.id)}
-                            className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-primary-600"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconPencil size={18} />
                             Edit Kendaraan
                         </Link>
                         <Link
                             href={`${route('service-orders.create')}?vehicle_id=${vehicle.id}`}
-                            className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-success-700"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconTool size={18} />
-                            Buat Service Order
+                            Buat Order Layanan
                         </Link>
                     </div>
                 </div>
 
                 {/* Summary Cards */}
                 <div className="grid gap-4 md:grid-cols-4">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Service</p>
-                            <IconHistory size={18} className="text-primary-500" />
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Servis</p>
+                            <IconHistory size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         </div>
-                        <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">{service_orders?.length || 0}</p>
+                        <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">{service_orders?.length || 0}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Riwayat order yang tercatat</p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Pengeluaran</p>
-                            <IconCurrencyDollar size={18} className="text-primary-500" />
+                            <IconCurrencyDollar size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         </div>
-                        <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">{formatPrice(totalSpent)}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Akumulasi biaya jasa & part</p>
+                        <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">{formatPrice(totalSpent)}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Akumulasi biaya jasa dan sparepart</p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Service Terakhir</p>
-                            <IconCalendar size={18} className="text-primary-500" />
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Servis Terakhir</p>
+                            <IconCalendar size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         </div>
-                        <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">{formatDate(vehicle.last_service_date)}</p>
+                        <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">{formatDate(vehicle.last_service_date)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Tanggal terakhir tercatat</p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Service Berikutnya</p>
-                            <IconClock size={18} className="text-primary-500" />
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Servis Berikutnya</p>
+                            <IconClock size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         </div>
-                        <p className="mt-3 text-2xl font-bold text-success-600 dark:text-success-300">{formatDate(vehicle.next_service_date)}</p>
+                        <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">{formatDate(vehicle.next_service_date)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Pengingat terjadwal</p>
                     </div>
                 </div>
@@ -180,54 +182,54 @@ export default function Show({ vehicle, service_orders }) {
                 {/* Info Grid */}
                 <div className="grid gap-6 lg:grid-cols-3">
                     {/* Owner */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
-                            <IconUser size={20} className="text-primary-600 dark:text-primary-400" />
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Pemilik</h2>
+                            <IconUser size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pemilik</h2>
                         </div>
                         <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
                             <div>
                                 <p className="text-slate-500 dark:text-slate-400">Nama</p>
-                                <p className="font-semibold text-slate-900 dark:text-white">{vehicle.customer?.name || '-'}</p>
+                                <p className="font-medium text-slate-900 dark:text-slate-50">{vehicle.customer?.name || '-'}</p>
                             </div>
                             <div>
                                 <p className="text-slate-500 dark:text-slate-400">Telepon</p>
-                                <p className="font-semibold text-slate-900 dark:text-white">{vehicle.customer?.phone || '-'}</p>
+                                <p className="font-medium text-slate-900 dark:text-slate-50">{vehicle.customer?.phone || '-'}</p>
                             </div>
                         </div>
                     </div>
 
                     {/* Specs */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
-                            <IconCar size={20} className="text-primary-600 dark:text-primary-400" />
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Spesifikasi</h2>
+                            <IconCar size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Spesifikasi</h2>
                         </div>
                         <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
                             <div className="flex items-center justify-between">
                                 <span className="text-slate-500 dark:text-slate-400">Tipe Mesin</span>
-                                <span className="font-semibold text-slate-900 dark:text-white">{vehicle.engine_type || '-'}</span>
+                                <span className="font-medium text-slate-900 dark:text-slate-50">{vehicle.engine_type || '-'}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-slate-500 dark:text-slate-400">Transmisi</span>
-                                <span className="font-semibold capitalize text-slate-900 dark:text-white">{vehicle.transmission_type || '-'}</span>
+                                <span className="font-medium capitalize text-slate-900 dark:text-slate-50">{vehicle.transmission_type || '-'}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-slate-500 dark:text-slate-400">Kapasitas Mesin</span>
-                                <span className="font-semibold text-slate-900 dark:text-white">{vehicle.cylinder_volume ? `${vehicle.cylinder_volume} cc` : '-'}</span>
+                                <span className="font-medium text-slate-900 dark:text-slate-50">{vehicle.cylinder_volume ? `${vehicle.cylinder_volume} cc` : '-'}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-slate-500 dark:text-slate-400">Kilometer</span>
-                                <span className="font-semibold text-slate-900 dark:text-white">{vehicle.km ? `${vehicle.km.toLocaleString('id-ID')} km` : '-'}</span>
+                                <span className="font-medium text-slate-900 dark:text-slate-50">{vehicle.km ? `${vehicle.km.toLocaleString('id-ID')} km` : '-'}</span>
                             </div>
                         </div>
                     </div>
 
                     {/* Features & Notes */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
-                            <IconAlertCircle size={20} className="text-primary-600 dark:text-primary-400" />
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Catatan</h2>
+                            <IconAlertCircle size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Catatan</h2>
                         </div>
                         <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
                             {vehicle.features?.length ? (
@@ -237,7 +239,7 @@ export default function Show({ vehicle, service_orders }) {
                                         {vehicle.features.map((feature, idx) => (
                                             <span
                                                 key={idx}
-                                                className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 ring-1 ring-primary-100 dark:bg-primary-900/30 dark:text-primary-200 dark:ring-primary-800"
+                                                className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
                                             >
                                                 {feature}
                                             </span>
@@ -254,12 +256,12 @@ export default function Show({ vehicle, service_orders }) {
                 </div>
 
                 {/* Service History */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-6 flex flex-col gap-4">
                         {/* Header */}
                         <div className="flex items-center gap-2">
-                            <IconHistory size={20} className="text-primary-600 dark:text-primary-400" />
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Riwayat Service</h2>
+                            <IconHistory size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Riwayat Servis</h2>
                         </div>
 
                         {/* Status Filter Pills */}
@@ -269,12 +271,14 @@ export default function Show({ vehicle, service_orders }) {
                                 return (
                                     <button
                                         key={item.key}
+                                        type="button"
                                         onClick={() => setStatusFilter(item.key)}
-                                        className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition ${
-                                            active
-                                                ? 'bg-primary-600 text-white ring-primary-600'
-                                                : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700'
-                                        }`}
+                                        aria-pressed={active}
+                                        className={`inline-flex min-h-9 items-center rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
+ active
+ ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900'
+ : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+ }`}
                                     >
                                         {item.label}
                                     </button>
@@ -286,39 +290,39 @@ export default function Show({ vehicle, service_orders }) {
                         <div className="grid gap-4 md:grid-cols-3">
                             {/* Date From Filter */}
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Dari Tanggal
                                 </label>
                                 <input
                                     type="date"
                                     value={dateFrom}
                                     onChange={(e) => setDateFrom(e.target.value)}
-                                    className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                                    className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
 
                             {/* Date To Filter */}
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Sampai Tanggal
                                 </label>
                                 <input
                                     type="date"
                                     value={dateTo}
                                     onChange={(e) => setDateTo(e.target.value)}
-                                    className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                                    className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
 
                             {/* Mechanic Filter */}
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Filter Mekanik
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Mekanik
                                 </label>
                                 <select
                                     value={mechanicFilter}
                                     onChange={(e) => setMechanicFilter(e.target.value)}
-                                    className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                                    className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Mekanik</option>
                                     {uniqueMechanics.map((mechanic) => (
@@ -339,11 +343,9 @@ export default function Show({ vehicle, service_orders }) {
                                     setDateTo('');
                                     setMechanicFilter('all');
                                 }}
-                                className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                                className="inline-flex min-h-10 items-center gap-2 self-start rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
-                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+<IconX size={16} aria-hidden="true" />
                                 Reset Filter
                             </button>
                         )}
@@ -355,36 +357,36 @@ export default function Show({ vehicle, service_orders }) {
                             {filteredOrders.map((order) => {
                                 const badge = statusBadge(order.status);
                                 return (
-                                    <div key={order.id} className="relative rounded-xl border border-slate-100 bg-slate-50 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
-                                        <div className="absolute -left-[7px] top-5 flex h-4 w-4 items-center justify-center rounded-full bg-white ring-2 ring-primary-500 dark:bg-slate-900" />
+                                    <div key={order.id} className="relative ml-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                        <div className="absolute -left-[31px] top-5 h-3 w-3 rounded-full border-2 border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900" aria-hidden="true" />
                                         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                                             <div className="flex items-center gap-3">
-                                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-200">
+                                                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                                     <IconTool size={20} />
                                                 </div>
                                                 <div>
-                                                    <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Order #{order.order_number}</p>
-                                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{formatDateTime(order.created_at)}</p>
+                                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Order {order.order_number}</p>
+                                                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatDateTime(order.created_at)}</p>
                                                     {order.mechanic && (
                                                         <p className="text-xs text-slate-500 dark:text-slate-400">Mekanik: {order.mechanic.name}</p>
                                                     )}
                                                 </div>
                                             </div>
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${badge.color}`}>
+                                                <span className={`rounded-md border px-3 py-1 text-xs font-semibold ${badge.color}`}>
                                                     {badge.label}
                                                 </span>
-                                                <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-800 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700">
+                                                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
                                                     Total {formatPrice(order.total)}
                                                 </span>
                                                 {order.odometer_km !== null && (
-                                                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-100 dark:bg-blue-900/30 dark:text-blue-200 dark:ring-blue-800">
+                                                    <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
                                                         {order.odometer_km.toLocaleString('id-ID')} km
                                                     </span>
                                                 )}
                                                 <Link
                                                     href={route('service-orders.show', order.id)}
-                                                    className="inline-flex items-center gap-1 rounded-full bg-primary-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-primary-700"
+                                                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                 >
                                                     <IconFileText size={14} />
                                                     Detail Order
@@ -393,19 +395,19 @@ export default function Show({ vehicle, service_orders }) {
                                         </div>
 
                                         <div className="mt-4 grid gap-3 md:grid-cols-3">
-                                            <div className="rounded-lg border border-slate-100 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+                                            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">Estimasi Selesai</p>
-                                                <p className="font-semibold text-slate-900 dark:text-white">{formatDateTime(order.estimated_finish_at)}</p>
+                                                <p className="font-medium text-slate-900 dark:text-slate-50">{formatDateTime(order.estimated_finish_at)}</p>
                                                 {order.actual_finish_at && (
-                                                    <p className="text-xs text-success-600 dark:text-success-300">Aktual: {formatDateTime(order.actual_finish_at)}</p>
+                                                    <p className="text-xs text-success-700 dark:text-success-300">Selesai aktual: {formatDateTime(order.actual_finish_at)}</p>
                                                 )}
                                             </div>
-                                            <div className="rounded-lg border border-slate-100 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+                                            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">Biaya Jasa</p>
-                                                <p className="font-semibold text-slate-900 dark:text-white">{formatPrice(order.labor_cost)}</p>
-                                                <p className="text-xs text-slate-500 dark:text-slate-400">Biaya Part: {formatPrice(order.material_cost)}</p>
+                                                <p className="font-medium text-slate-900 dark:text-slate-50">{formatPrice(order.labor_cost)}</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">Biaya sparepart: {formatPrice(order.material_cost)}</p>
                                             </div>
-                                            <div className="rounded-lg border border-slate-100 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+                                            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">Rincian Item</p>
                                                 {order.details?.length ? (
                                                     <div className="mt-2 space-y-1">
@@ -413,9 +415,9 @@ export default function Show({ vehicle, service_orders }) {
                                                             <div key={detail.id} className="flex items-center justify-between text-xs">
                                                                 <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
                                                                     {detail.service ? (
-                                                                        <IconCircleCheck size={14} className="text-success-500" />
+                                                                        <IconCircleCheck size={14} className="text-success-700" />
                                                                     ) : (
-                                                                        <IconCircle size={14} className="text-amber-500" />
+                                                                        <IconCircle size={14} className="text-warning-700" />
                                                                     )}
                                                                     <span>{detail.service?.title || detail.part?.name || '-'}</span>
                                                                 </div>
@@ -424,7 +426,7 @@ export default function Show({ vehicle, service_orders }) {
                                                         ))}
                                                     </div>
                                                 ) : (
-                                                    <p className="text-xs text-slate-400">Tidak ada detail</p>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">Tidak ada rincian item.</p>
                                                 )}
                                             </div>
                                         </div>
@@ -433,17 +435,28 @@ export default function Show({ vehicle, service_orders }) {
                             })}
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center dark:border-slate-800 dark:bg-slate-900">
-                            <IconHistory size={32} className="text-slate-500 dark:text-slate-400" />
-                            <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">Belum ada riwayat service</p>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Mulai catat dengan membuat service order pertama.</p>
-                            <Link
-                                href={`${route('service-orders.create')}?vehicle_id=${vehicle.id}`}
-                                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700"
-                            >
-                                <IconTool size={16} />
-                                Buat Service Order
-                            </Link>
+                        <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-6 py-10 text-center dark:border-slate-800 dark:bg-slate-900">
+                            <IconHistory size={28} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                            <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-50">{hasHistoryFilter ? 'Tidak ada riwayat yang cocok' : 'Belum ada riwayat servis'}</p>
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{hasHistoryFilter ? 'Reset filter untuk melihat semua riwayat servis kendaraan ini.' : 'Catat servis pertama kendaraan ini lewat order layanan.'}</p>
+                            {hasHistoryFilter ? (
+                                <button
+                                    type="button"
+                                    onClick={() => { setStatusFilter('all'); setDateFrom(''); setDateTo(''); setMechanicFilter('all'); }}
+                                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                >
+                                    <IconX size={16} />
+                                    Reset Filter
+                                </button>
+                            ) : (
+                                <Link
+                                    href={`${route('service-orders.create')}?vehicle_id=${vehicle.id}`}
+                                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                >
+                                    <IconTool size={16} />
+                                    Buat Order Layanan
+                                </Link>
+                            )}
                         </div>
                     )}
                 </div>

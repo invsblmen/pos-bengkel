@@ -23,8 +23,8 @@ export default function Button({
             text: "Data yang dihapus tidak dapat dikembalikan!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#6366f1",
-            cancelButtonColor: "#64748b",
+            confirmButtonColor: "#e11d48",
+            cancelButtonColor: "#71717a",
             confirmButtonText: "Ya, Hapus!",
             cancelButtonText: "Batal",
         });
@@ -53,16 +53,36 @@ export default function Button({
     };
 
     const baseStyles =
-        "inline-flex items-center justify-center gap-2 font-medium transition-all duration-200 active:scale-[0.98]";
-    const sizeStyles = "px-4 py-2.5 text-sm rounded-xl";
-    const smallStyles = "px-3 py-2 rounded-xl";
+        "inline-flex items-center justify-center gap-2 font-medium shadow-sm transition duration-150 motion-safe:hover:-translate-y-px active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
+    const sizeStyles = "min-h-10 px-4 py-2.5 text-sm rounded-lg";
+    const smallStyles = "min-h-10 min-w-10 px-3 py-2 text-sm rounded-lg";
+    // Varian netral rasa shadcn. Pemanggil lama yang sudah memberi warna
+    // lewat className tidak ditimpa; tombol tanpa className menjadi
+    // tombol utama netral, bukan transparan seperti sebelumnya.
+    const variantStyles = {
+        primary:
+            "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white",
+        outline:
+            "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800",
+        ghost:
+            "text-slate-700 shadow-none hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800",
+        danger:
+            "bg-danger-600 text-white hover:bg-danger-700 dark:bg-danger-600 dark:hover:bg-danger-500",
+    };
+    const colorStyles = variant
+        ? variantStyles[variant] || variantStyles.primary
+        : className
+          ? ""
+          : variantStyles.primary;
+    const buttonClassName = (size) =>
+        `${baseStyles} ${size} ${colorStyles} ${className || ""}`;
 
     return (
         <>
             {type === "link" && (
                 <Link
                     href={href}
-                    className={`${baseStyles} ${sizeStyles} ${className}`}
+                    className={buttonClassName(sizeStyles)}
                 >
                     {icon}{" "}
                     <span
@@ -74,7 +94,7 @@ export default function Button({
             )}
             {type === "button" && (
                 <button
-                    className={`${baseStyles} ${sizeStyles} ${className}`}
+                    className={buttonClassName(sizeStyles)}
                     disabled={loading}
                     {...props}
                 >
@@ -95,7 +115,7 @@ export default function Button({
             {type === "submit" && (
                 <button
                     type="submit"
-                    className={`${baseStyles} ${sizeStyles} ${className}`}
+                    className={buttonClassName(sizeStyles)}
                     disabled={loading}
                     {...props}
                 >
@@ -116,7 +136,7 @@ export default function Button({
             {type === "delete" && (
                 <button
                     onClick={() => deleteData(url)}
-                    className={`${baseStyles} ${smallStyles} ${className}`}
+                    className={buttonClassName(smallStyles)}
                     {...props}
                 >
                     {icon} {label && <span>{label}</span>}
@@ -124,7 +144,7 @@ export default function Button({
             )}
             {type === "modal" && (
                 <button
-                    className={`${baseStyles} ${smallStyles} ${className}`}
+                    className={buttonClassName(smallStyles)}
                     {...props}
                 >
                     {icon}
@@ -133,7 +153,7 @@ export default function Button({
             {type === "edit" && (
                 <Link
                     href={href}
-                    className={`${baseStyles} ${smallStyles} ${className}`}
+                    className={buttonClassName(smallStyles)}
                     {...props}
                 >
                     {icon}
@@ -142,7 +162,7 @@ export default function Button({
             {type === "bulk" && (
                 <button
                     {...props}
-                    className={`${baseStyles} ${sizeStyles} ${className}`}
+                    className={buttonClassName(sizeStyles)}
                 >
                     {icon}{" "}
                     <span

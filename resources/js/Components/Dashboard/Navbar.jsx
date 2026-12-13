@@ -39,7 +39,7 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
     return (
         <header
             className="sticky top-0 z-30 h-16 flex items-center justify-between px-4 md:px-6
-            bg-white dark:bg-slate-900
+            bg-white/85 dark:bg-slate-950/85 backdrop-blur
             border-b border-slate-200 dark:border-slate-800
             print:hidden
             transition-colors duration-200"
@@ -58,10 +58,10 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
 
                 {/* Mobile Logo */}
                 <div className="md:hidden flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center">
-                        <span className="text-white font-bold text-xs">K</span>
+                    <div className="w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-50 flex items-center justify-center shadow-sm">
+                        <span className="text-white dark:text-slate-900 font-bold text-xs">K</span>
                     </div>
-                    <span className="text-lg font-bold text-slate-800 dark:text-white">
+                    <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                         KASIR
                     </span>
                 </div>
@@ -69,7 +69,7 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
                 {/* Current Page Title */}
                 <div className="hidden md:flex items-center">
                     <div className="w-px h-6 bg-slate-200 dark:bg-slate-700 mr-4" />
-                    <h1 className="text-base font-semibold text-slate-800 dark:text-slate-200">
+                    <h1 className="text-base font-medium tracking-tight text-slate-900 dark:text-slate-50">
                         {getCurrentTitle()}
                     </h1>
                 </div>
@@ -80,14 +80,14 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
                 {/* Theme Toggle */}
                 <button
                     onClick={themeSwitcher}
-                    className="p-2.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors"
+                    className="p-2.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors"
                     title={darkMode ? "Light Mode" : "Dark Mode"}
                 >
                     {darkMode ? (
                         <IconSun
                             size={20}
                             strokeWidth={1.5}
-                            className="text-amber-500"
+                            className="text-warning-500"
                         />
                     ) : (
                         <IconMoon size={20} strokeWidth={1.5} />

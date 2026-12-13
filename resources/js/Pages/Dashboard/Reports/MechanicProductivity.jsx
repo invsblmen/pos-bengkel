@@ -42,21 +42,21 @@ export default function MechanicProductivityReport({
             <Head title="Laporan Produktivitas Mekanik" />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-bold">
+                        <h1 className="text-2xl font-semibold tracking-tight">
                             Laporan Produktivitas Mekanik
                         </h1>
-                        <p className="text-slate-600 dark:text-slate-400">
-                            Analisis performa dan produktivitas per mekanik
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Analisis performa dan produktivitas per mekanik.
                         </p>
                     </div>
                     <button
                         onClick={handleExport}
-                        className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
+                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         <IconDownload size={18} />
-                        Export CSV
+                        Ekspor CSV
                     </button>
                 </div>
 
@@ -65,35 +65,37 @@ export default function MechanicProductivityReport({
                         <form onSubmit={handleFilterSubmit} className="space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium mb-1">
+                                    <label htmlFor="productivity-start-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Tanggal Mulai
                                     </label>
                                     <input
                                         type="date"
-                                        name="start_date"
+                                        id="productivity-start-date"
+                                    name="start_date"
                                         value={formData.start_date}
                                         onChange={handleFilterChange}
-                                        className="w-full px-3 py-2 border rounded-lg"
+                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium mb-1">
+                                    <label htmlFor="productivity-end-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Tanggal Akhir
                                     </label>
                                     <input
                                         type="date"
-                                        name="end_date"
+                                        id="productivity-end-date"
+                                    name="end_date"
                                         value={formData.end_date}
                                         onChange={handleFilterChange}
-                                        className="w-full px-3 py-2 border rounded-lg"
+                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                 </div>
 
                                 <div className="flex items-end">
                                     <button
                                         type="submit"
-                                        className="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                                        className="min-h-10 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         Terapkan
                                     </button>
@@ -129,7 +131,7 @@ export default function MechanicProductivityReport({
                     <Card>
                         <CardBody>
                             <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Total Service Orders
+                                Total Order Servis
                             </p>
                             <p className="text-2xl font-bold">
                                 {summary.total_orders}
@@ -162,40 +164,40 @@ export default function MechanicProductivityReport({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Performa Per Mekanik</CardTitle>
+                        <CardTitle>Mekanik mana yang paling produktif?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b">
+                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                     <tr>
                                         <th scope="col" className="text-left py-3 px-4 font-semibold">Nama</th>
                                         <th scope="col" className="text-left py-3 px-4 font-semibold">Spesialisasi</th>
                                         <th scope="col" className="text-center py-3 px-4 font-semibold">Total Pesanan</th>
                                         <th scope="col" className="text-right py-3 px-4 font-semibold">Total Pendapatan</th>
                                         <th scope="col" className="text-right py-3 px-4 font-semibold">Rata-rata Pesanan</th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Auto Diskon</th>
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Diskon Otomatis</th>
                                         <th scope="col" className="text-right py-3 px-4 font-semibold">Insentif</th>
                                         <th scope="col" className="text-right py-3 px-4 font-semibold">Gaji Estimasi</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                     {mechanics.length > 0 ? (
                                         mechanics.map((mechanic) => (
-                                            <tr key={mechanic.id} className="hover:bg-slate-50 dark:hover:bg-slate-900">
+                                            <tr key={mechanic.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                                 <td className="py-3 px-4 font-medium">{mechanic.name}</td>
                                                 <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{mechanic.specialty || "-"}</td>
                                                 <td className="py-3 px-4 text-center">{mechanic.total_orders}</td>
                                                 <td className="py-3 px-4 text-right font-semibold">Rp {mechanic.total_revenue.toLocaleString("id-ID")}</td>
                                                 <td className="py-3 px-4 text-right">Rp {mechanic.average_order_value.toLocaleString("id-ID")}</td>
-                                                <td className="py-3 px-4 text-right text-amber-600">Rp {(mechanic.total_auto_discount || 0).toLocaleString("id-ID")}</td>
-                                                <td className="py-3 px-4 text-right text-green-600 font-semibold">Rp {(mechanic.total_incentive || 0).toLocaleString("id-ID")}</td>
+                                                <td className="py-3 px-4 text-right text-warning-700 dark:text-warning-300">Rp {(mechanic.total_auto_discount || 0).toLocaleString("id-ID")}</td>
+                                                <td className="py-3 px-4 text-right text-success-700 dark:text-success-300 font-semibold">Rp {(mechanic.total_incentive || 0).toLocaleString("id-ID")}</td>
                                                 <td className="py-3 px-4 text-right font-bold">Rp {(mechanic.total_salary || 0).toLocaleString("id-ID")}</td>
                                             </tr>
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan="8" className="py-6 text-center text-slate-500">Tidak ada data</td>
+                                            <td colSpan="8" className="py-6 text-center text-slate-500 dark:text-slate-400">Tidak ada data pada rentang {formData.start_date} sampai {formData.end_date}. Coba ubah filter tanggal.</td>
                                         </tr>
                                     )}
                                 </tbody>

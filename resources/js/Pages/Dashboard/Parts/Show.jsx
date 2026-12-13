@@ -59,31 +59,31 @@ export default function Show({ part, stock_history }) {
     };
 
     const getMovementColor = (type, reference_type) => {
-        // Service Order gets special color
+        // Service order diberi warna aksen
         if (reference_type && reference_type.includes('ServiceOrder')) {
-            return 'text-blue-600 dark:text-blue-400';
+            return 'text-primary-700 dark:text-primary-300';
         }
 
         if (type === 'in' || type === 'purchase' || type === 'adjustment_in') {
-            return 'text-success-600 dark:text-success-400';
+            return 'text-success-700 dark:text-success-300';
         }
-        return 'text-danger-600 dark:text-danger-400';
+        return 'text-danger-700 dark:text-danger-300';
     };
 
     const getMovementIcon = (type, reference_type) => {
-        // Service Order gets special icon
+        // Service order diberi ikon khusus
         if (reference_type && reference_type.includes('ServiceOrder')) {
-            return <IconTool size={18} className="text-blue-600 dark:text-blue-400" />;
+            return <IconTool size={18} className="text-slate-500 dark:text-slate-400" />;
         }
 
         if (type === 'in' || type === 'purchase' || type === 'adjustment_in') {
-            return <IconTrendingUp size={18} className="text-success-600 dark:text-success-400" />;
+            return <IconTrendingUp size={18} className="text-success-700 dark:text-success-300" />;
         }
-        return <IconTrendingDown size={18} className="text-danger-600 dark:text-danger-400" />;
+        return <IconTrendingDown size={18} className="text-danger-700 dark:text-danger-300" />;
     };
 
     const getMovementLabel = (movement) => {
-        // Check if it's from Service Order
+        // Label service order
         if (movement.reference_type && movement.reference_type.includes('ServiceOrder')) {
             return 'Service Order';
         }
@@ -105,7 +105,7 @@ export default function Show({ part, stock_history }) {
 
         let filtered = stock_history.data;
 
-        // Filter by type
+        // Saring menurut jenis
         if (typeFilter !== 'all') {
             if (typeFilter === 'service_order') {
                 // Filter for Service Order (type 'out' with ServiceOrder reference)
@@ -119,7 +119,7 @@ export default function Show({ part, stock_history }) {
             }
         }
 
-        // Filter by direction (in/out)
+        // Saring menurut arah masuk/keluar
         if (directionFilter !== 'all') {
             if (directionFilter === 'in') {
                 filtered = filtered.filter(item => ['in', 'purchase', 'adjustment_in', 'return'].includes(item.type));
@@ -128,7 +128,7 @@ export default function Show({ part, stock_history }) {
             }
         }
 
-        // Filter by date range
+        // Saring menurut rentang tanggal
         if (dateFilter !== 'all') {
             const now = new Date();
             const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -157,7 +157,7 @@ export default function Show({ part, stock_history }) {
             });
         }
 
-        // Filter by search query (notes or reference)
+        // Saring menurut kata pencarian
         if (searchQuery.trim() !== '') {
             const query = searchQuery.toLowerCase();
             filtered = filtered.filter(item => {
@@ -172,19 +172,19 @@ export default function Show({ part, stock_history }) {
     }, [stock_history, typeFilter, directionFilter, dateFilter, searchQuery]);
 
     const stockStatusColor = () => {
-        if (part.stock <= 0) return 'text-danger-600 dark:text-danger-400';
-        if (part.stock <= part.minimal_stock) return 'text-warning-600 dark:text-warning-400';
-        return 'text-success-600 dark:text-success-400';
+        if (part.stock <= 0) return 'text-danger-700 dark:text-danger-300';
+        if (part.stock <= part.minimal_stock) return 'text-warning-700 dark:text-warning-300';
+        return 'text-success-700 dark:text-success-300';
     };
 
     const stockStatusBadge = () => {
         if (part.stock <= 0) {
-            return <span className="inline-flex items-center gap-1 rounded-full bg-danger-100 px-3 py-1 text-xs font-semibold text-danger-700 dark:bg-danger-900/30 dark:text-danger-300">Habis</span>;
+            return <span className="inline-flex items-center gap-1 rounded-md border border-danger-200 bg-danger-100 px-3 py-1 text-xs font-semibold text-danger-700 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300">Habis</span>;
         }
         if (part.stock <= part.minimal_stock) {
-            return <span className="inline-flex items-center gap-1 rounded-full bg-warning-100 px-3 py-1 text-xs font-semibold text-warning-700 dark:bg-warning-900/30 dark:text-warning-300">Stok Rendah</span>;
+            return <span className="inline-flex items-center gap-1 rounded-md border border-warning-200 bg-warning-100 px-3 py-1 text-xs font-semibold text-warning-700 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300">Stok Rendah</span>;
         }
-        return <span className="inline-flex items-center gap-1 rounded-full bg-success-100 px-3 py-1 text-xs font-semibold text-success-700 dark:bg-success-900/30 dark:text-success-300">Tersedia</span>;
+        return <span className="inline-flex items-center gap-1 rounded-md border border-success-200 bg-success-100 px-3 py-1 text-xs font-semibold text-success-700 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300">Tersedia</span>;
     };
 
     return (
@@ -192,16 +192,15 @@ export default function Show({ part, stock_history }) {
             <Head title={`Sparepart ${currentData.name}`} />
 
             <div className="space-y-6">
-                {/* Header */}
+                {/* Header halaman */}
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
-                        <p className="text-sm uppercase tracking-wide text-slate-500 dark:text-slate-400">Detail Sparepart</p>
-                        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             {currentData.name}
                         </h1>
                         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
                             {currentData.part_number && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 font-medium text-blue-700 ring-1 ring-blue-100 dark:bg-blue-900/30 dark:text-blue-200 dark:ring-blue-800">
+                                <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-100 px-3 py-1 font-mono text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                                     <IconBox size={16} /> {currentData.part_number}
                                 </span>
                             )}
@@ -211,14 +210,14 @@ export default function Show({ part, stock_history }) {
                     <div className="flex flex-wrap gap-3">
                         <Link
                             href={route('parts.index')}
-                            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-700"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconArrowLeft size={18} />
                             Kembali
                         </Link>
                         <Link
                             href={route('parts.edit', part.id)}
-                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary-500 to-accent-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:from-primary-600 hover:to-accent-600"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconPencil size={18} />
                             Edit Sparepart
@@ -226,118 +225,118 @@ export default function Show({ part, stock_history }) {
                     </div>
                 </div>
 
-                {/* Summary Cards */}
+                {/* Kartu ringkasan */}
                 <div className="grid gap-4 md:grid-cols-4">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Stok Saat Ini</p>
-                            <IconPackage size={18} className="text-primary-500" />
+                            <IconPackage size={18} className="text-slate-500 dark:text-slate-400" />
                         </div>
-                        <p className={`mt-3 text-2xl font-bold ${stockStatusColor()}`}>{part.stock || 0}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Min: {part.minimal_stock || 0}</p>
+                        <p className={`mt-3 text-2xl font-semibold tracking-tight tabular-nums ${stockStatusColor()}`}>{part.stock || 0}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Stok minimal: {part.minimal_stock || 0}</p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Harga Beli</p>
-                            <IconCurrencyDollar size={18} className="text-primary-500" />
+                            <IconCurrencyDollar size={18} className="text-slate-500 dark:text-slate-400" />
                         </div>
-                        <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">{formatPrice(part.buy_price)}</p>
+                        <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(part.buy_price)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Per unit</p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Harga Jual</p>
-                            <IconCurrencyDollar size={18} className="text-primary-500" />
+                            <IconCurrencyDollar size={18} className="text-slate-500 dark:text-slate-400" />
                         </div>
-                        <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">{formatPrice(part.sell_price)}</p>
+                        <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(part.sell_price)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Per unit</p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Transaksi</p>
-                            <IconHistory size={18} className="text-primary-500" />
+                            <IconHistory size={18} className="text-slate-500 dark:text-slate-400" />
                         </div>
-                        <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">{stock_history?.total || 0}</p>
+                        <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{stock_history?.total || 0}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Riwayat mutasi</p>
                     </div>
                 </div>
 
-                {/* Info Grid */}
+                {/* Informasi */}
                 <div className="grid gap-6 lg:grid-cols-3">
-                    {/* Basic Info */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    {/* Informasi dasar */}
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
-                            <IconBox size={20} className="text-primary-600 dark:text-primary-400" />
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Informasi Dasar</h2>
+                            <IconBox size={20} className="text-slate-500 dark:text-slate-400" />
+                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Informasi Dasar</h2>
                         </div>
                         <div className="space-y-3 text-sm">
                             {part.barcode && (
                                 <div>
                                     <p className="text-slate-500 dark:text-slate-400">Barcode</p>
-                                    <p className="font-semibold text-slate-900 dark:text-white">{part.barcode}</p>
+                                    <p className="font-semibold text-slate-900 dark:text-slate-50">{part.barcode}</p>
                                 </div>
                             )}
                             {part.category && (
                                 <div>
                                     <p className="text-slate-500 dark:text-slate-400">Kategori</p>
-                                    <p className="font-semibold text-slate-900 dark:text-white">{part.category.name}</p>
+                                    <p className="font-semibold text-slate-900 dark:text-slate-50">{part.category.name}</p>
                                 </div>
                             )}
                             {part.rack_location && (
                                 <div>
                                     <p className="text-slate-500 dark:text-slate-400">Lokasi Rak</p>
-                                    <p className="font-semibold text-slate-900 dark:text-white">{part.rack_location}</p>
+                                    <p className="font-semibold text-slate-900 dark:text-slate-50">{part.rack_location}</p>
                                 </div>
                             )}
                         </div>
                     </div>
 
-                    {/* Supplier Info */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    {/* Supplier */}
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
-                            <IconTruck size={20} className="text-primary-600 dark:text-primary-400" />
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Supplier</h2>
+                            <IconTruck size={20} className="text-slate-500 dark:text-slate-400" />
+                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Supplier</h2>
                         </div>
                         <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
                             {part.supplier ? (
                                 <>
                                     <div>
                                         <p className="text-slate-500 dark:text-slate-400">Nama</p>
-                                        <p className="font-semibold text-slate-900 dark:text-white">{part.supplier.name}</p>
+                                        <p className="font-semibold text-slate-900 dark:text-slate-50">{part.supplier.name}</p>
                                     </div>
                                     {part.supplier.phone && (
                                         <div>
                                             <p className="text-slate-500 dark:text-slate-400">Telepon</p>
-                                            <p className="font-semibold text-slate-900 dark:text-white">{part.supplier.phone}</p>
+                                            <p className="font-semibold text-slate-900 dark:text-slate-50">{part.supplier.phone}</p>
                                         </div>
                                     )}
                                 </>
                             ) : (
-                                <p className="text-slate-400">Tidak ada supplier</p>
+                                <p className="text-slate-500">Tidak ada supplier</p>
                             )}
                         </div>
                     </div>
 
-                    {/* Description */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    {/* Deskripsi */}
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
-                            <IconFileText size={20} className="text-primary-600 dark:text-primary-400" />
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Deskripsi</h2>
+                            <IconFileText size={20} className="text-slate-500 dark:text-slate-400" />
+                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Deskripsi</h2>
                         </div>
                         <div className="text-sm text-slate-700 dark:text-slate-300">
-                            {part.description || <span className="text-slate-400">Tidak ada deskripsi</span>}
+                            {part.description || <span className="text-slate-500">Tidak ada deskripsi</span>}
                         </div>
                     </div>
                 </div>
 
-                {/* Stock History */}
-                <div className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                {/* Riwayat stok */}
+                <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="border-b border-slate-200 p-6 dark:border-slate-800">
                         <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <IconHistory size={20} className="text-primary-600 dark:text-primary-400" />
-                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">History Stok</h2>
+                                    <IconHistory size={20} className="text-slate-500 dark:text-slate-400" />
+                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Riwayat Stok</h2>
                                 </div>
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Riwayat keluar masuk sparepart {filteredHistory.length > 0 && `(${filteredHistory.length} data)`}
@@ -351,35 +350,35 @@ export default function Show({ part, stock_history }) {
                                         setDateFilter('all');
                                         setSearchQuery('');
                                     }}
-                                    className="inline-flex items-center gap-2 rounded-xl bg-danger-100 px-4 py-2 text-sm font-medium text-danger-700 transition hover:bg-danger-200 dark:bg-danger-900/30 dark:text-danger-300 dark:hover:bg-danger-900/50"
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     <IconX size={16} />
-                                    Reset Filter
+                                    Atur Ulang Filter
                                 </button>
                             )}
                         </div>
 
-                        {/* Filter Controls */}
+                        {/* Filter riwayat */}
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                            {/* Search */}
+                            {/* Pencarian */}
                             <div className="relative">
-                                <IconSearch size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <IconSearch size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                                 <input
                                     type="text"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Cari catatan, user..."
-                                    className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-sm text-slate-900 transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                                    aria-label="Cari riwayat stok" placeholder="Cari catatan, pengguna..."
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
 
-                            {/* Direction Filter */}
+                            {/* Filter arah */}
                             <div className="relative">
-                                <IconFilter size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <IconFilter size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                                 <select
-                                    value={directionFilter}
+                                    aria-label="Arah mutasi" value={directionFilter}
                                     onChange={(e) => setDirectionFilter(e.target.value)}
-                                    className="w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                                    className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Arah</option>
                                     <option value="in">Masuk</option>
@@ -387,15 +386,15 @@ export default function Show({ part, stock_history }) {
                                 </select>
                             </div>
 
-                            {/* Type Filter */}
+                            {/* Filter jenis */}
                             <div className="relative">
-                                <IconFilter size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <IconFilter size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                                 <select
-                                    value={typeFilter}
+                                    aria-label="Jenis mutasi" value={typeFilter}
                                     onChange={(e) => setTypeFilter(e.target.value)}
-                                    className="w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                                    className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
-                                    <option value="all">Semua Tipe</option>
+                                    <option value="all">Semua Jenis</option>
                                     <option value="service_order">Service Order</option>
                                     <option value="purchase">Pembelian</option>
                                     <option value="sale">Penjualan</option>
@@ -407,13 +406,13 @@ export default function Show({ part, stock_history }) {
                                 </select>
                             </div>
 
-                            {/* Date Range Filter */}
+                            {/* Filter tanggal */}
                             <div className="relative">
-                                <IconCalendar size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <IconCalendar size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                                 <select
-                                    value={dateFilter}
+                                    aria-label="Rentang tanggal" value={dateFilter}
                                     onChange={(e) => setDateFilter(e.target.value)}
-                                    className="w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                                    className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Waktu</option>
                                     <option value="today">Hari Ini</option>
@@ -440,14 +439,14 @@ export default function Show({ part, stock_history }) {
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <div className="flex items-center gap-2">
-                                                        <p className="font-semibold text-slate-900 dark:text-white">
+                                                        <p className="font-semibold text-slate-900 dark:text-slate-50">
                                                             {getMovementLabel(movement)}
                                                         </p>
                                                         {isClickable && (
-                                                            <IconExternalLink size={14} className="text-primary-500 opacity-0 transition-opacity group-hover:opacity-100" />
+                                                            <IconExternalLink size={14} className="text-primary-700 opacity-0 transition-opacity group-hover:opacity-100" />
                                                         )}
                                                     </div>
-                                                    <p className={`text-sm font-bold ${getMovementColor(movement.type, movement.reference_type)}`}>
+                                                    <p className={`text-sm font-semibold tabular-nums ${getMovementColor(movement.type, movement.reference_type)}`}>
                                                         {movement.type === 'in' || movement.type === 'purchase' || movement.type === 'adjustment_in' ? '+' : '-'}{movement.qty}
                                                     </p>
                                                 </div>
@@ -455,7 +454,7 @@ export default function Show({ part, stock_history }) {
                                                     <span>{formatDateTime(movement.created_at)}</span>
                                                     {movement.user && <span>oleh {movement.user.name}</span>}
                                                     {movement.reference_type && (
-                                                        <span className="rounded bg-slate-200 px-2 py-0.5 dark:bg-slate-700">
+                                                        <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 dark:border-slate-700 dark:bg-slate-800">
                                                             {movement.reference_type.split('\\').pop()}
                                                         </span>
                                                     )}
@@ -468,7 +467,7 @@ export default function Show({ part, stock_history }) {
                                             </div>
                                             <div className="flex-shrink-0 text-right">
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">Stok Akhir</p>
-                                                <p className="font-semibold text-slate-900 dark:text-white">
+                                                <p className="font-semibold text-slate-900 dark:text-slate-50">
                                                     {movement.after_stock}
                                                 </p>
                                             </div>
@@ -479,14 +478,14 @@ export default function Show({ part, stock_history }) {
                                         <Link
                                             key={movement.id}
                                             href={transactionRoute}
-                                            className="group flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition-all hover:scale-[1.01] hover:border-primary-300 hover:bg-white hover:shadow-md dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-primary-600 dark:hover:bg-slate-800 cursor-pointer"
+                                            className="group flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800"
                                         >
                                             {content}
                                         </Link>
                                     ) : (
                                         <div
                                             key={movement.id}
-                                            className="group flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-slate-600"
+                                            className="group flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
                                         >
                                             {content}
                                         </div>
@@ -495,8 +494,9 @@ export default function Show({ part, stock_history }) {
                             </div>
                         ) : (
                             <div className="flex flex-col items-center justify-center py-12">
-                                <IconHistory size={48} className="mb-3 text-slate-300 dark:text-slate-600" />
-                                <p className="text-slate-500 dark:text-slate-400">Belum ada history transaksi</p>
+                                <IconHistory size={40} className="mb-3 text-slate-400 dark:text-slate-500" />
+                                <p className="font-medium text-slate-900 dark:text-slate-50">Tidak ada riwayat yang cocok</p>
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Ubah filter atau atur ulang untuk melihat semua mutasi stok sparepart ini.</p>
                             </div>
                         )}
 
@@ -507,10 +507,10 @@ export default function Show({ part, stock_history }) {
                                     <Link
                                         key={index}
                                         href={link.url || '#'}
-                                        className={`rounded-lg px-3 py-1.5 text-sm transition-all ${
+                                        className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg px-3 py-1.5 text-sm transition-colors ${
                                             link.active
-                                                ? 'bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-md'
-                                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'
+                                                ? 'bg-slate-900 text-white shadow-sm dark:bg-slate-50 dark:text-slate-900'
+                                                : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
                                         } ${!link.url && 'cursor-not-allowed opacity-50'}`}
                                         dangerouslySetInnerHTML={{ __html: link.label }}
                                     />

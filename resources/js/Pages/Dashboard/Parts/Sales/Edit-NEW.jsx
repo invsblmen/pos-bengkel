@@ -224,12 +224,12 @@ export default function Edit({ sale, customers = [], parts = [] }) {
 
             <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6 space-y-6">
                 {/* Hero Header */}
-                <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-xl">
+                <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-xl shadow-xl">
                     <div className="px-6 py-5">
                         <div className="flex items-center justify-between gap-6">
                             <div className="flex items-center gap-4">
                                 <Link href={route('part-sales.index')}>
-                                    <button className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 backdrop-blur-sm hover:scale-105">
+                                    <button className="flex items-center justify-center w-11 h-11 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-all duration-200 backdrop-blur-sm hover:scale-105">
                                         <IconArrowLeft size={20} />
                                     </button>
                                 </Link>
@@ -257,10 +257,10 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                 <div>
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {/* Informasi Penjualan */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800">
                             <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 px-6 py-4 border-b border-slate-200 dark:border-slate-700">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-500 text-white shadow-lg shadow-blue-500/30">
+                                    <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500 text-white shadow-lg shadow-blue-500/30">
                                         <IconReceipt size={20} />
                                     </div>
                                     <div>
@@ -271,7 +271,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                             </div>
                             <div className="p-6 space-y-4">
                                 {/* Pelanggan Section */}
-                                <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/20 rounded-xl border border-blue-200 dark:border-blue-700/30">
+                                <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/20 rounded-lg border border-blue-200 dark:border-blue-700/30">
                                     <label className="block text-xs font-bold text-blue-700 dark:text-blue-400 mb-2 uppercase tracking-wide">
                                         👤 Pelanggan
                                     </label>
@@ -296,7 +296,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                 {/* Details Grid */}
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                                     {/* Tanggal */}
-                                    <div className="p-4 bg-gradient-to-br from-success-50 to-success-100/50 dark:from-success-900/20 dark:to-success-800/20 rounded-xl border border-success-200 dark:border-success-700/30">
+                                    <div className="p-4 bg-gradient-to-br from-success-50 to-success-100/50 dark:from-success-900/20 dark:to-success-800/20 rounded-lg border border-success-200 dark:border-success-700/30">
                                         <label className="block text-xs font-bold text-success-700 dark:text-success-400 mb-2 uppercase tracking-wide">
                                             📅 Tanggal Penjualan
                                         </label>
@@ -318,7 +318,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                     </div>
 
                                     {/* Status */}
-                                    <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-900/20 dark:to-purple-800/20 rounded-xl border border-purple-200 dark:border-purple-700/30">
+                                    <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-900/20 dark:to-purple-800/20 rounded-lg border border-purple-200 dark:border-purple-700/30">
                                         <label className="block text-xs font-bold text-purple-700 dark:text-purple-400 mb-2 uppercase tracking-wide">
                                             ✓ Status Penjualan
                                         </label>
@@ -341,7 +341,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                     </div>
 
                                     {/* Catatan */}
-                                    <div className="p-4 bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-900/20 dark:to-orange-800/20 rounded-xl border border-orange-200 dark:border-orange-700/30">
+                                    <div className="p-4 bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-900/20 dark:to-orange-800/20 rounded-lg border border-orange-200 dark:border-orange-700/30">
                                         <label className="block text-xs font-bold text-orange-700 dark:text-orange-400 mb-2 uppercase tracking-wide">
                                             📝 Catatan
                                         </label>
@@ -358,10 +358,10 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                         </div>
 
                         {/* Items Section */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-visible">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-visible">
                             <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 px-6 py-4 border-b border-purple-200 dark:border-purple-700/30">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-purple-500 text-white shadow-lg shadow-purple-500/30">
+                                    <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-500 text-white shadow-lg shadow-purple-500/30">
                                         <IconShoppingCart size={20} />
                                     </div>
                                     <div>
@@ -763,10 +763,10 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                         {/* Summary and Payment */}
                         <div className="grid gap-6 lg:grid-cols-3">
                             {/* Discount & Tax */}
-                            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                                 <div className="bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 px-6 py-4 border-b border-orange-200 dark:border-orange-700/30">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/30">
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-orange-500 text-white shadow-lg shadow-orange-500/30">
                                             <IconDiscount size={20} />
                                         </div>
                                         <div>
@@ -888,10 +888,10 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                             </div>
 
                             {/* Summary Panel */}
-                            <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl shadow-xl border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
+                            <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-xl shadow-xl border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
                                 <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-4">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm">
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-white/20 backdrop-blur-sm">
                                             <IconCash size={20} className="text-white" />
                                         </div>
                                         <h3 className="text-lg font-bold text-white">Ringkasan</h3>
@@ -928,7 +928,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                             value={data.paid_amount}
                                             onChange={(e) => setData('paid_amount', e.target.value)}
                                             placeholder="0"
-                                            className="w-full h-12 px-4 rounded-xl border-2 border-success-300 dark:border-success-700 dark:bg-slate-800 dark:text-white font-bold text-lg focus:ring-2 focus:ring-success-500 focus:border-success-500"
+                                            className="w-full h-12 px-4 rounded-lg border-2 border-success-300 dark:border-success-700 dark:bg-slate-800 dark:text-white font-bold text-lg focus:ring-2 focus:ring-success-500 focus:border-success-500"
                                         />
                                         {data.status === 'waiting_stock' && totalAmount > 0 && (
                                             <p className="text-xs text-amber-700 dark:text-amber-400 mt-2 font-medium">
@@ -971,7 +971,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                             type="button"
                                             onClick={handleSubmit}
                                             disabled={processing}
-                                            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-success-600 to-success-700 text-white font-bold hover:from-success-700 hover:to-success-800 shadow-xl shadow-success-500/30 transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-gradient-to-r from-success-600 to-success-700 text-white font-bold hover:from-success-700 hover:to-success-800 shadow-xl shadow-success-500/30 transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                                         >
                                             {processing ? (
                                                 <>
@@ -999,7 +999,7 @@ export default function Edit({ sale, customers = [], parts = [] }) {
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={processing}
-                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-success-600 to-success-700 text-white font-bold hover:from-success-700 hover:to-success-800 shadow-xl shadow-success-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-gradient-to-r from-success-600 to-success-700 text-white font-bold hover:from-success-700 hover:to-success-800 shadow-xl shadow-success-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {processing ? (
                                     <>

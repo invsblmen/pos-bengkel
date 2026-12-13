@@ -13,10 +13,92 @@ class ServiceOrder extends Model
 {
     use HasFactory, SoftDeletes, HandlesPaymentSettlement;
 
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_IN_PROGRESS = 'in_progress';
+
+    public const STATUS_READY_TO_PICKUP = 'ready_to_pickup';
+
+    public const STATUS_COMPLETED = 'completed';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_IN_PROGRESS,
+        self::STATUS_READY_TO_PICKUP,
+        self::STATUS_COMPLETED,
+        self::STATUS_CANCELLED,
+    ];
+
+    /**
+     * Transisi status kerja yang sah. completed hanya bisa kembali ke
+     * in_progress sebagai koreksi (stok part dilepas lagi oleh controller);
+     * cancelled terminal. 'paid' adalah nilai enum lama yang sudah tidak
+     * dipakai sebagai status kerja, diberi jalan keluar yang sama.
+     */
+    public const STATUS_TRANSITIONS = [
+        self::STATUS_PENDING => [self::STATUS_IN_PROGRESS, self::STATUS_CANCELLED],
+        self::STATUS_IN_PROGRESS => [self::STATUS_READY_TO_PICKUP, self::STATUS_COMPLETED],
+        self::STATUS_READY_TO_PICKUP => [self::STATUS_COMPLETED, self::STATUS_IN_PROGRESS],
+        self::STATUS_COMPLETED => [self::STATUS_IN_PROGRESS],
+        self::STATUS_CANCELLED => [],
+        'paid' => [self::STATUS_IN_PROGRESS],
+    ];
+
+    public const SDMS_PKB_PENDING = 'pending';
+
+    public const SDMS_PKB_ISSUED = 'issued';
+
+    public const SDMS_PKB_FAILED = 'failed';
+
+    public const SDMS_PKB_NOT_NEEDED = 'not_needed';
+
+    public const SDMS_PKB_STATUSES = [
+        self::SDMS_PKB_PENDING,
+        self::SDMS_PKB_ISSUED,
+        self::SDMS_PKB_FAILED,
+        self::SDMS_PKB_NOT_NEEDED,
+    ];
+
+    public function canTransitionTo(string $status): bool
+    {
+        return $status === $this->status
+            || in_array($status, self::STATUS_TRANSITIONS[$this->status] ?? [], true);
+    }
+
+    /**
+     * Catat waktu pengerjaan dari transisi status kerja. Satu tempat
+     * bersama agar semua jalur (buat order, ubah status) konsisten.
+     * Status yang sama tidak mengubah waktu, jadi klik ganda aman.
+     */
+    public function applyWorkStatusTimestamps(?string $oldStatus, string $newStatus): void
+    {
+        if ($oldStatus === $newStatus) {
+            return;
+        }
+
+        if ($newStatus === self::STATUS_IN_PROGRESS) {
+            $this->actual_start_at ??= now();
+            if ($oldStatus === self::STATUS_READY_TO_PICKUP) {
+                $this->ready_to_pickup_at = null;
+            }
+            if ($oldStatus === self::STATUS_COMPLETED || $oldStatus === 'paid') {
+                $this->actual_finish_at = null;
+            }
+        } elseif ($newStatus === self::STATUS_READY_TO_PICKUP) {
+            $this->ready_to_pickup_at = now();
+        } elseif ($newStatus === self::STATUS_COMPLETED) {
+            $this->actual_finish_at = now();
+        }
+        // Pembatalan tidak mengarang waktu selesai.
+    }
+
     protected $fillable = [
         'order_number', 'customer_id', 'vehicle_id', 'mechanic_id', 'status', 'odometer_km',
+        'sdms_pkb_status', 'sdms_pkb_number', 'sdms_pkb_synced_at',
         'estimated_start_at', 'estimated_finish_at',
-        'actual_start_at', 'actual_finish_at',
+        'actual_start_at', 'ready_to_pickup_at', 'actual_finish_at',
         'total', 'labor_cost', 'material_cost', 'warranty_period', 'notes',
         'maintenance_type', 'next_service_km', 'next_service_date',
         'discount_type', 'discount_value', 'discount_amount',
@@ -29,7 +111,9 @@ class ServiceOrder extends Model
         'estimated_start_at' => 'datetime',
         'estimated_finish_at' => 'datetime',
         'actual_start_at' => 'datetime',
+        'ready_to_pickup_at' => 'datetime',
         'actual_finish_at' => 'datetime',
+        'sdms_pkb_synced_at' => 'datetime',
         'total' => 'integer',
         'labor_cost' => 'integer',
         'material_cost' => 'integer',
@@ -131,6 +215,11 @@ class ServiceOrder extends Model
     public function scopeInProgress($query)
     {
         return $query->where('status', 'in_progress');
+    }
+
+    public function scopeReadyToPickup($query)
+    {
+        return $query->where('status', self::STATUS_READY_TO_PICKUP);
     }
 
     public function scopeCompleted($query)

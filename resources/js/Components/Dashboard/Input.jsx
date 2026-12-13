@@ -11,7 +11,7 @@ export default function Input({ label, type, className, errors, id, ...props }) 
     return (
         <div className="flex flex-col gap-2">
             {label && (
-                <label htmlFor={inputId} className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor={inputId} className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     {label}
                 </label>
             )}
@@ -22,13 +22,13 @@ export default function Input({ label, type, className, errors, id, ...props }) 
                 aria-invalid={errors ? true : undefined}
                 aria-describedby={describedBy}
                 className={`
-                    w-full h-11 px-4 text-sm rounded-xl
-                    border border-slate-200 dark:border-slate-700
-                    bg-slate-50 dark:bg-slate-800
-                    text-slate-800 dark:text-slate-200
+                    w-full h-11 px-3.5 text-sm rounded-lg shadow-sm
+                    border border-slate-300 dark:border-slate-700
+                    bg-white dark:bg-slate-950
+                    text-slate-900 dark:text-slate-50
                     placeholder-slate-500 dark:placeholder-slate-400
-                    focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500
-                    transition-all duration-200
+                    focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500
+                    transition-colors duration-150
                     ${
                         errors
                             ? "border-danger-500 focus:border-danger-500 focus:ring-danger-500/20"

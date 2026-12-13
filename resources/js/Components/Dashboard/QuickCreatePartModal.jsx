@@ -165,7 +165,7 @@ export default function QuickCreatePartModal({
 
     return (
         <Modal show={isOpen} onClose={onClose} maxWidth="2xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-visible">
-            <div className="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-slate-900 shadow-2xl overflow-y-auto">
+            <div className="w-full max-w-2xl max-h-[90vh] rounded-xl bg-white dark:bg-slate-900 shadow-xl overflow-y-auto">
                 {/* Header */}
                 <div className="sticky top-0 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 z-10">
                     <div className="flex items-center gap-3">
@@ -193,7 +193,7 @@ export default function QuickCreatePartModal({
                 {/* Body */}
                 <form onSubmit={handleSubmit} className="p-6 space-y-6">
                     {/* Informasi Part */}
-                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 p-5">
                         <div className="mb-4">
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Informasi Part</h3>
                             <p className="text-xs text-slate-500 dark:text-slate-400">Data utama sparepart yang akan disimpan.</p>
@@ -202,20 +202,20 @@ export default function QuickCreatePartModal({
                             {/* Nama */}
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    Nama Sparepart <span className="text-red-500">*</span>
+                                    Nama Sparepart <span className="text-danger-500">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     value={data.name}
                                     onChange={(e) => setData(prev => ({ ...prev, name: e.target.value }))}
                                     placeholder="Contoh: Oli Mesin"
-                                    className={`w-full rounded-xl border ${
-                                        errors.name ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
+                                    className={`w-full rounded-lg border ${
+                                        errors.name ? 'border-danger-300 dark:border-danger-500/50' : 'border-slate-200 dark:border-slate-700'
                                     } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 dark:focus:border-primary-500`}
                                     autoFocus
                                 />
                                 {errors.name && (
-                                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                         {errors.name}
                                     </p>
                                 )}
@@ -232,12 +232,12 @@ export default function QuickCreatePartModal({
                                         value={data.barcode}
                                         onChange={(e) => setData(prev => ({ ...prev, barcode: e.target.value }))}
                                         placeholder="SCAN-001"
-                                        className={`w-full rounded-xl border ${
-                                            errors.barcode ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
+                                        className={`w-full rounded-lg border ${
+                                            errors.barcode ? 'border-danger-300 dark:border-danger-500/50' : 'border-slate-200 dark:border-slate-700'
                                         } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
                                     />
                                     {errors.barcode && (
-                                        <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                                        <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                             {errors.barcode}
                                         </p>
                                     )}
@@ -253,8 +253,8 @@ export default function QuickCreatePartModal({
                                         value={data.part_number}
                                         onChange={(e) => setData(prev => ({ ...prev, part_number: e.target.value }))}
                                         placeholder="PRT-001"
-                                        className={`w-full rounded-xl border ${
-                                            errors.part_number ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
+                                        className={`w-full rounded-lg border ${
+                                            errors.part_number ? 'border-danger-300 dark:border-danger-500/50' : 'border-slate-200 dark:border-slate-700'
                                         } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
                                     />
                                     <button
@@ -266,7 +266,7 @@ export default function QuickCreatePartModal({
                                         Generate Otomatis
                                     </button>
                                     {errors.part_number && (
-                                        <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                                        <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                             {errors.part_number}
                                         </p>
                                     )}
@@ -276,7 +276,7 @@ export default function QuickCreatePartModal({
                     </div>
 
                     {/* Kategori & Lokasi */}
-                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 p-5">
                         <div className="mb-4">
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Kategori & Lokasi</h3>
                             <p className="text-xs text-slate-500 dark:text-slate-400">Informasi tambahan untuk organisasi stok.</p>
@@ -289,8 +289,8 @@ export default function QuickCreatePartModal({
                                 <select
                                     value={data.part_category_id}
                                     onChange={(e) => setData(prev => ({ ...prev, part_category_id: e.target.value }))}
-                                    className={`w-full rounded-xl border ${
-                                        errors.part_category_id ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
+                                    className={`w-full rounded-lg border ${
+                                        errors.part_category_id ? 'border-danger-300 dark:border-danger-500/50' : 'border-slate-200 dark:border-slate-700'
                                     } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 appearance-none cursor-pointer`}
                                 >
                                     <option value="">Pilih Kategori (opsional)</option>
@@ -305,7 +305,7 @@ export default function QuickCreatePartModal({
                                     )}
                                 </select>
                                 {errors.part_category_id && (
-                                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                         {errors.part_category_id}
                                     </p>
                                 )}
@@ -320,12 +320,12 @@ export default function QuickCreatePartModal({
                                     value={data.rack_location}
                                     onChange={(e) => setData(prev => ({ ...prev, rack_location: e.target.value }))}
                                     placeholder="A-1-2 / Rak 1"
-                                    className={`w-full rounded-xl border ${
-                                        errors.rack_location ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
+                                    className={`w-full rounded-lg border ${
+                                        errors.rack_location ? 'border-danger-300 dark:border-danger-500/50' : 'border-slate-200 dark:border-slate-700'
                                     } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
                                 />
                                 {errors.rack_location && (
-                                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                         {errors.rack_location}
                                     </p>
                                 )}
@@ -334,14 +334,14 @@ export default function QuickCreatePartModal({
                     </div>
 
                     {/* Harga */}
-                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 p-5">
                         <div className="mb-4">
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Harga Jual</h3>
                             <p className="text-xs text-slate-500 dark:text-slate-400">Harga jual yang akan ditampilkan di sistem.</p>
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                Harga Jual <span className="text-red-500">*</span>
+                                Harga Jual <span className="text-danger-500">*</span>
                             </label>
                             <input
                                 type="number"
@@ -349,12 +349,12 @@ export default function QuickCreatePartModal({
                                 value={data.sell_price}
                                 onChange={(e) => setData(prev => ({ ...prev, sell_price: e.target.value }))}
                                 placeholder="0"
-                                className={`w-full rounded-xl border ${
-                                    errors.sell_price ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
+                                className={`w-full rounded-lg border ${
+                                    errors.sell_price ? 'border-danger-300 dark:border-danger-500/50' : 'border-slate-200 dark:border-slate-700'
                                 } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
                             />
                             {errors.sell_price && (
-                                <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                                <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                     {errors.sell_price}
                                 </p>
                             )}
@@ -366,14 +366,14 @@ export default function QuickCreatePartModal({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition"
+                            className="flex-1 px-4 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="flex flex-1 items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-primary-700 text-white font-medium hover:from-primary-700 hover:to-primary-800 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40"
+                            className="flex flex-1 items-center justify-center gap-2 px-4 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
                         >
                             <IconDeviceFloppy size={18} />
                             {processing ? 'Menyimpan...' : 'Simpan Sparepart'}

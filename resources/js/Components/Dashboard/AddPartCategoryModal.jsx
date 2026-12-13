@@ -123,32 +123,32 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
 
     return (
         <Modal show={isOpen} onClose={handleClose} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-visible">
-            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-xl shadow-xl">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-4 flex items-center justify-between rounded-t-2xl">
-                    <div className="flex items-center gap-3 text-white">
-                        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <div className="border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex items-center justify-between rounded-t-xl">
+                    <div className="flex items-center gap-3 text-slate-900 dark:text-slate-50">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
                             <SelectedIcon size={20} />
                         </div>
                         <div>
                             <h3 className="font-semibold text-lg">
                                 Tambah Kategori
                             </h3>
-                            <p className="text-sm text-white/80">
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
                                 Kategori sparepart baru
                             </p>
                         </div>
                     </div>
                     <button aria-label="Tutup"
                         onClick={handleClose}
-                        className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                        className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50"
                     >
                         <IconX size={18} />
                     </button>
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="p-6 space-y-4 rounded-b-2xl">
+                <form onSubmit={handleSubmit} className="p-6 space-y-4 rounded-b-xl">
                     {/* Name */}
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
@@ -161,11 +161,11 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
                             value={form.name}
                             onChange={handleChange}
                             placeholder="Contoh: Mesin & Komponen"
-                            className={`w-full h-11 px-4 rounded-xl border ${
+                            className={`w-full h-11 px-4 rounded-lg border ${
                                 errors.name
                                     ? "border-danger-500 focus:ring-danger-500/20"
                                     : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                             autoFocus
                         />
                         {errors.name && (
@@ -186,11 +186,11 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
                             onChange={handleChange}
                             placeholder="Deskripsi singkat tentang kategori ini..."
                             rows={3}
-                            className={`w-full px-4 py-3 rounded-xl border ${
+                            className={`w-full px-4 py-3 rounded-lg border ${
                                 errors.description
                                     ? "border-danger-500 focus:ring-danger-500/20"
                                     : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all resize-none`}
+                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors resize-none`}
                         />
                         {errors.description && (
                             <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
@@ -208,11 +208,11 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
                             <button
                                 type="button"
                                 onClick={() => setShowIconPicker(!showIconPicker)}
-                                className={`w-full h-11 px-4 rounded-xl border ${
+                                className={`w-full h-11 px-4 rounded-lg border ${
                                     errors.icon
                                         ? "border-danger-500 focus:ring-danger-500/20"
                                         : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all flex items-center justify-between`}
+                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors flex items-center justify-between`}
                             >
                                 <span className="flex items-center gap-2">
                                     <SelectedIcon
@@ -231,7 +231,7 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
 
                             {/* Icon Dropdown */}
                             {showIconPicker && (
-                                <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 p-3 grid grid-cols-4 gap-2 max-h-60 overflow-y-auto">
+                                <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl z-50 p-3 grid grid-cols-4 gap-2 max-h-60 overflow-y-auto">
                                     {AVAILABLE_ICONS.map(({ name, icon: Icon }) => (
                                         <button
                                             key={name}
@@ -239,7 +239,7 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
                                             onClick={() =>
                                                 handleIconSelect(name)
                                             }
-                                            className={`p-2 rounded-lg border-2 transition-all flex items-center justify-center ${
+                                            className={`p-2 rounded-lg border-2 transition-colors flex items-center justify-center ${
                                                 form.icon === name
                                                     ? "border-primary-500 bg-primary-50 dark:bg-primary-900/20"
                                                     : "border-transparent hover:border-slate-200 dark:hover:border-slate-700"
@@ -266,14 +266,14 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            className="flex-1 h-11 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 h-11 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+                            className="flex-1 h-11 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
                         >
                             {isSubmitting ? (
                                 <>

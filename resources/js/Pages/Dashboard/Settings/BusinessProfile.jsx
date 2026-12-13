@@ -37,17 +37,18 @@ export default function BusinessProfile({ profile }) {
             <Head title="Profil Bisnis" />
 
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconBuildingStore size={28} className="text-primary-500" />
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconBuildingStore size={20} /></span>
                     Profil Bisnis
                 </h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Informasi bisnis ini akan ditampilkan pada hasil print transaksi
+                    Informasi bisnis ini akan ditampilkan pada hasil cetak transaksi.
                 </p>
             </div>
 
             <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Informasi Usaha</h2>
                     <Input
                         label="Nama Usaha"
                         type="text"
@@ -67,25 +68,27 @@ export default function BusinessProfile({ profile }) {
                     />
 
                     <div>
-                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">
+                        <label htmlFor="business-address" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                             Alamat Usaha
                         </label>
                         <textarea
                             rows={4}
+                            id="business-address"
                             value={data.business_address}
                             onChange={(e) =>
                                 setData("business_address", e.target.value)
                             }
-                            className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             placeholder="Contoh: Jl. Raya Contoh No. 12, Jakarta"
                         />
                         {errors?.business_address && (
-                            <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
+                            <small className="text-xs text-danger-600 dark:text-danger-300 mt-1 block">
                                 {errors.business_address}
                             </small>
                         )}
                     </div>
 
+                    <h2 className="pt-2 text-base font-semibold text-slate-900 dark:text-slate-50">Media Sosial dan Web</h2>
                     <div className="grid gap-4 md:grid-cols-2">
                         <Input
                             label="Facebook"
@@ -136,77 +139,81 @@ export default function BusinessProfile({ profile }) {
                     </div>
 
                     <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">
+                        <h3 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50">
                             Catatan Nota per Tipe Transaksi
                         </h3>
                         <div className="grid gap-4">
                             <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">
+                                <label htmlFor="receipt-note-transaction" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Catatan Nota Kasir
                                 </label>
                                 <textarea
                                     rows={2}
-                                    value={data.receipt_note_transaction}
+                                    id="receipt-note-transaction"
+                            value={data.receipt_note_transaction}
                                     onChange={(e) => setData("receipt_note_transaction", e.target.value)}
-                                    className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
-                                    placeholder="Contoh: Simpan nota ini sebagai bukti transaksi. Komplain/retur sesuai kebijakan toko."
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    placeholder="Contoh: Simpan nota ini sebagai bukti transaksi. Keluhan dan pengembalian sesuai kebijakan toko."
                                 />
                                 {errors?.receipt_note_transaction && (
-                                    <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
+                                    <small className="text-xs text-danger-600 dark:text-danger-300 mt-1 block">
                                         {errors.receipt_note_transaction}
                                     </small>
                                 )}
                             </div>
 
                             <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">
-                                    Catatan Nota Service Order
+                                <label htmlFor="receipt-note-service-order" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Catatan Nota Order Servis
                                 </label>
                                 <textarea
                                     rows={2}
-                                    value={data.receipt_note_service_order}
+                                    id="receipt-note-service-order"
+                            value={data.receipt_note_service_order}
                                     onChange={(e) => setData("receipt_note_service_order", e.target.value)}
-                                    className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
-                                    placeholder="Contoh: Simpan nota ini untuk klaim garansi service sesuai ketentuan bengkel."
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    placeholder="Contoh: Simpan nota ini untuk klaim garansi servis sesuai ketentuan bengkel."
                                 />
                                 {errors?.receipt_note_service_order && (
-                                    <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
+                                    <small className="text-xs text-danger-600 dark:text-danger-300 mt-1 block">
                                         {errors.receipt_note_service_order}
                                     </small>
                                 )}
                             </div>
 
                             <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">
-                                    Catatan Nota Penjualan Part
+                                <label htmlFor="receipt-note-part-sale" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Catatan Nota Penjualan Sparepart
                                 </label>
                                 <textarea
                                     rows={2}
-                                    value={data.receipt_note_part_sale}
+                                    id="receipt-note-part-sale"
+                            value={data.receipt_note_part_sale}
                                     onChange={(e) => setData("receipt_note_part_sale", e.target.value)}
-                                    className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     placeholder="Contoh: Simpan nota ini sebagai bukti pembelian sparepart."
                                 />
                                 {errors?.receipt_note_part_sale && (
-                                    <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
+                                    <small className="text-xs text-danger-600 dark:text-danger-300 mt-1 block">
                                         {errors.receipt_note_part_sale}
                                     </small>
                                 )}
                             </div>
 
                             <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">
-                                    Catatan Nota Pembelian Part
+                                <label htmlFor="receipt-note-part-purchase" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Catatan Nota Pembelian Sparepart
                                 </label>
                                 <textarea
                                     rows={2}
-                                    value={data.receipt_note_part_purchase}
+                                    id="receipt-note-part-purchase"
+                            value={data.receipt_note_part_purchase}
                                     onChange={(e) => setData("receipt_note_part_purchase", e.target.value)}
-                                    className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
-                                    placeholder="Contoh: Simpan nota ini sebagai arsip pembelian part."
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    placeholder="Contoh: Simpan nota ini sebagai arsip pembelian sparepart."
                                 />
                                 {errors?.receipt_note_part_purchase && (
-                                    <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
+                                    <small className="text-xs text-danger-600 dark:text-danger-300 mt-1 block">
                                         {errors.receipt_note_part_purchase}
                                     </small>
                                 )}
@@ -219,7 +226,7 @@ export default function BusinessProfile({ profile }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                     >
                         <IconDeviceFloppy size={18} />
                         {processing ? "Menyimpan..." : "Simpan Profil"}

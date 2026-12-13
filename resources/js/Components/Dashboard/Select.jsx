@@ -11,7 +11,7 @@ export default function Select({ label, value, onChange, errors, children, requi
     return (
         <div>
             {label && (
-                <label htmlFor={inputId} className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                <label htmlFor={inputId} className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-2">
                     {label}
                     {required && <span className="text-danger-600 dark:text-danger-400 ml-1">*</span>}
                 </label>
@@ -24,8 +24,8 @@ export default function Select({ label, value, onChange, errors, children, requi
                 required={required}
                 aria-invalid={errors ? true : undefined}
                 aria-describedby={describedBy}
-                className={`w-full h-11 rounded-xl border px-3 py-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all ${
-                    errors ? 'border-danger-500 focus:ring-danger-500' : 'border-slate-200 dark:border-slate-700'
+                className={`w-full h-11 rounded-lg border px-3 py-2 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-50 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors ${
+                    errors ? 'border-danger-500 focus:ring-danger-500/25' : 'border-slate-300 dark:border-slate-700'
                 }`}
             >
                 {children}

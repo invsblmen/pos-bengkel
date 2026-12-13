@@ -20,11 +20,11 @@ import { confirmAction } from '@/Utils/confirm';
 // Role Card Component
 function RoleCard({ role, onEdit, onDelete }) {
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden hover:shadow-lg transition-all">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
             {/* Header */}
             <div className="p-5 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                         <IconUserShield size={24} />
                     </div>
                     <div>
@@ -40,19 +40,19 @@ function RoleCard({ role, onEdit, onDelete }) {
 
             {/* Permissions */}
             <div className="p-4 bg-slate-50 dark:bg-slate-800/50">
-                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto scrollbar-thin">
-                    {role.permissions.slice(0, 8).map((permission, index) => (
+                <div className="flex flex-wrap gap-1.5">
+                    {role.permissions.slice(0, 6).map((permission, index) => (
                         <span
                             key={index}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-accent-100 dark:bg-accent-900/50 text-accent-700 dark:text-accent-400"
+                            className="inline-flex items-center gap-1 rounded-md border border-accent-200 bg-accent-100 px-2 py-0.5 text-xs font-medium text-accent-700 dark:border-accent-900/50 dark:bg-accent-950/40 dark:text-accent-300"
                         >
                             <IconShield size={10} />
                             {permission.name}
                         </span>
                     ))}
-                    {role.permissions.length > 8 && (
-                        <span className="px-2 py-0.5 text-xs font-medium text-slate-500">
-                            +{role.permissions.length - 8} lainnya
+                    {role.permissions.length > 6 && (
+                        <span className="px-2 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                            +{role.permissions.length - 6} lainnya
                         </span>
                     )}
                 </div>
@@ -62,7 +62,7 @@ function RoleCard({ role, onEdit, onDelete }) {
             <div className="flex border-t border-slate-100 dark:border-slate-800">
                 <button
                     onClick={onEdit}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-3 text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-950/50 text-sm font-medium transition-colors"
+                    className="flex min-h-10 flex-1 items-center justify-center gap-1.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconPencilCog size={16} />
                     <span>Edit</span>
@@ -70,7 +70,7 @@ function RoleCard({ role, onEdit, onDelete }) {
                 <div className="w-px bg-slate-100 dark:bg-slate-800" />
                 <button
                     onClick={onDelete}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 text-sm font-medium transition-colors"
+                    className="flex min-h-10 flex-1 items-center justify-center gap-1.5 py-3 text-sm font-medium text-danger-600 transition hover:bg-danger-50 dark:text-danger-300 dark:hover:bg-danger-950/50"
                 >
                     <IconTrash size={16} />
                     <span>Hapus</span>
@@ -141,28 +141,25 @@ export default function Index() {
     };
 
     const handleDelete = async (roleId) => {
-        if (await confirmAction("Hapus role ini?", { danger: true, confirmText: 'Ya, Hapus' })) {
+        if (await confirmAction("Hapus grup akses ini?", { danger: true, confirmText: 'Ya, Hapus' })) {
             destroy(route("roles.destroy", roleId));
         }
     };
 
     return (
         <>
-            <Head title="Akses Group" />
+            <Head title="Grup Akses" />
 
             {/* Header */}
             <div className="mb-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconUserShield
-                                size={28}
-                                className="text-primary-500"
-                            />
-                            Akses Group
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconUserShield size={20} /></span>
+                            Grup Akses
                         </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {roles.total || roles.data?.length || 0} group
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            {roles.total || roles.data?.length || 0} grup
                             terdaftar
                         </p>
                     </div>
@@ -170,9 +167,9 @@ export default function Index() {
                         type={"button"}
                         icon={<IconCirclePlus size={18} strokeWidth={1.5} />}
                         className={
-                            "bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
+                            "bg-slate-900 dark:bg-slate-50 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 shadow-sm"
                         }
-                        label={"Tambah Group"}
+                        label={"Tambah Grup"}
                         onClick={() => setData("isOpen", true)}
                     />
                 </div>
@@ -182,7 +179,7 @@ export default function Index() {
             <div className="mb-4 w-full sm:w-80">
                 <Search
                     url={route("roles.index")}
-                    placeholder="Cari akses group..."
+                    placeholder="Cari grup akses..."
                 />
             </div>
 
@@ -199,16 +196,16 @@ export default function Index() {
                     })
                 }
                 title={
-                    data.isUpdate ? "Ubah Akses Group" : "Tambah Akses Group"
+                    data.isUpdate ? "Ubah Grup Akses" : "Tambah Grup Akses"
                 }
                 icon={<IconUserShield size={20} strokeWidth={1.5} />}
             >
                 <form onSubmit={data.isUpdate ? updateRole : saveRole}>
                     <div className="mb-4">
                         <Input
-                            label={"Nama group"}
+                            label={"Nama grup"}
                             type={"text"}
-                            placeholder={"Masukan nama group"}
+                            placeholder={"Masukkan nama grup"}
                             value={data.name}
                             onChange={(e) => setData("name", e.target.value)}
                             errors={errors.name}
@@ -223,14 +220,31 @@ export default function Index() {
                             errors={errors.selectedPermission}
                         />
                     </div>
+                    <div className="flex gap-3">
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setData({
+                                isOpen: false,
+                                id: "",
+                                name: "",
+                                selectedPermission: [],
+                                isUpdate: false,
+                            })
+                        }
+                        className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                        Batal
+                    </button>
                     <Button
                         type={"submit"}
                         icon={<IconPencilCheck size={18} />}
                         className={
-                            "bg-primary-500 hover:bg-primary-600 text-white w-full justify-center"
+                            "flex-1 justify-center bg-slate-900 text-white shadow-sm hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         }
                         label={"Simpan"}
                     />
+                    </div>
                 </form>
             </Modal>
 
@@ -247,27 +261,26 @@ export default function Index() {
                     ))}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
                         <IconDatabaseOff
-                            size={32}
-                            className="text-slate-400"
+                            size={24}
                             strokeWidth={1.5}
                         />
                     </div>
                     <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Group
+                        Belum ada grup akses
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Tambahkan group akses pertama.
+                        Tambahkan grup akses pertama, atau ubah kata kunci pencarian.
                     </p>
                     <Button
                         type={"button"}
                         icon={<IconCirclePlus size={18} />}
                         className={
-                            "bg-primary-500 hover:bg-primary-600 text-white"
+                            "bg-slate-900 dark:bg-slate-50 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900"
                         }
-                        label={"Tambah Group"}
+                        label={"Tambah Grup"}
                         onClick={() => setData("isOpen", true)}
                     />
                 </div>

@@ -78,32 +78,32 @@ export default function Index({ suppliers, filters }) {
         <>
             <Head title="Supplier" />
 
-            {/* Header with Gradient */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700 p-8 mb-6 shadow-lg">
-                <div className="absolute right-0 top-0 h-64 w-64 -translate-y-1/3 translate-x-1/3 rounded-full bg-white/10"></div>
-                <div className="relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            {/* Header */}
+            <div className="mb-6">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <div className="flex items-center gap-4">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20">
-                            <IconTruck size={32} className="text-white" />
+                        <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                            <IconTruck size={24} />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-bold text-white">Daftar Supplier</h1>
-                            <p className="mt-1 text-sm text-white/80">{liveItems.length} supplier terdaftar</p>
+                            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Daftar Supplier</h1>
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{liveItems.length} supplier terdaftar pada halaman ini.</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => setShowFilters(!showFilters)}
-                            className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition ${
+                            aria-expanded={showFilters}
+                            className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
                                 showFilters || activeFiltersCount > 0
-                                    ? 'bg-white text-primary-700'
-                                    : 'bg-white/20 text-white hover:bg-white/30'
+                                    ? 'border border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900'
+                                    : 'border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
                             }`}
                         >
                             <IconFilter size={18} />
                             <span>Filter</span>
                             {activeFiltersCount > 0 && (
-                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary-500 text-xs font-bold text-white">
+                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 dark:bg-slate-50 text-xs font-bold text-white dark:text-slate-900">
                                     {activeFiltersCount}
                                 </span>
                             )}
@@ -114,7 +114,7 @@ export default function Index({ suppliers, filters }) {
                         </button>
                         <Link
                             href={route('suppliers.create')}
-                            className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-primary-700 transition hover:bg-white/90"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconCirclePlus size={18} />
                             Tambah Supplier
@@ -125,14 +125,14 @@ export default function Index({ suppliers, filters }) {
 
             {/* Filters Panel */}
             {showFilters && (
-                <div className="mb-6 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-                    <div className="border-b border-slate-200 bg-gradient-to-r from-primary-50 to-primary-100/50 px-6 py-4 dark:border-slate-700 dark:from-slate-800 dark:to-slate-800/50">
+                <div className="mb-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/50">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/50">
-                                <IconFilter size={20} className="text-primary-600 dark:text-primary-400" />
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                <IconFilter size={20} />
                             </div>
                             <div>
-                                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Filter Pencarian</h3>
+                                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Filter Pencarian</h3>
                                 <p className="text-sm text-slate-500 dark:text-slate-400">Cari supplier berdasarkan kriteria</p>
                             </div>
                         </div>
@@ -141,30 +141,31 @@ export default function Index({ suppliers, filters }) {
                         <form onSubmit={applyFilters}>
                             <div className="grid gap-4 md:grid-cols-3">
                                 <div className="md:col-span-2">
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    <label htmlFor="supplier-search" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                         Pencarian
                                     </label>
                                     <input
+                                        id="supplier-search"
                                         type="text"
-                                        placeholder="Cari nama, phone, email, atau contact person..."
+                                        placeholder="Cari nama, telepon, email, atau nama kontak..."
                                         value={filterData.q}
                                         onChange={(e) => handleChange('q', e.target.value)}
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-slate-800 transition-all focus:border-primary-500 focus:ring-4 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                 </div>
                                 <div className="flex items-end gap-2">
                                     <button
                                         type="submit"
-                                        className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-600 to-primary-700 px-6 font-semibold text-white shadow-lg shadow-primary-500/30 transition hover:shadow-xl hover:shadow-primary-500/40"
+                                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg px-6 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         <IconSearch size={18} />
                                         Cari
                                     </button>
                                     {activeFiltersCount > 0 && (
-                                        <button aria-label="Reset filter"
+                                        <button aria-label="Reset filter" title="Reset filter"
                                             type="button"
                                             onClick={resetFilters}
-                                            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-200 px-4 font-medium text-slate-700 transition hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+                                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                         >
                                             <IconX size={18} />
                                         </button>
@@ -178,24 +179,24 @@ export default function Index({ suppliers, filters }) {
 
             {/* Supplier List */}
             {suppliers.data && suppliers.data.length > 0 ? (
-                <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead>
-                                <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50">
-                                    <th scope="col" className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                    <th scope="col" className="px-6 py-4 text-left font-semibold">
                                         No
                                     </th>
-                                    <th scope="col" className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    <th scope="col" className="px-6 py-4 text-left font-semibold">
                                         Supplier
                                     </th>
-                                    <th scope="col" className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    <th scope="col" className="px-6 py-4 text-left font-semibold">
                                         Kontak
                                     </th>
-                                    <th scope="col" className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    <th scope="col" className="px-6 py-4 text-left font-semibold">
                                         Alamat
                                     </th>
-                                    <th scope="col" className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                                    <th scope="col" className="px-6 py-4 text-right font-semibold">
                                         Aksi
                                     </th>
                                 </tr>
@@ -211,11 +212,11 @@ export default function Index({ suppliers, filters }) {
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 dark:bg-primary-900/50">
-                                                    <IconTruck size={20} className="text-primary-600 dark:text-primary-400" />
+                                                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                                    <IconTruck size={20} />
                                                 </div>
                                                 <div>
-                                                    <div className="font-semibold text-slate-900 dark:text-white">
+                                                    <div className="font-semibold text-slate-900 dark:text-slate-50">
                                                         {s.name}
                                                     </div>
                                                     {s.contact_person && (
@@ -230,13 +231,13 @@ export default function Index({ suppliers, filters }) {
                                             <div className="space-y-1">
                                                 {s.phone && (
                                                     <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                                                        <IconPhone size={14} className="text-slate-400" />
+                                                        <IconPhone size={14} className="text-slate-500 dark:text-slate-400" />
                                                         {s.phone}
                                                     </div>
                                                 )}
                                                 {s.email && (
                                                     <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                                                        <IconMail size={14} className="text-slate-400" />
+                                                        <IconMail size={14} className="text-slate-500 dark:text-slate-400" />
                                                         {s.email}
                                                     </div>
                                                 )}
@@ -245,18 +246,18 @@ export default function Index({ suppliers, filters }) {
                                         <td className="px-6 py-4">
                                             {s.address ? (
                                                 <div className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400">
-                                                    <IconMapPin size={14} className="mt-0.5 flex-shrink-0 text-slate-400" />
+                                                    <IconMapPin size={14} className="mt-0.5 flex-shrink-0 text-slate-500 dark:text-slate-400" />
                                                     <span className="line-clamp-2">{s.address}</span>
                                                 </div>
                                             ) : (
-                                                <span className="text-sm text-slate-400">-</span>
+                                                <span className="text-sm text-slate-500 dark:text-slate-400">-</span>
                                             )}
                                         </td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex items-center justify-end gap-2">
                                                 <Link
                                                     href={route('suppliers.edit', s.id)}
-                                                    className="inline-flex items-center gap-2 rounded-xl bg-primary-50 px-3 py-2 text-sm font-medium text-primary-700 transition hover:bg-primary-100 dark:bg-primary-900/50 dark:text-primary-400 dark:hover:bg-primary-900"
+                                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                 >
                                                     <IconEdit size={16} />
                                                     Edit
@@ -264,7 +265,7 @@ export default function Index({ suppliers, filters }) {
                                                 <button
                                                     onClick={() => remove(s.id)}
                                                     disabled={pendingActions.has(`${s.id}:delete`)}
-                                                    className="inline-flex items-center gap-2 rounded-xl bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 transition hover:bg-danger-100 dark:bg-danger-900/50 dark:text-danger-400 dark:hover:bg-danger-900 disabled:cursor-not-allowed disabled:opacity-60"
+                                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-danger-200 bg-white px-3 py-2 text-sm font-medium text-danger-700 shadow-sm transition hover:bg-danger-50 dark:border-danger-900/50 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/30 disabled:cursor-not-allowed disabled:opacity-60"
                                                 >
                                                     <IconTrash size={16} />
                                                     {pendingActions.has(`${s.id}:delete`) ? 'Menghapus...' : 'Hapus'}
@@ -278,16 +279,21 @@ export default function Index({ suppliers, filters }) {
                     </div>
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-2xl bg-white py-16 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-                    <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
-                        <IconDatabaseOff size={40} className="text-slate-400" strokeWidth={1.5} />
+                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
+                        <IconDatabaseOff size={24} strokeWidth={1.5} />
                     </div>
                     <h3 className="mb-1 text-lg font-semibold text-slate-800 dark:text-slate-200">
-                        Belum Ada Supplier
+                        {activeFiltersCount > 0 ? 'Tidak ada supplier untuk pencarian ini' : 'Belum ada supplier'}
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Supplier akan muncul di sini setelah dibuat
+                        {activeFiltersCount > 0 ? 'Coba ubah kata kunci atau reset filter.' : 'Supplier akan muncul di sini setelah dibuat.'}
                     </p>
+                    {activeFiltersCount > 0 ? (
+                        <button type="button" onClick={resetFilters} className="mt-4 inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Reset Filter</button>
+                    ) : (
+                        <Link href={route('suppliers.create')} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"><IconCirclePlus size={18} /> Tambah Supplier</Link>
+                    )}
                 </div>
             )}
 

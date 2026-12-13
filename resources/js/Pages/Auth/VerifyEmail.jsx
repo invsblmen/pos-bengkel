@@ -13,30 +13,38 @@ export default function VerifyEmail({ status }) {
 
     return (
         <GuestLayout>
-            <Head title="Email Verification" />
+            <Head title="Verifikasi Email" />
 
-            <div className="mb-4 text-sm text-slate-600">
-                Thanks for signing up! Before getting started, could you verify your email address by clicking on the
-                link we just emailed to you? If you didn't receive the email, we will gladly send you another.
-            </div>
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                Verifikasi Email
+            </h1>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                Terima kasih sudah mendaftar. Sebelum mulai, verifikasi alamat emailmu lewat tautan yang
+                baru kami kirim. Bila emailnya belum sampai, kami bisa mengirim ulang.
+            </p>
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 font-medium text-sm text-green-600">
-                    A new verification link has been sent to the email address you provided during registration.
+                <div
+                    role="status"
+                    className="mt-4 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm font-medium text-success-700 dark:border-success-900 dark:bg-success-950/50 dark:text-success-400"
+                >
+                    Tautan verifikasi baru sudah dikirim ke alamat email yang kamu daftarkan.
                 </div>
             )}
 
-            <form onSubmit={submit}>
-                <div className="mt-4 flex items-center justify-between">
-                    <PrimaryButton disabled={processing}>Resend Verification Email</PrimaryButton>
+            <form onSubmit={submit} className="mt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <PrimaryButton disabled={processing}>
+                        {processing ? 'Mengirim...' : 'Kirim Ulang Email Verifikasi'}
+                    </PrimaryButton>
 
                     <Link
                         href={route('logout')}
                         method="post"
                         as="button"
-                        className="underline text-sm text-slate-600 hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-50"
                     >
-                        Log Out
+                        Keluar
                     </Link>
                 </div>
             </form>

@@ -12,23 +12,25 @@ import {
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
-function TogglePill({ checked, onChange, disabled = false }) {
+function TogglePill({ checked, onChange, disabled = false, label }) {
     return (
-        <label
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
-                disabled ? "opacity-50 pointer-events-none" : "cursor-pointer"
+        <div
+            className={`flex min-h-10 shrink-0 items-center rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                disabled ? "pointer-events-none opacity-50" : ""
             } ${
                 checked
-                    ? "bg-success-100 dark:bg-success-900/50 text-success-700 dark:text-success-400"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+                    ? "border-success-200 bg-success-50 text-success-700 dark:border-success-900 dark:bg-success-950/50 dark:text-success-400"
+                    : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             }`}
         >
             <Checkbox
+                label={checked ? "Aktif" : "Nonaktif"}
+                aria-label={label ? `${label}: ${checked ? "aktif" : "nonaktif"}` : undefined}
                 checked={checked}
+                disabled={disabled}
                 onChange={(e) => onChange(e.target.checked)}
             />
-            {checked ? "Aktif" : "Nonaktif"}
-        </label>
+        </div>
     );
 }
 
@@ -43,7 +45,7 @@ function ToggleRow({ title, description, checked, onChange, disabled = false, in
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{title}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{description}</p>
             </div>
-            <TogglePill checked={checked} onChange={onChange} disabled={disabled} />
+            <TogglePill checked={checked} onChange={onChange} disabled={disabled} label={title} />
         </div>
     );
 }
@@ -103,15 +105,15 @@ export default function Settings({ setting }) {
 
     const healthPill = (() => {
         if (checkingHealth && !health) {
-            return { label: "Memeriksa koneksi…", className: "bg-slate-100 dark:bg-slate-800 text-slate-500", dot: "bg-slate-400" };
+            return { label: "Memeriksa koneksi...", className: "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300", dot: "bg-slate-400" };
         }
         if (health?.status === "up") {
-            return { label: `Terhubung${health.latency_ms != null ? ` • ${health.latency_ms} ms` : ""}`, className: "bg-success-100 dark:bg-success-900/50 text-success-700 dark:text-success-400", dot: "bg-success-500" };
+            return { label: `Terhubung${health.latency_ms != null ? ` • ${health.latency_ms} ms` : ""}`, className: "border-success-200 bg-success-50 text-success-700 dark:border-success-900 dark:bg-success-950/50 dark:text-success-400", dot: "bg-success-500" };
         }
         if (health?.status === "auth_required") {
-            return { label: "Butuh autentikasi", className: "bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-400", dot: "bg-amber-500" };
+            return { label: "Perangkat belum terhubung", className: "border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400", dot: "bg-warning-500" };
         }
-        return { label: "Tidak terhubung", className: "bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-400", dot: "bg-red-500" };
+        return { label: "Layanan tidak terhubung", className: "border-danger-200 bg-danger-50 text-danger-700 dark:border-danger-900 dark:bg-danger-950/50 dark:text-danger-400", dot: "bg-danger-500" };
     })();
 
     return (
@@ -121,10 +123,10 @@ export default function Settings({ setting }) {
             <PageHeader
                 title="Konfigurasi WhatsApp"
                 description="Koneksi GOWA dan notifikasi otomatis. Nilai di halaman ini menimpa nilai .env; kolom yang dikosongkan kembali memakai nilai .env."
-                icon={<IconBrandWhatsapp size={28} className="text-primary-500" />}
+                icon={<IconBrandWhatsapp size={26} className="text-success-600 dark:text-success-400" />}
             >
                 <span
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium ${healthPill.className}`}
+                    className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium ${healthPill.className}`}
                     title={health?.message || ""}
                 >
                     <span className={`w-2 h-2 rounded-full ${healthPill.dot}`} />
@@ -134,22 +136,32 @@ export default function Settings({ setting }) {
                     type="button"
                     onClick={checkHealth}
                     disabled={checkingHealth}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all disabled:opacity-50"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50"
                     title="Periksa ulang koneksi"
+                    aria-label="Periksa ulang koneksi GOWA"
                 >
-                    <IconRefresh size={16} className={checkingHealth ? "animate-spin" : ""} />
+                    <IconRefresh size={16} aria-hidden="true" className={checkingHealth ? "animate-spin" : ""} />
                 </button>
             </PageHeader>
 
+            {health && health.status !== "up" && (
+                <div role="alert" className="mb-6 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400">
+                    {health.status === "auth_required"
+                        ? "Perangkat WhatsApp belum terhubung: layanan GOWA berjalan, tetapi sesi belum login. Buka dashboard GOWA dari halaman Perangkat GOWA dan pindai ulang kode QR."
+                        : "Layanan GOWA tidak terhubung. Periksa alamat API di bawah dan pastikan layanan Go berjalan di halaman Perangkat GOWA; notifikasi WhatsApp belum bisa terkirim sampai koneksi pulih."}
+                </div>
+            )}
+
             <form onSubmit={handleSubmit} className="max-w-3xl space-y-6 pb-24">
                 {/* Koneksi GOWA */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                            <IconPlugConnected size={18} />
+                        <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                            <IconPlugConnected size={18} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
                             Koneksi GOWA
-                        </h3>
+                        </h2>
                         <TogglePill
+                            label="Koneksi GOWA"
                             checked={data.enabled}
                             onChange={(value) => setData("enabled", value)}
                         />
@@ -205,11 +217,11 @@ export default function Settings({ setting }) {
                 </div>
 
                 {/* Notifikasi Otomatis */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                    <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
-                        <IconBell size={18} />
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h2 className="mb-2 flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                        <IconBell size={18} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
                         Notifikasi Otomatis
-                    </h3>
+                    </h2>
                     <ToggleRow
                         title="Service order dibuat"
                         description="Kirim ringkasan WhatsApp ke konsumen saat service order baru dibuat."
@@ -240,16 +252,16 @@ export default function Settings({ setting }) {
 
                 {/* Bilah simpan lengket */}
                 <div className="sticky bottom-4 z-10">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm px-6 py-4 flex items-center justify-between gap-4">
+                    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-6 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             {isDirty ? "Ada perubahan yang belum disimpan." : "Semua perubahan tersimpan."}
                         </p>
                         <button
                             type="submit"
                             disabled={processing || !isDirty}
-                            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                         >
-                            <IconDeviceFloppy size={18} />
+                            <IconDeviceFloppy size={18} aria-hidden="true" />
                             {processing ? "Menyimpan..." : "Simpan Konfigurasi"}
                         </button>
                     </div>

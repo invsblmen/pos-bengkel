@@ -33,6 +33,7 @@ import {
     IconSend,
     IconDeviceMobile,
     IconLayoutDashboard,
+    IconMotorbike,
 } from "@tabler/icons-react";
 import hasAnyPermission from "./Permission";
 import React from "react";
@@ -94,6 +95,13 @@ export default function Menu() {
                     permissions: hasAnyPermission(["vehicles-access"]),
                 },
                 {
+                    title: "Tipe Motor",
+                    href: route("vehicle-types.index"),
+                    active: url === "/dashboard/vehicle-types" || url.startsWith("/dashboard/vehicle-types"),
+                    icon: <IconMotorbike size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["vehicle-types-access"]),
+                },
+                {
                     title: "Supplier",
                     href: route("suppliers.index"),
                     active: url === "/dashboard/suppliers" || url.startsWith("/dashboard/suppliers"),
@@ -120,7 +128,7 @@ export default function Menu() {
             title: "Transaksi",
             details: [
                 {
-                    title: "Service Orders",
+                    title: "Order Service",
                     href: route("service-orders.index"),
                     active: url === "/dashboard/service-orders" || url.startsWith("/dashboard/service-orders"),
                     icon: <IconFileDescription size={20} strokeWidth={1.5} />,

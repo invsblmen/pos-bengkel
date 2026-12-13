@@ -1,7 +1,8 @@
-import React from "react";
-import { Head, useForm } from "@inertiajs/react";
-import { IconBolt, IconDeviceFloppy } from "@tabler/icons-react";
+import React, { useState } from "react";
+import { Head, useForm, usePage } from "@inertiajs/react";
+import { IconBolt, IconDeviceFloppy, IconInfoCircle } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import QuickIntakeSearch from "@/Components/Dashboard/QuickIntakeSearch";
 
 const DEFAULT_FORM = {
     customer_name: "",
@@ -37,6 +38,37 @@ const formatPlateNumber = (value) => {
 
 export default function QuickIntake({ mechanics = [] }) {
     const { data, setData, post, processing, errors } = useForm(DEFAULT_FORM);
+    const { auth } = usePage().props;
+    // Gerbang yang sama dengan middleware proxy SDMS di server, jadi UI
+    // tidak menawarkan pencarian yang pasti ditolak 403.
+    const canSearchSdms = Boolean(auth?.permissions?.["sdms-pkb-manage"]);
+    const [selectedSource, setSelectedSource] = useState(null);
+    const [searchResetKey, setSearchResetKey] = useState(0);
+
+    // Hasil pencarian hanya mengisi awal formulir. Field yang tidak ada
+    // datanya di kandidat tidak dikosongkan, supaya isian manual yang
+    // sudah diketik tidak hilang, dan semua field tetap bisa dikoreksi.
+    // Penyimpanan tetap lewat storeQuick dan tersimpan sebagai data lokal.
+    const handleSelectCandidate = (candidate) => {
+        const next = { ...data };
+        if (candidate.name) next.customer_name = candidate.name;
+        if (candidate.phone) next.customer_phone = candidate.phone;
+        if (candidate.plate) next.plate_number = formatPlateNumber(candidate.plate);
+        if (candidate.brand) next.vehicle_brand = candidate.brand;
+        if (candidate.model) next.vehicle_model = candidate.model;
+        if (candidate.odometer) next.odometer_km = candidate.odometer;
+        setData(next);
+        setSelectedSource(candidate.source);
+
+        const firstEmptyRequired = [
+            ["customer_name", "quick-customer-name"],
+            ["customer_phone", "quick-customer-phone"],
+            ["plate_number", "quick-plate-number"],
+            ["odometer_km", "quick-odometer"],
+        ].find(([field]) => !next[field]);
+        const focusId = firstEmptyRequired ? firstEmptyRequired[1] : "quick-complaint";
+        window.requestAnimationFrame(() => document.getElementById(focusId)?.focus());
+    };
 
     const handleSubmit = (e, mode = "view_detail") => {
         e.preventDefault();
@@ -57,6 +89,8 @@ export default function QuickIntake({ mechanics = [] }) {
                         ...DEFAULT_FORM,
                         mechanic_id: savedMechanicId,
                     });
+                    setSelectedSource(null);
+                    setSearchResetKey((key) => key + 1);
                 }
             },
             onError: () => {
@@ -70,102 +104,140 @@ export default function QuickIntake({ mechanics = [] }) {
             <Head title="Penerimaan Cepat" />
 
             <div className="max-w-4xl space-y-5">
-                <div className="rounded-2xl border border-slate-200 bg-gradient-to-r from-cyan-600 to-blue-600 p-5 text-white shadow-lg">
-                    <div className="flex items-center gap-3">
-                        <IconBolt size={28} />
-                        <div>
-                            <h1 className="text-2xl font-bold">Penerimaan Konsumen Cepat</h1>
-                            <p className="text-sm text-white/90">
-                                Form ringkas untuk front desk. Isi data inti, simpan, lalu lanjutkan detail servis di belakang.
-                            </p>
-                        </div>
+                <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                        <IconBolt size={20} aria-hidden="true" />
+                    </div>
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Penerimaan Cepat</h1>
+                        <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+                            Isi data inti pelanggan dan kendaraan, simpan, lalu lengkapi detail servis dari halaman order.
+                        </p>
                     </div>
                 </div>
 
-                <form onSubmit={(e) => handleSubmit(e, "view_detail")} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <QuickIntakeSearch
+                    key={searchResetKey}
+                    canSearchSdms={canSearchSdms}
+                    onSelect={handleSelectCandidate}
+                />
+
+                <form onSubmit={(e) => handleSubmit(e, "view_detail")} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    {selectedSource && (
+                        <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
+                            <IconInfoCircle size={17} className="mt-px shrink-0" aria-hidden="true" />
+                            <span>
+                                Data awal dari {selectedSource === "sdms" ? "SDMS" : "data lokal"}.
+                                Periksa dan koreksi bila perlu sebelum disimpan, termasuk odometer yang
+                                terisi dari catatan terakhir. Yang tersimpan adalah data lokal hasil koreksi ini.
+                            </span>
+                        </p>
+                    )}
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 md:col-span-2">Pelanggan dan Kendaraan</h2>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Nama Konsumen</label>
+                            <label htmlFor="quick-customer-name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Nama Pelanggan</label>
                             <input
                                 type="text"
+                                id="quick-customer-name"
                                 value={data.customer_name}
                                 onChange={(e) => setData("customer_name", e.target.value)}
-                                className="w-full px-3 py-2 border rounded-lg"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Nama lengkap"
+                                autoComplete="name"
+                                aria-invalid={Boolean(errors.customer_name)}
+                                aria-describedby={errors.customer_name ? "quick-customer-name-error" : undefined}
                                 required
                             />
-                            {errors.customer_name && <p className="text-xs text-rose-600 mt-1">{errors.customer_name}</p>}
+                            {errors.customer_name && <p id="quick-customer-name-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.customer_name}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">No. Telepon</label>
+                            <label htmlFor="quick-customer-phone" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">No. Telepon</label>
                             <input
-                                type="text"
+                                id="quick-customer-phone"
                                 value={data.customer_phone}
                                 onChange={(e) => setData("customer_phone", e.target.value)}
-                                className="w-full px-3 py-2 border rounded-lg"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="08xxxxxxxxxx"
+                                type="tel"
+                                autoComplete="tel"
+                                inputMode="tel"
+                                aria-invalid={Boolean(errors.customer_phone)}
+                                aria-describedby={errors.customer_phone ? "quick-customer-phone-error" : undefined}
                                 required
                             />
-                            {errors.customer_phone && <p className="text-xs text-rose-600 mt-1">{errors.customer_phone}</p>}
+                            {errors.customer_phone && <p id="quick-customer-phone-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.customer_phone}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">No. Polisi</label>
+                            <label htmlFor="quick-plate-number" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">No. Polisi</label>
                             <input
                                 type="text"
+                                id="quick-plate-number"
                                 value={data.plate_number}
                                 onChange={(e) => setData("plate_number", normalizePlateInput(e.target.value))}
                                 onBlur={(e) => setData("plate_number", formatPlateNumber(e.target.value))}
-                                className="w-full px-3 py-2 border rounded-lg"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="B 1234 XYZ"
+                                autoComplete="off"
+                                aria-invalid={Boolean(errors.plate_number)}
+                                aria-describedby={errors.plate_number ? "quick-plate-number-error" : undefined}
                                 required
                             />
-                            {errors.plate_number && <p className="text-xs text-rose-600 mt-1">{errors.plate_number}</p>}
+                            {errors.plate_number && <p id="quick-plate-number-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.plate_number}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">Odometer (KM)</label>
+                            <label htmlFor="quick-odometer" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Odometer (KM)</label>
                             <input
                                 type="number"
                                 min="0"
+                                id="quick-odometer"
                                 value={data.odometer_km}
                                 onChange={(e) => setData("odometer_km", e.target.value)}
-                                className="w-full px-3 py-2 border rounded-lg"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Contoh: 12500"
+                                inputMode="numeric"
+                                aria-invalid={Boolean(errors.odometer_km)}
+                                aria-describedby={errors.odometer_km ? "quick-odometer-error" : undefined}
                                 required
                             />
-                            {errors.odometer_km && <p className="text-xs text-rose-600 mt-1">{errors.odometer_km}</p>}
+                            {errors.odometer_km && <p id="quick-odometer-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.odometer_km}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">Merk Kendaraan</label>
+                            <label htmlFor="quick-vehicle-brand" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Merek Kendaraan</label>
                             <input
                                 type="text"
+                                id="quick-vehicle-brand"
                                 value={data.vehicle_brand}
                                 onChange={(e) => setData("vehicle_brand", e.target.value)}
-                                className="w-full px-3 py-2 border rounded-lg"
-                                placeholder="Toyota / Honda / ..."
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                placeholder="Honda / Yamaha / ..."
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">Model Kendaraan</label>
+                            <label htmlFor="quick-vehicle-model" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Model Kendaraan</label>
                             <input
                                 type="text"
+                                id="quick-vehicle-model"
                                 value={data.vehicle_model}
                                 onChange={(e) => setData("vehicle_model", e.target.value)}
-                                className="w-full px-3 py-2 border rounded-lg"
-                                placeholder="Avanza / Beat / ..."
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                placeholder="Beat / Vario / ..."
                             />
                         </div>
 
+                        <h2 className="pt-2 text-sm font-semibold text-slate-900 dark:text-slate-50 md:col-span-2">Penugasan dan Keluhan</h2>
                         <div className="md:col-span-2">
-                            <label className="block text-sm font-medium mb-1">Mekanik Tujuan (opsional)</label>
+                            <label htmlFor="quick-mechanic" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Mekanik Tujuan (opsional)</label>
                             <select
+                                id="quick-mechanic"
                                 value={data.mechanic_id}
                                 onChange={(e) => setData("mechanic_id", e.target.value)}
-                                className="w-full px-3 py-2 border rounded-lg"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 <option value="">Belum ditentukan</option>
                                 {mechanics.map((mechanic) => (
@@ -174,28 +246,29 @@ export default function QuickIntake({ mechanics = [] }) {
                                     </option>
                                 ))}
                             </select>
-                            {errors.mechanic_id && <p className="text-xs text-rose-600 mt-1">{errors.mechanic_id}</p>}
+                            {errors.mechanic_id && <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.mechanic_id}</p>}
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="block text-sm font-medium mb-1">Keluhan / Catatan Awal</label>
+                            <label htmlFor="quick-complaint" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Keluhan / Catatan Awal</label>
                             <textarea
+                                id="quick-complaint"
                                 rows={4}
                                 value={data.complaint}
                                 onChange={(e) => setData("complaint", e.target.value)}
-                                className="w-full px-3 py-2 border rounded-lg"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Contoh: mesin bergetar saat idle, rem berbunyi, dll"
                             />
-                            {errors.complaint && <p className="text-xs text-rose-600 mt-1">{errors.complaint}</p>}
+                            {errors.complaint && <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.complaint}</p>}
                         </div>
                     </div>
 
-                    <div className="pt-2 flex flex-col-reverse gap-2 md:flex-row md:justify-end">
+                    <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 dark:border-slate-800 md:flex-row md:justify-end">
                         <button
                             type="button"
                             onClick={(e) => handleSubmit(e, "create_again")}
                             disabled={processing}
-                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-600 text-cyan-700 hover:bg-cyan-50 disabled:opacity-60"
+                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconDeviceFloppy size={16} />
                             {processing ? "Menyimpan..." : "Simpan & Buat Lagi"}
@@ -203,7 +276,7 @@ export default function QuickIntake({ mechanics = [] }) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-600 text-white hover:bg-cyan-700 disabled:opacity-60"
+                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconDeviceFloppy size={16} />
                             {processing ? "Menyimpan..." : "Simpan & Lihat Detail"}

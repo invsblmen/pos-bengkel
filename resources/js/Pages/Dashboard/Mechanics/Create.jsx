@@ -3,7 +3,7 @@ import { Head, useForm, Link, router } from '@inertiajs/react';
 import Input from '@/Components/Dashboard/Input';
 import Textarea from '@/Components/Dashboard/TextArea';
 import toast from 'react-hot-toast';
-import { IconUserSquare, IconDeviceFloppy, IconArrowLeft } from '@tabler/icons-react';
+import { IconDeviceFloppy, IconArrowLeft } from '@tabler/icons-react';
 
 export default function Create() {
     const { data, setData, post, processing, errors } = useForm({
@@ -28,31 +28,31 @@ export default function Create() {
             <Head title="Tambah Mekanik" />
 
             <div className="mb-6">
-                <Link href={route('mechanics.index')} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600 mb-3">
+                <Link href={route('mechanics.index')} className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50">
                     <IconArrowLeft size={16} />
                     Kembali ke Mekanik
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconUserSquare size={28} className="text-primary-500" />
-                    Tambah Mekanik Baru
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                    Tambah Mekanik
                 </h1>
+                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Catat mekanik beserta tarif dan komisi defaultnya.</p>
             </div>
 
             <form onSubmit={submit}>
                 <div className="max-w-2xl">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="space-y-4">
                             <Input label="Nama Mekanik" placeholder="Masukkan nama" value={data.name} onChange={(e) => setData('name', e.target.value)} errors={errors.name} />
-                            <Input label="Phone" placeholder="No. phone" value={data.phone} onChange={(e) => setData('phone', e.target.value)} errors={errors.phone} />
-                            <Input label="No. Pegawai" placeholder="No. pegawai" value={data.employee_number} onChange={(e) => setData('employee_number', e.target.value)} errors={errors.employee_number} />
+                            <Input label="No. Telepon" placeholder="08xxxxxxxxxx" value={data.phone} onChange={(e) => setData('phone', e.target.value)} errors={errors.phone} />
+                            <Input label="No. Pegawai" placeholder="Contoh: MK-001" value={data.employee_number} onChange={(e) => setData('employee_number', e.target.value)} errors={errors.employee_number} />
                             <Input label="Tarif per Jam (Rp)" type="number" placeholder="Contoh: 35000" value={data.hourly_rate} onChange={(e) => setData('hourly_rate', e.target.value)} errors={errors.hourly_rate} />
                             <Input label="Komisi Default (%)" type="number" placeholder="Contoh: 10" value={data.commission_percentage} onChange={(e) => setData('commission_percentage', e.target.value)} errors={errors.commission_percentage} />
-                            <Textarea label="Catatan" placeholder="Catatan" value={data.notes} onChange={(e) => setData('notes', e.target.value)} errors={errors.notes} rows={4} />
+                            <Textarea label="Catatan" placeholder="Catatan tambahan mekanik" value={data.notes} onChange={(e) => setData('notes', e.target.value)} errors={errors.notes} rows={4} />
                         </div>
 
-                        <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
-                            <Link href={route('mechanics.index')} className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors">Batal</Link>
-                            <button type="submit" disabled={processing} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"><IconDeviceFloppy size={18} />{processing ? 'Menyimpan...' : 'Simpan'}</button>
+                        <div className="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-6 dark:border-slate-800">
+                            <Link href={route('mechanics.index')} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</Link>
+                            <button type="submit" disabled={processing} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"><IconDeviceFloppy size={18} />{processing ? 'Menyimpan...' : 'Simpan'}</button>
                         </div>
                     </div>
                 </div>

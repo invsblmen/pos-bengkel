@@ -23,19 +23,19 @@ function UserCard({ user, isSelected, onSelect, onDelete }) {
     return (
         <div
             className={`
-            group bg-white dark:bg-slate-900 rounded-2xl border-2
+            group rounded-xl border bg-white shadow-sm dark:bg-slate-900
             ${
                 isSelected
-                    ? "border-primary-500 dark:border-primary-600"
+                    ? "border-primary-500 ring-1 ring-primary-500/30 dark:border-primary-500"
                     : "border-slate-200 dark:border-slate-800"
             }
-            overflow-hidden hover:shadow-lg hover:border-primary-300 dark:hover:border-primary-700 transition-all duration-200
+            overflow-hidden transition hover:border-slate-300 dark:hover:border-slate-700
         `}
         >
             {/* Header with checkbox */}
             <div className="p-4 flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-lg font-bold">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-900 text-lg font-bold text-white dark:bg-slate-50 dark:text-slate-900">
                         {user.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
@@ -61,7 +61,7 @@ function UserCard({ user, isSelected, onSelect, onDelete }) {
                     {user.roles.map((role, index) => (
                         <span
                             key={index}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-accent-100 dark:bg-accent-900/50 text-accent-700 dark:text-accent-400"
+                            className="inline-flex items-center gap-1 rounded-md border border-accent-200 bg-accent-100 px-2 py-0.5 text-xs font-medium text-accent-700 dark:border-accent-900/50 dark:bg-accent-950/40 dark:text-accent-300"
                         >
                             <IconShield size={12} />
                             {role.name}
@@ -74,7 +74,7 @@ function UserCard({ user, isSelected, onSelect, onDelete }) {
             <div className="flex border-t border-slate-100 dark:border-slate-800">
                 <Link
                     href={route("users.edit", user.id)}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-3 text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-950/50 text-sm font-medium transition-colors"
+                    className="flex min-h-10 flex-1 items-center justify-center gap-1.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconPencilCog size={16} />
                     <span>Edit</span>
@@ -82,7 +82,7 @@ function UserCard({ user, isSelected, onSelect, onDelete }) {
                 <div className="w-px bg-slate-100 dark:bg-slate-800" />
                 <button
                     onClick={() => onDelete(user.id)}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 text-sm font-medium transition-colors"
+                    className="flex min-h-10 flex-1 items-center justify-center gap-1.5 py-3 text-sm font-medium text-danger-600 transition hover:bg-danger-50 dark:text-danger-300 dark:hover:bg-danger-950/50"
                 >
                     <IconTrash size={16} />
                     <span>Hapus</span>
@@ -119,8 +119,8 @@ export default function Index() {
             text: "Data yang dihapus tidak dapat dikembalikan!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ef4444",
-            cancelButtonColor: "#64748b",
+            confirmButtonColor: "#e11d48",
+            cancelButtonColor: "#71717a",
             confirmButtonText: "Ya, Hapus!",
             cancelButtonText: "Batal",
         }).then((result) => {
@@ -146,10 +146,10 @@ export default function Index() {
             <div className="mb-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             Pengguna
                         </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             {users.total || users.data?.length || 0} pengguna
                             terdaftar
                         </p>
@@ -160,7 +160,7 @@ export default function Index() {
                                 type={"bulk"}
                                 icon={<IconTrash size={18} />}
                                 className={
-                                    "bg-danger-500 hover:bg-danger-600 text-white"
+                                    "bg-danger-600 hover:bg-danger-700 text-white"
                                 }
                                 label={`Hapus ${data.selectedUser.length}`}
                                 onClick={() => deleteData(data.selectedUser)}
@@ -173,7 +173,7 @@ export default function Index() {
                                 <IconCirclePlus size={18} strokeWidth={1.5} />
                             }
                             className={
-                                "bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
+                                "bg-slate-900 dark:bg-slate-50 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 shadow-sm"
                             }
                             label={"Tambah Pengguna"}
                         />
@@ -191,21 +191,29 @@ export default function Index() {
                 </div>
                 <div className="flex items-center gap-2">
                     <button
+                        type="button"
+                        aria-label="Tampilan kisi"
+                        title="Tampilan kisi"
+                        aria-pressed={viewMode === "grid"}
                         onClick={() => setViewMode("grid")}
-                        className={`p-2.5 rounded-lg transition-colors ${
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition ${
                             viewMode === "grid"
-                                ? "bg-primary-100 text-primary-600 dark:bg-primary-900/50 dark:text-primary-400"
-                                : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+                                : "border-slate-300 bg-white text-slate-500 shadow-sm hover:bg-slate-100 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
                         }`}
                     >
                         <IconLayoutGrid size={20} />
                     </button>
                     <button
+                        type="button"
+                        aria-label="Tampilan daftar"
+                        title="Tampilan daftar"
+                        aria-pressed={viewMode === "list"}
                         onClick={() => setViewMode("list")}
-                        className={`p-2.5 rounded-lg transition-colors ${
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition ${
                             viewMode === "list"
-                                ? "bg-primary-100 text-primary-600 dark:bg-primary-900/50 dark:text-primary-400"
-                                : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+                                : "border-slate-300 bg-white text-slate-500 shadow-sm hover:bg-slate-100 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
                         }`}
                     >
                         <IconList size={20} />
@@ -256,8 +264,8 @@ export default function Index() {
                                     </Table.Th>
                                     <Table.Th className={"w-10"}>No</Table.Th>
                                     <Table.Th>Pengguna</Table.Th>
-                                    <Table.Th>Group Akses</Table.Th>
-                                    <Table.Th></Table.Th>
+                                    <Table.Th>Grup Akses</Table.Th>
+                                    <Table.Th className={"text-right"}>Aksi</Table.Th>
                                 </tr>
                             </Table.Thead>
                             <Table.Tbody>
@@ -282,7 +290,7 @@ export default function Index() {
                                         </Table.Td>
                                         <Table.Td>
                                             <div className="flex items-center gap-3">
-                                                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-sm font-bold">
+                                                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white dark:bg-slate-50 dark:text-slate-900">
                                                     {user.name
                                                         .charAt(0)
                                                         .toUpperCase()}
@@ -291,7 +299,7 @@ export default function Index() {
                                                     <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
                                                         {user.name}
                                                     </p>
-                                                    <p className="text-xs text-slate-500">
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">
                                                         {user.email}
                                                     </p>
                                                 </div>
@@ -303,7 +311,7 @@ export default function Index() {
                                                     (role, index) => (
                                                         <span
                                                             key={index}
-                                                            className="px-2 py-0.5 text-xs font-medium bg-accent-100 dark:bg-accent-900/50 text-accent-700 dark:text-accent-400 rounded-full"
+                                                            className="rounded-md border border-accent-200 bg-accent-100 px-2 py-0.5 text-xs font-medium text-accent-700 dark:border-accent-900/50 dark:bg-accent-950/40 dark:text-accent-300"
                                                         >
                                                             {role.name}
                                                         </span>
@@ -312,9 +320,11 @@ export default function Index() {
                                             </div>
                                         </Table.Td>
                                         <Table.Td>
-                                            <div className="flex gap-2">
+                                            <div className="flex justify-end gap-2">
                                                 <Button
                                                     type={"edit"}
+                                                    aria-label={`Edit pengguna ${user.name}`}
+                                                    title={`Edit pengguna ${user.name}`}
                                                     icon={
                                                         <IconPencilCog
                                                             size={16}
@@ -322,7 +332,7 @@ export default function Index() {
                                                         />
                                                     }
                                                     className={
-                                                        "border bg-warning-100 border-warning-200 text-warning-600 hover:bg-warning-200 dark:bg-warning-900/50 dark:border-warning-800 dark:text-warning-400"
+                                                        "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                     }
                                                     href={route(
                                                         "users.edit",
@@ -331,6 +341,8 @@ export default function Index() {
                                                 />
                                                 <Button
                                                     type={"delete"}
+                                                    aria-label={`Hapus pengguna ${user.name}`}
+                                                    title={`Hapus pengguna ${user.name}`}
                                                     icon={
                                                         <IconTrash
                                                             size={16}
@@ -338,7 +350,7 @@ export default function Index() {
                                                         />
                                                     }
                                                     className={
-                                                        "border bg-danger-100 border-danger-200 text-danger-600 hover:bg-danger-200 dark:bg-danger-900/50 dark:border-danger-800 dark:text-danger-400"
+                                                        "border border-danger-200 bg-white text-danger-700 shadow-sm hover:bg-danger-50 dark:border-danger-900/50 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/30"
                                                     }
                                                     url={route(
                                                         "users.destroy",
@@ -354,25 +366,24 @@ export default function Index() {
                     </Table.Card>
                 )
             ) : (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
                         <IconDatabaseOff
-                            size={32}
-                            className="text-slate-400"
+                            size={24}
                             strokeWidth={1.5}
                         />
                     </div>
                     <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Pengguna
+                        Belum ada pengguna
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Tambahkan pengguna pertama Anda.
+                        Tambahkan pengguna pertama, atau ubah kata kunci pencarian.
                     </p>
                     <Button
                         type={"link"}
                         icon={<IconCirclePlus size={18} />}
                         className={
-                            "bg-primary-500 hover:bg-primary-600 text-white"
+                            "bg-slate-900 dark:bg-slate-50 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900"
                         }
                         label={"Tambah Pengguna"}
                         href={route("users.create")}

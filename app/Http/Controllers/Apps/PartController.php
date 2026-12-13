@@ -229,7 +229,7 @@ class PartController extends Controller
 
     public function edit($id)
     {
-        $part = Part::with('categories')->findOrFail($id);
+        $part = Part::with(['categories', 'aliases', 'vehicleTypes'])->findOrFail($id);
         return Inertia::render('Dashboard/Parts/Edit', [
             'part' => $part,
             'suppliers' => Supplier::orderBy('name')->get(),
@@ -242,6 +242,11 @@ class PartController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'part_number' => 'nullable|string|max:100|unique:parts,part_number',
+            'local_code' => 'nullable|string|max:50|unique:parts,local_code',
+            'aliases' => 'nullable|array',
+            'aliases.*' => 'string|max:150',
+            'vehicle_type_ids' => 'nullable|array',
+            'vehicle_type_ids.*' => 'exists:vehicle_types,id',
             'barcode' => 'nullable|string|max:150|unique:parts,barcode',
             'part_category_id' => 'nullable|exists:part_categories,id',
             'category_ids' => 'nullable|array',
@@ -259,7 +264,9 @@ class PartController extends Controller
         ]);
 
         $categoryIds = $data['category_ids'] ?? [];
-        unset($data['category_ids']);
+        $aliases = $data['aliases'] ?? null;
+        $vehicleTypeIds = $data['vehicle_type_ids'] ?? null;
+        unset($data['category_ids'], $data['aliases'], $data['vehicle_type_ids']);
 
         $data['has_warranty'] = (bool) ($data['has_warranty'] ?? false);
         $data['warranty_duration_days'] = isset($data['warranty_duration_days']) ? (int) $data['warranty_duration_days'] : null;
@@ -280,6 +287,7 @@ class PartController extends Controller
         }
 
         $part = Part::create($data);
+        $this->syncCatalogMeta($part, $aliases, $vehicleTypeIds);
         if (!empty($categoryIds)) {
             $part->categories()->sync($categoryIds);
         }
@@ -315,6 +323,11 @@ class PartController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'part_number' => "nullable|string|max:100|unique:parts,part_number,{$id}",
+            'local_code' => "nullable|string|max:50|unique:parts,local_code,{$id}",
+            'aliases' => 'nullable|array',
+            'aliases.*' => 'string|max:150',
+            'vehicle_type_ids' => 'nullable|array',
+            'vehicle_type_ids.*' => 'exists:vehicle_types,id',
             'barcode' => "nullable|string|max:150|unique:parts,barcode,{$id}",
             'minimal_stock' => 'nullable|integer|min:0',
             'rack_location' => 'nullable|string|max:50',
@@ -332,7 +345,9 @@ class PartController extends Controller
         ]);
 
         $categoryIds = $data['category_ids'] ?? [];
-        unset($data['category_ids']);
+        $aliases = $data['aliases'] ?? null;
+        $vehicleTypeIds = $data['vehicle_type_ids'] ?? null;
+        unset($data['category_ids'], $data['aliases'], $data['vehicle_type_ids']);
 
         $data['has_warranty'] = (bool) ($data['has_warranty'] ?? false);
         $data['warranty_duration_days'] = isset($data['warranty_duration_days']) ? (int) $data['warranty_duration_days'] : null;
@@ -348,6 +363,7 @@ class PartController extends Controller
         }
 
         $part->update($data);
+        $this->syncCatalogMeta($part, $aliases, $vehicleTypeIds);
         if (!empty($categoryIds)) {
             $part->categories()->sync($categoryIds);
         } else {
@@ -375,6 +391,21 @@ class PartController extends Controller
         );
 
         return $this->jsonOrRedirect('parts.index', [], 'Part updated successfully.', ['part' => $part]);
+    }
+
+    // Alias nama pasaran dan kesesuaian tipe motor; null berarti tidak
+    // disentuh, array kosong berarti dikosongkan.
+    private function syncCatalogMeta(Part $part, ?array $aliases, ?array $vehicleTypeIds): void
+    {
+        if ($aliases !== null) {
+            $clean = collect($aliases)->map(fn ($alias) => trim((string) $alias))
+                ->filter()->unique(fn ($alias) => mb_strtolower($alias))->values();
+            $part->aliases()->delete();
+            $part->aliases()->createMany($clean->map(fn ($alias) => ['alias' => $alias])->all());
+        }
+        if ($vehicleTypeIds !== null) {
+            $part->vehicleTypes()->sync($vehicleTypeIds);
+        }
     }
 
     public function show($id)

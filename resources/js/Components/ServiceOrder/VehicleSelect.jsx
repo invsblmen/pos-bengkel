@@ -88,9 +88,9 @@ export default function VehicleSelect({
                         type="button"
                         onClick={() => setIsOpen(!isOpen)}
                         className={`
-                            flex-1 h-12 px-4 rounded-xl text-left
+                            flex-1 h-12 px-4 rounded-lg text-left
                             flex items-center gap-3
-                            border-2 transition-all duration-200
+                            border-2 transition-colors duration-200
                             ${
                                 isOpen
                                     ? "border-primary-500 ring-4 ring-primary-500/20"
@@ -153,7 +153,7 @@ export default function VehicleSelect({
                                         e.stopPropagation();
                                         onViewDetails(selected);
                                     }}
-                                    className="h-12 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
+                                    className="h-12 px-3 rounded-lg border-2 border-slate-200 dark:border-slate-700
                                         text-slate-500 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700
                                         dark:hover:bg-slate-800 dark:hover:border-slate-600 dark:hover:text-slate-300
                                         flex items-center gap-2 transition-colors"
@@ -170,7 +170,7 @@ export default function VehicleSelect({
                                         e.stopPropagation();
                                         onClear();
                                     }}
-                                    className="h-12 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
+                                    className="h-12 px-3 rounded-lg border-2 border-slate-200 dark:border-slate-700
                                         text-slate-500 hover:bg-danger-50 hover:border-danger-300 hover:text-danger-600 dark:text-danger-400
                                         dark:hover:bg-danger-950/30 dark:hover:border-danger-700 dark:hover:text-danger-600
                                         flex items-center gap-2 transition-colors"
@@ -187,7 +187,7 @@ export default function VehicleSelect({
                     <button
                         type="button"
                         onClick={() => setShowAddModal(true)}
-                        className="h-12 w-12 rounded-xl border-2 border-dashed border-primary-300 dark:border-primary-700
+                        className="h-12 w-12 rounded-lg border-2 border-dashed border-primary-300 dark:border-primary-700
                             text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-950/30
                             flex items-center justify-center transition-colors"
                         title="Tambah kendaraan baru"
@@ -236,7 +236,7 @@ export default function VehicleSelect({
 
                 {/* Dropdown */}
                 {isOpen && (
-                    <div className="absolute top-full left-0 right-0 mt-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl z-50 animate-slide-up overflow-hidden">
+                    <div className="absolute top-full left-0 right-0 mt-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl z-50 animate-slide-up overflow-hidden">
                         {/* Search */}
                         <div className="p-3 border-b border-slate-100 dark:border-slate-800">
                             <div className="relative">
@@ -250,7 +250,7 @@ export default function VehicleSelect({
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Cari plat/brand/model..."
-                                    className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                    className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
                                 />
                             </div>
                         </div>

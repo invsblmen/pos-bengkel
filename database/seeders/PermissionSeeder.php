@@ -41,6 +41,9 @@ class PermissionSeeder extends Seeder
             // whatsapp settings
             'whatsapp-settings-access',
 
+            // vehicle types
+            'vehicle-types-access', 'vehicle-types-create', 'vehicle-types-update', 'vehicle-types-delete',
+
             // vehicles
             'vehicles-access', 'vehicles-create', 'vehicles-edit', 'vehicles-delete',
 

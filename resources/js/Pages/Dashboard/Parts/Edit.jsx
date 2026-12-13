@@ -4,10 +4,11 @@ import Input from '@/Components/Dashboard/Input';
 import Textarea from '@/Components/Dashboard/TextArea';
 import AddPartCategoryModal from '@/Components/Dashboard/AddPartCategoryModal';
 import AddSupplierModal from '@/Components/Dashboard/AddSupplierModal';
+import { PartCatalogFields } from '@/Components/Dashboard/CatalogCompatibility';
 import toast from 'react-hot-toast';
 import {
     IconBox, IconDeviceFloppy, IconArrowLeft, IconAlertCircle, IconCheck,
-    IconMapPin, IconTruck, IconCategory, IconBarcode, IconSparkles,
+    IconMapPin, IconTruck, IconCategory, IconBarcode, IconEye,
     IconPackage, IconExclamationCircle, IconTrendingUp, IconTrendingDown, IconPlus
 } from '@tabler/icons-react';
 
@@ -35,9 +36,11 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
         has_warranty: !!part.has_warranty,
         warranty_duration_days: part.warranty_duration_days ?? '',
         warranty_terms: part.warranty_terms || '',
+        aliases: (part.aliases || []).map((alias) => alias.alias),
+        vehicle_type_ids: (part.vehicle_types || []).map((type) => type.id),
     });
 
-    // Live Preview Data
+    // Data pratinjau
     const previewData = useMemo(() => {
         const selectedCategory = categories?.find(c => c.id == data.part_category_id);
         const selectedSupplier = suppliers?.find(s => s.id == data.supplier_id);
@@ -77,13 +80,13 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
         };
     }, [data, categories, suppliers, part]);
 
-    // Generate Part Number
+    // Buat kode part otomatis
     const generatePartNumber = () => {
         const category = previewData.category;
         const prefix = category ? category.name.substring(0, 3).toUpperCase() : 'PRT';
         const random = Math.floor(Math.random() * 9000) + 1000;
         setData('part_number', `${prefix}-${random}`);
-        toast.success('Kode part berhasil di-generate!');
+        toast.success('Kode part berhasil dibuat otomatis');
     };
 
     const submit = (e) => {
@@ -94,14 +97,14 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
         });
     };
 
-    // Handle successful category creation
+    // Kategori baru terpilih otomatis
     const handleCategoryAdded = (newCategory) => {
         setCategories([...categories, newCategory]);
         setData('category_ids', [...(data.category_ids || []), newCategory.id]);
         toast.success(`Kategori "${newCategory.name}" berhasil ditambahkan dan dipilih!`);
     };
 
-    // Handle category checkbox change
+    // Pilihan kategori berubah
     const handleCategoryToggle = (categoryId) => {
         const currentIds = data.category_ids || [];
         const updated = currentIds.includes(categoryId)
@@ -110,7 +113,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
         setData('category_ids', updated);
     };
 
-    // Handle successful supplier creation
+    // Supplier baru terpilih otomatis
     const handleSupplierAdded = (newSupplier) => {
         setSuppliers([...suppliers, newSupplier]);
         setData('supplier_id', newSupplier.id);
@@ -119,27 +122,27 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
 
     return (
         <>
-            <Head title={`Edit Part - ${part.name}`} />
+            <Head title={`Edit Sparepart - ${part.name}`} />
 
             <div className="mb-6">
-                <Link href={route('parts.index')} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600 mb-3">
+                <Link href={route('parts.index')} className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50">
                     <IconArrowLeft size={16} />
                     Kembali ke Sparepart
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconBox size={28} className="text-primary-500" />
+                <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                    <IconBox size={24} className="text-slate-500 dark:text-slate-400" />
                     Edit Sparepart
                 </h1>
-                <p className="text-sm text-slate-500 mt-1">{part.name}</p>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{part.name}</p>
             </div>
 
             <form onSubmit={submit} className="space-y-6">
                 <div className="grid gap-6 lg:grid-cols-3">
                     <div className="lg:col-span-2 space-y-6">
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                             <div className="mb-4">
-                                <h2 className="text-base font-semibold text-slate-900 dark:text-white">Informasi Part</h2>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Perbarui data utama sparepart.</p>
+                                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Informasi Part</h2>
+                                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Perbarui data utama sparepart.</p>
                             </div>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <Input label="Nama" placeholder="Nama part" value={data.name} onChange={(e) => setData('name', e.target.value)} errors={errors.name} />
@@ -154,10 +157,10 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                     <button
                                         type="button"
                                         onClick={generatePartNumber}
-                                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 transition-colors"
+                                        className="mt-1 inline-flex min-h-10 items-center gap-1.5 px-1 text-sm font-medium text-primary-700 transition-colors hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
                                     >
-                                        <IconSparkles size={14} />
-                                        Generate Otomatis
+                                        <IconEye size={14} />
+                                        Buat Otomatis
                                     </button>
                                 </div>
                                 <div className="md:col-span-2">
@@ -167,10 +170,10 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                             </div>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                             <div className="mb-4">
-                                <h2 className="text-base font-semibold text-slate-900 dark:text-white">Harga Default</h2>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Harga Bawaan</h2>
+                                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
                                     Harga jual ini dipakai otomatis di penjualan sparepart dan servis order, lalu masih bisa dioverride hanya untuk transaksi tersebut.
                                 </p>
                             </div>
@@ -193,34 +196,34 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                 />
                             </div>
                             {Number(data.sell_price || 0) !== Number(part.sell_price || 0) && (
-                                <p className="mt-3 text-xs text-amber-600 dark:text-amber-400">
+                                <p className="mt-3 text-xs text-warning-700 dark:text-warning-300">
                                     Harga jual berubah dari {Number(part.sell_price || 0).toLocaleString('id-ID')} menjadi {Number(data.sell_price || 0).toLocaleString('id-ID')}.
                                 </p>
                             )}
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                             <div className="mb-4">
-                                <h2 className="text-base font-semibold text-slate-900 dark:text-white">Kategori & Supplier</h2>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Pastikan informasi sumber part sudah benar.</p>
+                                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Kategori & Supplier</h2>
+                                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Pastikan informasi sumber part sudah benar.</p>
                             </div>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="md:col-span-2">
                                     <div className="flex items-center justify-between mb-2">
                                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                            Kategori Part (Pilih satu atau lebih)
+                                            Kategori Sparepart (pilih satu atau lebih)
                                         </label>
                                         <button
                                             type="button"
                                             onClick={() => setShowCategoryModal(true)}
-                                            className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 hover:bg-primary-200 dark:hover:bg-primary-900/50 transition-colors"
+                                            className="inline-flex min-h-10 items-center gap-1 rounded-md px-3 py-1 text-xs font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                             title="Tambah kategori baru"
                                         >
                                             <IconPlus size={14} />
                                             <span>Baru</span>
                                         </button>
                                     </div>
-                                    <div className="space-y-2 p-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900/50 max-h-48 overflow-y-auto">
+                                    <div className="space-y-1 p-2 border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-800/50 max-h-48 overflow-y-auto">
                                         {categories && categories.length > 0 ? (
                                             categories.map(c => (
                                                 <label key={c.id} className="flex items-center gap-2 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-lg transition">
@@ -228,7 +231,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                                         type="checkbox"
                                                         checked={(data.category_ids || []).includes(c.id)}
                                                         onChange={() => handleCategoryToggle(c.id)}
-                                                        className="w-4 h-4 rounded border-slate-300 dark:border-slate-600"
+                                                        className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                                     />
                                                     <span className="text-sm text-slate-700 dark:text-slate-300">{c.name}</span>
                                                 </label>
@@ -237,7 +240,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                             <p className="text-sm text-slate-500 dark:text-slate-400">Tidak ada kategori. Klik "Baru" untuk menambah.</p>
                                         )}
                                     </div>
-                                    {errors.category_ids && <p className="text-xs text-red-500 dark:text-red-400 mt-1">{errors.category_ids}</p>}
+                                    {errors.category_ids && <p className="text-xs text-danger-700 dark:text-danger-300 mt-1">{errors.category_ids}</p>}
                                 </div>
                                 <div>
                                     <div className="flex items-center justify-between mb-2">
@@ -247,7 +250,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                         <button
                                             type="button"
                                             onClick={() => setShowSupplierModal(true)}
-                                            className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors"
+                                            className="inline-flex min-h-10 items-center gap-1 rounded-md px-3 py-1 text-xs font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                             title="Tambah supplier baru"
                                         >
                                             <IconPlus size={14} />
@@ -257,7 +260,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                     <select
                                         value={data.supplier_id}
                                         onChange={(e) => setData('supplier_id', e.target.value)}
-                                        className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all px-4"
+                                        aria-label="Supplier" className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     >
                                         <option value="">Pilih Supplier (opsional)</option>
                                         {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -266,10 +269,10 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                             </div>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                             <div className="mb-4">
-                                <h2 className="text-base font-semibold text-slate-900 dark:text-white">Inventori & Rak</h2>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Atur stok minimal dan lokasi penyimpanan.</p>
+                                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Stok & Rak</h2>
+                                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Atur stok minimal dan lokasi penyimpanan.</p>
                             </div>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div>
@@ -282,7 +285,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                     />
                                     {/* Stock comparison with original */}
                                     {data.stock !== part.stock && (
-                                        <div className="flex items-center gap-1 mt-1.5 text-xs text-blue-600 dark:text-blue-400">
+                                        <div className="flex items-center gap-1 mt-1.5 text-xs text-primary-600 dark:text-primary-400">
                                             {data.stock > part.stock ? <IconTrendingUp size={12} /> : <IconTrendingDown size={12} />}
                                             <span>{data.stock > part.stock ? 'Naik' : 'Turun'} dari {part.stock}</span>
                                         </div>
@@ -300,7 +303,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                         errors={errors.minimal_stock}
                                     />
                                     {data.minimal_stock > 0 && (
-                                        <div className="flex items-center gap-1 mt-1.5 text-xs text-success-600 dark:text-success-400">
+                                        <div className="flex items-center gap-1 mt-1.5 text-xs text-success-700 dark:text-success-300">
                                             <IconCheck size={12} />
                                             <span>Notifikasi stok minimal aktif</span>
                                         </div>
@@ -315,22 +318,22 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                         errors={errors.rack_location}
                                     />
                                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                        Masukkan kode lokasi rak di gudang untuk memudahkan pencarian part.
+                                        Masukkan kode lokasi rak di gudang untuk memudahkan pencarian sparepart.
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-2 mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-900/40">
-                                <IconExclamationCircle size={16} className="text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-                                <p className="text-xs text-amber-700 dark:text-amber-300">
+                            <div className="flex items-start gap-2 mt-4 p-3 bg-warning-50 dark:bg-warning-950/40 rounded-lg border border-warning-200 dark:border-warning-800">
+                                <IconExclamationCircle size={16} className="text-warning-700 dark:text-warning-300 mt-0.5 flex-shrink-0" />
+                                <p className="text-xs text-warning-700 dark:text-warning-300">
                                     Anda akan mendapat notifikasi jika stok mencapai atau di bawah nilai minimal. Isi 0 jika tidak ingin notifikasi stok minimal.
                                 </p>
                             </div>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                             <div className="mb-4">
-                                <h2 className="text-base font-semibold text-slate-900 dark:text-white">Kebijakan Garansi</h2>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Perbarui policy garansi default untuk sparepart ini.</p>
+                                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Kebijakan Garansi</h2>
+                                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Perbarui kebijakan garansi bawaan untuk sparepart ini.</p>
                             </div>
                             <div className="space-y-4">
                                 <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
@@ -344,9 +347,9 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                                 setData('warranty_duration_days', '');
                                             }
                                         }}
-                                        className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                                        className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                     />
-                                    <span>Part ini memiliki garansi</span>
+                                    <span>Sparepart ini memiliki garansi</span>
                                 </label>
 
                                 <div className="grid gap-4 md:grid-cols-2">
@@ -372,45 +375,41 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                             </div>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                             <div className="mb-4">
-                                <h2 className="text-base font-semibold text-slate-900 dark:text-white">Deskripsi</h2>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Tambahkan catatan tambahan untuk tim.</p>
+                                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Deskripsi</h2>
+                                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Tambahkan catatan tambahan untuk tim.</p>
                             </div>
                             <Textarea label="Deskripsi" placeholder="Deskripsi" value={data.description} onChange={(e) => setData('description', e.target.value)} errors={errors.description} rows={4} />
                         </div>
                     </div>
 
                     <div className="space-y-6">
-                        {/* Live Preview Card */}
-                        <div className={`rounded-2xl p-6 text-white shadow-lg ${
-                            previewData.hasChanges
-                                ? 'bg-gradient-to-br from-amber-500 to-orange-500'
-                                : 'bg-gradient-to-br from-primary-500 to-primary-600'
-                        }`}>
+                        {/* Pratinjau */}
+                        <div className={`rounded-xl border p-6 shadow-sm ${previewData.hasChanges ? 'border-warning-200 bg-warning-50 dark:border-warning-800 dark:bg-warning-950/40' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'} text-slate-900 dark:text-slate-50`}>
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-sm font-semibold flex items-center gap-2">
-                                    <IconSparkles size={18} />
-                                    Preview Part
+                                    <IconEye size={18} className="text-slate-500 dark:text-slate-400" />
+                                    Pratinjau Sparepart
                                 </h3>
                                 <div className="flex items-center gap-2">
                                     {previewData.hasChanges && (
-                                        <span className="text-xs bg-white/20 px-2 py-1 rounded-full animate-pulse">
+                                        <span className="text-xs bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 px-2 py-1 rounded-md motion-safe:animate-pulse">
                                             Ada Perubahan
                                         </span>
                                     )}
-                                    <span className="text-xs bg-white/20 px-2 py-1 rounded-full">
+                                    <span className="text-xs bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 px-2 py-1 rounded-md">
                                         {previewData.percentage}% Lengkap
                                     </span>
                                 </div>
                             </div>
 
-                            {/* Preview Content */}
+                            {/* Isi pratinjau */}
                             <div className="space-y-3">
-                                <div className="bg-white/10 rounded-xl p-4">
-                                    <div className="text-xs opacity-80 mb-1">Nama Part</div>
+                                <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-4">
+                                    <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">Nama Part</div>
                                     <div className="font-semibold text-base">
-                                        {data.name || <span className="opacity-50">Belum diisi</span>}
+                                        {data.name || <span className="text-slate-500 dark:text-slate-400">Belum diisi</span>}
                                     </div>
                                     {data.name !== part.name && (
                                         <div className="text-xs opacity-70 mt-1 line-through">
@@ -420,57 +419,57 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2">
-                                    <div className="bg-white/10 rounded-lg p-3">
-                                        <div className="text-xs opacity-80 mb-1 flex items-center gap-1">
+                                    <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
+                                        <div className="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
                                             <IconBarcode size={12} />
                                             Kode
                                         </div>
                                         <div className="text-sm font-medium font-mono">
-                                            {data.part_number || <span className="opacity-50">-</span>}
+                                            {data.part_number || <span className="text-slate-500 dark:text-slate-400">-</span>}
                                         </div>
                                     </div>
-                                    <div className="bg-white/10 rounded-lg p-3">
-                                        <div className="text-xs opacity-80 mb-1 flex items-center gap-1">
+                                    <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
+                                        <div className="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
                                             <IconMapPin size={12} />
                                             Rak
                                         </div>
                                         <div className="text-sm font-medium">
-                                            {data.rack_location || <span className="opacity-50">-</span>}
+                                            {data.rack_location || <span className="text-slate-500 dark:text-slate-400">-</span>}
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2">
-                                    <div className="bg-white/10 rounded-lg p-3">
-                                        <div className="text-xs opacity-80 mb-1 flex items-center gap-1">
+                                    <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
+                                        <div className="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
                                             <IconCategory size={12} />
                                             Kategori
                                         </div>
                                         <div className="text-sm font-medium">
-                                            {previewData.category?.name || <span className="opacity-50">-</span>}
+                                            {previewData.category?.name || <span className="text-slate-500 dark:text-slate-400">-</span>}
                                         </div>
                                     </div>
-                                    <div className="bg-white/10 rounded-lg p-3">
-                                        <div className="text-xs opacity-80 mb-1 flex items-center gap-1">
+                                    <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
+                                        <div className="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
                                             <IconTruck size={12} />
                                             Supplier
                                         </div>
                                         <div className="text-sm font-medium truncate">
-                                            {previewData.supplier?.name || <span className="opacity-50">-</span>}
+                                            {previewData.supplier?.name || <span className="text-slate-500 dark:text-slate-400">-</span>}
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Stock Status Indicator */}
-                                <div className="bg-white/10 rounded-lg p-3">
-                                    <div className="text-xs opacity-80 mb-2">Status Stok Saat Ini</div>
+                                {/* Status stok */}
+                                <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
+                                    <div className="text-xs text-slate-500 dark:text-slate-400 mb-2">Status Stok Saat Ini</div>
                                     <div className="flex items-center gap-2">
                                         <div className="flex-1">
-                                            <div className="h-2 bg-white/20 rounded-full overflow-hidden">
+                                            <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                                 <div
-                                                    className={`h-full transition-all ${
-                                                        previewData.stockStatus === 'out' ? 'bg-rose-400' :
-                                                        previewData.stockStatus === 'low' ? 'bg-amber-400' : 'bg-success-400'
+                                                    className={`h-full transition-colors ${
+                                                        previewData.stockStatus === 'out' ? 'bg-danger-500' :
+                                                        previewData.stockStatus === 'low' ? 'bg-warning-500' : 'bg-success-500'
                                                     }`}
                                                     style={{ width: data.minimal_stock > 0 ? `${Math.min((data.stock / data.minimal_stock) * 100, 100)}%` : '100%' }}
                                                 />
@@ -481,23 +480,23 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                             <span className="font-medium">{data.stock}</span>
                                             {data.minimal_stock > 0 && (
                                                 <>
-                                                    <span className="opacity-60">/</span>
-                                                    <span className="opacity-80">{data.minimal_stock}</span>
+                                                    <span className="text-slate-500 dark:text-slate-400">/</span>
+                                                    <span className="tabular-nums text-slate-500 dark:text-slate-400">{data.minimal_stock}</span>
                                                 </>
                                             )}
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Completion Progress */}
-                                <div className="pt-3 border-t border-white/20">
-                                    <div className="flex items-center justify-between text-xs opacity-80 mb-2">
+                                {/* Kelengkapan data */}
+                                <div className="pt-3 border-t border-slate-200 dark:border-slate-700">
+                                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
                                         <span>Kelengkapan Data</span>
                                         <span>{previewData.completeness}/{previewData.totalFields}</span>
                                     </div>
-                                    <div className="h-1.5 bg-white/20 rounded-full overflow-hidden">
+                                    <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-white transition-all duration-500"
+                                            className="h-full bg-primary-600 transition-[width] duration-150"
                                             style={{ width: `${previewData.percentage}%` }}
                                         />
                                     </div>
@@ -505,22 +504,22 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                             </div>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2 mb-3">
-                                <IconAlertCircle size={18} className="text-primary-500" />
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2 mb-3">
+                                <IconAlertCircle size={18} className="text-slate-500 dark:text-slate-400" />
                                 Catatan Penting
                             </h3>
                             <div className="space-y-2 text-xs text-slate-500 dark:text-slate-400">
                                 <div className="flex items-start gap-2">
-                                    <IconCheck size={14} className="text-success-500 mt-0.5 flex-shrink-0" />
+                                    <IconCheck size={14} className="mt-0.5 shrink-0 text-success-700 dark:text-success-300" />
                                     <p>Stok tidak dapat diubah di sini. Gunakan menu "Sparepart Masuk/Keluar".</p>
                                 </div>
                                 <div className="flex items-start gap-2">
-                                    <IconCheck size={14} className="text-success-500 mt-0.5 flex-shrink-0" />
+                                    <IconCheck size={14} className="mt-0.5 shrink-0 text-success-700 dark:text-success-300" />
                                     <p>Kode part harus tetap unik setelah diubah.</p>
                                 </div>
                                 <div className="flex items-start gap-2">
-                                    <IconCheck size={14} className="text-success-500 mt-0.5 flex-shrink-0" />
+                                    <IconCheck size={14} className="mt-0.5 shrink-0 text-success-700 dark:text-success-300" />
                                     <p>Perubahan akan tercatat dalam log sistem.</p>
                                 </div>
                             </div>
@@ -528,14 +527,16 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                     </div>
                 </div>
 
-                {/* Submit Buttons - Sticky */}
-                <div className="flex flex-col sm:flex-row gap-4 sticky bottom-0 bg-slate-50 dark:bg-slate-900 p-6 rounded-2xl shadow-lg ring-1 ring-slate-200 dark:ring-slate-700">
-                    <button type="submit" disabled={processing} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-600 to-primary-700 px-6 py-3.5 font-semibold text-white shadow-lg shadow-primary-500/30 transition hover:shadow-xl hover:shadow-primary-500/40 disabled:opacity-50 disabled:cursor-not-allowed"><IconDeviceFloppy size={20} />{processing ? 'Menyimpan...' : 'Simpan Perubahan'}</button>
-                    <Link href={route('parts.index')} className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-6 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600">Batal</Link>
+                <PartCatalogFields data={data} setData={setData} errors={errors} initialTypes={part.vehicle_types || []} localCode={part.local_code || null} />
+
+                {/* Aksi form */}
+                <div className="sticky bottom-0 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end">
+                    <Link href={route('parts.index')} className="inline-flex min-h-11 items-center justify-center rounded-lg px-6 py-2.5 font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</Link>
+                    <button type="submit" disabled={processing} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"><IconDeviceFloppy size={18} />{processing ? 'Menyimpan...' : 'Simpan Perubahan'}</button>
                 </div>
             </form>
 
-            {/* Modals */}
+            {/* Modal tambah cepat */}
             <AddPartCategoryModal
                 isOpen={showCategoryModal}
                 onClose={() => setShowCategoryModal(false)}

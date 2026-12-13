@@ -47,16 +47,16 @@ export default function Edit() {
             <div className="mb-6">
                 <Link
                     href={route("users.index")}
-                    className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600 mb-3"
+                    className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50"
                 >
                     <IconArrowLeft size={16} />
                     Kembali ke Pengguna
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconUserEdit size={28} className="text-primary-500" />
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconUserEdit size={20} /></span>
                     Edit Pengguna
                 </h1>
-                <p className="text-sm text-slate-500 mt-1">
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                     {user.name} • {user.email}
                 </p>
             </div>
@@ -64,8 +64,8 @@ export default function Edit() {
             <form onSubmit={submit}>
                 <div className="max-w-2xl space-y-6">
                     {/* Account Info */}
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <h3 className="mb-4 text-base font-semibold text-slate-900 dark:text-slate-50">
                             Informasi Akun
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -117,19 +117,19 @@ export default function Edit() {
                     </div>
 
                     {/* Roles */}
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                             <IconShield size={16} />
-                            Akses Group
+                            Grup Akses
                         </h3>
                         <div className="flex flex-wrap gap-4">
                             {roles.map((role, i) => (
                                 <label
                                     key={i}
-                                    className={`flex items-center gap-2.5 px-4 py-3 rounded-xl border cursor-pointer transition-all ${
+                                    className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg border px-4 py-3 transition ${
                                         data.selectedRoles.includes(role.name)
-                                            ? "border-primary-500 bg-primary-50 dark:bg-primary-950/50"
-                                            : "border-slate-200 dark:border-slate-700 hover:border-primary-300"
+                                            ? "border-primary-500 bg-primary-50 ring-1 ring-primary-500/30 dark:bg-primary-950/50"
+                                            : "border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600"
                                     }`}
                                 >
                                     <Checkbox
@@ -146,7 +146,7 @@ export default function Edit() {
                             ))}
                         </div>
                         {errors.selectedRoles && (
-                            <p className="text-xs text-danger-600 dark:text-danger-400 mt-3">
+                            <p className="mt-3 text-xs text-danger-600 dark:text-danger-300">
                                 {errors.selectedRoles}
                             </p>
                         )}
@@ -156,14 +156,14 @@ export default function Edit() {
                     <div className="flex justify-end gap-3">
                         <Link
                             href={route("users.index")}
-                            className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors"
+                            className="inline-flex min-h-10 items-center rounded-lg px-5 py-2.5 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             Batal
                         </Link>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconDeviceFloppy size={18} />
                             {processing ? "Menyimpan..." : "Simpan Perubahan"}

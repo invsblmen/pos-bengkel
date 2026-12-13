@@ -15,15 +15,15 @@ export default function Card({
         <CardWrapper {...wrapperProps}>
             {/* Header */}
             <div
-                className={`px-5 py-4 rounded-t-2xl border border-b-0 ${className} bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800`}
+                className={`px-5 py-4 rounded-t-xl border border-b-0 ${className} bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800`}
             >
                 <div className="flex items-center gap-2.5">
                     {icon && (
-                        <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/50 flex items-center justify-center text-primary-600 dark:text-primary-400">
+                        <div className="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950 flex items-center justify-center text-slate-600 dark:text-slate-300">
                             {icon}
                         </div>
                     )}
-                    <h3 className="font-semibold text-base text-slate-800 dark:text-slate-200">
+                    <h3 className="font-semibold text-base tracking-tight text-slate-900 dark:text-slate-50">
                         {title}
                     </h3>
                 </div>
@@ -37,7 +37,7 @@ export default function Card({
             {/* Footer */}
             {footer && (
                 <div
-                    className={`px-5 py-4 rounded-b-2xl border border-t-0 ${className} bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800`}
+                    className={`px-5 py-4 rounded-b-xl border border-t-0 ${className} bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800`}
                 >
                     {footer}
                 </div>

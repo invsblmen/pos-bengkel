@@ -25,14 +25,17 @@ export default function ConfirmPassword() {
 
     return (
         <GuestLayout>
-            <Head title="Confirm Password" />
+            <Head title="Konfirmasi Password" />
 
-            <div className="mb-4 text-sm text-slate-600">
-                This is a secure area of the application. Please confirm your password before continuing.
-            </div>
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                Konfirmasi Password
+            </h1>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                Ini area aman aplikasi. Masukkan password akunmu untuk melanjutkan.
+            </p>
 
-            <form onSubmit={submit}>
-                <div className="mt-4">
+            <form onSubmit={submit} className="mt-6">
+                <div>
                     <InputLabel htmlFor="password" value="Password" />
 
                     <TextInput
@@ -40,17 +43,21 @@ export default function ConfirmPassword() {
                         type="password"
                         name="password"
                         value={data.password}
-                        className="mt-1 block w-full"
+                        className="mt-1.5 block w-full"
                         isFocused={true}
+                        autoComplete="current-password"
+                        required
+                        aria-invalid={errors.password ? true : undefined}
+                        aria-describedby={errors.password ? 'password-error' : undefined}
                         onChange={(e) => setData('password', e.target.value)}
                     />
 
-                    <InputError message={errors.password} className="mt-2" />
+                    <InputError id="password-error" message={errors.password} className="mt-2" />
                 </div>
 
-                <div className="flex items-center justify-end mt-4">
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Confirm
+                <div className="mt-6 flex items-center justify-end">
+                    <PrimaryButton disabled={processing}>
+                        {processing ? 'Memeriksa...' : 'Konfirmasi'}
                     </PrimaryButton>
                 </div>
             </form>

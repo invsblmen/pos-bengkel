@@ -26,34 +26,34 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
 
     const workerBadge = monitoring?.worker_active
         ? {
-            label: "Worker Aktif",
-            className: "border-success-200 bg-success-50 text-success-700",
+            label: "Worker antrean aktif",
+            className: "border-success-200 bg-success-50 dark:border-success-900 dark:bg-success-950/50 text-success-700 dark:text-success-400",
             dotClassName: "bg-success-500",
         }
         : {
-            label: "Worker Tidak Aktif",
-            className: "border-red-200 bg-red-50 text-red-700",
-            dotClassName: "bg-red-500",
+            label: "Worker antrean tidak aktif",
+            className: "border-danger-200 bg-danger-50 dark:border-danger-900 dark:bg-danger-950/50 text-danger-700 dark:text-danger-400",
+            dotClassName: "bg-danger-500",
         };
 
     const queueAlert = useMemo(() => {
         if ((summary?.queue_pending ?? 0) > 0) {
             return {
-                tone: "amber",
-                text: `Ada ${summary.queue_pending} job masih antre. Pastikan queue worker berjalan.`,
+                tone: "warning",
+                text: `Ada ${summary.queue_pending} pekerjaan masih antre. Pesan belum terkirim sampai worker antrean memprosesnya; bila tanda hidup worker berhenti, jalankan php artisan queue:work.`,
             };
         }
 
         if (!monitoring?.worker_active) {
             return {
-                tone: "red",
-                text: "Belum ada heartbeat worker. Kemungkinan queue worker belum berjalan.",
+                tone: "danger",
+                text: "Worker antrean mati: belum ada tanda hidup (heartbeat). Pesan WhatsApp akan menumpuk. Jalankan php artisan queue:work, atau tekan Jalankan Worker Sekali untuk memproses antrean saat ini.",
             };
         }
 
         return {
-            tone: "emerald",
-            text: "Queue worker aktif dan antrean sedang kosong atau terkendali.",
+            tone: "success",
+            text: "Worker antrean aktif dan antrean kosong. Pesan baru akan langsung diproses.",
         };
     }, [monitoring?.worker_active, summary?.queue_pending]);
 
@@ -98,16 +98,16 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
 
         if (previouslyActive && !currentlyActive) {
             const message = "Worker queue terdeteksi tidak aktif. Periksa proses php artisan queue:work.";
-            setToast({ message, tone: "red" });
+            setToast({ message, tone: "danger" });
 
             // Try browser notification
             try {
                 if ("Notification" in window) {
                     if (Notification.permission === "granted") {
-                        new Notification("WhatsApp Queue - Worker Down", { body: message });
+                        new Notification("Antrean WhatsApp: worker tidak aktif", { body: message });
                     } else if (Notification.permission !== "denied") {
                         Notification.requestPermission().then((perm) => {
-                            if (perm === "granted") new Notification("WhatsApp Queue - Worker Down", { body: message });
+                            if (perm === "granted") new Notification("Antrean WhatsApp: worker tidak aktif", { body: message });
                         });
                     }
                 }
@@ -150,19 +150,28 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
             <Head title="Antrean & Worker WhatsApp" />
 
             {toast ? (
-                <div className="fixed top-4 right-4 z-50 w-full max-w-sm">
-                    <div className="rounded-lg border border-red-200 bg-red-50 p-3 shadow">
+                <div className="fixed left-4 right-4 top-4 z-50 sm:left-auto sm:w-full sm:max-w-sm">
+                    <div
+                        role={toast.tone === "success" ? "status" : "alert"}
+                        className={`rounded-lg border p-3 shadow-lg ${toast.tone === "success" ? "border-success-200 bg-success-50 text-success-800 dark:border-success-900 dark:bg-success-950 dark:text-success-400" : "border-danger-200 bg-danger-50 text-danger-800 dark:border-danger-900 dark:bg-danger-950 dark:text-danger-400"}`}
+                    >
                         <div className="flex items-start gap-3">
-                            <div className="mt-0.5">
-                                <IconAlertTriangle size={20} className="text-red-600" />
+                            <div className="mt-0.5" aria-hidden="true">
+                                {toast.tone === "success" ? <IconCheck size={20} /> : <IconAlertTriangle size={20} />}
                             </div>
-                            <div className="flex-1 text-sm text-red-800">
-                                <div className="font-semibold">Worker tidak aktif</div>
-                                <div className="mt-1 text-xs opacity-90">{toast.message}</div>
+                            <div className="flex-1 text-sm">
+                                <div className="font-semibold">{toast.tone === "success" ? "Berhasil" : "Worker antrean bermasalah"}</div>
+                                <div className="mt-1 text-xs">{toast.message}</div>
                             </div>
-                            <div>
-                                <button onClick={() => setToast(null)} className="text-sm text-red-700 underline">Tutup</button>
-                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setToast(null)}
+                                aria-label="Tutup pemberitahuan"
+                                title="Tutup pemberitahuan"
+                                className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium underline focus:outline-none focus:ring-2 focus:ring-primary-500/25"
+                            >
+                                Tutup
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -170,30 +179,30 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
 
             <PageHeader
                 title="Antrean & Worker"
-                description="Pantau worker queue, heartbeat, dan antrean pesan WhatsApp secara real time."
+                description="Pantau worker antrean, tanda hidupnya, dan antrean pesan WhatsApp."
             >
                     <Link
                         href={route("whatsapp.logs.index")}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
-                        <IconSend size={16} />
-                        Log Pesan
+                        <IconSend size={16} aria-hidden="true" />
+                        Catatan Pesan
                     </Link>
                     <Link
                         href={route("whatsapp.messages.index")}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
-                        <IconBrandWhatsapp size={16} />
+                        <IconBrandWhatsapp size={16} aria-hidden="true" />
                         Kirim Pesan
                     </Link>
                     <button
                         type="button"
                         onClick={reloadPage}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         disabled={refreshing}
                     >
-                        <IconRefresh size={16} className={refreshing ? "animate-spin" : ""} />
-                        {refreshing ? "Memuat..." : "Refresh"}
+                        <IconRefresh size={16} aria-hidden="true" className={refreshing ? "animate-spin" : ""} />
+                        {refreshing ? "Memuat..." : "Muat Ulang"}
                     </button>
                     <button
                         type="button"
@@ -210,25 +219,25 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                                     },
                                 });
                                 if (res.ok) {
-                                    setToast({ message: 'Worker dijalankan sekali (--once).', tone: 'emerald' });
+                                    setToast({ message: 'Worker antrean dijalankan sekali untuk memproses antrean saat ini.', tone: 'success' });
                                     reloadPageAfterWorkerAction();
                                 } else {
                                     const j = await res.json().catch(() => ({}));
-                                    setToast({ message: j.message || 'Gagal menjalankan worker.', tone: 'red' });
+                                    setToast({ message: j.message || 'Gagal menjalankan worker.', tone: 'danger' });
                                 }
                             } catch (e) {
-                                setToast({ message: 'Gagal menjalankan worker: ' + e.message, tone: 'red' });
+                                setToast({ message: 'Gagal menjalankan worker: ' + e.message, tone: 'danger' });
                             }
                             setRefreshing(false);
                         }}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                     >
-                        Run worker sekali
+                        Jalankan Worker Sekali
                     </button>
                     <button
                         type="button"
                         onClick={async () => {
-                            if (!(await confirmAction('Kirim perintah restart ke worker yang dijalankan oleh supervisor?'))) return;
+                            if (!(await confirmAction('Kirim perintah nyalakan ulang ke worker antrean yang dijalankan supervisor?'))) return;
                             setRefreshing(true);
                             try {
                                 const csrfToken = getCsrfToken();
@@ -241,122 +250,122 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                                     },
                                 });
                                 if (res.ok) {
-                                    setToast({ message: 'Perintah restart worker dikirim.', tone: 'emerald' });
+                                    setToast({ message: 'Perintah nyalakan ulang worker antrean dikirim.', tone: 'success' });
                                     reloadPageAfterWorkerAction();
                                 } else {
                                     const j = await res.json().catch(() => ({}));
-                                    setToast({ message: j.message || 'Gagal mengirim restart.', tone: 'red' });
+                                    setToast({ message: j.message || 'Gagal mengirim perintah nyalakan ulang.', tone: 'danger' });
                                 }
                             } catch (e) {
-                                setToast({ message: 'Gagal mengirim restart: ' + e.message, tone: 'red' });
+                                setToast({ message: 'Gagal mengirim perintah nyalakan ulang: ' + e.message, tone: 'danger' });
                             }
                             setRefreshing(false);
                         }}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
-                        Restart worker
+                        Nyalakan Ulang Worker
                     </button>
             </PageHeader>
 
-            <div className={`mb-6 rounded-2xl border px-4 py-3 text-sm ${queueAlert.tone === "emerald" ? "border-success-200 bg-success-50 text-success-700" : queueAlert.tone === "amber" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-red-200 bg-red-50 text-red-700"}`}>
+            <div role={queueAlert.tone === "success" ? "status" : "alert"} className={`mb-6 rounded-xl border px-4 py-3 text-sm ${queueAlert.tone === "success" ? "border-success-200 bg-success-50 dark:border-success-900 dark:bg-success-950/50 text-success-700 dark:text-success-400" : queueAlert.tone === "warning" ? "border-warning-200 bg-warning-50 dark:border-warning-900 dark:bg-warning-950/50 text-warning-800 dark:text-warning-400" : "border-danger-200 bg-danger-50 dark:border-danger-900 dark:bg-danger-950/50 text-danger-700 dark:text-danger-400"}`}>
                 <div className="flex items-center gap-2 font-semibold">
-                    {queueAlert.tone === "red" ? <IconAlertTriangle size={16} /> : <IconCheck size={16} />}
+                    {queueAlert.tone === "success" ? <IconCheck size={16} aria-hidden="true" /> : <IconAlertTriangle size={16} aria-hidden="true" />}
                     {queueAlert.text}
                 </div>
                 <div className="mt-1 text-xs opacity-80">
-                    Auto-refresh setiap {Math.max(5, refreshIntervalSeconds)} detik.
-                    {lastRefreshAt ? ` Refresh terakhir ${lastRefreshAt.toLocaleTimeString()}.` : ""}
+                    Halaman dimuat ulang otomatis setiap {Math.max(5, refreshIntervalSeconds)} detik.
+                    {lastRefreshAt ? ` Terakhir dimuat ulang pukul ${lastRefreshAt.toLocaleTimeString()}.` : ""}
                 </div>
             </div>
 
-            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h2 className="text-lg font-semibold text-slate-900 mb-3">Kesehatan Service Go</h2>
+            <div className="mb-6 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
+                <h2 className="mb-3 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Status Layanan Go</h2>
                 <HealthBadge detail />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
                 <StatCard
-                    title="Worker Status"
-                    value={monitoring?.worker_active ? "Aktif" : "Tidak Aktif"}
+                    title="Status Worker Antrean"
+                    value={monitoring?.worker_active ? "Aktif" : "Tidak aktif"}
                     icon={<span className={`h-3 w-3 rounded-full ${workerBadge.dotClassName}`}></span>}
-                    tone={monitoring?.worker_active ? "emerald" : "red"}
-                    helper={monitoring?.worker_active ? `Heartbeat terakhir ${monitoring?.worker_last_heartbeat || "-"}` : "Tidak ada heartbeat baru."}
+                    tone={monitoring?.worker_active ? "success" : "danger"}
+                    helper={monitoring?.worker_active ? `Tanda hidup terakhir ${monitoring?.worker_last_heartbeat || "-"}` : "Tidak ada tanda hidup baru. Jalankan php artisan queue:work."}
                 />
-                <StatCard title="Queue Pending" value={summary?.queue_pending} icon={<IconClockHour4 size={18} />} tone="amber" helper="Job masih antre di tabel jobs" />
-                <StatCard title="Queue Failed" value={summary?.queue_failed} icon={<IconShieldX size={18} />} tone="red" helper="Job yang gagal diproses worker" />
-                <StatCard title="Outbound Queued" value={summary?.outbound_queued} icon={<IconSend size={18} />} tone="blue" helper="Pesan WhatsApp yang menunggu kirim" />
+                <StatCard title="Pekerjaan Antre" value={summary?.queue_pending} icon={<IconClockHour4 size={18} />} tone="warning" helper="Masih antre di tabel jobs" />
+                <StatCard title="Pekerjaan Gagal" value={summary?.queue_failed} icon={<IconShieldX size={18} />} tone="danger" helper="Gagal diproses worker antrean" />
+                <StatCard title="Pesan Menunggu Kirim" value={summary?.outbound_queued} icon={<IconSend size={18} />} tone="primary" helper="Pesan WhatsApp yang menunggu kirim" />
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                <div className="xl:col-span-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <div>
-                            <h2 className="text-lg font-semibold text-slate-900">Ringkasan Queue</h2>
-                            <p className="text-sm text-slate-500">Status antrean database queue dan heartbeat worker terakhir.</p>
+                            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Ringkasan Antrean</h2>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Status antrean di database dan tanda hidup worker terakhir.</p>
                         </div>
-                        <div className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${workerBadge.className}`}>
+                        <div className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium ${workerBadge.className}`}>
                             <span className={`h-2 w-2 rounded-full ${workerBadge.dotClassName}`}></span>
                             {workerBadge.label}
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                            <p className="text-xs font-medium text-slate-500">Heartbeat TTL</p>
-                            <p className="mt-1 text-sm font-semibold text-slate-900">{monitoring?.heartbeat_ttl_seconds ?? 90} detik</p>
+                        <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800 p-4">
+                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Batas Tanda Hidup</p>
+                            <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{monitoring?.heartbeat_ttl_seconds ?? 90} detik</p>
                         </div>
-                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                            <p className="text-xs font-medium text-slate-500">Heartbeat Key</p>
-                            <p className="mt-1 text-sm font-semibold text-slate-900 break-all">whatsapp:queue:heartbeat</p>
+                        <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800 p-4">
+                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Kunci Tanda Hidup</p>
+                            <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-50 break-all">whatsapp:queue:heartbeat</p>
                         </div>
-                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                            <p className="text-xs font-medium text-slate-500">Worker PID</p>
-                            <p className="mt-1 text-sm font-semibold text-slate-900">{monitoring?.heartbeat?.pid ?? "-"}</p>
+                        <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800 p-4">
+                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">PID Worker</p>
+                            <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{monitoring?.heartbeat?.pid ?? "-"}</p>
                         </div>
-                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                            <p className="text-xs font-medium text-slate-500">Worker Host</p>
-                            <p className="mt-1 text-sm font-semibold text-slate-900">{monitoring?.heartbeat?.host ?? "-"}</p>
+                        <div className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800 p-4">
+                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Host Worker</p>
+                            <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{monitoring?.heartbeat?.host ?? "-"}</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <h2 className="text-lg font-semibold text-slate-900 mb-3">Status Cepat</h2>
-                    <div className="space-y-3 text-sm text-slate-700">
-                        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
-                            <span>Total outbound</span>
-                            <span className="font-semibold">{summary?.outbound_total ?? 0}</span>
+                <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
+                    <h2 className="mb-3 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Status Cepat</h2>
+                    <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+                        <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800">
+                            <span>Total pesan keluar</span>
+                            <span className="font-semibold tabular-nums">{summary?.outbound_total ?? 0}</span>
                         </div>
-                        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
-                            <span>Sent</span>
-                            <span className="font-semibold text-success-700">{summary?.outbound_sent ?? 0}</span>
+                        <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800">
+                            <span>Terkirim</span>
+                            <span className="font-semibold tabular-nums text-success-700 dark:text-success-400">{summary?.outbound_sent ?? 0}</span>
                         </div>
-                        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
-                            <span>Failed</span>
-                            <span className="font-semibold text-red-700">{summary?.outbound_failed ?? 0}</span>
+                        <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800">
+                            <span>Gagal</span>
+                            <span className="font-semibold tabular-nums text-danger-700 dark:text-danger-400">{summary?.outbound_failed ?? 0}</span>
                         </div>
-                        <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
-                            <span>Age heartbeat</span>
-                            <span className="font-semibold">{monitoring?.worker_age_seconds ?? "-"} detik</span>
+                        <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800">
+                            <span>Umur tanda hidup</span>
+                            <span className="font-semibold tabular-nums">{monitoring?.worker_age_seconds ?? "-"} detik</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="mt-6 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
                 <div className="flex items-center justify-between mb-4">
                     <div>
-                        <h2 className="text-lg font-semibold text-slate-900">Recent Outbound</h2>
-                        <p className="text-sm text-slate-500">10 pesan WhatsApp terbaru yang masuk ke queue.</p>
+                        <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pesan Keluar Terbaru</h2>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">10 pesan WhatsApp terbaru yang masuk antrean.</p>
                     </div>
                 </div>
 
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[760px] text-sm">
-                        <thead className="bg-slate-50 border-y border-slate-200 text-slate-600">
+                        <thead className="bg-slate-50 border-y border-slate-200 dark:bg-slate-800 dark:border-slate-800 text-slate-600 dark:text-slate-400">
                             <tr>
                                 <th scope="col" className="px-3 py-2 text-left font-semibold">Waktu</th>
-                                <th scope="col" className="px-3 py-2 text-left font-semibold">Event</th>
+                                <th scope="col" className="px-3 py-2 text-left font-semibold">Jenis Kejadian</th>
                                 <th scope="col" className="px-3 py-2 text-left font-semibold">Nomor</th>
                                 <th scope="col" className="px-3 py-2 text-left font-semibold">Status</th>
                                 <th scope="col" className="px-3 py-2 text-left font-semibold">Catatan</th>
@@ -365,22 +374,22 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                         <tbody>
                             {recentOutbound.length === 0 ? (
                                 <tr>
-                                    <td colSpan="5" className="px-3 py-6 text-center text-slate-500">
-                                        Belum ada data outbound.
+                                    <td colSpan="5" className="px-3 py-6 text-center text-slate-500 dark:text-slate-400">
+                                        Antrean kosong: belum ada pesan keluar terbaru. Pesan yang dikirim akan muncul di sini beserta statusnya.
                                     </td>
                                 </tr>
                             ) : recentOutbound.map((item) => (
-                                <tr key={item.id} className="border-b border-slate-100 last:border-b-0">
-                                    <td className="px-3 py-3 whitespace-nowrap text-slate-600">{toDisplayDateTime(item.created_at)}</td>
-                                    <td className="px-3 py-3 whitespace-nowrap text-slate-700">{item.event_type}</td>
-                                    <td className="px-3 py-3 whitespace-nowrap text-slate-700">{item.phone}</td>
+                                <tr key={item.id} className="border-b border-slate-100 dark:border-slate-800 last:border-b-0">
+                                    <td className="px-3 py-3 whitespace-nowrap text-slate-600 dark:text-slate-400">{toDisplayDateTime(item.created_at)}</td>
+                                    <td className="px-3 py-3 whitespace-nowrap text-slate-700 dark:text-slate-300">{item.event_type}</td>
+                                    <td className="px-3 py-3 whitespace-nowrap text-slate-700 dark:text-slate-300">{item.phone}</td>
                                     <td className="px-3 py-3 whitespace-nowrap">
-                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${item.status === "sent" ? "bg-success-100 text-success-700" : item.status === "failed" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
-                                            {item.status}
+                                        <span className={`inline-flex rounded-md border px-2 py-1 text-xs font-medium ${item.status === "sent" ? "border-success-200 bg-success-50 text-success-700 dark:border-success-900 dark:bg-success-950/50 dark:text-success-400" : item.status === "failed" ? "border-danger-200 bg-danger-50 text-danger-700 dark:border-danger-900 dark:bg-danger-950/50 dark:text-danger-400" : "border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400"}`}>
+                                            {item.status === "sent" ? "Terkirim" : item.status === "failed" ? "Gagal" : "Antre"}
                                         </span>
                                     </td>
-                                    <td className="px-3 py-3 text-slate-600">
-                                        {item.status === "failed" ? item.error_message || "-" : item.status === "sent" ? toDisplayDateTime(item.sent_at) : "Menunggu worker"}
+                                    <td className="px-3 py-3 text-slate-600 dark:text-slate-400">
+                                        {item.status === "failed" ? item.error_message || "-" : item.status === "sent" ? toDisplayDateTime(item.sent_at) : "Menunggu worker antrean"}
                                     </td>
                                 </tr>
                             ))}

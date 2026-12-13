@@ -27,26 +27,26 @@ export default function Sidebar({ sidebarOpen }) {
             ${sidebarOpen ? "w-[260px]" : "w-[80px]"}
             hidden md:flex flex-col h-screen print:hidden
             border-r border-slate-200 dark:border-slate-800
-            bg-white dark:bg-slate-900
-            transition-all duration-300 ease-in-out
+            bg-slate-50 dark:bg-slate-950
+            transition-[width] duration-200 ease-out
         `}
         >
             {/* Logo */}
-            <div className="flex items-center justify-center h-16 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-center h-16 border-b border-slate-200 dark:border-slate-800">
                 {sidebarOpen ? (
                     <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center">
-                            <span className="text-white font-bold text-sm">
+                        <div className="w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-50 flex items-center justify-center shadow-sm">
+                            <span className="text-white dark:text-slate-900 font-bold text-sm">
                                 K
                             </span>
                         </div>
-                        <span className="text-xl font-bold text-slate-800 dark:text-white">
+                        <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             KASIR
                         </span>
                     </div>
                 ) : (
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center">
-                        <span className="text-white font-bold text-sm">K</span>
+                    <div className="w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-50 flex items-center justify-center shadow-sm">
+                        <span className="text-white dark:text-slate-900 font-bold text-sm">K</span>
                     </div>
                 )}
             </div>
@@ -54,7 +54,7 @@ export default function Sidebar({ sidebarOpen }) {
             {/* User Info */}
             <div
                 className={`
-                p-3 border-b border-slate-100 dark:border-slate-800
+                p-3 border-b border-slate-200 dark:border-slate-800
                 ${
                     sidebarOpen
                         ? "flex items-center gap-3"
@@ -65,16 +65,16 @@ export default function Sidebar({ sidebarOpen }) {
                 <img
                     src={
                         auth.user.avatar ||
-                        `https://ui-avatars.com/api/?name=${auth.user.name}&background=6366f1&color=fff`
+                        `https://ui-avatars.com/api/?name=${auth.user.name}&background=18181b&color=fff`
                     }
-                    className={`rounded-full ring-2 ring-slate-100 dark:ring-slate-800 ${
+                    className={`rounded-full ring-1 ring-slate-200 dark:ring-slate-800 ${
                         sidebarOpen ? "w-10 h-10" : "w-8 h-8"
                     }`}
                     alt={auth.user.name}
                 />
                 {sidebarOpen && (
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+                        <p className="text-sm font-medium text-slate-900 dark:text-slate-50 truncate">
                             {auth.user.name}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
@@ -96,10 +96,10 @@ export default function Sidebar({ sidebarOpen }) {
             {/* Navigation */}
             <nav className="flex-1 overflow-y-auto py-3 scrollbar-sidebar">
                 {!searchQuery && pinnedItems.length > 0 && (
-                    <div className="mb-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+                    <div className="mb-3 border-b border-slate-200 pb-3 dark:border-slate-800">
                         {sidebarOpen && (
                             <div className="px-4 py-2 flex items-center gap-2">
-                                <IconHeartFilled size={12} className="text-red-500" />
+                                <IconHeartFilled size={12} className="text-danger-500" />
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     Menu Dipin
                                 </span>
@@ -217,10 +217,10 @@ export default function Sidebar({ sidebarOpen }) {
 
             {/* Version/Footer */}
             {sidebarOpen && (
-                <div className="p-4 border-t border-slate-100 dark:border-slate-800">
+                <div className="p-4 border-t border-slate-200 dark:border-slate-800">
                     <div className="flex items-center justify-between gap-3">
                         <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                            Point of Sales v2.0
+                            pos-bengkel
                         </p>
                         <button
                             type="button"

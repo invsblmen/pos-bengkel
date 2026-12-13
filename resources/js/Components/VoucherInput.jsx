@@ -81,7 +81,7 @@ export default function VoucherInput({ value = '', onChange, availableVouchers =
                         }, 120);
                     }}
                     placeholder="Contoh: RAMADAN2026"
-                    className="w-full h-9 px-3 text-xs rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+                    className="w-full h-9 px-3 text-xs rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     aria-autocomplete="list"
                 />
                 {isFocused && suggestions.length > 0 && (
@@ -115,7 +115,7 @@ export default function VoucherInput({ value = '', onChange, availableVouchers =
                 )}
             </div>
 
-            {errors && <p className="mt-1 text-xs text-red-600">{errors}</p>}
+            {errors && <p className="mt-1 text-xs text-danger-600">{errors}</p>}
 
             {selectedVoucher && preview && (
                 <div className="mt-2 p-3 bg-success-50 dark:bg-success-900/20 rounded-lg border border-success-100 dark:border-success-800">

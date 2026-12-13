@@ -293,7 +293,7 @@ export default function PaymentReceiptModal({
                 <div className="min-h-0 flex-1 overflow-y-auto p-5">
                     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.85fr)]">
                     <div className="space-y-5">
-                        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                             <div className="mb-3 flex items-center justify-between gap-3">
                                 <div>
                                     <p className="text-sm font-semibold text-slate-900 dark:text-white">Metode Pembayaran</p>
@@ -323,14 +323,14 @@ export default function PaymentReceiptModal({
                                                 }
                                                 setPaymentMethod(option.value);
                                             }}
-                                            className={`rounded-2xl border p-4 text-left transition ${
+                                            className={`rounded-xl border p-4 text-left transition ${
                                                 active
                                                     ? 'border-success-500 bg-success-50 text-success-900 shadow-sm dark:bg-success-950/30 dark:text-success-100'
                                                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'
                                             }`}
                                         >
                                             <div className="flex items-start gap-3">
-                                                <div className={`rounded-xl p-2 ${active ? 'bg-success-600 text-white' : 'bg-white text-slate-500 dark:bg-slate-900 dark:text-slate-300'}`}>
+                                                <div className={`rounded-lg p-2 ${active ? 'bg-success-600 text-white' : 'bg-white text-slate-500 dark:bg-slate-900 dark:text-slate-300'}`}>
                                                     <Icon size={18} />
                                                 </div>
                                                 <div className="min-w-0">
@@ -345,10 +345,10 @@ export default function PaymentReceiptModal({
                         </div>
 
                         {(paymentMethod === 'cash' || paymentMethod === 'mixed') && (
-                            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div className="flex items-start gap-3">
-                                        <div className={`rounded-xl p-2 ${manualRoundingEnabled ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300'}`}>
+                                        <div className={`rounded-lg p-2 ${manualRoundingEnabled ? 'bg-warning-500 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300'}`}>
                                             <IconAdjustmentsHorizontal size={18} />
                                         </div>
                                         <div>
@@ -362,9 +362,9 @@ export default function PaymentReceiptModal({
                                     <button
                                         type="button"
                                         onClick={toggleManualRounding}
-                                        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                                        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
                                             manualRoundingEnabled
-                                                ? 'border-amber-500 bg-amber-500 text-white'
+                                                ? 'border-warning-500 bg-warning-500 text-white'
                                                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'
                                         }`}
                                     >
@@ -374,17 +374,17 @@ export default function PaymentReceiptModal({
                                 </div>
 
                                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                                    <div className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-950">
+                                    <div className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-950">
                                         <p className="text-[11px] font-semibold uppercase text-slate-500">{isPay ? 'Total Asli' : 'Tagihan Asli'}</p>
                                         <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{formatCurrency(totalAmount)}</p>
                                     </div>
-                                    <div className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-950">
+                                    <div className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-950">
                                         <p className="text-[11px] font-semibold uppercase text-slate-500">Dipakai Bayar</p>
                                         <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{formatCurrency(roundedPayableAmount)}</p>
                                     </div>
-                                    <div className="rounded-xl bg-amber-50 px-3 py-2 dark:bg-amber-950/30">
-                                        <p className="text-[11px] font-semibold uppercase text-amber-700 dark:text-amber-300">Penyesuaian</p>
-                                        <p className="mt-1 text-sm font-bold text-amber-700 dark:text-amber-200">
+                                    <div className="rounded-lg bg-warning-50 px-3 py-2 dark:bg-warning-950/30">
+                                        <p className="text-[11px] font-semibold uppercase text-warning-700 dark:text-warning-300">Penyesuaian</p>
+                                        <p className="mt-1 text-sm font-bold text-warning-700 dark:text-warning-200">
                                             {manualRoundingDiscount > 0 ? `-${formatCurrency(manualRoundingDiscount)}` : formatCurrency(0)}
                                         </p>
                                     </div>
@@ -393,13 +393,13 @@ export default function PaymentReceiptModal({
                         )}
 
                         {(paymentMethod === 'cash' || paymentMethod === 'mixed') && (
-                            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                                     <div>
                                         <p className="text-sm font-semibold text-slate-900 dark:text-white">{isPay ? 'Pecahan Uang Diberikan' : 'Pecahan Uang Diterima'}</p>
                                         <p className="text-xs text-slate-500 dark:text-slate-400">{isPay ? 'Klik tombol plus/minus untuk mengisi lembar yang diserahkan ke supplier.' : 'Klik tombol plus/minus untuk mengisi lembar yang diterima.'}</p>
                                     </div>
-                                    <div className="rounded-2xl bg-success-50 px-4 py-3 text-right dark:bg-success-950/30">
+                                    <div className="rounded-xl bg-success-50 px-4 py-3 text-right dark:bg-success-950/30">
                                         <p className="text-[11px] font-semibold uppercase tracking-wide text-success-700 dark:text-success-300">Total Cash</p>
                                         <p className="text-base font-bold text-success-700 dark:text-success-200">{formatCurrency(cashReceivedTotal)}</p>
                                     </div>
@@ -410,7 +410,7 @@ export default function PaymentReceiptModal({
                                         const quantity = toInt(cashQuantities[denomination.id]);
 
                                         return (
-                                            <div key={denomination.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
+                                            <div key={denomination.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div>
                                                         <p className="text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(denomination.value)}</p>
@@ -426,7 +426,7 @@ export default function PaymentReceiptModal({
                                                         type="button"
                                                         onClick={() => updateCashQuantity(denomination.id, -1)}
                                                         disabled={quantity <= 0}
-                                                        className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         aria-label={`Kurangi ${formatCurrency(denomination.value)}`}
                                                     >
                                                         <IconMinus size={16} />
@@ -435,7 +435,7 @@ export default function PaymentReceiptModal({
                                                     <button
                                                         type="button"
                                                         onClick={() => updateCashQuantity(denomination.id, 1)}
-                                                        className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-lg font-bold text-slate-900 transition hover:border-success-300 hover:bg-success-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-success-950/20"
+                                                        className="flex-1 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-center text-lg font-bold text-slate-900 transition hover:border-success-300 hover:bg-success-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-success-950/20"
                                                     >
                                                         {quantity}
                                                     </button>
@@ -443,7 +443,7 @@ export default function PaymentReceiptModal({
                                                     <button
                                                         type="button"
                                                         onClick={() => updateCashQuantity(denomination.id, 1)}
-                                                        className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         aria-label={`Tambah ${formatCurrency(denomination.value)}`}
                                                     >
                                                         <IconPlus size={16} />
@@ -455,7 +455,7 @@ export default function PaymentReceiptModal({
                                 </div>
 
                                 {cashSuggestion && !isPay && (
-                                    <div className="mt-4 rounded-2xl border border-success-200 bg-success-50 p-4 shadow-sm dark:border-success-900/40 dark:bg-success-950/20">
+                                    <div className="mt-4 rounded-xl border border-success-200 bg-success-50 p-4 shadow-sm dark:border-success-900/40 dark:bg-success-950/20">
                                         <div className="flex flex-wrap items-start justify-between gap-3">
                                             <div className="min-w-0">
                                                 <p className="text-sm font-semibold text-success-800 dark:text-success-300">Saran Kembalian</p>
@@ -466,7 +466,7 @@ export default function PaymentReceiptModal({
                                             <button
                                                 type="button"
                                                 onClick={applySuggestion}
-                                                className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                                                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
                                                     suggestionAccepted
                                                         ? 'border-success-500 bg-success-600 text-white'
                                                         : 'border-success-300 bg-white text-success-700 hover:bg-success-100 dark:border-success-800 dark:bg-slate-900 dark:text-success-300'
@@ -479,7 +479,7 @@ export default function PaymentReceiptModal({
 
                                         <div className="mt-3 grid gap-2 sm:grid-cols-2">
                                             {(cashSuggestion.items || []).map((item) => (
-                                                <div key={`${item.denomination_id}-${item.value}`} className="rounded-xl bg-white px-3 py-2 text-sm shadow-sm dark:bg-slate-900">
+                                                <div key={`${item.denomination_id}-${item.value}`} className="rounded-lg bg-white px-3 py-2 text-sm shadow-sm dark:bg-slate-900">
                                                     <div className="flex items-center justify-between gap-3">
                                                         <span className="font-medium text-slate-700 dark:text-slate-200">
                                                             {formatCurrency(item.value)} x {item.quantity}
@@ -503,7 +503,7 @@ export default function PaymentReceiptModal({
                         )}
 
                         {(paymentMethod === 'credit' || paymentMethod === 'mixed') && (
-                            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                                 <div className="mb-4">
                                     <p className="text-sm font-semibold text-slate-900 dark:text-white">Pembayaran Non-Tunai</p>
                                     <p className="text-xs text-slate-500 dark:text-slate-400">{isPay ? 'Pilih metode yang digunakan untuk membayar supplier.' : 'Pilih metode yang digunakan pelanggan.'}</p>
@@ -514,7 +514,7 @@ export default function PaymentReceiptModal({
                                         <select
                                             value={transferDestination}
                                             onChange={(event) => setTransferDestination(event.target.value)}
-                                            className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                                            className="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                                         >
                                             <option value="">Pilih metode</option>
                                             {nonCashMethods.map((method) => (
@@ -533,11 +533,11 @@ export default function PaymentReceiptModal({
                                                 max={totalAmount}
                                                 value={nonCashAmount}
                                                 onChange={(event) => setNonCashAmount(toInt(event.target.value))}
-                                                className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                                                className="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none focus:border-success-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                                             />
                                         </div>
                                     ) : (
-                                        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
+                                        <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
                                             {isPay ? 'Nominal non-tunai otomatis mengikuti total pembelian.' : 'Nominal non-tunai otomatis mengikuti total tagihan.'}
                                         </div>
                                     )}
@@ -550,7 +550,7 @@ export default function PaymentReceiptModal({
                     </div>
 
                     <div className="space-y-4 lg:sticky lg:top-5 self-start">
-                        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{isPay ? 'Total Pembelian' : 'Total Tagihan'}</p>
                             <p className="mt-2 text-3xl font-black tabular-nums text-slate-900 dark:text-white">{formatCurrency(roundedPayableAmount)}</p>
                             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -560,7 +560,7 @@ export default function PaymentReceiptModal({
                             </p>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Total Dibayar</p>
                             <p className="mt-2 text-3xl font-black tabular-nums text-slate-900 dark:text-white">{formatCurrency(totalPaidAmount)}</p>
                             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -572,13 +572,13 @@ export default function PaymentReceiptModal({
                             </p>
                         </div>
 
-                        <div className="rounded-2xl border border-success-200 bg-success-50 p-4 shadow-sm dark:border-success-900/40 dark:bg-success-950/20">
+                        <div className="rounded-xl border border-success-200 bg-success-50 p-4 shadow-sm dark:border-success-900/40 dark:bg-success-950/20">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-success-700 dark:text-success-300">{balanceLabel}</p>
                             <p className="mt-2 text-3xl font-black tabular-nums text-success-700 dark:text-success-200">{formatCurrency(remainingAmount || cashChangeAmount)}</p>
                             <p className="mt-1 text-sm text-success-700/80 dark:text-success-200/80">{balanceDescription}</p>
                         </div>
 
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
+                        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
                             <p className="text-sm font-semibold text-slate-900 dark:text-white">Catatan Singkat</p>
                             <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
                                 <li>• Cash diisi lewat klik + / - per pecahan.</li>
@@ -594,14 +594,14 @@ export default function PaymentReceiptModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                        className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
                     >
                         Batal
                     </button>
                     <button
                         type="button"
                         onClick={handleConfirm}
-                        className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-success-700"
+                        className="inline-flex items-center gap-2 rounded-lg bg-success-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-success-700"
                     >
                         <IconReceipt size={16} />
                         Simpan Pembayaran

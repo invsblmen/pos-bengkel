@@ -13,15 +13,15 @@ import { toDisplayDate } from "@/Utils/datetime";
 
 export default function MechanicPerformance({ mechanic, service_orders, stats, monthly_earnings }) {
     const statusColors = {
-        pending: "bg-yellow-100 text-yellow-700",
-        in_progress: "bg-blue-100 text-blue-700",
-        completed: "bg-green-100 text-green-700",
-        cancelled: "bg-red-100 text-red-700",
+        pending: "bg-warning-100 border border-warning-200 text-warning-700 dark:bg-warning-900/30 dark:text-warning-300 dark:border-warning-800",
+        in_progress: "bg-primary-100 border border-primary-200 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300 dark:border-primary-800",
+        completed: "bg-success-100 border border-success-200 text-success-700 dark:bg-success-900/30 dark:text-success-300 dark:border-success-800",
+        cancelled: "bg-danger-100 border border-danger-200 text-danger-700 dark:bg-danger-900/30 dark:text-danger-300 dark:border-danger-800",
     };
 
     const statusLabels = {
         pending: "Menunggu",
-        in_progress: "Sedang Berjalan",
+        in_progress: "Dikerjakan",
         completed: "Selesai",
         cancelled: "Dibatalkan",
     };
@@ -36,7 +36,9 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                     <div className="flex items-center gap-4">
                         <Link
                             href={route("mechanics.performance.dashboard")}
-                            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+                            aria-label="Kembali ke performa mekanik"
+                            title="Kembali"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconArrowLeft
                                 size={20}
@@ -44,8 +46,8 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                             />
                         </Link>
                         <div>
-                            <h1 className="text-3xl font-bold">{mechanic.name}</h1>
-                            <p className="text-slate-600 dark:text-slate-400">
+                            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{mechanic.name}</h1>
+                            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
                                 {mechanic.specialty || "Mekanik"}
                             </p>
                         </div>
@@ -58,16 +60,16 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                         <CardBody className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Total Service Orders
+                                    Total Order Layanan
                                 </p>
-                                <p className="text-3xl font-bold">
+                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
                                     {stats.total_orders}
                                 </p>
                             </div>
                             <IconFileDescription
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-blue-500"
+                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
                             />
                         </CardBody>
                     </Card>
@@ -78,14 +80,14 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Total Penghasilan
                                 </p>
-                                <p className="text-3xl font-bold">
+                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
                                     Rp {stats.total_earnings.toLocaleString('id-ID')}
                                 </p>
                             </div>
                             <IconTrendingUp
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-green-500"
+                                className="text-success-700"
                             />
                         </CardBody>
                     </Card>
@@ -96,14 +98,14 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Tingkat Penyelesaian
                                 </p>
-                                <p className="text-3xl font-bold">
+                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
                                     {stats.completion_rate}%
                                 </p>
                             </div>
                             <IconCircleCheck
                                 size={32}
                                 strokeWidth={1.5}
-                                className="text-purple-500"
+                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
                             />
                         </CardBody>
                     </Card>
@@ -117,13 +119,13 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                 <IconCircleCheck
                                     size={24}
                                     strokeWidth={1.5}
-                                    className="text-green-500"
+                                    className="text-success-700"
                                 />
                                 <div>
                                     <p className="text-sm text-slate-500 dark:text-slate-400">
                                         Selesai
                                     </p>
-                                    <p className="text-xl font-bold">
+                                    <p className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                         {stats.completed_orders}
                                     </p>
                                 </div>
@@ -137,13 +139,13 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                 <IconClock
                                     size={24}
                                     strokeWidth={1.5}
-                                    className="text-yellow-500"
+                                    className="text-warning-700"
                                 />
                                 <div>
                                     <p className="text-sm text-slate-500 dark:text-slate-400">
                                         Menunggu
                                     </p>
-                                    <p className="text-xl font-bold">
+                                    <p className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                         {stats.pending_orders}
                                     </p>
                                 </div>
@@ -157,13 +159,13 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                 <IconAlertCircle
                                     size={24}
                                     strokeWidth={1.5}
-                                    className="text-blue-500"
+                                    className="text-slate-500 dark:text-slate-400" aria-hidden="true"
                                 />
                                 <div>
                                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Sedang Berjalan
+                                        Dikerjakan
                                     </p>
-                                    <p className="text-xl font-bold">
+                                    <p className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                         {stats.in_progress_orders}
                                     </p>
                                 </div>
@@ -175,9 +177,9 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                         <CardBody>
                             <div>
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Nilai Rata-rata Pesanan
+                                    Nilai Rata-rata Order
                                 </p>
-                                <p className="text-lg font-bold">
+                                <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                     Rp {stats.average_order_value.toLocaleString('id-ID')}
                                 </p>
                             </div>
@@ -188,39 +190,39 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                 {/* Service Orders Table */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>Service Orders</CardTitle>
+                        <CardTitle>Order Layanan</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b">
+                                <thead className="border-b border-slate-200 dark:border-slate-800">
                                     <tr>
-                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
-                                            Nomor SO
+                                        <th scope="col" className="text-left px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                            Nomor Order
                                         </th>
-                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Pelanggan
                                         </th>
-                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Kendaraan
                                         </th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Status
                                         </th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Total
                                         </th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
-                                            Tgl Dibuat
+                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                            Tanggal Dibuat
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                     {service_orders.data.length > 0 ? (
                                         service_orders.data.map((order) => (
                                             <tr
                                                 key={order.id}
-                                                className="hover:bg-slate-50 dark:hover:bg-slate-900"
+                                                className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
                                             >
                                                 <td className="py-3 px-4 font-medium">
                                                     <Link
@@ -228,7 +230,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                                             "service-orders.show",
                                                             order.id
                                                         )}
-                                                        className="text-blue-500 hover:underline"
+                                                        className="font-medium text-primary-700 hover:underline dark:text-primary-300"
                                                     >
                                                         {order.order_number}
                                                     </Link>
@@ -242,31 +244,30 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                                 </td>
                                                 <td className="py-3 px-4 text-center">
                                                     <span
-                                                        className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
-                                                            statusColors[order.status]
-                                                        }`}
+                                                        className={`inline-block px-3 py-1 rounded-md text-xs font-medium ${
+ statusColors[order.status]
+ }`}
                                                     >
                                                         {statusLabels[order.status]}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 px-4 text-right font-semibold">
+                                                <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900 dark:text-slate-50">
                                                     Rp{" "}
                                                     {order.total.toLocaleString(
                                                         "id-ID"
                                                     )}
                                                 </td>
-                                                <td className="py-3 px-4 text-center text-sm text-slate-500">
+                                                <td className="px-4 py-3 text-center text-sm tabular-nums text-slate-500 dark:text-slate-400">
                                                     {toDisplayDate(order.created_at)}
                                                 </td>
                                             </tr>
                                         ))
                                     ) : (
                                         <tr>
-                                            <td
-                                                colSpan="6"
-                                                className="py-6 text-center text-slate-500"
-                                            >
-                                                Tidak ada service orders
+                                            <td colSpan="6" className="px-4 py-10 text-center">
+                                                <IconFileDescription size={28} className="mx-auto mb-3 text-slate-400" aria-hidden="true" />
+                                                <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Belum ada order layanan</p>
+                                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Order yang ditugaskan ke mekanik ini akan tampil di sini.</p>
                                             </td>
                                         </tr>
                                     )}
@@ -281,11 +282,12 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                     <Link
                                         key={index}
                                         href={link.url || "#"}
-                                        className={`px-3 py-2 text-sm rounded ${
-                                            link.active
-                                                ? "bg-blue-500 text-white"
-                                                : "bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200"
-                                        }`}
+                                        aria-current={link.active ? "page" : undefined}
+                                        className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+ link.active
+ ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+ : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+ }`}
                                         dangerouslySetInnerHTML={{
                                             __html: link.label,
                                         }}

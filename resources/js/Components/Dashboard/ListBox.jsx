@@ -23,7 +23,7 @@ export default function ListBox({ selected, data, setSelected, label, errors }) 
                             {({ selected }) => (
                                 <div
                                     className='text-sm cursor-pointer px-3 py-1.5 rounded-lg flex items-center gap-2 bg-white text-slate-700 hover:bg-slate-200 border dark:bg-slate-900 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 '>
-                                    {selected ? <IconCircleFilled size={15} strokeWidth={1.5} className='text-teal-500' /> : <IconCircle size={15} strokeWidth={1.5} />}
+                                    {selected ? <IconCircleFilled size={15} strokeWidth={1.5} className='text-accent-500' /> : <IconCircle size={15} strokeWidth={1.5} />}
                                     {item.name}
                                 </div>
                             )}
@@ -32,7 +32,7 @@ export default function ListBox({ selected, data, setSelected, label, errors }) 
                 </Listbox.Options>
             </Listbox>
             {errors && (
-                <small className='text-xs text-red-500'>{errors}</small>
+                <small className='text-xs text-danger-500'>{errors}</small>
             )}
         </div>
     )

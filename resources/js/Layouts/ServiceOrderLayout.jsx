@@ -83,13 +83,13 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                         href={route("dashboard")}
                         className="flex items-center gap-2"
                     >
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center">
-                            <span className="text-white font-bold text-sm">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 dark:bg-slate-50">
+                            <span className="text-sm font-semibold text-white dark:text-slate-900">
                                 K
                             </span>
                         </div>
-                        <span className="hidden sm:block text-lg font-bold text-slate-800 dark:text-white">
-                            SERVICE ORDER
+                        <span className="hidden sm:block text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                            Order Service
                         </span>
                     </Link>
 
@@ -144,7 +144,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                         title={darkMode ? "Light Mode" : "Dark Mode"}
                     >
                         {darkMode ? (
-                            <IconSun size={20} className="text-amber-500" />
+                            <IconSun size={20} className="text-warning-500" />
                         ) : (
                             <IconMoon size={20} className="text-slate-500" />
                         )}
@@ -196,7 +196,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                         <nav className="p-4 space-y-2">
                             <Link
                                 href={route("service-orders.index")}
-                                className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
+                                className="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
                             >
                                 <IconClipboardList size={20} />
                                 <span className="font-medium">Daftar Order</span>
@@ -205,7 +205,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                                 type="button"
                                 onClick={handleHistoryClick}
                                 disabled={!selectedVehicleId}
-                                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors w-full text-left ${
+                                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors w-full text-left ${
                                     selectedVehicleId
                                         ? 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                                         : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
@@ -218,7 +218,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                             </button>
                             <Link
                                 href={route("profile.edit")}
-                                className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
+                                className="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
                             >
                                 <IconUser size={20} />
                                 <span className="font-medium">Profil</span>
@@ -228,7 +228,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                                 href={route("logout")}
                                 method="post"
                                 as="button"
-                                className="flex items-center gap-3 px-4 py-3 rounded-xl text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 transition-colors w-full"
+                                className="flex items-center gap-3 px-4 py-3 rounded-lg text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 transition-colors w-full"
                             >
                                 <IconLogout size={20} />
                                 <span className="font-medium">Keluar</span>

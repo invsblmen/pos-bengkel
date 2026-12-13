@@ -44,39 +44,40 @@ export default function Payment({ setting, supportedGateways = [] }) {
 
     return (
         <>
-            <Head title="Pengaturan Payment" />
+            <Head title="Pengaturan Pembayaran" />
 
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconCreditCard size={28} className="text-primary-500" />
-                    Pengaturan Payment Gateway
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconCreditCard size={20} /></span>
+                    Pengaturan Gerbang Pembayaran
                 </h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Konfigurasi metode pembayaran dan gateway
+                    Konfigurasi metode pembayaran dan gerbang pembayaran.
                 </p>
             </div>
 
             <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
                 {/* Default Gateway */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                    <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                         <IconCash size={18} />
-                        Gateway Default
+                        Gerbang Bawaan
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Gateway pembayaran default yang digunakan kasir saat
+                        Gerbang pembayaran bawaan yang digunakan kasir saat
                         membuka halaman transaksi.
                     </p>
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                            Pilih Gateway
+                        <label htmlFor="payment-default-gateway" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                            Pilih Gerbang
                         </label>
                         <select
+                            id="payment-default-gateway"
                             value={data.default_gateway}
                             onChange={(e) =>
                                 setData("default_gateway", e.target.value)
                             }
-                            className="w-full h-11 px-4 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         >
                             {supportedGateways.map((gw) => (
                                 <option
@@ -91,7 +92,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                             ))}
                         </select>
                         {errors?.default_gateway && (
-                            <small className="text-xs text-danger-600 dark:text-danger-400 mt-1">
+                            <small className="text-xs text-danger-600 dark:text-danger-300 mt-1">
                                 {errors.default_gateway}
                             </small>
                         )}
@@ -99,17 +100,17 @@ export default function Payment({ setting, supportedGateways = [] }) {
                 </div>
 
                 {/* Midtrans */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                             <IconBrandStripe size={18} />
                             Midtrans Snap
                         </h3>
                         <label
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all ${
+                            className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                                 data.midtrans_enabled
-                                    ? "bg-success-100 dark:bg-success-900/50 text-success-700 dark:text-success-400"
-                                    : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+                                    ? "border-success-200 bg-success-100 text-success-700 dark:border-success-900/50 dark:bg-success-950/40 dark:text-success-300"
+                                    : "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300"
                             }`}
                         >
                             <Checkbox
@@ -159,7 +160,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                                 placeholder="SB-Mid-client-xxx"
                             />
                         </div>
-                        <label className="flex items-center gap-2 cursor-pointer">
+                        <label className="flex min-h-10 cursor-pointer items-center gap-2">
                             <Checkbox
                                 checked={data.midtrans_production}
                                 onChange={(e) =>
@@ -169,7 +170,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                                     )
                                 }
                             />
-                            <span className="text-sm text-slate-600 dark:text-slate-400">
+                            <span className="text-sm text-slate-700 dark:text-slate-200">
                                 Mode Produksi
                             </span>
                         </label>
@@ -177,17 +178,17 @@ export default function Payment({ setting, supportedGateways = [] }) {
                 </div>
 
                 {/* Xendit */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                             <IconCreditCard size={18} />
                             Xendit Invoice
                         </h3>
                         <label
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all ${
+                            className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                                 data.xendit_enabled
-                                    ? "bg-success-100 dark:bg-success-900/50 text-success-700 dark:text-success-400"
-                                    : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+                                    ? "border-success-200 bg-success-100 text-success-700 dark:border-success-900/50 dark:bg-success-950/40 dark:text-success-300"
+                                    : "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300"
                             }`}
                         >
                             <Checkbox
@@ -228,7 +229,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                                 placeholder="xnd_public_development_xxx"
                             />
                         </div>
-                        <label className="flex items-center gap-2 cursor-pointer">
+                        <label className="flex min-h-10 cursor-pointer items-center gap-2">
                             <Checkbox
                                 checked={data.xendit_production}
                                 onChange={(e) =>
@@ -238,7 +239,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                                     )
                                 }
                             />
-                            <span className="text-sm text-slate-600 dark:text-slate-400">
+                            <span className="text-sm text-slate-700 dark:text-slate-200">
                                 Mode Produksi
                             </span>
                         </label>
@@ -250,7 +251,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                     >
                         <IconDeviceFloppy size={18} />
                         {processing ? "Menyimpan..." : "Simpan Konfigurasi"}

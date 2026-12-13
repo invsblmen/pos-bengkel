@@ -117,8 +117,25 @@ class AppointmentController extends Controller
         $currentYear = now()->year;
         $currentMonth = now()->month;
 
-        $yearInput = (int) $request->query('year', $currentYear);
-        $monthInput = (int) $request->query('month', $currentMonth);
+        $selectedDate = null;
+        $dateInput = $request->query('date');
+        if (is_string($dateInput) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateInput)) {
+            try {
+                $parsedDate = Carbon::createFromFormat('Y-m-d', $dateInput);
+                if ($parsedDate && $parsedDate->format('Y-m-d') === $dateInput) {
+                    $selectedDate = $parsedDate->toDateString();
+                }
+            } catch (\Throwable) {
+                $selectedDate = null;
+            }
+        }
+
+        $yearInput = $selectedDate
+            ? (int) substr($selectedDate, 0, 4)
+            : (int) $request->query('year', $currentYear);
+        $monthInput = $selectedDate
+            ? (int) substr($selectedDate, 5, 2)
+            : (int) $request->query('month', $currentMonth);
 
         if ($yearInput < 1970 || $yearInput > 9999) {
             $yearInput = $currentYear;
@@ -186,6 +203,7 @@ class AppointmentController extends Controller
             'year' => $year,
             'month' => $month,
             'mechanics' => $mechanics,
+            'selected_date' => $selectedDate,
             'csrf_token' => csrf_token(),
         ];
 

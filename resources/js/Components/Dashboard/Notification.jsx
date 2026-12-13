@@ -13,7 +13,7 @@ export default function Notification() {
             return {
                 label: 'Lihat Pembelian',
                 href: route('part-purchases.show', notification.purchase_id),
-                className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+                className: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-300',
             };
         }
 
@@ -29,7 +29,7 @@ export default function Notification() {
             return {
                 label: 'Lihat Service Order',
                 href: route('service-orders.show', notification.service_order_id),
-                className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+                className: 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300',
             };
         }
 
@@ -79,7 +79,7 @@ export default function Notification() {
                 <Menu className='relative z-50' as="div">
                     <Menu.Button className='flex items-center rounded-md group p-2'>
                         {unreadCount > 0 && (
-                            <div className='absolute text-[8px] font-semibold border border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 top-0 -right-2 rounded-md px-1.5 py-0.5 group-hover:scale-125 duration-300 ease-in'>
+                            <div className='absolute min-w-5 text-center text-[10px] font-semibold border border-danger-500/40 bg-danger-500/10 text-danger-600 dark:text-danger-400 top-0 -right-2 rounded-md px-1.5 py-0.5 transition-transform duration-150 ease-out group-hover:scale-110'>
                                 {unreadCount}
                             </div>
                         )}
@@ -93,7 +93,7 @@ export default function Notification() {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className='absolute rounded-lg w-[500px] border md:right-0 z-[100] bg-white dark:bg-slate-950 dark:border-slate-900'>
+                        <Menu.Items className='absolute rounded-lg w-[500px] border border-slate-200 shadow-lg md:right-0 z-[100] bg-white dark:bg-slate-900 dark:border-slate-800'>
                             <div className='flex justify-between items-center gap-2 p-4 border-b dark:border-slate-900'>
                                 <div className='text-lg font-bold text-slate-700 dark:text-slate-200'>Notifikasi</div>
                                 <IconDots className='text-slate-500 dark:text-slate-200' size={24} />
@@ -103,7 +103,7 @@ export default function Notification() {
                                     {purchaseNotifications.length === 0 && alerts.length === 0 && (
                                         <div className='text-sm text-slate-500 dark:text-slate-400'>Tidak ada notifikasi</div>
                                     )}
-                                    {purchaseNotifications.map((notification) => {
+                                    {purchaseNotifications.map((notification, index) => {
                                         const action = getAction(notification);
                                         const Wrapper = action ? Link : 'div';
                                         const wrapperProps = action ? { href: action.href } : {};
@@ -112,10 +112,11 @@ export default function Notification() {
                                         <Wrapper
                                             key={notification.id}
                                             {...wrapperProps}
-                                            className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-900'
+                                            style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }}
+                                            className='velora-notify-in flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800'
                                         >
                                             <div className='flex items-center gap-4'>
-                                                <IconShoppingCart size={20} className='text-amber-500' />
+                                                <IconShoppingCart size={20} className='text-warning-500' />
                                                 <div>
                                                     <div className='font-semibold text-sm text-slate-700 dark:text-slate-200'>
                                                         {notification.title}
@@ -144,10 +145,10 @@ export default function Notification() {
                                         </Wrapper>
                                         );
                                     })}
-                                    {alerts.map((alert) => (
-                                        <div className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-900' key={alert.id}>
+                                    {alerts.map((alert, index) => (
+                                        <div style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }} className='velora-notify-in flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800' key={alert.id}>
                                             <div className='flex items-center gap-4'>
-                                                <IconAlertCircle size={20} className='text-rose-500' />
+                                                <IconAlertCircle size={20} className='text-danger-500' />
                                                 <div>
                                                     <div className='font-semibold text-sm text-slate-700 dark:text-slate-200'>
                                                         Stok Minim <sup className='text-xs font-mono text-slate-400 ml-1'>{alert.created_at}</sup>
@@ -177,13 +178,13 @@ export default function Notification() {
                 <div ref={notificationRef}>
                     <button className='flex items-center rounded-md group p-2 relative' onClick={() => setIsOpen(!isOpen)}>
                         {unreadCount > 0 && (
-                            <div className='absolute text-[8px] font-semibold border border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 top-0 -right-2 rounded-md px-1.5 py-0.5 group-hover:scale-125 duration-300 ease-in'>
+                            <div className='absolute min-w-5 text-center text-[10px] font-semibold border border-danger-500/40 bg-danger-500/10 text-danger-600 dark:text-danger-400 top-0 -right-2 rounded-md px-1.5 py-0.5 transition-transform duration-150 ease-out group-hover:scale-110'>
                                 {unreadCount}
                             </div>
                         )}
                         <IconBell strokeWidth={1.5} size={18} className='text-slate-500 dark:text-slate-400' />
                     </button>
-                    <div className={`${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-full'} fixed top-0 right-0 z-50 w-[300px] h-full transition-all duration-300 transform border-l bg-white dark:bg-slate-950 dark:border-slate-900`}>
+                    <div className={`${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-full'} fixed top-0 right-0 z-50 w-[300px] h-full transition-transform duration-300 ease-out border-l border-slate-200 bg-white shadow-xl dark:bg-slate-900 dark:border-slate-800`}>
                         <div className='flex justify-between items-center gap-2 p-4 border-b mt-2 dark:border-slate-900 '>
                             <div className='text-base font-bold text-slate-500 dark:text-slate-400 '>Notifications</div>
                             <IconDots className='text-slate-500 dark:text-slate-400' size={24} />
@@ -193,7 +194,7 @@ export default function Notification() {
                                 {purchaseNotifications.length === 0 && alerts.length === 0 && (
                                     <div className='text-sm text-slate-500 dark:text-slate-400'>Tidak ada notifikasi</div>
                                 )}
-                                {purchaseNotifications.map((notification) => {
+                                {purchaseNotifications.map((notification, index) => {
                                     const action = getAction(notification);
                                     const Wrapper = action ? Link : 'div';
                                     const wrapperProps = action ? { href: action.href } : {};
@@ -202,10 +203,11 @@ export default function Notification() {
                                     <Wrapper
                                         key={notification.id}
                                         {...wrapperProps}
-                                        className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-900'
+                                        style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }}
+                                            className='velora-notify-in flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800'
                                     >
                                         <div className='flex items-center gap-4'>
-                                            <IconShoppingCart size={18} className='text-amber-500' />
+                                            <IconShoppingCart size={18} className='text-warning-500' />
                                             <div className='w-full'>
                                                 <div className='font-semibold text-sm line-clamp-1 text-slate-700 dark:text-slate-200'>
                                                     {notification.title}
@@ -234,10 +236,10 @@ export default function Notification() {
                                     </Wrapper>
                                     );
                                 })}
-                                {alerts.map((alert) => (
-                                    <div className='flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-900' key={alert.id}>
+                                {alerts.map((alert, index) => (
+                                    <div style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }} className='velora-notify-in flex items-center justify-between w-full p-4 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800' key={alert.id}>
                                         <div className='flex items-center gap-4'>
-                                            <IconAlertCircle size={18} className='text-rose-500' />
+                                            <IconAlertCircle size={18} className='text-danger-500' />
                                             <div className='w-full'>
                                                 <div className='font-semibold text-sm line-clamp-1 text-slate-700 dark:text-slate-200'>
                                                     Stok Minim <sup className='text-xs font-mono text-slate-400 ml-1'>{alert.created_at}</sup>

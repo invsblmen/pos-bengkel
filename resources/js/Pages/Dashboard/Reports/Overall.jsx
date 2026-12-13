@@ -7,21 +7,21 @@ import { formatCurrency } from '@/Utils/format';
 
 
 const sourceLabel = {
-    service_order: "Service Order",
+    service_order: "Order Servis",
     part_sale: "Penjualan Part",
     cash_transaction: "Transaksi Kas",
 };
 
 const sourceBadgeClass = {
-    service_order: "bg-blue-100 text-blue-700 border-blue-200",
-    part_sale: "bg-cyan-100 text-cyan-700 border-cyan-200",
-    cash_transaction: "bg-violet-100 text-violet-700 border-violet-200",
+    service_order: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
+    part_sale: "bg-accent-100 text-accent-700 border-accent-200 dark:bg-accent-950/40 dark:text-accent-300 dark:border-accent-900/50",
+    cash_transaction: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
 };
 
 const flowBadgeClass = {
-    in: "bg-success-100 text-success-700 border-success-200",
-    out: "bg-rose-100 text-rose-700 border-rose-200",
-    neutral: "bg-slate-100 text-slate-700 border-slate-200",
+    in: "bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50",
+    out: "bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-900/50",
+    neutral: "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
 };
 
 const flowLabel = {
@@ -31,18 +31,18 @@ const flowLabel = {
 };
 
 const statusBadgeClass = {
-    completed: "bg-success-100 text-success-700 border-success-200",
-    paid: "bg-green-100 text-green-700 border-green-200",
-    draft: "bg-slate-100 text-slate-700 border-slate-200",
-    confirmed: "bg-blue-100 text-blue-700 border-blue-200",
-    waiting_stock: "bg-amber-100 text-amber-700 border-amber-200",
-    ready_to_notify: "bg-primary-100 text-primary-700 border-primary-200",
-    waiting_pickup: "bg-cyan-100 text-cyan-700 border-cyan-200",
-    cancelled: "bg-rose-100 text-rose-700 border-rose-200",
-    income: "bg-success-100 text-success-700 border-success-200",
-    expense: "bg-rose-100 text-rose-700 border-rose-200",
-    change_given: "bg-orange-100 text-orange-700 border-orange-200",
-    adjustment: "bg-violet-100 text-violet-700 border-violet-200",
+    completed: "bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50",
+    paid: "bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50",
+    draft: "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+    confirmed: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
+    waiting_stock: "bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
+    ready_to_notify: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
+    waiting_pickup: "bg-accent-100 text-accent-700 border-accent-200 dark:bg-accent-950/40 dark:text-accent-300 dark:border-accent-900/50",
+    cancelled: "bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-900/50",
+    income: "bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50",
+    expense: "bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-900/50",
+    change_given: "bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
+    adjustment: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
 };
 
 const FILTER_STORAGE_KEY = "overall-report-filters-v1";
@@ -87,6 +87,11 @@ const isSameFilters = (left, right) => {
         a.per_page === b.per_page
     );
 };
+
+const formatDateId = (value) =>
+    value
+        ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T00:00:00`))
+        : "-";
 
 export default function OverallReport({ summary, filters, transactions, statusOptions = [], statusSummary = [] }) {
     useRealtimeReportHistoryReload();
@@ -241,22 +246,22 @@ export default function OverallReport({ summary, filters, transactions, statusOp
             <Head title="Laporan Keseluruhan" />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-bold">Laporan Keseluruhan</h1>
-                        <p className="text-slate-600 dark:text-slate-400">
+                        <h1 className="text-2xl font-semibold tracking-tight">Laporan Keseluruhan</h1>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             Ringkasan performa bengkel dan detail transaksi gabungan.
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
                         <button
                             onClick={handleExport}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-success-600 text-white hover:bg-success-700"
+                            className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconDownload size={16} />
-                            Export CSV
+                            Ekspor CSV
                         </button>
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                        <div className="inline-flex min-h-10 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
                             <IconChartInfographic size={18} />
                             <span className="text-sm font-semibold">Semua Sumber Data</span>
                         </div>
@@ -266,12 +271,12 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                 <Card>
                     <CardBody>
                         <div className="mb-3 flex items-center justify-between">
-                            <p className="text-xs text-slate-500">Filter laporan keseluruhan</p>
+                            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Filter laporan keseluruhan</p>
                             <span
-                                className={`inline-flex px-2 py-1 rounded-lg text-xs border ${
+                                className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${
                                     savedFilterActive
-                                        ? "bg-success-100 text-success-700 border-success-200"
-                                        : "bg-slate-100 text-slate-600 border-slate-200"
+                                        ? "bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50"
+                                        : "bg-slate-100 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800"
                                 }`}
                             >
                                 {savedFilterActive ? "Filter tersimpan aktif" : "Filter default"}
@@ -280,43 +285,47 @@ export default function OverallReport({ summary, filters, transactions, statusOp
 
                         <form onSubmit={handleFilterSubmit} className="grid grid-cols-1 md:grid-cols-6 gap-4">
                             <div>
-                                <label className="block text-sm font-medium mb-1">Tanggal Mulai</label>
+                                <label htmlFor="overall-start-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Tanggal Mulai</label>
                                 <input
                                     ref={startDateInputRef}
+                                    id="overall-start-date"
                                     type="date"
                                     value={formData.start_date}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, start_date: e.target.value }))}
-                                    className="w-full px-3 py-2 border rounded-lg"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1">Tanggal Akhir</label>
+                                <label htmlFor="overall-end-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Tanggal Akhir</label>
                                 <input
+                                    id="overall-end-date"
                                     type="date"
                                     value={formData.end_date}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, end_date: e.target.value }))}
-                                    className="w-full px-3 py-2 border rounded-lg"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1">Sumber</label>
+                                <label htmlFor="overall-source" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Sumber</label>
                                 <select
+                                    id="overall-source"
                                     value={formData.source}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, source: e.target.value }))}
-                                    className="w-full px-3 py-2 border rounded-lg"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua</option>
-                                    <option value="service_order">Service Order</option>
+                                    <option value="service_order">Order Servis</option>
                                     <option value="part_sale">Penjualan Part</option>
                                     <option value="cash_transaction">Transaksi Kas</option>
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1">Status</label>
+                                <label htmlFor="overall-status" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Status</label>
                                 <select
+                                    id="overall-status"
                                     value={formData.status}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value }))}
-                                    className="w-full px-3 py-2 border rounded-lg"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Status</option>
                                     {statusOptions.map((status) => (
@@ -327,11 +336,12 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1">Per Halaman</label>
+                                <label htmlFor="overall-per-page" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Per Halaman</label>
                                 <select
+                                    id="overall-per-page"
                                     value={formData.per_page}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, per_page: Number(e.target.value) }))}
-                                    className="w-full px-3 py-2 border rounded-lg"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value={10}>10</option>
                                     <option value={20}>20</option>
@@ -343,7 +353,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                 <div className="w-full grid grid-cols-2 gap-2">
                                     <button
                                         type="submit"
-                                        className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
+                                        className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         <IconFilter size={16} />
                                         Terapkan
@@ -351,7 +361,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                     <button
                                         type="button"
                                         onClick={handleResetFilter}
-                                        className="inline-flex items-center justify-center px-4 py-2 border border-slate-300 rounded-lg hover:bg-slate-50"
+                                        className="inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Reset
                                     </button>
@@ -363,49 +373,49 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                             <button
                                 type="button"
                                 onClick={() => applyRange("today")}
-                                className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 hover:bg-slate-50"
+                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 Hari Ini
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyRange("last7")}
-                                className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 hover:bg-slate-50"
+                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 7 Hari
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyRange("month")}
-                                className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 hover:bg-slate-50"
+                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 Bulan Ini
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyRange("custom")}
-                                className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 hover:bg-slate-50"
+                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
-                                Custom
+                                Rentang Bebas
                             </button>
                             <button
                                 type="button"
                                 onClick={handleClearSavedFilter}
-                                className="px-3 py-1.5 text-xs rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50"
+                                className="inline-flex min-h-10 items-center rounded-lg border border-danger-300 bg-white px-3 py-1.5 text-xs font-medium text-danger-700 shadow-sm transition hover:bg-danger-50 dark:border-danger-900/50 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/30"
                             >
-                                Clear Saved Filter
+                                Hapus Filter Tersimpan
                             </button>
                         </div>
 
-                        <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-3">
-                            <div className="rounded-lg border border-slate-200 p-3">
-                                <p className="text-xs font-semibold text-slate-500 mb-2">Legenda Sumber</p>
+                        <div className={`mt-4 grid grid-cols-1 gap-3 ${statusOptions.length > 0 ? "lg:grid-cols-2" : ""}`}>
+                            <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-3">
+                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Legenda Sumber</p>
                                 <div className="flex flex-wrap gap-2">
                                     {Object.keys(sourceLabel).map((sourceKey) => (
                                         <span
                                             key={sourceKey}
                                             title={sourceLabel[sourceKey]}
-                                            className={`inline-flex px-2 py-1 rounded-lg text-xs border ${sourceBadgeClass[sourceKey] || "bg-slate-100 text-slate-700 border-slate-200"}`}
+                                            className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${sourceBadgeClass[sourceKey] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
                                         >
                                             {sourceLabel[sourceKey]}
                                         </span>
@@ -413,20 +423,22 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                 </div>
                             </div>
 
-                            <div className="rounded-lg border border-slate-200 p-3">
-                                <p className="text-xs font-semibold text-slate-500 mb-2">Legenda Status</p>
+                            {statusOptions.length > 0 ? (
+                            <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-3">
+                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Legenda Status</p>
                                 <div className="flex flex-wrap gap-2">
                                     {statusOptions.map((status) => (
                                         <span
                                             key={status.value}
                                             title={status.label}
-                                            className={`inline-flex px-2 py-1 rounded-lg text-xs border ${statusBadgeClass[status.value] || "bg-slate-100 text-slate-700 border-slate-200"}`}
+                                            className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${statusBadgeClass[status.value] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
                                         >
                                             {status.label}
                                         </span>
                                     ))}
                                 </div>
                             </div>
+                            ) : null}
                         </div>
                     </CardBody>
                 </Card>
@@ -438,12 +450,12 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                 <CardBody>
                                     <span
                                         title={item.label}
-                                        className={`inline-flex px-2 py-1 rounded-lg text-xs border ${statusBadgeClass[item.value] || "bg-slate-100 text-slate-700 border-slate-200"}`}
+                                        className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${statusBadgeClass[item.value] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
                                     >
                                         {item.label}
                                     </span>
                                     <p className="text-lg font-bold">{item.count} transaksi</p>
-                                    <p className={`text-sm font-semibold ${item.net_amount >= 0 ? "text-success-600" : "text-rose-600"}`}>
+                                    <p className={`text-sm font-semibold ${item.net_amount >= 0 ? "text-success-700 dark:text-success-300" : "text-danger-600 dark:text-danger-300"}`}>
                                         {formatCurrency(item.net_amount)}
                                     </p>
                                 </CardBody>
@@ -455,25 +467,25 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500">Revenue Service</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Pendapatan Servis</p>
                             <p className="text-xl font-bold">{formatCurrency(summary.service_revenue)}</p>
                         </CardBody>
                     </Card>
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500">Revenue Part</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Pendapatan Sparepart</p>
                             <p className="text-xl font-bold">{formatCurrency(summary.part_revenue)}</p>
                         </CardBody>
                     </Card>
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500">Total Revenue</p>
-                            <p className="text-xl font-bold text-success-600">{formatCurrency(summary.total_revenue)}</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Total Pendapatan</p>
+                            <p className="text-xl font-bold text-success-700 dark:text-success-300">{formatCurrency(summary.total_revenue)}</p>
                         </CardBody>
                     </Card>
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500">Jumlah Transaksi</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Jumlah Transaksi</p>
                             <p className="text-xl font-bold">{summary.transaction_count}</p>
                         </CardBody>
                     </Card>
@@ -482,20 +494,20 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500">Kas Masuk</p>
-                            <p className="text-xl font-bold text-success-600">{formatCurrency(summary.cash_in)}</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Kas Masuk</p>
+                            <p className="text-xl font-bold text-success-700 dark:text-success-300">{formatCurrency(summary.cash_in)}</p>
                         </CardBody>
                     </Card>
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500">Kas Keluar</p>
-                            <p className="text-xl font-bold text-rose-600">{formatCurrency(summary.cash_out)}</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Kas Keluar</p>
+                            <p className="text-xl font-bold text-danger-600 dark:text-danger-300">{formatCurrency(summary.cash_out)}</p>
                         </CardBody>
                     </Card>
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500">Arus Kas Bersih</p>
-                            <p className={`text-xl font-bold ${summary.net_cash_flow >= 0 ? "text-blue-600" : "text-rose-600"}`}>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Arus Kas Bersih</p>
+                            <p className={`text-xl font-bold ${summary.net_cash_flow >= 0 ? "text-primary-600 dark:text-primary-300" : "text-danger-600 dark:text-danger-300"}`}>
                                 {formatCurrency(summary.net_cash_flow)}
                             </p>
                         </CardBody>
@@ -504,12 +516,12 @@ export default function OverallReport({ summary, filters, transactions, statusOp
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Detail Transaksi Keseluruhan</CardTitle>
+                        <CardTitle>Transaksi apa saja pada rentang ini?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b">
+                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                     <tr>
                                         <th scope="col" className="text-left py-3 px-3 font-semibold">Tanggal</th>
                                         <th scope="col" className="text-left py-3 px-3 font-semibold">Sumber</th>
@@ -521,21 +533,21 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                         <th scope="col" className="text-right py-3 px-3 font-semibold">Saldo Berjalan</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                     {transactionData.length === 0 ? (
                                         <tr>
-                                            <td colSpan={8} className="py-8 text-center text-slate-500">
-                                                Tidak ada data transaksi pada rentang tanggal ini.
+                                            <td colSpan={8} className="py-8 text-center text-slate-500 dark:text-slate-400">
+                                                Tidak ada data transaksi pada rentang {formatDateId(formData.start_date)} sampai {formatDateId(formData.end_date)}. Coba ubah filter atau reset.
                                             </td>
                                         </tr>
                                     ) : (
                                         transactionData.map((item) => (
-                                            <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-900">
+                                            <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                                 <td className="py-3 px-3 whitespace-nowrap">{item.date || "-"}</td>
                                                 <td className="py-3 px-3">
                                                     <span
                                                         title={sourceLabel[item.source] || item.source}
-                                                        className={`inline-flex px-2 py-1 rounded-lg text-xs border ${sourceBadgeClass[item.source] || "bg-slate-100 text-slate-700 border-slate-200"}`}
+                                                        className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${sourceBadgeClass[item.source] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
                                                     >
                                                         {sourceLabel[item.source] || item.source}
                                                     </span>
@@ -543,7 +555,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                                 <td className="py-3 px-3 font-medium">{item.reference || "-"}</td>
                                                 <td className="py-3 px-3">{item.description || "-"}</td>
                                                 <td className="py-3 px-3 text-center">
-                                                    <span className={`inline-flex px-2 py-1 rounded-lg text-xs border ${flowBadgeClass[item.flow] || flowBadgeClass.neutral}`}>
+                                                    <span className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${flowBadgeClass[item.flow] || flowBadgeClass.neutral}`}>
                                                         {flowLabel[item.flow] || item.flow}
                                                     </span>
                                                 </td>
@@ -551,7 +563,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                                 <td className="py-3 px-3">
                                                     <span
                                                         title={item.status_label || item.status || "-"}
-                                                        className={`inline-flex px-2 py-1 rounded-lg text-xs border ${statusBadgeClass[item.status] || "bg-slate-100 text-slate-700 border-slate-200"}`}
+                                                        className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${statusBadgeClass[item.status] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
                                                     >
                                                         {item.status_label || item.status || "-"}
                                                     </span>
@@ -566,7 +578,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
 
                         {!Array.isArray(transactions) && transactions?.last_page > 1 && (
                             <div className="mt-4 flex items-center justify-between">
-                                <p className="text-sm text-slate-500">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Halaman {transactions.current_page} dari {transactions.last_page}
                                 </p>
                                 <div className="flex items-center gap-2">
@@ -574,7 +586,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                         type="button"
                                         onClick={() => handlePaginate(transactions.current_page - 1)}
                                         disabled={transactions.current_page <= 1}
-                                        className="px-3 py-1.5 rounded-lg border border-slate-300 disabled:opacity-50"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Sebelumnya
                                     </button>
@@ -582,7 +594,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                         type="button"
                                         onClick={() => handlePaginate(transactions.current_page + 1)}
                                         disabled={transactions.current_page >= transactions.last_page}
-                                        className="px-3 py-1.5 rounded-lg border border-slate-300 disabled:opacity-50"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Berikutnya
                                     </button>

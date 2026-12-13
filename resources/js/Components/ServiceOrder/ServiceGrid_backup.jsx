@@ -76,7 +76,7 @@ export default function ServiceGrid({
 
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {/* Service Selection */}
-                <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800">
+                <div className="bg-white dark:bg-slate-900 rounded-lg p-4 border border-slate-200 dark:border-slate-800">
                     <label className="block text-sm font-semibold text-slate-900 dark:text-white mb-3">
                         Pilih Layanan Service
                     </label>
@@ -116,7 +116,7 @@ export default function ServiceGrid({
 
                 {/* Parts Section */}
                 {selectedService && (
-                    <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800">
+                    <div className="bg-white dark:bg-slate-900 rounded-lg p-4 border border-slate-200 dark:border-slate-800">
                         <div className="flex items-center justify-between mb-3">
                             <label className="block text-sm font-semibold text-slate-900 dark:text-white">
                                 Sparepart (Opsional)
@@ -228,7 +228,7 @@ export default function ServiceGrid({
                     <button
                         type="button"
                         onClick={handleAddToOrder}
-                        className="w-full h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold shadow-lg shadow-primary-500/30 transition-all flex items-center justify-center gap-2"
+                        className="w-full h-12 rounded-lg bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold shadow-lg shadow-primary-500/30 transition-all flex items-center justify-center gap-2"
                     >
                         <IconPlus size={18} />
                         Tambahkan ke Pesanan

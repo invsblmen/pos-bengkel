@@ -3,7 +3,7 @@ import { Head, router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
-import { IconPlus, IconTrash, IconArrowLeft, IconPencil, IconTruck, IconCheck, IconAlertTriangle, IconPercentage, IconReceipt, IconShoppingCart, IconSearch, IconDiscount, IconCash } from '@tabler/icons-react';
+import { IconPlus, IconTrash, IconArrowLeft, IconX, IconPencil, IconTruck, IconCheck, IconAlertTriangle, IconPercentage, IconReceipt, IconShoppingCart, IconSearch, IconDiscount, IconCash } from '@tabler/icons-react';
 import { todayLocalDate, extractDateFromISO } from '@/Utils/datetime';
 import AddSupplierModal from '@/Components/Dashboard/AddSupplierModal';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
@@ -317,32 +317,32 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
     return (
         <>
             <Head title={`Edit Pembelian ${purchase.purchase_number}`} />
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6">
-                {/* Hero Header */}
-                <div className="bg-gradient-to-r from-amber-600 to-amber-700 dark:from-amber-700 dark:to-amber-800 rounded-2xl shadow-sm mb-6">
+            <div className="min-h-screen -m-6 p-4 sm:p-5 lg:p-6">
+                {/* Header halaman */}
+                <div className="rounded-xl shadow-sm mb-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                     <div className="px-6 py-5">
                         <div className="flex items-center justify-between gap-6">
                             <div className="flex items-center gap-4">
                                 <button
                                     onClick={() => router.visit(route('part-purchases.index'))}
-                                    className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 hover:scale-105"
+                                    className="flex items-center justify-center w-11 h-11 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors duration-150"
                                 >
                                     <IconArrowLeft size={20} />
                                 </button>
                                 <div>
-                                    <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                                        <IconPencil size={28} className="text-white/90" />
+                                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-3">
+                                        <IconPencil size={24} className="text-slate-500 dark:text-slate-400" />
                                         Edit Pembelian Sparepart
                                     </h1>
-                                    <p className="text-amber-100 mt-1">Perbarui data pembelian {purchase.purchase_number}</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Perbarui data pembelian {purchase.purchase_number}</p>
                                 </div>
                             </div>
                             <div className="hidden lg:flex items-center gap-4">
                                 <div className="text-right">
-                                    <p className="text-amber-100 text-sm font-medium">Total Pembelian</p>
-                                    <p className="text-3xl font-bold text-white">{formatCurrency(grandTotal)}</p>
+                                    <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">Total Pembelian</p>
+                                    <p className="text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(grandTotal)}</p>
                                     {formData.items.length > 0 && (
-                                        <p className="text-amber-200 text-xs mt-1">{formData.items.length} item</p>
+                                        <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">{formData.items.length} item</p>
                                     )}
                                 </div>
                             </div>
@@ -354,39 +354,39 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                 <form onSubmit={handleSubmit}>
                     {/* Warning for received purchases */}
                     {purchase.status === 'received' && (
-                        <div className="mb-6 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/40 rounded-2xl p-4 flex items-start gap-3">
-                            <IconAlertTriangle size={20} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                        <div className="mb-6 bg-warning-50 dark:bg-warning-900/20 border border-warning-200 dark:border-warning-900/40 rounded-xl p-4 flex items-start gap-3">
+                            <IconAlertTriangle size={20} className="text-warning-700 dark:text-warning-400 flex-shrink-0 mt-0.5" />
                             <div className="text-sm">
-                                <div className="font-semibold text-amber-800 dark:text-amber-300 mb-1">Pembelian Sudah Diterima</div>
-                                <div className="text-amber-700 dark:text-amber-200">Pembelian ini sudah diterima dan stok sudah diperbarui. Pengeditan tidak disarankan karena mungkin menyebabkan inkonsistensi data.</div>
+                                <div className="font-semibold text-warning-800 dark:text-warning-300 mb-1">Pembelian Sudah Diterima</div>
+                                <div className="text-warning-700 dark:text-warning-200">Pembelian ini sudah diterima dan stok sudah diperbarui. Pengeditan tidak disarankan karena mungkin menyebabkan inkonsistensi data.</div>
                             </div>
                         </div>
                     )}
 
                     {/* Purchase Information Section */}
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 mb-6">
-                        <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 px-6 py-4 border-b border-slate-200 dark:border-slate-700">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-6">
+                        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                             <div className="flex items-center gap-3">
-                                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-amber-500 text-white shadow-lg shadow-amber-500/30">
+                                <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
                                     <IconReceipt size={20} />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-bold text-slate-900 dark:text-white">Informasi Pembelian</h2>
-                                    <p className="text-sm text-slate-600 dark:text-slate-400">Detail transaksi dan supplier</p>
+                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Informasi Pembelian</h2>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">Detail transaksi dan supplier</p>
                                 </div>
                             </div>
                         </div>
                         <div className="p-6 space-y-4">
                             {/* Supplier Section */}
-                            <div className="p-4 bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-800/20 rounded-xl border border-amber-200 dark:border-amber-700/30">
-                                <label className="block text-xs font-bold text-amber-700 dark:text-amber-400 mb-2 uppercase tracking-wide">
-                                    🚚 Supplier
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Supplier
                                 </label>
                                 <div className="flex gap-2">
                                     <select
                                         value={formData.supplier_id}
                                         onChange={(e) => handleChange('supplier_id', e.target.value)}
-                                        className="flex-1 h-10 px-3 rounded-lg border-2 border-amber-300 dark:border-amber-700 dark:bg-amber-900/30 text-sm font-semibold focus:ring-amber-500 focus:border-amber-500 transition-all dark:text-white"
+                                        className="flex-1 h-10 px-3 rounded-lg border border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 text-sm font-semibold focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:text-white"
                                         required
                                     >
                                         <option value="">Pilih Supplier...</option>
@@ -397,74 +397,74 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                     <button
                                         type="button"
                                         onClick={() => setShowSupplierModal(true)}
-                                        className="px-3 h-10 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition-all"
+                                        className="px-3 h-10 rounded-lg text-white font-semibold transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                         title="Tambah supplier baru"
                                     >
                                         <IconPlus size={18} />
                                     </button>
                                 </div>
                                 {errors.supplier_id && (
-                                    <p className="text-xs text-red-600 dark:text-red-400 mt-2 flex items-center gap-1">
+                                    <p className="text-xs text-danger-700 dark:text-danger-300 mt-2 flex items-center gap-1">
                                         <IconAlertTriangle size={14} /> {errors.supplier_id}
                                     </p>
                                 )}
                             </div>
 
-                            {/* Details Grid */}
+                            {/* Tanggal, status, catatan */}
                             <div className="grid gap-4 md:grid-cols-3">
                                 {/* Tanggal Pembelian */}
-                                <div className="p-4 bg-gradient-to-br from-success-50 to-success-100/50 dark:from-success-900/20 dark:to-success-800/20 rounded-xl border border-success-200 dark:border-success-700/30">
-                                    <label className="block text-xs font-bold text-success-700 dark:text-success-400 mb-2 uppercase tracking-wide">
-                                        📅 Tanggal Pembelian
+                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Tanggal Pembelian
                                     </label>
                                     <input
                                         type="date"
                                         value={formData.purchase_date}
                                         onChange={(e) => handleChange('purchase_date', e.target.value)}
-                                        className="w-full h-10 px-3 rounded-lg border-2 border-success-300 dark:border-success-700 dark:bg-success-900/30 text-sm font-semibold focus:ring-success-500 focus:border-success-500 transition-all dark:text-white"
+                                        className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 text-sm font-semibold focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:text-white"
                                         required
                                     />
                                 </div>
 
                                 {/* Tanggal Pengiriman */}
-                                <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/20 rounded-xl border border-blue-200 dark:border-blue-700/30">
-                                    <label className="block text-xs font-bold text-blue-700 dark:text-blue-400 mb-2 uppercase tracking-wide">
-                                        ✈️ Pengiriman
+                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Pengiriman
                                     </label>
                                     <input
                                         type="date"
                                         value={formData.expected_delivery_date}
                                         onChange={(e) => handleChange('expected_delivery_date', e.target.value)}
-                                        className="w-full h-10 px-3 rounded-lg border-2 border-blue-300 dark:border-blue-700 dark:bg-blue-900/30 text-sm font-semibold focus:ring-blue-500 focus:border-blue-500 transition-all dark:text-white"
+                                        className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 text-sm font-semibold focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:text-white"
                                     />
                                 </div>
 
                                 {/* Catatan */}
-                                <div className="p-4 bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-900/20 dark:to-orange-800/20 rounded-xl border border-orange-200 dark:border-orange-700/30">
-                                    <label className="block text-xs font-bold text-orange-700 dark:text-orange-400 mb-2 uppercase tracking-wide">
-                                        📝 Catatan
+                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Catatan
                                     </label>
                                     <input
                                         type="text"
                                         value={formData.notes}
                                         onChange={(e) => handleChange('notes', e.target.value)}
                                         placeholder="Tambahkan catatan..."
-                                        className="w-full h-10 px-3 rounded-lg border-2 border-orange-300 dark:border-orange-700 dark:bg-orange-900/30 text-sm font-medium focus:ring-orange-500 focus:border-orange-500 transition-all dark:text-white"
+                                        className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 text-sm font-medium focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:text-white"
                                     />
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    {/* Items Section */}
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 mb-6">
-                        <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 px-6 py-4 border-b border-purple-200 dark:border-purple-700/30">
+                    {/* Item */}
+                    <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-6">
+                        <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                             <div className="flex items-center gap-3">
-                                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-purple-500 text-white shadow-lg shadow-purple-500/30">
+                                <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
                                     <IconShoppingCart size={20} />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-bold text-slate-900 dark:text-white">Item Pembelian</h2>
+                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Item Pembelian</h2>
                                     <p className="text-sm text-slate-600 dark:text-slate-400">
                                         {formData.items.length} item dipilih
                                     </p>
@@ -472,12 +472,12 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                             </div>
                         </div>
 
-                        <div className="p-4 bg-gradient-to-br from-white to-purple-50/70 dark:from-slate-900/40 dark:to-purple-900/20 border-b border-slate-200 dark:border-slate-800 overflow-visible">
-                            {/* Inline Add Item Form */}
+                        <div className="p-4 border-b border-slate-200 dark:border-slate-800 overflow-visible bg-white dark:bg-slate-900">
+                            {/* Tambah item */}
                             {editingIndex !== null && (
                                 <div className="mb-3 flex flex-wrap items-center gap-2 relative z-0">
-                                    <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200 px-3 py-1 text-xs font-semibold">
-                                        <span className="h-2 w-2 rounded-full bg-amber-500"></span>
+                                    <div className="inline-flex items-center gap-2 rounded-md bg-warning-100 text-warning-800 dark:bg-warning-900/30 dark:text-warning-200 px-3 py-1 text-xs font-semibold">
+                                        <span className="h-2 w-2 rounded-full bg-warning-500"></span>
                                         Sedang mengedit item #{editingIndex + 1}
                                     </div>
                                     <button
@@ -492,7 +492,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                             setItemDiscountValue(0);
                                             setIsPartDropdownOpen(false);
                                         }}
-                                        className="text-xs font-semibold text-amber-700 dark:text-amber-200 hover:underline"
+                                        className="text-xs font-semibold text-warning-700 dark:text-warning-200 hover:underline"
                                     >
                                         Batal Edit
                                     </button>
@@ -500,9 +500,9 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                             )}
                             <div className="flex flex-col gap-3 lg:flex-row lg:flex-nowrap lg:items-end">
                                 <div className="flex-1 min-w-[320px]">
-                                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Cari Sparepart</label>
+                                    <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Cari Sparepart</label>
                                     <div className="relative">
-                                        <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                                         <input
                                             type="text"
                                             value={searchPart}
@@ -514,7 +514,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                             onFocus={() => setIsPartDropdownOpen(true)}
                                             onBlur={() => setTimeout(() => setIsPartDropdownOpen(false), 150)}
                                             placeholder="Cari nama atau kode part..."
-                                            className="w-full h-10 pl-9 pr-9 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm font-medium focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                            className="w-full h-10 pl-9 pr-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm font-medium text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                         />
                                         {searchPart && (
                                             <button
@@ -524,14 +524,14 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                     setSelectedPart(null);
                                                     setIsPartDropdownOpen(true);
                                                 }}
-                                                className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
-                                                aria-label="Hapus pencarian"
+                                                className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                                aria-label="Hapus pencarian" title="Hapus pencarian"
                                             >
-                                                <span className="text-base leading-none">×</span>
+                                                <IconX size={16} />
                                             </button>
                                         )}
                                         {isPartDropdownOpen && (
-                                            <div className="absolute z-50 mt-2 w-full max-h-60 overflow-y-auto rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl">
+                                            <div className="absolute z-50 mt-2 w-full max-h-60 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl">
                                                 {filteredParts.length > 0 ? (
                                                     <div className="divide-y divide-slate-200 dark:divide-slate-700">
                                                         {filteredParts.map((part) => (
@@ -545,18 +545,18 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                     setSearchPart(part.name || '');
                                                                     setIsPartDropdownOpen(false);
                                                                 }}
-                                                                className="w-full px-3 py-2 text-left hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors"
+                                                                className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                                             >
                                                                 <div className="flex items-center justify-between gap-3">
                                                                     <div className="min-w-0">
-                                                                        <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                                                        <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
                                                                             {part.name || 'Tanpa nama'}
                                                                         </div>
                                                                         <div className="text-[11px] text-slate-500 dark:text-slate-400">
                                                                             {part.part_number ? `Kode: ${part.part_number}` : 'Tanpa kode'} · Stok: {part.stock || 0}
                                                                         </div>
                                                                     </div>
-                                                                    <div className="text-xs font-bold text-success-600 dark:text-success-400 whitespace-nowrap">
+                                                                    <div className="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                                                         {formatCurrency(part.buy_price || part.sell_price || 0)}
                                                                     </div>
                                                                 </div>
@@ -573,36 +573,36 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                     </div>
                                 </div>
                                 <div className="w-20">
-                                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Qty</label>
+                                    <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah</label>
                                     <input
                                         type="number"
                                         min="1"
                                         value={itemQty}
                                         onChange={(e) => setItemQty(parseInt(e.target.value) || 1)}
-                                        className="w-full h-10 px-2 text-center text-sm rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-bold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                        className="w-full h-10 px-2 text-center text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                     />
                                 </div>
                                 <div className="w-36">
-                                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Harga</label>
+                                    <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Harga</label>
                                     <input
                                         type="number"
                                         min="0"
                                         value={itemPrice}
                                         onChange={(e) => setItemPrice(parseInt(e.target.value) || 0)}
-                                        className="w-full h-10 px-3 text-right text-sm rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-bold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                        className="w-full h-10 px-3 text-right text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                     />
                                 </div>
                                 <div className="w-52">
-                                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Diskon</label>
+                                    <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Diskon</label>
                                     <div className="flex items-center gap-2">
-                                        <div className="inline-flex h-10 rounded-lg border-2 border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800">
+                                        <div className="inline-flex h-10 rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800">
                                             <button
                                                 type="button"
                                                 onClick={() => setItemDiscountType('percent')}
-                                                className={`px-3 text-xs font-bold transition-all ${
+                                                className={`px-3 text-xs font-semibold transition-colors ${
                                                     itemDiscountType === 'percent'
-                                                        ? 'bg-purple-600 text-white'
-                                                        : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                        ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                 }`}
                                             >
                                                 %
@@ -610,10 +610,10 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                             <button
                                                 type="button"
                                                 onClick={() => setItemDiscountType('fixed')}
-                                                className={`px-3 text-xs font-bold transition-all ${
+                                                className={`px-3 text-xs font-semibold transition-colors ${
                                                     itemDiscountType === 'fixed'
-                                                        ? 'bg-success-600 text-white'
-                                                        : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                        ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                 }`}
                                             >
                                                 Rp
@@ -621,17 +621,17 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                         </div>
                                         <div className="relative flex-1">
                                             {itemDiscountType === 'fixed' && (
-                                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">Rp</span>
                                             )}
                                             {itemDiscountType === 'percent' && (
-                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">%</span>
+                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">%</span>
                                             )}
                                             <input
                                                 type="number"
                                                 min="0"
                                                 value={itemDiscountValue}
                                                 onChange={(e) => setItemDiscountValue(parseFloat(e.target.value) || 0)}
-                                                className={`w-full h-10 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-bold text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 ${
+                                                className={`w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold text-sm focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 ${
                                                     itemDiscountType === 'fixed' ? 'pl-9 pr-3 text-right' : 'px-3 text-right'
                                                 } ${itemDiscountType === 'percent' ? 'pr-7' : ''}`}
                                             />
@@ -642,7 +642,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                     type="button"
                                     onClick={addItem}
                                     disabled={!selectedPart}
-                                    className="h-10 px-4 min-w-[104px] rounded-lg bg-gradient-to-r from-purple-600 to-purple-700 text-white text-sm font-bold hover:from-purple-700 hover:to-purple-800 shadow-lg shadow-purple-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 shrink-0"
+                                    className="inline-flex h-11 min-w-[104px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium text-white shadow-sm transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 shrink-0 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     <IconPlus size={16} /> Tambah
                                 </button>
@@ -650,9 +650,9 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
 
                             {/* Items Display */}
                             {formData.items.length === 0 ? (
-                                <div className="text-center py-12 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+                                <div className="text-center py-12 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
                                     <p className="text-slate-500 dark:text-slate-400 mb-3">Belum ada item yang ditambahkan</p>
-                                    <p className="text-xs text-slate-400">Gunakan form di atas untuk menambahkan item pembelian</p>
+                                    <p className="text-xs text-slate-500">Gunakan form di atas untuk menambahkan item pembelian</p>
                                 </div>
                             ) : (
                                 <>
@@ -662,12 +662,12 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                             <table className="w-full text-sm border-separate border-spacing-y-1">
                                                 <thead>
                                                     <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
-                                                        <th scope="col" className="px-3 py-2 text-left font-bold text-slate-700 dark:text-slate-300">Sparepart</th>
-                                                        <th scope="col" className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-20">Qty</th>
-                                                        <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-28">Harga</th>
-                                                        <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300">Diskon</th>
-                                                        <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-32">Total</th>
-                                                        <th scope="col" className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-14">Aksi</th>
+                                                        <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Sparepart</th>
+                                                        <th scope="col" className="px-3 py-2 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 w-20">Jumlah</th>
+                                                        <th scope="col" className="px-3 py-2 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 w-28">Harga</th>
+                                                        <th scope="col" className="px-3 py-2 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Diskon</th>
+                                                        <th scope="col" className="px-3 py-2 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 w-32">Total</th>
+                                                        <th scope="col" className="px-3 py-2 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 w-14">Aksi</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -677,7 +677,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                         return (
                                                         <tr key={idx} className="bg-white dark:bg-slate-900/70 shadow-sm ring-1 ring-slate-200/60 dark:ring-slate-800/60">
                                                             <td className="px-2 py-1.5 first:rounded-l-lg">
-                                                                <div className="font-semibold text-slate-900 dark:text-white text-sm">{item.part_name}</div>
+                                                                <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">{item.part_name}</div>
                                                                 {item.part_number && (
                                                                     <div className="text-xs text-slate-500 dark:text-slate-400">Kode: {item.part_number}</div>
                                                                 )}
@@ -686,30 +686,30 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                 <input
                                                                     type="number"
                                                                     min="1"
-                                                                    value={item.quantity}
+                                                                    aria-label={`Jumlah ${item.part_name || 'item'}`} value={item.quantity}
                                                                     onChange={(e) => updateItemQty(idx, e.target.value)}
-                                                                    className="w-12 h-7 px-2 text-center text-sm rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                                    className="w-12 h-10 px-2 text-center text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                                 />
                                                             </td>
                                                             <td className="px-2 py-1.5 text-right">
                                                                 <input
                                                                     type="number"
                                                                     min="0"
-                                                                    value={item.unit_price}
+                                                                    aria-label={`Harga ${item.part_name || 'item'}`} value={item.unit_price}
                                                                     onChange={(e) => updateItemPrice(idx, e.target.value)}
-                                                                    className="w-24 h-7 px-2 text-right text-sm rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                                    className="w-24 h-10 px-2 text-right text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                                 />
                                                             </td>
                                                             <td className="px-2 py-1.5">
                                                                 <div className="flex items-center justify-end gap-1">
-                                                                    <div className="inline-flex h-7 rounded-md border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800">
+                                                                    <div className="inline-flex h-10 rounded-md border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800">
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => updateItemDiscountType(idx, 'percent')}
-                                                                            className={`px-1.5 text-[10px] font-bold transition-all ${
+                                                                            className={`px-1.5 text-[11px] font-semibold transition-colors ${
                                                                                 (item.discount_type || 'percent') === 'percent'
-                                                                                    ? 'bg-purple-600 text-white'
-                                                                                    : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                                    ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                                    : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                                             }`}
                                                                         >
                                                                             %
@@ -717,10 +717,10 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => updateItemDiscountType(idx, 'fixed')}
-                                                                            className={`px-1.5 text-[10px] font-bold transition-all ${
+                                                                            className={`px-1.5 text-[11px] font-semibold transition-colors ${
                                                                                 item.discount_type === 'fixed'
-                                                                                    ? 'bg-success-600 text-white'
-                                                                                    : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                                    ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                                    : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                                             }`}
                                                                         >
                                                                             Rp
@@ -728,17 +728,17 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                     </div>
                                                                     <div className="relative">
                                                                         {item.discount_type === 'fixed' && (
-                                                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">Rp</span>
+                                                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500">Rp</span>
                                                                         )}
                                                                         {item.discount_type !== 'fixed' && (
-                                                                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">%</span>
+                                                                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500">%</span>
                                                                         )}
                                                                         <input
                                                                             type="number"
                                                                             min="0"
-                                                                            value={item.discount_value || 0}
+                                                                            aria-label={`Diskon ${item.part_name || 'item'}`} value={item.discount_value || 0}
                                                                             onChange={(e) => updateItemDiscountValue(idx, e.target.value)}
-                                                                            className={`w-20 h-7 rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-[11px] font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-right ${
+                                                                            className={`w-20 h-10 rounded-md border border-slate-300 dark:border-slate-700 bg-white text-[11px] font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 text-right ${
                                                                                 item.discount_type === 'fixed' ? 'pl-5 pr-1' : 'px-1 pr-5'
                                                                             }`}
                                                                         />
@@ -747,11 +747,11 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                             </td>
                                                             <td className="px-2 py-1.5 text-right">
                                                                 {discountAmount > 0 && (
-                                                                    <div className="text-[10px] text-red-600 dark:text-red-400 font-semibold">
+                                                                    <div className="text-[11px] text-danger-700 dark:text-danger-300 font-semibold">
                                                                         Diskon: -{formatCurrency(discountAmount)}
                                                                     </div>
                                                                 )}
-                                                                <div className="font-bold text-success-600 dark:text-success-400 text-sm">
+                                                                <div className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                                                     {formatCurrency(itemTotal)}
                                                                 </div>
                                                             </td>
@@ -759,7 +759,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => removeItem(idx)}
-                                                                    className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                                                                    className="p-1.5 rounded-lg text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-900/20 transition-colors"
                                                                 >
                                                                     <IconTrash size={16} />
                                                                 </button>
@@ -772,7 +772,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                         </div>
                                     </div>
 
-                                    {/* Mobile Card View */}
+                                    {/* Item tampilan kartu */}
                                     <div className="space-y-3 lg:hidden">
                                         {formData.items.map((item, idx) => {
                                             const discountAmount = calculateItemDiscount(item);
@@ -781,7 +781,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                 <div key={idx} className="bg-white dark:bg-slate-900/70 shadow-sm ring-1 ring-slate-200/60 dark:ring-slate-800/60 rounded-lg p-3">
                                                     <div className="flex justify-between items-start mb-3">
                                                         <div className="flex-1">
-                                                            <div className="font-semibold text-slate-900 dark:text-white text-sm">{item.part_name}</div>
+                                                            <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">{item.part_name}</div>
                                                             {item.part_number && (
                                                                 <div className="text-xs text-slate-500 dark:text-slate-400">Kode: {item.part_number}</div>
                                                             )}
@@ -789,7 +789,7 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                         <button
                                                             type="button"
                                                             onClick={() => removeItem(idx)}
-                                                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                                                            className="p-1.5 rounded-lg text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-900/20 transition-colors"
                                                         >
                                                             <IconTrash size={16} />
                                                         </button>
@@ -797,38 +797,38 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
 
                                                     <div className="grid grid-cols-2 gap-2 mb-3 text-sm">
                                                         <div>
-                                                            <label className="text-[10px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Qty</label>
+                                                            <label className="text-[10px] font-medium text-slate-700 dark:text-slate-300 block mb-1">Jumlah</label>
                                                             <input
                                                                 type="number"
                                                                 min="1"
-                                                                value={item.quantity}
+                                                                aria-label={`Jumlah ${item.part_name || 'item'}`} value={item.quantity}
                                                                 onChange={(e) => updateItemQty(idx, e.target.value)}
-                                                                className="w-full h-8 px-2 text-center rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                                className="w-full h-10 px-2 text-center rounded-md border border-slate-300 dark:border-slate-700 bg-white text-xs font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                             />
                                                         </div>
                                                         <div>
-                                                            <label className="text-[10px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Harga</label>
+                                                            <label className="text-[10px] font-medium text-slate-700 dark:text-slate-300 block mb-1">Harga</label>
                                                             <input
                                                                 type="number"
                                                                 min="0"
-                                                                value={item.unit_price}
+                                                                aria-label={`Harga ${item.part_name || 'item'}`} value={item.unit_price}
                                                                 onChange={(e) => updateItemPrice(idx, e.target.value)}
-                                                                className="w-full h-8 px-2 text-right rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                                className="w-full h-10 px-2 text-right rounded-md border border-slate-300 dark:border-slate-700 bg-white text-xs font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                             />
                                                         </div>
                                                     </div>
 
                                                     <div className="mb-3">
-                                                        <label className="text-[10px] font-bold text-slate-700 dark:text-slate-300 block mb-1">Diskon</label>
+                                                        <label className="text-[10px] font-medium text-slate-700 dark:text-slate-300 block mb-1">Diskon</label>
                                                         <div className="flex items-center gap-1">
-                                                            <div className="inline-flex h-8 rounded-md border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800">
+                                                            <div className="inline-flex h-10 rounded-md border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800">
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => updateItemDiscountType(idx, 'percent')}
-                                                                    className={`px-2 text-[10px] font-bold transition-all ${
+                                                                    className={`px-2 text-[11px] font-semibold transition-colors ${
                                                                         (item.discount_type || 'percent') === 'percent'
-                                                                            ? 'bg-purple-600 text-white'
-                                                                            : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                            ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                            : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                                     }`}
                                                                 >
                                                                     %
@@ -836,10 +836,10 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => updateItemDiscountType(idx, 'fixed')}
-                                                                    className={`px-2 text-[10px] font-bold transition-all ${
+                                                                    className={`px-2 text-[11px] font-semibold transition-colors ${
                                                                         item.discount_type === 'fixed'
-                                                                            ? 'bg-success-600 text-white'
-                                                                            : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                            ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                            : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                                     }`}
                                                                 >
                                                                     Rp
@@ -847,17 +847,17 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                             </div>
                                                             <div className="relative flex-1">
                                                                 {item.discount_type === 'fixed' && (
-                                                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">Rp</span>
+                                                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500">Rp</span>
                                                                 )}
                                                                 {item.discount_type !== 'fixed' && (
-                                                                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">%</span>
+                                                                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500">%</span>
                                                                 )}
                                                                 <input
                                                                     type="number"
                                                                     min="0"
-                                                                    value={item.discount_value || 0}
+                                                                    aria-label={`Diskon ${item.part_name || 'item'}`} value={item.discount_value || 0}
                                                                     onChange={(e) => updateItemDiscountValue(idx, e.target.value)}
-                                                                    className={`w-full h-8 rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-[11px] font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-right ${
+                                                                    className={`w-full h-10 rounded-md border border-slate-300 dark:border-slate-700 bg-white text-[11px] font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 text-right ${
                                                                         item.discount_type === 'fixed' ? 'pl-5 pr-2' : 'px-2 pr-5'
                                                                     }`}
                                                                 />
@@ -867,14 +867,14 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
 
                                                     <div className="pt-3 border-t border-slate-200 dark:border-slate-700">
                                                         <div className="flex justify-between">
-                                                            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">Total:</span>
+                                                            <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">Total</span>
                                                             <div className="text-right">
                                                                 {discountAmount > 0 && (
-                                                                    <div className="text-[10px] text-red-600 dark:text-red-400 font-semibold">
+                                                                    <div className="text-[11px] text-danger-700 dark:text-danger-300 font-semibold">
                                                                         Diskon: -{formatCurrency(discountAmount)}
                                                                     </div>
                                                                 )}
-                                                                <span className="text-sm font-bold text-success-600 dark:text-success-400">{formatCurrency(itemTotal)}</span>
+                                                                <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(itemTotal)}</span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -889,35 +889,35 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
 
                     {/* Discount & Tax Section */}
                     <div className="grid gap-6 lg:grid-cols-3 mb-6">
-                        {/* Discount & Tax */}
-                        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-                            <div className="bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 px-6 py-4 border-b border-orange-200 dark:border-orange-700/30">
+                        {/* Diskon dan pajak */}
+                        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/30">
+                                    <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
                                         <IconDiscount size={20} />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-slate-900 dark:text-white">Diskon & Pajak</h3>
-                                        <p className="text-sm text-slate-600 dark:text-slate-400">Potongan dan pajak transaksi</p>
+                                        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Diskon & Pajak</h3>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">Potongan dan pajak transaksi</p>
                                     </div>
                                 </div>
                             </div>
                             <div className="p-4">
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div>
-                                        <label className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
-                                            <IconPercentage size={14} className="text-orange-500" />
+                                        <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+                                            <IconPercentage size={14} className="text-warning-700" />
                                             Diskon
                                         </label>
                                         <div className="flex gap-2 items-start">
-                                            <div className="inline-flex h-9 rounded-lg border-2 border-slate-300 dark:border-slate-700 overflow-hidden">
+                                            <div className="inline-flex h-10 rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden">
                                                 <button
                                                     type="button"
                                                     onClick={() => handleChange('discount_type', 'percent')}
-                                                    className={`px-3 text-[11px] font-bold transition-all ${
+                                                    className={`px-3 text-[11px] font-semibold transition-colors ${
                                                         formData.discount_type === 'percent'
-                                                            ? 'bg-orange-600 text-white'
-                                                            : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                            ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                            : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                     }`}
                                                 >
                                                     %
@@ -925,10 +925,10 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                 <button
                                                     type="button"
                                                     onClick={() => handleChange('discount_type', 'fixed')}
-                                                    className={`px-3 text-[11px] font-bold transition-all ${
+                                                    className={`px-3 text-[11px] font-semibold transition-colors ${
                                                         formData.discount_type === 'fixed'
-                                                            ? 'bg-orange-600 text-white'
-                                                            : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                            ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                            : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                     }`}
                                                 >
                                                     Rp
@@ -936,41 +936,41 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                             </div>
                                             <div className="relative flex-1">
                                                 {formData.discount_type === 'fixed' && (
-                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">Rp</span>
                                                 )}
                                                 {formData.discount_type !== 'fixed' && (
-                                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">%</span>
+                                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">%</span>
                                                 )}
                                                 <input
                                                     type="number"
                                                     min="0"
                                                     value={formData.discount_value}
                                                     onChange={(e) => handleChange('discount_value', e.target.value)}
-                                                    className={`w-full h-9 px-3 text-xs rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-right ${
+                                                    className={`w-full h-10 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 text-right ${
                                                         formData.discount_type === 'fixed' ? 'pl-8 pr-3' : 'pl-3 pr-8'
                                                     }`}
                                                 />
                                             </div>
                                         </div>
-                                        <div className="mt-2 px-3 py-1.5 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-700/30">
-                                            <p className="text-xs text-orange-700 dark:text-orange-400 font-medium">Potongan</p>
-                                            <p className="text-base font-bold text-orange-600 dark:text-orange-400">{formatCurrency(transactionDiscount)}</p>
+                                        <div className="mt-2 px-3 py-1.5 rounded-lg border border-warning-200 bg-warning-50 dark:border-warning-800 dark:bg-warning-950/40">
+                                            <p className="text-xs font-medium text-warning-700 dark:text-warning-300">Potongan</p>
+                                            <p className="text-base font-semibold tabular-nums text-warning-700 dark:text-warning-300">{formatCurrency(transactionDiscount)}</p>
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
-                                            <IconReceipt size={14} className="text-green-500" />
+                                        <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+                                            <IconReceipt size={14} className="text-success-700" />
                                             Pajak
                                         </label>
                                         <div className="flex gap-2 items-start">
-                                            <div className="inline-flex h-9 rounded-lg border-2 border-slate-300 dark:border-slate-700 overflow-hidden">
+                                            <div className="inline-flex h-10 rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden">
                                                 <button
                                                     type="button"
                                                     onClick={() => handleChange('tax_type', 'percent')}
-                                                    className={`px-3 text-[11px] font-bold transition-all ${
+                                                    className={`px-3 text-[11px] font-semibold transition-colors ${
                                                         formData.tax_type === 'percent'
-                                                            ? 'bg-green-600 text-white'
-                                                            : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                            ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                            : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                     }`}
                                                 >
                                                     %
@@ -978,10 +978,10 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                                 <button
                                                     type="button"
                                                     onClick={() => handleChange('tax_type', 'fixed')}
-                                                    className={`px-3 text-[11px] font-bold transition-all ${
+                                                    className={`px-3 text-[11px] font-semibold transition-colors ${
                                                         formData.tax_type === 'fixed'
-                                                            ? 'bg-green-600 text-white'
-                                                            : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                            ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                            : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                     }`}
                                                 >
                                                     Rp
@@ -989,70 +989,70 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                             </div>
                                             <div className="relative flex-1">
                                                 {formData.tax_type === 'fixed' && (
-                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">Rp</span>
                                                 )}
                                                 {formData.tax_type !== 'fixed' && (
-                                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">%</span>
+                                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">%</span>
                                                 )}
                                                 <input
                                                     type="number"
                                                     min="0"
                                                     value={formData.tax_value}
                                                     onChange={(e) => handleChange('tax_value', e.target.value)}
-                                                    className={`w-full h-9 px-3 text-xs rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-green-500 focus:border-green-500 text-right ${
+                                                    className={`w-full h-10 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 text-right ${
                                                         formData.tax_type === 'fixed' ? 'pl-8 pr-3' : 'pl-3 pr-8'
                                                     }`}
                                                 />
                                             </div>
                                         </div>
-                                        <div className="mt-2 px-3 py-1.5 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-700/30">
-                                            <p className="text-xs text-green-700 dark:text-green-400 font-medium">Pajak</p>
-                                            <p className="text-base font-bold text-green-600 dark:text-green-400">{formatCurrency(taxAmount)}</p>
+                                        <div className="mt-2 px-3 py-1.5 rounded-lg border border-success-200 bg-success-50 dark:border-success-800 dark:bg-success-950/40">
+                                            <p className="text-xs font-medium text-success-700 dark:text-success-300">Pajak</p>
+                                            <p className="text-base font-semibold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(taxAmount)}</p>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Summary Panel */}
-                        <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl shadow-sm border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
-                            <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-4">
+                        {/* Ringkasan */}
+                        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20">
-                                        <IconCash size={20} className="text-white" />
+                                    <div className="flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                        <IconCash size={20} className="text-slate-600 dark:text-slate-300" />
                                     </div>
-                                    <h3 className="text-lg font-bold text-white">Ringkasan</h3>
+                                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Ringkasan</h3>
                                 </div>
                             </div>
                             <div className="p-6 space-y-4">
                                 <div className="space-y-3 text-sm">
-                                    <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                    <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                         <span className="text-slate-600 dark:text-slate-400 font-medium">Subtotal ({formData.items.length} items)</span>
-                                        <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(itemsSubtotal)}</span>
+                                        <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(itemsSubtotal)}</span>
                                     </div>
                                     {transactionDiscount > 0 && (
-                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Diskon</span>
-                                            <span className="font-bold text-red-600 dark:text-red-400">-{formatCurrency(transactionDiscount)}</span>
+                                            <span className="font-semibold tabular-nums text-danger-700 dark:text-danger-300">-{formatCurrency(transactionDiscount)}</span>
                                         </div>
                                     )}
                                     {taxAmount > 0 && (
-                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pajak</span>
-                                            <span className="font-bold text-green-600 dark:text-green-400">+{formatCurrency(taxAmount)}</span>
+                                            <span className="font-semibold tabular-nums text-success-700 dark:text-success-300">+{formatCurrency(taxAmount)}</span>
                                         </div>
                                     )}
                                     {roundingAdjustment !== 0 && (
-                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pembulatan</span>
-                                            <span className={`font-bold ${roundingAdjustment > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                            <span className={`font-semibold tabular-nums ${roundingAdjustment > 0 ? 'text-success-700 dark:text-success-300' : 'text-danger-700 dark:text-danger-300'}`}>
                                                 {roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}
                                             </span>
                                         </div>
                                     )}
                                     <div className="flex items-center justify-between pt-2">
-                                        <span className="text-base font-bold text-success-900 dark:text-white">Grand Total</span>
-                                        <span className="text-2xl font-bold text-success-600 dark:text-success-400">{formatCurrency(grandTotal)}</span>
+                                        <span className="text-base font-semibold text-slate-900 dark:text-slate-50">Total Keseluruhan</span>
+                                        <span className="text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(grandTotal)}</span>
                                     </div>
                                 </div>
 
@@ -1077,18 +1077,18 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                             type="button"
                             onClick={() => router.visit(route('part-purchases.index'))}
                             disabled={submitting}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-800 px-6 py-3.5 font-semibold text-slate-700 dark:text-slate-300 transition hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-100 dark:bg-slate-800 px-6 py-3.5 font-semibold text-slate-700 dark:text-slate-300 transition hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={submitting || formData.items.length === 0}
-                            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-amber-500/30 transition hover:shadow-xl hover:shadow-amber-500/40 hover:to-amber-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 font-semibold text-white shadow-sm transition hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             {submitting ? (
                                 <>
-                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                    <div className="w-4 h-4 border border-white/30 border-t-white dark:border-slate-900/20 dark:border-t-slate-900 rounded-full animate-spin"></div>
                                     <span>Menyimpan...</span>
                                 </>
                             ) : (

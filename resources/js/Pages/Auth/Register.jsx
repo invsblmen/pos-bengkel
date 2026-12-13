@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Head, Link, useForm } from "@inertiajs/react";
 import {
-    IconShoppingCart,
+    IconTools,
     IconUser,
     IconMail,
     IconLock,
@@ -36,23 +36,25 @@ export default function Register() {
 
             <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
                 {/* Left - Decoration */}
-                <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary-500 to-primary-700 items-center justify-center p-12">
-                    <div className="max-w-md text-center text-white">
-                        <div className="w-24 h-24 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-8">
-                            <IconShoppingCart size={48} />
+                <div className="relative hidden lg:flex flex-1 overflow-hidden bg-slate-950 items-center justify-center p-12">
+                    <div aria-hidden="true" className="velora-aurora absolute inset-0 opacity-90" />
+                    <div className="relative max-w-md text-center text-white">
+                        <div className="w-24 h-24 rounded-xl border border-white/15 bg-white/10 flex items-center justify-center mx-auto mb-8">
+                            <IconTools size={48} />
                         </div>
-                        <h2 className="text-3xl font-bold mb-4">
-                            Bergabung Bersama Kami
+                        <h2 className="mb-4 text-3xl font-semibold tracking-tight">
+                            Bergabung dengan pos-bengkel
                         </h2>
-                        <p className="text-lg opacity-90">
-                            Mulai kelola bisnis Anda dengan sistem Point of Sale
-                            yang modern, cepat, dan mudah digunakan.
+                        <p className="text-lg text-slate-300">
+                            Sistem operasional bengkel motor: service order,
+                            sparepart, penjualan, dan laporan dalam satu
+                            tempat.
                         </p>
                         <div className="mt-8 space-y-3">
                             {[
-                                "Gratis untuk memulai",
-                                "Setup dalam 5 menit",
-                                "Dukungan penuh",
+                                "Service order & PKB",
+                                "Stok sparepart FIFO",
+                                "Notifikasi WhatsApp",
                             ].map((feature, i) => (
                                 <div
                                     key={i}
@@ -78,21 +80,21 @@ export default function Register() {
                                 href="/"
                                 className="inline-flex items-center gap-3 mb-6"
                             >
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center">
-                                    <IconShoppingCart
+                                <div className="w-12 h-12 rounded-lg bg-slate-900 dark:bg-slate-50 flex items-center justify-center shadow-sm">
+                                    <IconTools
                                         size={24}
-                                        className="text-white"
+                                        className="text-white dark:text-slate-900"
                                     />
                                 </div>
-                                <span className="text-2xl font-bold text-slate-900 dark:text-white">
-                                    Aplikasi Kasir
+                                <span className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                                    pos-bengkel
                                 </span>
                             </Link>
-                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+                            <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                                 Buat Akun Baru
                             </h1>
-                            <p className="mt-2 text-slate-600 dark:text-slate-400">
-                                Daftarkan bisnis Anda sekarang
+                            <p className="mt-2 text-slate-500 dark:text-slate-400">
+                                Buat akun untuk mulai bekerja di bengkel
                             </p>
                         </div>
 
@@ -100,29 +102,35 @@ export default function Register() {
                         <form onSubmit={submit} className="space-y-5">
                             {/* Name */}
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="register-name" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                     Nama Lengkap
                                 </label>
                                 <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                                    <div aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
                                         <IconUser size={20} />
                                     </div>
                                     <input
+                                        id="register-name"
+                                        name="name"
                                         type="text"
+                                        autoComplete="name"
+                                        required
+                                        aria-invalid={errors.name ? true : undefined}
+                                        aria-describedby={errors.name ? "register-name-error" : undefined}
                                         value={data.name}
                                         onChange={(e) =>
                                             setData("name", e.target.value)
                                         }
                                         placeholder="Nama Anda"
-                                        className={`w-full h-12 pl-12 pr-4 rounded-xl border-2 ${
+                                        className={`w-full h-12 pl-12 pr-4 rounded-lg border ${
                                             errors.name
                                                 ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                                : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
+                                        } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
                                     />
                                 </div>
                                 {errors.name && (
-                                    <p className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
+                                    <p id="register-name-error" role="alert" className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
                                         {errors.name}
                                     </p>
                                 )}
@@ -130,29 +138,35 @@ export default function Register() {
 
                             {/* Email */}
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="register-email" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                     Email
                                 </label>
                                 <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                                    <div aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
                                         <IconMail size={20} />
                                     </div>
                                     <input
+                                        id="register-email"
+                                        name="email"
                                         type="email"
+                                        autoComplete="username"
+                                        required
+                                        aria-invalid={errors.email ? true : undefined}
+                                        aria-describedby={errors.email ? "register-email-error" : undefined}
                                         value={data.email}
                                         onChange={(e) =>
                                             setData("email", e.target.value)
                                         }
                                         placeholder="nama@email.com"
-                                        className={`w-full h-12 pl-12 pr-4 rounded-xl border-2 ${
+                                        className={`w-full h-12 pl-12 pr-4 rounded-lg border ${
                                             errors.email
                                                 ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                                : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
+                                        } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
                                     />
                                 </div>
                                 {errors.email && (
-                                    <p className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
+                                    <p id="register-email-error" role="alert" className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
                                         {errors.email}
                                     </p>
                                 )}
@@ -160,34 +174,43 @@ export default function Register() {
 
                             {/* Password */}
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="register-password" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                     Password
                                 </label>
                                 <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                                    <div aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
                                         <IconLock size={20} />
                                     </div>
                                     <input
+                                        id="register-password"
+                                        name="password"
                                         type={
                                             showPassword ? "text" : "password"
                                         }
+                                        autoComplete="new-password"
+                                        required
+                                        aria-invalid={errors.password ? true : undefined}
+                                        aria-describedby={errors.password ? "register-password-error" : undefined}
                                         value={data.password}
                                         onChange={(e) =>
                                             setData("password", e.target.value)
                                         }
                                         placeholder="Minimal 8 karakter"
-                                        className={`w-full h-12 pl-12 pr-12 rounded-xl border-2 ${
+                                        className={`w-full h-12 pl-12 pr-12 rounded-lg border ${
                                             errors.password
                                                 ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                                : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
+                                        } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
                                     />
                                     <button
                                         type="button"
                                         onClick={() =>
                                             setShowPassword(!showPassword)
                                         }
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                        aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                                        title={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                                        aria-pressed={showPassword}
+                                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-200"
                                     >
                                         {showPassword ? (
                                             <IconEyeOff size={20} />
@@ -197,7 +220,7 @@ export default function Register() {
                                     </button>
                                 </div>
                                 {errors.password && (
-                                    <p className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
+                                    <p id="register-password-error" role="alert" className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
                                         {errors.password}
                                     </p>
                                 )}
@@ -205,19 +228,25 @@ export default function Register() {
 
                             {/* Confirm Password */}
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                <label htmlFor="register-password-confirmation" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                     Konfirmasi Password
                                 </label>
                                 <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                                    <div aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
                                         <IconLock size={20} />
                                     </div>
                                     <input
+                                        id="register-password-confirmation"
+                                        name="password_confirmation"
                                         type={
                                             showConfirmPassword
                                                 ? "text"
                                                 : "password"
                                         }
+                                        autoComplete="new-password"
+                                        required
+                                        aria-invalid={errors.password_confirmation ? true : undefined}
+                                        aria-describedby={errors.password_confirmation ? "register-password-confirmation-error" : undefined}
                                         value={data.password_confirmation}
                                         onChange={(e) =>
                                             setData(
@@ -226,11 +255,11 @@ export default function Register() {
                                             )
                                         }
                                         placeholder="Ulangi password"
-                                        className={`w-full h-12 pl-12 pr-12 rounded-xl border-2 ${
+                                        className={`w-full h-12 pl-12 pr-12 rounded-lg border ${
                                             errors.password_confirmation
                                                 ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                                : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
+                                        } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
                                     />
                                     <button
                                         type="button"
@@ -239,7 +268,10 @@ export default function Register() {
                                                 !showConfirmPassword
                                             )
                                         }
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                        aria-label={showConfirmPassword ? "Sembunyikan konfirmasi password" : "Tampilkan konfirmasi password"}
+                                        title={showConfirmPassword ? "Sembunyikan konfirmasi password" : "Tampilkan konfirmasi password"}
+                                        aria-pressed={showConfirmPassword}
+                                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-200"
                                     >
                                         {showConfirmPassword ? (
                                             <IconEyeOff size={20} />
@@ -249,7 +281,7 @@ export default function Register() {
                                     </button>
                                 </div>
                                 {errors.password_confirmation && (
-                                    <p className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
+                                    <p id="register-password-confirmation-error" role="alert" className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
                                         {errors.password_confirmation}
                                     </p>
                                 )}
@@ -259,7 +291,7 @@ export default function Register() {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                                className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                             >
                                 {processing ? (
                                     <>
@@ -279,9 +311,9 @@ export default function Register() {
                                 Sudah punya akun?{" "}
                                 <Link
                                     href="/login"
-                                    className="text-primary-500 hover:text-primary-600 font-semibold"
+                                    className="font-medium text-primary-600 underline-offset-4 hover:text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-400"
                                 >
-                                    Masuk disini
+                                    Masuk di sini
                                 </Link>
                             </p>
                         </form>

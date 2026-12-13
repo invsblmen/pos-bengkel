@@ -5,7 +5,7 @@ import CustomerSelect from '@/Components/ServiceOrder/CustomerSelect';
 import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
 import {
-    IconArrowLeft, IconTrash, IconPlus, IconSearch,
+    IconArrowLeft, IconTrash, IconX, IconPlus, IconSearch,
     IconShoppingCart, IconReceipt, IconCash, IconCheck,
     IconAlertCircle, IconDiscount, IconPercentage, IconCurrencyDollar
 } from '@tabler/icons-react';
@@ -267,31 +267,31 @@ export default function Create({ parts = [], customers = [], availableVouchers =
         <>
             <Head title="Buat Penjualan Sparepart" />
 
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6 space-y-6">
-                {/* Hero Header */}
-                <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-sm">
+            <div className="min-h-screen -m-6 p-4 sm:p-5 lg:p-6 space-y-6">
+                {/* Header halaman */}
+                <div className="rounded-xl shadow-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                     <div className="px-6 py-5">
                         <div className="flex items-center justify-between gap-6">
                             <div className="flex items-center gap-4">
                                 <Link href={route('part-sales.index')}>
-                                    <button aria-label="Kembali" className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 hover:scale-105">
+                                    <button aria-label="Kembali" title="Kembali" className="flex items-center justify-center w-11 h-11 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors duration-150">
                                         <IconArrowLeft size={20} />
                                     </button>
                                 </Link>
                                 <div>
-                                    <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                                        <IconShoppingCart size={32} className="text-white/90" />
+                                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-3">
+                                        <IconShoppingCart size={24} className="text-slate-500 dark:text-slate-400" />
                                         Penjualan Sparepart Baru
                                     </h1>
-                                    <p className="text-success-100 mt-1">Buat transaksi penjualan dengan mudah dan cepat</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Isi pelanggan, item sparepart, lalu pembayaran.</p>
                                 </div>
                             </div>
                             <div className="hidden lg:flex items-center gap-4">
                                 <div className="text-right">
-                                    <p className="text-success-100 text-sm font-medium">Total Transaksi</p>
-                                    <p className="text-3xl font-bold text-white">{formatCurrency(totalAmount)}</p>
+                                    <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">Total Transaksi</p>
+                                    <p className="text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(totalAmount)}</p>
                                     {data.items.length > 0 && (
-                                        <p className="text-success-200 text-xs mt-1">{data.items.length} item</p>
+                                        <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">{data.items.length} item</p>
                                     )}
                                 </div>
                             </div>
@@ -302,23 +302,23 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                 <div>
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {/* Informasi Penjualan */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
-                            <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 px-6 py-4 border-b border-slate-200 dark:border-slate-700">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+                            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-500 text-white shadow-lg shadow-blue-500/30">
+                                    <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
                                         <IconReceipt size={20} />
                                     </div>
                                     <div>
-                                        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Informasi Penjualan</h2>
-                                        <p className="text-sm text-slate-600 dark:text-slate-400">Detail transaksi dan pelanggan</p>
+                                        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Informasi Penjualan</h2>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">Detail transaksi dan pelanggan</p>
                                     </div>
                                 </div>
                             </div>
                             <div className="p-6 space-y-4">
-                                {/* Pelanggan Section */}
-                                <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/20 rounded-xl border border-blue-200 dark:border-blue-700/30">
-                                    <label className="block text-xs font-bold text-blue-700 dark:text-blue-400 mb-2 uppercase tracking-wide">
-                                        👤 Pelanggan
+                                {/* Pelanggan */}
+                                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Pelanggan
                                     </label>
                                     <CustomerSelect
                                         customers={localCustomers}
@@ -332,99 +332,99 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                         }}
                                     />
                                     {errors.customer_id && (
-                                        <p className="text-xs text-red-600 dark:text-red-400 mt-2 flex items-center gap-1">
+                                        <p className="text-xs text-danger-700 dark:text-danger-300 mt-2 flex items-center gap-1">
                                             <IconAlertCircle size={14} /> {errors.customer_id}
                                         </p>
                                     )}
                                 </div>
 
-                                {/* Details Grid */}
+                                {/* Tanggal, status, catatan */}
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                                     {/* Tanggal */}
-                                    <div className="p-4 bg-gradient-to-br from-success-50 to-success-100/50 dark:from-success-900/20 dark:to-success-800/20 rounded-xl border border-success-200 dark:border-success-700/30">
-                                        <label className="block text-xs font-bold text-success-700 dark:text-success-400 mb-2 uppercase tracking-wide">
-                                            📅 Tanggal Penjualan
+                                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                                        <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                            Tanggal Penjualan
                                         </label>
                                         <input
                                             type="date"
                                             value={data.sale_date}
                                             onChange={(e) => setData('sale_date', e.target.value)}
-                                            className={`w-full h-10 px-3 rounded-lg border-2 text-sm font-semibold ${
+                                            className={`w-full h-10 px-3 rounded-lg border text-sm font-semibold ${
                                                 errors.sale_date
-                                                    ? 'border-red-500 focus:ring-red-500'
-                                                    : 'border-success-300 dark:border-success-700 focus:ring-success-500 focus:border-success-500'
-                                            } dark:bg-success-900/30 dark:text-white transition-all duration-200`}
+                                                    ? 'border-danger-500 focus:ring-primary-500/25'
+                                                    : 'border-success-300 dark:border-success-700 focus:ring-primary-500/25 focus:border-primary-500'
+                                            } dark:bg-success-900/30 dark:text-white transition-colors duration-150`}
                                         />
                                         {errors.sale_date && (
-                                            <p className="text-xs text-red-600 dark:text-red-400 mt-1 flex items-center gap-1">
+                                            <p className="text-xs text-danger-700 dark:text-danger-300 mt-1 flex items-center gap-1">
                                                 <IconAlertCircle size={12} /> {errors.sale_date}
                                             </p>
                                         )}
                                     </div>
 
                                     {/* Status */}
-                                    <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-900/20 dark:to-purple-800/20 rounded-xl border border-purple-200 dark:border-purple-700/30">
-                                        <label className="block text-xs font-bold text-purple-700 dark:text-purple-400 mb-2 uppercase tracking-wide">
-                                            ✓ Status Penjualan
+                                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                                        <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                            Status Penjualan
                                         </label>
                                         <select
                                             value={data.status}
                                             onChange={(e) => setData('status', e.target.value)}
-                                            className="w-full h-10 px-3 rounded-lg border-2 border-purple-300 dark:border-purple-700 dark:bg-purple-900/30 dark:text-white text-sm font-semibold focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
+                                            className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 text-sm font-semibold focus:ring-primary-500/25 focus:border-primary-500 transition-colors duration-150"
                                         >
-                                            <option value="draft">📝 Draft</option>
-                                            <option value="confirmed">✅ Dikonfirmasi</option>
-                                            <option value="waiting_stock">📦 Pemesanan</option>
+                                            <option value="draft">Draf</option>
+                                            <option value="confirmed">Dikonfirmasi</option>
+                                            <option value="waiting_stock">Pemesanan</option>
                                         </select>
-                                        <p className="text-xs text-purple-700 dark:text-purple-400 mt-2 font-medium">
+                                        <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             {data.status === 'draft'
-                                                ? '⚠️ Draft tidak mengurangi stok'
+                                                ? 'Draft tidak mengurangi stok'
                                                 : data.status === 'waiting_stock'
-                                                    ? 'ℹ️ Pengingat: untuk pemesanan, DP disarankan minimal 50% dari total.'
-                                                    : '✓ Konfirmasi akan mengurangi stok'}
+                                                    ? 'Pengingat: untuk pemesanan, DP disarankan minimal 50% dari total.'
+                                                    : 'Konfirmasi akan mengurangi stok'}
                                         </p>
                                     </div>
 
                                     {/* Catatan */}
-                                    <div className="p-4 bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-900/20 dark:to-orange-800/20 rounded-xl border border-orange-200 dark:border-orange-700/30">
-                                        <label className="block text-xs font-bold text-orange-700 dark:text-orange-400 mb-2 uppercase tracking-wide">
-                                            📝 Catatan
+                                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                                        <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                            Catatan
                                         </label>
                                         <input
                                             type="text"
                                             value={data.notes}
                                             onChange={(e) => setData('notes', e.target.value)}
                                             placeholder="Tambahkan catatan..."
-                                            className="w-full h-10 px-3 rounded-lg border-2 border-orange-300 dark:border-orange-700 dark:bg-orange-900/30 dark:text-white text-sm font-medium focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                                            className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 text-sm font-medium focus:ring-primary-500/25 focus:border-primary-500 transition-colors duration-150"
                                         />
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Items Section */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-visible">
-                            <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 px-6 py-4 border-b border-purple-200 dark:border-purple-700/30">
+                        {/* Item */}
+                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-visible">
+                            <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-purple-500 text-white shadow-lg shadow-purple-500/30">
+                                    <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
                                         <IconShoppingCart size={20} />
                                     </div>
                                     <div>
-                                        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Item Penjualan</h2>
-                                        <p className="text-sm text-slate-600 dark:text-slate-400">
+                                        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Item Penjualan</h2>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">
                                             {data.items.length} item dipilih
                                         </p>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Inline Add Item Form */}
-                            <div className="p-4 bg-gradient-to-br from-white to-purple-50/70 dark:from-slate-900/40 dark:to-purple-900/20 border-b border-slate-200 dark:border-slate-800">
+                            {/* Tambah item */}
+                            <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                                 <div className="flex flex-col gap-3 lg:flex-row lg:flex-nowrap lg:items-end">
                                     <div className="flex-1 min-w-[320px]">
-                                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Cari Sparepart</label>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Cari Sparepart</label>
                                         <div className="relative">
-                                            <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                            <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                                             <input
                                                 type="text"
                                                 value={searchPart}
@@ -435,7 +435,7 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                 onFocus={() => setIsPartDropdownOpen(true)}
                                                 onBlur={() => setTimeout(() => setIsPartDropdownOpen(false), 150)}
                                                 placeholder="Cari nama atau kode part..."
-                                                className="w-full h-10 pl-9 pr-9 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-sm font-medium focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                className="w-full h-10 pl-9 pr-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm font-medium text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                             />
                                             {searchPart && (
                                                 <button
@@ -444,14 +444,14 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                         setSearchPart('');
                                                         setIsPartDropdownOpen(true);
                                                     }}
-                                                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
-                                                    aria-label="Hapus pencarian"
+                                                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                                    aria-label="Hapus pencarian" title="Hapus pencarian"
                                                 >
-                                                    <span className="text-base leading-none">×</span>
+                                                    <IconX size={16} />
                                                 </button>
                                             )}
                                             {isPartDropdownOpen && (
-                                                <div className="absolute z-20 mt-2 w-full max-h-60 overflow-y-auto rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl">
+                                                <div className="absolute z-20 mt-2 w-full max-h-60 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl">
                                                     {filteredParts.length > 0 ? (
                                                         <div className="divide-y divide-slate-200 dark:divide-slate-700">
                                                             {filteredParts.map((part, index) => (
@@ -467,18 +467,18 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                                         setSearchPart(partName || '');
                                                                         setIsPartDropdownOpen(false);
                                                                     }}
-                                                                    className="w-full px-3 py-2 text-left hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors"
+                                                                    className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                                                 >
                                                                     <div className="flex items-center justify-between gap-3">
                                                                         <div className="min-w-0">
-                                                                            <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                                                            <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
                                                                                 {getPartName(part) || 'Tanpa nama'}
                                                                             </div>
                                                                             <div className="text-[11px] text-slate-500 dark:text-slate-400">
                                                                                 {getPartNumber(part) ? `Kode: ${getPartNumber(part)}` : 'Tanpa kode'} · Stok: {getPartStock(part)}
                                                                             </div>
                                                                         </div>
-                                                                        <div className="text-xs font-bold text-success-600 dark:text-success-400 whitespace-nowrap">
+                                                                        <div className="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                                                             {formatCurrency(getPartPrice(part))}
                                                                         </div>
                                                                     </div>
@@ -495,36 +495,36 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                         </div>
                                     </div>
                                     <div className="w-20">
-                                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Qty</label>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah</label>
                                         <input
                                             type="number"
                                             min="1"
                                             value={itemQty}
                                             onChange={(e) => setItemQty(parseInt(e.target.value) || 1)}
-                                            className="w-full h-10 px-2 text-center text-sm rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-bold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                            className="w-full h-10 px-2 text-center text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                         />
                                     </div>
                                     <div className="w-36">
-                                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Harga</label>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Harga</label>
                                         <input
                                             type="number"
                                             min="0"
                                             value={itemPrice}
                                             onChange={(e) => setItemPrice(parseInt(e.target.value) || 0)}
-                                            className="w-full h-10 px-3 text-right text-sm rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-bold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                            className="w-full h-10 px-3 text-right text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                         />
                                     </div>
                                     <div className="w-52">
-                                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Diskon</label>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Diskon</label>
                                         <div className="flex items-center gap-2">
-                                            <div className="inline-flex h-10 rounded-lg border-2 border-slate-300 dark:border-slate-700 overflow-hidden">
+                                            <div className="inline-flex h-10 rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden">
                                                 <button
                                                     type="button"
                                                     onClick={() => setItemDiscountType('percent')}
-                                                    className={`px-2 text-[11px] font-bold transition-all ${
+                                                    className={`px-2 text-[11px] font-semibold transition-colors ${
                                                         itemDiscountType === 'percent'
-                                                            ? 'bg-purple-600 text-white'
-                                                            : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                            ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                            : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                     }`}
                                                 >
                                                     %
@@ -532,10 +532,10 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                 <button
                                                     type="button"
                                                     onClick={() => setItemDiscountType('fixed')}
-                                                    className={`px-2 text-[11px] font-bold transition-all ${
+                                                    className={`px-2 text-[11px] font-semibold transition-colors ${
                                                         itemDiscountType === 'fixed'
-                                                            ? 'bg-success-600 text-white'
-                                                            : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                            ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                            : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                     }`}
                                                 >
                                                     Rp
@@ -543,17 +543,17 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                             </div>
                                             <div className="relative flex-1">
                                                 {itemDiscountType === 'fixed' && (
-                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">Rp</span>
                                                 )}
                                                 {itemDiscountType === 'percent' && (
-                                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">%</span>
+                                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">%</span>
                                                 )}
                                                 <input
                                                     type="number"
                                                     min="0"
                                                     value={itemDiscountValue}
                                                     onChange={(e) => setItemDiscountValue(parseFloat(e.target.value) || 0)}
-                                                    className={`w-full h-10 rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-bold text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-50 ${
+                                                    className={`w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold text-sm focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 disabled:opacity-50 ${
                                                         itemDiscountType === 'fixed' ? 'pl-9 pr-3 text-right' : 'px-3 text-right'
                                                     } ${itemDiscountType === 'percent' ? 'pr-7' : ''}`}
                                                 />
@@ -561,20 +561,20 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                         </div>
                                     </div>
                                     <div className="w-32">
-                                        <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Garansi (hari)</label>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Garansi (hari)</label>
                                         <input
                                             type="number"
                                             min="0"
                                             value={itemWarrantyDays}
                                             onChange={(e) => setItemWarrantyDays(parseInt(e.target.value) || 0)}
-                                            className="w-full h-10 px-3 text-right text-sm rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-bold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                            className="w-full h-10 px-3 text-right text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                         />
                                     </div>
                                     <button
                                         type="button"
                                         onClick={addItem}
                                         disabled={!selectedPart}
-                                        className="h-10 px-4 min-w-[104px] rounded-lg bg-gradient-to-r from-purple-600 to-purple-700 text-white text-sm font-bold hover:from-purple-700 hover:to-purple-800 shadow-lg shadow-purple-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 shrink-0"
+                                        className="inline-flex h-11 min-w-[104px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium text-white shadow-sm transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 shrink-0 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         <IconPlus size={16} /> Tambah
                                     </button>
@@ -587,13 +587,13 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                         <table className="w-full text-sm border-separate border-spacing-y-1">
                                             <thead>
                                                 <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
-                                                    <th scope="col" className="px-3 py-2 text-left font-bold text-slate-700 dark:text-slate-300">Sparepart</th>
-                                                    <th scope="col" className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-24">Qty</th>
-                                                    <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-36">Harga</th>
-                                                    <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-44">Diskon</th>
-                                                    <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-32">Garansi</th>
-                                                    <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-32">Total</th>
-                                                    <th scope="col" className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-14">Aksi</th>
+                                                    <th scope="col" className="px-3 py-2 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Sparepart</th>
+                                                    <th scope="col" className="px-3 py-2 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 w-24">Jumlah</th>
+                                                    <th scope="col" className="px-3 py-2 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 w-36">Harga</th>
+                                                    <th scope="col" className="px-3 py-2 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 w-44">Diskon</th>
+                                                    <th scope="col" className="px-3 py-2 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 w-32">Garansi</th>
+                                                    <th scope="col" className="px-3 py-2 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 w-32">Total</th>
+                                                    <th scope="col" className="px-3 py-2 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 w-14">Aksi</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -602,45 +602,45 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                     return (
                                                     <tr key={index} className="bg-white dark:bg-slate-900/70 shadow-sm ring-1 ring-slate-200/60 dark:ring-slate-800/60">
                                                         <td className="px-2 py-1.5 first:rounded-l-lg">
-                                                            <div className="font-semibold text-slate-900 dark:text-white text-sm">{item.part_name}</div>
+                                                            <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">{item.part_name}</div>
                                                             {item.part_number && (
                                                                 <div className="text-xs text-slate-500 dark:text-slate-400">Kode: {item.part_number}</div>
                                                             )}
                                                             {discountAmount > 0 && (
-                                                                <div className="text-[10px] text-red-600 dark:text-red-400 mt-0.5 font-medium">
+                                                                <div className="text-[11px] text-danger-700 dark:text-danger-300 mt-0.5 font-medium">
                                                                     -{formatCurrency(discountAmount)}
                                                                 </div>
                                                             )}
-                                                            {errors[`items.${index}.part_id`] && <p className="text-xs text-red-500 mt-1">{errors[`items.${index}.part_id`]}</p>}
+                                                            {errors[`items.${index}.part_id`] && <p className="text-xs text-danger-700 mt-1">{errors[`items.${index}.part_id`]}</p>}
                                                         </td>
                                                         <td className="px-2 py-1.5 text-center">
                                                             <input
                                                                 type="number"
                                                                 min="1"
-                                                                value={item.quantity}
+                                                                aria-label={`Jumlah ${item.part_name || 'item'}`} value={item.quantity}
                                                                 onChange={(e) => updateItem(index, 'quantity', parseInt(e.target.value) || 0)}
-                                                                className="w-16 h-7 px-2 text-center text-sm rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                                className="w-16 h-10 px-2 text-center text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                             />
                                                         </td>
                                                         <td className="px-2 py-1.5 text-right">
                                                             <input
                                                                 type="number"
                                                                 min="0"
-                                                                value={item.unit_price}
+                                                                aria-label={`Harga ${item.part_name || 'item'}`} value={item.unit_price}
                                                                 onChange={(e) => updateItem(index, 'unit_price', parseInt(e.target.value) || 0)}
-                                                                className="w-32 h-7 px-2 text-right text-sm rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                                className="w-32 h-10 px-2 text-right text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                             />
                                                         </td>
                                                         <td className="px-2 py-1.5">
                                                             <div className="flex items-center justify-end gap-2">
-                                                                <div className="inline-flex h-7 rounded-md border-2 border-slate-300 dark:border-slate-700 overflow-hidden">
+                                                                <div className="inline-flex h-10 rounded-md border border-slate-300 dark:border-slate-700 overflow-hidden">
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => updateItem(index, 'discount_type', 'percent')}
-                                                                        className={`px-2 text-[10px] font-bold transition-all ${
+                                                                        className={`px-2 text-[11px] font-semibold transition-colors ${
                                                                             (item.discount_type || 'percent') === 'percent'
-                                                                                ? 'bg-purple-600 text-white'
-                                                                                : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                                ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                                : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                                         }`}
                                                                     >
                                                                         %
@@ -648,10 +648,10 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => updateItem(index, 'discount_type', 'fixed')}
-                                                                        className={`px-2 text-[10px] font-bold transition-all ${
+                                                                        className={`px-2 text-[11px] font-semibold transition-colors ${
                                                                             item.discount_type === 'fixed'
-                                                                                ? 'bg-success-600 text-white'
-                                                                                : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                                ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                                : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                                         }`}
                                                                     >
                                                                         Rp
@@ -659,17 +659,17 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                                 </div>
                                                                 <div className="relative">
                                                                     {item.discount_type === 'fixed' && (
-                                                                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">Rp</span>
+                                                                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500">Rp</span>
                                                                     )}
                                                                     {item.discount_type !== 'fixed' && (
-                                                                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">%</span>
+                                                                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500">%</span>
                                                                     )}
                                                                     <input
                                                                         type="number"
                                                                         min="0"
-                                                                        value={item.discount_value || 0}
+                                                                        aria-label={`Diskon ${item.part_name || 'item'}`} value={item.discount_value || 0}
                                                                         onChange={(e) => updateItem(index, 'discount_value', parseFloat(e.target.value) || 0)}
-                                                                        className={`w-28 h-7 rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-[11px] font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-right ${
+                                                                        className={`w-28 h-10 rounded-md border border-slate-300 dark:border-slate-700 bg-white text-[11px] font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 text-right ${
                                                                             item.discount_type === 'fixed' ? 'pl-6 pr-2' : 'px-2 pr-6'
                                                                         }`}
                                                                     />
@@ -680,19 +680,19 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                             <input
                                                                 type="number"
                                                                 min="0"
-                                                                value={item.warranty_period_days || 0}
+                                                                aria-label={`Garansi (hari) ${item.part_name || 'item'}`} value={item.warranty_period_days || 0}
                                                                 onChange={(e) => updateItem(index, 'warranty_period_days', parseInt(e.target.value) || 0)}
-                                                                className="w-24 h-7 px-2 text-right text-sm rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                                className="w-24 h-10 px-2 text-right text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                             />
                                                         </td>
-                                                        <td className="px-2 py-1.5 text-right font-bold text-success-600 dark:text-success-400 text-sm">
+                                                        <td className="px-2 py-1.5 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                                             {formatCurrency(calculateItemTotal(item))}
                                                         </td>
                                                         <td className="px-2 py-1.5 text-center last:rounded-r-lg">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => removeItem(index)}
-                                                                className="inline-flex items-center justify-center h-10 w-10 rounded-md text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-all duration-200 hover:scale-110"
+                                                                className="inline-flex h-10 w-10 items-center justify-center rounded-md text-danger-700 transition-colors duration-150 hover:bg-danger-50 dark:text-danger-300 dark:hover:bg-danger-950/40"
                                                                 title="Hapus item"
                                                                 aria-label={`Hapus item ${item.part_name || `ke-${index + 1}`}`}
                                                             >
@@ -706,7 +706,7 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                         </table>
                                     </div>
 
-                                    {/* Mobile Card View */}
+                                    {/* Item tampilan kartu */}
                                     <div className="lg:hidden space-y-2">
                                         {data.items.map((item, index) => {
                                             const discountAmount = calculateItemDiscount(item);
@@ -714,21 +714,21 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                             <div key={index} className="bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 p-3 space-y-2">
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="flex-1">
-                                                        <p className="font-bold text-slate-900 dark:text-white">{item.part_name}</p>
+                                                        <p className="font-semibold text-slate-900 dark:text-slate-50">{item.part_name}</p>
                                                         {item.part_number && (
                                                             <p className="text-xs text-slate-500 dark:text-slate-400">Kode: {item.part_number}</p>
                                                         )}
                                                         {discountAmount > 0 && (
-                                                            <p className="text-[10px] text-red-600 dark:text-red-400 mt-0.5 font-medium">
+                                                            <p className="text-[11px] text-danger-700 dark:text-danger-300 mt-0.5 font-medium">
                                                                 -{formatCurrency(discountAmount)}
                                                             </p>
                                                         )}
-                                                        {errors[`items.${index}.part_id`] && <p className="text-xs text-red-500 mt-1">{errors[`items.${index}.part_id`]}</p>}
+                                                        {errors[`items.${index}.part_id`] && <p className="text-xs text-danger-700 mt-1">{errors[`items.${index}.part_id`]}</p>}
                                                     </div>
                                                     <button
                                                         type="button"
                                                         onClick={() => removeItem(index)}
-                                                        className="inline-flex items-center justify-center h-10 w-10 shrink-0 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-all"
+                                                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-danger-700 transition-colors hover:bg-danger-50 dark:text-danger-300 dark:hover:bg-danger-950/40"
                                                         title="Hapus item"
                                                         aria-label={`Hapus item ${item.part_name || `ke-${index + 1}`}`}
                                                     >
@@ -738,55 +738,55 @@ export default function Create({ parts = [], customers = [], availableVouchers =
 
                                                 <div className="grid grid-cols-3 gap-2">
                                                     <div>
-                                                        <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 block">Qty</label>
+                                                        <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah</label>
                                                         <input
                                                             type="number"
                                                             min="1"
-                                                            value={item.quantity}
+                                                            aria-label={`Jumlah ${item.part_name || 'item'}`} value={item.quantity}
                                                             onChange={(e) => updateItem(index, 'quantity', parseInt(e.target.value) || 0)}
-                                                            className="w-full h-8 px-2 text-center text-sm rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                            className="w-full h-10 px-2 text-center text-sm rounded-md border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 block">Harga</label>
+                                                        <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Harga</label>
                                                         <input
                                                             type="number"
                                                             min="0"
-                                                            value={item.unit_price}
+                                                            aria-label={`Harga ${item.part_name || 'item'}`} value={item.unit_price}
                                                             onChange={(e) => updateItem(index, 'unit_price', parseInt(e.target.value) || 0)}
-                                                            className="w-full h-8 px-2 text-right text-xs rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                            className="w-full h-10 px-2 text-right text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 block">Total</label>
-                                                        <div className="h-8 px-2 rounded-md bg-success-50 dark:bg-success-900/20 border border-success-200 dark:border-success-700 flex items-center justify-end font-bold text-success-600 dark:text-success-400 text-xs">
+                                                        <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Total</label>
+                                                        <div className="h-10 px-2 rounded-md flex items-center justify-end rounded-md border border-slate-200 bg-white font-semibold tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 text-xs">
                                                             {formatCurrency(calculateItemTotal(item))}
                                                         </div>
                                                     </div>
                                                 </div>
 
                                                 <div>
-                                                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 block">Garansi (hari)</label>
+                                                    <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Garansi (hari)</label>
                                                     <input
                                                         type="number"
                                                         min="0"
-                                                        value={item.warranty_period_days || 0}
+                                                        aria-label={`Garansi (hari) ${item.part_name || 'item'}`} value={item.warranty_period_days || 0}
                                                         onChange={(e) => updateItem(index, 'warranty_period_days', parseInt(e.target.value) || 0)}
-                                                        className="w-full h-8 px-2 text-right text-xs rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                        className="w-full h-10 px-2 text-right text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
                                                     />
                                                 </div>
 
                                                 <div>
-                                                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1 block">Diskon</label>
+                                                    <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Diskon</label>
                                                     <div className="flex items-center gap-2">
-                                                        <div className="inline-flex h-8 rounded-md border-2 border-slate-300 dark:border-slate-700 overflow-hidden">
+                                                        <div className="inline-flex h-10 rounded-md border border-slate-300 dark:border-slate-700 overflow-hidden">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => updateItem(index, 'discount_type', 'percent')}
-                                                                className={`px-2 text-[10px] font-bold transition-all ${
+                                                                className={`px-2 text-[11px] font-semibold transition-colors ${
                                                                     (item.discount_type || 'percent') === 'percent'
-                                                                        ? 'bg-purple-600 text-white'
-                                                                        : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                        ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                                 }`}
                                                             >
                                                                 %
@@ -794,10 +794,10 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                             <button
                                                                 type="button"
                                                                 onClick={() => updateItem(index, 'discount_type', 'fixed')}
-                                                                className={`px-2 text-[10px] font-bold transition-all ${
+                                                                className={`px-2 text-[11px] font-semibold transition-colors ${
                                                                     item.discount_type === 'fixed'
-                                                                        ? 'bg-success-600 text-white'
-                                                                        : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                        ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                                 }`}
                                                             >
                                                                 Rp
@@ -805,17 +805,17 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                         </div>
                                                         <div className="relative flex-1">
                                                             {item.discount_type === 'fixed' && (
-                                                                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">Rp</span>
+                                                                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500">Rp</span>
                                                             )}
                                                             {item.discount_type !== 'fixed' && (
-                                                                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">%</span>
+                                                                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500">%</span>
                                                             )}
                                                             <input
                                                                 type="number"
                                                                 min="0"
-                                                                value={item.discount_value || 0}
+                                                                aria-label={`Diskon ${item.part_name || 'item'}`} value={item.discount_value || 0}
                                                                 onChange={(e) => updateItem(index, 'discount_value', parseFloat(e.target.value) || 0)}
-                                                                className={`w-full h-8 rounded-md border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-right ${
+                                                                className={`w-full h-10 rounded-md border border-slate-300 dark:border-slate-700 bg-white text-xs font-semibold text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 text-right ${
                                                                     item.discount_type === 'fixed' ? 'pl-6 pr-2' : 'px-2 pr-6'
                                                                 }`}
                                                             />
@@ -828,34 +828,34 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                     </div>
 
                                     {/* Subtotal */}
-                                    <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800/60 dark:to-slate-900/60 border-t-2 border-slate-200 dark:border-slate-700 rounded-lg p-3 flex items-center justify-between">
-                                        <span className="font-bold text-slate-700 dark:text-slate-300">Subtotal Item</span>
-                                        <span className="font-bold text-xl text-slate-900 dark:text-white">{formatCurrency(itemsSubtotal)}</span>
+                                    <div className="border-t border-slate-200 dark:border-slate-700 rounded-lg p-3 flex items-center justify-between bg-slate-50 dark:bg-slate-800">
+                                        <span className="font-medium text-slate-700 dark:text-slate-300">Subtotal Item</span>
+                                        <span className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(itemsSubtotal)}</span>
                                     </div>
                                 </div>
                             ) : (
-                                <div className="p-10 text-center">
-                                    <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800 mb-4">
-                                        <IconShoppingCart size={40} className="text-slate-400" />
+                                <div className="p-12 text-center">
+                                    <div className="inline-flex items-center justify-center mb-4 h-16 w-16 rounded-full bg-slate-100 dark:bg-slate-800">
+                                        <IconShoppingCart size={40} className="text-slate-500" />
                                     </div>
-                                    <p className="text-slate-500 dark:text-slate-400 font-medium">Belum ada item yang ditambahkan</p>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Klik tombol "Tambah Item" untuk memulai</p>
+                                    <p className="font-medium text-slate-900 dark:text-slate-50">Belum ada item yang ditambahkan</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Cari sparepart di atas, lalu klik Tambah.</p>
                                 </div>
                             )}
                         </div>
 
-                        {/* Summary and Payment */}
+                        {/* Diskon, pajak, ringkasan */}
                         <div className="grid gap-6 lg:grid-cols-3">
-                            {/* Discount & Tax */}
-                            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                <div className="bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 px-6 py-4 border-b border-orange-200 dark:border-orange-700/30">
+                            {/* Diskon dan pajak */}
+                            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                                <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/30">
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
                                             <IconDiscount size={20} />
                                         </div>
                                         <div>
-                                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Diskon & Pajak</h3>
-                                            <p className="text-sm text-slate-600 dark:text-slate-400">Potongan dan pajak transaksi</p>
+                                            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Diskon & Pajak</h3>
+                                            <p className="text-sm text-slate-500 dark:text-slate-400">Potongan dan pajak transaksi</p>
                                         </div>
                                     </div>
                                 </div>
@@ -874,19 +874,19 @@ export default function Create({ parts = [], customers = [], availableVouchers =
 
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div>
-                                            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
-                                                <IconPercentage size={14} className="text-orange-500" />
+                                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                <IconPercentage size={14} className="text-warning-700" />
                                                 Diskon
                                             </label>
                                             <div className="flex gap-2 items-start">
-                                                <div className="inline-flex h-9 rounded-lg border-2 border-slate-300 dark:border-slate-700 overflow-hidden">
+                                                <div className="inline-flex h-10 rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden">
                                                     <button
                                                         type="button"
                                                         onClick={() => setData('discount_type', 'percent')}
-                                                        className={`px-3 text-[11px] font-bold transition-all ${
+                                                        className={`px-3 text-[11px] font-semibold transition-colors ${
                                                             data.discount_type === 'percent'
-                                                                ? 'bg-orange-600 text-white'
-                                                                : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                         }`}
                                                     >
                                                         %
@@ -894,10 +894,10 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                     <button
                                                         type="button"
                                                         onClick={() => setData('discount_type', 'fixed')}
-                                                        className={`px-3 text-[11px] font-bold transition-all ${
+                                                        className={`px-3 text-[11px] font-semibold transition-colors ${
                                                             data.discount_type === 'fixed'
-                                                                ? 'bg-orange-600 text-white'
-                                                                : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                         }`}
                                                     >
                                                         Rp
@@ -905,41 +905,41 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                 </div>
                                                 <div className="relative flex-1">
                                                     {data.discount_type === 'fixed' && (
-                                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">Rp</span>
                                                     )}
                                                     {data.discount_type !== 'fixed' && (
-                                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">%</span>
+                                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">%</span>
                                                     )}
                                                     <input
                                                         type="number"
                                                         min="0"
                                                         value={data.discount_value}
                                                         onChange={(e) => setData('discount_value', e.target.value)}
-                                                        className={`w-full h-9 px-3 text-xs rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-right ${
+                                                        className={`w-full h-10 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 text-right ${
                                                             data.discount_type === 'fixed' ? 'pl-8 pr-3' : 'pl-3 pr-8'
                                                         }`}
                                                     />
                                                 </div>
                                             </div>
-                                            <div className="mt-2 px-3 py-1.5 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-700/30">
-                                                <p className="text-xs text-orange-700 dark:text-orange-400 font-medium">Potongan</p>
-                                                <p className="text-base font-bold text-orange-600 dark:text-orange-400">{formatCurrency(transactionDiscount)}</p>
+                                            <div className="mt-2 px-3 py-1.5 rounded-lg border border-warning-200 bg-warning-50 dark:border-warning-800 dark:bg-warning-950/40">
+                                                <p className="text-xs font-medium text-warning-700 dark:text-warning-300">Potongan</p>
+                                                <p className="text-base font-semibold tabular-nums text-warning-700 dark:text-warning-300">{formatCurrency(transactionDiscount)}</p>
                                             </div>
                                         </div>
                                         <div>
-                                            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
-                                                <IconReceipt size={14} className="text-green-500" />
+                                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                <IconReceipt size={14} className="text-success-700" />
                                                 Pajak
                                             </label>
                                             <div className="flex gap-2 items-start">
-                                                <div className="inline-flex h-9 rounded-lg border-2 border-slate-300 dark:border-slate-700 overflow-hidden">
+                                                <div className="inline-flex h-10 rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden">
                                                     <button
                                                         type="button"
                                                         onClick={() => setData('tax_type', 'percent')}
-                                                        className={`px-3 text-[11px] font-bold transition-all ${
+                                                        className={`px-3 text-[11px] font-semibold transition-colors ${
                                                             data.tax_type === 'percent'
-                                                                ? 'bg-green-600 text-white'
-                                                                : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                         }`}
                                                     >
                                                         %
@@ -947,10 +947,10 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                     <button
                                                         type="button"
                                                         onClick={() => setData('tax_type', 'fixed')}
-                                                        className={`px-3 text-[11px] font-bold transition-all ${
+                                                        className={`px-3 text-[11px] font-semibold transition-colors ${
                                                             data.tax_type === 'fixed'
-                                                                ? 'bg-green-600 text-white'
-                                                                : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                                                ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900'
+                                                                : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                                         }`}
                                                     >
                                                         Rp
@@ -958,72 +958,72 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                                 </div>
                                                 <div className="relative flex-1">
                                                     {data.tax_type === 'fixed' && (
-                                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">Rp</span>
                                                     )}
                                                     {data.tax_type !== 'fixed' && (
-                                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">%</span>
+                                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">%</span>
                                                     )}
                                                     <input
                                                         type="number"
                                                         min="0"
                                                         value={data.tax_value}
                                                         onChange={(e) => setData('tax_value', e.target.value)}
-                                                        className={`w-full h-9 px-3 text-xs rounded-lg border-2 border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold focus:ring-2 focus:ring-green-500 focus:border-green-500 text-right ${
+                                                        className={`w-full h-10 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700 bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 font-semibold focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 text-right ${
                                                             data.tax_type === 'fixed' ? 'pl-8 pr-3' : 'pl-3 pr-8'
                                                         }`}
                                                     />
                                                 </div>
                                             </div>
-                                            <div className="mt-2 px-3 py-1.5 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-700/30">
-                                                <p className="text-xs text-green-700 dark:text-green-400 font-medium">Pajak</p>
-                                                <p className="text-base font-bold text-green-600 dark:text-green-400">{formatCurrency(taxAmount)}</p>
+                                            <div className="mt-2 px-3 py-1.5 rounded-lg border border-success-200 bg-success-50 dark:border-success-800 dark:bg-success-950/40">
+                                                <p className="text-xs font-medium text-success-700 dark:text-success-300">Pajak</p>
+                                                <p className="text-base font-semibold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(taxAmount)}</p>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Summary Panel */}
-                            <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl shadow-sm border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
-                                <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-4">
+                            {/* Ringkasan */}
+                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20">
-                                            <IconCash size={20} className="text-white" />
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                            <IconCash size={20} className="text-slate-600 dark:text-slate-300" />
                                         </div>
-                                        <h3 className="text-lg font-bold text-white">Ringkasan</h3>
+                                        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Ringkasan</h3>
                                     </div>
                                 </div>
                                 <div className="p-6 space-y-4">
                                     <div className="space-y-3 text-sm">
-                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Subtotal</span>
-                                            <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(itemsSubtotal)}</span>
+                                            <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(itemsSubtotal)}</span>
                                         </div>
-                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Diskon</span>
-                                            <span className="font-bold text-red-600 dark:text-red-400">-{formatCurrency(transactionDiscount)}</span>
+                                            <span className="font-semibold tabular-nums text-danger-700 dark:text-danger-300">-{formatCurrency(transactionDiscount)}</span>
                                         </div>
-                                        <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pajak</span>
-                                            <span className="font-bold text-green-600 dark:text-green-400">+{formatCurrency(taxAmount)}</span>
+                                            <span className="font-semibold tabular-nums text-success-700 dark:text-success-300">+{formatCurrency(taxAmount)}</span>
                                         </div>
                                         {voucherDiscountAmount > 0 && (
-                                            <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                                 <span className="text-slate-600 dark:text-slate-400 font-medium">Voucher</span>
-                                                <span className="font-bold text-red-600 dark:text-red-400">-{formatCurrency(voucherDiscountAmount)}</span>
+                                                <span className="font-semibold tabular-nums text-danger-700 dark:text-danger-300">-{formatCurrency(voucherDiscountAmount)}</span>
                                             </div>
                                         )}
                                         {roundingAdjustment !== 0 && (
-                                            <div className="flex items-center justify-between pb-3 border-b border-success-200 dark:border-success-700/30">
+                                            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                                                 <span className="text-slate-600 dark:text-slate-400 font-medium">Pembulatan</span>
-                                                <span className={`font-bold ${roundingAdjustment > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                                <span className={`font-semibold tabular-nums ${roundingAdjustment > 0 ? 'text-success-700 dark:text-success-300' : 'text-danger-700 dark:text-danger-300'}`}>
                                                     {roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}
                                                 </span>
                                             </div>
                                         )}
-                                        <div className="flex items-center justify-between pt-2 pb-4 border-b-2 border-success-300 dark:border-success-600">
-                                            <span className="text-lg font-bold text-slate-900 dark:text-white">Total</span>
-                                            <span className="text-2xl font-bold text-success-600 dark:text-success-400">{formatCurrency(totalAmount)}</span>
+                                        <div className="flex items-center justify-between pt-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+                                            <span className="text-lg font-semibold text-slate-900 dark:text-slate-50">Total</span>
+                                            <span className="text-2xl font-semibold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(totalAmount)}</span>
                                         </div>
                                     </div>
 
@@ -1038,7 +1038,7 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                             onOpenPaymentModal={() => setShowPaymentModal(true)}
                                         />
                                         {data.status === 'waiting_stock' && totalAmount > 0 && (
-                                            <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+                                            <p className="mt-2 text-xs font-medium text-warning-700 dark:text-warning-300">
                                                 Pengingat pemesanan: DP disarankan minimal {formatCurrency(minimumDownPaymentReminder)} (50% dari total).
                                             </p>
                                         )}
@@ -1047,32 +1047,32 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                                     <div className="pt-2 space-y-3">
                                         <div className="flex items-center justify-between text-sm">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Sisa Pembayaran</span>
-                                            <span className={`font-bold ${
+                                            <span className={`font-semibold tabular-nums ${
                                                 remainingAmount <= 0
-                                                    ? 'text-green-600 dark:text-green-400'
-                                                    : 'text-slate-900 dark:text-white'
+                                                    ? 'text-success-700 dark:text-success-300'
+                                                    : 'text-slate-900 dark:text-slate-50'
                                             }`}>
                                                 {remainingAmount > 0 ? formatCurrency(remainingAmount) : '-'}
                                             </span>
                                         </div>
                                         <div className="flex items-center justify-between">
                                             <span className="text-sm text-slate-600 dark:text-slate-400 font-medium">Status</span>
-                                            <span className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                                                paymentStatus === 'paid' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                                                paymentStatus === 'partial' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                                                'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                                            <span className={`rounded-md border px-3 py-1.5 text-xs font-semibold ${
+                                                paymentStatus === 'paid' ? 'border-success-200 bg-success-100 text-success-700 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300' :
+                                                paymentStatus === 'partial' ? 'border-warning-200 bg-warning-100 text-warning-700 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300' :
+                                                'border-danger-200 bg-danger-100 text-danger-700 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300'
                                             }`}>
-                                                {paymentStatus === 'paid' ? '✓ Lunas' : paymentStatus === 'partial' ? '◐ Sebagian' : '○ Belum Bayar'}
+                                                {paymentStatus === 'paid' ? 'Lunas' : paymentStatus === 'partial' ? 'Sebagian' : 'Belum Bayar'}
                                             </span>
                                         </div>
                                     </div>
 
-                                    <div className="pt-6 border-t-2 border-success-300 dark:border-success-600">
+                                    <div className="pt-6 border-t border-slate-200 dark:border-slate-800">
                                         <button
                                             type="button"
                                             onClick={handleSubmit}
                                             disabled={processing}
-                                            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-success-600 to-success-700 text-white font-bold hover:from-success-700 hover:to-success-800 shadow-xl shadow-success-500/30 transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-6 py-3 font-medium text-white shadow-sm transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled: bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                         >
                                             {processing ? (
                                                 <>
@@ -1094,13 +1094,13 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                             </div>
                         </div>
 
-                        {/* Mobile Submit */}
+                        {/* Simpan (mobile) */}
                         <div className="lg:hidden">
                             <button
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={processing}
-                                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-success-600 to-success-700 text-white font-bold hover:from-success-700 hover:to-success-800 shadow-xl shadow-success-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-6 py-3 font-medium text-white shadow-sm transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                             >
                                 {processing ? (
                                     <>

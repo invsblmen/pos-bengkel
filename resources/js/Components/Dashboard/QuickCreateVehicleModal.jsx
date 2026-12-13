@@ -13,6 +13,7 @@ import Modal from '@/Components/Dashboard/Modal';
 export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateNumber = '', initialCustomerId = null, customers = [], onSuccess }) {
     const { data, setData, processing, errors, reset } = useForm({
         plate_number: initialPlateNumber,
+        vehicle_type_id: '',
         brand: '',
         model: '',
         year: '',
@@ -42,6 +43,47 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
         email: '',
     });
     const [creatingCustomer, setCreatingCustomer] = useState(false);
+    // Pencarian master tipe motor lintas merek; merek lain tetap bisa
+    // diisi manual di bawah bila tipenya belum tercatat.
+    const [typeSearch, setTypeSearch] = useState('');
+    const [typeResults, setTypeResults] = useState([]);
+    const [selectedType, setSelectedType] = useState(null);
+
+    useEffect(() => {
+        const keyword = typeSearch.trim();
+        if (keyword.length < 2 || selectedType) {
+            setTypeResults([]);
+            return undefined;
+        }
+        const controller = new AbortController();
+        const timer = window.setTimeout(async () => {
+            try {
+                const response = await axios.get(route('catalog.search.vehicle-types'), {
+                    params: { q: keyword, limit: 20 },
+                    signal: controller.signal,
+                });
+                setTypeResults(response.data.data || []);
+            } catch {
+                if (!controller.signal.aborted) setTypeResults([]);
+            }
+        }, 300);
+        return () => {
+            window.clearTimeout(timer);
+            controller.abort();
+        };
+    }, [typeSearch, selectedType]);
+
+    const pickVehicleType = (type) => {
+        setSelectedType(type);
+        setTypeSearch(type.label);
+        setTypeResults([]);
+        setData((prev) => ({
+            ...prev,
+            vehicle_type_id: type.id,
+            brand: type.brand,
+            model: [type.model, type.variant].filter(Boolean).join(' '),
+        }));
+    };
     const [customerErrors, setCustomerErrors] = useState({});
 
     // Sync local customers dengan props saat berubah
@@ -147,25 +189,25 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
 
     return (
         <Modal show={isOpen} onClose={handleClose} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-visible">
-            <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col">
+            <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-xl shadow-xl overflow-hidden flex flex-col">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3 text-white">
-                        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <div className="border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3 text-slate-900 dark:text-slate-50">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
                             <IconCar size={20} />
                         </div>
                         <div>
                             <h3 className="font-semibold text-lg">
                                 Tambah Kendaraan
                             </h3>
-                            <p className="text-sm text-white/80">
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
                                 Daftarkan kendaraan baru
                             </p>
                         </div>
                     </div>
                     <button aria-label="Tutup"
                         onClick={handleClose}
-                        className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                        className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50"
                     >
                         <IconX size={18} />
                     </button>
@@ -192,11 +234,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 <select
                                     value={data.customer_id}
                                     onChange={(e) => setData('customer_id', e.target.value)}
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.customer_id
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                     required
                                 >
                                     <option value="">-- Pilih Pelanggan --</option>
@@ -235,14 +277,14 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                         <select
                                             value={newCustomerData.identity_type}
                                             onChange={(e) => setNewCustomerData((prev) => ({ ...prev, identity_type: e.target.value }))}
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                         >
                                             <option value="">Pilih tipe identitas</option>
                                             <option value="KTP">KTP</option>
                                             <option value="SIM">SIM</option>
                                             <option value="Passport">Passport</option>
                                         </select>
-                                        {customerErrors.identity_type && <p className="mt-1 text-xs text-red-500">{customerErrors.identity_type}</p>}
+                                        {customerErrors.identity_type && <p className="mt-1 text-xs text-danger-500">{customerErrors.identity_type}</p>}
                                     </div>
 
                                     <div>
@@ -254,9 +296,9 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                             value={newCustomerData.identity_number}
                                             onChange={(e) => setNewCustomerData((prev) => ({ ...prev, identity_number: e.target.value }))}
                                             placeholder="Nomor KTP / SIM / Passport"
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                         />
-                                        {customerErrors.identity_number && <p className="mt-1 text-xs text-red-500">{customerErrors.identity_number}</p>}
+                                        {customerErrors.identity_number && <p className="mt-1 text-xs text-danger-500">{customerErrors.identity_number}</p>}
                                     </div>
                                         Kembali
                                     </button>
@@ -272,7 +314,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                         placeholder="Nama lengkap"
                                         className={`w-full h-10 px-3 rounded-lg border ${
                                             customerErrors.name ? 'border-danger-500' : 'border-slate-200 dark:border-slate-600'
-                                        } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500 transition-all text-sm`}
+                                        } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500 transition-colors text-sm`}
                                     />
                                     {customerErrors.name && <p className="text-xs text-danger-600 dark:text-danger-400 mt-1">{customerErrors.name}</p>}
                                 </div>
@@ -287,7 +329,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                         placeholder="081234567890"
                                         className={`w-full h-10 px-3 rounded-lg border ${
                                             customerErrors.phone ? 'border-danger-500' : 'border-slate-200 dark:border-slate-600'
-                                        } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500 transition-all text-sm`}
+                                        } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500 transition-colors text-sm`}
                                     />
                                     {customerErrors.phone && (
                                         <p className="text-xs text-danger-600 dark:text-danger-400 mt-1">
@@ -304,7 +346,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                         value={newCustomerData.email}
                                         onChange={(e) => setNewCustomerData({ ...newCustomerData, email: e.target.value })}
                                         placeholder="email@example.com"
-                                        className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500 transition-all text-sm"
+                                        className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500 transition-colors text-sm"
                                     />
                                 </div>
                                 {customerErrors.general && (
@@ -350,11 +392,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 }}
                                 placeholder="B1234XYZ"
                                 maxLength={20}
-                                className={`w-full h-11 px-4 rounded-xl border ${
+                                className={`w-full h-11 px-4 rounded-lg border ${
                                     errors.plate_number
                                         ? 'border-danger-500 focus:ring-danger-500/20'
                                         : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all font-mono text-lg tracking-wider`}
+                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors font-mono text-lg tracking-wider`}
                                 required
                             />
                             {errors.plate_number ? (
@@ -364,6 +406,45 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     Hanya huruf dan angka (tanpa spasi)
                                 </p>
                             )}
+                        </div>
+
+                        {/* Master tipe motor, pilihan; manual tetap bisa */}
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="vehicle-type-search">
+                                Tipe Motor dari Master (boleh dikosongkan)
+                            </label>
+                            <input
+                                id="vehicle-type-search"
+                                type="search"
+                                value={typeSearch}
+                                onChange={(e) => {
+                                    setTypeSearch(e.target.value);
+                                    setSelectedType(null);
+                                    setData('vehicle_type_id', '');
+                                }}
+                                placeholder="Cari merek, model, atau varian..."
+                                className="w-full h-11 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
+                            />
+                            {typeResults.length > 0 && (
+                                <ul className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800" aria-label="Hasil pencarian tipe motor">
+                                    {typeResults.map((type) => (
+                                        <li key={type.id}>
+                                            <button
+                                                type="button"
+                                                onClick={() => pickVehicleType(type)}
+                                                className="flex min-h-10 w-full items-center px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-200 dark:hover:bg-slate-700"
+                                            >
+                                                {type.label}
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                {selectedType
+                                    ? 'Tipe terpilih dipakai untuk saringan katalog dan harga jasa.'
+                                    : 'Belum ada di master? Isi merek dan model manual di bawah, termasuk merek lain.'}
+                            </p>
                         </div>
 
                         {/* Brand & Model Row */}
@@ -376,13 +457,13 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     type="text"
                                     name="brand"
                                     value={data.brand}
-                                    onChange={(e) => setData('brand', e.target.value)}
+                                    onChange={(e) => { setData('brand', e.target.value); setData('vehicle_type_id', ''); setSelectedType(null); }}
                                     placeholder="Honda, Yamaha, Suzuki..."
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.brand
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                     required
                                 />
                                 {errors.brand && (
@@ -398,13 +479,13 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     type="text"
                                     name="model"
                                     value={data.model}
-                                    onChange={(e) => setData('model', e.target.value)}
+                                    onChange={(e) => { setData('model', e.target.value); setData('vehicle_type_id', ''); setSelectedType(null); }}
                                     placeholder="Vario, Beat, Scoopy..."
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.model
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                     required
                                 />
                                 {errors.model && (
@@ -427,11 +508,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     placeholder="2024"
                                     min="1900"
                                     max={new Date().getFullYear() + 1}
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.year
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 />
                                 {errors.year && (
                                     <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.year}</p>
@@ -448,11 +529,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     value={data.color}
                                     onChange={(e) => setData('color', e.target.value)}
                                     placeholder="Merah, Hitam, Putih..."
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.color
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 />
                                 {errors.color && (
                                     <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.color}</p>
@@ -482,11 +563,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     value={data.engine_type}
                                     onChange={(e) => setData('engine_type', e.target.value)}
                                     placeholder="4-Stroke, 2-Stroke..."
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.engine_type
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 />
                                 {errors.engine_type && (
                                     <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.engine_type}</p>
@@ -501,11 +582,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     name="transmission_type"
                                     value={data.transmission_type}
                                     onChange={(e) => setData('transmission_type', e.target.value)}
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.transmission_type
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 >
                                     <option value="">Pilih Transmisi</option>
                                     <option value="manual">Manual</option>
@@ -530,11 +611,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 onChange={(e) => setData('cylinder_volume', e.target.value)}
                                 placeholder="150"
                                 min="50"
-                                className={`w-full h-11 px-4 rounded-xl border ${
+                                className={`w-full h-11 px-4 rounded-lg border ${
                                     errors.cylinder_volume
                                         ? 'border-danger-500 focus:ring-danger-500/20'
                                         : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                             />
                             {errors.cylinder_volume && (
                                 <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.cylinder_volume}</p>
@@ -545,7 +626,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                     {/* Data STNK Section */}
                     <div className="space-y-4">
                         <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
-                            <div className="w-2 h-2 rounded-full bg-amber-500"></div>
+                            <div className="w-2 h-2 rounded-full bg-warning-500"></div>
                             <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
                                 Data STNK
                             </h4>
@@ -563,11 +644,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     value={data.chassis_number}
                                     onChange={(e) => setData('chassis_number', e.target.value)}
                                     placeholder="Nomor rangka kendaraan"
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.chassis_number
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 />
                                 {errors.chassis_number && (
                                     <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.chassis_number}</p>
@@ -584,11 +665,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     value={data.engine_number}
                                     onChange={(e) => setData('engine_number', e.target.value)}
                                     placeholder="Nomor mesin kendaraan"
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.engine_number
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 />
                                 {errors.engine_number && (
                                     <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.engine_number}</p>
@@ -610,11 +691,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     placeholder="2024"
                                     min="1900"
                                     max={new Date().getFullYear()}
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.manufacture_year
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 />
                                 {errors.manufacture_year && (
                                     <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.manufacture_year}</p>
@@ -631,11 +712,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     value={data.registration_number}
                                     onChange={(e) => setData('registration_number', e.target.value)}
                                     placeholder="Nomor STNK"
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.registration_number
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 />
                                 {errors.registration_number && (
                                     <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.registration_number}</p>
@@ -654,11 +735,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     name="registration_date"
                                     value={data.registration_date}
                                     onChange={(e) => setData('registration_date', e.target.value)}
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.registration_date
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 />
                                 {errors.registration_date && (
                                     <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.registration_date}</p>
@@ -674,11 +755,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     name="stnk_expiry_date"
                                     value={data.stnk_expiry_date}
                                     onChange={(e) => setData('stnk_expiry_date', e.target.value)}
-                                    className={`w-full h-11 px-4 rounded-xl border ${
+                                    className={`w-full h-11 px-4 rounded-lg border ${
                                         errors.stnk_expiry_date
                                             ? 'border-danger-500 focus:ring-danger-500/20'
                                             : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                    } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                                 />
                                 {errors.stnk_expiry_date && (
                                     <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.stnk_expiry_date}</p>
@@ -697,11 +778,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 value={data.previous_owner}
                                 onChange={(e) => setData('previous_owner', e.target.value)}
                                 placeholder="Nama pemilik sebelumnya (jika ada)"
-                                className={`w-full h-11 px-4 rounded-xl border ${
+                                className={`w-full h-11 px-4 rounded-lg border ${
                                     errors.previous_owner
                                         ? 'border-danger-500 focus:ring-danger-500/20'
                                         : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
+                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors`}
                             />
                             {errors.previous_owner && (
                                 <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.previous_owner}</p>
@@ -712,7 +793,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                     {/* Catatan Section */}
                     <div className="space-y-4">
                         <div className="flex items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
-                            <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                            <div className="w-2 h-2 rounded-full bg-primary-500"></div>
                             <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
                                 Catatan Tambahan
                             </h4>
@@ -729,11 +810,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 onChange={(e) => setData('notes', e.target.value)}
                                 placeholder="Catatan tambahan tentang kendaraan..."
                                 rows={3}
-                                className={`w-full px-4 py-3 rounded-xl border ${
+                                className={`w-full px-4 py-3 rounded-lg border ${
                                     errors.notes
                                         ? 'border-danger-500 focus:ring-danger-500/20'
                                         : 'border-slate-200 dark:border-slate-700 focus:ring-primary-500/20'
-                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all resize-none`}
+                                } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-colors resize-none`}
                             />
                             {errors.notes && (
                                 <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.notes}</p>
@@ -747,14 +828,14 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            className="flex-1 h-11 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="flex-1 h-11 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+                            className="flex-1 h-11 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
                         >
                             {processing ? (
                                 <>

@@ -33,35 +33,35 @@ export default function Modal({
             <Dialog
                 as="div"
                 id="modal"
-                className="fixed inset-0 flex items-start sm:items-center overflow-hidden px-4 py-10 sm:px-6 sm:py-12 z-50 transform transition-all print:hidden"
+                className="fixed inset-0 flex items-start sm:items-center overflow-hidden px-4 py-10 sm:px-6 sm:py-12 z-50 transition-[opacity,transform] print:hidden"
                 onClose={close}
             >
                 <Transition.Child
                     as={Fragment}
-                    enter="ease-out duration-300"
+                    enter="ease-out duration-200"
                     enterFrom="opacity-0"
                     enterTo="opacity-100"
-                    leave="ease-in duration-75"
+                    leave="ease-out duration-100"
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <div className="absolute inset-0 bg-slate-500/75" />
+                    <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]" />
                 </Transition.Child>
 
                 <Transition.Child
                     as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                    enter="ease-out duration-200"
+                    enterFrom="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-95"
                     enterTo="opacity-100 translate-y-0 sm:scale-100"
-                    leave="ease-in duration-200"
+                    leave="ease-out duration-150"
                     leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                    leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                    leaveTo="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-95"
                 >
                     <Dialog.Panel
-                        className={`mb-10 max-h-[calc(100vh-5rem)] w-full sm:mx-auto transform transition-all ${maxWidthClass} ${panelClassName ?? 'overflow-hidden bg-white dark:bg-slate-950 rounded-lg shadow-xl'}`}
+                        className={`mb-10 max-h-[calc(100vh-5rem)] w-full sm:mx-auto transition-[opacity,transform] ${maxWidthClass} ${panelClassName ?? 'overflow-hidden border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900 rounded-xl'}`}
                     >
                         {title ? (
-                            <Dialog.Title className={'border-b px-4 py-3 font-semibold text-base flex items-center gap-2 text-slate-700 dark:border-slate-900 dark:text-slate-300'}>
+                            <Dialog.Title className={'border-b border-slate-200 px-5 py-4 font-semibold tracking-tight text-base flex items-center gap-2 text-slate-900 dark:border-slate-800 dark:text-slate-50'}>
                                 {title}
                             </Dialog.Title>
                         ) : null}
