@@ -406,12 +406,12 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                         <table className="w-full text-sm">
                             <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
                                 <tr>
-                                    <th className="px-5 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Sumber</th>
-                                    <th className="px-5 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Pelanggan / Kendaraan</th>
-                                    <th className="px-5 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Item</th>
-                                    <th className="px-5 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Periode</th>
-                                    <th className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300">Status</th>
-                                    <th className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300">Aksi</th>
+                                    <th scope="col" className="px-5 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Sumber</th>
+                                    <th scope="col" className="px-5 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Pelanggan / Kendaraan</th>
+                                    <th scope="col" className="px-5 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Item</th>
+                                    <th scope="col" className="px-5 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Periode</th>
+                                    <th scope="col" className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300">Status</th>
+                                    <th scope="col" className="px-5 py-3 text-center font-bold text-slate-700 dark:text-slate-300">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

@@ -134,11 +134,11 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                             <table className="min-w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800">
-                                        <th className="py-3 pr-4">Pelanggan</th>
-                                        <th className="py-3 pr-4">Jadwal</th>
-                                        <th className="py-3 pr-4">Kendaraan</th>
-                                        <th className="py-3 pr-4">Status</th>
-                                        <th className="py-3 pr-4">Aksi</th>
+                                        <th scope="col" className="py-3 pr-4">Pelanggan</th>
+                                        <th scope="col" className="py-3 pr-4">Jadwal</th>
+                                        <th scope="col" className="py-3 pr-4">Kendaraan</th>
+                                        <th scope="col" className="py-3 pr-4">Status</th>
+                                        <th scope="col" className="py-3 pr-4">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -253,7 +253,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                             value={customerFilter}
                                             onChange={(event) => setCustomerFilter(event.target.value)}
                                             placeholder="Cari pelanggan atau nomor"
-                                            className="w-full border-0 bg-transparent p-0 text-sm outline-none placeholder:text-slate-400"
+                                            className="w-full border-0 bg-transparent p-0 text-sm outline-none placeholder:text-slate-500"
                                         />
                                     </div>
 

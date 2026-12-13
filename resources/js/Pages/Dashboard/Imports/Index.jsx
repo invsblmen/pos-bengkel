@@ -312,8 +312,8 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                                 <table className="min-w-full text-sm">
                                     <thead className="bg-slate-50 dark:bg-slate-800">
                                         <tr>
-                                            <th className="px-3 py-2 text-left font-semibold">Baris</th>
-                                            <th className="px-3 py-2 text-left font-semibold">Pesan Error</th>
+                                            <th scope="col" className="px-3 py-2 text-left font-semibold">Baris</th>
+                                            <th scope="col" className="px-3 py-2 text-left font-semibold">Pesan Error</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -382,8 +382,8 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                                                 <table className="min-w-full text-sm">
                                                     <thead className="bg-slate-50/80 dark:bg-slate-800/80">
                                                         <tr>
-                                                            <th className="px-3 py-2 text-left font-semibold">Baris</th>
-                                                            <th className="px-3 py-2 text-left font-semibold">Pesan Error</th>
+                                                            <th scope="col" className="px-3 py-2 text-left font-semibold">Baris</th>
+                                                            <th scope="col" className="px-3 py-2 text-left font-semibold">Pesan Error</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>

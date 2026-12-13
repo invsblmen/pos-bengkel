@@ -83,7 +83,7 @@ export default function Create() {
                                 {/* Name */}
                                 <div className="md:col-span-2">
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Nama Supplier <span className="text-danger-500">*</span>
+                                        Nama Supplier <span className="text-danger-600 dark:text-danger-400">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -98,7 +98,7 @@ export default function Create() {
                                         required
                                     />
                                     {errors.name && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.name}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.name}</p>
                                     )}
                                 </div>
 
@@ -115,7 +115,7 @@ export default function Create() {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.email && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.email}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.email}</p>
                                     )}
                                 </div>
 
@@ -132,7 +132,7 @@ export default function Create() {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.contact_person && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.contact_person}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.contact_person}</p>
                                     )}
                                 </div>
                             </div>
@@ -169,7 +169,7 @@ export default function Create() {
                                     className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                 />
                                 {errors.phone && (
-                                    <p className="mt-1.5 text-xs text-danger-500">{errors.phone}</p>
+                                    <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.phone}</p>
                                 )}
                             </div>
                         </div>
@@ -201,7 +201,7 @@ export default function Create() {
                                 className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all resize-none"
                             />
                             {errors.address && (
-                                <p className="mt-1.5 text-xs text-danger-500">{errors.address}</p>
+                                <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.address}</p>
                             )}
                         </div>
                     </div>

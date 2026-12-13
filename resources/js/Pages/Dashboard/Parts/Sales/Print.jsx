@@ -189,15 +189,15 @@ export default function Print({ sale, businessProfile }) {
 
                             <div className="grid md:grid-cols-3 print:grid-cols-3 gap-6 px-6 py-6 border-b border-slate-100 dark:border-slate-800 print:gap-3 print:px-4 print:py-2">
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 print:mb-1">Pelanggan</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 print:mb-1">Pelanggan</p>
                                     <p className="text-base font-semibold text-slate-900 dark:text-white print:text-sm">{sale?.customer?.name || '-'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 print:mb-1">Kasir</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 print:mb-1">Kasir</p>
                                     <p className="text-base font-semibold text-slate-900 dark:text-white print:text-sm">{sale?.creator?.name || '-'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 print:mb-1">Status Penjualan</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 print:mb-1">Status Penjualan</p>
                                     <p className="text-base font-semibold text-slate-900 dark:text-white print:text-sm">{saleStatusLabel}</p>
                                 </div>
                             </div>
@@ -206,10 +206,10 @@ export default function Print({ sale, businessProfile }) {
                                 <table className="w-full text-sm print:text-xs">
                                     <thead>
                                         <tr className="border-b border-slate-100 dark:border-slate-800">
-                                            <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 print:pb-2">Item</th>
-                                            <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 print:pb-2">Harga</th>
-                                            <th className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 print:pb-2">Qty</th>
-                                            <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 print:pb-2">Subtotal</th>
+                                            <th scope="col" className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 print:pb-2">Item</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 print:pb-2">Harga</th>
+                                            <th scope="col" className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 print:pb-2">Qty</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 print:pb-2">Subtotal</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

@@ -33,7 +33,7 @@ export default function Create({ type, parts, suppliers }) {
                     Kembali ke History Sparepart
                 </Link>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    {type === 'in' ? <IconArrowUp size={28} className="text-primary-500" /> : <IconArrowDown size={28} className="text-danger-500" />}
+                    {type === 'in' ? <IconArrowUp size={28} className="text-primary-500" /> : <IconArrowDown size={28} className="text-danger-600 dark:text-danger-400" />}
                     {type === 'in' ? 'Sparepart Masuk' : 'Sparepart Keluar'}
                 </h1>
             </div>

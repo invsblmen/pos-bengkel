@@ -89,7 +89,7 @@ export default function OdometerCheckInModal({
                     {/* Odometer */}
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            Odometer (Km) <span className="text-danger-500">*</span>
+                            Odometer (Km) <span className="text-danger-600 dark:text-danger-400">*</span>
                         </label>
                         <input
                             type="number"

@@ -297,9 +297,9 @@ export default function Index({ appointments }) {
                                         <table className="w-full">
                                             <thead className="bg-slate-50 dark:bg-slate-800/50">
                                                     <tr key={apt.id} className="border-b border-slate-100 dark:border-slate-800">
-                                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Mekanik</th>
-                                                    <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Status</th>
-                                                    <th className="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Aksi</th>
+                                                    <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Mekanik</th>
+                                                    <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Status</th>
+                                                    <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Aksi</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -317,7 +317,7 @@ export default function Index({ appointments }) {
                                                                     <IconClock size={14} className="text-slate-400" />
                                                                     <span>{toDisplayTime(apt.scheduled_at) || '00:00'}</span>
                                                                     {isPast && apt.status !== 'completed' && apt.status !== 'cancelled' && (
-                                                                        <span className="ml-1 text-danger-500">Lewat waktu</span>
+                                                                        <span className="ml-1 text-danger-600 dark:text-danger-400">Lewat waktu</span>
                                                                     )}
                                                                 </div>
                                                             </td>

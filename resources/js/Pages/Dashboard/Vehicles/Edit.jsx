@@ -147,7 +147,7 @@ export default function Edit({ vehicle, customers }) {
                                 {/* Plate Number */}
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Nomor Plat <span className="text-danger-500">*</span>
+                                        Nomor Plat <span className="text-danger-600 dark:text-danger-400">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -166,7 +166,7 @@ export default function Edit({ vehicle, customers }) {
                                         required
                                     />
                                     {errors.plate_number ? (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.plate_number}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.plate_number}</p>
                                     ) : (
                                         <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                                             Hanya huruf dan angka (tanpa spasi)
@@ -177,7 +177,7 @@ export default function Edit({ vehicle, customers }) {
                                 {/* Brand */}
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Merek <span className="text-danger-500">*</span>
+                                        Merek <span className="text-danger-600 dark:text-danger-400">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -192,14 +192,14 @@ export default function Edit({ vehicle, customers }) {
                                         required
                                     />
                                     {errors.brand && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.brand}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.brand}</p>
                                     )}
                                 </div>
 
                                 {/* Model */}
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Model <span className="text-danger-500">*</span>
+                                        Model <span className="text-danger-600 dark:text-danger-400">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -214,7 +214,7 @@ export default function Edit({ vehicle, customers }) {
                                         required
                                     />
                                     {errors.model && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.model}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.model}</p>
                                     )}
                                 </div>
 
@@ -233,7 +233,7 @@ export default function Edit({ vehicle, customers }) {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.year && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.year}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.year}</p>
                                     )}
                                 </div>
 
@@ -250,7 +250,7 @@ export default function Edit({ vehicle, customers }) {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.color && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.color}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.color}</p>
                                     )}
                                 </div>
                             </div>
@@ -289,7 +289,7 @@ export default function Edit({ vehicle, customers }) {
                                     className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                 />
                                 {errors.engine_type && (
-                                    <p className="mt-1.5 text-xs text-danger-500">{errors.engine_type}</p>
+                                    <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.engine_type}</p>
                                 )}
                             </div>
 
@@ -309,7 +309,7 @@ export default function Edit({ vehicle, customers }) {
                                     <option value="semi-automatic">Semi-Automatic</option>
                                 </select>
                                 {errors.transmission_type && (
-                                    <p className="mt-1.5 text-xs text-danger-500">{errors.transmission_type}</p>
+                                    <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.transmission_type}</p>
                                 )}
                             </div>
 
@@ -327,7 +327,7 @@ export default function Edit({ vehicle, customers }) {
                                     className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                 />
                                 {errors.cylinder_volume && (
-                                    <p className="mt-1.5 text-xs text-danger-500">{errors.cylinder_volume}</p>
+                                    <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.cylinder_volume}</p>
                                 )}
                             </div>
                             </div>
@@ -366,7 +366,7 @@ export default function Edit({ vehicle, customers }) {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.chassis_number && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.chassis_number}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.chassis_number}</p>
                                     )}
                                 </div>
 
@@ -383,7 +383,7 @@ export default function Edit({ vehicle, customers }) {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.engine_number && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.engine_number}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.engine_number}</p>
                                     )}
                                 </div>
 
@@ -402,7 +402,7 @@ export default function Edit({ vehicle, customers }) {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.manufacture_year && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.manufacture_year}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.manufacture_year}</p>
                                     )}
                                 </div>
 
@@ -419,7 +419,7 @@ export default function Edit({ vehicle, customers }) {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.registration_number && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.registration_number}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.registration_number}</p>
                                     )}
                                 </div>
 
@@ -435,7 +435,7 @@ export default function Edit({ vehicle, customers }) {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.registration_date && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.registration_date}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.registration_date}</p>
                                     )}
                                 </div>
 
@@ -451,7 +451,7 @@ export default function Edit({ vehicle, customers }) {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.stnk_expiry_date && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.stnk_expiry_date}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.stnk_expiry_date}</p>
                                     )}
                                 </div>
 
@@ -468,7 +468,7 @@ export default function Edit({ vehicle, customers }) {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                     {errors.previous_owner && (
-                                        <p className="mt-1.5 text-xs text-danger-500">{errors.previous_owner}</p>
+                                        <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.previous_owner}</p>
                                     )}
                                 </div>
                             </div>
@@ -539,13 +539,13 @@ export default function Edit({ vehicle, customers }) {
                             )}
 
                             {data.features.length === 0 && (
-                                <p className="text-sm text-slate-400 dark:text-slate-500 italic">
+                                <p className="text-sm text-slate-500 dark:text-slate-400 italic">
                                     Belum ada fitur ditambahkan
                                 </p>
                             )}
 
                             {errors.features && (
-                                <p className="mt-2 text-xs text-danger-500">{errors.features}</p>
+                                <p className="mt-2 text-xs text-danger-600 dark:text-danger-400">{errors.features}</p>
                             )}
                         </div>
                     </div>
@@ -576,7 +576,7 @@ export default function Edit({ vehicle, customers }) {
                                 className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all resize-none"
                             />
                             {errors.notes && (
-                                <p className="mt-1.5 text-xs text-danger-500">{errors.notes}</p>
+                                <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.notes}</p>
                             )}
                         </div>
                     </div>

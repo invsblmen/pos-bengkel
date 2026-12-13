@@ -129,34 +129,34 @@ export default function LowStock({ alerts, filters }) {
                         <table className="w-full">
                             <thead>
                                 <tr className="border-b border-slate-100 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
-                                    <th className="px-4 py-4">No</th>
-                                    <th className="px-4 py-4">
+                                    <th scope="col" className="px-4 py-4">No</th>
+                                    <th scope="col" className="px-4 py-4">
                                         <button onClick={() => handleSort('name')} className="flex items-center gap-2 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                                             Nama Part {getSortIcon('name')}
                                         </button>
                                     </th>
-                                    <th className="px-4 py-4">
+                                    <th scope="col" className="px-4 py-4">
                                         <button onClick={() => handleSort('part_number')} className="flex items-center gap-2 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                                             Kode {getSortIcon('part_number')}
                                         </button>
                                     </th>
-                                    <th className="px-4 py-4">
+                                    <th scope="col" className="px-4 py-4">
                                         <button onClick={() => handleSort('rack_location')} className="flex items-center gap-2 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                                             Lokasi Rak {getSortIcon('rack_location')}
                                         </button>
                                     </th>
-                                    <th className="px-4 py-4 text-center">
+                                    <th scope="col" className="px-4 py-4 text-center">
                                         <button onClick={() => handleSort('current_stock')} className="flex items-center justify-center gap-2 w-full hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                                             Stok {getSortIcon('current_stock')}
                                         </button>
                                     </th>
-                                    <th className="px-4 py-4 text-center">
+                                    <th scope="col" className="px-4 py-4 text-center">
                                         <button onClick={() => handleSort('minimal_stock')} className="flex items-center justify-center gap-2 w-full hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                                             Min. Stok {getSortIcon('minimal_stock')}
                                         </button>
                                     </th>
-                                    <th className="px-4 py-4">Supplier</th>
-                                    <th className="px-4 py-4 text-center">Aksi</th>
+                                    <th scope="col" className="px-4 py-4">Supplier</th>
+                                    <th scope="col" className="px-4 py-4 text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

@@ -264,15 +264,15 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
                             <table className="w-full text-sm">
                                 <thead className="border-b">
                                     <tr>
-                                        <th className="px-3 py-3 text-left font-semibold">Waktu</th>
-                                        <th className="px-3 py-3 text-left font-semibold">Sumber</th>
-                                        <th className="px-3 py-3 text-left font-semibold">Referensi</th>
-                                        <th className="px-3 py-3 text-left font-semibold">Keterangan</th>
-                                        <th className="px-3 py-3 text-center font-semibold">Arus</th>
-                                        <th className="px-3 py-3 text-right font-semibold">Nominal</th>
-                                        <th className="px-3 py-3 text-left font-semibold">Status</th>
-                                        <th className="px-3 py-3 text-right font-semibold">Saldo</th>
-                                        <th className="px-3 py-3 text-right font-semibold">Aksi</th>
+                                        <th scope="col" className="px-3 py-3 text-left font-semibold">Waktu</th>
+                                        <th scope="col" className="px-3 py-3 text-left font-semibold">Sumber</th>
+                                        <th scope="col" className="px-3 py-3 text-left font-semibold">Referensi</th>
+                                        <th scope="col" className="px-3 py-3 text-left font-semibold">Keterangan</th>
+                                        <th scope="col" className="px-3 py-3 text-center font-semibold">Arus</th>
+                                        <th scope="col" className="px-3 py-3 text-right font-semibold">Nominal</th>
+                                        <th scope="col" className="px-3 py-3 text-left font-semibold">Status</th>
+                                        <th scope="col" className="px-3 py-3 text-right font-semibold">Saldo</th>
+                                        <th scope="col" className="px-3 py-3 text-right font-semibold">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">

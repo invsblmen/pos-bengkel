@@ -35,7 +35,7 @@ function EmptyState({ hasFilters, onReset }) {
     return (
         <div className="py-16 text-center">
             <div className="inline-flex h-20 w-20 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-700 mb-4">
-                <IconCar size={40} className="text-slate-400 dark:text-slate-500" />
+                <IconCar size={40} className="text-slate-500 dark:text-slate-400" />
             </div>
             <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-100">Belum ada kendaraan</h3>
             <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
@@ -330,12 +330,12 @@ export default function Index({ vehicles, filters, stats }) {
                                     <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
                                         <thead className="bg-slate-50 dark:bg-slate-800/70">
                                             <tr>
-                                                <th className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500 dark:text-slate-300"><button onClick={() => handleSort('plate_number')} className="flex items-center gap-1.5 hover:text-primary-600 dark:hover:text-primary-400">No. Plat {getSortIcon('plate_number')}</button></th>
-                                                <th className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500 dark:text-slate-300"><button onClick={() => handleSort('brand')} className="flex items-center gap-1.5 hover:text-primary-600 dark:hover:text-primary-400">Kendaraan {getSortIcon('brand')}</button></th>
-                                                <th className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Pemilik</th>
-                                                <th className="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500 dark:text-slate-300"><button onClick={() => handleSort('year')} className="flex items-center justify-center gap-1.5 w-full hover:text-primary-600 dark:hover:text-primary-400">Spesifikasi {getSortIcon('year')}</button></th>
-                                                <th className="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Service Terakhir</th>
-                                                <th className="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Aksi</th>
+                                                <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500 dark:text-slate-300"><button onClick={() => handleSort('plate_number')} className="flex items-center gap-1.5 hover:text-primary-600 dark:hover:text-primary-400">No. Plat {getSortIcon('plate_number')}</button></th>
+                                                <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500 dark:text-slate-300"><button onClick={() => handleSort('brand')} className="flex items-center gap-1.5 hover:text-primary-600 dark:hover:text-primary-400">Kendaraan {getSortIcon('brand')}</button></th>
+                                                <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Pemilik</th>
+                                                <th scope="col" className="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500 dark:text-slate-300"><button onClick={() => handleSort('year')} className="flex items-center justify-center gap-1.5 w-full hover:text-primary-600 dark:hover:text-primary-400">Spesifikasi {getSortIcon('year')}</button></th>
+                                                <th scope="col" className="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Service Terakhir</th>
+                                                <th scope="col" className="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

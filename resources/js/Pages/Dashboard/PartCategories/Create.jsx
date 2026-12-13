@@ -151,7 +151,7 @@ function Create({ auth, parentCategories = [] }) {
                                         errors.description
                                             ? 'border-red-500 focus:ring-red-200'
                                             : 'border-slate-200 dark:border-slate-700'
-                                    } bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400`}
+                                    } bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-500`}
                                     placeholder="Deskripsi singkat tentang kategori ini..."
                                 />
                                 {errors.description && (

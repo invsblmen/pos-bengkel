@@ -125,11 +125,11 @@ export default function Overview({ summary = {}, monitoring = {}, recentFailed =
                     <table className="w-full min-w-[720px] text-sm">
                         <thead className="bg-slate-50 border-y border-slate-200">
                             <tr>
-                                <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Waktu</th>
-                                <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Event</th>
-                                <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Nomor</th>
-                                <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Error</th>
-                                <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Aksi</th>
+                                <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Waktu</th>
+                                <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Event</th>
+                                <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Nomor</th>
+                                <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Error</th>
+                                <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>

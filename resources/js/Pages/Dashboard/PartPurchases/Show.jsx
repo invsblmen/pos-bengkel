@@ -404,13 +404,13 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 <table className="w-full">
                                     <thead>
                                         <tr className="border-b border-slate-100 dark:border-slate-800">
-                                            <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">No</th>
-                                            <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Part</th>
-                                            <th className="px-6 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Qty</th>
-                                            <th className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Harga Satuan</th>
-                                            <th className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Subtotal</th>
-                                            <th className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Diskon</th>
-                                            <th className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total</th>
+                                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">No</th>
+                                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Part</th>
+                                            <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Qty</th>
+                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Harga Satuan</th>
+                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Subtotal</th>
+                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Diskon</th>
+                                            <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -671,11 +671,11 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b border-slate-100">
-                                            <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Part</th>
-                                            <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Harga</th>
-                                            <th className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-400">Qty</th>
-                                            <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Diskon</th>
-                                            <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Total</th>
+                                            <th scope="col" className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Part</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Harga</th>
+                                            <th scope="col" className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-400">Qty</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Diskon</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Total</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">

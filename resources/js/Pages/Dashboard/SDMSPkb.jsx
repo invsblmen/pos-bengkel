@@ -248,11 +248,11 @@ export default function SDMSPkb({ sdms }) {
                                     <table className="w-full text-left text-sm">
                                         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                                             <tr>
-                                                <th className="px-4 py-3">No PKB</th>
-                                                <th className="px-4 py-3">Customer / Vehicle</th>
-                                                <th className="px-4 py-3">Tanggal</th>
-                                                <th className="px-4 py-3">Status</th>
-                                                <th className="px-4 py-3 text-right">Aksi</th>
+                                                <th scope="col" className="px-4 py-3">No PKB</th>
+                                                <th scope="col" className="px-4 py-3">Customer / Vehicle</th>
+                                                <th scope="col" className="px-4 py-3">Tanggal</th>
+                                                <th scope="col" className="px-4 py-3">Status</th>
+                                                <th scope="col" className="px-4 py-3 text-right">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-950">

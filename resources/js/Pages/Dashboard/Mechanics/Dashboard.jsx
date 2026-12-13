@@ -99,31 +99,31 @@ export default function MechanicDashboard({ mechanics, summary }) {
                             <table className="w-full text-sm">
                                 <thead className="border-b">
                                     <tr>
-                                        <th className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
                                             Nama
                                         </th>
-                                        <th className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
                                             Spesialisasi
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Total Pesanan
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Selesai
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Menunggu
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Sedang Berjalan
                                         </th>
-                                        <th className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
                                             Penghasilan
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Tingkat Selesai
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Aksi
                                         </th>
                                     </tr>

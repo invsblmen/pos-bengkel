@@ -153,7 +153,7 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                             Nama Kategori{" "}
-                            <span className="text-danger-500">*</span>
+                            <span className="text-danger-600 dark:text-danger-400">*</span>
                         </label>
                         <input
                             type="text"
@@ -169,7 +169,7 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
                             autoFocus
                         />
                         {errors.name && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.name}
                             </p>
                         )}
@@ -193,7 +193,7 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
                             } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all resize-none`}
                         />
                         {errors.description && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.description}
                             </p>
                         )}

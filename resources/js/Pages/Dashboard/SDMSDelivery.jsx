@@ -476,11 +476,11 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                     <table className="w-full text-left text-sm">
                                         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                                             <tr>
-                                                <th className="px-4 py-3">Nomor INV</th>
-                                                <th className="px-4 py-3">Nomor PS</th>
-                                                <th className="px-4 py-3">Tanggal</th>
-                                                <th className="px-4 py-3">Status</th>
-                                                <th className="px-4 py-3 text-right">Aksi</th>
+                                                <th scope="col" className="px-4 py-3">Nomor INV</th>
+                                                <th scope="col" className="px-4 py-3">Nomor PS</th>
+                                                <th scope="col" className="px-4 py-3">Tanggal</th>
+                                                <th scope="col" className="px-4 py-3">Status</th>
+                                                <th scope="col" className="px-4 py-3 text-right">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-950">
@@ -643,12 +643,12 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                                     <table className="w-full text-left text-sm">
                                                         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                                                             <tr>
-                                                                <th className="px-4 py-3">Part No</th>
-                                                                <th className="px-4 py-3">Nama</th>
-                                                                <th className="px-4 py-3 text-right">Qty</th>
-                                                                <th className="px-4 py-3 text-right">Harga</th>
-                                                                <th className="px-4 py-3 text-right">Disc Satuan</th>
-                                                                <th className="px-4 py-3 text-right">Subtotal</th>
+                                                                <th scope="col" className="px-4 py-3">Part No</th>
+                                                                <th scope="col" className="px-4 py-3">Nama</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Qty</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Harga</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Disc Satuan</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Subtotal</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-950">

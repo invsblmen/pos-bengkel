@@ -91,7 +91,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                             ))}
                         </select>
                         {errors?.default_gateway && (
-                            <small className="text-xs text-danger-500 mt-1">
+                            <small className="text-xs text-danger-600 dark:text-danger-400 mt-1">
                                 {errors.default_gateway}
                             </small>
                         )}

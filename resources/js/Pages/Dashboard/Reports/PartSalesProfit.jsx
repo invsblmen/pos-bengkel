@@ -250,10 +250,10 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-slate-200 dark:border-slate-700">
-                                        <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Part</th>
-                                        <th className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Qty Terjual</th>
-                                        <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Profit</th>
-                                        <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Avg Margin</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Part</th>
+                                        <th scope="col" className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Qty Terjual</th>
+                                        <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Profit</th>
+                                        <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Avg Margin</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -287,13 +287,13 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-700">
-                                    <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Invoice</th>
-                                    <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Tanggal</th>
-                                    <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Kasir</th>
-                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Modal</th>
-                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Revenue</th>
-                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Profit</th>
-                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Margin</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Invoice</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Tanggal</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Kasir</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Modal</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Revenue</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Profit</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Margin</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -390,13 +390,13 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-700">
-                                    <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Supplier</th>
-                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Revenue</th>
-                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Cost</th>
-                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Profit</th>
-                                    <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Margin %</th>
-                                    <th className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Sales Count</th>
-                                    <th className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Items Sold</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Supplier</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Revenue</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Cost</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Total Profit</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Margin %</th>
+                                    <th scope="col" className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Sales Count</th>
+                                    <th scope="col" className="px-4 py-3 text-center font-semibold text-slate-700 dark:text-slate-300">Items Sold</th>
                                 </tr>
                             </thead>
                             <tbody>

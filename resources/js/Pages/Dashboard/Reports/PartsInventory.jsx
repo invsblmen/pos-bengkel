@@ -111,25 +111,25 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                             <table className="w-full text-sm">
                                 <thead className="border-b">
                                     <tr>
-                                        <th className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
                                             Nama Sparepart
                                         </th>
-                                        <th className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
                                             Kategori
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Stok
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Level Reorder
                                         </th>
-                                        <th className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
                                             Harga Satuan
                                         </th>
-                                        <th className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
                                             Nilai Stok
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Status
                                         </th>
                                     </tr>

@@ -4,6 +4,7 @@ import Pagination from '@/Components/Dashboard/Pagination';
 import Button from '@/Components/Dashboard/Button';
 import Search from '@/Components/Dashboard/Search';
 import Modal from '@/Components/Dashboard/Modal';
+import Table from '@/Components/Dashboard/Table';
 import {
     IconDatabaseOff,
     IconCirclePlus,
@@ -142,43 +143,41 @@ export default function Index({ mechanics, filters }) {
                             </div>
                         ) : (
                             <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                <div className="overflow-x-auto">
-                                    <table className="w-full">
-                                        <thead>
-                                            <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                                                <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">No</th>
-                                                <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Nama</th>
-                                                <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kontak</th>
-                                                <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">No. Pegawai</th>
-                                                <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tarif/Jam</th>
-                                                <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Komisi</th>
-                                                <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Catatan</th>
-                                                <th className="px-4 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Aksi</th>
+                                <Table>
+                                        <Table.Thead>
+                                            <tr>
+                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">No</Table.Th>
+                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Nama</Table.Th>
+                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Kontak</Table.Th>
+                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">No. Pegawai</Table.Th>
+                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Tarif/Jam</Table.Th>
+                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Komisi</Table.Th>
+                                                <Table.Th className="text-left text-xs font-semibold uppercase tracking-wider">Catatan</Table.Th>
+                                                <Table.Th className="text-right text-xs font-semibold uppercase tracking-wider">Aksi</Table.Th>
                                             </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                        </Table.Thead>
+                                        <Table.Tbody>
                                             {liveItems.map((m, idx) => (
                                                 <tr key={m.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">{idx + 1 + ((mechanics.current_page || 1) - 1) * (mechanics.per_page || mechanics.data.length)}</td>
-                                                    <td className="px-4 py-4 text-sm font-semibold text-slate-900 dark:text-white">{m.name}</td>
-                                                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">{m.phone || '-'}</td>
-                                                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">{m.employee_number || '-'}</td>
-                                                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">Rp {(m.hourly_rate || 0).toLocaleString('id-ID')}</td>
-                                                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">{Number(m.commission_percentage || 0).toLocaleString('id-ID')}%</td>
-                                                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">{m.notes || '-'}</td>
-                                                    <td className="px-4 py-4 text-right">
+                                                    <Table.Td>{idx + 1 + ((mechanics.current_page || 1) - 1) * (mechanics.per_page || mechanics.data.length)}</Table.Td>
+                                                    <Table.Td className="font-semibold text-slate-900 dark:text-white">{m.name}</Table.Td>
+                                                    <Table.Td>{m.phone || '-'}</Table.Td>
+                                                    <Table.Td>{m.employee_number || '-'}</Table.Td>
+                                                    <Table.Td>Rp {(m.hourly_rate || 0).toLocaleString('id-ID')}</Table.Td>
+                                                    <Table.Td>{Number(m.commission_percentage || 0).toLocaleString('id-ID')}%</Table.Td>
+                                                    <Table.Td>{m.notes || '-'}</Table.Td>
+                                                    <Table.Td className="text-right">
                                                         <div className="flex items-center justify-end gap-2">
                                                             <button onClick={() => openEdit(m)} className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium text-primary-700 bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:text-primary-200 dark:hover:bg-primary-900/50 transition-colors">
                                                                 <IconPencilCog size={14} className="mr-1" /> Edit
                                                             </button>
                                                             <Button type="delete" icon={<IconTrash size={14} />} className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-medium text-danger-700 bg-danger-50 hover:bg-danger-100 dark:bg-danger-900/30 dark:text-danger-300 dark:hover:bg-danger-900/50" url={route('mechanics.destroy', m.id)} label="Hapus" />
                                                         </div>
-                                                    </td>
+                                                    </Table.Td>
                                                 </tr>
                                             ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                        </Table.Tbody>
+                                </Table>
                             </div>
                         )}
                     </>

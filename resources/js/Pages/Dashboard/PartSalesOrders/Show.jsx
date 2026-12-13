@@ -78,10 +78,10 @@ export default function Show({ order }) {
                         <table className="w-full">
                             <thead>
                                 <tr className="border-b">
-                                    <th className="text-left py-2 font-medium text-sm">Part Name</th>
-                                    <th className="text-center py-2 font-medium text-sm">Qty</th>
-                                    <th className="text-right py-2 font-medium text-sm">Unit Price</th>
-                                    <th className="text-right py-2 font-medium text-sm">Subtotal</th>
+                                    <th scope="col" className="text-left py-2 font-medium text-sm">Part Name</th>
+                                    <th scope="col" className="text-center py-2 font-medium text-sm">Qty</th>
+                                    <th scope="col" className="text-right py-2 font-medium text-sm">Unit Price</th>
+                                    <th scope="col" className="text-right py-2 font-medium text-sm">Subtotal</th>
                                 </tr>
                             </thead>
                             <tbody>

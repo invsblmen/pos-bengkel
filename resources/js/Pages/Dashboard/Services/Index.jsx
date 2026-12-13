@@ -392,7 +392,7 @@ function Index({ services, categories = [] }) {
 
         const html = `
 <table>
-    <thead><tr>${header.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+    <thead><tr>${header.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
     <tbody>${tableRows}</tbody>
 </table>`;
 
@@ -591,15 +591,15 @@ function Index({ services, categories = [] }) {
                                 <table className="w-full">
                                     <thead>
                                         <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                                            <th className="px-4 py-4 text-left"><input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAllVisible} className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500" /></th>
-                                            <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">No</th>
-                                            <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Nama Layanan</th>
-                                            <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kategori</th>
-                                            <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Harga</th>
-                                            <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Durasi</th>
-                                            <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kompleksitas</th>
-                                            <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
-                                            <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Aksi</th>
+                                            <th scope="col" className="px-4 py-4 text-left"><input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAllVisible} className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500" /></th>
+                                            <th scope="col" className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">No</th>
+                                            <th scope="col" className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Nama Layanan</th>
+                                            <th scope="col" className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kategori</th>
+                                            <th scope="col" className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Harga</th>
+                                            <th scope="col" className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Durasi</th>
+                                            <th scope="col" className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kompleksitas</th>
+                                            <th scope="col" className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
+                                            <th scope="col" className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -621,7 +621,7 @@ function Index({ services, categories = [] }) {
                                                     <td className="px-4 py-4">
                                                         <div className="text-sm font-semibold text-slate-900 dark:text-white">{service.name}</div>
                                                         {service.description && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">{service.description}</div>}
-                                                        <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Kode: {service.code || `SVC-${service.id}`}</div>
+                                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Kode: {service.code || `SVC-${service.id}`}</div>
                                                     </td>
                                                     <td className="px-4 py-4 whitespace-nowrap">
                                                         <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-400 rounded-full">

@@ -131,7 +131,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                             Nama Supplier{" "}
-                            <span className="text-danger-500">*</span>
+                            <span className="text-danger-600 dark:text-danger-400">*</span>
                         </label>
                         <input
                             type="text"
@@ -147,7 +147,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
                             autoFocus
                         />
                         {errors.name && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.name}
                             </p>
                         )}
@@ -171,7 +171,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
                             } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                         />
                         {errors.contact_person && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.contact_person}
                             </p>
                         )}
@@ -195,7 +195,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
                             } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                         />
                         {errors.phone && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.phone}
                             </p>
                         )}
@@ -219,7 +219,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
                             } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                         />
                         {errors.email && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.email}
                             </p>
                         )}
@@ -243,7 +243,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
                             } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all resize-none`}
                         />
                         {errors.address && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.address}
                             </p>
                         )}

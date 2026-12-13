@@ -418,7 +418,7 @@ export default function Index({ customers }) {
                     <div className="w-20 h-20 rounded-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center mb-6 shadow-lg">
                         <IconDatabaseOff
                             size={40}
-                            className="text-slate-400 dark:text-slate-500"
+                            className="text-slate-500 dark:text-slate-400"
                             strokeWidth={1.5}
                         />
                     </div>

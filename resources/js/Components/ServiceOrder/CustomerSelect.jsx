@@ -128,7 +128,7 @@ export default function CustomerSelect({
                                     </p>
                                 </>
                             ) : (
-                                <p className="text-sm text-slate-400 dark:text-slate-500">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     {placeholder}
                                 </p>
                             )}
@@ -169,8 +169,8 @@ export default function CustomerSelect({
                                         onClear();
                                     }}
                                     className="h-12 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
-                                        text-slate-500 hover:bg-danger-50 hover:border-danger-300 hover:text-danger-600
-                                        dark:hover:bg-danger-950/30 dark:hover:border-danger-700 dark:hover:text-danger-500
+                                        text-slate-500 hover:bg-danger-50 hover:border-danger-300 hover:text-danger-600 dark:text-danger-400
+                                        dark:hover:bg-danger-950/30 dark:hover:border-danger-700 dark:hover:text-danger-600
                                         flex items-center gap-2 transition-colors"
                                     title="Batalkan pilihan pelanggan"
                                 >
@@ -229,7 +229,7 @@ export default function CustomerSelect({
 
                 {/* Error Message */}
                 {error && (
-                    <p className="mt-1 text-xs text-danger-500">{error}</p>
+                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{error}</p>
                 )}
 
                 {/* Dropdown */}
@@ -248,7 +248,7 @@ export default function CustomerSelect({
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Cari nama, telepon, atau email..."
-                                    className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                    className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                 />
                             </div>
                         </div>
@@ -312,7 +312,7 @@ export default function CustomerSelect({
                                     ))}
                                 </ul>
                             ) : (
-                                <div className="py-8 text-center text-slate-400 dark:text-slate-500">
+                                <div className="py-8 text-center text-slate-500 dark:text-slate-400">
                                     <IconUser
                                         size={24}
                                         className="mx-auto mb-2 opacity-50"

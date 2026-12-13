@@ -211,7 +211,7 @@ export default function QuickCreatePartModal({
                                     placeholder="Contoh: Oli Mesin"
                                     className={`w-full rounded-xl border ${
                                         errors.name ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
-                                    } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 dark:focus:border-primary-500`}
+                                    } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 dark:focus:border-primary-500`}
                                     autoFocus
                                 />
                                 {errors.name && (
@@ -234,7 +234,7 @@ export default function QuickCreatePartModal({
                                         placeholder="SCAN-001"
                                         className={`w-full rounded-xl border ${
                                             errors.barcode ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
-                                        } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
+                                        } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
                                     />
                                     {errors.barcode && (
                                         <p className="mt-1 text-xs text-red-600 dark:text-red-400">
@@ -255,7 +255,7 @@ export default function QuickCreatePartModal({
                                         placeholder="PRT-001"
                                         className={`w-full rounded-xl border ${
                                             errors.part_number ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
-                                        } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
+                                        } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
                                     />
                                     <button
                                         type="button"
@@ -322,7 +322,7 @@ export default function QuickCreatePartModal({
                                     placeholder="A-1-2 / Rak 1"
                                     className={`w-full rounded-xl border ${
                                         errors.rack_location ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
-                                    } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
+                                    } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
                                 />
                                 {errors.rack_location && (
                                     <p className="mt-1 text-xs text-red-600 dark:text-red-400">
@@ -351,7 +351,7 @@ export default function QuickCreatePartModal({
                                 placeholder="0"
                                 className={`w-full rounded-xl border ${
                                     errors.sell_price ? 'border-red-300 dark:border-red-500/50' : 'border-slate-200 dark:border-slate-700'
-                                } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
+                                } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500`}
                             />
                             {errors.sell_price && (
                                 <p className="mt-1 text-xs text-red-600 dark:text-red-400">

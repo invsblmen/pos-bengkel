@@ -147,14 +147,14 @@ export default function Index({ vouchers, filters = {} }) {
                             <table className="min-w-full text-sm">
                                 <thead className="bg-slate-50 dark:bg-slate-800/60">
                                     <tr>
-                                        <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Kode</th>
-                                        <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Nama</th>
-                                        <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Scope</th>
-                                        <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Diskon</th>
-                                        <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Periode</th>
-                                        <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Kuota</th>
-                                        <th className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Status</th>
-                                        <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Aksi</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Kode</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Nama</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Scope</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Diskon</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Periode</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Kuota</th>
+                                        <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">Status</th>
+                                        <th scope="col" className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -229,7 +229,7 @@ export default function Index({ vouchers, filters = {} }) {
                         </div>
                     ) : (
                         <div className="px-8 py-12 text-center">
-                            <div className="text-slate-400 dark:text-slate-600 text-lg font-semibold mb-2">Belum ada voucher</div>
+                            <div className="text-slate-500 dark:text-slate-400 text-lg font-semibold mb-2">Belum ada voucher</div>
                             <p className="text-slate-500 dark:text-slate-400 text-sm mb-4">Buat voucher pertama Anda untuk mulai memberikan diskon kepada pelanggan.</p>
                             <Link href={route('vouchers.create')} className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700 transition-colors">
                                 <IconPlus size={18} />

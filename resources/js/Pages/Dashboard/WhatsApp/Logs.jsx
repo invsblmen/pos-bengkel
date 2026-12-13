@@ -326,12 +326,12 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                         <table className="w-full min-w-[640px] text-sm">
                             <thead className="bg-slate-50 border-y border-slate-200">
                                 <tr>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Waktu</th>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Phone</th>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Status</th>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Message ID</th>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Error</th>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Aksi</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Waktu</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Phone</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Status</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Message ID</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Error</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -406,10 +406,10 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                         <table className="w-full min-w-[640px] text-sm">
                             <thead className="bg-slate-50 border-y border-slate-200">
                                 <tr>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Waktu</th>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Event</th>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Signature</th>
-                                    <th className="text-left py-2.5 px-3 font-semibold text-slate-600">Payload</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Waktu</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Event</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Signature</th>
+                                    <th scope="col" className="text-left py-2.5 px-3 font-semibold text-slate-600">Payload</th>
                                 </tr>
                             </thead>
                             <tbody>

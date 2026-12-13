@@ -169,14 +169,14 @@ export default function MechanicProductivityReport({
                             <table className="w-full text-sm">
                                 <thead className="border-b">
                                     <tr>
-                                        <th className="text-left py-3 px-4 font-semibold">Nama</th>
-                                        <th className="text-left py-3 px-4 font-semibold">Spesialisasi</th>
-                                        <th className="text-center py-3 px-4 font-semibold">Total Pesanan</th>
-                                        <th className="text-right py-3 px-4 font-semibold">Total Pendapatan</th>
-                                        <th className="text-right py-3 px-4 font-semibold">Rata-rata Pesanan</th>
-                                        <th className="text-right py-3 px-4 font-semibold">Auto Diskon</th>
-                                        <th className="text-right py-3 px-4 font-semibold">Insentif</th>
-                                        <th className="text-right py-3 px-4 font-semibold">Gaji Estimasi</th>
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">Nama</th>
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">Spesialisasi</th>
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">Total Pesanan</th>
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Total Pendapatan</th>
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Rata-rata Pesanan</th>
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Auto Diskon</th>
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Insentif</th>
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Gaji Estimasi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">

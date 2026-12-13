@@ -186,14 +186,14 @@ export default function Index({ orders, suppliers, filters }) {
                                 <table className="w-full">
                                     <thead className="bg-slate-50 border-b border-slate-200">
                                         <tr>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700">No</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700">PO Number</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700">Supplier</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700">PO Date</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700">Items</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700">Total</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700">Status</th>
-                                            <th className="text-center py-4 px-6 text-sm font-semibold text-slate-700">Action</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700">No</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700">PO Number</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700">Supplier</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700">PO Date</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700">Items</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700">Total</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700">Status</th>
+                                            <th scope="col" className="text-center py-4 px-6 text-sm font-semibold text-slate-700">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">

@@ -109,10 +109,10 @@ export function Field({ label, required, error, className = '', children }) {
     return (
         <label className={`block ${className}`}>
             <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                {label} {required && <b className="text-red-500">*</b>}
+                {label} {required && <b className="text-danger-600 dark:text-danger-400">*</b>}
             </span>
             {children}
-            {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
+            {error && <span className="mt-1 block text-xs text-danger-600 dark:text-danger-400">{error}</span>}
         </label>
     );
 }
@@ -127,12 +127,12 @@ export function StepNavigation({ step, total, onBack, onNext }) {
         <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
             <button type="button" onClick={onBack} disabled={step === 0}
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200">
-                <IconArrowLeft size={17} /> Back
+                <IconArrowLeft size={17} /> Kembali
             </button>
-            <span className="text-xs font-medium text-slate-500">{step + 1} / {total}</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{step + 1} / {total}</span>
             <button type="button" onClick={onNext}
                 className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700">
-                {step === total - 1 ? 'Selesai' : 'Next'} <IconArrowRight size={17} />
+                {step === total - 1 ? 'Selesai' : 'Lanjut'} <IconArrowRight size={17} />
             </button>
         </div>
     );
@@ -1526,7 +1526,7 @@ export function LcrStep({ data, setData, errors }) {
             <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-sm">
                     <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 dark:bg-slate-900 dark:text-slate-400">
-                        <tr>{['No', 'Steps', 'Kode Dealer', 'Tanggal PKB', 'Kesediaan Konsumen', 'Alasan Penolakan Konsumen', 'Hasil Pengecekan', 'Batal PKB?'].map((header) => <th key={header} className="px-3 py-3">{header}</th>)}</tr>
+                        <tr>{['No', 'Steps', 'Kode Dealer', 'Tanggal PKB', 'Kesediaan Konsumen', 'Alasan Penolakan Konsumen', 'Hasil Pengecekan', 'Batal PKB?'].map((header) => <th scope="col" key={header} className="px-3 py-3">{header}</th>)}</tr>
                     </thead>
                     <tbody><tr><td colSpan="8" className="px-4 py-10 text-center text-slate-500">No records found</td></tr></tbody>
                 </table>
@@ -1636,7 +1636,7 @@ export function ServiceHistoryStep({ data }) {
                         <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
                             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Detail Service & Parts</p>
                             {item.parts.length ? (
-                                <table className="w-full text-sm"><thead><tr className="text-left text-xs uppercase text-slate-500"><th className="py-1 pr-3">Parts</th><th className="py-1 pr-3">Qty</th><th className="py-1">Satuan</th></tr></thead>
+                                <table className="w-full text-sm"><thead><tr className="text-left text-xs uppercase text-slate-500"><th scope="col" className="py-1 pr-3">Parts</th><th scope="col" className="py-1 pr-3">Qty</th><th scope="col" className="py-1">Satuan</th></tr></thead>
                                     <tbody>{item.parts.map((part, partIndex) => <tr key={partIndex} className="border-t border-slate-100 dark:border-slate-800"><td className="py-1.5 pr-3">{part.name}</td><td className="py-1.5 pr-3">{part.qty}</td><td className="py-1.5">{part.unit}</td></tr>)}</tbody>
                                 </table>
                             ) : <p className="text-sm text-slate-500">No records found</p>}
@@ -1699,7 +1699,7 @@ export function SuggestionStep({ data, setData }) {
     if (!suggestions.length) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Tidak ada saran pekerjaan.</div>;
     return (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
-            <table className="w-full text-sm"><thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th className="px-4 py-3"><input type="checkbox" checked={allSelected} onChange={(e) => toggleAll(e.target.checked)} /></th><th className="px-4 py-3">Pekerjaan / Parts</th><th className="px-4 py-3 text-right">Harga</th></tr></thead>
+            <table className="w-full text-sm"><thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-4 py-3"><input type="checkbox" checked={allSelected} onChange={(e) => toggleAll(e.target.checked)} /></th><th scope="col" className="px-4 py-3">Pekerjaan / Parts</th><th scope="col" className="px-4 py-3 text-right">Harga</th></tr></thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">{suggestions.map((item, index) => <tr key={item.id || index}><td className="px-4 py-3"><input type="checkbox" checked={Boolean(item.selected)} onChange={(e) => toggle(index, e.target.checked)} /></td><td className="px-4 py-3 font-medium">{item.name}</td><td className="px-4 py-3 text-right">{formatRupiah(item.price)}</td></tr>)}</tbody>
             </table>
         </div>
@@ -1769,13 +1769,13 @@ export function CadStep({ data, setData, onSavePrint, saving = false, lovByPart 
         <div className="space-y-4">
             {cadLoading && <p className="text-sm text-slate-500">Memuat checklist CAD...</p>}
             <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
-                <table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th className="px-4 py-3 text-left">Part</th><th className="px-4 py-3 text-left">Condition</th><th className="px-4 py-3 text-left">Kode Part</th></tr></thead>
+                <table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-4 py-3 text-left">Part</th><th scope="col" className="px-4 py-3 text-left">Condition</th><th scope="col" className="px-4 py-3 text-left">Kode Part</th></tr></thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">{data.cad.map((row, index) => (
                         <tr key={row.part}><td className="px-4 py-3 font-medium">{row.part}</td><td className="px-4 py-3"><div className="flex gap-4">{['OK', 'Warning', 'Not OK'].map((condition) => <label key={condition} className="inline-flex items-center gap-1.5"><input type="radio" name={`cad-${index}`} checked={row.condition === condition} onChange={() => setCad(index, 'condition', condition)} /> {condition}</label>)}</div></td><td className="px-4 py-3"><CadPartCodeInput row={row} options={lovByPart[row.part] || []} loading={lovLoading} disabled={row.condition === 'OK'} onChange={(value) => setCad(index, 'partCode', value)} /></td></tr>
                     ))}</tbody>
                 </table>
             </div>
-            <button type="button" onClick={onSavePrint} disabled={saving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={17} /> {saving ? 'Menyimpan...' : 'Save and Print CAD'}</button>
+            <button type="button" onClick={onSavePrint} disabled={saving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={17} /> {saving ? 'Menyimpan...' : 'Simpan & Cetak CAD'}</button>
         </div>
     );
 }
@@ -2083,7 +2083,7 @@ export function JobsStep({ data, setData }) {
                     </div>
                     {detailLoadingJobs[job.id] ? <p className="mt-3 animate-pulse text-xs font-semibold text-slate-500">Memuat harga & flat rate dari SDMS...</p> : <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-slate-500"><span>Harga: <b>{formatRupiah(job.price)}</b></span><span>Diskon: <b>{formatRupiah(job.discount)}</b></span><span>Flat Rate: <b>{job.flatRate || 0}</b></span></div>}
                     <button type="button" onClick={() => addPart(index)} className="mt-4 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold dark:border-slate-700">+ Part</button>
-                    {job.parts?.length > 0 && <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs text-slate-500"><tr><th></th><th className="text-left">Parts</th><th>Qty</th><th>Avs</th><th>HET</th><th>Disc</th><th>Total</th><th></th></tr></thead><tbody>{job.parts.map((part, partIndex) => {
+                    {job.parts?.length > 0 && <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs text-slate-500"><tr><th scope="col"></th><th scope="col" className="text-left">Parts</th><th scope="col">Qty</th><th scope="col">Avs</th><th scope="col">HET</th><th scope="col">Disc</th><th scope="col">Total</th><th scope="col"></th></tr></thead><tbody>{job.parts.map((part, partIndex) => {
                         const total = Math.max(0, Number(part.qty || 0) * Number(part.het || 0) - Number(part.discount || 0));
                         const partKey = `${index}:${partIndex}`;
                         return <tr key={part.id || partIndex}><td><input type="checkbox" checked={part.selected} onChange={(e) => updatePart(index, partIndex, { selected: e.target.checked })} /></td><td><div className="min-w-52"><Input value={part.name} onChange={(e) => searchParts(index, partIndex, part, e.target.value)} onFocus={() => { if ((partOptions[partKey] || []).length) setPartListOpen((current) => ({ ...current, [partKey]: true })); }} onBlur={() => pickPart(index, partIndex, part)} placeholder="Cari kode/nama part" />{partSearching[partKey] && <span className="mt-1 block animate-pulse text-xs text-slate-500">Mencari part di SDMS...</span>}{partListOpen[partKey] && (partOptions[partKey] || []).length > 0 && <ul className="mt-1 max-h-56 overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">{(partOptions[partKey] || []).map((option) => { const namePart = (option.Value || '').includes(' - ') ? option.Value.split(' - ').slice(1).join(' - ') : (option.name || option.Value || ''); return <li key={option.Key}><button type="button" className="block w-full px-3 py-2 text-left hover:bg-success-50 dark:hover:bg-slate-800" onMouseDown={(e) => e.preventDefault()} onClick={() => pickPart(index, partIndex, part, option)}><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{option.Key} : {namePart}</span><span className="block text-xs text-slate-500">{option.detailLoading ? 'Memuat stok & harga...' : option.het !== undefined ? `Stok: ${option.available ?? 0} \u2022 HET ${formatRupiah(option.het)}${option.blackList ? ' \u2022 BLACKLIST' : ''}` : 'Stok: -'}</span></button></li>; })}</ul>}</div></td><td><Input type="number" min="1" className="w-16 text-center" value={part.qty} onChange={(e) => updatePart(index, partIndex, { qty: e.target.value })} /></td><td className="text-center">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : part.available}</td><td className="text-right">{partDetailLoading[partKey] ? <span className="animate-pulse text-xs text-slate-500">Memuat...</span> : formatRupiah(part.het)}</td><td><Input type="number" min="0" className="w-24 text-right" value={part.discount} onChange={(e) => updatePart(index, partIndex, { discount: e.target.value })} /></td><td className="text-right">{formatRupiah(total)}</td><td><button type="button" onClick={() => removePart(index, partIndex)} className="p-1 text-red-600"><IconTrash size={16} /></button></td></tr>;
@@ -2214,12 +2214,12 @@ export function EstimateStep({ data, setData }) {
             </div>
             <section>
                 <h3 className="mb-2 font-semibold">Ringkasan Service</h3>
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800"><table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th className="px-3 py-3 text-left">Service</th><th className="px-3 py-3 text-right">Harga</th><th className="px-3 py-3 text-right">Diskon</th><th className="px-3 py-3 text-right">Subtotal</th></tr></thead><tbody className="divide-y divide-slate-200 dark:divide-slate-800">{serviceRows.map((row, index) => <tr key={index}><td className="px-3 py-3">{row.name}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.discount)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price - row.discount)}</td></tr>)}</tbody></table></div>
+                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800"><table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-3 py-3 text-left">Service</th><th scope="col" className="px-3 py-3 text-right">Harga</th><th scope="col" className="px-3 py-3 text-right">Diskon</th><th scope="col" className="px-3 py-3 text-right">Subtotal</th></tr></thead><tbody className="divide-y divide-slate-200 dark:divide-slate-800">{serviceRows.map((row, index) => <tr key={index}><td className="px-3 py-3">{row.name}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.discount)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price - row.discount)}</td></tr>)}</tbody></table></div>
                 <div className="mt-3 grid gap-3 rounded-xl bg-slate-50 p-3 md:grid-cols-3 dark:bg-slate-900"><div className="font-semibold">Subtotal: {formatRupiah(serviceSubtotal)}</div><Field label="Diskon"><Input type="number" min="0" value={estimatedServiceDiscount} onChange={(e) => updateServiceAmount(e.target.value)} /></Field><Field label="Diskon (%)"><Input type="number" min="0" max="100" value={serviceDiscountPercent} onChange={(e) => updateServicePercent(e.target.value)} /></Field></div>
             </section>
             <section>
                 <h3 className="mb-2 font-semibold">Ringkasan Parts</h3>
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800"><table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th className="px-3 py-3 text-left">Parts</th><th className="px-3 py-3 text-right">Jumlah</th><th className="px-3 py-3 text-right">Harga</th><th className="px-3 py-3 text-right">Diskon</th><th className="px-3 py-3 text-right">Subtotal</th><th className="px-3 py-3 text-left">Keterangan</th></tr></thead><tbody className="divide-y divide-slate-200 dark:divide-slate-800">{partRows.map((row, index) => <tr key={index}><td className="px-3 py-3">{row.name}</td><td className="px-3 py-3 text-right">{row.qty}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.discount)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.qty * row.price - row.discount)}</td><td className="px-3 py-3">{row.description || '-'}</td></tr>)}</tbody></table></div>
+                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800"><table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-3 py-3 text-left">Parts</th><th scope="col" className="px-3 py-3 text-right">Jumlah</th><th scope="col" className="px-3 py-3 text-right">Harga</th><th scope="col" className="px-3 py-3 text-right">Diskon</th><th scope="col" className="px-3 py-3 text-right">Subtotal</th><th scope="col" className="px-3 py-3 text-left">Keterangan</th></tr></thead><tbody className="divide-y divide-slate-200 dark:divide-slate-800">{partRows.map((row, index) => <tr key={index}><td className="px-3 py-3">{row.name}</td><td className="px-3 py-3 text-right">{row.qty}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.discount)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.qty * row.price - row.discount)}</td><td className="px-3 py-3">{row.description || '-'}</td></tr>)}</tbody></table></div>
                 <div className="mt-3 grid gap-3 rounded-xl bg-slate-50 p-3 md:grid-cols-3 dark:bg-slate-900"><div className="font-semibold">Subtotal: {formatRupiah(partSubtotal)}</div><Field label="Diskon"><Input type="number" min="0" value={estimatedPartDiscount} onChange={(e) => updatePartAmount(e.target.value)} /></Field><Field label="Diskon (%)"><Input type="number" min="0" max="100" value={partDiscountPercent} onChange={(e) => updatePartPercent(e.target.value)} /></Field></div>
             </section>
             <div className="grid gap-4 rounded-2xl border border-success-200 bg-success-50 p-4 md:grid-cols-2 dark:border-success-900/40 dark:bg-success-950/20">
@@ -2856,6 +2856,22 @@ export default function PkbCreateForm({
         setActiveStep((current) => Math.min(steps.length - 1, current + 1));
     };
 
+    // Lompat ke langkah depan hanya bila semua langkah sebelumnya valid;
+    // langkah lampau selalu bebas dibuka. Gagal: berhenti di langkah
+    // pertama yang bermasalah dengan errornya tampil, bukan diam saja.
+    const goToStep = (index) => {
+        if (index <= activeStep) { setActiveStep(index); return; }
+        const allErrors = {};
+        let firstInvalidStep = null;
+        for (let step = 0; step < index; step += 1) {
+            const stepErrors = collectErrors(step);
+            if (Object.keys(stepErrors).length > 0 && firstInvalidStep === null) firstInvalidStep = step;
+            Object.assign(allErrors, stepErrors);
+        }
+        setErrors(allErrors);
+        setActiveStep(firstInvalidStep ?? index);
+    };
+
     const submitPkb = () => {
         if (finalSaving) return;
         if (!validateAllSteps()) return;
@@ -2865,13 +2881,30 @@ export default function PkbCreateForm({
 
     const ActiveComponent = steps[activeStep].component;
 
+    // Ringkasan langkah terakhir dari data yang sudah diisi, supaya
+    // simpan final tidak dilakukan tanpa meninjau ulang. Hanya baca data.
+    const summaryJobs = data.jobs || [];
+    const summaryServiceTotal = summaryJobs.reduce((sum, job) => sum + Math.max(0, Number(job.price || 0) - Number(job.discount || 0)), 0);
+    const summaryPartTotal = summaryJobs.flatMap((job) => (job.parts || []).filter((part) => part.selected))
+        .reduce((sum, part) => sum + Math.max(0, Number(part.qty || 0) * Number(part.het || 0) - Number(part.discount || 0)), 0);
+    const summaryTotal = Math.max(0, summaryServiceTotal - Number(data.estimate.serviceDiscount || 0)
+        + summaryPartTotal - Number(data.estimate.partDiscount || 0));
+    const summaryRows = [
+        ['Pelanggan', data.owner.name || '-'],
+        ['Pembawa', data.carrier.name || '-'],
+        ['Kendaraan', [data.vehicle.plateNumber, data.vehicle.vehicleType].filter(Boolean).join(' - ') || '-'],
+        ['Kilometer', data.vehicle.odometer === '' || data.vehicle.odometer == null ? '-' : `${Number(data.vehicle.odometer).toLocaleString('id-ID')} km`],
+        ['Pekerjaan', summaryJobs.length ? summaryJobs.map((job) => job.name || job.group).filter(Boolean).join(', ') : 'Belum ada pekerjaan dipilih'],
+        ['Estimasi total', formatRupiah(summaryTotal)],
+    ];
+
     return (
         <div className="space-y-5">
-            <nav className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-950" aria-label="Langkah Create or Edit PKB">
+            <nav className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-950" aria-label="Langkah wizard PKB">
                 <ol className="flex min-w-max gap-1">
                     {steps.map((step, index) => (
                         <li key={step.title}>
-                            <button type="button" onClick={() => setActiveStep(index)}
+                            <button type="button" onClick={() => goToStep(index)} aria-current={index === activeStep ? 'step' : undefined}
                                 className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${index === activeStep ? 'bg-success-600 text-white shadow-sm' : index < activeStep ? 'bg-success-50 text-success-700 dark:bg-success-950/30 dark:text-success-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-900'}`}>
                                 <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] ${index === activeStep ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-800'}`}>{index < activeStep ? <IconCheck size={12} /> : index + 1}</span>
                                 {step.title}
@@ -2905,8 +2938,8 @@ export default function PkbCreateForm({
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <div className="mb-5 flex items-center justify-between">
-                    <div><p className="text-xs font-semibold uppercase tracking-wider text-success-600">Langkah {activeStep + 1}</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{mode === 'edit' ? 'Edit' : 'Create'} PKB - {steps[activeStep].title}</h2></div>
-                    {activeStep === 5 && <button type="button" onClick={saveCadAndPrint} disabled={cadSaving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={16} /> {cadSaving ? 'Menyimpan...' : 'Save and Print CAD'}</button>}
+                    <div><p className="text-xs font-semibold uppercase tracking-wider text-success-600">Langkah {activeStep + 1}</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{mode === 'edit' ? 'Edit' : 'Buat'} PKB - {steps[activeStep].title}</h2></div>
+                    {activeStep === 5 && <button type="button" onClick={saveCadAndPrint} disabled={cadSaving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={16} /> {cadSaving ? 'Menyimpan...' : 'Simpan & Cetak CAD'}</button>}
                 </div>
 
                 <ActiveComponent
@@ -2921,9 +2954,23 @@ export default function PkbCreateForm({
                     onSavePrint={activeStep === 5 ? saveCadAndPrint : () => onSaveAndPrint?.(data, mode)}
                 />
 
+                {activeStep === 8 && (
+                    <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">Ringkasan sebelum simpan</h3>
+                        <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                            {summaryRows.map(([label, value]) => (
+                                <div key={label} className="flex items-baseline justify-between gap-3">
+                                    <dt className="shrink-0 text-slate-500 dark:text-slate-400">{label}</dt>
+                                    <dd className={`text-right font-medium text-slate-800 dark:text-slate-100 ${label === 'Estimasi total' ? 'tabular-nums font-bold' : ''}`}>{value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </div>
+                )}
+
                 {activeStep === 8 ? (
                     <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
-                        <button type="button" onClick={() => setActiveStep((current) => Math.max(0, current - 1))} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700"><IconArrowLeft size={17} /> Back</button>
+                        <button type="button" onClick={() => setActiveStep((current) => Math.max(0, current - 1))} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700"><IconArrowLeft size={17} /> Kembali</button>
                         <button type="button" onClick={submitPkb} disabled={finalSaving || Boolean(createdPkb)} className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"><IconCheck size={17} /> {createdPkb ? 'PKB Sudah Terbit di SDMS' : finalSaving ? 'Menyimpan ke SDMS...' : 'Simpan / Selesai PKB'}</button>
                     </div>
                 ) : (

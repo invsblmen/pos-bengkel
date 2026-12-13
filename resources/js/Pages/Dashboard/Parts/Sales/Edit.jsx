@@ -574,13 +574,13 @@ export default function Edit({ sale, customers = [], parts = [], availableVouche
                                         <table className="w-full text-sm border-separate border-spacing-y-1">
                                             <thead>
                                                 <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
-                                                    <th className="px-3 py-2 text-left font-bold text-slate-700 dark:text-slate-300">Sparepart</th>
-                                                    <th className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-24">Qty</th>
-                                                    <th className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-36">Harga</th>
-                                                    <th className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-44">Diskon</th>
-                                                    <th className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-32">Garansi</th>
-                                                    <th className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-32">Total</th>
-                                                    <th className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-14">Aksi</th>
+                                                    <th scope="col" className="px-3 py-2 text-left font-bold text-slate-700 dark:text-slate-300">Sparepart</th>
+                                                    <th scope="col" className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-24">Qty</th>
+                                                    <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-36">Harga</th>
+                                                    <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-44">Diskon</th>
+                                                    <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-32">Garansi</th>
+                                                    <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-32">Total</th>
+                                                    <th scope="col" className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-14">Aksi</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -826,7 +826,7 @@ export default function Edit({ sale, customers = [], parts = [], availableVouche
                                         <IconShoppingCart size={40} className="text-slate-400" />
                                     </div>
                                     <p className="text-slate-500 dark:text-slate-400 font-medium">Belum ada item yang ditambahkan</p>
-                                    <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">Klik tombol "Tambah Item" untuk memulai</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Klik tombol "Tambah Item" untuk memulai</p>
                                 </div>
                             )}
                         </div>

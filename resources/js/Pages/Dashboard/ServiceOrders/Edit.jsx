@@ -944,7 +944,7 @@ export default function Edit({
                                                                 e.stopPropagation();
                                                                 handleRemoveItem(index);
                                                             }}
-                                                            className="w-6 h-6 rounded flex items-center justify-center text-slate-400 hover:text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-950/50"
+                                                            className="w-6 h-6 rounded flex items-center justify-center text-slate-400 hover:text-danger-600 dark:text-danger-400 hover:bg-danger-50 dark:hover:bg-danger-950/50"
                                                         >
                                                             <IconTrash size={12} />
                                                         </button>
@@ -1062,7 +1062,7 @@ export default function Edit({
                             {transactionDiscount > 0 && (
                                 <div className="flex justify-between items-center mb-2 text-sm">
                                     <span className="text-slate-500">Diskon</span>
-                                    <span className="text-danger-500">-{formatCurrency(transactionDiscount)}</span>
+                                    <span className="text-danger-600 dark:text-danger-400">-{formatCurrency(transactionDiscount)}</span>
                                 </div>
                             )}
                             {taxAmount > 0 && (
@@ -1074,7 +1074,7 @@ export default function Edit({
                             {roundingAdjustment !== 0 && (
                                 <div className="flex justify-between items-center mb-2 text-sm">
                                     <span className="text-slate-500">Pembulatan</span>
-                                    <span className={roundingAdjustment > 0 ? 'text-success-600' : 'text-danger-500'}>
+                                    <span className={roundingAdjustment > 0 ? 'text-success-700 dark:text-success-400' : 'text-danger-600 dark:text-danger-400'}>
                                         {roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}
                                     </span>
                                 </div>

@@ -410,12 +410,12 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
                             <thead className="bg-slate-50 dark:bg-slate-800">
                                 <tr>
-                                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase">Item</th>
-                                    <th className="px-4 py-3 text-center text-xs font-semibold uppercase">Qty</th>
-                                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase">Harga</th>
-                                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase">Diskon</th>
-                                    <th className="px-4 py-3 text-center text-xs font-semibold uppercase">Garansi</th>
-                                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase">Subtotal</th>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase">Item</th>
+                                    <th scope="col" className="px-4 py-3 text-center text-xs font-semibold uppercase">Qty</th>
+                                    <th scope="col" className="px-4 py-3 text-right text-xs font-semibold uppercase">Harga</th>
+                                    <th scope="col" className="px-4 py-3 text-right text-xs font-semibold uppercase">Diskon</th>
+                                    <th scope="col" className="px-4 py-3 text-center text-xs font-semibold uppercase">Garansi</th>
+                                    <th scope="col" className="px-4 py-3 text-right text-xs font-semibold uppercase">Subtotal</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-700">

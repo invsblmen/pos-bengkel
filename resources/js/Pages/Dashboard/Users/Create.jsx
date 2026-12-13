@@ -141,7 +141,7 @@ export default function Create() {
                             ))}
                         </div>
                         {errors.selectedRoles && (
-                            <p className="text-xs text-danger-500 mt-3">
+                            <p className="text-xs text-danger-600 dark:text-danger-400 mt-3">
                                 {errors.selectedRoles}
                             </p>
                         )}

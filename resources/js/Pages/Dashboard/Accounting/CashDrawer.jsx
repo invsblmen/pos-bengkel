@@ -711,7 +711,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 value={transactionDescription}
                                                 onChange={(event) => setTransactionDescription(event.target.value)}
                                                 placeholder="Contoh: setoran harian, biaya operasional, uang masuk non-penjualan"
-                                                className={`h-12 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
+                                                className={`h-12 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
                                             />
                                             <input
                                                 type="number"
@@ -719,7 +719,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 value={transactionAmount}
                                                 onChange={(event) => setTransactionAmount(Number(event.target.value || 0))}
                                                 placeholder="Nominal total"
-                                                className={`h-12 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
+                                                className={`h-12 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
                                             />
                                         </div>
 
@@ -748,7 +748,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                 [denomination.id]: Number(event.target.value || 0),
                                                             }))
                                                         }
-                                                        className={`mt-4 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-center text-sm font-semibold text-slate-900 outline-none transition placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
+                                                        className={`mt-4 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-center text-sm font-semibold text-slate-900 outline-none transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
                                                     />
                                                 </div>
                                             ))}
@@ -803,7 +803,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             value={exchangeDescription}
                                             onChange={(event) => setExchangeDescription(event.target.value)}
                                             placeholder="Catatan opsional, misal: Tukar Rp2.000 menjadi 2 x Rp1.000 untuk kembalian"
-                                            className="h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-success-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                                            className="h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-success-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                                         />
 
                                         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">

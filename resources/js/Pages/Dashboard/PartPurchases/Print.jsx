@@ -184,13 +184,13 @@ export default function Print({ purchase, businessProfile }) {
 
                             <div className="grid md:grid-cols-2 print:grid-cols-2 gap-6 px-6 py-6 border-b border-slate-100 dark:border-slate-800 print:gap-3 print:px-4 print:py-2">
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Supplier</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Supplier</p>
                                     <p className="text-base font-semibold text-slate-900 dark:text-white">{purchase?.supplier?.name || '-'}</p>
                                     {purchase?.supplier?.phone && <p className="text-sm text-slate-600 dark:text-slate-400">{purchase.supplier.phone}</p>}
                                     {purchase?.supplier?.address && <p className="text-sm text-slate-600 dark:text-slate-400">{purchase.supplier.address}</p>}
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Pengiriman</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Pengiriman</p>
                                     <p className="text-sm text-slate-700 dark:text-slate-300">Estimasi: {toDisplayDateTime(purchase?.expected_delivery_date)}</p>
                                     {purchase?.actual_delivery_date && (
                                         <p className="text-sm text-slate-700 dark:text-slate-300">Aktual: {toDisplayDateTime(purchase.actual_delivery_date)}</p>
@@ -208,10 +208,10 @@ export default function Print({ purchase, businessProfile }) {
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b border-slate-100 dark:border-slate-800">
-                                            <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Item</th>
-                                            <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Harga</th>
-                                            <th className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Qty</th>
-                                            <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Subtotal</th>
+                                            <th scope="col" className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Item</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Harga</th>
+                                            <th scope="col" className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Qty</th>
+                                            <th scope="col" className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Subtotal</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

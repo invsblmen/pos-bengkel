@@ -429,12 +429,12 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                     <table className="w-full text-sm">
                                         <thead className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border-b-2 border-slate-200 dark:border-slate-700">
                                             <tr>
-                                                <th className="px-6 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Sparepart</th>
-                                                <th className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Qty</th>
-                                                <th className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Harga</th>
-                                                <th className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Diskon</th>
-                                                <th className="px-6 py-3 text-center font-bold text-slate-700 dark:text-slate-300">Garansi</th>
-                                                <th className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Total</th>
+                                                <th scope="col" className="px-6 py-3 text-left font-bold text-slate-700 dark:text-slate-300">Sparepart</th>
+                                                <th scope="col" className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Qty</th>
+                                                <th scope="col" className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Harga</th>
+                                                <th scope="col" className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Diskon</th>
+                                                <th scope="col" className="px-6 py-3 text-center font-bold text-slate-700 dark:text-slate-300">Garansi</th>
+                                                <th scope="col" className="px-6 py-3 text-right font-bold text-slate-700 dark:text-slate-300">Total</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -700,11 +700,11 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                             <table className="w-full text-sm border border-slate-300">
                                 <thead className="bg-slate-100">
                                     <tr>
-                                        <th className="px-3 py-2 text-left border-b border-slate-300">Sparepart</th>
-                                        <th className="px-3 py-2 text-right border-b border-slate-300">Harga</th>
-                                        <th className="px-3 py-2 text-right border-b border-slate-300">Qty</th>
-                                        <th className="px-3 py-2 text-right border-b border-slate-300">Diskon</th>
-                                        <th className="px-3 py-2 text-right border-b border-slate-300">Total</th>
+                                        <th scope="col" className="px-3 py-2 text-left border-b border-slate-300">Sparepart</th>
+                                        <th scope="col" className="px-3 py-2 text-right border-b border-slate-300">Harga</th>
+                                        <th scope="col" className="px-3 py-2 text-right border-b border-slate-300">Qty</th>
+                                        <th scope="col" className="px-3 py-2 text-right border-b border-slate-300">Diskon</th>
+                                        <th scope="col" className="px-3 py-2 text-right border-b border-slate-300">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>

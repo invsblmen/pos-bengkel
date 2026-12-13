@@ -131,7 +131,7 @@ export default function VehicleSelect({
                                     </p>
                                 </>
                             ) : (
-                                <p className="text-sm text-slate-400 dark:text-slate-500">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     {placeholder}
                                 </p>
                             )}
@@ -171,8 +171,8 @@ export default function VehicleSelect({
                                         onClear();
                                     }}
                                     className="h-12 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
-                                        text-slate-500 hover:bg-danger-50 hover:border-danger-300 hover:text-danger-600
-                                        dark:hover:bg-danger-950/30 dark:hover:border-danger-700 dark:hover:text-danger-500
+                                        text-slate-500 hover:bg-danger-50 hover:border-danger-300 hover:text-danger-600 dark:text-danger-400
+                                        dark:hover:bg-danger-950/30 dark:hover:border-danger-700 dark:hover:text-danger-600
                                         flex items-center gap-2 transition-colors"
                                     title="Batalkan pilihan kendaraan"
                                 >
@@ -231,7 +231,7 @@ export default function VehicleSelect({
 
                 {/* Error Message */}
                 {error && (
-                    <p className="mt-1 text-xs text-danger-500">{error}</p>
+                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{error}</p>
                 )}
 
                 {/* Dropdown */}
@@ -250,7 +250,7 @@ export default function VehicleSelect({
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Cari plat/brand/model..."
-                                    className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                    className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                 />
                             </div>
                         </div>
@@ -304,14 +304,14 @@ export default function VehicleSelect({
                                                             <>
                                                                 <p className={`text-sm font-medium truncate ${
                                                                     isDisabled
-                                                                        ? "text-slate-400 dark:text-slate-500"
+                                                                        ? "text-slate-500 dark:text-slate-400"
                                                                         : "text-slate-800 dark:text-slate-200"
                                                                 }`}>
                                                                     {vehicle.formatted_plate_number || vehicle.plate_number}
                                                                 </p>
                                                                 <p className={`text-xs truncate ${
                                                                     isDisabled
-                                                                        ? "text-slate-400 dark:text-slate-500"
+                                                                        ? "text-slate-500 dark:text-slate-400"
                                                                         : "text-slate-500 dark:text-slate-400"
                                                                 }`}>
                                                                     {vehicle.brand} {vehicle.model} • {vehicle.year}
@@ -325,7 +325,7 @@ export default function VehicleSelect({
                                     })}
                                 </ul>
                             ) : (
-                                <div className="py-8 text-center text-slate-400 dark:text-slate-500">
+                                <div className="py-8 text-center text-slate-500 dark:text-slate-400">
                                     <IconCar
                                         size={24}
                                         className="mx-auto mb-2 opacity-50"

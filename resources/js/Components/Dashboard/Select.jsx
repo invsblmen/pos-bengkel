@@ -13,7 +13,7 @@ export default function Select({ label, value, onChange, errors, children, requi
             {label && (
                 <label htmlFor={inputId} className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                     {label}
-                    {required && <span className="text-danger-500 ml-1">*</span>}
+                    {required && <span className="text-danger-600 dark:text-danger-400 ml-1">*</span>}
                 </label>
             )}
             <select

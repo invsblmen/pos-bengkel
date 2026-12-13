@@ -99,14 +99,14 @@ export default function MechanicPayroll({ mechanics, filters, summary }) {
                             <table className="w-full text-sm">
                                 <thead className="border-b">
                                     <tr>
-                                        <th className="text-left py-3 px-4">Nama</th>
-                                        <th className="text-left py-3 px-4">No. Pegawai</th>
-                                        <th className="text-center py-3 px-4">Order</th>
-                                        <th className="text-center py-3 px-4">Menit Kerja</th>
-                                        <th className="text-right py-3 px-4">Tarif/Jam</th>
-                                        <th className="text-right py-3 px-4">Gaji Pokok</th>
-                                        <th className="text-right py-3 px-4">Insentif</th>
-                                        <th className="text-right py-3 px-4">Take Home Pay</th>
+                                        <th scope="col" className="text-left py-3 px-4">Nama</th>
+                                        <th scope="col" className="text-left py-3 px-4">No. Pegawai</th>
+                                        <th scope="col" className="text-center py-3 px-4">Order</th>
+                                        <th scope="col" className="text-center py-3 px-4">Menit Kerja</th>
+                                        <th scope="col" className="text-right py-3 px-4">Tarif/Jam</th>
+                                        <th scope="col" className="text-right py-3 px-4">Gaji Pokok</th>
+                                        <th scope="col" className="text-right py-3 px-4">Insentif</th>
+                                        <th scope="col" className="text-right py-3 px-4">Take Home Pay</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">

@@ -179,7 +179,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                             <div>
                                 <div className="flex items-center justify-between mb-1.5">
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Pemilik Kendaraan <span className="text-danger-500">*</span>
+                                        Pemilik Kendaraan <span className="text-danger-600 dark:text-danger-400">*</span>
                                     </label>
                                     <button
                                         type="button"
@@ -207,7 +207,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     ))}
                                 </select>
                                 {errors.customer_id && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.customer_id}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.customer_id}</p>
                                 )}
                                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                     {localCustomers && localCustomers.length > 0
@@ -263,7 +263,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 </div>
                                 <div>
                                     <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                        Nama <span className="text-danger-500">*</span>
+                                        Nama <span className="text-danger-600 dark:text-danger-400">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -274,11 +274,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                             customerErrors.name ? 'border-danger-500' : 'border-slate-200 dark:border-slate-600'
                                         } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500 transition-all text-sm`}
                                     />
-                                    {customerErrors.name && <p className="text-xs text-danger-500 mt-1">{customerErrors.name}</p>}
+                                    {customerErrors.name && <p className="text-xs text-danger-600 dark:text-danger-400 mt-1">{customerErrors.name}</p>}
                                 </div>
                                 <div>
                                     <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                        No. Telepon <span className="text-danger-500">*</span>
+                                        No. Telepon <span className="text-danger-600 dark:text-danger-400">*</span>
                                     </label>
                                     <input
                                         type="tel"
@@ -290,7 +290,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                         } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500 transition-all text-sm`}
                                     />
                                     {customerErrors.phone && (
-                                        <p className="text-xs text-danger-500 mt-1">
+                                        <p className="text-xs text-danger-600 dark:text-danger-400 mt-1">
                                             {Array.isArray(customerErrors.phone) ? customerErrors.phone[0] : customerErrors.phone}
                                         </p>
                                     )}
@@ -308,7 +308,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     />
                                 </div>
                                 {customerErrors.general && (
-                                    <div className="text-xs text-danger-500 bg-danger-50 dark:bg-danger-900/20 p-2 rounded">
+                                    <div className="text-xs text-danger-600 dark:text-danger-400 bg-danger-50 dark:bg-danger-900/20 p-2 rounded">
                                         {customerErrors.general}
                                     </div>
                                 )}
@@ -338,7 +338,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                         {/* Plate Number */}
                         <div>
                             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                Nomor Plat <span className="text-danger-500">*</span>
+                                Nomor Plat <span className="text-danger-600 dark:text-danger-400">*</span>
                             </label>
                             <input
                                 type="text"
@@ -358,7 +358,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 required
                             />
                             {errors.plate_number ? (
-                                <p className="mt-1 text-xs text-danger-500">{errors.plate_number}</p>
+                                <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.plate_number}</p>
                             ) : (
                                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                     Hanya huruf dan angka (tanpa spasi)
@@ -370,7 +370,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                    Merek <span className="text-danger-500">*</span>
+                                    Merek <span className="text-danger-600 dark:text-danger-400">*</span>
                                 </label>
                                 <input
                                     type="text"
@@ -386,13 +386,13 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     required
                                 />
                                 {errors.brand && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.brand}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.brand}</p>
                                 )}
                             </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                    Model <span className="text-danger-500">*</span>
+                                    Model <span className="text-danger-600 dark:text-danger-400">*</span>
                                 </label>
                                 <input
                                     type="text"
@@ -408,7 +408,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     required
                                 />
                                 {errors.model && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.model}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.model}</p>
                                 )}
                             </div>
                         </div>
@@ -434,7 +434,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                                 />
                                 {errors.year && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.year}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.year}</p>
                                 )}
                             </div>
 
@@ -455,7 +455,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                                 />
                                 {errors.color && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.color}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.color}</p>
                                 )}
                             </div>
                         </div>
@@ -489,7 +489,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                                 />
                                 {errors.engine_type && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.engine_type}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.engine_type}</p>
                                 )}
                             </div>
 
@@ -513,7 +513,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     <option value="semi-automatic">Semi-Automatic</option>
                                 </select>
                                 {errors.transmission_type && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.transmission_type}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.transmission_type}</p>
                                 )}
                             </div>
                         </div>
@@ -537,7 +537,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                             />
                             {errors.cylinder_volume && (
-                                <p className="mt-1 text-xs text-danger-500">{errors.cylinder_volume}</p>
+                                <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.cylinder_volume}</p>
                             )}
                         </div>
                     </div>
@@ -570,7 +570,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                                 />
                                 {errors.chassis_number && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.chassis_number}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.chassis_number}</p>
                                 )}
                             </div>
 
@@ -591,7 +591,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                                 />
                                 {errors.engine_number && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.engine_number}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.engine_number}</p>
                                 )}
                             </div>
                         </div>
@@ -617,7 +617,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                                 />
                                 {errors.manufacture_year && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.manufacture_year}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.manufacture_year}</p>
                                 )}
                             </div>
 
@@ -638,7 +638,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                                 />
                                 {errors.registration_number && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.registration_number}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.registration_number}</p>
                                 )}
                             </div>
                         </div>
@@ -661,7 +661,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                                 />
                                 {errors.registration_date && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.registration_date}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.registration_date}</p>
                                 )}
                             </div>
 
@@ -681,7 +681,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                                 />
                                 {errors.stnk_expiry_date && (
-                                    <p className="mt-1 text-xs text-danger-500">{errors.stnk_expiry_date}</p>
+                                    <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.stnk_expiry_date}</p>
                                 )}
                             </div>
                         </div>
@@ -704,7 +704,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                             />
                             {errors.previous_owner && (
-                                <p className="mt-1 text-xs text-danger-500">{errors.previous_owner}</p>
+                                <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.previous_owner}</p>
                             )}
                         </div>
                     </div>
@@ -736,7 +736,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                 } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all resize-none`}
                             />
                             {errors.notes && (
-                                <p className="mt-1 text-xs text-danger-500">{errors.notes}</p>
+                                <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.notes}</p>
                             )}
                         </div>
                     </div>

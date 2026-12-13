@@ -662,12 +662,12 @@ export default function Edit({ purchase, suppliers, parts, categories = [], cash
                                             <table className="w-full text-sm border-separate border-spacing-y-1">
                                                 <thead>
                                                     <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
-                                                        <th className="px-3 py-2 text-left font-bold text-slate-700 dark:text-slate-300">Sparepart</th>
-                                                        <th className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-20">Qty</th>
-                                                        <th className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-28">Harga</th>
-                                                        <th className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300">Diskon</th>
-                                                        <th className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-32">Total</th>
-                                                        <th className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-14">Aksi</th>
+                                                        <th scope="col" className="px-3 py-2 text-left font-bold text-slate-700 dark:text-slate-300">Sparepart</th>
+                                                        <th scope="col" className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-20">Qty</th>
+                                                        <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-28">Harga</th>
+                                                        <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300">Diskon</th>
+                                                        <th scope="col" className="px-3 py-2 text-right font-bold text-slate-700 dark:text-slate-300 w-32">Total</th>
+                                                        <th scope="col" className="px-3 py-2 text-center font-bold text-slate-700 dark:text-slate-300 w-14">Aksi</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>

@@ -434,7 +434,7 @@ export default function Show({ vehicle, service_orders }) {
                         </div>
                     ) : (
                         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center dark:border-slate-800 dark:bg-slate-900">
-                            <IconHistory size={32} className="text-slate-400 dark:text-slate-500" />
+                            <IconHistory size={32} className="text-slate-500 dark:text-slate-400" />
                             <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">Belum ada riwayat service</p>
                             <p className="text-sm text-slate-500 dark:text-slate-400">Mulai catat dengan membuat service order pertama.</p>
                             <Link

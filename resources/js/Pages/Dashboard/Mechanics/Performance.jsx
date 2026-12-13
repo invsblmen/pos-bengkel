@@ -195,22 +195,22 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                             <table className="w-full text-sm">
                                 <thead className="border-b">
                                     <tr>
-                                        <th className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
                                             Nomor SO
                                         </th>
-                                        <th className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
                                             Pelanggan
                                         </th>
-                                        <th className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
                                             Kendaraan
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Status
                                         </th>
-                                        <th className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
                                             Total
                                         </th>
-                                        <th className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
                                             Tgl Dibuat
                                         </th>
                                     </tr>

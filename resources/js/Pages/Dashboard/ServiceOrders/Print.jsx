@@ -559,11 +559,11 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                 <table className="w-full text-sm print:text-xs">
                                     <thead>
                                         <tr className="border-b border-slate-100 dark:border-slate-800">
-                                            <th className="pb-3 print:pb-2 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Item</th>
-                                            <th className="pb-3 print:pb-2 text-center text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Qty</th>
-                                            <th className="pb-3 print:pb-2 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Harga</th>
-                                            <th className="pb-3 print:pb-2 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Diskon</th>
-                                            <th className="pb-3 print:pb-2 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Subtotal</th>
+                                            <th scope="col" className="pb-3 print:pb-2 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Item</th>
+                                            <th scope="col" className="pb-3 print:pb-2 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Qty</th>
+                                            <th scope="col" className="pb-3 print:pb-2 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Harga</th>
+                                            <th scope="col" className="pb-3 print:pb-2 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Diskon</th>
+                                            <th scope="col" className="pb-3 print:pb-2 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Subtotal</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

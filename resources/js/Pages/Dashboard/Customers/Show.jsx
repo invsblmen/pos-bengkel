@@ -237,11 +237,11 @@ export default function Show({ customer }) {
                             <table className="min-w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700">
-                                        <th className="py-3 pr-4">No. Order</th>
-                                        <th className="py-3 pr-4">Kendaraan</th>
-                                        <th className="py-3 pr-4">Mekanik</th>
-                                        <th className="py-3 pr-4">Status</th>
-                                        <th className="py-3 pr-4">Tanggal</th>
+                                        <th scope="col" className="py-3 pr-4">No. Order</th>
+                                        <th scope="col" className="py-3 pr-4">Kendaraan</th>
+                                        <th scope="col" className="py-3 pr-4">Mekanik</th>
+                                        <th scope="col" className="py-3 pr-4">Status</th>
+                                        <th scope="col" className="py-3 pr-4">Tanggal</th>
                                     </tr>
                                 </thead>
                                 <tbody>

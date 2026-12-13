@@ -118,11 +118,11 @@ export default function Register() {
                                             errors.name
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 focus:ring-4 focus:ring-primary-500/20 transition-all`}
                                     />
                                 </div>
                                 {errors.name && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
+                                    <p className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
                                         {errors.name}
                                     </p>
                                 )}
@@ -148,11 +148,11 @@ export default function Register() {
                                             errors.email
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 focus:ring-4 focus:ring-primary-500/20 transition-all`}
                                     />
                                 </div>
                                 {errors.email && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
+                                    <p className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
                                         {errors.email}
                                     </p>
                                 )}
@@ -180,7 +180,7 @@ export default function Register() {
                                             errors.password
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 focus:ring-4 focus:ring-primary-500/20 transition-all`}
                                     />
                                     <button
                                         type="button"
@@ -197,7 +197,7 @@ export default function Register() {
                                     </button>
                                 </div>
                                 {errors.password && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
+                                    <p className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
                                         {errors.password}
                                     </p>
                                 )}
@@ -230,7 +230,7 @@ export default function Register() {
                                             errors.password_confirmation
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 focus:ring-4 focus:ring-primary-500/20 transition-all`}
                                     />
                                     <button
                                         type="button"
@@ -249,7 +249,7 @@ export default function Register() {
                                     </button>
                                 </div>
                                 {errors.password_confirmation && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
+                                    <p className="mt-1.5 text-sm text-danger-600 dark:text-danger-400">
                                         {errors.password_confirmation}
                                     </p>
                                 )}

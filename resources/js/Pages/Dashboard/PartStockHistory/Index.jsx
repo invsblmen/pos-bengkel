@@ -260,16 +260,16 @@ export default function Index({ movements, parts, types, filters }) {
                                 <table className="min-w-[1320px] w-full">
                                     <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
                                         <tr>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Date</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Part</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Type</th>
-                                            <th className="text-center py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Qty</th>
-                                            <th className="text-center py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Before</th>
-                                            <th className="text-center py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">After</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Reference</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Supplier</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">User</th>
-                                            <th className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Notes</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Date</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Part</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Type</th>
+                                            <th scope="col" className="text-center py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Qty</th>
+                                            <th scope="col" className="text-center py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Before</th>
+                                            <th scope="col" className="text-center py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">After</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Reference</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Supplier</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">User</th>
+                                            <th scope="col" className="text-left py-4 px-6 text-sm font-semibold text-slate-700 bg-slate-50">Notes</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">

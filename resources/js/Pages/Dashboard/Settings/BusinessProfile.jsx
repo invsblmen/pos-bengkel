@@ -80,7 +80,7 @@ export default function BusinessProfile({ profile }) {
                             placeholder="Contoh: Jl. Raya Contoh No. 12, Jakarta"
                         />
                         {errors?.business_address && (
-                            <small className="text-xs text-danger-500 mt-1 block">
+                            <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
                                 {errors.business_address}
                             </small>
                         )}
@@ -152,7 +152,7 @@ export default function BusinessProfile({ profile }) {
                                     placeholder="Contoh: Simpan nota ini sebagai bukti transaksi. Komplain/retur sesuai kebijakan toko."
                                 />
                                 {errors?.receipt_note_transaction && (
-                                    <small className="text-xs text-danger-500 mt-1 block">
+                                    <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
                                         {errors.receipt_note_transaction}
                                     </small>
                                 )}
@@ -170,7 +170,7 @@ export default function BusinessProfile({ profile }) {
                                     placeholder="Contoh: Simpan nota ini untuk klaim garansi service sesuai ketentuan bengkel."
                                 />
                                 {errors?.receipt_note_service_order && (
-                                    <small className="text-xs text-danger-500 mt-1 block">
+                                    <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
                                         {errors.receipt_note_service_order}
                                     </small>
                                 )}
@@ -188,7 +188,7 @@ export default function BusinessProfile({ profile }) {
                                     placeholder="Contoh: Simpan nota ini sebagai bukti pembelian sparepart."
                                 />
                                 {errors?.receipt_note_part_sale && (
-                                    <small className="text-xs text-danger-500 mt-1 block">
+                                    <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
                                         {errors.receipt_note_part_sale}
                                     </small>
                                 )}
@@ -206,7 +206,7 @@ export default function BusinessProfile({ profile }) {
                                     placeholder="Contoh: Simpan nota ini sebagai arsip pembelian part."
                                 />
                                 {errors?.receipt_note_part_purchase && (
-                                    <small className="text-xs text-danger-500 mt-1 block">
+                                    <small className="text-xs text-danger-600 dark:text-danger-400 mt-1 block">
                                         {errors.receipt_note_part_purchase}
                                     </small>
                                 )}

@@ -519,7 +519,7 @@ export default function ServiceGrid({
                                                             {partDiscountAmount > 0 ? (
                                                                 <span>Diskon: <span className="text-red-600 dark:text-red-400 font-semibold">-{formatCurrency(partDiscountAmount)}</span></span>
                                                             ) : (
-                                                                <span className="text-slate-400 dark:text-slate-500">Tanpa diskon</span>
+                                                                <span className="text-slate-500 dark:text-slate-400">Tanpa diskon</span>
                                                             )}
                                                         </div>
                                                         <div className="text-sm font-bold text-success-700 dark:text-success-400 tabular-nums flex-1 text-right">
@@ -622,7 +622,7 @@ export default function ServiceGrid({
                                                         {partDiscountAmount > 0 ? (
                                                             <span>Diskon: <span className="text-red-600 dark:text-red-400 font-semibold">-{formatCurrency(partDiscountAmount)}</span></span>
                                                         ) : (
-                                                            <span className="text-slate-400 dark:text-slate-500">Tanpa diskon</span>
+                                                            <span className="text-slate-500 dark:text-slate-400">Tanpa diskon</span>
                                                         )}
                                                     </div>
                                                     <div className="font-bold text-success-700 dark:text-success-400 tabular-nums flex-1 text-right">

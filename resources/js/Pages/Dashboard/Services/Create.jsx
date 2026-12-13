@@ -320,7 +320,7 @@ function Create({ auth, categories, mechanics, services }) {
                                             ))}
                                         </div>
                                     ) : (
-                                        <p className="mt-2 text-sm italic text-slate-400 dark:text-slate-500">Belum ada alat ditambahkan</p>
+                                        <p className="mt-2 text-sm italic text-slate-500 dark:text-slate-400">Belum ada alat ditambahkan</p>
                                     )}
                                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Ketik nama alat lalu tekan Enter atau tombol Tambah.</p>
                                     {errors.required_tools && (

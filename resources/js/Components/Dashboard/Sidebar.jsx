@@ -100,7 +100,7 @@ export default function Sidebar({ sidebarOpen }) {
                         {sidebarOpen && (
                             <div className="px-4 py-2 flex items-center gap-2">
                                 <IconHeartFilled size={12} className="text-red-500" />
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     Menu Dipin
                                 </span>
                             </div>
@@ -153,7 +153,7 @@ export default function Sidebar({ sidebarOpen }) {
                             {/* Section Title */}
                             {sidebarOpen && (
                                 <div className="px-4 py-2">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                         {section.title}
                                     </span>
                                 </div>
@@ -219,7 +219,7 @@ export default function Sidebar({ sidebarOpen }) {
             {sidebarOpen && (
                 <div className="p-4 border-t border-slate-100 dark:border-slate-800">
                     <div className="flex items-center justify-between gap-3">
-                        <p className="text-[10px] text-slate-400 dark:text-slate-600">
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400">
                             Point of Sales v2.0
                         </p>
                         <button

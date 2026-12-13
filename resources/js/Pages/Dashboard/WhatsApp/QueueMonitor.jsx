@@ -355,11 +355,11 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                     <table className="w-full min-w-[760px] text-sm">
                         <thead className="bg-slate-50 border-y border-slate-200 text-slate-600">
                             <tr>
-                                <th className="px-3 py-2 text-left font-semibold">Waktu</th>
-                                <th className="px-3 py-2 text-left font-semibold">Event</th>
-                                <th className="px-3 py-2 text-left font-semibold">Nomor</th>
-                                <th className="px-3 py-2 text-left font-semibold">Status</th>
-                                <th className="px-3 py-2 text-left font-semibold">Catatan</th>
+                                <th scope="col" className="px-3 py-2 text-left font-semibold">Waktu</th>
+                                <th scope="col" className="px-3 py-2 text-left font-semibold">Event</th>
+                                <th scope="col" className="px-3 py-2 text-left font-semibold">Nomor</th>
+                                <th scope="col" className="px-3 py-2 text-left font-semibold">Status</th>
+                                <th scope="col" className="px-3 py-2 text-left font-semibold">Catatan</th>
                             </tr>
                         </thead>
                         <tbody>

@@ -990,13 +990,13 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 <table className="w-full text-left text-sm">
                                     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                                         <tr>
-                                            <th className="px-4 py-3">Nomor Part</th>
-                                            <th className="px-4 py-3">Nama Part</th>
-                                            <th className="px-4 py-3 text-right">Jumlah Diterima</th>
-                                            <th className="px-4 py-3 text-right">Jumlah Rusak</th>
-                                            <th className="px-4 py-3">Satuan</th>
-                                            <th className="px-4 py-3">Gudang</th>
-                                            <th className="px-4 py-3">Rak</th>
+                                            <th scope="col" className="px-4 py-3">Nomor Part</th>
+                                            <th scope="col" className="px-4 py-3">Nama Part</th>
+                                            <th scope="col" className="px-4 py-3 text-right">Jumlah Diterima</th>
+                                            <th scope="col" className="px-4 py-3 text-right">Jumlah Rusak</th>
+                                            <th scope="col" className="px-4 py-3">Satuan</th>
+                                            <th scope="col" className="px-4 py-3">Gudang</th>
+                                            <th scope="col" className="px-4 py-3">Rak</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-950">
@@ -1114,13 +1114,13 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                     <table className="w-full text-left text-sm">
                                                         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                                                             <tr>
-                                                                <th className="px-4 py-3">Nomor Part</th>
-                                                                <th className="px-4 py-3">Nama Part</th>
-                                                                <th className="px-4 py-3 text-right">Qty Invoice</th>
-                                                                <th className="px-4 py-3 text-right">Qty Terima</th>
-                                                                <th className="px-4 py-3 text-right">Qty Ditolak</th>
-                                                                <th className="px-4 py-3 text-right">Selisih</th>
-                                                                <th className="px-4 py-3">Keterangan</th>
+                                                                <th scope="col" className="px-4 py-3">Nomor Part</th>
+                                                                <th scope="col" className="px-4 py-3">Nama Part</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Qty Invoice</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Qty Terima</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Qty Ditolak</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Selisih</th>
+                                                                <th scope="col" className="px-4 py-3">Keterangan</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-950">
@@ -1176,11 +1176,11 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                     <table className="w-full text-left text-sm">
                                                         <thead className="bg-red-50 text-xs uppercase tracking-wide text-red-700 dark:bg-red-950/30 dark:text-red-300">
                                                             <tr>
-                                                                <th className="px-4 py-3">Nomor Part</th>
-                                                                <th className="px-4 py-3">Nama Part</th>
-                                                                <th className="px-4 py-3 text-right">Qty Terima</th>
-                                                                <th className="px-4 py-3 text-right">Qty Ditolak</th>
-                                                                <th className="px-4 py-3">Keterangan</th>
+                                                                <th scope="col" className="px-4 py-3">Nomor Part</th>
+                                                                <th scope="col" className="px-4 py-3">Nama Part</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Qty Terima</th>
+                                                                <th scope="col" className="px-4 py-3 text-right">Qty Ditolak</th>
+                                                                <th scope="col" className="px-4 py-3">Keterangan</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody className="divide-y divide-red-200 bg-white dark:divide-red-900/40 dark:bg-slate-950">
@@ -1290,11 +1290,11 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                         <table className="w-full text-left text-sm">
                                             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                                                 <tr>
-                                                    <th className="px-4 py-3">Nomor Part</th>
-                                                    <th className="px-4 py-3">Nama Part</th>
-                                                    <th className="px-4 py-3 text-right">Qty Terima</th>
-                                                    <th className="px-4 py-3 text-right">Qty Ditolak</th>
-                                                    <th className="px-4 py-3">Status Master Lokal</th>
+                                                    <th scope="col" className="px-4 py-3">Nomor Part</th>
+                                                    <th scope="col" className="px-4 py-3">Nama Part</th>
+                                                    <th scope="col" className="px-4 py-3 text-right">Qty Terima</th>
+                                                    <th scope="col" className="px-4 py-3 text-right">Qty Ditolak</th>
+                                                    <th scope="col" className="px-4 py-3">Status Master Lokal</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-950">

@@ -141,7 +141,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                             Nama Pelanggan{" "}
-                            <span className="text-danger-500">*</span>
+                            <span className="text-danger-600 dark:text-danger-400">*</span>
                         </label>
                         <input
                             type="text"
@@ -157,7 +157,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                             autoFocus
                         />
                         {errors.name && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.name}
                             </p>
                         )}
@@ -167,7 +167,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                             No. Telepon{" "}
-                            <span className="text-danger-500">*</span>
+                            <span className="text-danger-600 dark:text-danger-400">*</span>
                         </label>
                         <input
                             type="tel"
@@ -182,7 +182,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                             } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                         />
                         {errors.phone && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.phone}
                             </p>
                         )}
@@ -205,7 +205,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                             <option value="Passport">Passport</option>
                         </select>
                         {errors.identity_type && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.identity_type}
                             </p>
                         )}
@@ -225,7 +225,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                             className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-primary-500/20 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all"
                         />
                         {errors.identity_number && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.identity_number}
                             </p>
                         )}
@@ -249,7 +249,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                             } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
                         />
                         {errors.email && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.email}
                             </p>
                         )}
@@ -258,7 +258,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                     {/* Address */}
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            Alamat <span className="text-danger-500">*</span>
+                            Alamat <span className="text-danger-600 dark:text-danger-400">*</span>
                         </label>
                         <textarea
                             name="address"
@@ -273,7 +273,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                             } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all resize-none`}
                         />
                         {errors.address && (
-                            <p className="mt-1 text-xs text-danger-500">
+                            <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
                                 {errors.address}
                             </p>
                         )}

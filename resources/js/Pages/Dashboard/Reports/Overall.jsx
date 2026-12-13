@@ -511,14 +511,14 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                             <table className="w-full text-sm">
                                 <thead className="border-b">
                                     <tr>
-                                        <th className="text-left py-3 px-3 font-semibold">Tanggal</th>
-                                        <th className="text-left py-3 px-3 font-semibold">Sumber</th>
-                                        <th className="text-left py-3 px-3 font-semibold">Referensi</th>
-                                        <th className="text-left py-3 px-3 font-semibold">Keterangan</th>
-                                        <th className="text-center py-3 px-3 font-semibold">Arus</th>
-                                        <th className="text-right py-3 px-3 font-semibold">Nominal</th>
-                                        <th className="text-left py-3 px-3 font-semibold">Status</th>
-                                        <th className="text-right py-3 px-3 font-semibold">Saldo Berjalan</th>
+                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Tanggal</th>
+                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Sumber</th>
+                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Referensi</th>
+                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Keterangan</th>
+                                        <th scope="col" className="text-center py-3 px-3 font-semibold">Arus</th>
+                                        <th scope="col" className="text-right py-3 px-3 font-semibold">Nominal</th>
+                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Status</th>
+                                        <th scope="col" className="text-right py-3 px-3 font-semibold">Saldo Berjalan</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">

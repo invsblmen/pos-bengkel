@@ -79,12 +79,12 @@ export default function Usages() {
                         <table className="min-w-full text-sm">
                             <thead className="bg-slate-50">
                                 <tr>
-                                    <th className="px-4 py-3 text-left font-semibold">Waktu</th>
-                                    <th className="px-4 py-3 text-left font-semibold">Customer</th>
-                                    <th className="px-4 py-3 text-left font-semibold">Sumber</th>
-                                    <th className="px-4 py-3 text-left font-semibold">ID Sumber</th>
-                                    <th className="px-4 py-3 text-left font-semibold">Diskon</th>
-                                    <th className="px-4 py-3 text-left font-semibold">Metadata</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Waktu</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Customer</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Sumber</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">ID Sumber</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Diskon</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Metadata</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y">
