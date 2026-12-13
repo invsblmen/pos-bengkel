@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Models\VehicleType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -167,6 +168,29 @@ class CatalogScaleTest extends TestCase
             ]))
             ->assertOk()->json('data');
         $this->assertSame(100000, $vario[0]['price']);
+    }
+
+    #[Test]
+    public function service_search_without_vehicle_type_has_no_mysql_order_by_zero(): void
+    {
+        Service::create([
+            'code' => 'SVC-OLI', 'title' => 'Ganti Oli Dummy', 'price' => 50000, 'status' => 'active',
+        ]);
+
+        // MySQL menolak ORDER BY 0 (dianggap kolom), SQLite meloloskannya.
+        $queries = [];
+        DB::listen(function ($query) use (&$queries) {
+            $queries[] = $query->sql;
+        });
+
+        $this->actingAs($this->user)
+            ->getJson(route('catalog.search.services'))
+            ->assertOk()
+            ->assertJsonPath('data.0.title', 'Ganti Oli Dummy');
+
+        foreach ($queries as $sql) {
+            $this->assertDoesNotMatchRegularExpression('/order\s+by\s+0\b/i', $sql);
+        }
     }
 
     #[Test]

@@ -123,10 +123,14 @@ class CatalogSearchController extends Controller
                     ->orWhereHas('vehicleTypes', fn ($types) => $types->where('vehicle_types.id', $vehicleTypeId));
             }))
             // Tanpa kata kunci: jasa yang cocok untuk tipe ini duluan,
-            // lalu universal, terbatas hasil.
-            ->orderByRaw($vehicleTypeId
-                ? 'CASE WHEN compatible_types_count > 0 THEN 0 ELSE 1 END'
-                : '0')
+            // lalu universal, terbatas hasil. MySQL menolak ORDER BY 0
+            // (dianggap kolom), jadi tanpa tipe tidak ada urutan khusus.
+            ->when($vehicleTypeId, fn ($query) => $query->orderByRaw(
+                'CASE WHEN EXISTS (SELECT 1 FROM service_vehicle_types'
+                . ' WHERE service_vehicle_types.service_id = services.id'
+                . ' AND service_vehicle_types.vehicle_type_id = ?) THEN 0 ELSE 1 END',
+                [$vehicleTypeId]
+            ))
             ->orderBy('title')
             ->limit($this->limit($request))
             ->get();
