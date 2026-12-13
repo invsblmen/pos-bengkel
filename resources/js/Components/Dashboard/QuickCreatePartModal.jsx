@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { IconX, IconDeviceFloppy, IconBox, IconSparkles } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
+import Modal from '@/Components/Dashboard/Modal';
 
 export default function QuickCreatePartModal({
     isOpen,
@@ -162,10 +163,8 @@ export default function QuickCreatePartModal({
             });
     };
 
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <Modal show={isOpen} onClose={onClose} maxWidth="2xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-visible">
             <div className="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-slate-900 shadow-2xl overflow-y-auto">
                 {/* Header */}
                 <div className="sticky top-0 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 z-10">
@@ -382,6 +381,6 @@ export default function QuickCreatePartModal({
                     </div>
                 </form>
             </div>
-        </div>
+        </Modal>
     );
 }

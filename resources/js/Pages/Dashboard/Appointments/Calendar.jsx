@@ -13,6 +13,7 @@ import {
     IconX,
 } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
+import Modal from '@/Components/Dashboard/Modal';
 import {
     dateToLocalDateInput,
     toDisplayDateLong,
@@ -69,6 +70,7 @@ export default function AppointmentCalendar({
 
     const [selectedDate, setSelectedDate] = useState(null);
     const [showModal, setShowModal] = useState(false);
+    const [booking, setBooking] = useState(false);
 
     const [selectedMechanic, setSelectedMechanic] = useState("");
     const [selectedSlot, setSelectedSlot] = useState("");
@@ -231,12 +233,14 @@ export default function AppointmentCalendar({
 
     const handleBookAppointment = (e) => {
         e.preventDefault();
+        if (booking) return;
 
         if (!selectedMechanic || !selectedSlot) {
             toast.error("Pilih mekanik dan jam terlebih dahulu.");
             return;
         }
 
+        setBooking(true);
         router.post(
             route("appointments.store"),
             {
@@ -256,6 +260,7 @@ export default function AppointmentCalendar({
                     setAvailableSlots([]);
                     setNotes("");
                 },
+                onFinish: () => setBooking(false),
                 onError: (errors) => {
                     if (errors.scheduled_at) {
                         toast.error(errors.scheduled_at);
@@ -554,8 +559,7 @@ export default function AppointmentCalendar({
                     </div>
                 </div>
 
-                {showModal && (
-                    <div className="fixed inset-0 bg-black/50 backdrop-blur-[1px] z-50 p-3 sm:p-6 overflow-y-auto">
+                <Modal show={showModal} onClose={() => setShowModal(false)} maxWidth="2xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
                         <div className="mx-auto max-w-2xl">
                             <Card className="shadow-2xl">
                                 <CardHeader>
@@ -834,19 +838,18 @@ export default function AppointmentCalendar({
                                             </button>
                                             <button
                                                 type="submit"
-                                                disabled={!selectedSlot}
+                                                disabled={!selectedSlot || booking}
                                                 className="flex-1 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50 inline-flex items-center justify-center gap-1"
                                             >
                                                 <IconPlus size={16} />
-                                                Booking Sekarang
+                                                {booking ? 'Memproses...' : 'Booking Sekarang'}
                                             </button>
                                         </div>
                                     </form>
                                 </CardBody>
                             </Card>
                         </div>
-                    </div>
-                )}
+                </Modal>
             </div>
         </>
     );

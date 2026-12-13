@@ -28,6 +28,9 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
     const [webhookQueryText, setWebhookQueryText] = useState(filters?.webhook_q || "");
     const [dateFrom, setDateFrom] = useState(filters?.date_from || "");
     const [dateTo, setDateTo] = useState(filters?.date_to || "");
+    const [pendingActions, setPendingActions] = useState(() => new Set());
+    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
+    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
 
     const outboundStatusValue = filters?.outbound_status || "all";
     const webhookEventValue = filters?.webhook_event || "all";
@@ -174,6 +177,9 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
     };
 
     const retryOutbound = (id) => {
+        const key = `${id}:retry`;
+        if (pendingActions.has(key)) return;
+        addPending(key);
         router.post(route("whatsapp.logs.retry", id), {}, {
             preserveScroll: true,
             preserveState: true,
@@ -182,7 +188,8 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
             },
             onError: () => {
                 // keep existing behavior
-            }
+            },
+            onFinish: () => clearPending(key),
         });
     };
 
@@ -345,10 +352,11 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                                                     <button
                                                         type="button"
                                                         onClick={() => retryOutbound(row.id)}
-                                                        className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100"
+                                                        disabled={pendingActions.has(`${row.id}:retry`)}
+                                                        className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
                                                     >
                                                         <IconRefresh size={14} />
-                                                        Retry
+                                                        {pendingActions.has(`${row.id}:retry`) ? "Memproses..." : "Retry"}
                                                     </button>
                                                 ) : (
                                                     <span className="text-xs text-slate-400">-</span>

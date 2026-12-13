@@ -31,6 +31,10 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
     const [liveOrder, setLiveOrder] = useState(order);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [sendingWhatsApp, setSendingWhatsApp] = useState(false);
+    const [pendingActions, setPendingActions] = useState(() => new Set());
+    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
+    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
+    const [submittingPayment, setSubmittingPayment] = useState(false);
 
     useEffect(() => {
         setLiveOrder(order);
@@ -116,8 +120,11 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
     };
 
     const handleClaimWarranty = (detail) => {
+        const key = `${detail.id}:claim`;
+        if (pendingActions.has(key)) return;
         const notes = window.prompt('Catatan klaim garansi (opsional):') || '';
 
+        addPending(key);
         router.post(
             route('service-orders.details.claim-warranty', { id: currentOrder.id, detailId: detail.id }),
             { claim_notes: notes },
@@ -125,6 +132,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                 preserveScroll: true,
                 onSuccess: () => toast.success('Klaim garansi berhasil dicatat'),
                 onError: (errors) => toast.error(errors?.error || 'Gagal mencatat klaim garansi'),
+                onFinish: () => clearPending(key),
             }
         );
     };
@@ -214,6 +222,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
     const remainingAmount = grandTotal - paidAmount;
 
     const handlePaymentConfirm = (paymentData) => {
+        if (submittingPayment) return;
         try {
             // Extract received_denominations from payment_meta.cash_breakdown
             const receivedDenominations = Array.isArray(paymentData.payment_meta?.cash_breakdown)
@@ -244,6 +253,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                 transformedData
             });
 
+            setSubmittingPayment(true);
             router.post(
                 route('service-orders.update-payment', currentOrder.id),
                 transformedData,
@@ -259,9 +269,11 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         const errorMessage = errors?.payment_amount?.[0] || errors?.error || JSON.stringify(errors) || 'Gagal mencatat pembayaran';
                         toast.error(errorMessage);
                     },
+                    onFinish: () => setSubmittingPayment(false),
                 }
             );
         } catch (error) {
+            setSubmittingPayment(false);
             console.error('Payment handler error:', error);
             toast.error('Terjadi kesalahan saat memproses pembayaran');
         }
@@ -452,9 +464,10 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                                         <button
                                                             type="button"
                                                             onClick={() => handleClaimWarranty(detail)}
-                                                            className="rounded bg-blue-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-blue-700"
+                                                            disabled={pendingActions.has(`${detail.id}:claim`)}
+                                                            className="rounded bg-blue-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                                                         >
-                                                            Klaim
+                                                            {pendingActions.has(`${detail.id}:claim`) ? 'Memproses...' : 'Klaim'}
                                                         </button>
                                                     )}
                                                     {warranty.periodDays > 0 && (

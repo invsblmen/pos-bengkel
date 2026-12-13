@@ -3,6 +3,7 @@ import { Head, router } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import Button from '@/Components/Dashboard/Button';
 import Search from '@/Components/Dashboard/Search';
+import Modal from '@/Components/Dashboard/Modal';
 import {
     IconDatabaseOff,
     IconCirclePlus,
@@ -55,12 +56,6 @@ export default function Index({ mechanics, filters }) {
     // edit modal state
     const [editModalOpen, setEditModalOpen] = useState(false);
 
-    useEffect(() => {
-        if (!editModalOpen) return;
-        const onKey = (e) => e.key === 'Escape' && setEditModalOpen(false);
-        document.addEventListener('keydown', onKey);
-        return () => document.removeEventListener('keydown', onKey);
-    }, [editModalOpen]);
     const [editId, setEditId] = useState(null);
     const [editForm, setEditForm] = useState({ name: '', phone: '', employee_number: '', notes: '', hourly_rate: '', commission_percentage: '' });
     const [editing, setEditing] = useState(false);
@@ -202,9 +197,7 @@ export default function Index({ mechanics, filters }) {
 
 
 
-            {editModalOpen && (
-                <div className="fixed inset-0 z-40 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-slate-900/60" onClick={() => setEditModalOpen(false)} />
+            <Modal show={editModalOpen} onClose={() => setEditModalOpen(false)} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
                     <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-6 max-w-md w-full">
                         <h3 className="text-lg font-bold mb-3">Edit Mekanik</h3>
                         <div className="space-y-3">
@@ -221,8 +214,7 @@ export default function Index({ mechanics, filters }) {
                             </div>
                         </div>
                     </div>
-                </div>
-            )}
+            </Modal>
         </>
     );
 }

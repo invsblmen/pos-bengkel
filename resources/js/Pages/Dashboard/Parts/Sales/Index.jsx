@@ -134,7 +134,7 @@ export default function Index({ sales, filters, customers = [] }) {
 
             <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-6">
                 {/* Hero Header */}
-                <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-xl mb-6">
+                <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-sm mb-6">
                     <div className="px-6 py-6">
                         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                             <div className="flex items-center gap-4">

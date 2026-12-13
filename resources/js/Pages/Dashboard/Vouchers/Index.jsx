@@ -38,6 +38,9 @@ function StatusBadge({ isActive, isExpired, quotaFull }) {
 
 export default function Index({ vouchers, filters = {} }) {
     const [showDelete, setShowDelete] = useState(null);
+    const [pendingActions, setPendingActions] = useState(() => new Set());
+    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
+    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
 
     const applyFilter = (next) => {
         router.get(route('vouchers.index'), next, {
@@ -54,7 +57,10 @@ export default function Index({ vouchers, filters = {} }) {
     };
 
     const handleDelete = async (voucher) => {
+        const key = `${voucher.id}:delete`;
+        if (pendingActions.has(key)) return;
         if (await confirmAction(`Hapus voucher ${voucher.code}? Tindakan ini tidak dapat dibatalkan.`, { danger: true, confirmText: 'Ya, Hapus' })) {
+            addPending(key);
             router.delete(route('vouchers.destroy', voucher.id), {
                 preserveScroll: true,
                 onSuccess: () => {
@@ -63,7 +69,8 @@ export default function Index({ vouchers, filters = {} }) {
                 },
                 onError: () => {
                     toast.error('Gagal menghapus voucher');
-                }
+                },
+                onFinish: () => clearPending(key),
             });
         }
     };
@@ -207,10 +214,11 @@ export default function Index({ vouchers, filters = {} }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDelete(voucher)}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition-colors"
+                                                        disabled={pendingActions.has(`${voucher.id}:delete`)}
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                                                     >
                                                         <IconTrash size={14} />
-                                                        Hapus
+                                                        {pendingActions.has(`${voucher.id}:delete`) ? 'Menghapus...' : 'Hapus'}
                                                     </button>
                                                 </div>
                                             </td>

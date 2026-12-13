@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
+import Modal from '@/Components/Dashboard/Modal';
 import { IconArrowLeft, IconPrinter, IconPencil, IconEdit, IconCheck, IconX, IconCash, IconShoppingCart, IconReceipt, IconUser, IconDiscount, IconShieldCheck } from '@tabler/icons-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
@@ -46,6 +47,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
     const [paymentAmount, setPaymentAmount] = useState('');
     const [updatingPayment, setUpdatingPayment] = useState(false);
     const [suggestingChange, setSuggestingChange] = useState(false);
+    const [claimingDetailId, setClaimingDetailId] = useState(null);
     const [changeSuggestion, setChangeSuggestion] = useState(null);
     const [receivedDenominations, setReceivedDenominations] = useState(() => {
         const initial = {};
@@ -321,7 +323,9 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
     };
 
     const handleClaimWarranty = (detail) => {
+        if (claimingDetailId !== null) return;
         const notes = window.prompt('Catatan klaim garansi (opsional):') || '';
+        setClaimingDetailId(detail.id);
 
         router.post(
             route('part-sales.details.claim-warranty', { partSale: sale.id, detail: detail.id }),
@@ -335,6 +339,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                 onError: (errors) => {
                     toast.error(errors?.error || 'Gagal mencatat klaim garansi');
                 },
+                onFinish: () => setClaimingDetailId(null),
             }
         );
     };
@@ -460,9 +465,10 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleClaimWarranty(detail)}
-                                                                    className="inline-flex items-center rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold px-2 py-1 transition-colors"
+                                                                    disabled={claimingDetailId !== null}
+                                                                    className="inline-flex min-h-10 items-center rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold px-3 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                                                                 >
-                                                                    Klaim
+                                                                    {claimingDetailId === detail.id ? 'Memproses...' : 'Klaim'}
                                                                 </button>
                                                             )}
                                                         </div>
@@ -786,8 +792,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                 )}
 
                 {/* Status Update Modal */}
-                {showStatusModal && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
+                <Modal show={showStatusModal} onClose={() => setShowStatusModal(false)} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
                         <div className="w-full max-w-md rounded-2xl overflow-hidden bg-white dark:bg-slate-900 shadow-2xl border-2 border-slate-200 dark:border-slate-800 animate-slideUp">
                             <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 flex items-center justify-between">
                                 <div className="flex items-center gap-3">
@@ -858,12 +863,10 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                 </button>
                             </div>
                         </div>
-                    </div>
-                )}
+                </Modal>
 
                 {/* Print Options Modal */}
-                {showPrintModal && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn print:hidden">
+                <Modal show={showPrintModal} onClose={() => setShowPrintModal(false)} maxWidth="lg" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
                         <div className="w-full max-w-lg rounded-2xl overflow-hidden bg-white dark:bg-slate-900 shadow-2xl border-2 border-slate-200 dark:border-slate-800 animate-slideUp">
                             <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-5 flex items-center justify-between">
                                 <h3 className="text-xl font-bold text-white">Pilih Format Cetak</h3>
@@ -888,8 +891,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                 </div>
                             </div>
                         </div>
-                    </div>
-                )}
+                </Modal>
 
                 <style>{`
                     @media print {

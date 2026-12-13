@@ -19,6 +19,9 @@ import {
 
 export default function Overview({ summary = {}, monitoring = {}, recentFailed = [] }) {
     const [refreshing, setRefreshing] = useState(false);
+    const [pendingActions, setPendingActions] = useState(() => new Set());
+    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
+    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
 
     const reloadPage = () => {
         setRefreshing(true);
@@ -31,12 +34,16 @@ export default function Overview({ summary = {}, monitoring = {}, recentFailed =
     };
 
     const retryOutbound = (id) => {
+        const key = `${id}:retry`;
+        if (pendingActions.has(key)) return;
+        addPending(key);
         router.post(route("whatsapp.logs.retry", id), {}, {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
                 router.reload({ only: ["summary", "recentFailed"], preserveScroll: true, preserveState: true });
             },
+            onFinish: () => clearPending(key),
         });
     };
 
@@ -137,10 +144,11 @@ export default function Overview({ summary = {}, monitoring = {}, recentFailed =
                                             <button
                                                 type="button"
                                                 onClick={() => retryOutbound(row.id)}
-                                                className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100"
+                                                disabled={pendingActions.has(`${row.id}:retry`)}
+                                                className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
                                             >
                                                 <IconRefresh size={14} />
-                                                Retry
+                                                {pendingActions.has(`${row.id}:retry`) ? "Memproses..." : "Retry"}
                                             </button>
                                         </td>
                                     </tr>

@@ -28,6 +28,7 @@ export default function Edit({ appointment, mechanics }) {
     const [availableSlots, setAvailableSlots] = useState([]);
     const [availableSlotsLoading, setAvailableSlotsLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    const [submitting, setSubmitting] = useState(false);
 
     // Format date for datetime-local input (preserve server time, no timezone conversion)
     const formatDateForInput = (dateStr) => {
@@ -94,6 +95,7 @@ export default function Edit({ appointment, mechanics }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (submitting) return;
         setErrors({});
 
         const submitData = {
@@ -104,6 +106,7 @@ export default function Edit({ appointment, mechanics }) {
             notes: formData.notes || null,
         };
 
+        setSubmitting(true);
         router.put(route('appointments.update', appointment.id), submitData, {
             preserveScroll: true,
             onSuccess: () => {
@@ -111,6 +114,7 @@ export default function Edit({ appointment, mechanics }) {
                 router.reload();
             },
             onError: (errors) => setErrors(errors),
+            onFinish: () => setSubmitting(false),
         });
     };
 
@@ -318,9 +322,10 @@ export default function Edit({ appointment, mechanics }) {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                                    disabled={submitting}
+                                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    Simpan Perubahan
+                                    {submitting ? 'Menyimpan...' : 'Simpan Perubahan'}
                                 </button>
                             </div>
                         </form>

@@ -7,6 +7,7 @@ import Select from '@/Components/Dashboard/Select';
 import Textarea from '@/Components/Dashboard/TextArea';
 import { confirmAction } from '@/Utils/confirm';
 import { focusFirstError } from '@/Utils/formError';
+import Modal from '@/Components/Dashboard/Modal';
 
 export default function QuickCreateCustomerModal({ isOpen, onClose, initialName = '', onSuccess }) {
     const { data, setData, post, processing, errors, reset, isDirty } = useForm({
@@ -42,10 +43,8 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
         });
     };
 
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <Modal show={isOpen} onClose={handleClose} maxWidth="2xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
             <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900">
                 <div className="mb-4 flex items-center justify-between">
                     <h2 className="text-xl font-bold text-slate-900 dark:text-white">
@@ -93,6 +92,6 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                     </div>
                 </form>
             </div>
-        </div>
+        </Modal>
     );
 }

@@ -94,7 +94,7 @@ export default function Index({ purchases, suppliers, filters }) {
             <Head title="Part Purchases" />
             <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6">
                 {/* Hero Header */}
-                <div className="bg-gradient-to-r from-amber-600 to-amber-700 dark:from-amber-700 dark:to-amber-800 rounded-2xl shadow-xl mb-6">
+                <div className="bg-gradient-to-r from-amber-600 to-amber-700 dark:from-amber-700 dark:to-amber-800 rounded-2xl shadow-sm mb-6">
                     <div className="px-6 py-5">
                         <div className="flex items-center justify-between gap-6">
                             <div>
@@ -168,7 +168,7 @@ export default function Index({ purchases, suppliers, filters }) {
 
                 {/* Filters Panel */}
                 {showFilters && (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xl animate-slide-up">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm animate-slide-up">
                         <form onSubmit={applyFilters}>
                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
                                 <div>
@@ -369,7 +369,7 @@ export default function Index({ purchases, suppliers, filters }) {
 
                         {/* Table View */}
                         {viewMode === 'table' && (
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl">
+                            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
                                 <div className="overflow-x-auto">
                                     <table className="w-full">
                                         <thead>

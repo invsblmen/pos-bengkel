@@ -170,10 +170,12 @@ slate-*); jangan campur keluarga gray baru di halaman dashboard.
 ### Cards & Containers
 - Kartu: permukaan putih/slate-900, border 1px slate-200/slate-800,
   radius dominan rounded-xl (±859) dan rounded-2xl (±447), shadow-sm untuk
-  elevasi dasar; shadow-lg/xl (±225) untuk modal/dropdown melayang.
+  elevasi dasar; shadow-lg/xl (±172) hanya untuk modal/dropdown melayang,
+  hover interaktif, dan tombol aksi utama — bukan kartu/header konten.
 - Komponen `Card` bersama sudah slate-200/slate-900 + rounded-2xl,
   sekeluarga dengan kartu dashboard.
-- Efek kaca (backdrop-blur, ±69) untuk header/modal; utilitas `.glass` di
+- Efek kaca (backdrop-blur, ±22): di luar halaman SDMS hanya untuk
+  overlay modal dan navbar sticky; utilitas `.glass` di
   CSS token terdefinisi tetapi tidak dipakai.
 
 ### Navigation

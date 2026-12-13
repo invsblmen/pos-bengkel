@@ -47,6 +47,9 @@ export default function Index({ appointments }) {
     const [searchQuery, setSearchQuery] = useState('');
     const [viewMode, setViewMode] = useState('grid');
     const [liveAppointments, setLiveAppointments] = useState(appointments?.data || []);
+    const [pendingActions, setPendingActions] = useState(() => new Set());
+    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
+    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
 
     const totalAppointments = liveAppointments?.length || 0;
 
@@ -55,14 +58,26 @@ export default function Index({ appointments }) {
     }, [appointments?.data]);
 
     const handleStatusChange = async (appointmentId, newStatus) => {
+        const key = `${appointmentId}:status-${newStatus}`;
+        if ([...pendingActions].some((k) => k.startsWith(`${appointmentId}:`))) return;
         if (await confirmAction(`Ubah status appointment menjadi ${statusConfig[newStatus].label}?`)) {
-            router.patch(route('appointments.updateStatus', appointmentId), { status: newStatus }, { preserveScroll: true });
+            addPending(key);
+            router.patch(route('appointments.updateStatus', appointmentId), { status: newStatus }, {
+                preserveScroll: true,
+                onFinish: () => clearPending(key),
+            });
         }
     };
 
     const handleDelete = async (appointmentId) => {
+        const key = `${appointmentId}:delete`;
+        if ([...pendingActions].some((k) => k.startsWith(`${appointmentId}:`))) return;
         if (await confirmAction('Yakin ingin membatalkan appointment ini?', { danger: true, confirmText: 'Ya, Batalkan' })) {
-            router.delete(route('appointments.destroy', appointmentId), { preserveScroll: true });
+            addPending(key);
+            router.delete(route('appointments.destroy', appointmentId), {
+                preserveScroll: true,
+                onFinish: () => clearPending(key),
+            });
         }
     };
 
@@ -215,28 +230,31 @@ export default function Index({ appointments }) {
                                                         {apt.status === 'scheduled' && (
                                                             <button
                                                                 onClick={() => handleStatusChange(apt.id, 'confirmed')}
-                                                                className="flex-1 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-1"
+                                                                disabled={[...pendingActions].some((k) => k.startsWith(`${apt.id}:`))}
+                                                                className="flex-1 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-1 disabled:cursor-not-allowed disabled:opacity-60"
                                                             >
                                                                 <IconCheck size={16} />
-                                                                Konfirmasi
+                                                                {pendingActions.has(`${apt.id}:status-confirmed`) ? 'Memproses...' : 'Konfirmasi'}
                                                             </button>
                                                         )}
                                                         {apt.status === 'confirmed' && (
                                                             <button
                                                                 onClick={() => handleStatusChange(apt.id, 'completed')}
-                                                                className="flex-1 px-3 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-1"
+                                                                disabled={[...pendingActions].some((k) => k.startsWith(`${apt.id}:`))}
+                                                                className="flex-1 px-3 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-1 disabled:cursor-not-allowed disabled:opacity-60"
                                                             >
                                                                 <IconCheck size={16} />
-                                                                Selesai
+                                                                {pendingActions.has(`${apt.id}:status-completed`) ? 'Memproses...' : 'Selesai'}
                                                             </button>
                                                         )}
                                                         {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
                                                             <button
                                                                 onClick={() => handleStatusChange(apt.id, 'cancelled')}
-                                                                className="flex-1 px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1"
+                                                                disabled={[...pendingActions].some((k) => k.startsWith(`${apt.id}:`))}
+                                                                className="flex-1 px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1 disabled:cursor-not-allowed disabled:opacity-60"
                                                             >
                                                                 <IconX size={16} />
-                                                                Batal
+                                                                {pendingActions.has(`${apt.id}:status-cancelled`) ? 'Memproses...' : 'Batal'}
                                                             </button>
                                                         )}
 
@@ -261,10 +279,11 @@ export default function Index({ appointments }) {
 
                                                         <button
                                                             onClick={() => handleDelete(apt.id)}
-                                                            className="flex-1 px-3 py-2 text-sm border border-danger-200 text-danger-600 rounded-lg hover:bg-danger-50 dark:border-danger-900/40 dark:hover:bg-danger-900/20 flex items-center justify-center gap-1"
+                                                            disabled={[...pendingActions].some((k) => k.startsWith(`${apt.id}:`))}
+                                                            className="flex-1 px-3 py-2 text-sm border border-danger-200 text-danger-600 rounded-lg hover:bg-danger-50 dark:border-danger-900/40 dark:hover:bg-danger-900/20 flex items-center justify-center gap-1 disabled:cursor-not-allowed disabled:opacity-60"
                                                         >
                                                             <IconTrash size={16} />
-                                                            Hapus
+                                                            {pendingActions.has(`${apt.id}:delete`) ? 'Menghapus...' : 'Hapus'}
                                                         </button>
                                                     </div>
                                                 </div>
@@ -321,18 +340,18 @@ export default function Index({ appointments }) {
                                                             <td className="px-4 py-3 text-center">
                                                                 <div className="flex items-center justify-center gap-2">
                                                                     {apt.status === 'scheduled' && (
-                                                                        <button onClick={() => handleStatusChange(apt.id, 'confirmed')} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50">
-                                                                            <IconCheck size={14} /> Konfirmasi
+                                                                        <button onClick={() => handleStatusChange(apt.id, 'confirmed')} disabled={[...pendingActions].some((k) => k.startsWith(`${apt.id}:`))} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50 disabled:cursor-not-allowed disabled:opacity-60">
+                                                                            <IconCheck size={14} /> {pendingActions.has(`${apt.id}:status-confirmed`) ? 'Memproses...' : 'Konfirmasi'}
                                                                         </button>
                                                                     )}
                                                                     {apt.status === 'confirmed' && (
-                                                                        <button onClick={() => handleStatusChange(apt.id, 'completed')} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50">
-                                                                            <IconCheck size={14} /> Selesai
+                                                                        <button onClick={() => handleStatusChange(apt.id, 'completed')} disabled={[...pendingActions].some((k) => k.startsWith(`${apt.id}:`))} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50 disabled:cursor-not-allowed disabled:opacity-60">
+                                                                            <IconCheck size={14} /> {pendingActions.has(`${apt.id}:status-completed`) ? 'Memproses...' : 'Selesai'}
                                                                         </button>
                                                                     )}
                                                                     {(apt.status === 'scheduled' || apt.status === 'confirmed') && (
-                                                                        <button onClick={() => handleStatusChange(apt.id, 'cancelled')} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/40 dark:text-slate-200 dark:hover:bg-slate-800">
-                                                                            <IconX size={14} /> Batal
+                                                                        <button onClick={() => handleStatusChange(apt.id, 'cancelled')} disabled={[...pendingActions].some((k) => k.startsWith(`${apt.id}:`))} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/40 dark:text-slate-200 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60">
+                                                                            <IconX size={14} /> {pendingActions.has(`${apt.id}:status-cancelled`) ? 'Memproses...' : 'Batal'}
                                                                         </button>
                                                                     )}
                                                                     <button onClick={() => handleExport(apt.id)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/40 dark:text-slate-200 dark:hover:bg-slate-800">
@@ -343,8 +362,8 @@ export default function Index({ appointments }) {
                                                                             <IconPencil size={14} /> Edit
                                                                         </Link>
                                                                     )}
-                                                                    <button onClick={() => handleDelete(apt.id)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-danger-50 text-danger-700 hover:bg-danger-100 dark:bg-danger-900/30 dark:text-danger-300 dark:hover:bg-danger-900/50">
-                                                                        <IconTrash size={14} /> Hapus
+                                                                    <button onClick={() => handleDelete(apt.id)} disabled={[...pendingActions].some((k) => k.startsWith(`${apt.id}:`))} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-danger-50 text-danger-700 hover:bg-danger-100 dark:bg-danger-900/30 dark:text-danger-300 dark:hover:bg-danger-900/50 disabled:cursor-not-allowed disabled:opacity-60">
+                                                                        <IconTrash size={14} /> {pendingActions.has(`${apt.id}:delete`) ? 'Menghapus...' : 'Hapus'}
                                                                     </button>
                                                                 </div>
                                                             </td>

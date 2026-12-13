@@ -90,7 +90,7 @@ export default function DailyFinanceReport({ filters, summary, sourceSummary = [
             <Head title="Monitoring Keuangan Harian" />
 
             <div className="space-y-6">
-                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-success-900 p-6 text-white shadow-xl">
+                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-success-900 p-6 text-white shadow-sm">
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-3xl space-y-3">
                             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/80">

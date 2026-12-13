@@ -13,7 +13,7 @@ export default function Pagination({ links }) {
                         // Disabled item
                         return (
                             <li key={i}>
-                                <span className="px-2.5 py-1.5 text-sm rounded-lg text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50">
+                                <span className="inline-flex min-h-10 min-w-10 items-center justify-center px-2.5 text-sm rounded-lg text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50">
                                     {item.label.includes('Previous') ? (
                                         <IconChevronLeft size={18} strokeWidth={1.5} />
                                     ) : item.label.includes('Next') ? (
@@ -32,8 +32,9 @@ export default function Pagination({ links }) {
                             <li key={i}>
                                 <Link
                                     href={item.url}
-                                    className="inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
-                                    title="Previous"
+                                    className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
+                                    title="Halaman sebelumnya"
+                                    aria-label="Halaman sebelumnya"
                                 >
                                     <IconChevronLeft size={18} strokeWidth={1.5} />
                                 </Link>
@@ -47,8 +48,9 @@ export default function Pagination({ links }) {
                             <li key={i}>
                                 <Link
                                     href={item.url}
-                                    className="inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
-                                    title="Next"
+                                    className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
+                                    title="Halaman berikutnya"
+                                    aria-label="Halaman berikutnya"
                                 >
                                     <IconChevronRight size={18} strokeWidth={1.5} />
                                 </Link>
@@ -61,11 +63,13 @@ export default function Pagination({ links }) {
                         <li key={i}>
                             <Link
                                 href={item.url}
-                                className={`inline-flex items-center justify-center min-w-10 h-10 px-2.5 rounded-lg text-sm font-medium transition-all ${
+                                className={`inline-flex items-center justify-center min-h-10 min-w-10 px-2.5 rounded-lg text-sm font-medium transition-all ${
                                     item.active
                                         ? 'bg-primary-500 text-white shadow-lg shadow-primary-500/20 font-semibold'
                                         : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-md'
                                 }`}
+                                aria-label={`Halaman ${item.label}`}
+                                aria-current={item.active ? 'page' : undefined}
                                 dangerouslySetInnerHTML={{ __html: item.label }}
                             />
                         </li>

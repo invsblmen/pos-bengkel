@@ -141,6 +141,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const [changeMessage, setChangeMessage] = useState("");
     const [loadingSuggest, setLoadingSuggest] = useState(false);
     const [loadingSettle, setLoadingSettle] = useState(false);
+    const [pendingAction, setPendingAction] = useState(null);
 
     const denomById = useMemo(() => {
         const map = {};
@@ -268,6 +269,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
     const submitStockUpdate = (event) => {
         event.preventDefault();
+        if (pendingAction) return;
+        setPendingAction("stock");
 
         router.post(
             route("cash-management.stock.update"),
@@ -285,6 +288,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     const message = errors?.denominations || errors?.error || "Gagal memperbarui stok pecahan kas.";
                     toast.error(message);
                 },
+                onFinish: () => setPendingAction(null),
             }
         );
     };
@@ -308,6 +312,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
     const submitTransaction = (event) => {
         event.preventDefault();
+        if (pendingAction) return;
+        setPendingAction("transaction");
 
         router.post(
             route("cash-management.transactions.store"),
@@ -329,6 +335,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     const message = errors?.denominations || errors?.error || "Gagal mencatat transaksi kas.";
                     toast.error(message);
                 },
+                onFinish: () => setPendingAction(null),
             }
         );
     };
@@ -346,6 +353,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             return;
         }
 
+        if (pendingAction) return;
+        setPendingAction("exchange");
         router.post(
             route("cash-management.exchange"),
             {
@@ -366,6 +375,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     const message = errors?.cash_out || errors?.cash_in || errors?.error || "Gagal mencatat tukar pecahan kas.";
                     toast.error(Array.isArray(message) ? message[0] : message);
                 },
+                onFinish: () => setPendingAction(null),
             }
         );
     };
@@ -470,7 +480,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             <Head title="Akuntansi Kas" />
 
             <div className="space-y-6">
-                <div className="overflow-hidden rounded-3xl border border-success-500/20 bg-gradient-to-br from-slate-950 via-slate-900 to-success-900 p-6 text-white shadow-xl">
+                <div className="overflow-hidden rounded-3xl border border-success-500/20 bg-gradient-to-br from-slate-950 via-slate-900 to-success-900 p-6 text-white shadow-sm">
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-3xl space-y-3">
                             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
@@ -637,10 +647,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             </p>
                                             <button
                                                 type="submit"
-                                                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                                                disabled={!!pendingAction}
+                                                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                                             >
                                                 <IconDeviceFloppy size={16} />
-                                                Simpan Stok Pecahan
+                                                {pendingAction === "stock" ? "Menyimpan..." : "Simpan Stok Pecahan"}
                                             </button>
                                         </div>
                                     </form>
@@ -759,10 +770,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             </div>
                                             <button
                                                 type="submit"
-                                                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95 ${transactionTone.accent}`}
+                                                disabled={!!pendingAction}
+                                                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 ${transactionTone.accent}`}
                                             >
                                                 <IconPlus size={16} />
-                                                Simpan Transaksi Kas
+                                                {pendingAction === "transaction" ? "Menyimpan..." : "Simpan Transaksi Kas"}
                                             </button>
                                         </div>
                                     </form>
@@ -875,11 +887,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             </div>
                                             <button
                                                 type="submit"
-                                                disabled={exchangeOutTotal <= 0 || exchangeOutTotal !== exchangeInTotal}
+                                                disabled={!!pendingAction || exchangeOutTotal <= 0 || exchangeOutTotal !== exchangeInTotal}
                                                 className="inline-flex items-center gap-2 rounded-xl bg-success-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60"
                                             >
                                                 <IconRefresh size={16} />
-                                                Simpan Tukar Pecahan
+                                                {pendingAction === "exchange" ? "Menyimpan..." : "Simpan Tukar Pecahan"}
                                             </button>
                                         </div>
                                     </form>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { IconBell, IconCheck, IconTrash, IconInbox } from '@tabler/icons-react';
 import Pagination from '@/Components/Dashboard/Pagination';
@@ -7,6 +7,9 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
     const list = notifications?.data || [];
     const activeStatus = filters?.status || 'all';
     const activeSource = filters?.source || 'all';
+    const [pendingActions, setPendingActions] = useState(() => new Set());
+    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
+    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
 
     const getAction = (item) => {
         if (item.purchase_id) {
@@ -44,23 +47,35 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
     };
 
     const markRead = (id, source) => {
+        const key = `${source}:${id}:read`;
+        if (pendingActions.has('all:read-all') || [...pendingActions].some((k) => k.startsWith(`${source}:${id}:`))) return;
+        addPending(key);
         router.post(route('notifications.read'), { id, source }, {
             preserveScroll: true,
             onSuccess: () => router.reload(),
+            onFinish: () => clearPending(key),
         });
     };
 
     const markAllRead = () => {
+        const key = 'all:read-all';
+        if (pendingActions.size) return;
+        addPending(key);
         router.post(route('notifications.read-all'), { source: activeSource }, {
             preserveScroll: true,
             onSuccess: () => router.reload(),
+            onFinish: () => clearPending(key),
         });
     };
 
     const deleteNotification = (id, source) => {
+        const key = `${source}:${id}:delete`;
+        if (pendingActions.has('all:read-all') || [...pendingActions].some((k) => k.startsWith(`${source}:${id}:`))) return;
+        addPending(key);
         router.post(route('notifications.destroy'), { id, source }, {
             preserveScroll: true,
             onSuccess: () => router.reload(),
+            onFinish: () => clearPending(key),
         });
     };
 
@@ -85,9 +100,10 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
                         <button
                             type="button"
                             onClick={markAllRead}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-700"
+                            disabled={pendingActions.size > 0}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            <IconCheck size={16} /> Tandai semua dibaca
+                            <IconCheck size={16} /> {pendingActions.has('all:read-all') ? 'Memproses...' : 'Tandai semua dibaca'}
                         </button>
                     </div>
 
@@ -220,17 +236,19 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
                                                 <button
                                                     type="button"
                                                     onClick={() => markRead(item.id, item.source)}
-                                                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                                    disabled={pendingActions.has('all:read-all') || [...pendingActions].some((k) => k.startsWith(`${item.source}:${item.id}:`))}
+                                                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                                                 >
-                                                    Tandai dibaca
+                                                    {pendingActions.has(`${item.source}:${item.id}:read`) ? 'Memproses...' : 'Tandai dibaca'}
                                                 </button>
                                             )}
                                             <button
                                                 type="button"
                                                 onClick={() => deleteNotification(item.id, item.source)}
-                                                className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-900/40 dark:text-red-400 dark:hover:bg-red-900/20"
+                                                disabled={pendingActions.has('all:read-all') || [...pendingActions].some((k) => k.startsWith(`${item.source}:${item.id}:`))}
+                                                className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-900/40 dark:text-red-400 dark:hover:bg-red-900/20 disabled:cursor-not-allowed disabled:opacity-60"
                                             >
-                                                <IconTrash size={14} /> Hapus
+                                                <IconTrash size={14} /> {pendingActions.has(`${item.source}:${item.id}:delete`) ? 'Menghapus...' : 'Hapus'}
                                             </button>
                                         </div>
                                     </div>

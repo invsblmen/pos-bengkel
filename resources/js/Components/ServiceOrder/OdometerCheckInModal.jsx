@@ -6,6 +6,7 @@ import {
     IconCheck,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import Modal from '@/Components/Dashboard/Modal';
 
 export default function OdometerCheckInModal({
     isOpen,
@@ -57,10 +58,8 @@ export default function OdometerCheckInModal({
         onClose();
     };
 
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <Modal show={isOpen} onClose={handleClose} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
             <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
                 {/* Header */}
                 <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-4 flex items-center justify-between">
@@ -160,6 +159,6 @@ export default function OdometerCheckInModal({
                     </div>
                 </form>
             </div>
-        </div>
+        </Modal>
     );
 }

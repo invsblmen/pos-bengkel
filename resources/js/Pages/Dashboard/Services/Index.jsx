@@ -144,6 +144,7 @@ function Index({ services, categories = [] }) {
     const [sortBy, setSortBy] = useState('latest');
     const [selectedIds, setSelectedIds] = useState([]);
     const [showQuickCreate, setShowQuickCreate] = useState(false);
+    const [pendingAction, setPendingAction] = useState(null);
     const {
         data: quickData,
         setData: setQuickData,
@@ -258,11 +259,13 @@ function Index({ services, categories = [] }) {
     };
 
     const runBulkStatus = (status) => {
+        if (pendingAction) return;
         if (selectedIds.length === 0) {
             toast.error('Pilih layanan terlebih dahulu.');
             return;
         }
 
+        setPendingAction(`bulk-${status}`);
         router.post(
             route('services.bulk-status'),
             { ids: selectedIds, status },
@@ -276,11 +279,13 @@ function Index({ services, categories = [] }) {
                 onError: () => {
                     toast.error('Gagal memperbarui status layanan.');
                 },
+                onFinish: () => setPendingAction(null),
             }
         );
     };
 
     const runBulkDelete = async () => {
+        if (pendingAction) return;
         if (selectedIds.length === 0) {
             toast.error('Pilih layanan terlebih dahulu.');
             return;
@@ -290,6 +295,7 @@ function Index({ services, categories = [] }) {
             return;
         }
 
+        setPendingAction('bulk-delete');
         router.post(
             route('services.bulk-delete'),
             { ids: selectedIds },
@@ -303,6 +309,7 @@ function Index({ services, categories = [] }) {
                 onError: () => {
                     toast.error('Bulk delete gagal dijalankan.');
                 },
+                onFinish: () => setPendingAction(null),
             }
         );
     };
@@ -556,9 +563,9 @@ function Index({ services, categories = [] }) {
                         </label>
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{selectedIds.length} terpilih</span>
-                            <button type="button" onClick={() => runBulkStatus('active')} className="rounded-lg bg-success-600 hover:bg-success-700 text-white px-3 py-2 text-xs font-semibold">Set Aktif</button>
-                            <button type="button" onClick={() => runBulkStatus('inactive')} className="rounded-lg bg-slate-600 hover:bg-slate-700 text-white px-3 py-2 text-xs font-semibold">Set Nonaktif</button>
-                            <button type="button" onClick={runBulkDelete} className="rounded-lg bg-danger-600 hover:bg-danger-700 text-white px-3 py-2 text-xs font-semibold">Hapus Terpilih</button>
+                            <button type="button" onClick={() => runBulkStatus('active')} disabled={!!pendingAction} className="rounded-lg bg-success-600 hover:bg-success-700 text-white px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60">{pendingAction === 'bulk-active' ? 'Memproses...' : 'Set Aktif'}</button>
+                            <button type="button" onClick={() => runBulkStatus('inactive')} disabled={!!pendingAction} className="rounded-lg bg-slate-600 hover:bg-slate-700 text-white px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60">{pendingAction === 'bulk-inactive' ? 'Memproses...' : 'Set Nonaktif'}</button>
+                            <button type="button" onClick={runBulkDelete} disabled={!!pendingAction} className="rounded-lg bg-danger-600 hover:bg-danger-700 text-white px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60">{pendingAction === 'bulk-delete' ? 'Menghapus...' : 'Hapus Terpilih'}</button>
                         </div>
                     </div>
                 </div>

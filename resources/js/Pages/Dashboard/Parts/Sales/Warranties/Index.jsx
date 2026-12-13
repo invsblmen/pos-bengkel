@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import {
@@ -52,6 +52,9 @@ function sourceLabel(sourceType) {
 }
 
 export default function Index({ warranties, summary, filters, customers = [], vehicles = [], mechanics = [] }) {
+    const [pendingActions, setPendingActions] = useState(() => new Set());
+    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
+    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
     const currentFilters = {
         search: filters?.search || '',
         warranty_status: filters?.warranty_status || 'all',
@@ -132,9 +135,12 @@ export default function Index({ warranties, summary, filters, customers = [], ve
     };
 
     const handleClaim = (item) => {
+        const key = `${item.id}:claim`;
+        if (pendingActions.has(key)) return;
         const notes = window.prompt('Catatan klaim garansi (opsional):') || '';
 
         if ((item.source_type || '').includes('PartSale')) {
+            addPending(key);
             router.post(route('part-sales.details.claim-warranty', {
                 partSale: item.source_id,
                 detail: item.source_detail_id,
@@ -144,11 +150,13 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                 preserveScroll: true,
                 onSuccess: () => toast.success('Klaim garansi berhasil dicatat'),
                 onError: (errors) => toast.error(errors?.error || 'Gagal mencatat klaim garansi'),
+                onFinish: () => clearPending(key),
             });
             return;
         }
 
         if ((item.source_type || '').includes('ServiceOrder')) {
+            addPending(key);
             router.post(route('service-orders.details.claim-warranty', {
                 id: item.source_id,
                 detailId: item.source_detail_id,
@@ -158,6 +166,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                 preserveScroll: true,
                 onSuccess: () => toast.success('Klaim garansi berhasil dicatat'),
                 onError: (errors) => toast.error(errors?.error || 'Gagal mencatat klaim garansi'),
+                onFinish: () => clearPending(key),
             });
             return;
         }
@@ -187,7 +196,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
             <Head title="Manajemen Garansi" />
 
             <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6 space-y-6">
-                <div className="bg-gradient-to-r from-cyan-600 to-blue-700 rounded-2xl shadow-xl">
+                <div className="bg-gradient-to-r from-cyan-600 to-blue-700 rounded-2xl shadow-sm">
                     <div className="px-6 py-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div>
                             <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3">
@@ -241,7 +250,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                     })}
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40">
                         <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold">
                             <IconFilter size={16} /> Filter Garansi
@@ -392,7 +401,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
@@ -452,9 +461,10 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                                     <button
                                                         type="button"
                                                         onClick={() => handleClaim(item)}
-                                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
+                                                        disabled={pendingActions.has(`${item.id}:claim`)}
+                                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                                                     >
-                                                        <IconShieldCheck size={14} /> Klaim
+                                                        <IconShieldCheck size={14} /> {pendingActions.has(`${item.id}:claim`) ? 'Memproses...' : 'Klaim'}
                                                     </button>
                                                 ) : (
                                                     <span className="text-xs text-slate-400">-</span>

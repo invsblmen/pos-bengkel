@@ -4,6 +4,7 @@ import { IconArrowLeft, IconRefresh, IconSearch, IconPlus, IconCheck, IconSend }
 import { Card, CardBody, CardHeader, CardTitle } from '@/Components/Card';
 import axios from 'axios';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
+import Modal from '@/Components/Dashboard/Modal';
 import SDMSSessionStatus from '@/Components/Dashboard/SDMSSessionStatus';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { confirmAction } from '@/Utils/confirm';
@@ -1410,8 +1411,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                     )}
                 </div>
 
-                {showAddModal && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70">
+                <Modal show={showAddModal} onClose={() => setShowAddModal(false)} maxWidth="lg" scrollable={false} panelClassName="bg-transparent shadow-none overflow-visible">
                         <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-950">
                             <div className="mb-4">
                                 <p className="text-lg font-semibold text-slate-900 dark:text-white">Tambah Data Sparepart</p>
@@ -1463,8 +1463,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 </div>
                             </div>
                         </div>
-                    </div>
-                )}
+                </Modal>
             </div>
 
             <SDMSAuthModal show={showLoginModal} onClose={() => setShowLoginModal(false)} sdms={sdms} />

@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
 import axios from "axios";
 import {
     IconUserPlus,
@@ -8,6 +7,7 @@ import {
     IconCheck,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import Modal from '@/Components/Dashboard/Modal';
 
 /**
  * AddCustomerModal - Modal to add new customer from transaction page
@@ -23,13 +23,6 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
     });
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        const onKey = (e) => e.key === 'Escape' && onClose();
-        document.addEventListener('keydown', onKey);
-        return () => document.removeEventListener('keydown', onKey);
-    }, [isOpen, onClose]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -114,19 +107,9 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
         onClose();
     };
 
-    if (!isOpen) return null;
-
-    return createPortal(
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-            onClick={(e) => {
-                // Only close if clicking the overlay background, not the modal itself
-                if (e.target === e.currentTarget) {
-                    handleClose();
-                }
-            }}
-        >
-            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200" onClick={(e) => e.stopPropagation()}>
+    return (
+        <Modal show={isOpen} onClose={handleClose} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
+            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
                 {/* Header */}
                 <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-4 flex items-center justify-between">
                     <div className="flex items-center gap-3 text-white">
@@ -328,8 +311,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                     </div>
                 </form>
             </div>
-        </div>,
-        document.body
+        </Modal>
     );
 }
 

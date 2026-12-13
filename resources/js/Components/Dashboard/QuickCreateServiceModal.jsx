@@ -2,6 +2,7 @@ import React from 'react';
 import { useForm } from '@inertiajs/react';
 import { IconX, IconDeviceFloppy } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
+import Modal from '@/Components/Dashboard/Modal';
 
 export default function QuickCreateServiceModal({
     isOpen,
@@ -42,10 +43,8 @@ export default function QuickCreateServiceModal({
         });
     };
 
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <Modal show={isOpen} onClose={onClose} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
             <div className="w-full max-w-md rounded-2xl bg-white shadow-xl dark:bg-slate-800">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-slate-200 p-6 dark:border-slate-700">
@@ -150,6 +149,6 @@ export default function QuickCreateServiceModal({
                     </div>
                 </form>
             </div>
-        </div>
+        </Modal>
     );
 }

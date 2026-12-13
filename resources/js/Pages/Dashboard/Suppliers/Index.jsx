@@ -30,6 +30,9 @@ export default function Index({ suppliers, filters }) {
     });
     const [showFilters, setShowFilters] = useState(false);
     const [liveItems, setLiveItems] = useState(suppliers?.data || []);
+    const [pendingActions, setPendingActions] = useState(() => new Set());
+    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
+    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
     useEffect(() => {
         setFilterData({
             ...defaultFilters,
@@ -53,8 +56,11 @@ export default function Index({ suppliers, filters }) {
     };
 
     const remove = async (id) => {
+        const key = `${id}:delete`;
+        if (pendingActions.has(key)) return;
         if (!(await confirmAction('Hapus supplier ini?', { danger: true, confirmText: 'Ya, Hapus' }))) return;
 
+        addPending(key);
         router.delete(route('suppliers.destroy', id), {
             onSuccess: () => {
                 toast.success('Supplier dihapus');
@@ -62,6 +68,7 @@ export default function Index({ suppliers, filters }) {
             onError: () => {
                 toast.error('Gagal menghapus supplier');
             },
+            onFinish: () => clearPending(key),
         });
     };
 
@@ -256,10 +263,11 @@ export default function Index({ suppliers, filters }) {
                                                 </Link>
                                                 <button
                                                     onClick={() => remove(s.id)}
-                                                    className="inline-flex items-center gap-2 rounded-xl bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 transition hover:bg-danger-100 dark:bg-danger-900/50 dark:text-danger-400 dark:hover:bg-danger-900"
+                                                    disabled={pendingActions.has(`${s.id}:delete`)}
+                                                    className="inline-flex items-center gap-2 rounded-xl bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 transition hover:bg-danger-100 dark:bg-danger-900/50 dark:text-danger-400 dark:hover:bg-danger-900 disabled:cursor-not-allowed disabled:opacity-60"
                                                 >
                                                     <IconTrash size={16} />
-                                                    Hapus
+                                                    {pendingActions.has(`${s.id}:delete`) ? 'Menghapus...' : 'Hapus'}
                                                 </button>
                                             </div>
                                         </td>

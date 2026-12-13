@@ -1,17 +1,10 @@
-import React, { useEffect } from 'react';
+import Modal from '@/Components/Dashboard/Modal';
 import { Link } from '@inertiajs/react';
 import { IconX, IconCalendar, IconUser, IconTool, IconReceipt, IconCircleCheck, IconCircle, IconFileText } from '@tabler/icons-react';
 import { formatPrice } from '@/Utils/format';
 
 export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHistory }) {
-    useEffect(() => {
-        if (!show) return;
-        const onKey = (e) => e.key === 'Escape' && onClose();
-        document.addEventListener('keydown', onKey);
-        return () => document.removeEventListener('keydown', onKey);
-    }, [show, onClose]);
-
-    if (!show || !vehicle) return null;
+    if (!vehicle) return null;
 
     const getStatusBadge = (status) => {
         const statusConfig = {
@@ -50,16 +43,8 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
     };
 
     return (
-        <div className="fixed inset-0 z-50 overflow-y-auto" onClick={onClose}>
-            <div className="flex min-h-screen items-center justify-center p-4">
-                {/* Backdrop */}
-                <div className="fixed inset-0 bg-black/50 transition-opacity" />
-
-                {/* Modal */}
-                <div
-                    className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-h-[90vh] overflow-hidden flex flex-col"
-                    onClick={(e) => e.stopPropagation()}
-                >
+        <Modal show={show} onClose={onClose} maxWidth="4xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-visible">
+                <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-h-[90vh] overflow-hidden flex flex-col">
                     {/* Header - Fixed */}
                     <div className="flex items-start justify-between p-6 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
                         <div>
@@ -187,7 +172,6 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
                         </button>
                     </div>
                 </div>
-            </div>
-        </div>
+        </Modal>
     );
 }

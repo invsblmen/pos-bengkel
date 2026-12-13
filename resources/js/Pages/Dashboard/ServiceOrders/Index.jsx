@@ -108,6 +108,9 @@ export default function Index({ orders, stats, mechanics, filters }) {
     const [viewMode, setViewMode] = useState('table');
     const [liveServiceOrders, setLiveServiceOrders] = useState(orders?.data || []);
     const [odometerOrder, setOdometerOrder] = useState(null);
+    const [pendingActions, setPendingActions] = useState(() => new Set());
+    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
+    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
 
     useEffect(() => {
         setLiveServiceOrders(orders?.data || []);
@@ -165,6 +168,9 @@ export default function Index({ orders, stats, mechanics, filters }) {
     };
 
     const submitStatusChange = (orderId, newStatus, data = {}) => {
+        const key = `${orderId}:status-${newStatus}`;
+        if ([...pendingActions].some((k) => k.startsWith(`${orderId}:`))) return;
+        addPending(key);
         router.post(
             route('service-orders.update-status', orderId),
             { status: newStatus, ...data },
@@ -178,6 +184,7 @@ export default function Index({ orders, stats, mechanics, filters }) {
 
                     toast.error(firstError || 'Gagal memperbarui status!');
                 },
+                onFinish: () => clearPending(key),
             }
         );
     };
@@ -492,7 +499,8 @@ export default function Index({ orders, stats, mechanics, filters }) {
                                                                 <select
                                                                     value={order.status}
                                                                     onChange={(e) => handleStatusChange(order, e.target.value)}
-                                                                    className={`appearance-none cursor-pointer rounded-xl px-3 py-1.5 pr-8 text-xs font-semibold border-0 focus:ring-2 focus:ring-primary-500 ${badge.chip}`}
+                                                                    disabled={[...pendingActions].some((k) => k.startsWith(`${order.id}:`))}
+                                                                    className={`appearance-none cursor-pointer rounded-xl px-3 py-1.5 pr-8 text-xs font-semibold border-0 focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-60 ${badge.chip}`}
                                                                 >
                                                                     <option value="pending">Menunggu</option>
                                                                     <option value="in_progress">Dikerjakan</option>
@@ -558,7 +566,8 @@ export default function Index({ orders, stats, mechanics, filters }) {
                                                         <select
                                                             value={order.status}
                                                             onChange={(e) => handleStatusChange(order, e.target.value)}
-                                                            className={`appearance-none cursor-pointer rounded-xl px-3 py-1.5 pr-8 text-xs font-semibold border-0 focus:ring-2 focus:ring-primary-500 ${badge.chip}`}
+                                                            disabled={[...pendingActions].some((k) => k.startsWith(`${order.id}:`))}
+                                                            className={`appearance-none cursor-pointer rounded-xl px-3 py-1.5 pr-8 text-xs font-semibold border-0 focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-60 ${badge.chip}`}
                                                         >
                                                             <option value="pending">Menunggu</option>
                                                             <option value="in_progress">Dikerjakan</option>

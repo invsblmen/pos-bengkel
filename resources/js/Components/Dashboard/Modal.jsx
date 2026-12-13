@@ -8,6 +8,7 @@ export default function Modal({
     maxWidth = '2xl',
     closeable = true,
     scrollable = true,
+    panelClassName,
     onClose = () => { },
 }) {
     const close = () => {
@@ -32,7 +33,7 @@ export default function Modal({
             <Dialog
                 as="div"
                 id="modal"
-                className="fixed inset-0 flex items-start sm:items-center overflow-hidden px-4 py-10 sm:px-6 sm:py-12 z-50 transform transition-all"
+                className="fixed inset-0 flex items-start sm:items-center overflow-hidden px-4 py-10 sm:px-6 sm:py-12 z-50 transform transition-all print:hidden"
                 onClose={close}
             >
                 <Transition.Child
@@ -57,7 +58,7 @@ export default function Modal({
                     leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                 >
                     <Dialog.Panel
-                        className={`mb-10 max-h-[calc(100vh-5rem)] overflow-hidden bg-white dark:bg-slate-950 rounded-lg shadow-xl transform transition-all w-full sm:mx-auto ${maxWidthClass}`}
+                        className={`mb-10 max-h-[calc(100vh-5rem)] w-full sm:mx-auto transform transition-all ${maxWidthClass} ${panelClassName ?? 'overflow-hidden bg-white dark:bg-slate-950 rounded-lg shadow-xl'}`}
                     >
                         {title ? (
                             <Dialog.Title className={'border-b px-4 py-3 font-semibold text-base flex items-center gap-2 text-slate-700 dark:border-slate-900 dark:text-slate-300'}>

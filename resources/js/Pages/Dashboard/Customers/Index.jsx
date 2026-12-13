@@ -115,15 +115,17 @@ function CustomerCard({ customer }) {
             <div className="flex items-center justify-end gap-1.5 pt-3.5 border-t border-slate-100 dark:border-slate-700">
                 <Link
                     href={route("customers.show", customer.id)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-success-700 transition-colors hover:bg-success-100 dark:text-success-300 dark:hover:bg-success-900/30"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-success-700 transition-colors hover:bg-success-100 dark:text-success-300 dark:hover:bg-success-900/30"
                     title="Detail"
+                    aria-label={`Lihat detail pelanggan ${customer.name}`}
                 >
                     <IconEye size={14} />
                 </Link>
                 <Link
                     href={route("customers.edit", customer.id)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-900/30"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-blue-600 transition-colors hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-900/30"
                     title="Edit"
+                    aria-label={`Edit pelanggan ${customer.name}`}
                 >
                     <IconPencilCog size={14} />
                 </Link>
@@ -131,11 +133,12 @@ function CustomerCard({ customer }) {
                     type={"delete"}
                     icon={<IconTrash size={17} />}
                     className={
-                        "inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-900/30"
+                        "inline-flex h-10 w-10 items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-900/30"
                     }
                     url={route("customers.destroy", customer.id)}
                     label=""
                     title="Hapus"
+                    aria-label={`Hapus pelanggan ${customer.name}`}
                 />
             </div>
         </div>
@@ -375,15 +378,17 @@ export default function Index({ customers }) {
                                                 <div className="flex items-center justify-center gap-1">
                                                     <Link
                                                         href={route("customers.show", customer.id)}
-                                                        className="inline-flex items-center justify-center p-2 rounded-lg text-success-600 hover:bg-success-100 dark:text-success-400 dark:hover:bg-success-900/30 transition-colors"
+                                                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-success-600 hover:bg-success-100 dark:text-success-400 dark:hover:bg-success-900/30 transition-colors"
                                                         title="Detail"
+                                                        aria-label={`Lihat detail pelanggan ${customer.name}`}
                                                     >
                                                         <IconEye size={16} />
                                                     </Link>
                                                     <Link
                                                         href={route("customers.edit", customer.id)}
-                                                        className="inline-flex items-center justify-center p-2 rounded-lg text-warning-600 hover:bg-warning-100 dark:text-warning-400 dark:hover:bg-warning-900/30 transition-colors"
+                                                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-warning-600 hover:bg-warning-100 dark:text-warning-400 dark:hover:bg-warning-900/30 transition-colors"
                                                         title="Edit"
+                                                        aria-label={`Edit pelanggan ${customer.name}`}
                                                     >
                                                         <IconPencilCog size={16} />
                                                     </Link>
@@ -391,9 +396,11 @@ export default function Index({ customers }) {
                                                         type={"delete"}
                                                         icon={<IconTrash size={16} />}
                                                         className={
-                                                            "p-2 rounded-lg text-danger-600 hover:bg-danger-100 dark:text-danger-400 dark:hover:bg-danger-900/30"
+                                                            "inline-flex h-10 w-10 items-center justify-center rounded-lg text-danger-600 hover:bg-danger-100 dark:text-danger-400 dark:hover:bg-danger-900/30"
                                                         }
                                                         url={route("customers.destroy", customer.id)}
+                                                        title="Hapus"
+                                                        aria-label={`Hapus pelanggan ${customer.name}`}
                                                     />
                                                 </div>
                                             </Table.Td>

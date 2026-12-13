@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Head, router, Link } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
+import Modal from '@/Components/Dashboard/Modal';
 import { IconArrowLeft, IconCalendar, IconTruck, IconUser, IconEdit, IconReceipt, IconPackage, IconCurrencyDollar, IconPrinter, IconCreditCard } from '@tabler/icons-react';
 import { toDisplayDate, todayLocalDate } from '@/Utils/datetime';
 import { formatCurrency } from '@/Utils/format';
@@ -50,6 +51,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
     const [newStatus, setNewStatus] = useState(purchase.status);
     const [actualDeliveryDate, setActualDeliveryDate] = useState(purchase.actual_delivery_date || todayLocalDate());
     const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [updatingPayment, setUpdatingPayment] = useState(false);
 
     useEffect(() => {
         setNewStatus(purchase.status);
@@ -111,6 +113,8 @@ export default function Show({ purchase, cashDenominations = [] }) {
     };
 
     const handlePaymentConfirm = (paymentData) => {
+        if (updatingPayment) return;
+        setUpdatingPayment(true);
         try {
             const givenDenominations = Array.isArray(paymentData.payment_meta?.cash_breakdown)
                 ? paymentData.payment_meta.cash_breakdown.map(item => ({
@@ -145,9 +149,11 @@ export default function Show({ purchase, cashDenominations = [] }) {
                         const errorMessage = errors?.payment_amount?.[0] || errors?.error || JSON.stringify(errors) || 'Gagal mencatat pembayaran';
                         toast.error(errorMessage);
                     },
+                    onFinish: () => setUpdatingPayment(false),
                 }
             );
         } catch (error) {
+            setUpdatingPayment(false);
             console.error('Payment handler error:', error);
             toast.error('Terjadi kesalahan saat memproses pembayaran');
         }
@@ -304,7 +310,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             </div>
 
                             {/* Total Amount */}
-                            <div className="bg-gradient-to-br from-success-500 to-teal-600 rounded-2xl p-6 text-white shadow-xl">
+                            <div className="bg-gradient-to-br from-success-500 to-teal-600 rounded-2xl p-6 text-white shadow-sm">
                                 <div className="flex items-start gap-4">
                                     <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
                                         <IconCurrencyDollar size={24} className="text-white" />
@@ -531,8 +537,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                 </div>
 
                 {/* Status Update Modal */}
-                {showStatusModal && (
-                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                <Modal show={showStatusModal} onClose={() => setShowStatusModal(false)} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
                         <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full">
                             <div className="p-6 border-b border-slate-200">
                                 <h3 className="text-lg font-semibold">Ubah Status Pembelian</h3>
@@ -589,8 +594,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                 </button>
                             </div>
                         </div>
-                    </div>
-                )}
+                </Modal>
             <PaymentReceiptModal
                 direction="pay"
                 show={showPaymentModal}
