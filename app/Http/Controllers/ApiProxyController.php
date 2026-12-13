@@ -130,7 +130,6 @@ class ApiProxyController extends Controller
 
         try {
             $response = Http::withHeaders($forwardHeaders)
-                ->withOptions(['verify' => false])
                 ->send($request->method(), $targetUrl, $options);
         } catch (\Exception $e) {
             Log::error('ApiProxy - request exception', ['error' => $e->getMessage(), 'target' => $targetUrl]);

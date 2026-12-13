@@ -158,7 +158,6 @@ class PartController extends Controller
 
             try {
                 $response = Http::withHeaders($headers)
-                    ->withOptions(['verify' => false])
                     ->timeout(12)
                     ->get($endpoint, [
                         'idPart' => $partNumber,

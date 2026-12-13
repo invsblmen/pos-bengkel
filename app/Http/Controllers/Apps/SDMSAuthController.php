@@ -56,7 +56,7 @@ class SDMSAuthController extends Controller
         $url = rtrim($target, '/') . '/api/authenticate';
 
         try {
-            $response = Http::withOptions(['verify' => false])->post($url, $data);
+            $response = Http::post($url, $data);
         } catch (\Exception $e) {
             return back()->withErrors(['global' => 'Request to SDMS API failed: ' . $e->getMessage()]);
         }
