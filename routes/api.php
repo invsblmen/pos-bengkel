@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 // Development-only proxy endpoints for API documentation (forward to external SDMS API)
 // POST /api/authenticate -> forwarded to {SDMS_API_BASE}/authenticate
-Route::post('/authenticate', [ApiProxyController::class, 'proxy']);
+Route::post('/authenticate', [ApiProxyController::class, 'proxy'])->middleware(['web', 'auth', 'permission:reports-access']);
 
 // Proxy specific PKB endpoint so Swagger UI can call the local /api/reception/Pkb
 Route::get('/reception/Pkb', function (Request $request) {
@@ -19,54 +19,54 @@ Route::get('/reception/Pkb', function (Request $request) {
 Route::get('/part/DeliveryOrder', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/DeliveryOrder');
-})->middleware('web');
+})->middleware(['web', 'auth', 'permission:reports-access']);
 
 // Proxy specific Shipment endpoint so frontend can call local /api/part/Shipment
 Route::get('/part/Shipment', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/Shipment');
-})->middleware('web');
+})->middleware(['web', 'auth', 'permission:reports-access']);
 
 // Proxy specific ShipmentPackageNonMulia endpoint for SPG detail page
 Route::get('/part/ShipmentPackageNonMulia', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/ShipmentPackageNonMulia');
-})->middleware('web');
+})->middleware(['web', 'auth', 'permission:reports-access']);
 
 // Proxy specific OrderItem DO endpoint so frontend can call local /api/part/orderitemdo
 Route::get('/part/orderitemdo', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/orderitemdo');
-})->middleware('web');
+})->middleware(['web', 'auth', 'permission:reports-access']);
 
 // Proxy specific DeliveryOrderItem endpoint so frontend can call local /api/part/deliveryorderitem
 Route::get('/part/deliveryorderitem', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/deliveryorderitem');
-})->middleware('web');
+})->middleware(['web', 'auth', 'permission:reports-access']);
 
 // Proxy SPG item endpoint so frontend can call local /api/part/goodPartDetail/getpartspg
 Route::get('/part/goodPartDetail/getpartspg', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/goodPartDetail/getpartspg');
-})->middleware('web');
+})->middleware(['web', 'auth', 'permission:reports-access']);
 
 // Proxy ComparePartReceive endpoint (PUT) for SPG compare action
 Route::put('/part/ComparePartReceive', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/ComparePartReceive');
-})->middleware('web');
+})->middleware(['web', 'auth', 'permission:reports-access']);
 
 // Proxy ShipmentReceipt endpoint (submit SPG)
 Route::post('/part/ShipmentReceipt', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/ShipmentReceipt');
-})->middleware('web');
+})->middleware(['web', 'auth', 'permission:reports-access']);
 
 // SPG local endpoints (no proxy, direct local processing)
-Route::post('/spg/sparepart', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'storeSparepartFromSPG'])->middleware(['web', 'auth']);
-Route::post('/spg/existing-parts', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'checkExistingSparepartsFromSPG'])->middleware(['web', 'auth']);
-Route::post('/spg/part-purchase', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'storePartPurchaseFromSPG'])->middleware(['web', 'auth']);
+Route::post('/spg/sparepart', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'storeSparepartFromSPG'])->middleware(['web', 'auth', 'permission:parts-create']);
+Route::post('/spg/existing-parts', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'checkExistingSparepartsFromSPG'])->middleware(['web', 'auth', 'permission:parts-access']);
+Route::post('/spg/part-purchase', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'storePartPurchaseFromSPG'])->middleware(['web', 'auth', 'permission:part-purchases-create']);
 
 // SDMS proxy untuk fitur PKB: hanya dua endpoint yang benar-benar dipakai
 // aplikasi yang boleh diteruskan (allowlist). Rute generik docs-proxy
