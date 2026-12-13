@@ -212,7 +212,7 @@ export default function Index({ customers }) {
             </div>
 
             {/* Toolbar */}
-            <div className="mb-8 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 bg-gradient-to-r from-white/50 to-slate-50/50 dark:from-slate-800/50 dark:to-slate-900/50 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50 rounded-2xl p-4">
+            <div className="mb-8 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 bg-gradient-to-r from-white/50 to-slate-50/50 dark:from-slate-800/50 dark:to-slate-900/50 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl p-4">
                 <div className="flex-1 flex items-center gap-3">
                     <div className="w-full sm:w-96">
                         <Search

@@ -76,7 +76,7 @@ export default function Index({ suppliers, filters }) {
                 <div className="absolute right-0 top-0 h-64 w-64 -translate-y-1/3 translate-x-1/3 rounded-full bg-white/10"></div>
                 <div className="relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div className="flex items-center gap-4">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm">
+                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20">
                             <IconTruck size={32} className="text-white" />
                         </div>
                         <div>
@@ -90,7 +90,7 @@ export default function Index({ suppliers, filters }) {
                             className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition ${
                                 showFilters || activeFiltersCount > 0
                                     ? 'bg-white text-primary-700'
-                                    : 'bg-white/20 text-white backdrop-blur-sm hover:bg-white/30'
+                                    : 'bg-white/20 text-white hover:bg-white/30'
                             }`}
                         >
                             <IconFilter size={18} />
