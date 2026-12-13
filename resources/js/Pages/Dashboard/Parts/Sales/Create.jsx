@@ -269,12 +269,12 @@ export default function Create({ parts = [], customers = [], availableVouchers =
 
             <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 -m-6 p-4 sm:p-5 lg:p-6 space-y-6">
                 {/* Hero Header */}
-                <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-xl">
+                <div className="bg-gradient-to-r from-success-600 to-success-700 dark:from-success-700 dark:to-success-800 rounded-2xl shadow-sm">
                     <div className="px-6 py-5">
                         <div className="flex items-center justify-between gap-6">
                             <div className="flex items-center gap-4">
                                 <Link href={route('part-sales.index')}>
-                                    <button aria-label="Kembali" className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 backdrop-blur-sm hover:scale-105">
+                                    <button aria-label="Kembali" className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 hover:scale-105">
                                         <IconArrowLeft size={20} />
                                     </button>
                                 </Link>
@@ -302,7 +302,7 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                 <div>
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {/* Informasi Penjualan */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
                             <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 px-6 py-4 border-b border-slate-200 dark:border-slate-700">
                                 <div className="flex items-center gap-3">
                                     <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-500 text-white shadow-lg shadow-blue-500/30">
@@ -403,7 +403,7 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                         </div>
 
                         {/* Items Section */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-visible">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-visible">
                             <div className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 px-6 py-4 border-b border-purple-200 dark:border-purple-700/30">
                                 <div className="flex items-center gap-3">
                                     <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-purple-500 text-white shadow-lg shadow-purple-500/30">
@@ -845,7 +845,7 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                         {/* Summary and Payment */}
                         <div className="grid gap-6 lg:grid-cols-3">
                             {/* Discount & Tax */}
-                            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                                 <div className="bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 px-6 py-4 border-b border-orange-200 dark:border-orange-700/30">
                                     <div className="flex items-center gap-3">
                                         <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/30">
@@ -982,10 +982,10 @@ export default function Create({ parts = [], customers = [], availableVouchers =
                             </div>
 
                             {/* Summary Panel */}
-                            <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl shadow-xl border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
+                            <div className="bg-gradient-to-br from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 rounded-2xl shadow-sm border-2 border-success-200 dark:border-success-700/30 overflow-hidden">
                                 <div className="bg-gradient-to-r from-success-600 to-success-700 px-6 py-4">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm">
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/20">
                                             <IconCash size={20} className="text-white" />
                                         </div>
                                         <h3 className="text-lg font-bold text-white">Ringkasan</h3>

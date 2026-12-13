@@ -159,7 +159,7 @@ export default function Index({ purchases, suppliers, filters }) {
                         </div>
                         <Link
                             href={route('part-purchases.create')}
-                            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white inline-flex items-center gap-2 font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white inline-flex items-center gap-2 font-medium shadow-sm hover:shadow-md transition-all duration-200"
                         >
                             <IconCirclePlus size={18} />
                             <span>Buat Pembelian</span>
@@ -466,7 +466,7 @@ export default function Index({ purchases, suppliers, filters }) {
                         {!hasActiveFilters && (
                             <Link
                                 href={route('part-purchases.create')}
-                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium shadow-sm hover:shadow-md transition-all duration-200"
                             >
                                 <IconCirclePlus size={18} />
                                 <span>Buat Pembelian Baru</span>

@@ -138,7 +138,7 @@ export default function Index({ sales, filters, customers = [] }) {
                     <div className="px-6 py-6">
                         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                             <div className="flex items-center gap-4">
-                                <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-sm">
+                                <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10">
                                     <IconShoppingCart size={28} className="text-white" />
                                 </div>
                                 <div>
@@ -149,11 +149,11 @@ export default function Index({ sales, filters, customers = [] }) {
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-4 lg:flex lg:gap-6">
-                                <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3">
+                                <div className="bg-white/10 rounded-xl px-4 py-3">
                                     <p className="text-success-100 text-xs font-medium mb-1">Total Transaksi</p>
                                     <p className="text-xl font-bold text-white">{liveSales.length}</p>
                                 </div>
-                                <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3">
+                                <div className="bg-white/10 rounded-xl px-4 py-3">
                                     <p className="text-success-100 text-xs font-medium mb-1">Nilai Penjualan</p>
                                     <p className="text-xl font-bold text-white">{formatCurrency(totalSalesValue)}</p>
                                 </div>
@@ -162,7 +162,7 @@ export default function Index({ sales, filters, customers = [] }) {
 
                         {/* Action Buttons */}
                         <div className="flex flex-wrap items-center gap-3 mt-6">
-                            <div className="inline-flex items-center rounded-xl border-2 border-white/20 bg-white/10 backdrop-blur-sm p-1">
+                            <div className="inline-flex items-center rounded-xl border-2 border-white/20 bg-white/10 p-1">
                                 <button
                                     type="button"
                                     onClick={() => setViewMode('card')}
@@ -195,7 +195,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                 className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
                                     showFilters || hasActiveFilters
                                         ? 'bg-white text-success-700 shadow-lg'
-                                        : 'bg-white/10 border-2 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm'
+                                        : 'bg-white/10 border-2 border-white/20 text-white hover:bg-white/20'
                                 }`}
                             >
                                 <IconFilter size={18} />
@@ -203,7 +203,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                 {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />}
                             </button>
                             <Link href={route('part-sales.create')}>
-                                <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-success-700 text-sm font-bold shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-200">
+                                <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-success-700 text-sm font-bold shadow-sm hover:shadow-md hover:scale-105 transition-all duration-200">
                                     <IconCirclePlus size={20} /> Penjualan Baru
                                 </button>
                             </Link>
@@ -213,7 +213,7 @@ export default function Index({ sales, filters, customers = [] }) {
 
                 {/* Filters Panel */}
                 {showFilters && (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                         <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 px-6 py-4 border-b border-slate-200 dark:border-slate-700">
                             <div className="flex items-center gap-3">
                                 <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-500 text-white shadow-lg shadow-blue-500/30">
@@ -366,7 +366,7 @@ export default function Index({ sales, filters, customers = [] }) {
                                 ))}
                             </div>
                     ) : (
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                             <div className="overflow-x-auto">
                                 <table className="w-full">
                                     <thead>
@@ -427,7 +427,7 @@ export default function Index({ sales, filters, customers = [] }) {
                         </div>
                     )
                 ) : (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                         <div className="p-20 text-center">
                             <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 mb-6 shadow-inner">
                                 <IconDatabaseOff size={48} className="text-slate-400 dark:text-slate-600" />
