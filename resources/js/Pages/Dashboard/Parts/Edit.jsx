@@ -407,7 +407,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
 
                             {/* Preview Content */}
                             <div className="space-y-3">
-                                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
+                                <div className="bg-white/10 rounded-xl p-4">
                                     <div className="text-xs opacity-80 mb-1">Nama Part</div>
                                     <div className="font-semibold text-base">
                                         {data.name || <span className="opacity-50">Belum diisi</span>}
@@ -420,7 +420,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2">
-                                    <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                                    <div className="bg-white/10 rounded-lg p-3">
                                         <div className="text-xs opacity-80 mb-1 flex items-center gap-1">
                                             <IconBarcode size={12} />
                                             Kode
@@ -429,7 +429,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                             {data.part_number || <span className="opacity-50">-</span>}
                                         </div>
                                     </div>
-                                    <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                                    <div className="bg-white/10 rounded-lg p-3">
                                         <div className="text-xs opacity-80 mb-1 flex items-center gap-1">
                                             <IconMapPin size={12} />
                                             Rak
@@ -441,7 +441,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2">
-                                    <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                                    <div className="bg-white/10 rounded-lg p-3">
                                         <div className="text-xs opacity-80 mb-1 flex items-center gap-1">
                                             <IconCategory size={12} />
                                             Kategori
@@ -450,7 +450,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                             {previewData.category?.name || <span className="opacity-50">-</span>}
                                         </div>
                                     </div>
-                                    <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                                    <div className="bg-white/10 rounded-lg p-3">
                                         <div className="text-xs opacity-80 mb-1 flex items-center gap-1">
                                             <IconTruck size={12} />
                                             Supplier
@@ -462,7 +462,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                 </div>
 
                                 {/* Stock Status Indicator */}
-                                <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                                <div className="bg-white/10 rounded-lg p-3">
                                     <div className="text-xs opacity-80 mb-2">Status Stok Saat Ini</div>
                                     <div className="flex items-center gap-2">
                                         <div className="flex-1">

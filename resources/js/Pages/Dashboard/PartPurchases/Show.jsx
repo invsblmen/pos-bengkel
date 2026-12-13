@@ -161,13 +161,13 @@ export default function Show({ purchase, cashDenominations = [] }) {
                     <div className="space-y-6">
 
                         {/* Header Card */}
-                        <div className="bg-gradient-to-r from-amber-600 to-amber-700 dark:from-amber-700 dark:to-amber-800 rounded-2xl shadow-xl">
+                        <div className="bg-gradient-to-r from-amber-600 to-amber-700 dark:from-amber-700 dark:to-amber-800 rounded-2xl shadow-sm">
                             <div className="px-6 py-5">
                                 <div className="flex flex-wrap justify-between items-start gap-4">
                                     <div className="flex items-start gap-4">
                                         <button
                                             onClick={() => router.visit(route('part-purchases.index'))}
-                                            className="flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 backdrop-blur-sm hover:scale-105"
+                                            className="flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-200 hover:scale-105"
                                         >
                                             <IconArrowLeft size={22} />
                                         </button>
@@ -190,7 +190,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                     <div className="flex gap-2">
                                         <Link
                                             href={route('part-purchases.print', purchase.id)}
-                                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all duration-200 backdrop-blur-sm border border-white/20"
+                                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all duration-200 border border-white/20"
                                         >
                                             <IconPrinter size={18} />
                                             <span>Cetak</span>
@@ -198,7 +198,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                         {(purchase.status === 'pending' || purchase.status === 'ordered') && (
                                             <Link
                                                 href={route('part-purchases.edit', purchase.id)}
-                                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all duration-200 backdrop-blur-sm border border-white/20"
+                                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all duration-200 border border-white/20"
                                             >
                                                 <IconEdit size={18} />
                                                 <span>Edit</span>
@@ -257,7 +257,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                         {/* Purchase Info Grid */}
                         <div className="grid md:grid-cols-3 gap-6">
                             {/* Supplier Info */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
+                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
                                 <div className="flex items-start gap-4">
                                     <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center flex-shrink-0">
                                         <IconTruck size={24} className="text-blue-600 dark:text-blue-400" />
@@ -276,7 +276,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             </div>
 
                             {/* Delivery Info */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
+                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
                                 <div className="flex items-start gap-4">
                                     <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center flex-shrink-0">
                                         <IconCalendar size={24} className="text-amber-600 dark:text-amber-400" />
@@ -320,7 +320,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                         </div>
 
                         {/* Payment Status Card */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Pembayaran</h2>
                                 <span className={`inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold border ${getPaymentBadge(purchase.payment_status).color}`}>
@@ -387,7 +387,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                         </div>
 
                         {/* Items */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                             <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border-b border-slate-200 dark:border-slate-700">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Item Pembelian</h2>
                                 <span className="rounded-full bg-slate-200/70 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
@@ -444,7 +444,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                         {/* Payment Summary & Notes */}
                         <div className="grid md:grid-cols-2 gap-6">
                             {/* Payment Breakdown */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
+                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Ringkasan Pembayaran</h2>
                                 <div className="space-y-2">
                                     <div className="flex justify-between text-sm">
@@ -487,7 +487,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             </div>
 
                             {/* Notes & References */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
+                            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xl transition-all duration-200">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Catatan & Referensi</h2>
                                 {hasReferences && (
                                     <div className="mb-4 grid gap-3 sm:grid-cols-2">
