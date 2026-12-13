@@ -51,7 +51,7 @@ const generateSubmissionToken = () => {
 // boleh kosong sampai mulai dikerjakan, pembayaran pilihan (kosong, DP,
 // atau lunas), tanpa janji estimasi selesai. Kontrak payload store dan
 // update tidak berubah; mode hanya mengubah nilai awal dan tujuan simpan.
-export default function ServiceOrderForm({ mode = 'create', order = null, customers, mechanics, vehicles, tags, activeServiceOrders, availableVouchers = [], cashDenominations = [] }) {
+export default function ServiceOrderForm({ mode = 'create', order = null, customers, mechanics, vehicles, tags, partCategories = [], activeServiceOrders, availableVouchers = [], cashDenominations = [] }) {
     const isEdit = mode === 'edit';
     const { auth } = usePage().props;
     const canSearchSdms = Boolean(auth?.permissions?.['sdms-pkb-manage']);
@@ -1953,6 +1953,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                     
                 }}
                 initialName={partSearchTerm}
+                categories={partCategories}
                 onSuccess={handlePartCreated}
             />
 

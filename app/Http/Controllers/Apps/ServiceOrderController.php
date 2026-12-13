@@ -202,6 +202,7 @@ class ServiceOrderController extends Controller
             'vehicles' => \App\Models\Vehicle::with('customer')->get(),
             'mechanics' => \App\Models\Mechanic::all(),
             'tags' => \App\Models\Tag::all(),
+            'partCategories' => \App\Models\PartCategory::query()->orderBy('name')->get(['id', 'name']),
             'activeServiceOrders' => $activeServiceOrders,
             'cashDenominations' => $this->getCashDenominations(),
             'availableVouchers' => Voucher::query()
@@ -281,6 +282,7 @@ class ServiceOrderController extends Controller
             'vehicles' => \App\Models\Vehicle::with('customer')->get(),
             'mechanics' => \App\Models\Mechanic::all(),
             'tags' => \App\Models\Tag::all(),
+            'partCategories' => \App\Models\PartCategory::query()->orderBy('name')->get(['id', 'name']),
             'activeServiceOrders' => $activeServiceOrders,
             'cashDenominations' => $this->getCashDenominations(),
             'availableVouchers' => Voucher::query()
