@@ -252,6 +252,138 @@ Danger Rose #e11d48.
   token, jangan kenalkan lagi keluarga warna bawaan Tailwind.
 - Jangan menambah keluarga warna/font/ikon baru tanpa memperbarui dokumen ini.
 
+## 7. Katalog Komponen Bersama
+
+Daftar ini sumber kebenaran komponen yang sudah ada. Cek katalog ini dan
+pola modul terdekat sebelum membuat komponen baru; jangan menciptakan
+komponen ketiga untuk tugas yang sudah punya komponen. Import memakai
+alias `@/Components/...`. Katalog disusun 2026-12-13 dari kode pada
+commit `98a9a7d`; menambah atau mengubah komponen bersama wajib
+memperbarui katalog ini pada commit yang sama.
+
+Aturan pakai:
+
+1. Halaman dashboard baru memakai set `Components/Dashboard/` ditambah
+   `Card` root. Set warisan Breeze di root `Components/` hanya untuk
+   Auth/Profile (lihat subbagian warisan di bawah).
+2. Varian tampilan lewat props dan `className`, bukan fork komponen per
+   halaman. Warna tetap token primary/success/warning/danger/slate.
+3. Error form diteruskan sebagai `errors={form.errors.nama_field}`.
+   Komponen form dashboard menghubungkan label, field, dan error untuk
+   pembaca layar secara otomatis; jangan membuat label/error manual
+   yang menduplikasi itu.
+4. Modal baru memakai `Dashboard/Modal` (Headless Dialog: fokus
+   terkurung, Escape menutup, fokus kembali ke pemicu). Jangan membuat
+   modal kustom dengan div dan state sendiri.
+5. Komponen domain tinggal di folder domainnya dan tidak diimpor lintas
+   modul. Bila komponen domain mulai dipakai modul kedua, promosikan ke
+   `Components/Dashboard/` dan catat di katalog ini.
+6. Komponen berstatus belum terpakai bukan berarti siap pakai: periksa
+   dulu wiring dan tampilannya, atau laporkan sebagai kandidat
+   bersih-bersih. Menghapus file tetap butuh persetujuan pemilik.
+
+### Form dan aksi (dashboard)
+
+| Komponen | Pakai untuk | Props kunci dan catatan |
+|---|---|---|
+| `Dashboard/Button` | Tombol aksi dashboard | `type`: `link`, `button`, `submit`, `delete`, `modal`, `edit`, `bulk`; `label`, `icon`, `href`/`url`, `loading`, `className`. Warna ditentukan pemanggil lewat `className`; prop `variant` ada tetapi belum berfungsi, jangan diandalkan. `type="delete"` sudah berisi konfirmasi, hapus, dan reload sendiri. |
+| `Dashboard/Input` | Input teks/angka/tanggal satu baris | `label`, `type`, `errors`, `id`, sisanya diteruskan ke elemen input. Tinggi 44px, rounded-xl. |
+| `Dashboard/Select` | Pilihan native satu nilai | `label`, `value`, `onChange`, `errors`, `required`; opsi sebagai `children` elemen `option`. |
+| `Dashboard/TextArea` | Teks multi-baris | `label`, `errors`, `rows`, `id`. |
+| `Dashboard/Checkbox` | Checkbox berlabel | `label`, `errors`, `id`; `checked`/`onChange` diteruskan. |
+| `Dashboard/Autocomplete` | Pilihan dengan pencarian dari data yang sudah dimuat | `label`, `value`, `onChange`, `options`, `displayField`, `searchFields`, `errors`, `required`, `onCreateNew` + `createLabel` untuk tombol buat baru, `renderOption`, `getOptionDisabled`. Bukan untuk fetch server; data disiapkan halaman. |
+| `Dashboard/ListBox` | Multi-pilih hak akses | `selected`, `data` (item `{id, name}`), `setSelected`, `label`, `errors`. Khusus pola role/permission, bukan select umum. |
+| `Dashboard/Search` | Pencarian daftar | `route` atau `url`, `placeholder`, `initialValue`; submit GET dengan query `q`. |
+| `Dashboard/IconPicker` | Memilih ikon Tabler | `label`, `value`, `onChange`, `errors`. Dipakai kategori part. |
+
+### Tampilan dan data
+
+| Komponen | Pakai untuk | Props kunci dan catatan |
+|---|---|---|
+| `Card` (root) | Kartu umum, kanonis | `children`, `className`; subkomponen `CardHeader`, `CardTitle`, `CardBody`. Paling banyak dipakai di dashboard. |
+| `Dashboard/Card` | Kartu form berheader ikon dan footer | `icon`, `title`, `footer`, `form` (bila diisi, kartu menjadi elemen form). Baru satu pemakai; jangan mencampur dua jenis Card dalam satu halaman. |
+| `Dashboard/Table` | Tabel daftar | Subkomponen `Table.Card`, `Table.Thead`, `Table.Tbody`, `Table.Th` (sudah `scope="col"`), `Table.Td`, `Table.Empty` (`colSpan`, `message`) untuk keadaan kosong. |
+| `Dashboard/Pagination` | Navigasi halaman daftar | `links` dari paginator Laravel; tidak tampil bila halaman tunggal. |
+| `Dashboard/Widget` | Kartu statistik dashboard utama | `title`, `icon`, `subtitle`, `total`, `color`. |
+| `Dashboard/Barcode` | Render barcode part | `value` dan opsi jsbarcode. Dipakai halaman Parts. |
+| `Dashboard/Skeleton` | Placeholder loading | Ekspor `Skeleton`, `SkeletonText`, `SkeletonCard`, `SkeletonTable`, `SkeletonProductGrid`, `SkeletonStats`, `SkeletonList`, `SkeletonAvatar`. Belum dipakai halaman mana pun; periksa tampilan terang/gelap sebelum pemakaian pertama. |
+
+### Modal
+
+| Komponen | Pakai untuk | Props kunci dan catatan |
+|---|---|---|
+| `Dashboard/Modal` | Wadah modal, kanonis | `show`, `onClose`, `title`, `maxWidth` (`sm` sampai `5xl`), `closeable`, `scrollable`, `panelClassName`. |
+| `Dashboard/AddSupplierModal`, `Dashboard/AddPartCategoryModal` | Tambah cepat supplier/kategori part | `isOpen`, `onClose`, `onSuccess`. |
+| `Dashboard/QuickCreatePartModal`, `Dashboard/QuickCreateVehicleModal` | Buat cepat part/kendaraan dari form lain | `isOpen`, `onClose`, `initialName`/`initialPlateNumber`, `onSuccess`. |
+| `POS/AddCustomerModal` | Tambah pelanggan di kasir | `isOpen`, `onClose`, `onSuccess`. |
+| `Dashboard/SDMSAuthModal` + `Dashboard/SDMSSessionStatus` | Login dan status sesi SDMS | `show`, `onClose`, `sdms`, `redirectTo`; status: `sdms`, `compact`. |
+| `PaymentReceiptModal` | Struk pembayaran | `show`, `onClose`. |
+| `ServiceOrder/OdometerCheckInModal`, `ServiceOrder/VehicleHistoryModal` | Check-in odometer, riwayat kendaraan | `isOpen`/`show`, `onClose`, `onSuccess`/`vehicle` + `serviceHistory`. |
+| `Dashboard/QuickCreateCustomerModal`, `Dashboard/QuickCreateServiceModal` | Buat cepat pelanggan/jasa | Sudah ada tetapi belum ada pemanggil; periksa wiring `onSuccess` sebelum memakai, jangan membuat versi baru. |
+
+Konfirmasi aksi memakai helper `Utils/confirm.js` (`confirmAction`,
+SweetAlert2) dan notifikasi ringan memakai toast react-hot-toast.
+Dilarang `alert()`/`confirm()` bawaan browser.
+
+### Komponen domain
+
+Komponen berikut terikat modulnya; ikuti polanya di dalam modul yang
+sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
+
+- Service order: `ServiceOrder/CustomerSelect`, `VehicleSelect`,
+  `MechanicSelect` (pemilih dengan pencarian dan buat cepat),
+  `ServiceOrder/ServiceGrid` (baris jasa dan part),
+  `ServiceOrder/DiscountModeToggle`.
+- Transaksi: `TransactionPaymentSection` (ringkasan pembayaran),
+  `VoucherInput`, `PaymentReceiptModal`, `Receipt/ThermalReceipt`
+  (format struk termal; satu-satunya pengecualian helper format lokal).
+- SDMS: `SDMS/PkbCreateForm` (wizard PKB; payload dan logika simpan
+  jangan diubah sebagai perapihan), `SDMSAuthModal`,
+  `SDMSSessionStatus`.
+- WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard`,
+  `WhatsApp/HealthBadge`.
+
+### Shell, navigasi, dan utilitas
+
+Jangan membuat ulang: `Layouts/DashboardLayout` dengan
+`Dashboard/Sidebar`, `Dashboard/Navbar`, `Dashboard/AuthDropdown`,
+`Dashboard/Notification`, `Dashboard/LinkItem`,
+`Dashboard/LinkItemDropdown`, `Dashboard/SidebarSearch`; definisi menu
+dan permission di `Utils/Menu.jsx`; state sidebar/tema di
+`Context/SidebarContext` dan `Context/ThemeSwitcherContext`.
+`Layouts/GuestLayout` untuk Auth, `Layouts/ServiceOrderLayout` untuk
+service order, `Layouts/AuthenticatedLayout` warisan Breeze.
+
+Utilitas bersama di `resources/js/Utils/`: `format.js`
+(`formatCurrency`, alias `formatPrice`/`formatRupiah`, `formatNumber`),
+`datetime.js` (format dan nilai input tanggal/waktu), `confirm.js`
+(`confirmAction`), `cashRounding.js` (`roundToCashDenomination`),
+`formError.js` (`focusFirstError`), `sidebarShortcuts.js`,
+`socialMediaFormatter.js`. Jangan mendefinisikan helper format lokal
+baru. Hooks bersama: `Hooks/useRealtimeEvents`,
+`Hooks/useRealtimeReportHistoryReload`, `Hooks/useKeyboardShortcuts`.
+
+### Warisan Breeze (hanya Auth/Profile)
+
+`PrimaryButton`, `SecondaryButton`, `DangerButton`, `TextInput`,
+`InputLabel`, `InputError`, `Modal` (root), `Dropdown`, `NavLink`,
+`ResponsiveNavLink`, `ApplicationLogo`. Tampilannya sudah disamakan ke
+slate dan primary, tetapi halaman dashboard baru memakai set Dashboard
+di atas, bukan set ini. `Checkbox` root tidak terpakai; yang hidup
+`Dashboard/Checkbox`.
+
+### Belum terpakai (jangan dipakai, jangan dihapus diam-diam)
+
+Komponen dan utilitas berikut tidak punya pemanggil pada saat katalog
+disusun: `Dashboard/InputSelect`, `Dashboard/PartAutocomplete`,
+`Dashboard/LazyImage`, `Dashboard/Header`,
+`ServiceOrder/ServiceGrid_backup`, `Utils/Permission.jsx`,
+`Utils/imageUrl.js`, `Hooks/useBarcodeScanner`,
+`Hooks/useRealtimeToggle`, `Hooks/useReportRealtimeEvents`. Bila
+kebutuhan yang sama muncul, periksa file lama ini dulu sebelum menulis
+baru; penghapusan massal adalah pekerjaan bersih-bersih tersendiri
+dengan persetujuan pemilik.
+
 ## Catatan inkonsistensi (temuan ekstraksi)
 
 1. ~~Token terdefinisi dua kali~~ — `design-tokens.css` sudah dikosongkan

@@ -130,6 +130,12 @@ integrasi SDMS (sistem dealer Honda) lewat proxy.
 - Halaman di `resources/js/Pages/Dashboard/<Modul>/`, komponen bersama
   di `resources/js/Components/`. Satu halaman = satu file yang fokus;
   pecah komponen bila file melewati ±600 baris.
+- Sebelum membuat komponen atau helper baru, cek katalog komponen
+  bersama di [DESIGN.md](DESIGN.md) bagian 7 dan pola modul terdekat.
+  Halaman dashboard memakai set `Components/Dashboard/`; set warisan
+  Breeze di root `Components/` hanya untuk Auth/Profile. Menambah atau
+  mengubah komponen bersama wajib memperbarui katalog itu pada commit
+  yang sama.
 
 ## Test & verifikasi
 
