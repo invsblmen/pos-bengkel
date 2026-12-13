@@ -41,6 +41,8 @@ export default function DashboardLayout({ children }) {
                                 toastOptions={{
                                     className: "text-sm",
                                     duration: 3000,
+                                    success: { duration: 3000, ariaProps: { role: "status", "aria-live": "polite" } },
+                                    error: { duration: 8000, ariaProps: { role: "alert", "aria-live": "assertive" } },
                                     style: {
                                         background: darkMode ? "#1e293b" : "#fff",
                                         color: darkMode ? "#f1f5f9" : "#1e293b",

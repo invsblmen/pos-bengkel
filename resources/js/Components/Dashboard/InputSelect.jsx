@@ -1,9 +1,10 @@
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import { Listbox } from '@headlessui/react'
 import { IconChevronDown, IconCircle, IconCircleFilled } from '@tabler/icons-react'
 
 export default function InputSelect({ selected, data, setSelected, label, errors, placeholder, multiple = false, searchable = false, displayKey = 'name' }) {
     const [search, setSearch] = useState('')
+    const errorId = `${useId()}-error`
 
     const filteredData = data.filter(item =>
         item[displayKey]?.toLowerCase().includes(search.toLowerCase())
@@ -11,9 +12,9 @@ export default function InputSelect({ selected, data, setSelected, label, errors
 
     return (
         <div className='flex flex-col gap-2'>
-            <label className='text-slate-600 text-sm'>{label}</label>
             <Listbox value={selected} onChange={setSelected} multiple={multiple} by="id">
-                <Listbox.Button className={'w-full px-3 py-1.5 border text-sm rounded-md focus:outline-none focus:ring-0 flex justify-between items-center gap-8 bg-white text-slate-700 focus:border-slate-200 border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:focus:border-slate-700 dark:border-slate-800'}>
+                {label && <Listbox.Label className='text-slate-600 dark:text-slate-300 text-sm'>{label}</Listbox.Label>}
+                <Listbox.Button aria-invalid={errors ? true : undefined} aria-describedby={errors ? errorId : undefined} className={'w-full px-3 py-1.5 border text-sm rounded-md focus:outline-none focus:ring-0 flex justify-between items-center gap-8 bg-white text-slate-700 focus:border-slate-200 border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:focus:border-slate-700 dark:border-slate-800'}>
                     {multiple ? (
                         selected.length > 0 ? selected.map(item => item[displayKey]).join(', ') : placeholder
                     ) : (
@@ -27,7 +28,7 @@ export default function InputSelect({ selected, data, setSelected, label, errors
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search..."
+                            placeholder="Cari..." aria-label="Cari pilihan"
                             className="w-full px-3 py-1.5 mb-2 text-sm border rounded-md bg-white text-slate-700 border-slate-200 focus:outline-none focus:border-slate-300 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800 dark:focus:border-slate-700"
                         />
                     )}
@@ -45,7 +46,7 @@ export default function InputSelect({ selected, data, setSelected, label, errors
                 </Listbox.Options>
             </Listbox>
             {errors && (
-                <small className='text-xs text-red-500'>{errors}</small>
+                <small id={errorId} className='text-xs text-danger-600 dark:text-danger-400'>{errors}</small>
             )}
         </div>
     )

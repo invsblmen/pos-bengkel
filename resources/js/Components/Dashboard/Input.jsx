@@ -1,15 +1,26 @@
-import React from "react";
+import React, { useId } from "react";
 
-export default function Input({ label, type, className, errors, ...props }) {
+export default function Input({ label, type, className, errors, id, ...props }) {
+    const generatedId = useId();
+    const inputId = id || generatedId;
+    const errorId = `${inputId}-error`;
+    const describedBy = [props["aria-describedby"], errors ? errorId : null]
+        .filter(Boolean)
+        .join(" ") || undefined;
+
     return (
         <div className="flex flex-col gap-2">
             {label && (
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor={inputId} className="text-sm font-medium text-slate-700 dark:text-slate-300">
                     {label}
                 </label>
             )}
             <input
+                {...props}
+                id={inputId}
                 type={type}
+                aria-invalid={errors ? true : undefined}
+                aria-describedby={describedBy}
                 className={`
                     w-full h-11 px-4 text-sm rounded-xl
                     border border-slate-200 dark:border-slate-700
@@ -25,10 +36,9 @@ export default function Input({ label, type, className, errors, ...props }) {
                     }
                     ${className || ""}
                 `}
-                {...props}
             />
             {errors && (
-                <small className="text-xs text-danger-500 dark:text-danger-400">
+                <small id={errorId} className="text-xs text-danger-600 dark:text-danger-400">
                     {errors}
                 </small>
             )}

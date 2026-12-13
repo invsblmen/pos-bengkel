@@ -1,21 +1,33 @@
-import React from "react";
+import React, { useId } from "react";
 
 export default function Textarea({
     label,
     className,
     errors,
     rows = 4,
+    id,
     ...props
 }) {
+    const generatedId = useId();
+    const inputId = id || generatedId;
+    const errorId = `${inputId}-error`;
+    const describedBy = [props["aria-describedby"], errors ? errorId : null]
+        .filter(Boolean)
+        .join(" ") || undefined;
+
     return (
         <div className="flex flex-col gap-2">
             {label && (
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor={inputId} className="text-sm font-medium text-slate-700 dark:text-slate-300">
                     {label}
                 </label>
             )}
             <textarea
+                {...props}
+                id={inputId}
                 rows={rows}
+                aria-invalid={errors ? true : undefined}
+                aria-describedby={describedBy}
                 className={`
                     w-full px-4 py-3 text-sm rounded-xl
                     border border-slate-200 dark:border-slate-700
@@ -31,10 +43,9 @@ export default function Textarea({
                     }
                     ${className || ""}
                 `}
-                {...props}
             />
             {errors && (
-                <small className="text-xs text-danger-500 dark:text-danger-400">
+                <small id={errorId} className="text-xs text-danger-600 dark:text-danger-400">
                     {errors}
                 </small>
             )}

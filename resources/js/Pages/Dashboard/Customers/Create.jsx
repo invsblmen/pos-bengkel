@@ -3,6 +3,7 @@ import { Head, useForm, usePage, Link, router } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
 import Textarea from "@/Components/Dashboard/TextArea";
 import toast from "react-hot-toast";
+import { focusFirstError } from "@/Utils/formError";
 import {
     IconUsers,
     IconDeviceFloppy,
@@ -28,7 +29,7 @@ export default function Create() {
         e.preventDefault();
         post(route("customers.store"), {
             onSuccess: () => { toast.success("Pelanggan berhasil ditambahkan"); router.reload(); },
-            onError: () => toast.error("Gagal menyimpan pelanggan"),
+            onError: () => { toast.error("Gagal menyimpan pelanggan"); focusFirstError(); },
         });
     };
 
