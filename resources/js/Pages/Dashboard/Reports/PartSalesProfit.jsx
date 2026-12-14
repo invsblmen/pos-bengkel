@@ -18,7 +18,7 @@ const formatDateId = (value) =>
         ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T00:00:00`))
         : "-";
 
-export default function PartSalesProfit({ sales, summary, topParts, filters }) {
+export default function PartSalesProfit({ sales, summary = {}, topParts = [], filters = {} }) {
     useRealtimeReportHistoryReload();
     const [showFilters, setShowFilters] = useState(false);
     const [supplierPerformance, setSupplierPerformance] = useState([]);
@@ -100,7 +100,7 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
 
     return (
         <>
-            <Head title="Laporan Profit Penjualan Sparepart" />
+            <Head title="Laporan Laba Penjualan Sparepart" />
 
             <div className="space-y-6">
 
@@ -109,10 +109,10 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
                             <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconTrendingUp size={20} /></span>
-                            Laporan Profit Sparepart
+                            Laporan Laba Sparepart
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Analisis keuntungan penjualan sparepart berdasarkan biaya FIFO dan margin per supplier.
+                            Laba dihitung dari penjualan selesai/diserahkan dengan modal FIFO. Pendapatan di sini bukan penerimaan uang; DP dan tertunggak dicatat terpisah. Data lama tanpa rincian modal FIFO ditandai tidak terperinci bila backend menandainya.
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -205,22 +205,27 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
             <div className="grid gap-4 md:grid-cols-4 mb-6">
                     <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Keuntungan</span>
+                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Laba (FIFO)</span>
                             <IconTrendingUp size={24} className="text-success-700 dark:text-success-300" />
                         </div>
-                        <div className="text-2xl font-bold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(summary.total_profit)}</div>
+                        <div className="text-2xl font-bold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(summary.laba ?? summary.total_profit)}</div>
                         <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">Margin: {summary.profit_margin}%</div>
+                        {summary.modal_belum_tercatat_detail_count > 0 && (
+                            <div className="mt-1 text-xs text-warning-700 dark:text-warning-300">
+                                {summary.modal_belum_tercatat_detail_count} detail modal FIFO belum tercatat, dikecualikan dari laba (data lama tidak terperinci).
+                            </div>
+                        )}
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Pendapatan</span>
+                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Pendapatan Penjualan Part</span>
                             <IconChartBar size={24} className="text-primary-600 dark:text-primary-300" />
                         </div>
                         <div className="text-2xl font-bold text-slate-900 dark:text-slate-50">
                             {formatCurrency(summary.total_revenue)}
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Modal: {formatCurrency(summary.total_cost)}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Modal FIFO: {formatCurrency(summary.total_cost)}</div>
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -232,7 +237,7 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                             {summary.orders_count}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            Rata-rata: {formatCurrency(summary.average_profit_per_order)}
+                            Rata-rata laba: {formatCurrency(summary.average_profit_per_order)}
                         </div>
                     </div>
 
@@ -299,7 +304,7 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                                     <th scope="col" className="px-4 py-3 text-left font-semibold">Tanggal</th>
                                     <th scope="col" className="px-4 py-3 text-left font-semibold">Kasir</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Modal</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan Penjualan</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Keuntungan</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Margin</th>
                                 </tr>
@@ -399,7 +404,7 @@ export default function PartSalesProfit({ sales, summary, topParts, filters }) {
                             <thead>
                                 <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                     <th scope="col" className="px-4 py-3 text-left font-semibold">Supplier</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Total Pendapatan</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan Penjualan</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Total Modal</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Total Keuntungan</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Margin %</th>

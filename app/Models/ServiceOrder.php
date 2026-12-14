@@ -104,7 +104,8 @@ class ServiceOrder extends Model
         'discount_type', 'discount_value', 'discount_amount',
         'voucher_id', 'voucher_code', 'voucher_discount_amount',
         'tax_type', 'tax_value', 'tax_amount', 'rounding_adjustment', 'grand_total',
-        'payment_method', 'paid_amount', 'remaining_amount', 'payment_status', 'transfer_destination', 'payment_meta'
+        'payment_method', 'paid_amount', 'remaining_amount', 'payment_status', 'transfer_destination', 'payment_meta',
+        'standard_minutes_snapshot', 'mechanic_rate_snapshot'
     ];
 
     protected $casts = [
@@ -131,6 +132,8 @@ class ServiceOrder extends Model
         'paid_amount' => 'integer',
         'remaining_amount' => 'integer',
         'payment_status' => 'string',
+        'standard_minutes_snapshot' => 'integer',
+        'mechanic_rate_snapshot' => 'integer',
     ];
 
     public function customer()
@@ -166,6 +169,41 @@ class ServiceOrder extends Model
     public function voucher()
     {
         return $this->belongsTo(Voucher::class);
+    }
+
+    public function paymentRecords()
+    {
+        return $this->morphMany(PaymentRecord::class, 'payable');
+    }
+
+    /**
+     * Kunci dasar gaji saat order selesai: total menit standar jasa
+     * dan tarif per jam mekanik saat itu. Hanya diisi bila kolom ada
+     * dan snapshot belum terisi; membuka ulang order mengosongkannya
+     * lewat clearPayrollSnapshot() agar selesai ulang mengunci ulang.
+     */
+    public function applyPayrollSnapshot(): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('service_orders', 'standard_minutes_snapshot')
+            || $this->standard_minutes_snapshot !== null) {
+            return;
+        }
+
+        $this->standard_minutes_snapshot = (int) $this->details()
+            ->whereNotNull('service_order_details.service_id')
+            ->join('services', 'services.id', '=', 'service_order_details.service_id')
+            ->sum('services.est_time_minutes');
+        $this->mechanic_rate_snapshot = $this->mechanic_id
+            ? (int) (Mechanic::whereKey($this->mechanic_id)->value('hourly_rate') ?? 0)
+            : null;
+    }
+
+    public function clearPayrollSnapshot(): void
+    {
+        if (\Illuminate\Support\Facades\Schema::hasColumn('service_orders', 'standard_minutes_snapshot')) {
+            $this->standard_minutes_snapshot = null;
+            $this->mechanic_rate_snapshot = null;
+        }
     }
 
     /**

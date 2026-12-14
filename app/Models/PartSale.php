@@ -95,6 +95,11 @@ class PartSale extends Model
         return $this->belongsTo(Voucher::class);
     }
 
+    public function paymentRecords()
+    {
+        return $this->morphMany(PaymentRecord::class, 'payable');
+    }
+
     // Methods
     public function recalculateTotals()
     {

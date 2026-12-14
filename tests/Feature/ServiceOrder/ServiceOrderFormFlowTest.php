@@ -180,4 +180,133 @@ class ServiceOrderFormFlowTest extends TestCase
 
         $this->assertSame($this->mechanicId, ServiceOrder::find($orderId)->mechanic_id);
     }
+
+    private function insertOrder(string $number, string $status, int $odometerKm, ?int $vehicleId = null): int
+    {
+        return DB::table('service_orders')->insertGetId([
+            'order_number' => $number,
+            'customer_id' => $this->customerId,
+            'vehicle_id' => $vehicleId ?? $this->vehicleId,
+            'status' => $status,
+            'odometer_km' => $odometerKm,
+            'total' => 0, 'labor_cost' => 0, 'material_cost' => 0,
+            'grand_total' => 0, 'paid_amount' => 0,
+            'created_at' => '2026-12-13 08:00:00',
+            'updated_at' => '2026-12-13 08:00:00',
+        ]);
+    }
+
+    #[Test]
+    public function odometer_below_previous_is_rejected_and_equal_or_higher_is_allowed(): void
+    {
+        $this->insertOrder('SO-KM-LAMA', 'completed', 20000);
+
+        $this->actingAs($this->user)
+            ->postJson(route('service-orders.store'), $this->payload(['odometer_km' => 19999]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('odometer_km');
+        $this->assertSame(1, ServiceOrder::count());
+
+        $this->actingAs($this->user)
+            ->postJson(route('service-orders.store'), $this->payload(['odometer_km' => 20000]))
+            ->assertOk();
+    }
+
+    #[Test]
+    public function editing_an_order_does_not_compare_odometer_with_itself(): void
+    {
+        $this->insertOrder('SO-KM-SEBELUM', 'completed', 10000);
+        $orderId = $this->insertOrder('SO-KM-EDIT', 'pending', 20000);
+
+        // Menurunkan dari catatan sendiri tetap boleh selama tidak di
+        // bawah order lain; di bawah order lain ditolak tanpa mengubah data.
+        $this->actingAs($this->user)
+            ->putJson(route('service-orders.update', $orderId), $this->payload(['odometer_km' => 15000]))
+            ->assertOk();
+        $this->assertSame(15000, ServiceOrder::find($orderId)->odometer_km);
+
+        $this->actingAs($this->user)
+            ->putJson(route('service-orders.update', $orderId), $this->payload(['odometer_km' => 9999]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('odometer_km');
+        $this->assertSame(15000, ServiceOrder::find($orderId)->odometer_km);
+    }
+
+    #[Test]
+    public function completing_with_final_odometer_below_initial_is_rejected(): void
+    {
+        $orderId = $this->insertOrder('SO-KM-AKHIR', 'in_progress', 20000);
+
+        $this->actingAs($this->user)
+            ->postJson(route('service-orders.update-status', $orderId), [
+                'status' => 'completed', 'odometer_km' => 19999,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('odometer_km');
+        $this->assertSame('in_progress', ServiceOrder::find($orderId)->status);
+
+        $this->actingAs($this->user)
+            ->postJson(route('service-orders.update-status', $orderId), [
+                'status' => 'completed', 'odometer_km' => 20000,
+            ])
+            ->assertOk();
+    }
+
+    #[Test]
+    public function second_active_order_for_same_vehicle_is_rejected_in_store_and_quick_intake(): void
+    {
+        $this->insertOrder('SO-AKTIF-1', 'in_progress', 15000);
+
+        $this->actingAs($this->user)
+            ->postJson(route('service-orders.store'), $this->payload(['odometer_km' => 16000]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('vehicle_id');
+
+        $this->actingAs($this->user)
+            ->postJson(route('service-orders.quick-intake.store'), [
+                'customer_name' => 'Pelanggan Dummy',
+                'customer_phone' => '+6281234567890',
+                'plate_number' => 'AG1234XX',
+                'odometer_km' => 16000,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('vehicle_id');
+
+        $this->assertSame(1, ServiceOrder::count());
+    }
+
+    #[Test]
+    public function vehicle_with_completed_or_cancelled_order_can_be_ordered_again(): void
+    {
+        $this->insertOrder('SO-SELESAI', 'completed', 15000);
+        $this->insertOrder('SO-BATAL', 'cancelled', 15000);
+
+        $this->actingAs($this->user)
+            ->postJson(route('service-orders.store'), $this->payload(['odometer_km' => 16000]))
+            ->assertOk();
+    }
+
+    #[Test]
+    public function editing_active_order_itself_is_allowed_but_moving_to_busy_vehicle_is_rejected(): void
+    {
+        $orderId = $this->insertOrder('SO-AKTIF-EDIT', 'in_progress', 15000);
+        $otherVehicleId = DB::table('vehicles')->insertGetId([
+            'customer_id' => $this->customerId, 'plate_number' => 'AG9999YY',
+            'brand' => 'Honda', 'model' => 'Vario',
+            'created_at' => '2026-12-13 08:00:00', 'updated_at' => '2026-12-13 08:00:00',
+        ]);
+        $this->insertOrder('SO-AKTIF-LAIN', 'ready_to_pickup', 9000, $otherVehicleId);
+
+        $this->actingAs($this->user)
+            ->putJson(route('service-orders.update', $orderId), $this->payload(['odometer_km' => 15000]))
+            ->assertOk();
+
+        $this->actingAs($this->user)
+            ->putJson(route('service-orders.update', $orderId), $this->payload([
+                'vehicle_id' => $otherVehicleId, 'odometer_km' => 10000,
+            ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('vehicle_id');
+        $this->assertSame($this->vehicleId, ServiceOrder::find($orderId)->vehicle_id);
+    }
 }

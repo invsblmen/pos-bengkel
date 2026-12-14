@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Head, useForm, usePage } from "@inertiajs/react";
+import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import { IconBolt, IconDeviceFloppy, IconInfoCircle } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import QuickIntakeSearch from "@/Components/Dashboard/QuickIntakeSearch";
@@ -43,6 +43,7 @@ export default function QuickIntake({ mechanics = [] }) {
     // tidak menawarkan pencarian yang pasti ditolak 403.
     const canSearchSdms = Boolean(auth?.permissions?.["sdms-pkb-manage"]);
     const [selectedSource, setSelectedSource] = useState(null);
+    const [activeOrder, setActiveOrder] = useState(null);
     const [searchResetKey, setSearchResetKey] = useState(0);
 
     // Hasil pencarian hanya mengisi awal formulir. Field yang tidak ada
@@ -59,6 +60,9 @@ export default function QuickIntake({ mechanics = [] }) {
         if (candidate.odometer) next.odometer_km = candidate.odometer;
         setData(next);
         setSelectedSource(candidate.source);
+        setActiveOrder(candidate.active_order_number
+            ? { id: candidate.active_order_id, number: candidate.active_order_number, status: candidate.active_order_status }
+            : null);
 
         const firstEmptyRequired = [
             ["customer_name", "quick-customer-name"],
@@ -72,6 +76,10 @@ export default function QuickIntake({ mechanics = [] }) {
 
     const handleSubmit = (e, mode = "view_detail") => {
         e.preventDefault();
+        if (activeOrder) {
+            toast.error(`Motor ini masih punya order aktif ${activeOrder.number}`);
+            return;
+        }
 
         const savedMechanicId = data.mechanic_id;
 
@@ -90,6 +98,7 @@ export default function QuickIntake({ mechanics = [] }) {
                         mechanic_id: savedMechanicId,
                     });
                     setSelectedSource(null);
+                    setActiveOrder(null);
                     setSearchResetKey((key) => key + 1);
                 }
             },
@@ -131,6 +140,16 @@ export default function QuickIntake({ mechanics = [] }) {
                                 Periksa dan koreksi bila perlu sebelum disimpan, termasuk odometer yang
                                 terisi dari catatan terakhir. Yang tersimpan adalah data lokal hasil koreksi ini.
                             </span>
+                        </p>
+                    )}
+                    {activeOrder && (
+                        <p role="alert" className="rounded-lg border border-warning-200 bg-warning-50 px-3.5 py-2.5 text-sm font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                            Motor ini masih punya order aktif {activeOrder.number}
+                            ({activeOrder.status === "pending" ? "Menunggu" : activeOrder.status === "ready_to_pickup" ? "Siap Diambil" : "Dikerjakan"}),
+                            order baru tidak bisa dibuat.{" "}
+                            <Link href={route("service-orders.show", activeOrder.id)} className="font-semibold underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-warning-500/40">
+                                Buka order aktif
+                            </Link>
                         </p>
                     )}
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -176,7 +195,7 @@ export default function QuickIntake({ mechanics = [] }) {
                                 type="text"
                                 id="quick-plate-number"
                                 value={data.plate_number}
-                                onChange={(e) => setData("plate_number", normalizePlateInput(e.target.value))}
+                                onChange={(e) => { setData("plate_number", normalizePlateInput(e.target.value)); setActiveOrder(null); }}
                                 onBlur={(e) => setData("plate_number", formatPlateNumber(e.target.value))}
                                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="B 1234 XYZ"
@@ -267,7 +286,7 @@ export default function QuickIntake({ mechanics = [] }) {
                         <button
                             type="button"
                             onClick={(e) => handleSubmit(e, "create_again")}
-                            disabled={processing}
+                            disabled={processing || Boolean(activeOrder)}
                             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconDeviceFloppy size={16} />
@@ -275,7 +294,7 @@ export default function QuickIntake({ mechanics = [] }) {
                         </button>
                         <button
                             type="submit"
-                            disabled={processing}
+                            disabled={processing || Boolean(activeOrder)}
                             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconDeviceFloppy size={16} />

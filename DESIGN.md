@@ -368,7 +368,7 @@ Aturan pakai:
 | `Dashboard/QuickCreatePartModal`, `Dashboard/QuickCreateVehicleModal` | Buat cepat part/kendaraan dari form lain; kendaraan bisa memilih tipe motor dari master lintas merek, merek/model manual tetap bisa | `isOpen`, `onClose`, `initialName`/`initialPlateNumber`, `onSuccess`. |
 | `POS/AddCustomerModal` | Tambah pelanggan di kasir | `isOpen`, `onClose`, `onSuccess`. |
 | `Dashboard/SDMSAuthModal` + `Dashboard/SDMSSessionStatus` | Login dan status sesi SDMS | `show`, `onClose`, `sdms`, `redirectTo`; status: `sdms`, `compact`. |
-| `PaymentReceiptModal` | Struk pembayaran | `show`, `onClose`. |
+| `PaymentReceiptModal` | Terima/bayar pembayaran per pecahan | `show`, `onClose`, `onConfirm`, `totalAmount`, `cashDenominations` (dengan stok laci), `initialPayment`, `direction` (`receive`/`pay`), `serverError`/`errors`. Metode Cash/Non-Tunai (QRIS, transfer, EDC)/Campuran; nominal non-tunai selalu diisi manual agar DP sebagian sah; pecahan cash wajib pasti; pembulatan manual pembayaran turun kelipatan Rp500 dibedakan dari pembulatan tagihan Rp100; kembalian tidak pas diperingatkan akan ditolak server; payload membawa `idempotency_key` unik per pembukaan modal dan `payment_records` per baris metode. |
 | `ServiceOrder/OdometerCheckInModal`, `ServiceOrder/VehicleHistoryModal` | Check-in odometer, riwayat kendaraan | `isOpen`/`show`, `onClose`, `onSuccess`/`vehicle` + `serviceHistory`. |
 | `Dashboard/QuickCreateCustomerModal`, `Dashboard/QuickCreateServiceModal` | Buat cepat pelanggan/jasa | Sudah ada tetapi belum ada pemanggil; periksa wiring `onSuccess` sebelum memakai, jangan membuat versi baru. |
 
@@ -408,7 +408,9 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   lokal part generik, harga khusus jasa per tipe; kosong berarti
   universal atau belum tercatat).
 - Transaksi: `TransactionPaymentSection` (ringkasan pembayaran),
-  `VoucherInput`, `PaymentReceiptModal`, `Receipt/ThermalReceipt`
+  `VoucherInput`, `PaymentReceiptModal` (pembayaran per pecahan, DP
+  sebagian cash/non-tunai/campuran, lihat katalog Modal),
+  `Receipt/ThermalReceipt`
   (format struk termal; satu-satunya pengecualian helper format lokal).
 - SDMS: `SDMS/PkbCreateForm` (wizard PKB; payload dan logika simpan
   jangan diubah sebagai perapihan), `SDMSAuthModal`,

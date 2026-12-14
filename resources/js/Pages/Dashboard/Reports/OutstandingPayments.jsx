@@ -4,8 +4,9 @@ import { IconClock, IconAlertCircle } from "@tabler/icons-react";
 import { toDisplayDate } from "@/Utils/datetime";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
+import { formatCurrency } from "@/Utils/format";
 
-export default function OutstandingPaymentsReport({ orders, summary }) {
+export default function OutstandingPaymentsReport({ orders, summary = {} }) {
     useRealtimeReportHistoryReload();
     const paidStatusColors = {
         unpaid: "bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
@@ -16,22 +17,22 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
     const paidStatusLabels = {
         unpaid: "Belum Bayar",
         partial: "Sebagian",
-        unknown: "Tertunda",
+        unknown: "Belum Lunas",
     };
 
     return (
         <>
-            <Head title="Laporan Pembayaran Tertunda" />
+            <Head title="Laporan Tertunggak" />
 
             <div className="space-y-6">
                 {/* Header */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Laporan Pembayaran Tertunda
+                            Laporan Tertunggak
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Order servis yang belum lunas dan perlu ditagih.
+                            Tertunggak adalah sisa tagihan order siap diambil/selesai yang belum lunas. Uang muka yang sudah diterima tercatat terpisah sebagai penerimaan dan mengurangi sisa ini.
                         </p>
                     </div>
                 </div>
@@ -42,13 +43,11 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                         <CardBody className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                    Total Tertunda
+                                    Total Tertunggak
                                 </p>
                                 <p className="text-2xl font-bold">
                                     Rp{" "}
-                                    {summary.total_outstanding.toLocaleString(
-                                        "id-ID"
-                                    )}
+                                    {formatCurrency(summary.total_outstanding)}
                                 </p>
                             </div>
                             <IconAlertCircle
@@ -63,7 +62,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                         <CardBody className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                    Jumlah Pembayaran Tertunda
+                                    Jumlah Order Tertunggak
                                 </p>
                                 <p className="text-2xl font-bold">
                                     {summary.count_outstanding}
@@ -77,6 +76,25 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                         </CardBody>
                     </Card>
                 </div>
+
+                {(summary.uang_muka || summary.utang_supplier) && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {summary.uang_muka && (
+                            <Card><CardBody>
+                                <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">Uang Muka (terpisah)</p>
+                                <p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.uang_muka.total ?? summary.uang_muka)}</p>
+                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Pembayaran pekerjaan/barang belum diserahkan, bukan tertunggak.</p>
+                            </CardBody></Card>
+                        )}
+                        {summary.utang_supplier && (
+                            <Card><CardBody>
+                                <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">Utang Supplier (terpisah)</p>
+                                <p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.utang_supplier.total ?? summary.utang_supplier)}</p>
+                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Sisa pembelian part diterima yang belum lunas.</p>
+                            </CardBody></Card>
+                        )}
+                    </div>
+                )}
 
                 {/* Outstanding Payments Table */}
                 <Card>
@@ -150,9 +168,7 @@ export default function OutstandingPaymentsReport({ orders, summary }) {
                                                     </td>
                                                     <td className="py-3 px-4 text-right font-semibold">
                                                         Rp{" "}
-                                                        {order.outstanding_amount.toLocaleString(
-                                                            "id-ID"
-                                                        )}
+                                                        {formatCurrency(order.outstanding_amount)}
                                                     </td>
                                                     <td className="py-3 px-4 text-center">
                                                         <span

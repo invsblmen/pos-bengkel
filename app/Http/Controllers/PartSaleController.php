@@ -5,9 +5,6 @@ namespace App\Http\Controllers;
 use App\Events\PartSaleCreated;
 use App\Models\BusinessProfile;
 use App\Models\CashDenomination;
-use App\Models\CashDrawerDenomination;
-use App\Models\CashTransaction;
-use App\Models\CashTransactionItem;
 use App\Models\PartSale;
 use App\Models\PartSaleDetail;
 use App\Models\PartSalesOrder;
@@ -20,6 +17,7 @@ use App\Models\User;
 use App\Models\Voucher;
 use App\Notifications\PartSaleOrderReadyNotification;
 use App\Services\CashChangeSuggestionService;
+use App\Services\PaymentRecordingService;
 use App\Services\DiscountTaxService;
 use App\Services\FIFOCostingService;
 use App\Services\VoucherService;
@@ -41,6 +39,11 @@ class PartSaleController extends Controller
 {
     use DispatchesBroadcastSafely;
     use RespondsWithJsonOrRedirect;
+
+    private function payments(): PaymentRecordingService
+    {
+        return app(PaymentRecordingService::class);
+    }
 
     protected $discountTaxService;
     protected $cashChangeSuggestionService;
@@ -420,7 +423,7 @@ class PartSaleController extends Controller
             'sale_date' => 'required|date',
             'payment_method' => 'nullable|in:cash,credit,mixed',
             'payment_meta' => 'nullable|array',
-            'transfer_destination' => 'nullable|in:qris,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+            'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
             'items' => 'required|array|min:1',
             'items.*.part_id' => 'required|exists:parts,id',
             'items.*.quantity' => 'required|integer|min:1',
@@ -432,7 +435,9 @@ class PartSaleController extends Controller
             'discount_value' => 'nullable|numeric|min:0',
             'tax_type' => 'nullable|in:none,percent,fixed',
             'tax_value' => 'nullable|numeric|min:0',
+            'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
+            'idempotency_key' => 'nullable|string|max:100',
             'status' => 'nullable|in:draft,confirmed,waiting_stock,ready_to_notify,waiting_pickup,completed,cancelled',
             'notes' => 'nullable|string',
             'part_sales_order_id' => 'nullable|exists:part_sales_orders,id',
@@ -464,9 +469,11 @@ class PartSaleController extends Controller
                 'discount_value' => $request->discount_value ?? 0,
                 'tax_type' => $request->tax_type ?? 'none',
                 'tax_value' => $request->tax_value ?? 0,
-                'paid_amount' => $request->paid_amount ?? 0,
+                // Dibayar dicatat PaymentRecordingService sesudah total
+                // final, agar DP masuk buku dan laci.
+                'paid_amount' => 0,
                 'transfer_destination' => $request->transfer_destination ?? null,
-                'payment_meta' => $request->payment_meta ?? null,
+                'payment_meta' => null,
                 'notes' => $request->notes,
                 'status' => $status,
                 'created_by' => Auth::id(),
@@ -571,7 +578,18 @@ class PartSaleController extends Controller
 
             $this->voucherApplier->applyToPartSale($sale, $request->voucher_code ?? null);
 
-            $this->recordCashPaymentFromMeta($sale, (int) (Auth::id() ?? 0));
+            $this->payments()->syncCumulative(
+                $sale,
+                (int) ($request->applied_amount ?? $request->paid_amount ?? 0),
+                [
+                    'payment_method' => $request->payment_method ?? 'cash',
+                    'transfer_destination' => $request->transfer_destination,
+                    'payment_meta' => is_array($request->payment_meta) ? $request->payment_meta : [],
+                    'previous_payment_meta' => [],
+                ],
+                'in',
+                Auth::id()
+            );
 
             if ($sale->status === 'waiting_stock') {
                 $this->tryFulfillWaitingStock($sale);
@@ -599,6 +617,9 @@ class PartSaleController extends Controller
 
             return $this->jsonOrRedirect('part-sales.show', [$sale->id], 'Penjualan berhasil dibuat', $sale, 201);
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->errorResponse('Gagal membuat penjualan: ' . $e->getMessage(), ['error' => [$e->getMessage()]], 500);
@@ -687,7 +708,7 @@ class PartSaleController extends Controller
             'sale_date' => 'required|date',
             'payment_method' => 'nullable|in:cash,credit,mixed',
             'payment_meta' => 'nullable|array',
-            'transfer_destination' => 'nullable|in:qris,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+            'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
             'items' => 'required|array|min:1',
             'items.*.part_id' => 'required|exists:parts,id',
             'items.*.quantity' => 'required|integer|min:1',
@@ -699,7 +720,9 @@ class PartSaleController extends Controller
             'discount_value' => 'nullable|numeric|min:0',
             'tax_type' => 'nullable|in:none,percent,fixed',
             'tax_value' => 'nullable|numeric|min:0',
+            'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
+            'idempotency_key' => 'nullable|string|max:100',
             'status' => 'nullable|in:draft,confirmed,waiting_stock,ready_to_notify,waiting_pickup,completed,cancelled',
             'notes' => 'nullable|string',
             'voucher_code' => 'nullable|string|max:50',
@@ -707,6 +730,7 @@ class PartSaleController extends Controller
 
         DB::beginTransaction();
         try {
+            $previousPaymentMeta = is_array($partSale->payment_meta) ? $partSale->payment_meta : [];
             $this->warrantyRegistrationService->removeByPartSale($partSale->id);
             $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
 
@@ -724,7 +748,9 @@ class PartSaleController extends Controller
                 'discount_value' => $request->discount_value ?? 0,
                 'tax_type' => $request->tax_type ?? 'none',
                 'tax_value' => $request->tax_value ?? 0,
-                'paid_amount' => $request->paid_amount ?? $partSale->paid_amount,
+                // Target kumulatif diterapkan PaymentRecordingService
+                // sesudah total final; dibayar lama dipertahankan dulu.
+                'paid_amount' => (int) $partSale->paid_amount,
                 'payment_meta' => $request->payment_meta ?? $partSale->payment_meta ?? null,
                 'status' => $status,
                 'notes' => $request->notes,
@@ -792,10 +818,30 @@ class PartSaleController extends Controller
                 $this->tryFulfillWaitingStock($partSale);
             }
 
+            $this->payments()->syncCumulative(
+                $partSale,
+                (int) ($request->applied_amount ?? $request->paid_amount ?? $partSale->paid_amount ?? 0),
+                [
+                    'payment_method' => $request->payment_method ?? $partSale->payment_method ?? 'cash',
+                    'transfer_destination' => $request->transfer_destination ?? $partSale->transfer_destination,
+                    'payment_meta' => is_array($request->payment_meta) ? $request->payment_meta : $previousPaymentMeta,
+                    'previous_payment_meta' => $previousPaymentMeta,
+                ],
+                'in',
+                Auth::id()
+            );
+
+            if ($status === 'cancelled') {
+                $this->payments()->reverseAll($partSale, Auth::id(), 'Penjualan dibatalkan');
+            }
+
             DB::commit();
 
             return $this->jsonOrRedirect('part-sales.show', [$partSale->id], 'Penjualan berhasil diupdate', $partSale);
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->errorResponse('Gagal mengupdate penjualan: ' . $e->getMessage(), ['error' => [$e->getMessage()]], 500);
@@ -811,6 +857,7 @@ class PartSaleController extends Controller
 
         DB::beginTransaction();
         try {
+            $this->payments()->reverseAll($partSale, Auth::id(), 'Penjualan dihapus');
             $this->warrantyRegistrationService->removeByPartSale($partSale->id);
             $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
 
@@ -821,6 +868,9 @@ class PartSaleController extends Controller
 
             return $this->jsonOrRedirect('part-sales.index', [], 'Penjualan berhasil dihapus');
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->errorResponse('Gagal menghapus penjualan: ' . $e->getMessage(), ['error' => [$e->getMessage()]], 500);
@@ -830,252 +880,20 @@ class PartSaleController extends Controller
     public function updatePayment(Request $request, PartSale $partSale)
     {
         $validated = $request->validate([
-            'payment_amount' => 'required|integer|min:1',
+            'payment_amount' => 'nullable|integer|min:0',
             'applied_amount' => 'nullable|integer|min:0',
             'payment_method' => 'nullable|in:cash,credit,mixed',
-            'transfer_destination' => 'nullable|in:qris,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+            'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
             'payment_meta' => 'nullable|array',
             'received_denominations' => 'nullable|array',
             'received_denominations.*.denomination_id' => 'required_with:received_denominations|exists:cash_denominations,id',
             'received_denominations.*.quantity' => 'required_with:received_denominations|integer|min:0',
+            'idempotency_key' => 'nullable|string|max:100',
         ]);
 
-        $paymentAmount = (int) $validated['payment_amount'];
-        $paymentMeta = is_array($validated['payment_meta'] ?? null) ? $validated['payment_meta'] : [];
-
-        $paymentState = clone $partSale;
-        $paymentState->payment_meta = $paymentMeta;
-        $settlementTotal = $paymentState->getPaymentSettlementTotal();
-        $remainingBeforePayment = max(0, $settlementTotal - (int) $partSale->paid_amount);
-        $appliedAmount = isset($validated['applied_amount'])
-            ? max(0, (int) $validated['applied_amount'])
-            : min($paymentAmount, $remainingBeforePayment);
-        $netPaymentAmount = min($appliedAmount, $remainingBeforePayment);
-        $changeFromThisPayment = max(0, $paymentAmount - $appliedAmount);
-
-        $receivedRows = collect($validated['received_denominations'] ?? [])
-            ->map(function ($row) {
-                return [
-                    'denomination_id' => (int) $row['denomination_id'],
-                    'quantity' => (int) $row['quantity'],
-                ];
-            })
-            ->filter(fn ($row) => $row['quantity'] > 0)
-            ->values();
-
-        if ($receivedRows->isNotEmpty()) {
-            $denominationValues = CashDenomination::query()
-                ->whereIn('id', $receivedRows->pluck('denomination_id'))
-                ->pluck('value', 'id');
-
-            $receivedTotal = (int) $receivedRows->sum(function ($row) use ($denominationValues) {
-                return ((int) ($denominationValues[$row['denomination_id']] ?? 0)) * (int) $row['quantity'];
-            });
-
-            if ($receivedTotal !== $paymentAmount) {
-                throw ValidationException::withMessages([
-                    'payment_amount' => ['Total pecahan uang diterima harus sama dengan jumlah pembayaran.'],
-                ]);
-            }
-        }
-
-        DB::transaction(function () use ($partSale, $paymentAmount, $paymentMeta, $netPaymentAmount, $changeFromThisPayment, $receivedRows, $request, $validated) {
-            if ($receivedRows->isNotEmpty()) {
-                $this->recordCashPaymentWithDenominations(
-                    $partSale,
-                    $paymentAmount,
-                    $changeFromThisPayment,
-                    $receivedRows,
-                    (int) $request->user()->id
-                );
-            }
-
-            $newPaidAmount = (int) $partSale->paid_amount + $netPaymentAmount;
-
-            $partSale->paid_amount = $newPaidAmount;
-            $partSale->payment_method = $validated['payment_method'] ?? $partSale->payment_method;
-            $partSale->transfer_destination = $validated['transfer_destination'] ?? $partSale->transfer_destination;
-            $partSale->payment_meta = $paymentMeta ?: $partSale->payment_meta;
-            $partSale->applyPaymentSettlementStatus()->save();
-        });
+        $this->payments()->record($partSale, $validated, 'in', (int) $request->user()->id, $validated['idempotency_key'] ?? null);
 
         return $this->jsonOrRedirect(null, [], 'Pembayaran berhasil dicatat');
-    }
-
-    private function recordCashPaymentWithDenominations(
-        PartSale $partSale,
-        int $paymentAmount,
-        int $changeAmount,
-        $receivedRows,
-        int $userId
-    ): void {
-        $receivedRows = collect($receivedRows)->values();
-
-        $denominationValues = CashDenomination::query()
-            ->whereIn('id', $receivedRows->pluck('denomination_id'))
-            ->pluck('value', 'id')
-            ->map(fn ($value) => (int) $value)
-            ->toArray();
-
-        $receivedTotal = (int) $receivedRows->sum(function ($row) use ($denominationValues) {
-            $denominationId = (int) $row['denomination_id'];
-            $value = (int) ($denominationValues[$denominationId] ?? 0);
-
-            return $value * (int) $row['quantity'];
-        });
-
-        $availableByValue = CashDrawerDenomination::query()
-            ->join('cash_denominations', 'cash_drawer_denominations.denomination_id', '=', 'cash_denominations.id')
-            ->selectRaw('cash_denominations.value as value, cash_drawer_denominations.quantity as quantity')
-            ->get()
-            ->mapWithKeys(fn ($row) => [(int) $row->value => (int) $row->quantity])
-            ->toArray();
-
-        foreach ($receivedRows as $row) {
-            $value = (int) ($denominationValues[(int) $row['denomination_id']] ?? 0);
-            if ($value <= 0) {
-                continue;
-            }
-            $availableByValue[$value] = (int) ($availableByValue[$value] ?? 0) + (int) $row['quantity'];
-        }
-
-        $changeSuggestion = $this->cashChangeSuggestionService->suggest($changeAmount, $availableByValue);
-        $effectiveChangeAmount = (int) $changeSuggestion['allocated_amount'];
-        $changeShortage = max(0, $changeAmount - $effectiveChangeAmount);
-
-        $valueToId = CashDenomination::query()
-            ->pluck('id', 'value')
-            ->map(fn ($id) => (int) $id)
-            ->toArray();
-
-        $receivedTransaction = CashTransaction::create([
-            'transaction_type' => 'income',
-            'amount' => $receivedTotal,
-            'source' => 'part-sale-payment',
-            'description' => "Pembayaran cash penjualan {$partSale->sale_number}",
-            'meta' => [
-                'part_sale_id' => $partSale->id,
-                'sale_number' => $partSale->sale_number,
-                'net_payment_amount' => $paymentAmount,
-                'received_total' => $receivedTotal,
-                'change_amount' => $changeAmount,
-                'change_shortage' => $changeShortage,
-            ],
-            'happened_at' => now(),
-            'created_by' => $userId,
-        ]);
-
-        foreach ($receivedRows as $row) {
-            $denominationId = (int) $row['denomination_id'];
-            $quantity = (int) $row['quantity'];
-            $value = (int) ($denominationValues[$denominationId] ?? 0);
-            if ($quantity <= 0 || $value <= 0) {
-                continue;
-            }
-
-            CashTransactionItem::create([
-                'cash_transaction_id' => $receivedTransaction->id,
-                'denomination_id' => $denominationId,
-                'direction' => 'in',
-                'quantity' => $quantity,
-                'line_total' => $value * $quantity,
-            ]);
-
-            $drawer = CashDrawerDenomination::firstOrCreate(
-                ['denomination_id' => $denominationId],
-                ['quantity' => 0]
-            );
-            $drawer->update(['quantity' => (int) $drawer->quantity + $quantity]);
-        }
-
-        if ($effectiveChangeAmount > 0) {
-            $changeTransaction = CashTransaction::create([
-                'transaction_type' => 'change_given',
-                'amount' => $effectiveChangeAmount,
-                'source' => 'part-sale-change',
-                'description' => "Kembalian cash penjualan {$partSale->sale_number}",
-                'meta' => [
-                    'part_sale_id' => $partSale->id,
-                    'sale_number' => $partSale->sale_number,
-                    'requested_change_amount' => $changeAmount,
-                    'allocated_change_amount' => $effectiveChangeAmount,
-                    'change_shortage' => $changeShortage,
-                ],
-                'happened_at' => now(),
-                'created_by' => $userId,
-            ]);
-
-            foreach ($changeSuggestion['items'] as $item) {
-                $value = (int) $item['value'];
-                $quantity = (int) $item['quantity'];
-                $denominationId = (int) ($valueToId[$value] ?? 0);
-                if ($denominationId <= 0 || $quantity <= 0) {
-                    continue;
-                }
-
-                $drawer = CashDrawerDenomination::firstOrCreate(
-                    ['denomination_id' => $denominationId],
-                    ['quantity' => 0]
-                );
-
-                $newQty = (int) $drawer->quantity - $quantity;
-                if ($newQty < 0) {
-                    throw ValidationException::withMessages([
-                        'payment_amount' => ['Stok kas pecahan tidak mencukupi untuk kembalian.'],
-                    ]);
-                }
-
-                CashTransactionItem::create([
-                    'cash_transaction_id' => $changeTransaction->id,
-                    'denomination_id' => $denominationId,
-                    'direction' => 'out',
-                    'quantity' => $quantity,
-                    'line_total' => $value * $quantity,
-                ]);
-
-                $drawer->update(['quantity' => $newQty]);
-            }
-        }
-    }
-
-    private function recordCashPaymentFromMeta(PartSale $partSale, int $userId): void
-    {
-        $meta = $partSale->payment_meta ?? [];
-
-        if (is_string($meta)) {
-            $meta = json_decode($meta, true) ?: [];
-        }
-
-        if (!is_array($meta) || !in_array(($meta['payment_method'] ?? null), ['cash', 'mixed'], true)) {
-            return;
-        }
-
-        $receivedRows = collect($meta['cash_breakdown'] ?? [])
-            ->map(fn ($row) => [
-                'denomination_id' => (int) ($row['denomination_id'] ?? 0),
-                'quantity' => (int) ($row['quantity'] ?? 0),
-            ])
-            ->filter(fn ($row) => $row['denomination_id'] > 0 && $row['quantity'] > 0)
-            ->values();
-
-        if ($receivedRows->isEmpty()) {
-            return;
-        }
-
-        $cashDueAmount = max(0, (int) ($meta['cash_due_amount'] ?? 0));
-        $changeAmount = max(0, (int) ($meta['cash_change_amount'] ?? 0));
-
-        if ($cashDueAmount <= 0) {
-            return;
-        }
-
-        $this->recordCashPaymentWithDenominations(
-            $partSale,
-            $cashDueAmount,
-            $changeAmount,
-            $receivedRows,
-            $userId
-        );
     }
 
     public function updateStatus(Request $request, PartSale $partSale)
@@ -1114,8 +932,15 @@ class PartSaleController extends Controller
 
             $partSale->update(['status' => $newStatus]);
 
+            if ($newStatus === 'cancelled') {
+                $this->payments()->reverseAll($partSale, Auth::id(), 'Penjualan dibatalkan');
+            }
+
             DB::commit();
             return $this->jsonOrRedirect('part-sales.show', [$partSale->id], 'Status penjualan berhasil diperbarui', $partSale);
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->errorResponse('Gagal memperbarui status: ' . $e->getMessage(), ['error' => [$e->getMessage()]], 500);

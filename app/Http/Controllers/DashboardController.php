@@ -8,24 +8,27 @@ use App\Models\Mechanic;
 use App\Models\Part;
 use App\Models\PartSale;
 use App\Models\ServiceOrder;
+use App\Http\Controllers\Reports\FinancialReportDefinitions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
+    use FinancialReportDefinitions;
+
     public function index()
     {
-        $today = Carbon::today();
+        $today = $this->jakartaToday();
         $tomorrow = $today->copy()->addDay();
         $trendStart = $today->copy()->subDays(13);
 
         // Satu definisi tanggal selesai untuk kartu dan tren. Data lama yang
         // belum punya actual_finish_at memakai updated_at sebagai cadangan.
         $serviceFinishedAt = 'COALESCE(actual_finish_at, updated_at)';
-        $serviceRevenueAmount = 'COALESCE(NULLIF(grand_total, 0), COALESCE(labor_cost, 0) + COALESCE(material_cost, 0), 0)';
+        $serviceRevenueAmount = $this->grandTotalExpression('service_orders', 'total');
         $partSaleDate = 'COALESCE(sale_date, created_at)';
-        $partRevenueAmount = 'COALESCE(NULLIF(grand_total, 0), subtotal, 0)';
+        $partRevenueAmount = $this->grandTotalExpression('part_sales', 'subtotal');
 
         $pendingOrders = ServiceOrder::where('status', 'pending')->count();
         $inProgressOrders = ServiceOrder::where('status', 'in_progress')->count();
@@ -89,14 +92,14 @@ class DashboardController extends Controller
             ->whereRaw('COALESCE(happened_at, created_at) < ?', [$tomorrow])
             ->sum('amount');
 
-        // Definisi yang sama dengan laporan Pembayaran Tertunggak, ditulis
-        // portabel untuk MySQL dan SQLite.
-        $outstandingAmount = 'COALESCE(grand_total, total, 0) - COALESCE(paid_amount, 0)';
-        $outstandingSummary = ServiceOrder::query()
-            ->where('status', 'completed')
-            ->whereRaw("{$outstandingAmount} > 0")
-            ->selectRaw("COALESCE(SUM(CASE WHEN {$outstandingAmount} > 0 THEN {$outstandingAmount} ELSE 0 END), 0) as total_outstanding, COUNT(*) as count_outstanding")
-            ->first();
+        // Definisi keuangan bersama laporan: penerimaan hari ini dari
+        // payment_records (null jujur bila tabel belum ada), tertunggak
+        // siap diambil/diserahkan, uang muka, dan utang supplier terpisah.
+        $penerimaanHariIni = $this->penerimaanSummary($today, $tomorrow);
+        $tertunggak = $this->tertunggakSummary();
+        $uangMuka = $this->uangMukaSummary();
+        $utangSupplier = $this->utangSupplierSummary();
+        $penerimaanLama = $this->penerimaanLamaTakTerperinci();
 
         $priorityServiceOrders = ServiceOrder::query()
             ->with(['customer:id,name', 'vehicle:id,plate_number,brand,model', 'mechanic:id,name'])
@@ -229,8 +232,24 @@ class DashboardController extends Controller
                 'todayPartRevenue' => $todayPartRevenue,
                 'todayRevenue' => $todayServiceRevenue + $todayPartRevenue,
                 'cashInToday' => $cashInToday,
-                'outstandingAmount' => (int) ($outstandingSummary->total_outstanding ?? 0),
-                'outstandingCount' => (int) ($outstandingSummary->count_outstanding ?? 0),
+                'manualCashInToday' => $cashInToday,
+                'paymentRecordsAvailable' => $penerimaanHariIni !== null,
+                'penerimaanTunaiHariIni' => $penerimaanHariIni['tunai'] ?? null,
+                'penerimaanNonTunaiHariIni' => $penerimaanHariIni['non_tunai'] ?? null,
+                'penerimaanHariIni' => $penerimaanHariIni['total'] ?? null,
+                'kembalianHariIni' => $penerimaanHariIni['kembalian'] ?? null,
+                'tunaiDiterimaHariIni' => $penerimaanHariIni['cash_received'] ?? null,
+                'pembayaranSupplierHariIni' => $penerimaanHariIni['pembayaran_supplier'] ?? null,
+                'penerimaanLamaTakTerperinci' => $penerimaanLama['total_masuk'],
+                'saldoLaciFisik' => $this->saldoLaciFisik(),
+                'outstandingAmount' => $tertunggak['total'],
+                'outstandingCount' => $tertunggak['count'],
+                'tertunggak' => $tertunggak,
+                'uangMuka' => $uangMuka,
+                'uangMukaAmount' => $uangMuka['total'],
+                'utangSupplier' => $utangSupplier,
+                'utangSupplierAmount' => $utangSupplier['total'],
+                'definisiKeuangan' => $this->definisiKeuangan(),
                 'activeMechanics' => Mechanic::where('status', 'active')->count(),
                 'totalMechanics' => Mechanic::count(),
                 'priorityQueue' => $priorityQueue,

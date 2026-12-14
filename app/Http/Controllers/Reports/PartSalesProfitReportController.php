@@ -4,16 +4,25 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\PartSale;
-use App\Models\PartSaleDetail;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
+/**
+ * Laba sparepart hanya dari penjualan completed (barang diserahkan);
+ * ready_to_notify/waiting_pickup baru siap diserahkan, jadi belum laba.
+ * Modal adalah cost_price FIFO detail; detail cost_price 0/kosong
+ * ditandai modal belum tercatat dan dikecualikan dari laba beserta
+ * porsi pendapatannya. Diskon/voucher/pajak/pembulatan header masuk
+ * lewat grand_total yang dialokasikan proporsional ke detail, sehingga
+ * margin konsisten dengan pendapatan.
+ */
 class PartSalesProfitReportController extends Controller
 {
+    use FinancialReportDefinitions;
+
     public function index(Request $request)
     {
         $filters = [
@@ -21,169 +30,65 @@ class PartSalesProfitReportController extends Controller
             'end_date' => $request->input('end_date'),
             'invoice' => $request->input('invoice'),
         ];
+        [$startDate, $endExclusive] = $this->filterPeriod($filters);
 
-        $quantityColumn = Schema::hasColumn('part_sale_details', 'quantity') ? 'quantity' : 'qty';
-        $quantityExpression = "COALESCE(part_sale_details.{$quantityColumn}, 0)";
-        $startDateTime = !empty($filters['start_date']) ? Carbon::parse($filters['start_date'])->startOfDay() : null;
-        $endDateTime = !empty($filters['end_date']) ? Carbon::parse($filters['end_date'])->endOfDay() : null;
-
-        // Base filtered query for part sales
-        $baseQuery = PartSale::query()
-            ->when($filters['invoice'] ?? null, fn ($q, $invoice) =>
-                $q->where('sale_number', 'like', '%' . $invoice . '%')
-            )
-            ->when($startDateTime, fn ($q, $start) =>
-                $q->where('created_at', '>=', $start)
-            )
-            ->when($endDateTime, fn ($q, $end) =>
-                $q->where('created_at', '<=', $end)
-            )
-            ->orderByDesc('created_at');
-
-        // Paginated sales with profit calculation
-        $sales = (clone $baseQuery)
+        $sales = $this->filteredSalesQuery($filters, $startDate, $endExclusive)
             ->with(['user:id,name'])
+            ->orderByDesc(DB::raw($this->partSaleDeliveredAtExpression('part_sales')))
+            ->orderByDesc('part_sales.id')
             ->paginate(15)
             ->withQueryString();
 
-        $pageSaleIds = $sales->getCollection()->pluck('id');
-
-        $baseCachePayload = [
-            'start_date' => $startDateTime?->format('Y-m-d H:i:s'),
-            'end_date' => $endDateTime?->format('Y-m-d H:i:s'),
-            'invoice' => $filters['invoice'] ?? '',
-        ];
-
-        $pageMetricsCacheKey = 'reports:part-sales-profit:page-metrics:' . sha1(json_encode(array_merge($baseCachePayload, [
-            'sale_ids' => $pageSaleIds->values()->all(),
-        ])));
-
-        // Aggregate page profit metrics in a single grouped query
-        $metricsBySale = collect(Cache::remember($pageMetricsCacheKey, now()->addSeconds(45), function () use ($pageSaleIds, $quantityColumn) {
-            return PartSaleDetail::query()
-                ->select('part_sale_id')
-                ->selectRaw("SUM(COALESCE(cost_price, 0) * COALESCE({$quantityColumn}, 0)) as total_cost", [])
-                ->selectRaw("SUM(COALESCE(selling_price, 0) * COALESCE({$quantityColumn}, 0)) as total_revenue", [])
-                ->whereIn('part_sale_id', $pageSaleIds)
-                ->groupBy('part_sale_id')
-                ->get()
-                ->map(function ($row) {
-                    return [
-                        'part_sale_id' => (int) $row->part_sale_id,
-                        'total_cost' => (float) ($row->total_cost ?? 0),
-                        'total_revenue' => (float) ($row->total_revenue ?? 0),
-                    ];
-                })
-                ->all();
-        }))->keyBy('part_sale_id');
+        $metricsBySale = $this->saleMetrics($sales->getCollection()->pluck('id')->all());
 
         $sales->getCollection()->transform(function ($sale) use ($metricsBySale) {
             $metric = $metricsBySale->get($sale->id);
+            $grandTotal = (int) ($sale->grand_total ?: $sale->subtotal ?: 0);
+            $revenue = $this->knownRevenue($metric, $grandTotal);
+            $cost = (int) round((float) ($metric->cost_known ?? 0));
+            $profit = $revenue - $cost;
+            $unknown = (int) ($metric->unknown_details ?? 0);
 
-            $totalCost = (float) ($metric->total_cost ?? 0);
-            $totalRevenue = (float) ($metric->total_revenue ?? 0);
-            $totalProfit = $totalRevenue - $totalCost;
-
-            $sale->total_cost = (int) round($totalCost);
-            $sale->total_revenue = (int) round($totalRevenue);
-            $sale->total_profit = (int) round($totalProfit);
-            $sale->profit_margin = $totalRevenue > 0 ? round(($totalProfit / $totalRevenue) * 100, 2) : 0;
+            $sale->pendapatan_grand_total = $grandTotal;
+            $sale->total_cost = $cost;
+            $sale->total_revenue = $revenue;
+            $sale->total_profit = $profit;
+            $sale->profit_margin = $revenue > 0 ? round(($profit / $revenue) * 100, 2) : 0;
+            $sale->modal_belum_tercatat = $unknown > 0;
+            $sale->unknown_cost_detail_count = $unknown;
 
             return $sale;
         });
 
-        // Summary statistics in a single aggregate query
-        $summaryCacheKey = 'reports:part-sales-profit:summary:' . sha1(json_encode($baseCachePayload));
-        $summaryStats = (object) Cache::remember($summaryCacheKey, now()->addSeconds(45), function () use ($filters, $startDateTime, $endDateTime, $quantityExpression) {
-            $row = PartSaleDetail::query()
-                ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id', 'inner', false)
-                ->when($filters['invoice'] ?? null, fn ($q, $invoice) =>
-                    $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%')
-                )
-                ->when($startDateTime, fn ($q, $start) =>
-                    $q->where('part_sales.created_at', '>=', $start)
-                )
-                ->when($endDateTime, fn ($q, $end) =>
-                    $q->where('part_sales.created_at', '<=', $end)
-                )
-                ->selectRaw("SUM(COALESCE(part_sale_details.cost_price, 0) * {$quantityExpression}) as total_cost", [])
-                ->selectRaw("SUM(COALESCE(part_sale_details.selling_price, 0) * {$quantityExpression}) as total_revenue", [])
-                ->selectRaw("SUM({$quantityExpression}) as total_quantity", [])
-                ->selectRaw('COUNT(DISTINCT part_sales.id) as orders_count', [])
-                ->first();
-
-            return [
-                'total_cost' => (float) ($row->total_cost ?? 0),
-                'total_revenue' => (float) ($row->total_revenue ?? 0),
-                'total_quantity' => (int) ($row->total_quantity ?? 0),
-                'orders_count' => (int) ($row->orders_count ?? 0),
-            ];
-        });
-
-        $totalCost = (float) ($summaryStats->total_cost ?? 0);
-        $totalRevenue = (float) ($summaryStats->total_revenue ?? 0);
+        $summaryRow = $this->summaryQuery($filters, $startDate, $endExclusive);
+        $totalRevenue = (int) round((float) ($summaryRow->total_revenue ?? 0));
+        $totalCost = (int) round((float) ($summaryRow->total_cost ?? 0));
         $totalProfit = $totalRevenue - $totalCost;
-        $totalQuantity = (int) ($summaryStats->total_quantity ?? 0);
-        $ordersCount = (int) ($summaryStats->orders_count ?? 0);
+        $ordersCount = (int) ($summaryRow->orders_count ?? 0);
 
         $summary = [
-            'total_cost' => (int) $totalCost,
-            'total_revenue' => (int) $totalRevenue,
-            'total_profit' => (int) $totalProfit,
+            'total_cost' => $totalCost,
+            'total_revenue' => $totalRevenue,
+            'pendapatan' => $totalRevenue,
+            'total_profit' => $totalProfit,
+            'laba' => $totalProfit,
             'profit_margin' => $totalRevenue > 0 ? round(($totalProfit / $totalRevenue) * 100, 2) : 0,
             'average_profit_per_order' => $ordersCount > 0 ? (int) round($totalProfit / $ordersCount) : 0,
-            'orders_count' => (int) $ordersCount,
-            'items_sold' => (int) $totalQuantity,
+            'orders_count' => $ordersCount,
+            'items_sold' => (int) ($summaryRow->total_quantity ?? 0),
+            'modal_belum_tercatat_detail_count' => (int) ($summaryRow->unknown_details ?? 0),
+            'modal_belum_tercatat_sales_count' => (int) ($summaryRow->unknown_sales ?? 0),
+            'definisi' => 'Laba hanya penjualan completed (barang diserahkan), bukan siap diserahkan/batal/draft/menunggu stok. Detail modal FIFO belum tercatat dikecualikan dari laba dan porsi pendapatannya; diskon/voucher header dialokasikan proporsional dari grand_total.',
         ];
 
-        // Top performing parts
-        $topPartsCacheKey = 'reports:part-sales-profit:top-parts:' . sha1(json_encode($baseCachePayload));
-        $topParts = collect(Cache::remember($topPartsCacheKey, now()->addSeconds(45), function () use ($filters, $startDateTime, $endDateTime, $quantityExpression) {
-            return PartSaleDetail::selectRaw('
-                    part_sale_details.part_id,
-                SUM(' . $quantityExpression . ') as total_quantity,
-                SUM((COALESCE(part_sale_details.selling_price, 0) - COALESCE(part_sale_details.cost_price, 0)) * ' . $quantityExpression . ') as total_profit,
-                    AVG((COALESCE(selling_price, 0) - COALESCE(cost_price, 0)) / NULLIF(COALESCE(cost_price, 1), 0) * 100) as avg_margin
-                ', [])
-                ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id', 'inner', false)
-                ->when($filters['invoice'] ?? null, fn ($q, $invoice) =>
-                    $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%')
-                )
-                ->when($startDateTime, fn ($q, $start) =>
-                    $q->where('part_sales.created_at', '>=', $start)
-                )
-                ->when($endDateTime, fn ($q, $end) =>
-                    $q->where('part_sales.created_at', '<=', $end)
-                )
-                ->with('part:id,name,part_number')
-                ->groupBy('part_sale_details.part_id')
-                ->orderByDesc('total_profit')
-                ->limit(10)
-                ->get()
-                ->map(function ($item) {
-                    return [
-                        'part_name' => $item->part->name ?? 'Unknown',
-                        'part_number' => $item->part->part_number ?? 'N/A',
-                        'total_quantity' => (int) $item->total_quantity,
-                        'total_profit' => (int) $item->total_profit,
-                        'avg_margin' => round($item->avg_margin, 2),
-                    ];
-                })
-                ->all();
-        }))->values();
-
-        $payload = [
+        return Inertia::render('Dashboard/Reports/PartSalesProfit', [
             'sales' => $sales,
             'summary' => $summary,
-            'topParts' => $topParts,
+            'topParts' => $this->topParts($filters, $startDate, $endExclusive),
             'filters' => $filters,
-        ];
-        return Inertia::render('Dashboard/Reports/PartSalesProfit', $payload);
+        ]);
     }
 
-    /**
-     * Export detailed profit report
-     */
     public function export(Request $request)
     {
         $filters = [
@@ -191,15 +96,19 @@ class PartSalesProfitReportController extends Controller
             'end_date' => $request->input('end_date'),
             'invoice' => $request->input('invoice'),
         ];
-
-        $quantityColumn = Schema::hasColumn('part_sale_details', 'quantity') ? 'quantity' : 'qty';
-        $startDateTime = !empty($filters['start_date']) ? Carbon::parse($filters['start_date'])->startOfDay() : null;
-        $endDateTime = !empty($filters['end_date']) ? Carbon::parse($filters['end_date'])->endOfDay() : null;
+        [$startDate, $endExclusive] = $this->filterPeriod($filters);
+        $quantityColumn = $this->quantityColumn();
 
         $details = DB::table('part_sale_details')
             ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id')
             ->leftJoin('parts', 'part_sale_details.part_id', '=', 'parts.id')
+            ->leftJoinSub($this->saleMetricsQuery(), 'metrics', 'metrics.part_sale_id', '=', 'part_sales.id')
+            ->where('part_sales.status', 'completed')
+            ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%'))
+            ->when($startDate, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' >= ?', [$startDate->toDateString()]))
+            ->when($endExclusive, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' < ?', [$endExclusive->toDateString()]))
             ->select([
+                'part_sales.sale_date',
                 'part_sales.created_at',
                 'part_sales.sale_number',
                 'parts.name as part_name',
@@ -208,19 +117,14 @@ class PartSalesProfitReportController extends Controller
                 'part_sale_details.cost_price',
                 'part_sale_details.selling_price',
             ])
-            ->when($filters['invoice'] ?? null, fn ($query, $invoice) =>
-                $query->where('part_sales.sale_number', 'like', '%' . $invoice . '%')
-            )
-            ->when($startDateTime, fn ($query, $start) =>
-                $query->where('part_sales.created_at', '>=', $start)
-            )
-            ->when($endDateTime, fn ($query, $end) =>
-                $query->where('part_sales.created_at', '<=', $end)
-            )
-            ->orderByDesc('part_sales.created_at')
+            ->selectRaw($this->detailGrossExpression() . ' as gross_amount')
+            ->selectRaw($this->grandTotalExpression('part_sales', 'subtotal') . ' as grand_total_amount')
+            ->selectRaw('COALESCE(metrics.gross_all, 0) as gross_all')
+            ->orderByDesc(DB::raw($this->partSaleDeliveredAtExpression('part_sales')))
+            ->orderByDesc('part_sales.id')
             ->orderBy('part_sale_details.id');
 
-        $filename = 'part-sales-profit-' . now()->format('Y-m-d_His') . '.csv';
+        $filename = 'part-sales-profit-' . now('Asia/Jakarta')->format('Y-m-d_His') . '.csv';
         $headers = [
             'Content-Type' => 'text/csv; charset=utf-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
@@ -235,17 +139,9 @@ class PartSalesProfitReportController extends Controller
             };
 
             fputcsv($file, [
-                'Date',
-                'Invoice Number',
-                'Part Name',
-                'Part Number',
-                'Quantity',
-                'Cost Price',
-                'Selling Price',
-                'Total Cost',
-                'Total Revenue',
-                'Profit',
-                'Margin %',
+                'Date', 'Invoice Number', 'Part Name', 'Part Number', 'Quantity',
+                'Cost Price', 'Selling Price', 'Total Cost', 'Total Revenue',
+                'Profit', 'Margin %', 'Modal Tercatat',
             ]);
 
             $totalCost = 0;
@@ -256,41 +152,42 @@ class PartSalesProfitReportController extends Controller
                 $quantity = (float) ($detail->quantity ?? 0);
                 $costPrice = (float) ($detail->cost_price ?? 0);
                 $sellingPrice = (float) ($detail->selling_price ?? 0);
-                $lineCost = $costPrice * $quantity;
-                $lineRevenue = $sellingPrice * $quantity;
-                $profit = ($sellingPrice - $costPrice) * $quantity;
+                $grossAll = (float) ($detail->gross_all ?? 0);
+                $lineRevenue = $grossAll > 0
+                    ? (float) $detail->gross_amount * (float) $detail->grand_total_amount / $grossAll
+                    : 0;
+                $modalTercatat = $costPrice > 0;
+                $lineCost = $modalTercatat ? $costPrice * $quantity : 0;
+                $profit = $modalTercatat ? $lineRevenue - $lineCost : null;
 
-                $totalCost += $lineCost;
-                $totalRevenue += $lineRevenue;
-                $totalProfit += $profit;
+                if ($modalTercatat) {
+                    $totalCost += $lineCost;
+                    $totalRevenue += $lineRevenue;
+                    $totalProfit += $profit;
+                }
 
                 fputcsv($file, [
-                    Carbon::parse($detail->created_at)->format('Y-m-d H:i:s'),
+                    Carbon::parse($detail->sale_date ?? $detail->created_at)->format('Y-m-d H:i:s'),
                     $safeCsvText($detail->sale_number),
                     $safeCsvText($detail->part_name),
                     $safeCsvText($detail->part_number),
-                    $quantity,
-                    $costPrice,
-                    $sellingPrice,
-                    $lineCost,
-                    $lineRevenue,
-                    $profit,
-                    $lineRevenue > 0 ? round(($profit / $lineRevenue) * 100, 2) : 0,
+                    $this->csvNumber($quantity),
+                    $modalTercatat ? $this->csvNumber($costPrice) : '',
+                    $this->csvNumber($sellingPrice),
+                    $modalTercatat ? $this->csvNumber($lineCost) : '',
+                    $this->csvNumber(round($lineRevenue, 2)),
+                    $profit === null ? '' : $this->csvNumber(round($profit, 2)),
+                    $profit !== null && $lineRevenue > 0 ? round(($profit / $lineRevenue) * 100, 2) : '',
+                    $modalTercatat ? 'Ya' : 'Tidak, dikecualikan dari laba',
                 ]);
             }
 
             fputcsv($file, [
-                'Totals',
-                '',
-                '',
-                '',
-                '',
-                '',
-                '',
-                $totalCost,
-                $totalRevenue,
-                $totalProfit,
-                '',
+                'Totals', '', '', '', '', '', '',
+                $this->csvNumber(round($totalCost, 2)),
+                $this->csvNumber(round($totalRevenue, 2)),
+                $this->csvNumber(round($totalProfit, 2)),
+                '', '',
             ]);
 
             fclose($file);
@@ -299,54 +196,195 @@ class PartSalesProfitReportController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
-    /**
-     * Get profit breakdown by supplier
-     */
     public function bySupplier(Request $request)
     {
         $filters = [
             'start_date' => $request->input('start_date'),
             'end_date' => $request->input('end_date'),
         ];
+        [$startDate, $endExclusive] = $this->filterPeriod($filters);
+        $quantityColumn = $this->quantityColumn();
+        $lineRevenue = $this->lineRevenueExpression();
 
         $profitBySupplier = DB::table('part_sale_details')
-            ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id', 'inner', false)
-            ->join('part_purchase_details', 'part_sale_details.source_purchase_detail_id', '=', 'part_purchase_details.id', 'inner', false)
-            ->join('part_purchases', 'part_purchase_details.part_purchase_id', '=', 'part_purchases.id', 'inner', false)
-            ->join('suppliers', 'part_purchases.supplier_id', '=', 'suppliers.id', 'inner', false)
-            ->selectRaw('
-                suppliers.id as supplier_id,
-                suppliers.name as supplier_name,
-                SUM((COALESCE(part_sale_details.selling_price, 0) - COALESCE(part_sale_details.cost_price, 0)) * COALESCE(part_sale_details.quantity, 0)) as total_profit,
-                SUM(COALESCE(part_sale_details.cost_price, 0) * COALESCE(part_sale_details.quantity, 0)) as total_cost,
-                SUM(COALESCE(part_sale_details.selling_price, 0) * COALESCE(part_sale_details.quantity, 0)) as total_revenue,
-                COUNT(DISTINCT part_sales.id) as sales_count,
-                SUM(COALESCE(part_sale_details.quantity, 0)) as items_sold
-            ')
-            ->when(!empty($filters['start_date']), fn ($q) =>
-                $q->where('part_sales.created_at', '>=', Carbon::parse($filters['start_date'])->startOfDay())
-            )
-            ->when(!empty($filters['end_date']), fn ($q) =>
-                $q->where('part_sales.created_at', '<=', Carbon::parse($filters['end_date'])->endOfDay())
-            )
+            ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id')
+            ->join('part_purchase_details', 'part_sale_details.source_purchase_detail_id', '=', 'part_purchase_details.id')
+            ->join('part_purchases', 'part_purchase_details.part_purchase_id', '=', 'part_purchases.id')
+            ->join('suppliers', 'part_purchases.supplier_id', '=', 'suppliers.id')
+            ->leftJoinSub($this->saleMetricsQuery(), 'metrics', 'metrics.part_sale_id', '=', 'part_sales.id')
+            ->where('part_sales.status', 'completed')
+            ->where('part_sale_details.cost_price', '>', 0)
+            ->when($startDate, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' >= ?', [$startDate->toDateString()]))
+            ->when($endExclusive, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' < ?', [$endExclusive->toDateString()]))
+            ->selectRaw('suppliers.id as supplier_id, suppliers.name as supplier_name')
+            ->selectRaw("SUM({$lineRevenue}) as total_revenue")
+            ->selectRaw("SUM(COALESCE(part_sale_details.cost_price, 0) * COALESCE(part_sale_details.{$quantityColumn}, 0)) as total_cost")
+            ->selectRaw('COUNT(DISTINCT part_sales.id) as sales_count')
+            ->selectRaw("SUM(COALESCE(part_sale_details.{$quantityColumn}, 0)) as items_sold")
             ->groupBy('suppliers.id', 'suppliers.name')
-            ->orderByDesc('total_profit')
+            ->orderByDesc('total_revenue')
             ->get()
             ->map(function ($item) {
-                $item->total_profit = (int) $item->total_profit;
-                $item->total_cost = (int) $item->total_cost;
-                $item->total_revenue = (int) $item->total_revenue;
+                $item->total_revenue = (int) round((float) $item->total_revenue);
+                $item->total_cost = (int) round((float) $item->total_cost);
+                $item->total_profit = $item->total_revenue - $item->total_cost;
+                $item->sales_count = (int) $item->sales_count;
+                $item->items_sold = (int) $item->items_sold;
                 $item->profit_margin = $item->total_revenue > 0
                     ? round(($item->total_profit / $item->total_revenue) * 100, 2)
                     : 0;
-                return $item;
-            });
 
-        $payload = [
+                return $item;
+            })
+            ->sortByDesc('total_profit')->values();
+
+        return response()->json([
             'supplier_performance' => $profitBySupplier,
             'filters' => $filters,
-        ];
-        return response()->json($payload);
+            'definisi' => 'Hanya penjualan completed dengan modal FIFO tercatat; pendapatan proporsional grand_total.',
+        ]);
     }
 
+    private function filterPeriod(array $filters): array
+    {
+        $start = ! empty($filters['start_date'])
+            ? Carbon::parse($filters['start_date'], 'Asia/Jakarta')->startOfDay()
+            : null;
+        $endExclusive = ! empty($filters['end_date'])
+            ? Carbon::parse($filters['end_date'], 'Asia/Jakarta')->startOfDay()->addDay()
+            : null;
+
+        return [$start, $endExclusive];
+    }
+
+    private function filteredSalesQuery(array $filters, ?Carbon $startDate, ?Carbon $endExclusive)
+    {
+        return PartSale::query()
+            ->where('part_sales.status', 'completed')
+            ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%'))
+            ->when($startDate, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' >= ?', [$startDate->toDateString()]))
+            ->when($endExclusive, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' < ?', [$endExclusive->toDateString()]));
+    }
+
+    private function quantityColumn(): string
+    {
+        return Schema::hasColumn('part_sale_details', 'quantity') ? 'quantity' : 'qty';
+    }
+
+    /** Nilai jual detail sesudah diskon item, sebelum diskon header. */
+    private function detailGrossExpression(): string
+    {
+        $quantity = $this->quantityColumn();
+
+        return 'COALESCE(NULLIF(part_sale_details.final_amount, 0), '
+            . "COALESCE(part_sale_details.selling_price, 0) * COALESCE(part_sale_details.{$quantity}, 0), 0)";
+    }
+
+    private function saleMetricsQuery()
+    {
+        $quantity = $this->quantityColumn();
+        $gross = $this->detailGrossExpression();
+        $known = 'COALESCE(part_sale_details.cost_price, 0) > 0';
+
+        return DB::table('part_sale_details')
+            ->select('part_sale_details.part_sale_id')
+            ->selectRaw("SUM({$gross}) as gross_all")
+            ->selectRaw("SUM(CASE WHEN {$known} THEN {$gross} ELSE 0 END) as gross_known")
+            ->selectRaw("SUM(CASE WHEN {$known} THEN COALESCE(part_sale_details.cost_price, 0) * COALESCE(part_sale_details.{$quantity}, 0) ELSE 0 END) as cost_known")
+            ->selectRaw("SUM(CASE WHEN {$known} THEN COALESCE(part_sale_details.{$quantity}, 0) ELSE 0 END) as quantity_known")
+            ->selectRaw("SUM(CASE WHEN {$known} THEN 0 ELSE 1 END) as unknown_details")
+            ->groupBy('part_sale_details.part_sale_id');
+    }
+
+    private function saleMetrics(array $saleIds)
+    {
+        if ($saleIds === []) {
+            return collect();
+        }
+
+        return DB::query()->fromSub($this->saleMetricsQuery(), 'metrics')
+            ->whereIn('part_sale_id', $saleIds)
+            ->get()->keyBy('part_sale_id');
+    }
+
+    private function knownRevenue(?object $metric, int $grandTotal): int
+    {
+        $grossAll = (float) ($metric->gross_all ?? 0);
+        if ($grossAll <= 0) {
+            return 0;
+        }
+
+        return (int) round((float) ($metric->gross_known ?? 0) * $grandTotal / $grossAll);
+    }
+
+    /** Pendapatan detail proporsional grand_total; 1.0 menghindari bagi integer SQLite. */
+    private function lineRevenueExpression(): string
+    {
+        return 'CASE WHEN COALESCE(metrics.gross_all, 0) > 0 THEN '
+            . $this->detailGrossExpression() . ' * 1.0 * '
+            . $this->grandTotalExpression('part_sales', 'subtotal')
+            . ' / metrics.gross_all ELSE 0 END';
+    }
+
+    private function summaryQuery(array $filters, ?Carbon $startDate, ?Carbon $endExclusive): object
+    {
+        $grandTotal = $this->grandTotalExpression('part_sales', 'subtotal');
+
+        return DB::table('part_sales')
+            ->leftJoinSub($this->saleMetricsQuery(), 'metrics', 'metrics.part_sale_id', '=', 'part_sales.id')
+            ->where('part_sales.status', 'completed')
+            ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%'))
+            ->when($startDate, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' >= ?', [$startDate->toDateString()]))
+            ->when($endExclusive, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' < ?', [$endExclusive->toDateString()]))
+            ->selectRaw("COALESCE(SUM(CASE WHEN COALESCE(metrics.gross_all, 0) > 0 THEN COALESCE(metrics.gross_known, 0) * 1.0 * {$grandTotal} / metrics.gross_all ELSE 0 END), 0) as total_revenue")
+            ->selectRaw('COALESCE(SUM(metrics.cost_known), 0) as total_cost')
+            ->selectRaw('COALESCE(SUM(metrics.quantity_known), 0) as total_quantity')
+            ->selectRaw('COALESCE(SUM(metrics.unknown_details), 0) as unknown_details')
+            ->selectRaw('COALESCE(SUM(CASE WHEN COALESCE(metrics.unknown_details, 0) > 0 THEN 1 ELSE 0 END), 0) as unknown_sales')
+            ->selectRaw('COUNT(DISTINCT part_sales.id) as orders_count')
+            ->first() ?? (object) [];
+    }
+
+    private function topParts(array $filters, ?Carbon $startDate, ?Carbon $endExclusive)
+    {
+        $quantity = $this->quantityColumn();
+        $lineRevenue = $this->lineRevenueExpression();
+        $lineCost = "COALESCE(part_sale_details.cost_price, 0) * COALESCE(part_sale_details.{$quantity}, 0)";
+
+        return DB::table('part_sale_details')
+            ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id')
+            ->leftJoin('parts', 'part_sale_details.part_id', '=', 'parts.id')
+            ->leftJoinSub($this->saleMetricsQuery(), 'metrics', 'metrics.part_sale_id', '=', 'part_sales.id')
+            ->where('part_sales.status', 'completed')
+            ->where('part_sale_details.cost_price', '>', 0)
+            ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%'))
+            ->when($startDate, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' >= ?', [$startDate->toDateString()]))
+            ->when($endExclusive, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' < ?', [$endExclusive->toDateString()]))
+            ->selectRaw('parts.name as part_name, parts.part_number')
+            ->selectRaw("SUM(COALESCE(part_sale_details.{$quantity}, 0)) as total_quantity")
+            ->selectRaw("SUM({$lineRevenue}) as total_revenue")
+            ->selectRaw("SUM({$lineCost}) as total_cost")
+            ->groupBy('part_sale_details.part_id', 'parts.name', 'parts.part_number')
+            ->orderByDesc(DB::raw("SUM({$lineRevenue}) - SUM({$lineCost})"))
+            ->limit(10)
+            ->get()
+            ->map(function ($item) {
+                $revenue = (int) round((float) $item->total_revenue);
+                $profit = $revenue - (int) round((float) $item->total_cost);
+
+                return [
+                    'part_name' => $item->part_name ?? 'Unknown',
+                    'part_number' => $item->part_number ?? 'N/A',
+                    'total_quantity' => (int) $item->total_quantity,
+                    'total_revenue' => $revenue,
+                    'total_profit' => $profit,
+                    'avg_margin' => $revenue > 0 ? round(($profit / $revenue) * 100, 2) : 0,
+                ];
+            })->values();
+    }
+
+    private function csvNumber(float|int $value): string
+    {
+        return rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.') ?: '0';
+    }
 }

@@ -7,12 +7,13 @@ import {
 } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { toDisplayDate } from "@/Utils/datetime";
+import { formatCurrency } from "@/Utils/format";
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 
 export default function ServiceRevenueReport({
-    report_data,
-    filters,
-    summary,
+    report_data = [],
+    filters = {},
+    summary = {},
 }) {
     useRealtimeReportHistoryReload();
     const [formData, setFormData] = useState({
@@ -60,7 +61,7 @@ export default function ServiceRevenueReport({
                             Laporan Pendapatan Servis
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Analisis pendapatan layanan servis dan komponen biaya.
+                            Pendapatan servis dihitung saat order selesai, bukan saat uang diterima. Uang muka dan tertunggak dicatat terpisah dan tidak mengubah pendapatan. Komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal dan bukan laba FIFO.
                         </p>
                     </div>
                     <button
@@ -140,10 +141,10 @@ export default function ServiceRevenueReport({
                     <Card>
                         <CardBody>
                             <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Total Pendapatan
+                                Pendapatan Servis Selesai
                             </p>
-                            <p className="text-2xl font-bold">
-                                Rp {summary.total_revenue.toLocaleString("id-ID")}
+                            <p className="text-2xl font-bold tabular-nums">
+                                {formatCurrency(summary.total_revenue ?? summary.revenue)}
                             </p>
                         </CardBody>
                     </Card>
@@ -162,10 +163,10 @@ export default function ServiceRevenueReport({
                     <Card>
                         <CardBody>
                             <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Biaya Tenaga Kerja
+                                Nilai Jual Jasa
                             </p>
                             <p className="text-2xl font-bold">
-                                Rp {summary.total_labor_cost.toLocaleString("id-ID")}
+                                {formatCurrency(summary.nilai_jual_jasa ?? summary.total_labor_cost)}
                             </p>
                         </CardBody>
                     </Card>
@@ -173,10 +174,10 @@ export default function ServiceRevenueReport({
                     <Card>
                         <CardBody>
                             <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Biaya Material
+                                Nilai Jual Part
                             </p>
                             <p className="text-2xl font-bold">
-                                Rp {summary.total_material_cost.toLocaleString("id-ID")}
+                                {formatCurrency(summary.nilai_jual_part ?? summary.total_material_cost)}
                             </p>
                         </CardBody>
                     </Card>
@@ -187,7 +188,7 @@ export default function ServiceRevenueReport({
                                 Nilai Rata-rata
                             </p>
                             <p className="text-2xl font-bold">
-                                Rp {summary.average_order_value.toLocaleString("id-ID")}
+                                {formatCurrency(summary.average_order_value)}
                             </p>
                         </CardBody>
                     </Card>
@@ -197,7 +198,7 @@ export default function ServiceRevenueReport({
                 <Card>
                     <CardHeader>
                         <CardTitle>
-                            Pendapatan apa yang masuk per {periodLabels[formData.period].toLowerCase()}?
+                            Pendapatan selesai apa per {periodLabels[formData.period].toLowerCase()}?
                         </CardTitle>
                     </CardHeader>
                     <CardBody>
@@ -219,13 +220,13 @@ export default function ServiceRevenueReport({
                                             Total Pendapatan
                                         </th>
                                         <th scope="col" className="text-right py-3 px-4 font-semibold">
-                                            Biaya Tenaga Kerja
+                                            Nilai Jual Jasa
                                         </th>
                                         <th scope="col" className="text-right py-3 px-4 font-semibold">
-                                            Biaya Material
+                                            Nilai Jual Part
                                         </th>
                                         <th scope="col" className="text-right py-3 px-4 font-semibold">
-                                            Laba Kotor
+                                            Selisih Diskon/Pajak Header
                                         </th>
                                     </tr>
                                 </thead>
@@ -273,25 +274,19 @@ export default function ServiceRevenueReport({
                                                     </td>
                                                     <td className="py-3 px-4 text-right font-semibold">
                                                         Rp{" "}
-                                                        {(row.revenue || 0).toLocaleString(
-                                                            "id-ID"
-                                                        )}
+                                                        {formatCurrency(row.revenue)}
                                                     </td>
                                                     <td className="py-3 px-4 text-right">
                                                         Rp{" "}
-                                                        {(row.labor_cost || 0).toLocaleString(
-                                                            "id-ID"
-                                                        )}
+                                                        {formatCurrency(row.labor_cost)}
                                                     </td>
                                                     <td className="py-3 px-4 text-right">
                                                         Rp{" "}
-                                                        {(row.material_cost || 0).toLocaleString(
-                                                            "id-ID"
-                                                        )}
+                                                        {formatCurrency(row.material_cost)}
                                                     </td>
                                                     <td className="py-3 px-4 text-right font-semibold text-success-700 dark:text-success-300">
                                                         Rp{" "}
-                                                        {profit.toLocaleString("id-ID")}
+                                                        {formatCurrency(profit)}
                                                     </td>
                                                 </tr>
                                             );

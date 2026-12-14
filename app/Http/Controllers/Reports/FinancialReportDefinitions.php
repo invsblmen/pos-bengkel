@@ -1,0 +1,293 @@
+<?php
+
+namespace App\Http\Controllers\Reports;
+
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Definisi keuangan bersama dashboard dan laporan (disetujui pemilik
+ * 2026-12-14). Satu tempat agar kartu, ringkasan, dan baris transaksi
+ * tidak memakai definisi berbeda-beda.
+ *
+ * - Pendapatan: grand_total bersih pekerjaan selesai (service completed
+ *   pada tanggal selesai) dan part diserahkan (PartSale completed),
+ *   dibayar atau belum. Data lama grand_total 0 memakai total/subtotal.
+ * - Penerimaan: uang benar diterima per payment_records.paid_at dan
+ *   metode; DP termasuk, kembalian dicatat terpisah. paid_amount lama
+ *   tanpa payment_records adalah penerimaan lama tak terperinci: tidak
+ *   diberi tanggal/metode karangan dan tidak masuk penerimaan periode.
+ * - Saldo laci fisik: lembar pecahan sebenarnya di laci saat ini.
+ * - Tertunggak: sisa service siap diambil/selesai dan penjualan part
+ *   siap diserahkan/selesai yang belum lunas.
+ * - Uang muka: paid_amount pekerjaan/barang yang belum diserahkan.
+ * - Utang supplier: pembelian diterima yang belum lunas.
+ *
+ * Semua ekspresi portabel MySQL dan SQLite (tanpa GREATEST/ORDER BY 0).
+ * Tanggal memakai Asia/Jakarta; kolom datetime tersimpan waktu lokal.
+ */
+trait FinancialReportDefinitions
+{
+    private function jakartaToday(): Carbon
+    {
+        return Carbon::now('Asia/Jakarta')->startOfDay();
+    }
+
+    private function parseReportDate(mixed $value, Carbon $fallback): Carbon
+    {
+        return $value
+            ? Carbon::parse((string) $value, 'Asia/Jakarta')->startOfDay()
+            : $fallback->copy()->startOfDay();
+    }
+
+    /** grand_total bersih; data lama 0/null jatuh ke kolom total lama. */
+    private function grandTotalExpression(string $table, string $fallbackColumn): string
+    {
+        return "COALESCE(NULLIF({$table}.grand_total, 0), {$table}.{$fallbackColumn}, 0)";
+    }
+
+    private function remainingExpression(string $table, string $fallbackColumn): string
+    {
+        $remaining = $this->grandTotalExpression($table, $fallbackColumn)
+            . " - COALESCE({$table}.paid_amount, 0)";
+
+        return "CASE WHEN ({$remaining}) > 0 THEN ({$remaining}) ELSE 0 END";
+    }
+
+    private function serviceFinishedAtExpression(string $table = 'service_orders'): string
+    {
+        return "COALESCE({$table}.actual_finish_at, {$table}.updated_at)";
+    }
+
+    private function partSaleDeliveredAtExpression(string $table = 'part_sales'): string
+    {
+        // Belum ada kolom waktu serah terima; sale_date adalah tanggal
+        // penjualan tercatat, created_at cadangan data lama.
+        return "COALESCE({$table}.sale_date, {$table}.created_at)";
+    }
+
+    private function paymentRecordsAvailable(): bool
+    {
+        return Schema::hasTable('payment_records');
+    }
+
+    /**
+     * Pendapatan periode [start, endExclusive): service completed pada
+     * tanggal selesai + part completed (diserahkan) pada sale_date.
+     *
+     * @return array{service:int, part:int, total:int}
+     */
+    private function pendapatanSummary(Carbon $start, Carbon $endExclusive): array
+    {
+        $service = (int) DB::table('service_orders')
+            ->whereNull('deleted_at')
+            ->where('status', 'completed')
+            ->whereRaw($this->serviceFinishedAtExpression() . ' >= ?', [$start])
+            ->whereRaw($this->serviceFinishedAtExpression() . ' < ?', [$endExclusive])
+            ->sum(DB::raw($this->grandTotalExpression('service_orders', 'total')));
+
+        $part = (int) DB::table('part_sales')
+            ->where('status', 'completed')
+            ->whereRaw($this->partSaleDeliveredAtExpression() . ' >= ?', [$start->toDateString()])
+            ->whereRaw($this->partSaleDeliveredAtExpression() . ' < ?', [$endExclusive->toDateString()])
+            ->sum(DB::raw($this->grandTotalExpression('part_sales', 'subtotal')));
+
+        return ['service' => $service, 'part' => $part, 'total' => $service + $part];
+    }
+
+    /**
+     * Penerimaan dan pembayaran periode dari payment_records. Null bila
+     * tabel belum ada (jalur backend paralel belum mendarat): jujur
+     * tidak diketahui, bukan nol karangan.
+     *
+     * Porsi tunai = applied_amount dikurangi porsi non-tunai pada metode
+     * cash/mixed; metode selain cash seluruhnya non-tunai. applied_amount
+     * negatif adalah reversal dan mengurangi penerimaan periodenya.
+     */
+    private function penerimaanSummary(Carbon $start, Carbon $endExclusive): ?array
+    {
+        if (! $this->paymentRecordsAvailable()) {
+            return null;
+        }
+
+        $cashPortion = "CASE WHEN method IN ('cash', 'mixed') "
+            . 'THEN COALESCE(applied_amount, 0) - COALESCE(non_cash_amount, 0) ELSE 0 END';
+        $nonCashPortion = "CASE WHEN method = 'cash' THEN COALESCE(non_cash_amount, 0) "
+            . 'WHEN COALESCE(non_cash_amount, 0) <> 0 THEN non_cash_amount '
+            . 'ELSE COALESCE(applied_amount, 0) END';
+        $supplierPayable = "(payable_type LIKE '%PartPurchase%' OR payable_type = 'part_purchase')";
+
+        $row = DB::table('payment_records')
+            ->where('paid_at', '>=', $start)
+            ->where('paid_at', '<', $endExclusive)
+            ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN {$cashPortion} ELSE 0 END), 0) as tunai")
+            ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN {$nonCashPortion} ELSE 0 END), 0) as non_tunai")
+            ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN COALESCE(applied_amount, 0) ELSE 0 END), 0) as total_applied")
+            ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN COALESCE(cash_received, 0) ELSE 0 END), 0) as cash_received")
+            ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN COALESCE(change_amount, 0) ELSE 0 END), 0) as kembalian")
+            ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN COALESCE(manual_rounding_amount, 0) ELSE 0 END), 0) as pembulatan_manual")
+            ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'out' AND {$supplierPayable} THEN COALESCE(applied_amount, 0) ELSE 0 END), 0) as pembayaran_supplier")
+            ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'out' AND NOT {$supplierPayable} THEN COALESCE(applied_amount, 0) ELSE 0 END), 0) as pembayaran_lain")
+            ->first();
+
+        return [
+            'tunai' => (int) ($row->tunai ?? 0),
+            'non_tunai' => (int) ($row->non_tunai ?? 0),
+            'total' => (int) ($row->total_applied ?? 0),
+            'cash_received' => (int) ($row->cash_received ?? 0),
+            'kembalian' => (int) ($row->kembalian ?? 0),
+            'pembulatan_manual' => (int) ($row->pembulatan_manual ?? 0),
+            'pembayaran_supplier' => (int) ($row->pembayaran_supplier ?? 0),
+            'pembayaran_lain' => (int) ($row->pembayaran_lain ?? 0),
+        ];
+    }
+
+    /**
+     * paid_amount yang belum terwakili payment_records, per kelompok.
+     * Tanpa tanggal dan metode; dilaporkan terpisah dari penerimaan
+     * periode. Bila tabel payment_records belum ada, seluruh paid_amount
+     * non-batal adalah tak terperinci.
+     *
+     * @return array{service:int, part:int, purchase:int, total_masuk:int}
+     */
+    private function penerimaanLamaTakTerperinci(): array
+    {
+        $service = $this->unrecordedPaidAmount('service_orders', 'in', 'ServiceOrder', 'service_order', true);
+        $part = $this->unrecordedPaidAmount('part_sales', 'in', 'PartSale', 'part_sale', false);
+        $purchase = $this->unrecordedPaidAmount('part_purchases', 'out', 'PartPurchase', 'part_purchase', false);
+
+        return [
+            'service' => $service,
+            'part' => $part,
+            'purchase' => $purchase,
+            'total_masuk' => $service + $part,
+        ];
+    }
+
+    private function unrecordedPaidAmount(
+        string $table,
+        string $direction,
+        string $typeLike,
+        string $typeSlug,
+        bool $softDeletes,
+    ): int {
+        $recorded = $this->paymentRecordsAvailable()
+            ? "(SELECT COALESCE(SUM(pr.applied_amount), 0) FROM payment_records pr "
+                . "WHERE pr.payable_id = {$table}.id AND pr.direction = '{$direction}' "
+                . "AND (pr.payable_type LIKE '%{$typeLike}%' OR pr.payable_type = '{$typeSlug}'))"
+            : '0';
+        $unrecorded = "COALESCE({$table}.paid_amount, 0) - {$recorded}";
+
+        return (int) DB::table($table)
+            ->when($softDeletes, fn ($q) => $q->whereNull('deleted_at'))
+            ->where('status', '!=', 'cancelled')
+            ->whereRaw("({$unrecorded}) > 0")
+            ->sum(DB::raw("CASE WHEN ({$unrecorded}) > 0 THEN ({$unrecorded}) ELSE 0 END"));
+    }
+
+    /** Saldo laci fisik saat ini dari stok pecahan sebenarnya. */
+    private function saldoLaciFisik(): int
+    {
+        if (! Schema::hasTable('cash_drawer_denominations') || ! Schema::hasTable('cash_denominations')) {
+            return 0;
+        }
+
+        return (int) DB::table('cash_drawer_denominations')
+            ->join('cash_denominations', 'cash_denominations.id', '=', 'cash_drawer_denominations.denomination_id')
+            ->sum(DB::raw('COALESCE(cash_drawer_denominations.quantity, 0) * COALESCE(cash_denominations.value, 0)'));
+    }
+
+    /**
+     * Tertunggak: sisa service siap diambil/selesai + penjualan part
+     * siap diserahkan (ready_to_notify/waiting_pickup)/selesai.
+     *
+     * @return array{total:int, count:int, service:int, service_count:int, part:int, part_count:int}
+     */
+    private function tertunggakSummary(): array
+    {
+        $service = $this->remainingSummary(
+            'service_orders', 'total', ['ready_to_pickup', 'completed'], true,
+        );
+        $part = $this->remainingSummary(
+            'part_sales', 'subtotal', ['ready_to_notify', 'waiting_pickup', 'completed'], false,
+        );
+
+        return [
+            'total' => $service['total'] + $part['total'],
+            'count' => $service['count'] + $part['count'],
+            'service' => $service['total'],
+            'service_count' => $service['count'],
+            'part' => $part['total'],
+            'part_count' => $part['count'],
+        ];
+    }
+
+    /**
+     * Uang muka: paid_amount pekerjaan/barang yang belum diserahkan
+     * (service pending/dikerjakan; part confirmed/menunggu stok).
+     *
+     * @return array{total:int, count:int, service:int, part:int}
+     */
+    private function uangMukaSummary(): array
+    {
+        $service = DB::table('service_orders')
+            ->whereNull('deleted_at')
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->where('paid_amount', '>', 0)
+            ->selectRaw('COALESCE(SUM(paid_amount), 0) as total, COUNT(*) as cnt')
+            ->first();
+        $part = DB::table('part_sales')
+            ->whereIn('status', ['confirmed', 'waiting_stock'])
+            ->where('paid_amount', '>', 0)
+            ->selectRaw('COALESCE(SUM(paid_amount), 0) as total, COUNT(*) as cnt')
+            ->first();
+
+        return [
+            'total' => (int) ($service->total ?? 0) + (int) ($part->total ?? 0),
+            'count' => (int) ($service->cnt ?? 0) + (int) ($part->cnt ?? 0),
+            'service' => (int) ($service->total ?? 0),
+            'part' => (int) ($part->total ?? 0),
+        ];
+    }
+
+    /**
+     * Utang supplier: pembelian yang sudah diterima belum lunas.
+     *
+     * @return array{total:int, count:int}
+     */
+    private function utangSupplierSummary(): array
+    {
+        return $this->remainingSummary('part_purchases', 'total_amount', ['received'], false);
+    }
+
+    /** @return array{total:int, count:int} */
+    private function remainingSummary(string $table, string $fallbackColumn, array $statuses, bool $softDeletes): array
+    {
+        $remaining = $this->remainingExpression($table, $fallbackColumn);
+
+        $row = DB::table($table)
+            ->when($softDeletes, fn ($q) => $q->whereNull('deleted_at'))
+            ->whereIn('status', $statuses)
+            ->whereRaw("{$remaining} > 0")
+            ->selectRaw("COALESCE(SUM({$remaining}), 0) as total, COUNT(*) as cnt")
+            ->first();
+
+        return ['total' => (int) ($row->total ?? 0), 'count' => (int) ($row->cnt ?? 0)];
+    }
+
+    private function definisiKeuangan(): array
+    {
+        return [
+            'pendapatan' => 'Grand total bersih service selesai dan part diserahkan pada periode itu, dibayar atau belum.',
+            'penerimaan_tunai' => 'Porsi tunai payment_records direction in per paid_at (Asia/Jakarta), neto sesudah kembalian; kembalian dicatat terpisah.',
+            'penerimaan_non_tunai' => 'Porsi non-tunai payment_records direction in per paid_at, termasuk DP.',
+            'penerimaan_lama_tak_terperinci' => 'paid_amount lama tanpa payment_records; tanggal dan metode tidak diketahui, tidak masuk penerimaan periode.',
+            'saldo_laci_fisik' => 'Nilai lembar pecahan sebenarnya di laci saat ini.',
+            'saldo_buku_penerimaan' => 'Saldo berjalan buku dari baris penerimaan, pembayaran, dan kas manual bertanggal; bukan isi laci fisik.',
+            'tertunggak' => 'Sisa service siap diambil/selesai dan penjualan part siap diserahkan/selesai yang belum lunas.',
+            'uang_muka' => 'Pembayaran untuk pekerjaan/barang yang belum diserahkan.',
+            'utang_supplier' => 'Sisa pembelian part yang sudah diterima dan belum lunas.',
+        ];
+    }
+}

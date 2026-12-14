@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Head, router } from "@inertiajs/react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Head, router, usePage } from "@inertiajs/react";
 import {
     IconCash,
     IconCalculator,
@@ -12,6 +12,8 @@ import {
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { formatCurrency } from '@/Utils/format';
+import { toDisplayDateTime } from '@/Utils/datetime';
+import { confirmAction } from '@/Utils/confirm';
 
 
 const transactionLabel = {
@@ -32,7 +34,7 @@ const getTransactionLabel = (transaction) => {
 const modeOptions = [
     {
         id: "stock",
-        title: "Kelola Stok",
+        title: "Opname Stok",
         description: "Atur pecahan kas dengan input cepat dan kontrol per nominal.",
     },
     {
@@ -49,72 +51,53 @@ const modeOptions = [
 
 const quickNominals = [50000, 100000, 250000, 500000, 1000000];
 
+// Rasa 3 netral: permukaan slate, warna fungsi hanya penanda kecil arah uang.
 const transactionToneMeta = {
     income: {
-        card: "border-success-200 bg-success-50/80 dark:border-success-900/40 dark:bg-success-950/20",
-        header: "bg-white/70 dark:bg-slate-950/40",
-        chip: "bg-success-700 text-white",
-        chipInactive: "border-success-200 bg-white text-success-700 hover:bg-success-50 dark:border-success-900/40 dark:bg-slate-900 dark:text-success-300 dark:hover:bg-success-950/30",
-        input: "focus:border-success-600 focus:ring-2 focus:ring-success-600/20",
-        helper: "text-success-700 dark:text-success-300",
-        panel: "border-success-200 bg-success-50/70 dark:border-success-900/50 dark:bg-success-950/20",
-        title: "text-success-800 dark:text-success-200",
-        accent: "bg-success-700",
+        card: "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900",
+        header: "bg-slate-50 dark:bg-slate-950",
+        chip: "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900",
+        chipInactive: "border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800",
+        input: "focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25",
+        helper: "text-slate-600 dark:text-slate-300",
+        panel: "border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950",
+        title: "text-slate-900 dark:text-slate-50",
+        accent: "bg-slate-900 dark:bg-slate-50 dark:text-slate-900",
         icon: IconArrowUp,
         label: "Pemasukan",
     },
     expense: {
-        card: "border-danger-200 bg-danger-50/80 dark:border-danger-900/40 dark:bg-danger-950/20",
-        header: "bg-white/70 dark:bg-slate-950/40",
-        chip: "bg-danger-600 text-white",
-        chipInactive: "border-danger-200 bg-white text-danger-700 hover:bg-danger-50 dark:border-danger-900/40 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/30",
-        input: "focus:border-danger-600 focus:ring-2 focus:ring-danger-600/20",
-        helper: "text-danger-700 dark:text-danger-300",
-        panel: "border-danger-200 bg-danger-50/70 dark:border-danger-900/50 dark:bg-danger-950/20",
-        title: "text-danger-800 dark:text-danger-200",
-        accent: "bg-danger-600",
+        card: "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900",
+        header: "bg-slate-50 dark:bg-slate-950",
+        chip: "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900",
+        chipInactive: "border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800",
+        input: "focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25",
+        helper: "text-slate-600 dark:text-slate-300",
+        panel: "border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950",
+        title: "text-slate-900 dark:text-slate-50",
+        accent: "bg-slate-900 dark:bg-slate-50 dark:text-slate-900",
         icon: IconArrowDown,
         label: "Pengeluaran",
     },
 };
 
-const transactionHistoryTone = {
-    income: {
-        card: "border-success-200 bg-success-50/70 dark:border-success-900/40 dark:bg-success-950/20",
-        title: "text-success-800 dark:text-success-200",
-        subtitle: "text-success-700/80 dark:text-success-200/70",
-        amount: "text-success-700 dark:text-success-300",
-        badge: "bg-success-700 text-white",
-    },
-    expense: {
-        card: "border-danger-200 bg-danger-50/70 dark:border-danger-900/40 dark:bg-danger-950/20",
-        title: "text-danger-800 dark:text-danger-200",
-        subtitle: "text-danger-700/80 dark:text-danger-200/70",
-        amount: "text-danger-700 dark:text-danger-300",
-        badge: "bg-danger-600 text-white",
-    },
-    adjustment: {
-        card: "border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950",
-        title: "text-slate-900 dark:text-slate-50",
-        subtitle: "text-slate-500 dark:text-slate-400",
-        amount: "text-slate-900 dark:text-slate-50",
-        badge: "bg-slate-700 text-white",
-    },
-    change_given: {
-        card: "border-primary-200 bg-primary-50/70 dark:border-primary-900/40 dark:bg-primary-950/20",
-        title: "text-primary-800 dark:text-primary-200",
-        subtitle: "text-primary-700/80 dark:text-primary-200/70",
-        amount: "text-primary-700 dark:text-primary-300",
-        badge: "bg-primary-600 text-white",
-    },
-};
+const historyBadgeClass = "border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200";
 
 const transactionFocus = {
-    income: "focus:outline-none focus:ring-2 focus:ring-success-600 focus:ring-offset-1 dark:ring-offset-slate-900",
-    expense: "focus:outline-none focus:ring-2 focus:ring-danger-600 focus:ring-offset-1 dark:ring-offset-slate-900",
+    income: "focus:outline-none focus:ring-2 focus:ring-primary-500/40",
+    expense: "focus:outline-none focus:ring-2 focus:ring-primary-500/40",
 };
 
-export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [] }) {
+export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], filters: filterProps = {} }) {
+    const { auth } = usePage().props;
+    const canManage = Boolean(auth?.super || auth?.permissions?.["cash-management-manage"]);
+    const periodLabel = summary.period_label || summary.periodLabel || "Bulan berjalan";
+    const [historyFilter, setHistoryFilter] = useState({
+        date_from: filterProps.date_from || filterProps.start_date || "",
+        date_to: filterProps.date_to || filterProps.end_date || "",
+        transaction_type: filterProps.transaction_type || filterProps.type || "all",
+    });
+    const historyFilterActive = Boolean(historyFilter.date_from || historyFilter.date_to || historyFilter.transaction_type !== "all");
     const createDenominationMap = (valueFactory) => {
         const map = {};
 
@@ -142,6 +125,14 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const [loadingSuggest, setLoadingSuggest] = useState(false);
     const [loadingSettle, setLoadingSettle] = useState(false);
     const [pendingAction, setPendingAction] = useState(null);
+
+    // Input opname selalu mengikuti props terakhir agar tidak basi:
+    // bila stok berubah di server, angka tampil ikut berubah dan
+    // expected_quantity yang dikirim adalah stok terakhir itu.
+    useEffect(() => {
+        setStockInputs(createDenominationMap((denomination) => denomination.quantity));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [denominations]);
 
     const denomById = useMemo(() => {
         const map = {};
@@ -267,16 +258,62 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         }));
     };
 
-    const submitStockUpdate = (event) => {
+    const applyHistoryFilter = (event) => {
+        event.preventDefault();
+        const params = {};
+        if (historyFilter.date_from) {
+            params.date_from = historyFilter.date_from;
+            params.start_date = historyFilter.date_from;
+        }
+        if (historyFilter.date_to) {
+            params.date_to = historyFilter.date_to;
+            params.end_date = historyFilter.date_to;
+        }
+        if (historyFilter.transaction_type !== "all") {
+            params.transaction_type = historyFilter.transaction_type;
+            params.type = historyFilter.transaction_type;
+        }
+        router.get(route("cash-management.index"), params, { preserveScroll: true, preserveState: true });
+    };
+
+    const resetHistoryFilter = () => {
+        setHistoryFilter({ date_from: "", date_to: "", transaction_type: "all" });
+        router.get(route("cash-management.index"), {}, { preserveScroll: true, preserveState: true });
+    };
+
+    const submitStockUpdate = async (event) => {
         event.preventDefault();
         if (pendingAction) return;
+
+        const changed = denominations.some(
+            (denomination) => Number(stockInputs[denomination.id] || 0) !== Number(denomination.quantity || 0)
+        );
+        if (!changed) {
+            toast.error("Tidak ada perubahan stok pecahan. Opname sama dengan stok laci saat ini.");
+            return;
+        }
+
+        const ok = await confirmAction(
+            `Simpan opname laci? Saldo laci fisik berubah dari ${formatCurrency(summary.total_cash || 0)} menjadi ${formatCurrency(stockTotal)}.`,
+            { title: "Konfirmasi Opname Kas", confirmText: "Simpan Opname" }
+        );
+        if (!ok) return;
         setPendingAction("stock");
 
         router.post(
             route("cash-management.stock.update"),
             {
-                denominations: buildDenominationPayload(stockInputs),
-                description: "Update stok pecahan dari dashboard akuntansi kas",
+                // expected_quantity: stok terakhir dari server. Bila laci
+                // berubah sejak halaman dimuat, server menolak opname basi.
+                denominations: denominations.map((denomination) => ({
+                    denomination_id: denomination.id,
+                    quantity: Number(stockInputs[denomination.id] || 0),
+                    expected_quantity: Number(denomination.quantity || 0),
+                })),
+                expected_quantities: Object.fromEntries(
+                    denominations.map((denomination) => [denomination.id, Number(denomination.quantity || 0)])
+                ),
+                description: "Opname stok pecahan dari dashboard akuntansi kas",
             },
             {
                 preserveScroll: true,
@@ -310,9 +347,31 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         toast.success("Nominal transaksi diisi otomatis.");
     };
 
-    const submitTransaction = (event) => {
+    const submitTransaction = async (event) => {
         event.preventDefault();
         if (pendingAction) return;
+
+        if (transactionTotal <= 0) {
+            toast.error("Isi pecahan transaksi terlebih dahulu. Transaksi Rp0 tidak bisa disimpan.");
+            return;
+        }
+        if (Number(transactionAmount || 0) > 0 && Number(transactionAmount) !== transactionTotal) {
+            toast.error(`Hasil pecahan ${formatCurrency(transactionTotal)} belum sama dengan nominal target ${formatCurrency(transactionAmount)}. Perbaiki pecahannya.`);
+            return;
+        }
+        if (transactionType === "expense" && !transactionDescription.trim()) {
+            toast.error("Keterangan pengeluaran wajib diisi, misal: beli bensin operasional.");
+            document.getElementById("cash-transaction-description")?.focus();
+            return;
+        }
+
+        const ok = await confirmAction(
+            transactionType === "expense"
+                ? `Catat pengeluaran kas ${formatCurrency(transactionTotal)} untuk "${transactionDescription.trim()}"? Saldo laci fisik berkurang.`
+                : `Catat pemasukan kas ${formatCurrency(transactionTotal)}? Saldo laci fisik bertambah.`,
+            { title: "Konfirmasi Transaksi Kas", confirmText: "Simpan Transaksi", danger: transactionType === "expense" }
+        );
+        if (!ok) return;
         setPendingAction("transaction");
 
         router.post(
@@ -340,7 +399,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         );
     };
 
-    const submitExchange = (event) => {
+    const submitExchange = async (event) => {
         event.preventDefault();
 
         if (exchangeOutTotal <= 0 || exchangeInTotal <= 0) {
@@ -354,6 +413,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         }
 
         if (pendingAction) return;
+        const ok = await confirmAction(
+            `Tukar pecahan senilai ${formatCurrency(exchangeOutTotal)}? Saldo laci fisik tidak berubah, hanya komposisi pecahan.`,
+            { title: "Konfirmasi Tukar Pecahan", confirmText: "Simpan Tukar Pecahan" }
+        );
+        if (!ok) return;
         setPendingAction("exchange");
         router.post(
             route("cash-management.exchange"),
@@ -421,6 +485,15 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     };
 
     const settleSale = async () => {
+        if (receivedTotal <= 0 || Number(dueAmount || 0) <= 0) {
+            setChangeMessage("Isi nominal tagihan dan pecahan diterima terlebih dahulu. Nilai Rp0 tidak bisa disimpan.");
+            return;
+        }
+        const ok = await confirmAction(
+            `Simpan penerimaan cash ${formatCurrency(receivedTotal)} untuk tagihan ${formatCurrency(dueAmount)}?`,
+            { title: "Konfirmasi Penerimaan Cash", confirmText: "Simpan Penerimaan" }
+        );
+        if (!ok) return;
         setLoadingSettle(true);
         setChangeMessage("");
 
@@ -455,7 +528,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             onClick={() => setAmount(amount)}
                             className={`inline-flex min-h-10 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                                 Number(currentAmount || 0) === amount
-                                    ? "border-success-600 bg-success-50 text-success-700 dark:border-success-500 dark:bg-success-950/40 dark:text-success-300"
+                                    ? "border-slate-900 bg-slate-100 text-slate-900 dark:border-slate-50 dark:bg-slate-800 dark:text-slate-50"
                                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
                             }`}
                         >
@@ -489,14 +562,14 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             <div>
                                 <h1 className="text-2xl font-semibold tracking-tight">Akuntansi Kas</h1>
                                 <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
-                                    Kelola pecahan, input transaksi, dan simulasi pembayaran dalam satu alur yang lebih ringkas.
-                                    Nominal bisa diisi otomatis, sehingga pengguna tidak perlu menghitung manual dari awal.
+                                    Saldo di halaman ini adalah saldo laci fisik: uang tunai yang benar-benar ada di laci, dihitung dari jumlah tiap pecahan.
+                                    Penerimaan non-tunai (QRIS, transfer, EDC) tidak masuk laci dan dicatat terpisah di laporan.
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-300">
-                                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-800 dark:bg-slate-800">Input nominal otomatis</span>
+                                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-800 dark:bg-slate-800">Opname per pecahan</span>
                                 <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-800 dark:bg-slate-800">Saran kembalian langsung</span>
-                                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-800 dark:bg-slate-800">Ringkasan laporan lebih jelas</span>
+                                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-800 dark:bg-slate-800">Kembalian tercatat terpisah</span>
                             </div>
                         </div>
 
@@ -509,6 +582,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 <IconCash size={16} />
                                 Buka Laporan
                             </button>
+                            {canManage && (
                             <button
                                 type="button"
                                 onClick={resetAllForms}
@@ -517,35 +591,47 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 <IconRefresh size={16} />
                                 Reset Form
                             </button>
+                            )}
                         </div>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Kas Saat Ini</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Saldo Laci Fisik</p>
                         <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(summary.total_cash || 0)}</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Akumulasi saldo pecahan di laci kas.</p>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Uang tunai di laci saat ini, dari jumlah tiap pecahan.</p>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Pemasukan Bulan Ini</p>
-                        <p className="mt-2 text-2xl font-semibold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(summary.month_income || 0)}</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Semua penerimaan kas terhitung di periode berjalan.</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Pemasukan Kas ({periodLabel})</p>
+                        <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(summary.month_income || 0)}</p>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Penerimaan tunai yang masuk laci pada periode ini.</p>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Pengeluaran Bulan Ini</p>
-                        <p className="mt-2 text-2xl font-semibold tabular-nums text-danger-700 dark:text-danger-300">{formatCurrency(summary.month_expense || 0)}</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Keluar untuk operasional dan kembalian pelanggan.</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Pengeluaran Kas ({periodLabel})</p>
+                        <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(summary.month_expense || 0)}</p>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Keluar dari laci, termasuk kembalian yang diberikan.</p>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Neto Bulan Ini</p>
-                        <p className="mt-2 text-2xl font-semibold tabular-nums text-primary-700 dark:text-primary-300">{formatCurrency(summary.month_net || 0)}</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Gambaran cepat performa arus kas.</p>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Neto Kas ({periodLabel})</p>
+                        <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(summary.month_net || 0)}</p>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Pemasukan dikurangi pengeluaran pada periode ini.</p>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.9fr)]">
                     <div className="space-y-6">
+                        {!canManage && (
+                            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Lihat Saja</h2>
+                                <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
+                                    Akun Anda bisa melihat saldo laci dan riwayat kas, tetapi tidak punya izin mengelola kas
+                                    (opname, transaksi, tukar pecahan). Minta izin <span className="font-medium text-slate-700 dark:text-slate-200">cash-management-manage</span> ke admin bila perlu mengubah kas.
+                                </p>
+                            </div>
+                        )}
+                        {canManage && (
+                        <>
                         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                                 <div>
@@ -579,7 +665,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                         <div>
                                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Kelola Stok Pecahan</h2>
                                             <p className="text-sm text-slate-500 dark:text-slate-400">
-                                                Perbarui stok per nominal. Input cepat memakai tombol tambah/kurang dan angka langsung.
+                                                Hitung fisik tiap pecahan lalu isi jumlahnya. Angka mengikuti stok server terakhir; bila laci berubah sejak halaman dibuka, server menolak opname basi.
                                             </p>
                                         </div>
                                         <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-950 dark:text-slate-300">
@@ -601,7 +687,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                         <div className="flex items-start justify-between gap-3">
                                                             <div>
                                                                 <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(denomination.value)}</p>
-                                                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Nominal pecahan</p>
+                                                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Stok tercatat {denomination.quantity} lembar</p>
                                                             </div>
                                                             <div className="text-right">
                                                                 <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(subtotal)}</p>
@@ -649,7 +735,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
                                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-950">
                                             <p className="text-sm text-slate-600 dark:text-slate-300">
-                                                Gunakan tombol tambah/kurang untuk input cepat, lalu simpan ketika sudah sesuai.
+                                                Selisih terhadap stok tercatat akan tercatat sebagai penyesuaian opname.
                                             </p>
                                             <button
                                                 type="submit"
@@ -657,7 +743,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                                             >
                                                 <IconDeviceFloppy size={16} />
-                                                {pendingAction === "stock" ? "Menyimpan..." : "Simpan Stok Pecahan"}
+                                                {pendingAction === "stock" ? "Menyimpan..." : "Simpan Opname"}
                                             </button>
                                         </div>
                                     </form>
@@ -668,14 +754,14 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 <div className={`space-y-5 rounded-xl border p-5 shadow-sm transition-colors duration-300 ${transactionTone.card}`}>
                                     <div className={`flex flex-col gap-2 rounded-xl px-4 py-4 lg:flex-row lg:items-end lg:justify-between ${transactionTone.header}`}>
                                         <div className="space-y-2">
-                                            <div className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white shadow-sm ${transactionType === "income" ? "bg-success-700" : "bg-danger-600"}`}>
+                                            <div className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white shadow-sm bg-slate-900 dark:bg-slate-50 dark:text-slate-900`}>
                                                 <TransactionToneIcon size={14} />
                                                 {transactionTone.label}
                                             </div>
                                             <div>
                                                 <h2 className={`text-lg font-semibold ${transactionTone.title}`}>Catat Transaksi Kas</h2>
                                                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                                                    Pilih jenis transaksi, lalu isi nominal. Warna formulir menegaskan arah transaksi.
+                                                    Pilih jenis transaksi, lalu isi nominal dan pecahannya. Pengeluaran wajib berketerangan.
                                                 </p>
                                             </div>
                                         </div>
@@ -685,7 +771,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     </div>
 
                                     <form onSubmit={submitTransaction} className="space-y-5">
-                                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_minmax(0,1fr)_180px]">
+                                        <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[220px_minmax(0,1fr)_180px]">
                                             <div className="grid grid-cols-2 gap-2 rounded-xl p-1">
                                                 <button
                                                     type="button"
@@ -712,16 +798,22 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     <IconArrowDown size={18} />
                                                 </button>
                                             </div>
-                                            <label htmlFor="cash-transaction-description" className="sr-only">Keterangan transaksi kas</label>
+                                            <div>
+                                            <label htmlFor="cash-transaction-description" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                                Keterangan{transactionType === "expense" ? " (wajib untuk pengeluaran)" : ""}
+                                            </label>
                                             <input
                                                 id="cash-transaction-description"
                                                 type="text"
                                                 value={transactionDescription}
+                                                aria-required={transactionType === "expense"}
                                                 onChange={(event) => setTransactionDescription(event.target.value)}
-                                                placeholder="Contoh: setoran harian, biaya operasional, uang masuk non-penjualan"
+                                                placeholder={transactionType === "expense" ? "Contoh: beli bensin operasional" : "Contoh: setoran harian, uang masuk non-penjualan"}
                                                 className={`h-12 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
                                             />
-                                            <label htmlFor="cash-transaction-amount" className="sr-only">Nominal total transaksi kas</label>
+                                            </div>
+                                            <div>
+                                            <label htmlFor="cash-transaction-amount" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Nominal target (Rp)</label>
                                             <input
                                                 id="cash-transaction-amount"
                                                 type="number"
@@ -731,6 +823,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 placeholder="Nominal total"
                                                 className={`h-12 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
                                             />
+                                            </div>
                                         </div>
 
                                         {renderAmountChips(setQuickAmount(setTransactionAmount), transactionAmount, autoFillTransaction)}
@@ -820,20 +913,20 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                         />
 
                                         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-                                            <div className="space-y-4 rounded-xl border border-danger-200 bg-danger-50/70 p-4 dark:border-danger-900/50 dark:bg-danger-950/20">
+                                            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
                                                 <div className="flex items-center justify-between gap-3">
                                                     <div>
-                                                        <h3 className="text-sm font-semibold text-danger-800 dark:text-danger-200">Pecahan Keluar</h3>
-                                                        <p className="text-xs text-danger-700/80 dark:text-danger-200/70">Uang yang diambil dari laci kas.</p>
+                                                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Pecahan Keluar</h3>
+                                                        <p className="text-xs text-slate-500 dark:text-slate-400">Uang yang diambil dari laci kas.</p>
                                                     </div>
-                                                    <span className="rounded-md border border-danger-200 bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-danger-700 dark:border-danger-900/50 dark:bg-slate-900 dark:text-danger-200">
+                                                    <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                                                         {formatCurrency(exchangeOutTotal)}
                                                     </span>
                                                 </div>
 
                                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                                     {denominationsDesc.map((denomination) => (
-                                                        <div key={`exchange-out-${denomination.id}`} className="rounded-lg border border-danger-100 bg-white p-3 dark:border-danger-900/40 dark:bg-slate-900">
+                                                        <div key={`exchange-out-${denomination.id}`} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
                                                             <div className="flex items-center justify-between gap-2">
                                                                 <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(denomination.value)}</p>
                                                                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Stok {denomination.quantity}</p>
@@ -850,27 +943,27 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                     }))
                                                                 }
                                                                 aria-label={`Jumlah pecahan keluar ${formatCurrency(denomination.value)}`}
-                                                                className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-sm outline-none transition focus:border-danger-600 focus:ring-2 focus:ring-danger-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                                className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                             />
                                                         </div>
                                                     ))}
                                                 </div>
                                             </div>
 
-                                            <div className="space-y-4 rounded-xl border border-success-200 bg-success-50/70 p-4 dark:border-success-900/50 dark:bg-success-950/20">
+                                            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
                                                 <div className="flex items-center justify-between gap-3">
                                                     <div>
-                                                        <h3 className="text-sm font-semibold text-success-800 dark:text-success-200">Pecahan Masuk</h3>
-                                                        <p className="text-xs text-success-700/80 dark:text-success-200/70">Uang pengganti yang masuk ke laci kas.</p>
+                                                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Pecahan Masuk</h3>
+                                                        <p className="text-xs text-slate-500 dark:text-slate-400">Uang pengganti yang masuk ke laci kas.</p>
                                                     </div>
-                                                    <span className="rounded-md border border-success-200 bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-success-700 dark:border-success-900/50 dark:bg-slate-900 dark:text-success-200">
+                                                    <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                                                         {formatCurrency(exchangeInTotal)}
                                                     </span>
                                                 </div>
 
                                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                                     {denominationsDesc.map((denomination) => (
-                                                        <div key={`exchange-in-${denomination.id}`} className="rounded-lg border border-success-100 bg-white p-3 dark:border-success-900/40 dark:bg-slate-900">
+                                                        <div key={`exchange-in-${denomination.id}`} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
                                                             <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(denomination.value)}</p>
                                                             <p className="text-[11px] text-slate-500 dark:text-slate-400">Jumlah masuk</p>
                                                             <input
@@ -884,7 +977,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                     }))
                                                                 }
                                                                 aria-label={`Jumlah pecahan masuk ${formatCurrency(denomination.value)}`}
-                                                            className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-sm outline-none transition focus:border-success-600 focus:ring-2 focus:ring-success-600/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                            className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                             />
                                                         </div>
                                                     ))}
@@ -915,25 +1008,27 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
 
                         </div>
+                        </>
+                        )}
                     </div>
 
                     <div className="space-y-6">
                         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Ringkasan Operasional</h2>
-                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Ringkasan cepat untuk membantu membaca kondisi kas tanpa membuka laporan penuh.</p>
+                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Ringkasan Riwayat Tampil</h2>
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Jumlah dari riwayat yang sedang tampil di bawah, mengikuti filter tanggal dan tipe. Bukan total periode penuh.</p>
 
                             <div className="mt-4 grid grid-cols-2 gap-3">
                                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
                                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Pemasukan</p>
-                                    <p className="mt-1 text-sm font-semibold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(recentTotals.income)}</p>
+                                    <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.income)}</p>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
                                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Pengeluaran</p>
-                                    <p className="mt-1 text-sm font-semibold tabular-nums text-danger-700 dark:text-danger-300">{formatCurrency(recentTotals.expense)}</p>
+                                    <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.expense)}</p>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Kembalian</p>
-                                    <p className="mt-1 text-sm font-semibold tabular-nums text-primary-700 dark:text-primary-300">{formatCurrency(recentTotals.changeGiven)}</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Kembalian Diberikan</p>
+                                    <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.changeGiven)}</p>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
                                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Penyesuaian</p>
@@ -942,7 +1037,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             </div>
 
                             <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
-                                Total transaksi terbaru: <span className="font-semibold text-slate-900 dark:text-slate-50">{recentTransactions.length}</span>
+                                Transaksi tampil: <span className="font-semibold text-slate-900 dark:text-slate-50">{recentTransactions.length}</span>
                             </div>
                         </div>
 
@@ -950,34 +1045,79 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             <div className="flex items-center justify-between gap-3">
                                 <div>
                                     <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Riwayat Transaksi Kas</h2>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">Susunan terbaru agar pengguna dapat mengecek jejak transaksi lebih cepat.</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">Terbaru di atas. Saring per tanggal dan tipe untuk mengecek jejak kas.</p>
                                 </div>
                             </div>
+
+                            <form onSubmit={applyHistoryFilter} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label htmlFor="cash-history-from" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Dari tanggal</label>
+                                    <input
+                                        id="cash-history-from"
+                                        type="date"
+                                        value={historyFilter.date_from}
+                                        onChange={(event) => setHistoryFilter((previous) => ({ ...previous, date_from: event.target.value }))}
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="cash-history-to" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Sampai tanggal</label>
+                                    <input
+                                        id="cash-history-to"
+                                        type="date"
+                                        value={historyFilter.date_to}
+                                        onChange={(event) => setHistoryFilter((previous) => ({ ...previous, date_to: event.target.value }))}
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="cash-history-type" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Tipe transaksi</label>
+                                    <select
+                                        id="cash-history-type"
+                                        value={historyFilter.transaction_type}
+                                        onChange={(event) => setHistoryFilter((previous) => ({ ...previous, transaction_type: event.target.value }))}
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    >
+                                        <option value="all">Semua tipe</option>
+                                        <option value="income">Pemasukan</option>
+                                        <option value="expense">Pengeluaran</option>
+                                        <option value="change_given">Kembalian Diberikan</option>
+                                        <option value="adjustment">Penyesuaian / Opname</option>
+                                    </select>
+                                </div>
+                                <div className="flex items-end gap-2">
+                                    <button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                                        Terapkan Filter
+                                    </button>
+                                    {historyFilterActive && (
+                                        <button type="button" onClick={resetHistoryFilter} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                            Reset
+                                        </button>
+                                    )}
+                                </div>
+                            </form>
 
                             <div className="mt-4 max-h-[760px] space-y-3 overflow-y-auto pr-1">
                                 {recentTransactions.length === 0 ? (
                                     <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
-                                        Belum ada transaksi kas. Transaksi yang disimpan akan muncul di sini.
+                                        {historyFilterActive ? "Tidak ada transaksi kas untuk filter ini. Ubah tanggal/tipe atau reset filter." : "Belum ada transaksi kas. Transaksi yang disimpan akan muncul di sini."}
                                     </p>
                                 ) : (
-                                    recentTransactions.map((transaction) => {
-                                        const historyTone = transactionHistoryTone[transaction.transaction_type] || transactionHistoryTone.adjustment;
-
-                                        return (
-                                        <div key={transaction.id} className={`rounded-xl border p-4 transition-colors duration-300 ${historyTone.card}`}>
+                                    recentTransactions.map((transaction) => (
+                                        <div key={transaction.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
                                             <div className="flex items-start justify-between gap-3">
                                                 <div>
-                                                    <p className={`text-sm font-semibold ${historyTone.title}`}>
+                                                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
                                                         {getTransactionLabel(transaction)}
                                                     </p>
-                                                    <p className={`mt-1 text-xs ${historyTone.subtitle}`}>
-                                                        {transaction.happened_at || "-"}
-                                                        {transaction.created_by ? ` | ${transaction.created_by}` : ""}
+                                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                                        {transaction.happened_at ? toDisplayDateTime(transaction.happened_at) : "-"}
+                                                        {transaction.created_by ? ` · ${transaction.created_by}` : ""}
                                                     </p>
                                                 </div>
                                                 <div className="text-right">
-                                                    <p className={`text-sm font-semibold ${historyTone.amount}`}>{formatCurrency(transaction.amount)}</p>
-                                                    <span className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${historyTone.badge}`}>
+                                                    <p className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(transaction.amount_signed ?? transaction.amount)}</p>
+                                                    <span className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${historyBadgeClass}`}>
                                                         {getTransactionLabel(transaction)}
                                                     </span>
                                                 </div>
@@ -1000,8 +1140,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 </div>
                                             )}
                                         </div>
-                                        );
-                                    })
+                                    ))
                                 )}
                             </div>
                         </div>

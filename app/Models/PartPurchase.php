@@ -51,6 +51,11 @@ class PartPurchase extends Model
         return $this->belongsTo(Supplier::class);
     }
 
+    public function paymentRecords()
+    {
+        return $this->morphMany(PaymentRecord::class, 'payable');
+    }
+
     public function details()
     {
         return $this->hasMany(PartPurchaseDetail::class);

@@ -11,17 +11,14 @@ import OdometerCheckInModal from '@/Components/ServiceOrder/OdometerCheckInModal
 import QuickCreateVehicleModal from '@/Components/Dashboard/QuickCreateVehicleModal';
 import QuickCreatePartModal from '@/Components/Dashboard/QuickCreatePartModal';
 import VehicleHistoryModal from '@/Components/ServiceOrder/VehicleHistoryModal';
-import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
 import { useRealtimeEvents } from '@/Hooks/useRealtimeEvents';
 import {
     IconDeviceFloppy,
     IconTrash,
     IconPlus,
-    IconShoppingCart,
     IconClipboardList,
     IconReceipt,
-    IconEdit,
     IconSearch,
     IconTools,
     IconPackage,
@@ -32,7 +29,7 @@ import {
     IconChevronDown,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
-import { nowLocalDateTime } from '@/Utils/datetime';
+import { nowLocalDateTime, toDisplayDate } from '@/Utils/datetime';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
 import VoucherInput from '@/Components/VoucherInput';
 import { formatCurrency } from '@/Utils/format';
@@ -92,6 +89,8 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         tax_type: order?.tax_type || 'none',
         tax_value: order?.tax_value || 0,
         payment_method: order?.payment_method || 'cash',
+        idempotency_key: '',
+        payment_records: [],
         paid_amount: order?.paid_amount || 0,
         payment_meta: order?.payment_meta || {},
         transfer_destination: order?.transfer_destination || '',
@@ -110,13 +109,15 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     const [partSearchTerm, setPartSearchTerm] = useState('');
     const [showCheckIn, setShowCheckIn] = useState(false);
     const [checkIn, setCheckIn] = useState({ odometer_km: '', notes: '' });
-    const [insights, setInsights] = useState({ last_km: {}, vehicle_km: null, last_order_km: null });
+    const [insights, setInsights] = useState({ last_km: {}, vehicle_km: null, last_order_km: null, previous_odometer_km: null });
+    const [vehicleInfoState, setVehicleInfoState] = useState('idle'); // idle | loading | ready | error
     const [mobileView, setMobileView] = useState('services'); // 'services' | 'summary'
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Discount & Tax Modes
     const [discountMode, setDiscountMode] = useState(order?.discount_type === 'percent' ? 'percent' : 'nominal');
     const [taxMode, setTaxMode] = useState(order?.tax_type === 'percent' ? 'percent' : 'nominal');
+    const [adjustmentsOpen, setAdjustmentsOpen] = useState(Boolean(order?.voucher_code || Number(order?.discount_value || 0) > 0 || Number(order?.tax_value || 0) > 0));
 
     // Item terpilih yang penyuntingnya terbuka di kolom tengah, dan
     // jasa tujuan sparepart (null berarti jasa terakhir).
@@ -145,6 +146,10 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     const [identitySource, setIdentitySource] = useState(null);
     const [searchKey, setSearchKey] = useState(0);
     const [submitStatus, setSubmitStatus] = useState(null);
+
+    useEffect(() => {
+        if (errors?.voucher_code || errors?.discount_value || errors?.tax_value) setAdjustmentsOpen(true);
+    }, [errors?.voucher_code, errors?.discount_value, errors?.tax_value]);
 
     // Peringatan meninggalkan halaman dengan perubahan belum tersimpan.
     useEffect(() => {
@@ -184,6 +189,8 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     const handlePaymentConfirm = (paymentData) => {
         const paymentReceivedAt = new Date().toISOString();
         setData('payment_method', paymentData.payment_method || 'cash');
+        setData('idempotency_key', paymentData.idempotency_key || paymentData.payment_meta?.idempotency_key || '');
+        setData('payment_records', paymentData.payment_records || paymentData.payment_meta?.payment_records || []);
         setData('paid_amount', Number(paymentData.paid_amount || 0));
         setData('applied_amount', Number((paymentData.applied_amount ?? paymentData.paid_amount) || 0));
         setData('transfer_destination', paymentData.transfer_destination || '');
@@ -266,42 +273,58 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         if (!active) return null;
 
         return {
+            id: active.id,
             status: active.status,
             orderNumber: active.order_number,
             statusText: active.status === 'pending' ? 'Menunggu' : active.status === 'ready_to_pickup' ? 'Siap Diambil' : 'Dikerjakan'
         };
     };
 
-    // Calculate prev KM
-    const prevKm = useMemo(() => {
-        const vals = [insights.vehicle_km, insights.last_order_km].filter((v) => v !== null && v !== undefined);
-        return vals.length ? Math.max(...vals) : null;
-    }, [insights]);
+    // Kilometer sebelumnya dari server: terbesar order lain kendaraan
+    // ini, definisi yang sama dengan validasi simpan.
+    const prevKm = insights.previous_odometer_km ?? null;
+    // Satu kendaraan satu order aktif. Mengedit order aktif itu
+    // sendiri pada kendaraan yang sama tidak terhalang.
+    const activeOrder = data.vehicle_id ? getVehicleServiceStatus(data.vehicle_id) : null;
+    const activeOrderBlocking = Boolean(
+        activeOrder && (!isEdit || Number(data.vehicle_id) !== Number(order?.vehicle_id)),
+    );
+    const odometerTooLow = Boolean(
+        data.vehicle_id && prevKm != null && data.odometer_km !== '' && data.odometer_km !== null
+        && Number(data.odometer_km) < Number(prevKm),
+    );
 
     // Fetch vehicle data
     useEffect(() => {
         if (!data.vehicle_id) {
-            setInsights({ last_km: {}, vehicle_km: null, last_order_km: null });
+            setInsights({ last_km: {}, vehicle_km: null, last_order_km: null, previous_odometer_km: null });
             setVehicleHistory([]);
+            setVehicleInfoState('idle');
             return;
         }
+        let cancelled = false;
+        setVehicleInfoState('loading');
         Promise.all([
-            fetch(route('vehicles.maintenance.insights', data.vehicle_id), {
+            fetch(route('vehicles.maintenance.insights', { vehicle: data.vehicle_id, exclude_order_id: order?.id || undefined }), {
                 headers: { 'Accept': 'application/json' },
-            }).then((r) => r.json()),
+            }).then((r) => { if (!r.ok) throw new Error('insights'); return r.json(); }),
             fetch(route('vehicles.with-history', data.vehicle_id), {
                 headers: { 'Accept': 'application/json' },
-            }).then((r) => r.json()),
+            }).then((r) => { if (!r.ok) throw new Error('history'); return r.json(); }),
         ])
             .then(([insightsData, historyData]) => {
-                console.log('🔍 API Response - Insights:', insightsData);
+                if (cancelled) return;
                 setInsights(insightsData);
                 setVehicleHistory(historyData.recent_orders || []);
+                setVehicleInfoState('ready');
             })
             .catch(() => {
-                setInsights({ last_km: {}, vehicle_km: null, last_order_km: null });
+                if (cancelled) return;
+                setInsights({ last_km: {}, vehicle_km: null, last_order_km: null, previous_odometer_km: null });
                 setVehicleHistory([]);
+                setVehicleInfoState('error');
             });
+        return () => { cancelled = true; };
     }, [data.vehicle_id]);
 
     // Calculate totals
@@ -480,11 +503,6 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         ...item,
         parts: (item.parts || []).map((part) => ({ ...part })),
     }));
-
-    const handleEditItem = (index) => {
-        setExpandedItemIndex(index);
-        setMobileView('services');
-    };
 
     const handleRemoveItem = (index) => {
         setData('items', data.items.filter((_, i) => i !== index));
@@ -800,6 +818,11 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             setMobileView('identity');
             return;
         }
+        if (activeOrderBlocking) {
+            toast.error(`Motor ini masih punya order aktif ${activeOrder.orderNumber} (${activeOrder.statusText})`);
+            setMobileView('identity');
+            return;
+        }
         if (data.items.length === 0 || !data.items.some((item) => item.service_id)) {
             toast.error('Tambahkan minimal satu jasa');
             setMobileView('services');
@@ -808,6 +831,12 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         if (!data.odometer_km) {
             toast.error('Isi odometer (km) kendaraan terlebih dahulu');
             setMobileView('identity');
+            return;
+        }
+        if (odometerTooLow) {
+            toast.error(`Odometer tidak boleh lebih kecil dari kilometer sebelumnya (${Number(prevKm).toLocaleString('id-ID')} km)`);
+            setMobileView('identity');
+            document.getElementById('service-order-odometer')?.focus();
             return;
         }
         if (!isEdit && initialStatus === 'in_progress' && !data.mechanic_id) {
@@ -950,7 +979,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                         </button>
                     </div>
 
-                    <div className={`${mobileView === 'identity' ? 'flex' : 'hidden'} lg:flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:h-[calc(100vh-100px)] lg:min-h-0 lg:overflow-y-auto lg:pr-1`}>
+                    <div className={`${mobileView === 'identity' ? 'flex' : 'hidden'} lg:flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:max-h-[calc(100vh-100px)] lg:self-start lg:overflow-y-auto`}>
                         <div className="space-y-3">
                             {showIdentityCard ? (
                                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
@@ -976,12 +1005,21 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     >
                                         Ganti
                                     </button>
+                                    {activeOrderBlocking && (
+                                        <p role="alert" className="mt-2 rounded-lg border border-warning-200 bg-warning-50 px-2.5 py-2 text-xs font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                                            Motor ini masih punya order aktif {activeOrder.orderNumber} ({activeOrder.statusText}), order baru tidak bisa dibuat.{' '}
+                                            <Link href={route('service-orders.show', activeOrder.id)} className="font-semibold underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-warning-500/40">
+                                                Buka order aktif
+                                            </Link>
+                                        </p>
+                                    )}
                                 </div>
                             ) : (
-                                <div>
+                                <section aria-label="Cari pelanggan atau kendaraan" className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
                                     <QuickIntakeSearch
                                         key={searchKey}
                                         compact
+                                        excludeOrderId={order?.id || null}
                                         canSearchSdms={canSearchSdms}
                                         onSelect={handleHybridSelect}
                                         onOutcome={({ count }) => { if (count === 0) setManualOpen(true); }}
@@ -1039,11 +1077,11 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     >
                                         {manualOpen ? 'Sembunyikan isi manual' : 'Isi manual'}
                                     </button>
-                                </div>
+                                </section>
                             )}
 
                             {manualOpen && !showIdentityCard && (
-                                <>
+                                <section aria-label="Isi manual" className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60 space-y-3">
                                 <div>
                                     <div className="mb-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
                                         Kendaraan
@@ -1113,10 +1151,25 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         Pakai data ini
                                     </button>
                                 )}
-                                </>
+                                </section>
                             )}
 
-                            <div>
+                            <section aria-label="Keluhan dan catatan" className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+                                <label htmlFor="service-order-notes" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Keluhan dan Catatan
+                                </label>
+                                <textarea
+                                    id="service-order-notes"
+                                    value={data.notes}
+                                    onChange={(e) => setData('notes', e.target.value)}
+                                    rows="2"
+                                    placeholder="Keluhan pelanggan..."
+                                    className="min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                />
+                            </section>
+
+                            <section aria-label="Odometer dan mekanik" className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60 space-y-3">
+                                <div>
                                 <label htmlFor="service-order-odometer" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                                     Odometer (km)
                                 </label>
@@ -1124,18 +1177,30 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     id="service-order-odometer"
                                     type="number"
                                     inputMode="numeric"
+                                    min={prevKm != null ? prevKm : 0}
+                                    disabled={!data.vehicle_id}
+                                    aria-invalid={odometerTooLow || Boolean(errors?.odometer_km)}
+                                    aria-describedby={`service-order-odometer-hint${odometerTooLow ? ' service-order-odometer-error' : ''}`}
                                     value={data.odometer_km || ''}
                                     onChange={(e) => setData('odometer_km', e.target.value)}
-                                    placeholder="Contoh: 50000"
-                                    className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                                    placeholder={data.vehicle_id ? 'Contoh: 50000' : 'Pilih kendaraan dulu'}
+                                    className={`h-10 w-full rounded-lg border bg-white px-3 text-sm tabular-nums focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:bg-slate-900 dark:disabled:bg-slate-950 ${odometerTooLow || errors?.odometer_km ? 'border-danger-400 focus:border-danger-500 focus:ring-danger-500/25 dark:border-danger-700' : 'border-slate-200 focus:border-primary-500 focus:ring-primary-500/25 dark:border-slate-700'}`}
                                 />
+                                <p id="service-order-odometer-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                    {!data.vehicle_id
+                                        ? 'Odometer diisi sesudah kendaraan terpilih.'
+                                        : prevKm != null
+                                          ? `Kilometer sebelumnya: ${Number(prevKm).toLocaleString('id-ID')} km`
+                                          : 'Belum ada catatan kilometer sebelumnya.'}
+                                </p>
+                                {odometerTooLow && (
+                                    <p id="service-order-odometer-error" role="alert" className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-danger-700 dark:text-danger-300">
+                                        <IconAlertTriangle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+                                        Odometer tidak boleh lebih kecil dari kilometer sebelumnya ({Number(prevKm).toLocaleString('id-ID')} km).
+                                    </p>
+                                )}
                                 {errors?.odometer_km && (
                                     <p role="alert" className="mt-1.5 text-xs font-medium text-danger-700 dark:text-danger-300">{errors.odometer_km}</p>
-                                )}
-                                {insights.last_order_km != null && (
-                                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                                        Kilometer sebelumnya: {parseInt(insights.last_order_km).toLocaleString('id-ID')} km
-                                    </p>
                                 )}
                             </div>
 
@@ -1150,24 +1215,69 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     onSelect={(mechanicId) => setData('mechanic_id', mechanicId)}
                                     onClear={() => setData('mechanic_id', '')}
                                     label="Mekanik (boleh dikosongkan)"
-                                    placeholder="Belum ditentukan, dipilih saat mulai dikerjakan"
+                                    placeholder="Belum ditentukan"
                                     clearButtonPlacement="below"
                                 />
+                                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Dipilih saat mulai dikerjakan bila dikosongkan.</p>
                             </div>
+                            </section>
 
-
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                                    Keluhan dan Catatan
-                                </label>
-                                <textarea
-                                    value={data.notes}
-                                    onChange={(e) => setData('notes', e.target.value)}
-                                    rows="2"
-                                    placeholder="Keluhan pelanggan..."
-                                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
-                                />
-                            </div>
+                            <section aria-label="Info motor" className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+                                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Info Motor</h2>
+                                {!selectedVehicle ? (
+                                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                                        Cari plat, telepon, atau nama di atas. Sesudah motor terpilih, tipe motor, kilometer sebelumnya, dan servis terakhir tampil di sini.
+                                    </p>
+                                ) : vehicleInfoState === 'loading' ? (
+                                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400" role="status">Memuat riwayat motor...</p>
+                                ) : (
+                                    <dl className="mt-2 space-y-2 text-xs">
+                                        <div className="flex items-baseline justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Tipe motor</dt>
+                                            <dd className="text-right font-medium text-slate-700 dark:text-slate-200">
+                                                {selectedVehicle.vehicle_type
+                                                    ? [selectedVehicle.vehicle_type.brand, selectedVehicle.vehicle_type.model, selectedVehicle.vehicle_type.variant].filter(Boolean).join(' ')
+                                                    : 'Belum tercatat'}
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-baseline justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Kilometer sebelumnya</dt>
+                                            <dd className="text-right font-medium tabular-nums text-slate-700 dark:text-slate-200">
+                                                {prevKm != null ? `${Number(prevKm).toLocaleString('id-ID')} km` : 'Belum ada catatan'}
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-baseline justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Servis terakhir</dt>
+                                            <dd className="text-right font-medium text-slate-700 dark:text-slate-200">
+                                                {vehicleInfoState === 'error'
+                                                    ? 'Riwayat gagal dimuat'
+                                                    : insights.last_service_date
+                                                      ? toDisplayDate(insights.last_service_date)
+                                                      : vehicleHistory[0]?.created_at
+                                                        ? toDisplayDate(vehicleHistory[0].created_at)
+                                                        : 'Belum pernah servis di sini'}
+                                            </dd>
+                                        </div>
+                                        {vehicleHistory[0] && vehicleInfoState !== 'error' && (
+                                            <div className="flex items-baseline justify-between gap-3">
+                                                <dt className="text-slate-500 dark:text-slate-400">Order terakhir</dt>
+                                                <dd className="text-right font-medium tabular-nums text-slate-700 dark:text-slate-200">{vehicleHistory[0].order_number}</dd>
+                                            </div>
+                                        )}
+                                        {getVehicleServiceStatus(selectedVehicle.id) && (
+                                            <p role="alert" className="rounded-lg border border-warning-200 bg-warning-50 px-2.5 py-2 font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                                                Motor ini masih punya order aktif {getVehicleServiceStatus(selectedVehicle.id).orderNumber} ({getVehicleServiceStatus(selectedVehicle.id).statusText}).{' '}
+                                                <Link href={route('service-orders.show', getVehicleServiceStatus(selectedVehicle.id).id)} className="font-semibold underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-warning-500/40">
+                                                    Buka order aktif
+                                                </Link>
+                                            </p>
+                                        )}
+                                        {vehicleInfoState === 'error' && (
+                                            <p className="text-slate-500 dark:text-slate-400">Formulir tetap bisa dilanjutkan, riwayatnya saja yang tidak tampil.</p>
+                                        )}
+                                    </dl>
+                                )}
+                            </section>
                         </div>
                     </div>
 
@@ -1583,221 +1693,160 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
  mobileView !== 'summary' ? 'hidden lg:flex' : 'flex'
  }`}
                     >
-                        {/* Order Items List */}
-                        <div className="flex-1 min-h-0 overflow-y-auto p-3 border-b border-slate-200 dark:border-slate-800 flex flex-col">
-                            <div className="flex items-center justify-between mb-3 flex-shrink-0">
-                                <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
-                                    <IconShoppingCart size={16} />
-                                    Pesanan
-                                </h2>
-                                {data.items.length > 0 && (
-                                    <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium tabular-nums text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-                                        {itemCount} item
+                        {/* Urutan baca uang: subtotal, penyesuaian, total,
+                            pembayaran, sisa, lalu simpan di kaki panel. */}
+                        <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
+                            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Ringkasan Pembayaran</h2>
+                            <dl className="space-y-2 text-sm">
+                                <div className="flex items-center justify-between gap-3">
+                                    <dt className="text-slate-500 dark:text-slate-400">Subtotal Jasa</dt>
+                                    <dd className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(serviceSubtotal)}</dd>
+                                </div>
+                                <div className="flex items-center justify-between gap-3">
+                                    <dt className="text-slate-500 dark:text-slate-400">Subtotal Sparepart</dt>
+                                    <dd className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(partsSubtotal)}</dd>
+                                </div>
+                            </dl>
+
+                            <div className="border-y border-slate-200 py-1 dark:border-slate-800">
+                                <button
+                                    type="button"
+                                    aria-expanded={adjustmentsOpen}
+                                    aria-controls="service-order-adjustments"
+                                    onClick={() => setAdjustmentsOpen((open) => !open)}
+                                    className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-1 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-200 dark:hover:bg-slate-800"
+                                >
+                                    <span>Penyesuaian</span>
+                                    <span className="flex items-center gap-2 text-xs font-normal tabular-nums text-slate-500 dark:text-slate-400">
+                                        {[
+                                            data.voucher_code ? `Voucher ${data.voucher_code}` : null,
+                                            transactionDiscount > 0 ? `Diskon -${formatCurrency(transactionDiscount)}` : null,
+                                            taxAmount > 0 ? `Pajak +${formatCurrency(taxAmount)}` : null,
+                                        ].filter(Boolean).join(' · ') || 'Voucher, diskon, pajak'}
+                                        <IconChevronDown size={16} aria-hidden="true" className={`transition-transform motion-reduce:transition-none ${adjustmentsOpen ? 'rotate-180' : ''}`} />
                                     </span>
+                                </button>
+                                {adjustmentsOpen && (
+                                    <div id="service-order-adjustments" className="space-y-3 px-1 pb-2 pt-1">
+                                        <VoucherInput
+                                            value={data.voucher_code}
+                                            onChange={(v) => setData('voucher_code', v)}
+                                            availableVouchers={availableVouchers}
+                                            itemsSubtotal={itemsSubtotal}
+                                            transactionDiscount={transactionDiscount}
+                                            taxAmount={taxAmount}
+                                            errors={errors.voucher_code}
+                                        />
+                                        <div>
+                                            <label htmlFor="service-order-discount" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Diskon</label>
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    id="service-order-discount"
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    value={data.discount_value || 0}
+                                                    onChange={(e) => setData('discount_value', e.target.value.replace(/[^\d.]/g, ''))}
+                                                    placeholder="0"
+                                                    aria-invalid={Boolean(errors.discount_value)}
+                                                    aria-describedby={errors.discount_value ? 'service-order-discount-error' : undefined}
+                                                    className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm tabular-nums focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-900"
+                                                />
+                                                <DiscountModeToggle mode={discountMode} onChange={setDiscountMode} />
+                                            </div>
+                                            {errors.discount_value && <p id="service-order-discount-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.discount_value}</p>}
+                                        </div>
+                                        <div>
+                                            <label htmlFor="service-order-tax" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Pajak</label>
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    id="service-order-tax"
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    value={data.tax_value || 0}
+                                                    onChange={(e) => setData('tax_value', e.target.value.replace(/[^\d.]/g, ''))}
+                                                    placeholder="0"
+                                                    aria-invalid={Boolean(errors.tax_value)}
+                                                    aria-describedby={errors.tax_value ? 'service-order-tax-error' : undefined}
+                                                    className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm tabular-nums focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-900"
+                                                />
+                                                <DiscountModeToggle mode={taxMode} onChange={setTaxMode} />
+                                            </div>
+                                            {errors.tax_value && <p id="service-order-tax-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.tax_value}</p>}
+                                        </div>
+                                    </div>
                                 )}
                             </div>
 
-                            <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center border-b border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                                <span>Item Layanan</span>
-                                <span>Total</span>
-                            </div>
-
-                            {data.items.length > 0 ? (
-                                <div className="space-y-2 pr-1 flex-1">
-                                    {data.items.map((item, index) => {
-                                        const service = { title: item.service_title || 'Jasa' };
-                                        const servicePrice = Number(item.service_price || 0);
-                                        const serviceDiscount =
-                                            item.service_discount_type === 'percent'
-                                                ? servicePrice * (item.service_discount_value / 100)
-                                                : item.service_discount_type === 'fixed'
-                                                ? item.service_discount_value
-                                                : 0;
-                                        const serviceSubtotal = servicePrice - serviceDiscount;
-                                        const partsTotal = item.parts.reduce((ps, p) => {
-                                            return ps + calculatePartFinalAmount(p);
-                                        }, 0);
-                                        const itemTotal = serviceSubtotal + partsTotal;
-
-                                        return (
-                                            <div
-                                                key={index}
-                                                className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900"
-                                            >
-                                                <div className="flex items-start justify-between mb-2">
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">
-                                                            {service.title}
-                                                        </p>
-                                                        <p className="text-xs text-slate-600 dark:text-slate-400">
-                                                            {formatCurrency(servicePrice)}
-                                                            {serviceDiscount > 0 &&
-                                                                ` - ${formatCurrency(serviceDiscount)}`}
-                                                        </p>
-                                                        {serviceDiscount > 0 && (
-                                                            <p className="text-[11px] text-success-700 dark:text-success-400">
-                                                                Diskon layanan: -{formatCurrency(serviceDiscount)}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex gap-1 ml-2">
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleEditItem(index);
-                                                            }}
-                                                            aria-label={`Edit item ${service.title}`}
-                                                            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50"
-                                                            title="Edit item"
-                                                        >
-                                                            <IconEdit size={14} />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleRemoveItem(index);
-                                                            }}
-                                                            aria-label={`Hapus item ${service.title}`}
-                                                            title="Hapus item"
-                                                            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-danger-50 hover:text-danger-700 focus:outline-none focus:ring-2 focus:ring-danger-500/30 dark:text-slate-400 dark:hover:bg-danger-900/20 dark:hover:text-danger-300"
-                                                        >
-                                                            <IconTrash size={12} />
-                                                        </button>
-                                                    </div>
-                                                </div>
-
-                                                {/* Parts List */}
-                                                {item.parts.length > 0 && (
-                                                    <div className="space-y-1 border-t border-slate-200 dark:border-slate-700 pt-2">
-                                                        {item.parts.map((part, partIndex) => {
-                                                            const partNumber = part.part_number || '';
-                                                            const partAmount = Number(part.price || 0) * Number(part.qty || 0);
-                                                            const partDiscountType = normalizePartDiscountType(part);
-                                                            const partDiscountValue = normalizePartDiscountValue(part);
-                                                            const partDiscount = partDiscountType === 'percent'
-                                                                ? partAmount * (partDiscountValue / 100)
-                                                                : partDiscountType === 'fixed'
-                                                                    ? partDiscountValue
-                                                                    : 0;
-                                                            const partFinal = Math.max(0, partAmount - partDiscount);
-                                                            return (
-                                                                <div
-                                                                    key={partIndex}
-                                                                    className="flex items-start justify-between text-xs gap-2"
-                                                                >
-                                                                    <div className="flex-1 min-w-0">
-                                                                        <span className="text-slate-600 dark:text-slate-400 block truncate">
-                                                                            {part.part_name || 'Suku cadang'} {partNumber ? `(Kode: ${partNumber})` : ''} x{part.qty}
-                                                                        </span>
-                                                                        {partDiscount > 0 && (
-                                                                            <p className="text-[11px] text-success-700 dark:text-success-400">
-                                                                                Diskon suku cadang: -{formatCurrency(partDiscount)}
-                                                                            </p>
-                                                                        )}
-                                                                    </div>
-                                                                    <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">
-                                                                        {formatCurrency(partFinal)}
-                                                                    </span>
-                                                                </div>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                )}
-
-                                                <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
-                                                    <span className="text-xs text-slate-500 dark:text-slate-400">Subtotal Item</span>
-                                                    <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
-                                                        {formatCurrency(itemTotal)}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            ) : (
-                                <div className="py-6 text-center">
-                                    <IconShoppingCart
-                                        size={32}
-                                        className="mx-auto mb-2 text-slate-400 dark:text-slate-500"
-                                    />
-                                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Belum ada layanan</p>
-                                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Pilih layanan untuk mulai menyusun order.</p>
-                                </div>
+                            {(transactionDiscount > 0 || voucherDiscountAmount > 0 || taxAmount > 0 || roundingAdjustment !== 0) && (
+                                <dl className="space-y-2 text-sm">
+                                    {transactionDiscount > 0 && (
+                                        <div className="flex items-center justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Diskon</dt>
+                                            <dd className="tabular-nums text-danger-600 dark:text-danger-400">-{formatCurrency(transactionDiscount)}</dd>
+                                        </div>
+                                    )}
+                                    {voucherDiscountAmount > 0 && (
+                                        <div className="flex items-center justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Voucher</dt>
+                                            <dd className="tabular-nums text-danger-600 dark:text-danger-400">-{formatCurrency(voucherDiscountAmount)}</dd>
+                                        </div>
+                                    )}
+                                    {taxAmount > 0 && (
+                                        <div className="flex items-center justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Pajak</dt>
+                                            <dd className="tabular-nums text-slate-700 dark:text-slate-200">+{formatCurrency(taxAmount)}</dd>
+                                        </div>
+                                    )}
+                                    {roundingAdjustment !== 0 && (
+                                        <div className="flex items-center justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Pembulatan</dt>
+                                            <dd className="tabular-nums text-slate-700 dark:text-slate-200">{roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}</dd>
+                                        </div>
+                                    )}
+                                </dl>
                             )}
-                        </div>
 
-                        {/* Payment Details */}
-                        <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-4 border-b border-slate-200 dark:border-slate-800">
-                            <div>
-                                <VoucherInput
-                                    value={data.voucher_code}
-                                    onChange={(v) => setData('voucher_code', v)}
-                                    availableVouchers={availableVouchers}
-                                    itemsSubtotal={itemsSubtotal}
-                                    transactionDiscount={transactionDiscount}
-                                    taxAmount={taxAmount}
-                                    errors={errors.voucher_code}
-                                />
-                            </div>
-                            {/* Discount Input */}
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                                    Diskon
-                                </label>
-                                <div className="relative flex gap-2 items-center">
-                                    <input
-                                        type="text"
-                                        inputMode="numeric"
-                                        value={data.discount_value || 0}
-                                        onChange={(e) =>
-                                            setData('discount_value', e.target.value.replace(/[^\d.]/g, ''))
-                                        }
-                                        placeholder="0"
-                                        className="flex-1 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
-                                    />
-                                    <DiscountModeToggle
-                                        mode={discountMode}
-                                        onChange={setDiscountMode}
-                                    />
-                                </div>
+                            <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+                                <span className="font-semibold text-slate-900 dark:text-slate-50">Total</span>
+                                <span className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(grandTotal)}</span>
                             </div>
 
-                            {/* Tax Input */}
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                                    Pajak
-                                </label>
-                                <div className="relative flex gap-2 items-center">
-                                    <input
-                                        type="text"
-                                        inputMode="numeric"
-                                        value={data.tax_value || 0}
-                                        onChange={(e) =>
-                                            setData('tax_value', e.target.value.replace(/[^\d.]/g, ''))
-                                        }
-                                        placeholder="0"
-                                        className="flex-1 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
-                                    />
-                                    <DiscountModeToggle
-                                        mode={taxMode}
-                                        onChange={setTaxMode}
-                                    />
-                                </div>
-                            </div>
-
-                            <div>
-                                <TransactionPaymentSection
-                                    title="Pembayaran Order Service"
-                                    paymentMethod={data.payment_method}
-                                    paidAmount={data.paid_amount}
-                                    totalAmount={grandTotal}
-                                    transferDestination={data.transfer_destination}
-                                    formatCurrency={formatCurrency}
-                                    onOpenPaymentModal={() => setShowPaymentModal(true)}
-                                />
-                            </div>
+                            {(() => {
+                                const remaining = Math.max(0, grandTotal - paidAmount);
+                                const paymentLabel = data.payment_method === 'cash'
+                                    ? 'Tunai'
+                                    : data.payment_method === 'mixed'
+                                      ? 'Campuran'
+                                      : data.transfer_destination
+                                        ? `Non-tunai ${String(data.transfer_destination).replaceAll('_', ' ').toUpperCase()}`
+                                        : 'Non-tunai';
+                                return (
+                                    <div className="space-y-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+                                        <div className="flex min-h-10 items-center justify-between gap-3">
+                                            <div className="min-w-0 text-sm">
+                                                <p className="font-medium text-slate-900 dark:text-slate-50">Pembayaran</p>
+                                                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                                                    {paidAmount > 0
+                                                        ? `${paymentLabel} · ${formatCurrency(Math.min(paidAmount, grandTotal))} · ${remaining > 0 ? 'Sebagian' : 'Lunas'}`
+                                                        : 'Belum dibayar'}
+                                                </p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPaymentModal(true)}
+                                                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                            >
+                                                <IconReceipt size={16} aria-hidden="true" />
+                                                {paidAmount > 0 ? 'Ubah Pembayaran' : 'Terima Pembayaran / DP'}
+                                            </button>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-3 text-sm">
+                                            <span className="font-medium text-slate-700 dark:text-slate-200">Sisa Tagihan</span>
+                                            <span className={`font-semibold tabular-nums ${remaining > 0 ? 'text-warning-700 dark:text-warning-300' : 'text-success-700 dark:text-success-300'}`}>{formatCurrency(remaining)}</span>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
                         </div>
 
                     {/* Summary & Submit - Fixed at bottom */}
@@ -1824,71 +1873,24 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                 </ul>
                             </div>
                         )}
-                        <div className="flex justify-between items-center mb-2 text-sm">
-                            <span className="text-slate-500 dark:text-slate-400">Subtotal Jasa</span>
-                            <span className="font-medium tabular-nums">{formatCurrency(serviceSubtotal)}</span>
-                        </div>
-                        <div className="flex justify-between items-center mb-2 text-sm">
-                            <span className="text-slate-500 dark:text-slate-400">Subtotal Sparepart</span>
-                            <span className="font-medium tabular-nums">{formatCurrency(partsSubtotal)}</span>
-                        </div>
-                        {transactionDiscount > 0 && (
-                            <div className="flex justify-between items-center mb-2 text-sm">
-                                <span className="text-slate-500">Diskon</span>
-                                <span className="text-danger-600 dark:text-danger-400">-{formatCurrency(transactionDiscount)}</span>
-                            </div>
-                        )}
-                        {taxAmount > 0 && (
-                            <div className="flex justify-between items-center mb-2 text-sm">
-                                <span className="text-slate-500">Pajak</span>
-                                <span className="text-success-700">+{formatCurrency(taxAmount)}</span>
-                            </div>
-                        )}
-                        {voucherDiscountAmount > 0 && (
-                            <div className="flex justify-between items-center mb-2 text-sm">
-                                <span className="text-slate-500">Voucher</span>
-                                <span className="text-danger-600 dark:text-danger-400">-{formatCurrency(voucherDiscountAmount)}</span>
-                            </div>
-                        )}
-                        {roundingAdjustment !== 0 && (
-                            <div className="flex justify-between items-center mb-2 text-sm">
-                                <span className="text-slate-500">Pembulatan</span>
-                                <span className={roundingAdjustment > 0 ? 'text-success-700 dark:text-success-400' : 'text-danger-600 dark:text-danger-400'}>
-                                    {roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}
-                                </span>
-                            </div>
-                        )}
-                        <div className="flex justify-between items-center mb-3">
-                            <span className="font-semibold text-slate-900 dark:text-slate-50">Total</span>
-                            <span className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
-                                {formatCurrency(grandTotal)}
-                            </span>
-                        </div>
-                        <div className="flex justify-between items-center mb-2 text-sm">
-                            <span className="text-slate-500 dark:text-slate-400">Sudah Dibayar</span>
-                            <span className="font-medium tabular-nums">{formatCurrency(Math.min(paidAmount, grandTotal))}</span>
-                        </div>
-                        <div className="flex justify-between items-center mb-3 text-sm">
-                            <span className="font-medium text-slate-700 dark:text-slate-200">Sisa Tagihan</span>
-                            <span className={`font-semibold tabular-nums ${grandTotal - paidAmount > 0 ? 'text-warning-700 dark:text-warning-300' : 'text-success-700 dark:text-success-300'}`}>
-                                {formatCurrency(Math.max(0, grandTotal - paidAmount))}
-                            </span>
-                        </div>
-
                         {/* Tombol simpan mengikuti alur: menunggu, atau langsung
                             dikerjakan bila mekanik sudah dipilih. */}
                         {(() => {
-                            const ready = data.customer_id && data.vehicle_id && data.items.some((item) => item.service_id);
+                            const ready = data.customer_id && data.vehicle_id && data.items.some((item) => item.service_id) && !odometerTooLow && !activeOrderBlocking;
                             const busy = processing || isSubmitting;
                             const hint = !data.customer_id
                                 ? 'Pilih pelanggan dulu'
                                 : !data.vehicle_id
                                   ? 'Pilih kendaraan dulu'
-                                  : !data.items.some((item) => item.service_id)
-                                    ? 'Tambahkan jasa dulu'
-                                    : !data.odometer_km
-                                      ? 'Isi odometer dulu'
-                                      : null;
+                                  : activeOrderBlocking
+                                    ? `Motor masih punya order aktif ${activeOrder.orderNumber}`
+                                    : !data.items.some((item) => item.service_id)
+                                      ? 'Tambahkan jasa dulu'
+                                      : !data.odometer_km
+                                        ? 'Isi odometer dulu'
+                                        : odometerTooLow
+                                          ? 'Odometer lebih kecil dari kilometer sebelumnya'
+                                          : null;
                             return (
                                 <div className="space-y-2">
                                     {hint && <p className="text-center text-xs text-slate-500 dark:text-slate-400">{hint}</p>}

@@ -412,12 +412,21 @@ class VehicleController extends Controller
             }
         }
 
+        // Batas bawah odometer formulir: terbesar dari order lain,
+        // definisi yang sama dengan validasi simpan Order Service.
+        $excludeOrderId = $request->integer('exclude_order_id') ?: null;
+        $previousOdometerKm = \App\Models\ServiceOrder::where('vehicle_id', $vehicle->id)
+            ->whereNotNull('odometer_km')
+            ->when($excludeOrderId, fn ($query) => $query->where('id', '!=', $excludeOrderId))
+            ->max('odometer_km');
+
         $payload = [
             'vehicle_km' => $calculatedData['km'],
             'last_service_date' => $calculatedData['last_service_date'],
             'next_service_date' => $calculatedData['next_service_date'],
             'last_km' => $lastKm,
             'last_order_km' => $lastOrder?->odometer_km,
+            'previous_odometer_km' => $previousOdometerKm !== null ? (int) $previousOdometerKm : null,
         ];
 
         return response()->json($payload);

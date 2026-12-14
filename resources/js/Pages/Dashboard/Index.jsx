@@ -250,7 +250,7 @@ function StatusBadge({ status }) {
     );
 }
 
-export default function Dashboard({ revenueTrend, workshop = {} }) {
+export default function Dashboard({ revenueTrend, workshop = {}, finance: financeProp }) {
     const { auth } = usePage().props;
     const can = (permission) =>
         Boolean(auth?.super || auth?.permissions?.[permission]);
@@ -259,6 +259,23 @@ export default function Dashboard({ revenueTrend, workshop = {} }) {
     const chartRef = useRef(null);
     const chartInstance = useRef(null);
     const chartData = useMemo(() => revenueTrend ?? [], [revenueTrend]);
+    // Kartu keuangan terperinci hanya tampil bila backend mengirimnya
+    // (props lama/baru ditoleransi, angka tidak dikarang).
+    const finance = financeProp ?? workshop?.finance ?? {};
+    const financeValue = (...keys) => {
+        for (const key of keys) {
+            if (finance?.[key] !== undefined && finance?.[key] !== null) return finance[key];
+            if (workshop?.[key] !== undefined && workshop?.[key] !== null) return workshop[key];
+        }
+        return undefined;
+    };
+    const extraFinanceCards = [
+        { title: "Penerimaan Non-Tunai Hari Ini", value: financeValue("penerimaanNonTunaiHariIni", "nonCashReceivedToday", "non_cash_received_today"), subtitle: "QRIS, transfer, EDC termasuk DP", icon: IconWallet },
+        { title: "Saldo Laci Fisik", value: financeValue("saldoLaciFisik", "drawerBalance", "cashDrawerBalance"), subtitle: "Uang tunai di laci dari jumlah tiap pecahan", icon: IconCash, href: can("cash-management-access") ? route("cash-management.index") : undefined },
+        { title: "Uang Muka", value: financeValue("uangMukaAmount", "downPayments", "down_payment"), subtitle: "DP tercatat terpisah dari pendapatan", icon: IconCoin },
+        { title: "Utang Supplier", value: financeValue("utangSupplierAmount", "supplierDebt", "supplier_debt"), subtitle: "Pembelian belum lunas ke supplier", icon: IconPackage },
+        { title: "Laba Hari Ini", value: financeValue("profitToday", "profit_today", "todayProfit"), subtitle: "Laba FIFO transaksi selesai/diserahkan", icon: IconChartBar },
+    ].filter((card) => card.value !== undefined);
     const priorityQueue = workshop?.priorityQueue ?? [];
     const todayAppointments = workshop?.todayAppointments ?? [];
     const urgentLowStockParts = workshop?.urgentLowStockParts ?? [];
@@ -511,8 +528,9 @@ export default function Dashboard({ revenueTrend, workshop = {} }) {
                             Keuangan Hari Ini
                         </h2>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Pendapatan memakai transaksi selesai; kas memakai transaksi kas
-                            bertipe masuk.
+                            Pendapatan memakai transaksi selesai/diserahkan. Penerimaan
+                            memakai tanggal terima per metode, termasuk DP, kembalian
+                            tercatat terpisah. Saldo laci fisik berbeda dari saldo buku.
                         </p>
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -522,7 +540,7 @@ export default function Dashboard({ revenueTrend, workshop = {} }) {
                             format="currency"
                             featured
                             index={0}
-                            subtitle="Service selesai + penjualan part selesai"
+                            subtitle="Pendapatan service selesai + part diserahkan, bukan uang diterima"
                             detail={`Service ${formatCurrency(workshop.todayServiceRevenue)} · Part ${formatCurrency(workshop.todayPartRevenue)}`}
                             icon={IconCoin}
                             href={
@@ -547,19 +565,19 @@ export default function Dashboard({ revenueTrend, workshop = {} }) {
                             }
                         />
                         <MetricCard
-                            title="Kas Masuk Hari Ini"
-                            value={workshop.cashInToday}
+                            title="Penerimaan Tunai Hari Ini"
+                            value={financeValue("penerimaanTunaiHariIni", "cashReceivedToday", "cash_received_today") ?? workshop.cashInToday}
                             format="currency"
-                            subtitle="Transaksi kas bertipe masuk hari ini"
+                            subtitle="Cash masuk laci hari ini, termasuk DP; kembalian terpisah"
                             icon={IconCash}
                             index={2}
                             href={can("cash-management-access") ? route("cash-management.index") : undefined}
                         />
                         <MetricCard
-                            title="Pembayaran Tertunggak"
+                            title="Tertunggak"
                             value={workshop.outstandingAmount}
                             format="currency"
-                            subtitle={`${formatNumber(workshop.outstandingCount)} order selesai belum lunas`}
+                            subtitle={`${formatNumber(workshop.outstandingCount)} order siap/selesai belum lunas, di luar uang muka`}
                             icon={IconWallet}
                             index={3}
                             href={
@@ -568,6 +586,18 @@ export default function Dashboard({ revenueTrend, workshop = {} }) {
                                     : undefined
                             }
                         />
+                        {extraFinanceCards.map((card, extraIndex) => (
+                            <MetricCard
+                                key={card.title}
+                                title={card.title}
+                                value={card.value}
+                                format="currency"
+                                subtitle={card.subtitle}
+                                icon={card.icon}
+                                index={4 + extraIndex}
+                                href={card.href}
+                            />
+                        ))}
                     </div>
                 </section>
 
@@ -787,7 +817,7 @@ export default function Dashboard({ revenueTrend, workshop = {} }) {
                                 ],
                                 [
                                     "reports.outstanding-payments.index",
-                                    "Pembayaran Tertunggak",
+                                    "Tertunggak",
                                     "Pantau tagihan service belum lunas",
                                 ],
                             ].map(([routeName, title, description]) => (

@@ -58,6 +58,9 @@ const normalizeLocalCandidate = (item, index) => {
         brand,
         model,
         odometer: odometer === null || odometer === undefined || odometer === "" ? "" : String(odometer),
+        active_order_id: item?.active_order_id ?? null,
+        active_order_number: item?.active_order_number ?? null,
+        active_order_status: item?.active_order_status ?? null,
         context: contextParts.join(" · "),
     };
 };
@@ -287,7 +290,16 @@ const withDifferences = (localResults, sdmsResults) => {
         const counterpart = others.find((other) => sameCandidate(candidate, other));
         if (!counterpart) return candidate;
         const fields = differingFields(candidate, counterpart);
-        return fields.length ? { ...candidate, difference: { otherLabel, fields } } : candidate;
+        const active = counterpart.active_order_number && !candidate.active_order_number
+            ? {
+                active_order_id: counterpart.active_order_id,
+                active_order_number: counterpart.active_order_number,
+                active_order_status: counterpart.active_order_status,
+            }
+            : {};
+        return fields.length || Object.keys(active).length
+            ? { ...candidate, ...active, ...(fields.length ? { difference: { otherLabel, fields } } : {}) }
+            : candidate;
     };
     return {
         local: localResults.map((item) => annotate(item, sdmsResults, "SDMS")),
@@ -306,7 +318,7 @@ const localSearchUrl = () => {
     }
 };
 
-function CandidateCard({ candidate, onSelect, cardRef, onArrowKey }) {
+function CandidateCard({ candidate, onSelect, cardRef, onArrowKey, disabled = false }) {
     const isLocal = candidate.source === "local";
     const title = candidate.name || candidate.plate || "Tanpa nama";
     const vehicleLine = [candidate.brand, candidate.model].filter(Boolean).join(" ");
@@ -315,9 +327,13 @@ function CandidateCard({ candidate, onSelect, cardRef, onArrowKey }) {
             <button
                 type="button"
                 ref={cardRef}
+                disabled={disabled}
+                aria-disabled={disabled}
                 onClick={() => onSelect(candidate)}
                 onKeyDown={onArrowKey}
-                className="block min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-left shadow-sm transition-colors hover:border-primary-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-500/50 dark:hover:bg-slate-800"
+                className={`block min-h-11 w-full rounded-lg border px-3.5 py-3 text-left shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${disabled
+                    ? "cursor-not-allowed border-warning-200 bg-warning-50 opacity-80 dark:border-warning-800 dark:bg-warning-950/30"
+                    : "border-slate-200 bg-white hover:border-primary-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-500/50 dark:hover:bg-slate-800"}`}
             >
                 <span className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</span>
@@ -339,6 +355,13 @@ function CandidateCard({ candidate, onSelect, cardRef, onArrowKey }) {
                 <span className="mt-1 block text-sm text-slate-600 dark:text-slate-300">
                     {[candidate.phone, vehicleLine].filter(Boolean).join(" · ") || "Detail belum lengkap, lengkapi di formulir"}
                 </span>
+                {candidate.active_order_number && (
+                    <span className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-warning-700 dark:text-warning-400">
+                        <IconAlertTriangle size={14} className="mt-px shrink-0" aria-hidden="true" />
+                        Motor sedang dikerjakan, order aktif {candidate.active_order_number}{" "}
+                        ({candidate.active_order_status === "pending" ? "Menunggu" : candidate.active_order_status === "ready_to_pickup" ? "Siap Diambil" : "Dikerjakan"}), tidak bisa dipilih untuk order baru.
+                    </span>
+                )}
                 {candidate.context && (
                     <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{candidate.context}</span>
                 )}
@@ -354,7 +377,7 @@ function CandidateCard({ candidate, onSelect, cardRef, onArrowKey }) {
     );
 }
 
-export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, compact = false, onOutcome }) {
+export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, compact = false, onOutcome, excludeOrderId = null }) {
     const [query, setQuery] = useState("");
     const [results, setResults] = useState({ local: [], sdms: [] });
     const [searching, setSearching] = useState(false);
@@ -511,18 +534,26 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                     : "Tidak ditemukan. Isi manual di bawah, data baru akan tersimpan sebagai data lokal."
             : "";
 
-    const focusCard = (index) => {
-        cardRefs.current[index]?.focus();
+    const isBlocked = (candidate) => Boolean(
+        candidate.active_order_number && Number(candidate.active_order_id) !== Number(excludeOrderId),
+    );
+    const focusCard = (index, direction = 1) => {
+        let next = index;
+        while (next >= 0 && next < allCandidates.length && isBlocked(allCandidates[next])) {
+            next += direction;
+        }
+        if (next < 0) inputRef.current?.focus();
+        else cardRefs.current[next]?.focus();
     };
 
     const handleCardArrow = (index) => (event) => {
         if (event.key === "ArrowDown") {
             event.preventDefault();
-            focusCard(Math.min(index + 1, allCandidates.length - 1));
+            focusCard(index + 1, 1);
         } else if (event.key === "ArrowUp") {
             event.preventDefault();
             if (index === 0) inputRef.current?.focus();
-            else focusCard(index - 1);
+            else focusCard(index - 1, -1);
         } else if (event.key === "Escape") {
             event.preventDefault();
             setOpen(false);
@@ -576,7 +607,7 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                         }
                     }}
                     className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-11 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                    placeholder="Contoh: AG 1234 XY, 081234567890, atau nama pelanggan"
+                    placeholder={compact ? "Plat, telepon, atau nama" : "Contoh: AG 1234 XY, 081234567890, atau nama pelanggan"}
                 />
                 {searching ? (
                     <IconLoader2
@@ -630,6 +661,7 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                         <CandidateCard
                             key={candidate.key}
                             candidate={candidate}
+                            disabled={isBlocked(candidate)}
                             onSelect={handleSelect}
                             cardRef={(element) => {
                                 cardRefs.current[index] = element;

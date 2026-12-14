@@ -4,7 +4,14 @@ namespace App\Models\Concerns;
 
 trait HandlesPaymentSettlement
 {
-    protected function applyManualPaymentRounding(): void
+    /**
+     * Pembulatan manual hanya sah bila klaim klien persis sama dengan
+     * hitungan server: target = floor(total / 500) * 500, potongan
+     * 0..499, dan total_due klaim sama dengan grand_total saat ini.
+     * Klaim lain diabaikan di sini; PaymentRecordingService menolaknya
+     * dengan pesan bila pembayaran benar-benar dicatat.
+     */
+    protected function manualRoundingClaim(): ?array
     {
         $grandTotal = max(0, (int) ($this->grand_total ?? 0));
         $meta = $this->payment_meta ?? [];
@@ -14,52 +21,49 @@ trait HandlesPaymentSettlement
         }
 
         if (!is_array($meta) || empty($meta['manual_rounding_enabled'])) {
+            return null;
+        }
+
+        if (!isset($meta['total_due'], $meta['payable_total_after_manual_rounding'])) {
+            return null;
+        }
+
+        $totalDue = (int) $meta['total_due'];
+        $payableAfter = (int) $meta['payable_total_after_manual_rounding'];
+        $serverTarget = intdiv($grandTotal, 500) * 500;
+
+        if ($totalDue !== $grandTotal || $payableAfter !== $serverTarget) {
+            return null;
+        }
+
+        $discount = $grandTotal - $payableAfter;
+        if ($discount < 0 || $discount > 499) {
+            return null;
+        }
+
+        return ['target' => $payableAfter, 'discount' => $discount];
+    }
+
+    protected function applyManualPaymentRounding(): void
+    {
+        $claim = $this->manualRoundingClaim();
+        if ($claim === null || $claim['discount'] === 0) {
             return;
         }
 
-        $originalTotal = isset($meta['total_due'])
-            ? max(0, (int) $meta['total_due'])
-            : $grandTotal;
-        $roundedTotal = isset($meta['payable_total_after_manual_rounding'])
-            ? max(0, (int) $meta['payable_total_after_manual_rounding'])
-            : $grandTotal;
-
-        if ($originalTotal !== $grandTotal || $roundedTotal > $grandTotal) {
-            return;
-        }
-
-        $manualAdjustment = $roundedTotal - $grandTotal;
-
-        $this->rounding_adjustment = (int) ($this->rounding_adjustment ?? 0) + $manualAdjustment;
-        $this->grand_total = $roundedTotal;
+        $this->rounding_adjustment = (int) ($this->rounding_adjustment ?? 0) - $claim['discount'];
+        $this->grand_total = $claim['target'];
     }
 
     public function getPaymentSettlementTotal(): int
     {
         $grandTotal = max(0, (int) ($this->grand_total ?? 0));
-        $meta = $this->payment_meta ?? [];
+        $claim = $this->manualRoundingClaim();
 
-        if (is_string($meta)) {
-            $meta = json_decode($meta, true) ?: [];
-        }
-
-        if (!is_array($meta) || empty($meta['manual_rounding_enabled'])) {
-            return $grandTotal;
-        }
-
-        $roundedTotal = isset($meta['payable_total_after_manual_rounding'])
-            ? max(0, (int) $meta['payable_total_after_manual_rounding'])
-            : $grandTotal;
-
-        $originalTotal = isset($meta['total_due'])
-            ? max(0, (int) $meta['total_due'])
-            : $grandTotal;
-
-        if ($originalTotal !== $grandTotal) {
-            return $grandTotal;
-        }
-
-        return min($roundedTotal, $grandTotal);
+        // Data lama yang grand_total-nya belum diturunkan: total pelunasan
+        // adalah target pembulatan sah. Sesudah grand_total diturunkan,
+        // klaim tidak lagi cocok dan grand_total sendiri yang berlaku.
+        return $claim !== null ? $claim['target'] : $grandTotal;
     }
 
     public function applyPaymentSettlementStatus(): self

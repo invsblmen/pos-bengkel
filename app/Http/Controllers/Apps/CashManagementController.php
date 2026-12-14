@@ -18,7 +18,60 @@ use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
 class CashManagementController extends Controller
 {
     use RespondsWithJsonOrRedirect;
-    public function index()
+
+    /** Kunci baris laci untuk pecahan terlibat, urut id agar konsisten. */
+    private function lockDrawerRows(array $denominationIds): array
+    {
+        foreach (array_unique($denominationIds) as $denominationId) {
+            CashDrawerDenomination::firstOrCreate(
+                ['denomination_id' => $denominationId],
+                ['quantity' => 0]
+            );
+        }
+
+        return CashDrawerDenomination::query()
+            ->orderBy('denomination_id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('denomination_id')
+            ->all();
+    }
+
+    /** Gabung baris pecahan duplikat menjadi [denomination_id => quantity]. */
+    private function mergeDenominationRows(array $rows): array
+    {
+        $merged = [];
+        foreach ($rows as $row) {
+            $denominationId = (int) $row['denomination_id'];
+            $quantity = (int) $row['quantity'];
+            if ($quantity > 0) {
+                $merged[$denominationId] = ($merged[$denominationId] ?? 0) + $quantity;
+            }
+        }
+
+        return $merged;
+    }
+
+    private function denominationValues(array $denominationIds): array
+    {
+        return CashDenomination::query()
+            ->whereIn('id', $denominationIds)
+            ->pluck('value', 'id')
+            ->map(fn ($value) => (int) $value)
+            ->all();
+    }
+
+    private function rowsTotal(array $rows, array $values): int
+    {
+        $total = 0;
+        foreach ($rows as $denominationId => $quantity) {
+            $total += (int) ($values[$denominationId] ?? 0) * (int) $quantity;
+        }
+
+        return $total;
+    }
+
+    public function index(Request $request)
     {
         $denominations = CashDenomination::query()
             ->with('drawerStock')
@@ -40,19 +93,67 @@ class CashManagementController extends Controller
 
         $totalCash = (int) $denominations->sum('subtotal');
 
+        $dateFrom = $request->query('date_from') ?: $request->query('start_date');
+        $dateTo = $request->query('date_to') ?: $request->query('end_date');
+        $type = $request->query('transaction_type') ?: $request->query('type');
+        $type = in_array($type, ['income', 'expense', 'change_given', 'adjustment'], true) ? $type : null;
+
+        $periodStart = now()->startOfMonth();
+        $periodEnd = now()->endOfMonth();
+        $periodLabel = now()->locale('id')->isoFormat('MMMM YYYY');
+        try {
+            if ($dateFrom && $dateTo) {
+                $periodStart = Carbon::parse($dateFrom)->startOfDay();
+                $periodEnd = Carbon::parse($dateTo)->endOfDay();
+                $periodLabel = $periodStart->locale('id')->isoFormat('D MMM YYYY')
+                    . ' – ' . $periodEnd->locale('id')->isoFormat('D MMM YYYY');
+            } elseif ($dateFrom) {
+                $periodStart = Carbon::parse($dateFrom)->startOfDay();
+                $periodEnd = Carbon::parse($dateFrom)->endOfDay();
+                $periodLabel = $periodStart->locale('id')->isoFormat('D MMMM YYYY');
+            } elseif ($dateTo) {
+                $periodStart = Carbon::parse($dateTo)->startOfDay();
+                $periodEnd = Carbon::parse($dateTo)->endOfDay();
+                $periodLabel = $periodStart->locale('id')->isoFormat('D MMMM YYYY');
+            }
+        } catch (\Throwable $e) {
+            $dateFrom = $dateTo = null;
+            $periodStart = now()->startOfMonth();
+            $periodEnd = now()->endOfMonth();
+            $periodLabel = now()->locale('id')->isoFormat('MMMM YYYY');
+        }
+        $filtered = $dateFrom || $dateTo || $type;
+
         $recentTransactions = CashTransaction::query()
             ->with(['items.denomination:id,value', 'user:id,name'])
+            ->when($dateFrom || $dateTo, fn ($query) => $query->whereBetween('happened_at', [$periodStart, $periodEnd]))
+            ->when($type, fn ($query) => $query->where('transaction_type', $type))
             ->orderByDesc('happened_at')
             ->orderByDesc('id')
-            ->take(25)
+            ->take($filtered ? 100 : 25)
             ->get()
             ->map(function ($transaction) {
+                $meta = is_array($transaction->meta) ? $transaction->meta : [];
+                // amount adjustment lama selalu absolut (kolom unsigned);
+                // arah koreksi dibaca dari meta.net_adjustment/direction.
+                $amountSigned = match ($transaction->transaction_type) {
+                    'income' => (int) $transaction->amount,
+                    'expense', 'change_given' => -(int) $transaction->amount,
+                    'adjustment' => isset($meta['net_adjustment'])
+                        ? (int) $meta['net_adjustment']
+                        : (($meta['direction'] ?? null) === 'out' ? -(int) $transaction->amount : (int) $transaction->amount),
+                    default => (int) $transaction->amount,
+                };
+
                 return [
                     'id' => $transaction->id,
                     'transaction_type' => $transaction->transaction_type,
                     'amount' => (int) $transaction->amount,
+                    'amount_signed' => $amountSigned,
+                    'direction' => $meta['direction'] ?? ($amountSigned < 0 ? 'out' : 'in'),
                     'source' => $transaction->source,
                     'description' => $transaction->description,
+                    'meta' => $meta,
                     'happened_at' => optional($transaction->happened_at)->format('Y-m-d H:i:s'),
                     'created_by' => $transaction->user?->name,
                     'items' => $transaction->items->map(function ($item) {
@@ -67,26 +168,37 @@ class CashManagementController extends Controller
             })
             ->values();
 
-        $monthStart = now()->startOfMonth();
-        $monthEnd = now()->endOfMonth();
-
-        $monthIncome = (int) CashTransaction::query()
+        $periodIncome = (int) CashTransaction::query()
             ->whereIn('transaction_type', ['income'])
-            ->whereBetween('happened_at', [$monthStart, $monthEnd])
+            ->whereBetween('happened_at', [$periodStart, $periodEnd])
             ->sum('amount');
 
-        $monthExpense = (int) CashTransaction::query()
+        $periodExpense = (int) CashTransaction::query()
             ->whereIn('transaction_type', ['expense', 'change_given'])
-            ->whereBetween('happened_at', [$monthStart, $monthEnd])
+            ->whereBetween('happened_at', [$periodStart, $periodEnd])
             ->sum('amount');
 
         return Inertia::render('Dashboard/Accounting/CashDrawer', [
             'denominations' => $denominations,
             'summary' => [
                 'total_cash' => $totalCash,
-                'month_income' => $monthIncome,
-                'month_expense' => $monthExpense,
-                'month_net' => $monthIncome - $monthExpense,
+                // Kunci month_* dipertahankan untuk UI lama; nilainya
+                // mengikuti periode terfilter dan diberi label period_label.
+                'month_income' => $periodIncome,
+                'month_expense' => $periodExpense,
+                'month_net' => $periodIncome - $periodExpense,
+                'period_income' => $periodIncome,
+                'period_expense' => $periodExpense,
+                'period_net' => $periodIncome - $periodExpense,
+                'period_label' => $periodLabel,
+            ],
+            'filters' => [
+                'date_from' => $dateFrom,
+                'date_to' => $dateTo,
+                'start_date' => $dateFrom,
+                'end_date' => $dateTo,
+                'transaction_type' => $type ?: 'all',
+                'type' => $type ?: 'all',
             ],
             'recentTransactions' => $recentTransactions,
         ]);
@@ -98,10 +210,42 @@ class CashManagementController extends Controller
             'denominations' => 'required|array|min:1',
             'denominations.*.denomination_id' => 'required|exists:cash_denominations,id',
             'denominations.*.quantity' => 'required|integer|min:0',
+            'denominations.*.expected_quantity' => 'nullable|integer|min:0',
+            'expected_quantities' => 'nullable|array',
+            'expected_quantities.*' => 'integer|min:0',
             'description' => 'nullable|string|max:500',
         ]);
 
         DB::transaction(function () use ($validated, $request) {
+            $ids = array_map(fn ($row) => (int) $row['denomination_id'], $validated['denominations']);
+            if (count($ids) !== count(array_unique($ids))) {
+                throw ValidationException::withMessages([
+                    'denominations' => ['Pecahan yang sama tidak boleh diisi dua kali pada opname.'],
+                ]);
+            }
+            $drawer = $this->lockDrawerRows($ids);
+            $values = $this->denominationValues($ids);
+
+            // Opname wajib menyebut stok yang terakhir dilihat; bila
+            // laci berubah sejak halaman dimuat, opname basi ditolak
+            // agar tidak menimpa mutasi kasir lain.
+            foreach ($validated['denominations'] as $row) {
+                $denominationId = (int) $row['denomination_id'];
+                $expected = $row['expected_quantity']
+                    ?? ($validated['expected_quantities'][$denominationId] ?? null);
+                if ($expected === null) {
+                    throw ValidationException::withMessages([
+                        'denominations' => ['Stok terakhir (expected_quantity) wajib dikirim untuk opname. Muat ulang halaman kas lalu coba lagi.'],
+                    ]);
+                }
+                $current = (int) ($drawer[$denominationId]->quantity ?? 0);
+                if ((int) $expected !== $current) {
+                    throw ValidationException::withMessages([
+                        'denominations' => ['Stok pecahan Rp ' . number_format($values[$denominationId] ?? 0, 0, ',', '.') . ' sudah berubah sejak halaman dimuat (sekarang ' . $current . '). Opname basi ditolak; muat ulang halaman kas.'],
+                    ]);
+                }
+            }
+
             $transaction = CashTransaction::create([
                 'transaction_type' => 'adjustment',
                 'amount' => 0,
@@ -117,13 +261,7 @@ class CashManagementController extends Controller
             foreach ($validated['denominations'] as $row) {
                 $denominationId = (int) $row['denomination_id'];
                 $newQuantity = (int) $row['quantity'];
-
-                $drawer = CashDrawerDenomination::firstOrCreate(
-                    ['denomination_id' => $denominationId],
-                    ['quantity' => 0]
-                );
-
-                $oldQuantity = (int) $drawer->quantity;
+                $oldQuantity = (int) ($drawer[$denominationId]->quantity ?? 0);
                 if ($oldQuantity === $newQuantity) {
                     continue;
                 }
@@ -131,7 +269,7 @@ class CashManagementController extends Controller
                 $delta = $newQuantity - $oldQuantity;
                 $direction = $delta > 0 ? 'in' : 'out';
                 $quantity = abs($delta);
-                $value = (int) CashDenomination::whereKey($denominationId)->value('value');
+                $value = (int) ($values[$denominationId] ?? 0);
 
                 CashTransactionItem::create([
                     'cash_transaction_id' => $transaction->id,
@@ -147,15 +285,21 @@ class CashManagementController extends Controller
                     $totalOut += $value * $quantity;
                 }
 
-                $drawer->update(['quantity' => $newQuantity]);
+                $drawer[$denominationId]->update(['quantity' => $newQuantity]);
             }
 
+            $net = $totalIn - $totalOut;
+            // amount tetap absolut seperti data lama (kolom unsigned);
+            // arah koreksi disimpan di meta.direction dan
+            // meta.net_adjustment bertanda agar terbaca tanpa mengubah
+            // makna amount lama.
             $transaction->update([
-                'amount' => abs($totalIn - $totalOut),
+                'amount' => abs($net),
                 'meta' => [
                     'total_in' => $totalIn,
                     'total_out' => $totalOut,
-                    'net_adjustment' => $totalIn - $totalOut,
+                    'net_adjustment' => $net,
+                    'direction' => $net > 0 ? 'in' : ($net < 0 ? 'out' : 'none'),
                 ],
             ]);
         });
@@ -168,34 +312,48 @@ class CashManagementController extends Controller
         $validated = $request->validate([
             'transaction_type' => 'required|in:income,expense',
             'description' => 'nullable|string|max:500',
+            'amount' => 'nullable|integer|min:0',
+            'target_amount' => 'nullable|integer|min:0',
             'happened_at' => 'nullable|date',
             'denominations' => 'required|array|min:1',
             'denominations.*.denomination_id' => 'required|exists:cash_denominations,id',
             'denominations.*.quantity' => 'required|integer|min:0',
         ]);
 
+        if ($validated['transaction_type'] === 'expense'
+            && trim((string) ($validated['description'] ?? '')) === '') {
+            throw ValidationException::withMessages([
+                'description' => ['Keterangan pengeluaran kas wajib diisi.'],
+            ]);
+        }
+
         DB::transaction(function () use ($validated, $request) {
+            $rows = $this->mergeDenominationRows($validated['denominations']);
+            $values = $this->denominationValues(array_keys($rows));
+            $total = $this->rowsTotal($rows, $values);
+
+            if ($total <= 0) {
+                throw ValidationException::withMessages([
+                    'denominations' => ['Transaksi kas Rp 0 tidak dicatat. Isi minimal satu pecahan.'],
+                ]);
+            }
+            $target = $validated['target_amount'] ?? $validated['amount'] ?? null;
+            if ($target !== null && (int) $target !== $total) {
+                throw ValidationException::withMessages([
+                    'amount' => ['Hasil pecahan Rp ' . number_format($total, 0, ',', '.') . ' belum sama dengan nominal target Rp ' . number_format((int) $target, 0, ',', '.') . '.'],
+                ]);
+            }
+
             $direction = $validated['transaction_type'] === 'income' ? 'in' : 'out';
-            $total = 0;
-
-            foreach ($validated['denominations'] as $row) {
-                $quantity = (int) $row['quantity'];
-                if ($quantity === 0) {
-                    continue;
+            $drawer = $this->lockDrawerRows(array_keys($rows));
+            if ($direction === 'out') {
+                foreach ($rows as $denominationId => $quantity) {
+                    if ($quantity > (int) ($drawer[$denominationId]->quantity ?? 0)) {
+                        throw ValidationException::withMessages([
+                            'denominations' => ['Stok pecahan Rp ' . number_format($values[$denominationId] ?? 0, 0, ',', '.') . ' tidak mencukupi.'],
+                        ]);
+                    }
                 }
-
-                $denominationId = (int) $row['denomination_id'];
-                $currentQty = (int) CashDrawerDenomination::where('denomination_id', $denominationId)->value('quantity');
-
-                if ($direction === 'out' && $quantity > $currentQty) {
-                    $value = (int) CashDenomination::whereKey($denominationId)->value('value');
-                    throw ValidationException::withMessages([
-                        'denominations' => ["Stok pecahan Rp " . number_format($value, 0, ',', '.') . " tidak mencukupi."],
-                    ]);
-                }
-
-                $value = (int) CashDenomination::whereKey($denominationId)->value('value');
-                $total += $value * $quantity;
             }
 
             $transaction = CashTransaction::create([
@@ -207,39 +365,23 @@ class CashManagementController extends Controller
                 'created_by' => $request->user()->id,
             ]);
 
-            foreach ($validated['denominations'] as $row) {
-                $quantity = (int) $row['quantity'];
-                if ($quantity === 0) {
-                    continue;
-                }
-
-                $denominationId = (int) $row['denomination_id'];
-                $value = (int) CashDenomination::whereKey($denominationId)->value('value');
-
+            foreach ($rows as $denominationId => $quantity) {
                 CashTransactionItem::create([
                     'cash_transaction_id' => $transaction->id,
                     'denomination_id' => $denominationId,
                     'direction' => $direction,
                     'quantity' => $quantity,
-                    'line_total' => $value * $quantity,
+                    'line_total' => $values[$denominationId] * $quantity,
                 ]);
 
-                $drawer = CashDrawerDenomination::firstOrCreate(
-                    ['denomination_id' => $denominationId],
-                    ['quantity' => 0]
-                );
-
-                $newQty = $direction === 'in'
-                    ? ((int) $drawer->quantity + $quantity)
-                    : ((int) $drawer->quantity - $quantity);
-
+                $newQty = (int) $drawer[$denominationId]->quantity
+                    + ($direction === 'in' ? $quantity : -$quantity);
                 if ($newQty < 0) {
                     throw ValidationException::withMessages([
                         'denominations' => ['Stok kas tidak mencukupi untuk transaksi ini.'],
                     ]);
                 }
-
-                $drawer->update(['quantity' => $newQty]);
+                $drawer[$denominationId]->update(['quantity' => $newQty]);
             }
         });
 
@@ -259,62 +401,30 @@ class CashManagementController extends Controller
         ]);
 
         DB::transaction(function () use ($validated, $request) {
-            $cashOutRows = collect($validated['cash_out'])
-                ->map(function ($row) {
-                    $denominationId = (int) $row['denomination_id'];
-                    $quantity = (int) $row['quantity'];
-                    $value = (int) CashDenomination::whereKey($denominationId)->value('value');
-
-                    return [
-                        'denomination_id' => $denominationId,
-                        'quantity' => $quantity,
-                        'value' => $value,
-                        'line_total' => $value * $quantity,
-                    ];
-                })
-                ->filter(fn ($row) => $row['quantity'] > 0)
-                ->values();
-
-            $cashInRows = collect($validated['cash_in'])
-                ->map(function ($row) {
-                    $denominationId = (int) $row['denomination_id'];
-                    $quantity = (int) $row['quantity'];
-                    $value = (int) CashDenomination::whereKey($denominationId)->value('value');
-
-                    return [
-                        'denomination_id' => $denominationId,
-                        'quantity' => $quantity,
-                        'value' => $value,
-                        'line_total' => $value * $quantity,
-                    ];
-                })
-                ->filter(fn ($row) => $row['quantity'] > 0)
-                ->values();
-
-            $totalOut = (int) $cashOutRows->sum('line_total');
-            $totalIn = (int) $cashInRows->sum('line_total');
+            // Baris duplikat digabung dulu agar cek stok dan mutasi
+            // memakai jumlah sebenarnya, bukan per baris.
+            $cashOutRows = $this->mergeDenominationRows($validated['cash_out']);
+            $cashInRows = $this->mergeDenominationRows($validated['cash_in']);
+            $values = $this->denominationValues(array_merge(array_keys($cashOutRows), array_keys($cashInRows)));
+            $totalOut = $this->rowsTotal($cashOutRows, $values);
+            $totalIn = $this->rowsTotal($cashInRows, $values);
 
             if ($totalOut <= 0 || $totalIn <= 0) {
                 throw ValidationException::withMessages([
                     'cash_out' => ['Isi minimal satu pecahan keluar dan satu pecahan masuk.'],
                 ]);
             }
-
             if ($totalOut !== $totalIn) {
                 throw ValidationException::withMessages([
                     'cash_in' => ['Total pecahan keluar dan masuk harus sama agar saldo kas tetap seimbang.'],
                 ]);
             }
 
-            foreach ($cashOutRows as $row) {
-                $drawer = CashDrawerDenomination::firstOrCreate(
-                    ['denomination_id' => $row['denomination_id']],
-                    ['quantity' => 0]
-                );
-
-                if ((int) $drawer->quantity < $row['quantity']) {
+            $drawer = $this->lockDrawerRows(array_merge(array_keys($cashOutRows), array_keys($cashInRows)));
+            foreach ($cashOutRows as $denominationId => $quantity) {
+                if ((int) ($drawer[$denominationId]->quantity ?? 0) < $quantity) {
                     throw ValidationException::withMessages([
-                        'cash_out' => ["Stok pecahan Rp " . number_format($row['value'], 0, ',', '.') . " tidak mencukupi untuk ditukar."],
+                        'cash_out' => ['Stok pecahan Rp ' . number_format($values[$denominationId] ?? 0, 0, ',', '.') . ' tidak mencukupi untuk ditukar.'],
                     ]);
                 }
             }
@@ -328,39 +438,38 @@ class CashManagementController extends Controller
                     'total_in' => $totalIn,
                     'total_out' => $totalOut,
                     'net_adjustment' => 0,
+                    'direction' => 'none',
                     'exchange' => true,
                 ],
                 'happened_at' => now(),
                 'created_by' => $request->user()->id,
             ]);
 
-            foreach ($cashOutRows as $row) {
+            foreach ($cashOutRows as $denominationId => $quantity) {
                 CashTransactionItem::create([
                     'cash_transaction_id' => $transaction->id,
-                    'denomination_id' => $row['denomination_id'],
+                    'denomination_id' => $denominationId,
                     'direction' => 'out',
-                    'quantity' => $row['quantity'],
-                    'line_total' => $row['line_total'],
+                    'quantity' => $quantity,
+                    'line_total' => $values[$denominationId] * $quantity,
                 ]);
-
-                $drawer = CashDrawerDenomination::where('denomination_id', $row['denomination_id'])->first();
-                $drawer->update(['quantity' => (int) $drawer->quantity - $row['quantity']]);
+                $drawer[$denominationId]->update([
+                    'quantity' => (int) $drawer[$denominationId]->quantity - $quantity,
+                ]);
             }
 
-            foreach ($cashInRows as $row) {
+            foreach ($cashInRows as $denominationId => $quantity) {
                 CashTransactionItem::create([
                     'cash_transaction_id' => $transaction->id,
-                    'denomination_id' => $row['denomination_id'],
+                    'denomination_id' => $denominationId,
                     'direction' => 'in',
-                    'quantity' => $row['quantity'],
-                    'line_total' => $row['line_total'],
+                    'quantity' => $quantity,
+                    'line_total' => $values[$denominationId] * $quantity,
                 ]);
-
-                $drawer = CashDrawerDenomination::firstOrCreate(
-                    ['denomination_id' => $row['denomination_id']],
-                    ['quantity' => 0]
-                );
-                $drawer->update(['quantity' => (int) $drawer->quantity + $row['quantity']]);
+                $drawer[$denominationId]->refresh();
+                $drawer[$denominationId]->update([
+                    'quantity' => (int) $drawer[$denominationId]->quantity + $quantity,
+                ]);
             }
         });
 
@@ -462,144 +571,72 @@ class CashManagementController extends Controller
             'received' => 'required|array|min:1',
             'received.*.denomination_id' => 'required|exists:cash_denominations,id',
             'received.*.quantity' => 'required|integer|min:0',
+            'payable_type' => 'nullable|string|max:50',
+            'payable_id' => 'nullable|integer|min:1',
+            'service_order_id' => 'nullable|integer|min:1',
+            'part_sale_id' => 'nullable|integer|min:1',
+            'part_purchase_id' => 'nullable|integer|min:1',
+            'idempotency_key' => 'nullable|string|max:100',
         ]);
 
-        $receivedRows = collect($validated['received'])
-            ->map(function ($row) {
-                $denominationId = (int) $row['denomination_id'];
-                $quantity = (int) $row['quantity'];
-                $value = (int) CashDenomination::whereKey($denominationId)->value('value');
+        // Settle tanpa transaksi terikat adalah uang yatim: masuk laci
+        // tanpa tagihan yang berkurang. Endpoint dipertahankan, tetapi
+        // hanya untuk pembayaran yang terikat order/penjualan/pembelian.
+        $payable = null;
+        $direction = 'in';
+        $typeMap = [
+            'service_order' => [\App\Models\ServiceOrder::class, 'in'],
+            'service-orders' => [\App\Models\ServiceOrder::class, 'in'],
+            'part_sale' => [\App\Models\PartSale::class, 'in'],
+            'part-sales' => [\App\Models\PartSale::class, 'in'],
+            'part_purchase' => [\App\Models\PartPurchase::class, 'out'],
+            'part-purchases' => [\App\Models\PartPurchase::class, 'out'],
+        ];
+        if (!empty($validated['payable_type']) && !empty($validated['payable_id'])) {
+            $mapped = $typeMap[strtolower($validated['payable_type'])] ?? null;
+            if ($mapped !== null) {
+                [$class, $direction] = $mapped;
+                $payable = $class::find($validated['payable_id']);
+            }
+        } elseif (!empty($validated['service_order_id'])) {
+            $payable = \App\Models\ServiceOrder::find($validated['service_order_id']);
+        } elseif (!empty($validated['part_sale_id'])) {
+            $payable = \App\Models\PartSale::find($validated['part_sale_id']);
+        } elseif (!empty($validated['part_purchase_id'])) {
+            $payable = \App\Models\PartPurchase::find($validated['part_purchase_id']);
+            $direction = 'out';
+        }
 
-                return [
-                    'denomination_id' => $denominationId,
-                    'quantity' => $quantity,
-                    'value' => $value,
-                    'line_total' => $value * $quantity,
-                ];
-            })
-            ->filter(fn ($row) => $row['quantity'] > 0)
-            ->values();
-
-        $receivedTotal = (int) $receivedRows->sum('line_total');
-        $totalDue = (int) $validated['total_due'];
-
-        if ($receivedTotal < $totalDue) {
+        if ($payable === null) {
             return response()->json([
                 'success' => false,
-                'message' => 'Nominal uang diterima lebih kecil dari total tagihan.',
+                'message' => 'Pencatatan cash tanpa transaksi terikat tidak diterima lagi karena uang masuk laci tanpa mengurangi tagihan. Catat pembayaran dari halaman order service, penjualan, atau pembelian terkait.',
             ], 422);
         }
 
-        $changeAmount = $receivedTotal - $totalDue;
-
-        DB::transaction(function () use ($request, $receivedRows, $receivedTotal, $totalDue, $changeAmount, $validated, $service) {
-            $availableByValue = CashDrawerDenomination::query()
-                ->join('cash_denominations', 'cash_drawer_denominations.denomination_id', '=', 'cash_denominations.id')
-                ->selectRaw('cash_denominations.value as value, cash_drawer_denominations.quantity as quantity')
-                ->get()
-                ->mapWithKeys(function ($row) {
-                    return [(int) $row->value => (int) $row->quantity];
-                })
-                ->toArray();
-
-            foreach ($receivedRows as $item) {
-                $availableByValue[$item['value']] = (int) ($availableByValue[$item['value']] ?? 0) + (int) $item['quantity'];
-            }
-
-            $suggestion = $service->suggest($changeAmount, $availableByValue);
-            if (!$suggestion['exact']) {
-                throw ValidationException::withMessages([
-                    'received' => ['Stok kas tidak cukup untuk memberikan kembalian pas.'],
-                ]);
-            }
-
-            $valueToId = CashDenomination::query()
-                ->pluck('id', 'value')
-                ->map(fn ($id) => (int) $id)
-                ->toArray();
-
-            $receivedTransaction = CashTransaction::create([
-                'transaction_type' => 'income',
-                'amount' => $receivedTotal,
-                'source' => 'cash-sale-received',
-                'description' => $validated['description'] ?? 'Pembayaran cash pelanggan',
-                'meta' => [
-                    'total_due' => $totalDue,
-                    'received_total' => $receivedTotal,
-                ],
-                'happened_at' => now(),
-                'created_by' => $request->user()->id,
-            ]);
-
-            foreach ($receivedRows as $row) {
-                CashTransactionItem::create([
-                    'cash_transaction_id' => $receivedTransaction->id,
-                    'denomination_id' => $row['denomination_id'],
-                    'direction' => 'in',
-                    'quantity' => $row['quantity'],
-                    'line_total' => $row['line_total'],
-                ]);
-
-                $drawer = CashDrawerDenomination::firstOrCreate(
-                    ['denomination_id' => $row['denomination_id']],
-                    ['quantity' => 0]
-                );
-                $drawer->update(['quantity' => (int) $drawer->quantity + (int) $row['quantity']]);
-            }
-
-            if ($changeAmount > 0) {
-                $changeTransaction = CashTransaction::create([
-                    'transaction_type' => 'change_given',
-                    'amount' => $changeAmount,
-                    'source' => 'cash-sale-change',
-                    'description' => 'Kembalian transaksi cash pelanggan',
-                    'meta' => [
-                        'total_due' => $totalDue,
-                        'received_total' => $receivedTotal,
-                    ],
-                    'happened_at' => now(),
-                    'created_by' => $request->user()->id,
-                ]);
-
-                foreach ($suggestion['items'] as $item) {
-                    $value = (int) $item['value'];
-                    $qty = (int) $item['quantity'];
-                    $denominationId = (int) ($valueToId[$value] ?? 0);
-                    if ($denominationId <= 0 || $qty <= 0) {
-                        continue;
-                    }
-
-                    CashTransactionItem::create([
-                        'cash_transaction_id' => $changeTransaction->id,
-                        'denomination_id' => $denominationId,
-                        'direction' => 'out',
-                        'quantity' => $qty,
-                        'line_total' => $value * $qty,
-                    ]);
-
-                    $drawer = CashDrawerDenomination::firstOrCreate(
-                        ['denomination_id' => $denominationId],
-                        ['quantity' => 0]
-                    );
-
-                    $newQty = (int) $drawer->quantity - $qty;
-                    if ($newQty < 0) {
-                        throw ValidationException::withMessages([
-                            'received' => ['Stok kas tidak mencukupi untuk pecahan kembalian.'],
-                        ]);
-                    }
-
-                    $drawer->update(['quantity' => $newQty]);
-                }
-            }
-        });
+        try {
+            $record = app(\App\Services\PaymentRecordingService::class)->record($payable, [
+                'payment_method' => 'cash',
+                'applied_amount' => (int) $validated['total_due'],
+                'received_denominations' => $validated['received'],
+                'given_denominations' => $validated['received'],
+                'payment_meta' => ['description' => $validated['description'] ?? null],
+            ], $direction, (int) $request->user()->id, $validated['idempotency_key'] ?? null);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => collect($e->errors())->flatten()->first() ?: 'Pembayaran cash gagal dicatat.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
 
         return response()->json([
             'success' => true,
             'message' => 'Pembayaran cash dan kembalian berhasil dicatat.',
-            'net_cash_in' => $totalDue,
-            'received_total' => $receivedTotal,
-            'change_amount' => $changeAmount,
+            'net_cash_in' => $direction === 'in' ? (int) $record->applied_amount : -(int) $record->applied_amount,
+            'received_total' => (int) $record->cash_received,
+            'change_amount' => (int) $record->change_amount,
+            'payment_record_id' => $record->id,
         ]);
     }
 }

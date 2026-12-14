@@ -3,8 +3,9 @@ import { Head, router } from "@inertiajs/react";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
+import { formatCurrency } from "@/Utils/format";
 
-export default function PartsInventoryReport({ parts, filters, summary }) {
+export default function PartsInventoryReport({ parts = [], filters = {}, summary = {} }) {
     useRealtimeReportHistoryReload();
     const [selectedStatus, setSelectedStatus] = useState(filters.status);
 
@@ -26,7 +27,7 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                         Laporan Inventori Sparepart
                     </h1>
                     <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                        Analisis stok dan nilai inventori sparepart.
+                        Nilai stok memakai harga jual saat ini. Angka ini bukan saldo kas, bukan pendapatan, dan bukan laba.
                     </p>
                 </div>
 
@@ -46,10 +47,10 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                     <Card>
                         <CardBody>
                             <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Total Nilai Stok
+                                Nilai Stok (Harga Jual)
                             </p>
                             <p className="text-2xl font-bold">
-                                Rp {summary.total_stock_value.toLocaleString("id-ID")}
+                                {formatCurrency(summary.total_stock_value)}
                             </p>
                         </CardBody>
                     </Card>
@@ -159,13 +160,11 @@ export default function PartsInventoryReport({ parts, filters, summary }) {
                                                 </td>
                                                 <td className="py-3 px-4 text-right">
                                                     Rp{" "}
-                                                    {(part.price || 0).toLocaleString("id-ID")}
+                                                    {formatCurrency(part.price)}
                                                 </td>
                                                 <td className="py-3 px-4 text-right font-semibold">
                                                     Rp{" "}
-                                                    {(part.stock_value || 0).toLocaleString(
-                                                        "id-ID"
-                                                    )}
+                                                    {formatCurrency(part.stock_value)}
                                                 </td>
                                                 <td className="py-3 px-4 text-center">
                                                     {part.status === "low" ? (

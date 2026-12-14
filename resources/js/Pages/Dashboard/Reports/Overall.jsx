@@ -4,6 +4,7 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { IconChartInfographic, IconDownload, IconFilter } from "@tabler/icons-react";
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 import { formatCurrency } from '@/Utils/format';
+import { toDisplayDateTime } from '@/Utils/datetime';
 
 
 const sourceLabel = {
@@ -93,7 +94,21 @@ const formatDateId = (value) =>
         ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T00:00:00`))
         : "-";
 
-export default function OverallReport({ summary, filters, transactions, statusOptions = [], statusSummary = [] }) {
+export default function OverallReport({ summary = {}, filters = {}, transactions, statusOptions = [], statusSummary = [] }) {
+    // Tahan props lama/baru: kartu terperinci hanya tampil bila backend
+    // mengirimnya. Saldo berjalan di tabel adalah saldo buku, bukan laci.
+    const totalOf = (value) => (value && typeof value === "object" ? value.total : value);
+    const financeCards = [
+        ["Penerimaan Tunai", summary.penerimaan_tunai ?? summary.cash_received, "Porsi tunai diterima per tanggal terima, termasuk DP, neto sesudah kembalian."],
+        ["Penerimaan Non-Tunai", summary.penerimaan_non_tunai ?? summary.non_cash_received, "QRIS, transfer, dan EDC per tanggal terima, termasuk DP."],
+        ["Kembalian", summary.kembalian, "Kembalian cash tercatat terpisah dari penerimaan."],
+        ["Saldo Laci Fisik", summary.saldo_laci_fisik ?? summary.drawer_balance, "Uang tunai di laci saat ini dari jumlah tiap pecahan."],
+        ["Tertunggak", totalOf(summary.tertunggak ?? summary.outstanding), "Sisa order siap/selesai dan penjualan part siap diserahkan/selesai."],
+        ["Uang Muka", totalOf(summary.uang_muka ?? summary.down_payment), "Pembayaran pekerjaan/barang belum diserahkan, terpisah dari pendapatan."],
+        ["Utang Supplier", totalOf(summary.utang_supplier ?? summary.supplier_debt), "Sisa pembelian part diterima yang belum lunas."],
+        ["Penerimaan Lama Tak Terperinci", totalOf(summary.penerimaan_lama_tak_terperinci), "Data lama tanpa rincian metode/tanggal; tidak masuk penerimaan periode."],
+        ["Laba", summary.laba ?? summary.profit ?? summary.total_profit, "Laba FIFO transaksi selesai/diserahkan."],
+    ].filter(([, value]) => value !== undefined && value !== null);
     useRealtimeReportHistoryReload();
     const startDateInputRef = useRef(null);
     const [savedFilterActive, setSavedFilterActive] = useState(false);
@@ -250,7 +265,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">Laporan Keseluruhan</h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Ringkasan performa bengkel dan detail transaksi gabungan.
+                            Pendapatan dihitung saat transaksi selesai/diserahkan, bukan saat uang diterima. Penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Saldo berjalan adalah saldo buku, bukan saldo laci fisik. Data lama tanpa rincian metode ditandai tidak terperinci.
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -467,13 +482,13 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Pendapatan Servis</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Pendapatan Servis Selesai</p>
                             <p className="text-xl font-bold">{formatCurrency(summary.service_revenue)}</p>
                         </CardBody>
                     </Card>
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Pendapatan Sparepart</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Pendapatan Sparepart Diserahkan</p>
                             <p className="text-xl font-bold">{formatCurrency(summary.part_revenue)}</p>
                         </CardBody>
                     </Card>
@@ -494,25 +509,39 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Kas Masuk</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Uang Masuk (Buku)</p>
                             <p className="text-xl font-bold text-success-700 dark:text-success-300">{formatCurrency(summary.cash_in)}</p>
                         </CardBody>
                     </Card>
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Kas Keluar</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Uang Keluar (Buku)</p>
                             <p className="text-xl font-bold text-danger-600 dark:text-danger-300">{formatCurrency(summary.cash_out)}</p>
                         </CardBody>
                     </Card>
                     <Card>
                         <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Arus Kas Bersih</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">Neto Buku Periode Ini</p>
                             <p className={`text-xl font-bold ${summary.net_cash_flow >= 0 ? "text-primary-600 dark:text-primary-300" : "text-danger-600 dark:text-danger-300"}`}>
                                 {formatCurrency(summary.net_cash_flow)}
                             </p>
                         </CardBody>
                     </Card>
                 </div>
+
+                {financeCards.length > 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {financeCards.map(([label, value, hint]) => (
+                            <Card key={label}>
+                                <CardBody>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
+                                    <p className="mt-1 text-xl font-bold tabular-nums">{formatCurrency(value)}</p>
+                                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{hint}</p>
+                                </CardBody>
+                            </Card>
+                        ))}
+                    </div>
+                )}
 
                 <Card>
                     <CardHeader>
@@ -530,7 +559,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                         <th scope="col" className="text-center py-3 px-3 font-semibold">Arus</th>
                                         <th scope="col" className="text-right py-3 px-3 font-semibold">Nominal</th>
                                         <th scope="col" className="text-left py-3 px-3 font-semibold">Status</th>
-                                        <th scope="col" className="text-right py-3 px-3 font-semibold">Saldo Berjalan</th>
+                                        <th scope="col" className="text-right py-3 px-3 font-semibold">Saldo Buku Berjalan</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -543,7 +572,7 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                     ) : (
                                         transactionData.map((item) => (
                                             <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                                <td className="py-3 px-3 whitespace-nowrap">{item.date || "-"}</td>
+                                                <td className="py-3 px-3 whitespace-nowrap">{item.date ? toDisplayDateTime(item.date) : "-"}</td>
                                                 <td className="py-3 px-3">
                                                     <span
                                                         title={sourceLabel[item.source] || item.source}
@@ -552,7 +581,14 @@ export default function OverallReport({ summary, filters, transactions, statusOp
                                                         {sourceLabel[item.source] || item.source}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 px-3 font-medium">{item.reference || "-"}</td>
+                                                <td className="py-3 px-3 font-medium">
+                                                    {item.reference || "-"}
+                                                    {(item.is_legacy || item.detailed === false || item.payment_detail_missing) && (
+                                                        <span className="ml-2 inline-flex rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                                            Data lama, tidak terperinci
+                                                        </span>
+                                                    )}
+                                                </td>
                                                 <td className="py-3 px-3">{item.description || "-"}</td>
                                                 <td className="py-3 px-3 text-center">
                                                     <span className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${flowBadgeClass[item.flow] || flowBadgeClass.neutral}`}>

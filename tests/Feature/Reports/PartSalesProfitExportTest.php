@@ -52,11 +52,12 @@ class PartSalesProfitExportTest extends TestCase
             'Total Revenue',
             'Profit',
             'Margin %',
+            'Modal Tercatat',
         ], $rows[0]);
         $this->assertSame('INV-100', $rows[1][1]);
-        $this->assertSame(['2', '100', '150', '200', '300', '100', '33.33'], array_slice($rows[1], 4));
+        $this->assertSame(['2', '100', '150', '200', '300', '100', '33.33', 'Ya'], array_slice($rows[1], 4));
         $this->assertSame('INV-200', $rows[2][1]);
-        $this->assertSame(['Totals', '', '', '', '', '', '', '400', '600', '200', ''], $rows[3]);
+        $this->assertSame(['Totals', '', '', '', '', '', '', '400', '600', '200', '', ''], $rows[3]);
     }
 
     #[Test]
@@ -150,6 +151,9 @@ class PartSalesProfitExportTest extends TestCase
         ]);
         $saleId = DB::table('part_sales')->insertGetId([
             'sale_number' => $invoice,
+            'status' => 'completed',
+            'subtotal' => $sellingPrice * $quantity,
+            'grand_total' => $sellingPrice * $quantity,
             'sale_date' => $createdAt->toDateString(),
             'created_at' => $createdAt,
             'updated_at' => $createdAt,

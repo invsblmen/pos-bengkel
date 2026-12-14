@@ -3,8 +3,9 @@ import { Head, router } from "@inertiajs/react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { IconDownload } from "@tabler/icons-react";
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
+import { formatCurrency } from "@/Utils/format";
 
-export default function MechanicPayroll({ mechanics, filters, summary }) {
+export default function MechanicPayroll({ mechanics = [], filters = {}, summary = {} }) {
     useRealtimeReportHistoryReload();
 
     const [formData, setFormData] = useState({
@@ -39,7 +40,7 @@ export default function MechanicPayroll({ mechanics, filters, summary }) {
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">Laporan Gaji Mekanik</h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Perhitungan gaji estimasi dari jam kerja layanan dan insentif layanan.
+                            Gaji dari snapshot tarif dan insentif saat order selesai, bukan tarif yang berubah belakangan. Data lama tanpa snapshot memakai tarif saat ini dan harus dibaca sebagai estimasi.
                         </p>
                     </div>
                     <button
@@ -87,9 +88,9 @@ export default function MechanicPayroll({ mechanics, filters, summary }) {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Mekanik</p><p className="text-2xl font-bold">{summary.total_mechanics}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Gaji Pokok</p><p className="text-2xl font-bold tabular-nums">Rp {(summary.total_base_salary || 0).toLocaleString("id-ID")}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Insentif</p><p className="text-2xl font-bold tabular-nums">Rp {(summary.total_incentive || 0).toLocaleString("id-ID")}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Gaji Bersih</p><p className="text-2xl font-bold tabular-nums">Rp {(summary.total_take_home_pay || 0).toLocaleString("id-ID")}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Gaji Pokok</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_base_salary)}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Insentif</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_incentive)}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Gaji Bersih</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_take_home_pay)}</p></CardBody></Card>
                 </div>
 
                 <Card>
@@ -118,10 +119,10 @@ export default function MechanicPayroll({ mechanics, filters, summary }) {
                                             <td className="py-3 px-4">{mechanic.employee_number || "-"}</td>
                                             <td className="py-3 px-4 text-center">{mechanic.total_orders}</td>
                                             <td className="py-3 px-4 text-center">{mechanic.estimated_work_minutes}</td>
-                                            <td className="py-3 px-4 text-right">Rp {(mechanic.hourly_rate || 0).toLocaleString("id-ID")}</td>
-                                            <td className="py-3 px-4 text-right">Rp {(mechanic.base_salary || 0).toLocaleString("id-ID")}</td>
-                                            <td className="py-3 px-4 text-right text-success-700 dark:text-success-300 font-semibold">Rp {(mechanic.incentive_amount || 0).toLocaleString("id-ID")}</td>
-                                            <td className="py-3 px-4 text-right font-bold">Rp {(mechanic.take_home_pay || 0).toLocaleString("id-ID")}</td>
+                                            <td className="py-3 px-4 text-right">{formatCurrency(mechanic.hourly_rate)}</td>
+                                            <td className="py-3 px-4 text-right">{formatCurrency(mechanic.base_salary)}</td>
+                                            <td className="py-3 px-4 text-right text-success-700 dark:text-success-300 font-semibold">{formatCurrency(mechanic.incentive_amount)}</td>
+                                            <td className="py-3 px-4 text-right font-bold">{formatCurrency(mechanic.take_home_pay)}</td>
                                         </tr>
                                     )) : (
                                         <tr>

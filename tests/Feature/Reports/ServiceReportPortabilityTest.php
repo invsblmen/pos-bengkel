@@ -41,8 +41,8 @@ class ServiceReportPortabilityTest extends TestCase
             'updated_at' => '2026-04-01 08:00:00',
         ]);
 
-        // Dibuat di luar rentang laporan, tetapi payment_received_at di
-        // dalam rentang: membuktikan ekspresi payment_meta yang dipakai.
+        // Selesai di dalam rentang laporan; paid_amount tanpa
+        // payment_records adalah penerimaan lama tak terperinci.
         DB::table('service_orders')->insert([
             'order_number' => 'SO-TEST-001',
             'customer_id' => $customerId,
@@ -51,11 +51,12 @@ class ServiceReportPortabilityTest extends TestCase
             'payment_status' => 'paid',
             'paid_amount' => 150000,
             'total' => 150000,
+            'grand_total' => 150000,
             'labor_cost' => 100000,
             'material_cost' => 50000,
-            'payment_meta' => json_encode(['payment_received_at' => '2026-04-10T09:30:00.000000Z']),
+            'actual_finish_at' => '2026-04-10 09:30:00',
             'created_at' => '2026-03-01 08:00:00',
-            'updated_at' => '2026-03-01 08:00:00',
+            'updated_at' => '2026-04-10 09:30:00',
         ]);
 
         DB::table('cash_transactions')->insert([
@@ -70,7 +71,7 @@ class ServiceReportPortabilityTest extends TestCase
     }
 
     #[Test]
-    public function overall_report_runs_and_uses_payment_received_at(): void
+    public function overall_report_runs_and_separates_legacy_receipts(): void
     {
         $this->actingAs($this->authorizedUser)
             ->get(route('reports.overall.index', [
@@ -81,10 +82,12 @@ class ServiceReportPortabilityTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard/Reports/Overall')
                 ->where('summary.service_revenue', 150000)
+                ->where('summary.pendapatan', 150000)
+                ->where('summary.penerimaan_tunai', 0)
+                ->where('summary.penerimaan_lama_tak_terperinci.total_masuk', 150000)
                 ->where('summary.cash_in', 50000)
-                ->where('summary.transaction_count', 2)
+                ->where('summary.transaction_count', 1)
                 ->where('transactions.data.0.reference', 'CASH-000001')
-                ->where('transactions.data.1.description', 'Budi Santoso | B 1234 CD')
             );
     }
 
@@ -96,9 +99,12 @@ class ServiceReportPortabilityTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard/Reports/DailyFinance')
-                ->where('summary.money_in', 200000)
+                ->where('summary.pendapatan', 150000)
+                ->where('summary.penerimaan_tunai', 0)
+                ->where('summary.money_in', 50000)
                 ->where('summary.money_out', 0)
-                ->where('summary.transaction_count', 2)
+                ->where('summary.saldo_buku_penerimaan_akhir', 50000)
+                ->where('summary.transaction_count', 1)
             );
     }
 

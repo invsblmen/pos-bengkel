@@ -120,6 +120,9 @@ class PartSalesProfitBySupplierTest extends TestCase
         ]);
         $saleId = DB::table('part_sales')->insertGetId([
             'sale_number' => $invoice,
+            'status' => 'completed',
+            'subtotal' => $sellingPrice * $quantity,
+            'grand_total' => $sellingPrice * $quantity,
             'sale_date' => $createdAt->toDateString(),
             'created_at' => $createdAt,
             'updated_at' => $createdAt,

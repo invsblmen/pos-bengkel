@@ -8,9 +8,6 @@ use App\Events\ServiceOrderDeleted;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessProfile;
 use App\Models\CashDenomination;
-use App\Models\CashDrawerDenomination;
-use App\Models\CashTransaction;
-use App\Models\CashTransactionItem;
 use App\Models\Mechanic;
 use App\Models\WarrantyRegistration;
 use App\Models\ServiceOrder;
@@ -18,6 +15,7 @@ use App\Models\ServiceOrderDetail;
 use App\Models\ServiceOrderStatusHistory;
 use App\Models\Voucher;
 use App\Services\CashChangeSuggestionService;
+use App\Services\PaymentRecordingService;
 use App\Services\DiscountTaxService;
 use App\Services\FIFOCostingService;
 use App\Services\VoucherService;
@@ -40,6 +38,11 @@ class ServiceOrderController extends Controller
 {
     use DispatchesBroadcastSafely;
     use RespondsWithJsonOrRedirect;
+
+    private function payments(): PaymentRecordingService
+    {
+        return app(PaymentRecordingService::class);
+    }
 
     public function __construct(
         private WarrantyRegistrationService $warrantyRegistrationService,
@@ -198,8 +201,8 @@ class ServiceOrderController extends Controller
             ->get(['id', 'vehicle_id', 'status', 'order_number']);
 
         return inertia('Dashboard/ServiceOrders/Create', [
-            'customers' => \App\Models\Customer::with('vehicles')->get(),
-            'vehicles' => \App\Models\Vehicle::with('customer')->get(),
+            'customers' => \App\Models\Customer::with('vehicles.vehicleType:id,brand,model,variant')->get(),
+            'vehicles' => \App\Models\Vehicle::with(['customer', 'vehicleType:id,brand,model,variant'])->get(),
             'mechanics' => \App\Models\Mechanic::all(),
             'tags' => \App\Models\Tag::all(),
             'partCategories' => \App\Models\PartCategory::query()->orderBy('name')->get(['id', 'name']),
@@ -278,8 +281,8 @@ class ServiceOrderController extends Controller
 
         return inertia('Dashboard/ServiceOrders/Edit', [
             'order' => $order,
-            'customers' => \App\Models\Customer::with('vehicles')->get(),
-            'vehicles' => \App\Models\Vehicle::with('customer')->get(),
+            'customers' => \App\Models\Customer::with('vehicles.vehicleType:id,brand,model,variant')->get(),
+            'vehicles' => \App\Models\Vehicle::with(['customer', 'vehicleType:id,brand,model,variant'])->get(),
             'mechanics' => \App\Models\Mechanic::all(),
             'tags' => \App\Models\Tag::all(),
             'partCategories' => \App\Models\PartCategory::query()->orderBy('name')->get(['id', 'name']),
@@ -385,7 +388,8 @@ class ServiceOrderController extends Controller
             'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
             'payment_meta' => 'nullable|array',
-            'transfer_destination' => 'nullable|in:qris,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+            'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+            'idempotency_key' => 'nullable|string|max:100',
             'tags' => 'nullable|array',
             'tags.*' => 'integer|exists:tags,id',
             'items' => 'required|array|min:1',
@@ -408,6 +412,8 @@ class ServiceOrderController extends Controller
         Log::debug('Service Order Store - Request items', ['items' => $request->items]);
 
         $this->validateDiscountBounds($request);
+        $this->validateVehicleHasNoActiveOrder($request->vehicle_id);
+        $this->validateOdometerNotBelowPrevious($request->vehicle_id, $request->odometer_km);
 
         $submissionToken = (string) $request->input('submission_token');
         $userId = Auth::id() ?? 0;
@@ -424,10 +430,10 @@ class ServiceOrderController extends Controller
         }
 
         try {
-
+            return DB::transaction(function () use ($request, $resultKey) {
             $orderNumber = 'SO-' . strtoupper(Str::random(8));
             $appliedAmount = (int) ($request->input('applied_amount') ?? $request->paid_amount ?? 0);
-            $paymentMeta = $this->normalizePaymentMeta($request->payment_meta, $appliedAmount);
+            $paymentMeta = is_array($request->payment_meta) ? $request->payment_meta : [];
 
             $order = ServiceOrder::create([
                 'order_number' => $orderNumber,
@@ -444,9 +450,13 @@ class ServiceOrderController extends Controller
                 'next_service_km' => $request->next_service_km,
                 'next_service_date' => $request->next_service_date,
                 'payment_method' => $request->payment_method ?? 'cash',
-                'paid_amount' => $appliedAmount,
+                // Dibayar dicatat PaymentRecordingService sesudah total
+                // final diketahui, agar DP masuk buku dan laci.
+                'paid_amount' => 0,
                 'transfer_destination' => $request->transfer_destination ?? null,
-                'payment_meta' => $paymentMeta,
+                // Meta pembayaran diterapkan service sesudah total
+                // final agar pembulatan manual tercatat di buku.
+                'payment_meta' => null,
                 'total' => 0,
                 'discount_type' => $request->discount_type ?? 'none',
                 'discount_value' => $request->discount_value ?? 0,
@@ -467,18 +477,6 @@ class ServiceOrderController extends Controller
                 $order->tags()->sync($request->tags);
             }
 
-            // Validate odometer progression against previous records
-            if ($order->vehicle_id && $order->odometer_km !== null) {
-                $prevOrderKm = ServiceOrder::where('vehicle_id', $order->vehicle_id)
-                    ->whereNotNull('odometer_km')
-                    ->where('id', '!=', $order->id)
-                    ->max('odometer_km');
-                if ($prevOrderKm && $order->odometer_km < $prevOrderKm) {
-                    $order->delete();
-                    throw ValidationException::withMessages(['odometer_km' => 'Odometer tidak boleh kurang dari km sebelumnya (' . number_format($prevOrderKm, 0, ',', '.') . ' km).']);
-                }
-            }
-
             $this->calculateServiceOrderCosts($order, $request->items);
             $this->applyVoucherToServiceOrder($order, $request->voucher_code);
 
@@ -488,6 +486,13 @@ class ServiceOrderController extends Controller
                 $this->syncWarrantyRegistrationsForFinalizedOrder($order);
             }
 
+            $this->payments()->syncCumulative($order, $appliedAmount, [
+                'payment_method' => $request->payment_method ?? 'cash',
+                'transfer_destination' => $request->transfer_destination,
+                'payment_meta' => $paymentMeta,
+                'previous_payment_meta' => [],
+            ], 'in', Auth::id());
+
             $this->dispatchBroadcastSafely(
                 fn () => ServiceOrderCreated::dispatch($order->load(['customer', 'vehicle', 'mechanic', 'details.service', 'details.part'])->toArray()),
                 'ServiceOrderCreated'
@@ -496,6 +501,7 @@ class ServiceOrderController extends Controller
             Cache::put($resultKey, $order->id, now()->addMinutes(10));
 
             return $this->jsonOrRedirect('service-orders.index', [], 'Service order created.', $order->load(['customer', 'vehicle', 'mechanic', 'details.service', 'details.part'])->toArray());
+            });
         } finally {
             Cache::forget($processingKey);
         }
@@ -522,6 +528,8 @@ class ServiceOrderController extends Controller
             ->first();
 
         if ($vehicle) {
+            $this->validateVehicleHasNoActiveOrder($vehicle->id);
+            $this->validateOdometerNotBelowPrevious($vehicle->id, $validated['odometer_km']);
             $customer = $vehicle->customer;
             if ($customer) {
                 $customer->update([
@@ -615,7 +623,8 @@ class ServiceOrderController extends Controller
             'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
             'payment_meta' => 'nullable|array',
-            'transfer_destination' => 'nullable|in:qris,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+            'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+            'idempotency_key' => 'nullable|string|max:100',
             'tags' => 'nullable|array',
             'tags.*' => 'integer|exists:tags,id',
             'items' => 'required|array|min:1',
@@ -638,14 +647,17 @@ class ServiceOrderController extends Controller
         $this->validateDiscountBounds($request);
 
         $order = ServiceOrder::findOrFail($id);
+        if ((int) $request->vehicle_id !== (int) $order->vehicle_id) {
+            $this->validateVehicleHasNoActiveOrder($request->vehicle_id, (int) $order->id);
+        }
+        if ($request->odometer_km !== null) {
+            $this->validateOdometerNotBelowPrevious($request->vehicle_id, $request->odometer_km, (int) $order->id);
+        }
+        return DB::transaction(function () use ($request, $order) {
+        $previousPaymentMeta = is_array($order->payment_meta) ? $order->payment_meta : [];
         $this->voucherService->clearUsageBySource(ServiceOrder::class, (int) $order->id);
         $appliedAmount = (int) ($request->input('applied_amount') ?? $request->paid_amount ?? $order->paid_amount ?? 0);
-
-        $paymentMeta = $this->normalizePaymentMeta(
-            $request->payment_meta ?? null,
-            $appliedAmount,
-            $order->payment_meta ?? null
-        );
+        $paymentMeta = is_array($request->payment_meta) ? $request->payment_meta : $previousPaymentMeta;
 
         $order->update([
             'customer_id' => $request->customer_id,
@@ -660,7 +672,10 @@ class ServiceOrderController extends Controller
             'next_service_km' => $request->next_service_km,
             'next_service_date' => $request->next_service_date,
             'payment_method' => $request->payment_method ?? $order->payment_method ?? 'cash',
-            'paid_amount' => $appliedAmount,
+            // Target kumulatif diterapkan PaymentRecordingService
+            // sesudah total final; header sementara mempertahankan
+            // dibayar lama agar selisihnya terbaca.
+            'paid_amount' => (int) $order->paid_amount,
             'transfer_destination' => $request->transfer_destination ?? $order->transfer_destination ?? null,
             'payment_meta' => $paymentMeta,
             'discount_type' => $request->discount_type ?? 'none',
@@ -677,17 +692,6 @@ class ServiceOrderController extends Controller
             $order->tags()->sync($request->tags);
         } else {
             $order->tags()->detach();
-        }
-
-        // Validate odometer progression
-        if ($order->vehicle_id && $order->odometer_km !== null) {
-            $prevOrderKm = ServiceOrder::where('vehicle_id', $order->vehicle_id)
-                ->whereNotNull('odometer_km')
-                ->where('id', '!=', $order->id)
-                ->max('odometer_km');
-            if ($prevOrderKm && $order->odometer_km < $prevOrderKm) {
-                throw ValidationException::withMessages(['odometer_km' => 'Odometer tidak boleh kurang dari km sebelumnya (' . number_format($prevOrderKm, 0, ',', '.') . ' km).']);
-            }
         }
 
         // Delete old items and create new ones
@@ -711,24 +715,22 @@ class ServiceOrderController extends Controller
             $this->syncWarrantyRegistrationsForFinalizedOrder($order);
         }
 
+        $this->payments()->syncCumulative($order, $appliedAmount, [
+            'payment_method' => $request->payment_method ?? $order->payment_method ?? 'cash',
+            'transfer_destination' => $request->transfer_destination ?? $order->transfer_destination,
+            'payment_meta' => $paymentMeta,
+            'previous_payment_meta' => $previousPaymentMeta,
+        ], 'in', Auth::id());
+
         $this->dispatchBroadcastSafely(
             fn () => ServiceOrderUpdated::dispatch($order->load(['customer', 'vehicle', 'mechanic', 'details.service', 'details.part'])->toArray()),
             'ServiceOrderUpdated'
         );
 
         return $this->jsonOrRedirect('service-orders.show', [$order->id], 'Service order updated.', $order->load(['customer', 'vehicle', 'mechanic', 'details.service', 'details.part'])->toArray());
+        });
     }
 
-    private function normalizePaymentMeta(?array $paymentMeta, int $paidAmount, ?array $fallbackMeta = null): ?array
-    {
-        $meta = array_merge($fallbackMeta ?? [], $paymentMeta ?? []);
-
-        if ($paidAmount > 0 && empty($meta['payment_received_at'])) {
-            $meta['payment_received_at'] = now()->toISOString();
-        }
-
-        return empty($meta) ? null : $meta;
-    }
 
     public function updateStatus(Request $request, $id)
     {
@@ -745,6 +747,7 @@ class ServiceOrderController extends Controller
         $order = ServiceOrder::findOrFail($id);
         $oldStatus = $order->status;
 
+        return DB::transaction(function () use ($request, $order, $oldStatus) {
         if (! $order->canTransitionTo($request->status)) {
             throw ValidationException::withMessages([
                 'status' => "Status tidak bisa diubah dari {$oldStatus} ke {$request->status}.",
@@ -756,17 +759,14 @@ class ServiceOrderController extends Controller
             if (is_null($order->odometer_km) && is_null($request->odometer_km)) {
                 throw ValidationException::withMessages(['odometer_km' => 'Odometer (km) wajib diisi saat menyelesaikan order.']);
             }
+            $finalOdometerKm = $request->odometer_km ?? $order->odometer_km;
+            $this->validateOdometerNotBelowPrevious(
+                $order->vehicle_id,
+                $finalOdometerKm,
+                (int) $order->id,
+                $order->odometer_km !== null ? (int) $order->odometer_km : null,
+            );
             if (!is_null($request->odometer_km)) {
-                // Validate progression vs previous
-                if ($order->vehicle_id) {
-                    $prevOrderKm = ServiceOrder::where('vehicle_id', $order->vehicle_id)
-                        ->whereNotNull('odometer_km')
-                        ->where('id', '!=', $order->id)
-                        ->max('odometer_km');
-                    if ($prevOrderKm && (int)$request->odometer_km < $prevOrderKm) {
-                        throw ValidationException::withMessages(['odometer_km' => 'Odometer tidak boleh kurang dari km sebelumnya (' . number_format($prevOrderKm, 0, ',', '.') . ' km).']);
-                    }
-                }
                 $order->odometer_km = $request->odometer_km;
             }
         }
@@ -777,6 +777,12 @@ class ServiceOrderController extends Controller
 
         $order->status = $request->status;
         $order->applyWorkStatusTimestamps($oldStatus, $request->status);
+        if ($oldStatus !== 'completed' && $request->status === 'completed') {
+            $order->applyPayrollSnapshot();
+        }
+        if ($oldStatus === 'completed' && $request->status === 'in_progress') {
+            $order->clearPayrollSnapshot();
+        }
 
         // When status changes to completed, deduct parts from inventory
         // Only deduct if previous status was not completed (to avoid double deduction)
@@ -815,7 +821,12 @@ class ServiceOrderController extends Controller
             $this->warrantyRegistrationService->removeByServiceOrder($order->id);
         }
 
+        if ($oldStatus !== 'cancelled' && $request->status === 'cancelled') {
+            $this->payments()->reverseAll($order, Auth::id(), 'Order service dibatalkan');
+        }
+
         return $this->jsonOrRedirect(null, [], 'Status updated.', $order->toArray());
+        });
     }
 
     /**
@@ -882,7 +893,13 @@ class ServiceOrderController extends Controller
         $like = '%' . $keyword . '%';
 
         $vehicles = \App\Models\Vehicle::query()
-            ->with('customer:id,name,phone')
+            ->with([
+                'customer:id,name,phone',
+                'serviceOrders' => fn ($query) => $query
+                    ->whereIn('status', ['pending', 'in_progress', 'ready_to_pickup'])
+                    ->oldest()
+                    ->select('id', 'vehicle_id', 'order_number', 'status'),
+            ])
             ->withMax('serviceOrders', 'odometer_km')
             ->where(function ($query) use ($like, $plateKeyword, $phoneKeyword) {
                 $query->where('plate_number', 'like', $like)
@@ -912,6 +929,9 @@ class ServiceOrderController extends Controller
             'last_odometer_km' => $vehicle->service_orders_max_odometer_km !== null
                 ? (int) $vehicle->service_orders_max_odometer_km
                 : null,
+            'active_order_id' => $vehicle->serviceOrders->first()?->id,
+            'active_order_number' => $vehicle->serviceOrders->first()?->order_number,
+            'active_order_status' => $vehicle->serviceOrders->first()?->status,
         ])->values();
 
         // Pelanggan yang cocok tetapi kendaraannya belum tercatat tetap
@@ -993,213 +1013,21 @@ class ServiceOrderController extends Controller
     public function updatePayment(Request $request, $id)
     {
         $validated = $request->validate([
-            'payment_amount' => 'required|integer|min:1',
+            'payment_amount' => 'nullable|integer|min:0',
             'applied_amount' => 'nullable|integer|min:0',
             'payment_method' => 'nullable|in:cash,credit,mixed',
-            'transfer_destination' => 'nullable|in:qris,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+            'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
             'payment_meta' => 'nullable|array',
             'received_denominations' => 'nullable|array',
             'received_denominations.*.denomination_id' => 'required_with:received_denominations|exists:cash_denominations,id',
             'received_denominations.*.quantity' => 'required_with:received_denominations|integer|min:0',
+            'idempotency_key' => 'nullable|string|max:100',
         ]);
 
         $order = ServiceOrder::findOrFail($id);
-        $paymentAmount = (int) $validated['payment_amount'];
-        $paymentMeta = is_array($validated['payment_meta'] ?? null) ? $validated['payment_meta'] : [];
-
-        $paymentState = clone $order;
-        $paymentState->payment_meta = $paymentMeta;
-        $settlementTotal = $paymentState->getPaymentSettlementTotal();
-        $remainingBeforePayment = max(0, $settlementTotal - (int) $order->paid_amount);
-        $appliedAmount = isset($validated['applied_amount'])
-            ? max(0, (int) $validated['applied_amount'])
-            : min($paymentAmount, $remainingBeforePayment);
-        $netPaymentAmount = min($appliedAmount, $remainingBeforePayment);
-        $changeFromThisPayment = max(0, $paymentAmount - $appliedAmount);
-
-        $receivedRows = collect($validated['received_denominations'] ?? [])
-            ->map(function ($row) {
-                return [
-                    'denomination_id' => (int) $row['denomination_id'],
-                    'quantity' => (int) $row['quantity'],
-                ];
-            })
-            ->filter(fn ($row) => $row['quantity'] > 0)
-            ->values();
-
-        if ($receivedRows->isNotEmpty()) {
-            $denominationValues = CashDenomination::query()
-                ->whereIn('id', $receivedRows->pluck('denomination_id'))
-                ->pluck('value', 'id');
-
-            $receivedTotal = (int) $receivedRows->sum(function ($row) use ($denominationValues) {
-                return ((int) ($denominationValues[$row['denomination_id']] ?? 0)) * (int) $row['quantity'];
-            });
-
-            if ($receivedTotal !== $paymentAmount) {
-                throw ValidationException::withMessages([
-                    'payment_amount' => ['Total pecahan uang diterima harus sama dengan jumlah pembayaran.'],
-                ]);
-            }
-        }
-
-        DB::transaction(function () use ($order, $paymentAmount, $paymentMeta, $netPaymentAmount, $changeFromThisPayment, $receivedRows, $request, $validated) {
-            if ($receivedRows->isNotEmpty()) {
-                $this->recordCashPaymentWithDenominations(
-                    $order,
-                    $paymentAmount,
-                    $changeFromThisPayment,
-                    $receivedRows,
-                    (int) $request->user()->id
-                );
-            }
-
-            $newPaidAmount = (int) $order->paid_amount + $netPaymentAmount;
-
-            $order->paid_amount = $newPaidAmount;
-            $order->payment_method = $validated['payment_method'] ?? $order->payment_method;
-            $order->transfer_destination = $validated['transfer_destination'] ?? $order->transfer_destination;
-            $order->payment_meta = $paymentMeta ?: $order->payment_meta;
-            $order->applyPaymentSettlementStatus()->save();
-        });
+        $this->payments()->record($order, $validated, 'in', (int) $request->user()->id, $validated['idempotency_key'] ?? null);
 
         return $this->jsonOrRedirect(null, [], 'Pembayaran berhasil dicatat');
-    }
-
-    private function recordCashPaymentWithDenominations(
-        ServiceOrder $order,
-        int $paymentAmount,
-        int $changeAmount,
-        $receivedRows,
-        int $userId
-    ): void {
-        $receivedRows = collect($receivedRows)->values();
-
-        $denominationValues = CashDenomination::query()
-            ->whereIn('id', $receivedRows->pluck('denomination_id'))
-            ->pluck('value', 'id')
-            ->map(fn ($value) => (int) $value)
-            ->toArray();
-
-        $receivedTotal = (int) $receivedRows->sum(function ($row) use ($denominationValues) {
-            $denominationId = (int) $row['denomination_id'];
-            $value = (int) ($denominationValues[$denominationId] ?? 0);
-
-            return $value * (int) $row['quantity'];
-        });
-
-        $availableByValue = CashDrawerDenomination::query()
-            ->join('cash_denominations', 'cash_drawer_denominations.denomination_id', '=', 'cash_denominations.id')
-            ->selectRaw('cash_denominations.value as value, cash_drawer_denominations.quantity as quantity')
-            ->get()
-            ->mapWithKeys(fn ($row) => [(int) $row->value => (int) $row->quantity])
-            ->toArray();
-
-        foreach ($receivedRows as $row) {
-            $value = (int) ($denominationValues[(int) $row['denomination_id']] ?? 0);
-            if ($value <= 0) {
-                continue;
-            }
-            $availableByValue[$value] = (int) ($availableByValue[$value] ?? 0) + (int) $row['quantity'];
-        }
-
-        $changeSuggestion = $this->cashChangeSuggestionService->suggest($changeAmount, $availableByValue);
-        $effectiveChangeAmount = (int) $changeSuggestion['allocated_amount'];
-        $changeShortage = max(0, $changeAmount - $effectiveChangeAmount);
-
-        $valueToId = CashDenomination::query()
-            ->pluck('id', 'value')
-            ->map(fn ($id) => (int) $id)
-            ->toArray();
-
-        $receivedTransaction = CashTransaction::create([
-            'transaction_type' => 'income',
-            'amount' => $receivedTotal,
-            'source' => 'service-order-payment',
-            'description' => "Pembayaran cash service order {$order->order_number}",
-            'meta' => [
-                'service_order_id' => $order->id,
-                'order_number' => $order->order_number,
-                'net_payment_amount' => $paymentAmount,
-                'received_total' => $receivedTotal,
-                'change_amount' => $changeAmount,
-                'change_shortage' => $changeShortage,
-            ],
-            'happened_at' => now(),
-            'created_by' => $userId,
-        ]);
-
-        foreach ($receivedRows as $row) {
-            $denominationId = (int) $row['denomination_id'];
-            $quantity = (int) $row['quantity'];
-            $value = (int) ($denominationValues[$denominationId] ?? 0);
-            if ($quantity <= 0 || $value <= 0) {
-                continue;
-            }
-
-            CashTransactionItem::create([
-                'cash_transaction_id' => $receivedTransaction->id,
-                'denomination_id' => $denominationId,
-                'direction' => 'in',
-                'quantity' => $quantity,
-                'line_total' => $value * $quantity,
-            ]);
-
-            $drawer = CashDrawerDenomination::firstOrCreate(
-                ['denomination_id' => $denominationId],
-                ['quantity' => 0]
-            );
-            $drawer->update(['quantity' => (int) $drawer->quantity + $quantity]);
-        }
-
-        if ($effectiveChangeAmount > 0) {
-            $changeTransaction = CashTransaction::create([
-                'transaction_type' => 'change_given',
-                'amount' => $effectiveChangeAmount,
-                'source' => 'service-order-change',
-                'description' => "Kembalian cash service order {$order->order_number}",
-                'meta' => [
-                    'service_order_id' => $order->id,
-                    'order_number' => $order->order_number,
-                    'requested_change_amount' => $changeAmount,
-                    'allocated_change_amount' => $effectiveChangeAmount,
-                    'change_shortage' => $changeShortage,
-                ],
-                'happened_at' => now(),
-                'created_by' => $userId,
-            ]);
-
-            foreach ($changeSuggestion['items'] as $item) {
-                $value = (int) $item['value'];
-                $quantity = (int) $item['quantity'];
-                $denominationId = (int) ($valueToId[$value] ?? 0);
-                if ($denominationId <= 0 || $quantity <= 0) {
-                    continue;
-                }
-
-                $drawer = CashDrawerDenomination::firstOrCreate(
-                    ['denomination_id' => $denominationId],
-                    ['quantity' => 0]
-                );
-
-                $newQty = (int) $drawer->quantity - $quantity;
-                if ($newQty < 0) {
-                    throw ValidationException::withMessages([
-                        'payment_amount' => ['Stok kas pecahan tidak mencukupi untuk kembalian.'],
-                    ]);
-                }
-
-                CashTransactionItem::create([
-                    'cash_transaction_id' => $changeTransaction->id,
-                    'denomination_id' => $denominationId,
-                    'direction' => 'out',
-                    'quantity' => $quantity,
-                    'line_total' => $value * $quantity,
-                ]);
-
-                $drawer->update(['quantity' => $newQty]);
-            }
-        }
     }
 
     public function claimWarranty(Request $request, $id, $detailId)
@@ -1255,8 +1083,11 @@ class ServiceOrderController extends Controller
     {
         $order = ServiceOrder::findOrFail($id);
         $orderId = $order->id;
-        $this->voucherService->clearUsageBySource(ServiceOrder::class, (int) $order->id);
-        $order->delete();
+        DB::transaction(function () use ($order) {
+            $this->payments()->reverseAll($order, Auth::id(), 'Order service dihapus');
+            $this->voucherService->clearUsageBySource(ServiceOrder::class, (int) $order->id);
+            $order->delete();
+        });
 
         $this->dispatchBroadcastSafely(
             fn () => ServiceOrderDeleted::dispatch($orderId),
@@ -1398,6 +1229,60 @@ class ServiceOrderController extends Controller
         $order->labor_cost = $laborCost;
         $order->material_cost = $materialCost;
         $order->recalculateTotals()->save();
+    }
+
+    /**
+     * Kilometer tercatat tidak boleh mundur. Batas bawahnya adalah
+     * odometer terbesar kendaraan ini dari order lain, sama dengan
+     * previous_odometer_km yang ditampilkan formulir.
+     */
+    /**
+     * Satu kendaraan hanya boleh punya satu order aktif. Appointment
+     * yang belum menjadi order tidak menghalangi.
+     */
+    private function validateVehicleHasNoActiveOrder($vehicleId, ?int $excludeOrderId = null): void
+    {
+        if (!$vehicleId) {
+            return;
+        }
+
+        $activeOrder = ServiceOrder::where('vehicle_id', $vehicleId)
+            ->whereIn('status', ['pending', 'in_progress', 'ready_to_pickup'])
+            ->when($excludeOrderId, fn ($query) => $query->where('id', '!=', $excludeOrderId))
+            ->oldest()
+            ->first(['id', 'order_number', 'status']);
+
+        if ($activeOrder) {
+            $statusLabel = [
+                'pending' => 'Menunggu',
+                'in_progress' => 'Dikerjakan',
+                'ready_to_pickup' => 'Siap Diambil',
+            ][$activeOrder->status] ?? $activeOrder->status;
+
+            throw ValidationException::withMessages([
+                'vehicle_id' => "Motor ini masih punya order aktif {$activeOrder->order_number} ({$statusLabel}). Selesaikan atau batalkan order itu dulu sebelum membuat order baru.",
+            ]);
+        }
+    }
+
+    private function validateOdometerNotBelowPrevious($vehicleId, $odometerKm, ?int $excludeOrderId = null, ?int $minimumKm = null): void
+    {
+        if (!$vehicleId || $odometerKm === null || $odometerKm === '') {
+            return;
+        }
+
+        $previousKm = ServiceOrder::where('vehicle_id', $vehicleId)
+            ->whereNotNull('odometer_km')
+            ->when($excludeOrderId, fn ($query) => $query->where('id', '!=', $excludeOrderId))
+            ->max('odometer_km');
+        $minimumKm = max((int) ($previousKm ?? 0), (int) ($minimumKm ?? 0));
+
+        if ((int) $odometerKm < $minimumKm) {
+            throw ValidationException::withMessages([
+                'odometer_km' => 'Odometer tidak boleh lebih kecil dari kilometer sebelumnya ('
+                    . number_format($minimumKm, 0, ',', '.') . ' km).',
+            ]);
+        }
     }
 
     private function validateDiscountBounds(Request $request): void

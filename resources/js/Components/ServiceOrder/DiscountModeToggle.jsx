@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconCurrencyDollar, IconPercentage } from '@tabler/icons-react';
+import { IconPercentage } from '@tabler/icons-react';
 
 export default function DiscountModeToggle({
     mode = 'nominal',
@@ -22,7 +22,7 @@ export default function DiscountModeToggle({
                 }`}
                 title="Diskon Nominal (Rp)"
             >
-                <IconCurrencyDollar size={16} aria-hidden="true" />
+                <span aria-hidden="true" className="text-xs font-semibold">Rp</span>
             </button>
             <button
                 type="button"
