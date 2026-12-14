@@ -32,12 +32,12 @@ class ServiceOrderFormFlowTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['service-orders-access', 'service-orders-create', 'service-orders-update'] as $permission) {
+        foreach (['service-orders-access', 'service-orders-create', 'service-orders-update', 'customers-create', 'vehicles-create'] as $permission) {
             Permission::create(['name' => $permission, 'guard_name' => 'web']);
         }
 
         $this->user = User::factory()->create();
-        $this->user->givePermissionTo(['service-orders-access', 'service-orders-create', 'service-orders-update']);
+        $this->user->givePermissionTo(['service-orders-access', 'service-orders-create', 'service-orders-update', 'customers-create', 'vehicles-create']);
 
         $now = '2026-12-13 08:00:00';
         $this->customerId = DB::table('customers')->insertGetId([
@@ -85,6 +85,20 @@ class ServiceOrderFormFlowTest extends TestCase
         $this->assertSame('pending', $order->status);
         $this->assertNull($order->mechanic_id);
         $this->assertNull($order->actual_start_at);
+    }
+
+    #[Test]
+    public function local_search_matches_plate_across_spacing_and_dash_formats(): void
+    {
+        // Plat tersimpan ringkas; ketikan berspasi, berstrip, dan huruf
+        // kecil harus menemukan kendaraan yang sama.
+        foreach (['AG1234XX', 'AG 1234 XX', 'ag-1234-xx', 'AG1234 XX'] as $query) {
+            $this->actingAs($this->user)
+                ->getJson(route('service-orders.local-search', ['q' => $query]))
+                ->assertOk()
+                ->assertJsonPath('data.0.vehicle_id', $this->vehicleId)
+                ->assertJsonPath('data.0.plate_number', 'AG1234XX');
+        }
     }
 
     #[Test]
@@ -308,5 +322,43 @@ class ServiceOrderFormFlowTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('vehicle_id');
         $this->assertSame($this->vehicleId, ServiceOrder::find($orderId)->vehicle_id);
+    }
+
+    #[Test]
+    public function saving_sdms_identity_locally_returns_shapes_the_form_can_read(): void
+    {
+        // Jalur "Simpan sebagai Data Lokal": pelanggan baru lalu
+        // kendaraan baru. Bentuk respons keduanya dibaca formulir;
+        // kendaraan membalas { success, message, data } dengan relasi
+        // customer dan vehicle_type seperti prop halaman.
+        $customerResponse = $this->actingAs($this->user)
+            ->postJson(route('customers.storeAjax'), [
+                'name' => 'Pelanggan Contoh SDMS',
+                'phone' => '081299988877',
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('customer.name', 'Pelanggan Contoh SDMS')
+            ->assertJsonPath('customer.phone', '081299988877');
+
+        $customerId = $customerResponse->json('customer.id');
+        $this->assertNotEmpty($customerId);
+
+        $this->actingAs($this->user)
+            ->postJson(route('vehicles.store'), [
+                'customer_id' => $customerId,
+                'plate_number' => 'AG3912CH',
+                'brand' => 'Honda',
+                'model' => 'Beat Street',
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.plate_number', 'AG3912CH')
+            ->assertJsonPath('data.brand', 'Honda')
+            ->assertJsonPath('data.model', 'Beat Street')
+            ->assertJsonPath('data.customer_id', $customerId)
+            ->assertJsonPath('data.customer.id', $customerId)
+            ->assertJsonPath('data.customer.name', 'Pelanggan Contoh SDMS')
+            ->assertJsonPath('data.vehicle_type', null);
     }
 }

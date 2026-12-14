@@ -3,6 +3,7 @@ import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import { IconBolt, IconDeviceFloppy, IconInfoCircle } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import QuickIntakeSearch from "@/Components/Dashboard/QuickIntakeSearch";
+import { compactPlate, formatPlate } from "@/Utils/plate";
 
 const DEFAULT_FORM = {
     customer_name: "",
@@ -15,26 +16,7 @@ const DEFAULT_FORM = {
     mechanic_id: "",
 };
 
-const normalizePlateInput = (value) =>
-    (value || "")
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "")
-        .slice(0, 9);
-
-const formatPlateNumber = (value) => {
-    const normalized = normalizePlateInput(value);
-    if (!normalized) {
-        return "";
-    }
-
-    const match = normalized.match(/^([A-Z]{1,2})(\d{1,4})([A-Z]{0,3})$/);
-    if (!match) {
-        return normalized;
-    }
-
-    const [, prefix, numbers, suffix] = match;
-    return [prefix, numbers, suffix].filter(Boolean).join(" ");
-};
+const normalizePlateInput = (value) => compactPlate(value).slice(0, 9);
 
 export default function QuickIntake({ mechanics = [] }) {
     const { data, setData, post, processing, errors } = useForm(DEFAULT_FORM);
@@ -54,7 +36,7 @@ export default function QuickIntake({ mechanics = [] }) {
         const next = { ...data };
         if (candidate.name) next.customer_name = candidate.name;
         if (candidate.phone) next.customer_phone = candidate.phone;
-        if (candidate.plate) next.plate_number = formatPlateNumber(candidate.plate);
+        if (candidate.plate) next.plate_number = formatPlate(candidate.plate);
         if (candidate.brand) next.vehicle_brand = candidate.brand;
         if (candidate.model) next.vehicle_model = candidate.model;
         if (candidate.odometer) next.odometer_km = candidate.odometer;
@@ -196,7 +178,7 @@ export default function QuickIntake({ mechanics = [] }) {
                                 id="quick-plate-number"
                                 value={data.plate_number}
                                 onChange={(e) => { setData("plate_number", normalizePlateInput(e.target.value)); setActiveOrder(null); }}
-                                onBlur={(e) => setData("plate_number", formatPlateNumber(e.target.value))}
+                                onBlur={(e) => setData("plate_number", formatPlate(e.target.value))}
                                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="B 1234 XYZ"
                                 autoComplete="off"

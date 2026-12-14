@@ -433,7 +433,8 @@ Utilitas bersama di `resources/js/Utils/`: `format.js`
 (`formatCurrency`, alias `formatPrice`/`formatRupiah`, `formatNumber`),
 `datetime.js` (format dan nilai input tanggal/waktu), `confirm.js`
 (`confirmAction`), `cashRounding.js` (`roundToCashDenomination`),
-`formError.js` (`focusFirstError`), `sidebarShortcuts.js`,
+`formError.js` (`focusFirstError`), `plate.js` (`compactPlate`,
+`formatPlate`), `sidebarShortcuts.js`,
 `socialMediaFormatter.js`. Jangan mendefinisikan helper format lokal
 baru. Hooks bersama: `Hooks/useRealtimeEvents`,
 `Hooks/useRealtimeReportHistoryReload`, `Hooks/useKeyboardShortcuts`.

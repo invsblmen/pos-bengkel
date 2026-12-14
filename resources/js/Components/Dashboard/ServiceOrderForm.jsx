@@ -33,7 +33,24 @@ import { nowLocalDateTime, toDisplayDate } from '@/Utils/datetime';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
 import VoucherInput from '@/Components/VoucherInput';
 import { formatCurrency } from '@/Utils/format';
+import { formatPlate } from '@/Utils/plate';
 import { confirmAction } from '@/Utils/confirm';
+
+// Respons simpan pelanggan/kendaraan dinormalkan ke bentuk prop
+// halaman (customers[].vehicles, vehicles[].customer/vehicle_type)
+// agar kartu identitas dan Info Motor tidak membaca field kosong.
+const normalizeSavedCustomer = (raw, vehicles = []) => (raw?.id ? {
+    ...raw,
+    vehicles: Array.isArray(raw.vehicles) ? raw.vehicles : vehicles,
+} : null);
+
+const normalizeSavedVehicle = (raw, customer = null) => (raw?.id ? {
+    ...raw,
+    customer_id: raw.customer_id ?? customer?.id ?? null,
+    customer: raw.customer ?? (customer ? { id: customer.id, name: customer.name, phone: customer.phone } : null),
+    vehicle_type_id: raw.vehicle_type_id ?? null,
+    vehicle_type: raw.vehicle_type ?? null,
+} : null);
 
 const generateSubmissionToken = () => {
     if (typeof window !== 'undefined' && window.crypto?.randomUUID) {
@@ -220,7 +237,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
 
             if (domain === 'customers' && action === 'created' && incoming?.id) {
                 setLiveCustomers((prev) => {
-                    if (prev.some((customer) => Number(customer.id) === Number(incoming.id))) {
+                    if (prev.some((customer) => customer?.id && Number(customer.id) === Number(incoming.id))) {
                         return prev;
                     }
                     return [...prev, { ...incoming, vehicles: incoming.vehicles || [] }];
@@ -229,20 +246,20 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
 
             if (domain === 'vehicles' && action === 'created' && incoming?.id) {
                 setLiveVehicles((prev) => {
-                    if (prev.some((vehicle) => Number(vehicle.id) === Number(incoming.id))) {
+                    if (prev.some((vehicle) => vehicle?.id && Number(vehicle.id) === Number(incoming.id))) {
                         return prev;
                     }
-                    return [...prev, incoming];
+                    return [...prev.filter((vehicle) => vehicle?.id), normalizeSavedVehicle(incoming)];
                 });
 
                 setCustomerVehicles((prev) => {
                     if (Number(incoming.customer_id) !== Number(data.customer_id)) {
                         return prev;
                     }
-                    if (prev.some((vehicle) => Number(vehicle.id) === Number(incoming.id))) {
+                    if (prev.some((vehicle) => vehicle?.id && Number(vehicle.id) === Number(incoming.id))) {
                         return prev;
                     }
-                    return [...prev, incoming];
+                    return [...prev.filter((vehicle) => vehicle?.id), normalizeSavedVehicle(incoming)];
                 });
             }
         },
@@ -263,7 +280,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
 
     // Get available vehicles (not in active service)
     const availableVehicles = useMemo(() => {
-        return liveVehicles.filter(v => !isVehicleInService(v.id));
+        return liveVehicles.filter(v => v?.id && !isVehicleInService(v.id));
     }, [liveVehicles, vehiclesInService]);
 
     // Get vehicle service status info
@@ -408,7 +425,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             return;
         }
 
-        const customer = liveCustomers.find((item) => Number(item.id) === Number(data.customer_id));
+        const customer = liveCustomers.find((item) => item?.id && Number(item.id) === Number(data.customer_id));
         setCustomerVehicles(customer?.vehicles || []);
     }, [data.customer_id, liveCustomers]);
 
@@ -423,7 +440,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             setData('vehicle_id', '');
             return;
         }
-        const customer = liveCustomers.find(c => c.id === parseInt(customerId));
+        const customer = liveCustomers.find(c => c?.id && c.id === parseInt(customerId));
         if (customer && customer.vehicles) {
             setCustomerVehicles(customer.vehicles);
         } else {
@@ -440,11 +457,11 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
 
         setData('vehicle_id', vehicleId);
         if (!vehicleId) return;
-        const vehicle = liveVehicles.find(v => v.id === parseInt(vehicleId));
+        const vehicle = liveVehicles.find(v => v?.id && v.id === parseInt(vehicleId));
         if (vehicle && vehicle.customer_id && !data.customer_id) {
             setData('customer_id', vehicle.customer_id);
             // Find customer object to update vehicles list
-            const customer = liveCustomers.find(c => c.id === parseInt(vehicle.customer_id));
+            const customer = liveCustomers.find(c => c?.id && c.id === parseInt(vehicle.customer_id));
             if (customer && customer.vehicles) {
                 setCustomerVehicles(customer.vehicles);
             }
@@ -462,9 +479,15 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         window.open(route('customers.show', customer.id), '_blank');
     };
 
-    const handleVehicleCreated = (newVehicle) => {
+    const handleVehicleCreated = (rawVehicle) => {
+        const newVehicle = normalizeSavedVehicle(rawVehicle);
+        if (!newVehicle) {
+            toast.error('Kendaraan tersimpan, tetapi datanya tidak terbaca. Muat ulang halaman.');
+            setShowVehicleModal(false);
+            return;
+        }
         setLiveVehicles((prev) => {
-            if (prev.some((vehicle) => vehicle.id === newVehicle.id)) {
+            if (prev.some((vehicle) => vehicle?.id && vehicle.id === newVehicle.id)) {
                 return prev;
             }
 
@@ -476,7 +499,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                 return prev;
             }
 
-            if (prev.some((vehicle) => vehicle.id === newVehicle.id)) {
+            if (prev.some((vehicle) => vehicle?.id && vehicle.id === newVehicle.id)) {
                 return prev;
             }
 
@@ -619,16 +642,16 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         setIdentityError('');
         try {
             // Pelanggan yang sudah dikenal dari nomor telepon dipakai ulang.
-            let customer = liveCustomers.find((c) => (c.phone || '').replace(/\D/g, '').slice(-9) === identityDraft.phone.replace(/\D/g, '').slice(-9));
+            let customer = liveCustomers.find((c) => (c?.phone || '').replace(/\D/g, '').slice(-9) === identityDraft.phone.replace(/\D/g, '').slice(-9));
             if (!customer) {
                 const response = await axios.post(route('customers.storeAjax'), {
                     name: identityDraft.name.trim(),
                     phone: identityDraft.phone.trim(),
                 });
-                customer = response.data.customer;
-                setLiveCustomers((prev) => (prev.some((c) => c.id === customer.id) ? prev : [...prev, { ...customer, vehicles: [] }]));
+                customer = normalizeSavedCustomer(response.data.customer ?? response.data.data);
+                if (!customer) throw new Error('Respons simpan pelanggan tidak berisi data pelanggan.');
             }
-            let vehicle = liveVehicles.find((v) => (v.plate_number || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase() === identityDraft.plate_number);
+            let vehicle = liveVehicles.find((v) => (v?.plate_number || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase() === identityDraft.plate_number);
             if (!vehicle) {
                 const response = await axios.post(route('vehicles.store'), {
                     customer_id: customer.id,
@@ -636,9 +659,35 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                     brand: identityDraft.brand.trim(),
                     model: identityDraft.model.trim(),
                 }, { headers: { Accept: 'application/json' } });
-                vehicle = response.data.vehicle;
-                setLiveVehicles((prev) => (prev.some((v) => v.id === vehicle.id) ? prev : [...prev, vehicle]));
+                // Endpoint kendaraan membalas { success, message, data }.
+                vehicle = normalizeSavedVehicle(response.data.data ?? response.data.vehicle, customer);
+                if (!vehicle) throw new Error('Respons simpan kendaraan tidak berisi data kendaraan.');
+            } else {
+                vehicle = normalizeSavedVehicle(vehicle, customer);
             }
+            customer = normalizeSavedCustomer(customer, [vehicle]);
+            setLiveVehicles((prev) => {
+                const clean = prev.filter((v) => v?.id);
+                return clean.some((v) => Number(v.id) === Number(vehicle.id))
+                    ? clean.map((v) => (Number(v.id) === Number(vehicle.id) ? vehicle : v))
+                    : [...clean, vehicle];
+            });
+            setLiveCustomers((prev) => {
+                const clean = prev.filter((c) => c?.id);
+                const existing = clean.find((c) => Number(c.id) === Number(customer.id));
+                const merged = {
+                    ...existing,
+                    ...customer,
+                    vehicles: [
+                        ...(existing?.vehicles || []).filter((v) => v?.id && Number(v.id) !== Number(vehicle.id)),
+                        vehicle,
+                    ],
+                };
+                return existing
+                    ? clean.map((c) => (Number(c.id) === Number(customer.id) ? merged : c))
+                    : [...clean, merged];
+            });
+            setCustomerVehicles([vehicle]);
             setData('customer_id', customer.id);
             setData('vehicle_id', vehicle.id);
             setIdentityDraft(null);
@@ -654,10 +703,10 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     };
 
     const selectedCustomer = data.customer_id
-        ? liveCustomers.find((c) => Number(c.id) === Number(data.customer_id))
+        ? liveCustomers.find((c) => c?.id && Number(c.id) === Number(data.customer_id))
         : null;
     const selectedVehicle = data.vehicle_id
-        ? [...liveVehicles, ...customerVehicles].find((v) => Number(v.id) === Number(data.vehicle_id))
+        ? [...liveVehicles, ...customerVehicles].find((v) => v?.id && Number(v.id) === Number(data.vehicle_id))
         : null;
     const hasIdentity = Boolean(selectedCustomer && selectedVehicle);
     const selectedVehicleTypeId = selectedVehicle?.vehicle_type_id || null;
@@ -903,7 +952,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
 
     const catalogItems = catalogResults;
 
-    const currentVehicle = liveVehicles.find((v) => v.id === parseInt(data.vehicle_id));
+    const currentVehicle = liveVehicles.find((v) => v?.id && v.id === parseInt(data.vehicle_id));
     const itemCount = useMemo(() => data.items.length, [data.items]);
 
     return (
@@ -986,7 +1035,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     <div className="flex items-start justify-between gap-2">
                                         <div className="min-w-0">
                                             <p className="flex flex-wrap items-baseline gap-x-2">
-                                                <span className="whitespace-nowrap text-base font-semibold tracking-wide text-slate-900 dark:text-slate-50">{selectedVehicle.plate_number}</span>
+                                                <span className="whitespace-nowrap text-base font-semibold tracking-wide text-slate-900 dark:text-slate-50">{formatPlate(selectedVehicle.plate_number)}</span>
                                                 <span className="truncate text-xs text-slate-500 dark:text-slate-400">{[selectedVehicle.brand, selectedVehicle.model].filter(Boolean).join(' ')}</span>
                                             </p>
                                             <p className="mt-0.5 truncate text-sm text-slate-700 dark:text-slate-200">{selectedCustomer.name}</p>
@@ -1041,7 +1090,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                 <input
                                                     id={`identity-${field}`}
                                                     type="text"
-                                                    value={identityDraft[field]}
+                                                    value={field === 'plate_number' ? formatPlate(identityDraft[field]) : identityDraft[field]}
                                                     onChange={(e) => setIdentityDraft((prev) => ({ ...prev, [field]: field === 'plate_number' ? e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase() : e.target.value }))}
                                                     className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                                 />
@@ -1089,7 +1138,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     <VehicleSelect
                                         vehicles={customerVehicles.length > 0 ? customerVehicles : liveVehicles}
                                         customers={liveCustomers}
-                                        selected={data.vehicle_id ? (customerVehicles.length > 0 ? customerVehicles : liveVehicles).find(v => Number(v.id) === Number(data.vehicle_id)) : null}
+                                        selected={data.vehicle_id ? (customerVehicles.length > 0 ? customerVehicles : liveVehicles).find(v => v?.id && Number(v.id) === Number(data.vehicle_id)) : null}
                                         onSelect={handleVehicleChange}
                                         onClear={() => setData('vehicle_id', '')}
                                         onViewDetails={handleViewVehicleDetails}
@@ -1104,7 +1153,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             return (
                                                 <div className="flex items-center justify-between gap-2 flex-1">
                                                     <span className={isDisabled ? 'text-slate-500 dark:text-slate-400' : ''}>
-                                                        {v.plate_number} - {v.brand} {v.model}
+                                                        {formatPlate(v.plate_number)} - {v.brand} {v.model}
                                                     </span>
                                                     {isDisabled && statusInfo && (
                                                         <span className={`text-xs px-2 py-0.5 rounded-md flex-shrink-0 ${
@@ -1128,7 +1177,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     </div>
                                     <CustomerSelect
                                         customers={liveCustomers}
-                                        selected={data.customer_id ? liveCustomers.find(c => Number(c.id) === Number(data.customer_id)) : null}
+                                        selected={data.customer_id ? liveCustomers.find(c => c?.id && Number(c.id) === Number(data.customer_id)) : null}
                                         onSelect={handleCustomerChange}
                                         onClear={() => {
                                             setData('customer_id', '');

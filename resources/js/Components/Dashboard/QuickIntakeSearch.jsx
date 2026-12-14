@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { IconAlertTriangle, IconLoader2, IconSearch, IconX } from "@tabler/icons-react";
+import { compactPlate, formatPlate } from "@/Utils/plate";
 
 // Pencarian penerimaan hibrida: satu kolom untuk nomor polisi, telepon,
 // atau nama. Data lokal dicari lewat endpoint pencarian lokal, SDMS hanya
@@ -14,7 +15,6 @@ const SEARCH_TIMEOUT_MS = 8000;
 const DEBOUNCE_MS = 450;
 const MAX_RESULTS_PER_SOURCE = 5;
 
-const compactPlate = (value) => String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const phoneDigits = (value) => {
     const digits = String(value || "").replace(/\D/g, "");
     return digits.startsWith("62") ? `0${digits.slice(2)}` : digits;
@@ -320,7 +320,7 @@ const localSearchUrl = () => {
 
 function CandidateCard({ candidate, onSelect, cardRef, onArrowKey, disabled = false }) {
     const isLocal = candidate.source === "local";
-    const title = candidate.name || candidate.plate || "Tanpa nama";
+    const title = candidate.name || formatPlate(candidate.plate) || "Tanpa nama";
     const vehicleLine = [candidate.brand, candidate.model].filter(Boolean).join(" ");
     return (
         <li>
@@ -348,7 +348,7 @@ function CandidateCard({ candidate, onSelect, cardRef, onArrowKey, disabled = fa
                     </span>
                     {candidate.plate && (
                         <span className="text-sm font-medium tabular-nums text-slate-700 dark:text-slate-200">
-                            {candidate.plate}
+                            {formatPlate(candidate.plate)}
                         </span>
                     )}
                 </span>
@@ -435,7 +435,7 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                         page: 1,
                         size: MAX_RESULTS_PER_SOURCE,
                         filterData: JSON.stringify({
-                            vehiclenumber: trimmed.toUpperCase(),
+                            vehiclenumber: formatPlate(trimmed),
                             SearchType: "Old",
                             IdTypePkb: 1,
                         }),

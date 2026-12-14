@@ -175,6 +175,8 @@ class VehicleController extends Controller
             'VehicleCreated'
         );
 
+        $vehicle->load(['customer:id,name,phone', 'vehicleType:id,brand,model,variant']);
+
         return $this->jsonOrRedirect('vehicles.index', [], 'Kendaraan berhasil ditambahkan!', $vehicle);
     }
 

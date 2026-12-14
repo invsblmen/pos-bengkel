@@ -109,10 +109,11 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
 
             const result = response.data;
 
-            // Success
+            // Success. Endpoint membalas { success, message, data }.
+            const vehicle = result.data ?? result.vehicle;
             toast.success(result.message || 'Kendaraan berhasil ditambahkan!');
-            if (onSuccess && result.vehicle) {
-                onSuccess(result.vehicle);
+            if (onSuccess && vehicle?.id) {
+                onSuccess(vehicle);
             }
             reset();
             onClose();
