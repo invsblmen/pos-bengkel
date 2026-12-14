@@ -186,8 +186,9 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middlewareFor(['create', 'store'], 'permission:vouchers-create')
         ->middlewareFor(['edit', 'update'], 'permission:vouchers-edit')
         ->middlewareFor('destroy', 'permission:vouchers-delete');
+    // Preview dipakai kasir saat penjualan service/part, bukan hanya pengelola voucher.
     Route::post('vouchers/preview', [VoucherController::class, 'preview'])
-        ->withoutMiddleware([PreventRequestForgery::class])
+        ->middleware('permission:vouchers-access|service-orders-create|service-orders-update|part-sales-create|part-sales-edit')
         ->name('vouchers.preview');
     Route::get('vouchers/{voucher}/usages', [VoucherController::class, 'usages'])
         ->middleware('permission:vouchers-access')

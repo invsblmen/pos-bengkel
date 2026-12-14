@@ -42,7 +42,8 @@ class HandleInertiaRequests extends Middleware
                 'permissions' => $request->user() ? $request->user()->getPermissions() : [],
                 'super' => $request->user() ? $request->user()->isSuperAdmin() : false,
             ],
-            'lowStockAlerts' => $request->user()
+            // Alert stok global hanya dibagikan ke pemegang parts-access.
+            'lowStockAlerts' => $request->user()?->can('parts-access')
                 ? [
                     'count' => LowStockAlert::where('is_read', false)->count(),
                     'total_count' => LowStockAlert::count(),

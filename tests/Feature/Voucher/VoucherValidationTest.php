@@ -268,7 +268,7 @@ class VoucherValidationTest extends TestCase
     }
 
     #[Test]
-    public function voucher_preview_route_accepts_post_without_csrf_token()
+    public function voucher_preview_route_accepts_cashier_with_part_sales_permission()
     {
         $user = User::create([
             'name' => 'Voucher Preview User',
@@ -276,6 +276,8 @@ class VoucherValidationTest extends TestCase
             'password' => bcrypt('password'),
         ]);
         $user->assignRole('super-admin');
+        \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'part-sales-create']);
+        $user->givePermissionTo('part-sales-create');
 
         Voucher::query()->create([
             'code' => 'PREVIEW2026',

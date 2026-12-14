@@ -74,8 +74,11 @@ class NotificationController extends Controller
                 });
         }
 
+        // Alert stok global hanya untuk pemegang parts-access (sama dengan
+        // halaman parts/low-stock); notifikasi sistem tetap milik pengguna.
+        $canViewLowStock = $user->can('parts-access');
         $lowStockNotifications = collect();
-        if (in_array($source, ['all', 'low_stock'], true)) {
+        if ($canViewLowStock && in_array($source, ['all', 'low_stock'], true)) {
             $lowStockQuery = LowStockAlert::query()->with('part:id,name,part_number');
 
             if ($status === 'unread') {
@@ -129,8 +132,8 @@ class NotificationController extends Controller
         return Inertia::render('Dashboard/Notifications/Index', [
             'notifications' => $notifications,
             'summary' => [
-                'total' => $user->notifications()->count() + LowStockAlert::count(),
-                'unread' => $user->unreadNotifications()->count() + LowStockAlert::where('is_read', false)->count(),
+                'total' => $user->notifications()->count() + ($canViewLowStock ? LowStockAlert::count() : 0),
+                'unread' => $user->unreadNotifications()->count() + ($canViewLowStock ? LowStockAlert::where('is_read', false)->count() : 0),
             ],
             'filters' => [
                 'status' => $status,
@@ -154,6 +157,7 @@ class NotificationController extends Controller
                 $notification->markAsRead();
             }
         } else {
+            abort_unless($request->user()->can('parts-access'), 403);
             $alert = LowStockAlert::findOrFail($data['id']);
             if (!$alert->is_read) {
                 $alert->update(['is_read' => true]);
@@ -166,13 +170,14 @@ class NotificationController extends Controller
     public function markAllRead(Request $request)
     {
         $source = $request->input('source', 'all');
+        abort_if($source === 'low_stock' && !$request->user()->can('parts-access'), 403);
 
         if (Schema::hasTable('notifications')) {
             if (in_array($source, ['all', 'system'], true)) {
                 $request->user()->unreadNotifications->markAsRead();
             }
 
-            if (in_array($source, ['all', 'low_stock'], true)) {
+            if (in_array($source, ['all', 'low_stock'], true) && $request->user()->can('parts-access')) {
                 LowStockAlert::where('is_read', false)->update(['is_read' => true]);
             }
         }
@@ -192,6 +197,7 @@ class NotificationController extends Controller
             abort_unless($notification->notifiable_id === $request->user()->id && $notification->notifiable_type === get_class($request->user()), 403);
             $notification->delete();
         } else {
+            abort_unless($request->user()->can('parts-access'), 403);
             LowStockAlert::whereKey($data['id'])->delete();
         }
 
