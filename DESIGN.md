@@ -343,6 +343,7 @@ Aturan pakai:
 | `Dashboard/TextArea` | Teks multi-baris | `label`, `errors`, `rows`, `id`. |
 | `Dashboard/Checkbox` | Checkbox berlabel | `label`, `errors`, `id`; `checked`/`onChange` diteruskan. |
 | `Dashboard/Autocomplete` | Pilihan dengan pencarian dari data yang sudah dimuat | `label`, `value`, `onChange`, `options`, `displayField`, `searchFields`, `errors`, `required`, `onCreateNew` + `createLabel` untuk tombol buat baru, `renderOption`, `getOptionDisabled`. Bukan untuk fetch server; data disiapkan halaman. |
+| `Dashboard/PartSearchPicker` | Pencarian sparepart server terbatas 20 hasil | `label`, `selectedPart`, `onSelect`, `context` (`purchase` untuk harga beli berpermission pembelian), `placeholder`, `errors`. Satu kolom kode/nama resmi/alias pasaran/kode lokal/barcode, debounce dan pembatalan basi, keadaan belum mencari/mencari/tanpa hasil/gagal, keyboard panah dan Enter. Dipakai penjualan, pembelian, stok masuk/keluar, saringan riwayat dan laporan inventaris; katalog tidak pernah dimuat seluruhnya. |
 | `Dashboard/ListBox` | Multi-pilih hak akses | `selected`, `data` (item `{id, name}`), `setSelected`, `label`, `errors`. Khusus pola role/permission, bukan select umum. |
 | `Dashboard/Search` | Pencarian daftar | `route` atau `url`, `placeholder`, `initialValue`; submit GET dengan query `q`. |
 | `Dashboard/IconPicker` | Memilih ikon Tabler | `label`, `value`, `onChange`, `errors`. Dipakai kategori part. |

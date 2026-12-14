@@ -12,6 +12,9 @@ use App\Support\DispatchesBroadcastSafely;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Services\PartStockService;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
@@ -29,25 +32,41 @@ class PartController extends Controller
         $stockStatus = $request->query('stock_status', '');
         $sortBy = $request->query('sort_by', 'name');
         $sortDirection = $request->query('sort_direction', 'asc');
-        $perPage = $request->query('per_page', 10);
+        // per_page dijepit ke pilihan yang ditawarkan UI agar nilai liar
+        // tidak memuat ratusan ribu baris sekaligus.
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : ($perPage > 100 ? 100 : 10);
 
-        $query = Part::with(['supplier', 'category', 'categories.parent']);
+        $query = Part::with(['supplier', 'category', 'categories.parent', 'aliases', 'vehicleTypes']);
 
-        // Search
+        // Satu kolom pencarian: nama resmi, alias pasaran, barcode, rak,
+        // dan kode (part number/kode lokal) toleran strip, spasi, titik.
         if ($q) {
-            $query->where(function ($sub) use ($q) {
-                $sub->where('name', 'like', "%{$q}%")
-                    ->orWhere('part_number', 'like', "%{$q}%")
-                    ->orWhere('barcode', 'like', "%{$q}%")
-                    ->orWhere('rack_location', 'like', "%{$q}%")
-                    ->orWhere('description', 'like', "%{$q}%");
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+            $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $q) ?? '');
+            $query->where(function ($sub) use ($like, $code) {
+                $sub->where('name', 'like', $like)
+                    ->orWhere('barcode', 'like', $like)
+                    ->orWhere('rack_location', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhereHas('aliases', fn ($alias) => $alias->where('alias', 'like', $like));
+                if ($code !== '') {
+                    foreach (['part_number', 'local_code'] as $column) {
+                        $sub->orWhereRaw(
+                            "UPPER(REPLACE(REPLACE(REPLACE(COALESCE({$column}, ''), '-', ''), ' ', ''), '.', '')) like ?",
+                            ['%' . $code . '%']
+                        );
+                    }
+                }
             });
         }
 
-        // Category filter (via many-to-many relationship)
+        // Filter kategori membaca pivot dan kolom utama sekaligus agar
+        // data lama yang belum tersinkron tetap ketemu.
         if ($categoryId) {
-            $query->whereHas('categories', function ($q) use ($categoryId) {
-                $q->where('part_category_id', $categoryId);
+            $query->where(function ($sub) use ($categoryId) {
+                $sub->where('part_category_id', $categoryId)
+                    ->orWhereHas('categories', fn ($q) => $q->where('part_category_id', $categoryId));
             });
         }
 
@@ -101,10 +120,16 @@ class PartController extends Controller
                 'stock_status' => $stockStatus,
                 'sort_by' => $sortBy,
                 'sort_direction' => $sortDirection,
-                'per_page' => (int)$perPage,
+                'per_page' => $perPage,
             ],
             'suppliers' => Supplier::orderBy('name')->get(),
             'categories' => \App\Models\PartCategory::orderBy('name')->get(),
+            'can' => [
+                'create' => $request->user()?->can('parts-create') ?? false,
+                'update' => $request->user()?->can('parts-update') ?? false,
+                'delete' => $request->user()?->can('parts-delete') ?? false,
+                'categories' => $request->user()?->can('part-categories-access') ?? false,
+            ],
         ]);
     }
 
@@ -122,7 +147,7 @@ class PartController extends Controller
             ->map(fn ($id) => (int) $id)
             ->filter()
             ->unique()
-            ->take(50)
+            ->take(20)
             ->values();
 
         if ($ids->isEmpty()) {
@@ -143,34 +168,53 @@ class PartController extends Controller
 
         $parts = Part::query()
             ->whereIn('id', $ids)
-            ->get(['id', 'name', 'part_number', 'sell_price']);
+            ->get(['id', 'name', 'part_number', 'sell_price'])
+            ->sortBy(fn (Part $part) => $ids->search($part->id))
+            ->values();
 
         $baseUrl = rtrim((string) (config('services.sdms.base_url') ?? env('SDMS_API_BASE', 'https://sdmsdealer-h23.mpm-motor.com:22000')), '/');
         $endpoint = $baseUrl . '/api/part/GoodPartDetail/cs';
 
-        $items = $parts->map(function (Part $part) use ($endpoint, $headers) {
+        // Maksimal 20 part, diminta sejajar dengan batas total yang sama
+        // seperti proxy SDMS (15 detik), bukan berurutan yang bisa
+        // menggantung melewati batas PHP. SDMS lambat membalas pesan
+        // terkendali per part, bukan fatal.
+        $timeout = max(1, (int) config('services.sdms.timeout_seconds', 15));
+        $connectTimeout = max(1, (int) config('services.sdms.connect_timeout_seconds', 3));
+        $checkable = $parts->filter(fn (Part $part) => trim((string) ($part->part_number ?? '')) !== '');
+        $responses = [];
+        if ($checkable->isNotEmpty()) {
+            $responses = Http::pool(function ($pool) use ($checkable, $endpoint, $headers, $timeout, $connectTimeout) {
+                foreach ($checkable as $part) {
+                    $pool->as((string) $part->id)
+                        ->withHeaders($headers)
+                        ->connectTimeout($connectTimeout)
+                        ->timeout($timeout)
+                        ->get($endpoint, [
+                            'idPart' => trim((string) $part->part_number),
+                            'idCustomer' => 'undefined',
+                        ]);
+                }
+            });
+        }
+
+        $items = $parts->map(function (Part $part) use ($responses) {
             $partNumber = trim((string) ($part->part_number ?? ''));
             $localPrice = (int) ($part->sell_price ?? 0);
 
             if ($partNumber === '') {
-                return $this->formatSdmsPriceResult($part, null, 'missing_code', 'Kode part kosong.');
+                return $this->formatSdmsPriceResult($part, null, 'missing_code', 'Kode part kosong, part generik tidak dicek ke SDMS.');
             }
 
-            try {
-                $response = Http::withHeaders($headers)
-                    ->timeout(12)
-                    ->get($endpoint, [
-                        'idPart' => $partNumber,
-                        'idCustomer' => 'undefined',
-                    ]);
-            } catch (\Throwable $e) {
+            $response = $responses[(string) $part->id] ?? null;
+            if (!$response instanceof \Illuminate\Http\Client\Response) {
                 Log::warning('SDMS part price check failed', [
                     'part_id' => $part->id,
                     'part_number' => $partNumber,
-                    'error' => $e->getMessage(),
+                    'error' => $response instanceof \Throwable ? $response->getMessage() : 'tanpa respons',
                 ]);
 
-                return $this->formatSdmsPriceResult($part, null, 'error', $e->getMessage());
+                return $this->formatSdmsPriceResult($part, null, 'error', 'SDMS lambat atau tidak terjangkau, harga part ini belum bisa dicek.');
             }
 
             if (!$response->successful()) {
@@ -264,6 +308,9 @@ class PartController extends Controller
         ]);
 
         $categoryIds = $data['category_ids'] ?? [];
+        if (empty($categoryIds) && !empty($data['part_category_id'])) {
+            $categoryIds = [$data['part_category_id']];
+        }
         $aliases = $data['aliases'] ?? null;
         $vehicleTypeIds = $data['vehicle_type_ids'] ?? null;
         unset($data['category_ids'], $data['aliases'], $data['vehicle_type_ids']);
@@ -281,16 +328,27 @@ class PartController extends Controller
             ]);
         }
 
-        // Set default stock if not provided
-        if (!isset($data['stock'])) {
-            $data['stock'] = 0;
-        }
+        $initialStock = (int) ($data['stock'] ?? 0);
+        $data['stock'] = 0;
 
-        $part = Part::create($data);
-        $this->syncCatalogMeta($part, $aliases, $vehicleTypeIds);
-        if (!empty($categoryIds)) {
-            $part->categories()->sync($categoryIds);
-        }
+        $part = DB::transaction(function () use ($data, $aliases, $vehicleTypeIds, $categoryIds, $initialStock) {
+            $part = Part::create($data);
+            $this->syncCatalogMeta($part, $aliases, $vehicleTypeIds);
+            $part->syncCategoryIds($categoryIds);
+            if ($initialStock > 0) {
+                app(PartStockService::class)->recordIn(
+                    $part,
+                    $initialStock,
+                    (int) ($part->buy_price ?? 0),
+                    'Stok awal sparepart baru',
+                    Auth::id(),
+                    $part->supplier_id,
+                    'adjustment_in'
+                );
+                $part->refresh();
+            }
+            return $part;
+        });
         $part->load('supplier', 'category', 'categories');
 
         $this->dispatchBroadcastSafely(
@@ -313,7 +371,7 @@ class PartController extends Controller
             'PartCreated'
         );
 
-        return $this->jsonOrRedirect('parts.index', [], 'Part created successfully.', ['part' => $part], 201);
+        return $this->jsonOrRedirect('parts.index', [], 'Sparepart berhasil ditambahkan.', ['part' => $part], 201);
     }
 
     public function update(Request $request, $id)
@@ -338,16 +396,23 @@ class PartController extends Controller
             'buy_price' => 'nullable|numeric|min:0',
             'sell_price' => 'nullable|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
+            'expected_stock' => 'nullable|integer|min:0',
+            'stock_adjustment_notes' => 'nullable|string|max:500',
             'description' => 'nullable|string',
             'has_warranty' => 'nullable|boolean',
             'warranty_duration_days' => 'nullable|integer|min:0',
             'warranty_terms' => 'nullable|string',
         ]);
 
-        $categoryIds = $data['category_ids'] ?? [];
+        $categoryIds = array_key_exists('category_ids', $data) && $data['category_ids'] !== null
+            ? $data['category_ids']
+            : (!empty($data['part_category_id']) ? [$data['part_category_id']] : []);
         $aliases = $data['aliases'] ?? null;
         $vehicleTypeIds = $data['vehicle_type_ids'] ?? null;
-        unset($data['category_ids'], $data['aliases'], $data['vehicle_type_ids']);
+        $requestedStock = $data['stock'] ?? null;
+        $expectedStock = $data['expected_stock'] ?? null;
+        $stockNotes = trim((string) ($data['stock_adjustment_notes'] ?? ''));
+        unset($data['category_ids'], $data['aliases'], $data['vehicle_type_ids'], $data['stock'], $data['expected_stock'], $data['stock_adjustment_notes']);
 
         $data['has_warranty'] = (bool) ($data['has_warranty'] ?? false);
         $data['warranty_duration_days'] = isset($data['warranty_duration_days']) ? (int) $data['warranty_duration_days'] : null;
@@ -362,13 +427,32 @@ class PartController extends Controller
             ]);
         }
 
-        $part->update($data);
-        $this->syncCatalogMeta($part, $aliases, $vehicleTypeIds);
-        if (!empty($categoryIds)) {
-            $part->categories()->sync($categoryIds);
-        } else {
-            $part->categories()->detach();
+        // Perubahan stok adalah penyesuaian resmi bermutasi, bukan timpa
+        // diam-diam. Form yang tidak mengubah stok tidak menyentuh stok
+        // walau stok sudah bergerak sejak form dibuka.
+        $stockChanged = $requestedStock !== null
+            && (int) $requestedStock !== (int) ($expectedStock ?? $part->stock);
+        if ($stockChanged && $stockNotes === '') {
+            throw ValidationException::withMessages([
+                'stock_adjustment_notes' => 'Keterangan wajib diisi bila stok diubah, agar riwayat mutasi bisa menjelaskan selisihnya.',
+            ]);
         }
+
+        DB::transaction(function () use ($part, $data, $aliases, $vehicleTypeIds, $categoryIds, $stockChanged, $requestedStock, $expectedStock, $stockNotes) {
+            $part->update($data);
+            $this->syncCatalogMeta($part, $aliases, $vehicleTypeIds);
+            $part->syncCategoryIds($categoryIds);
+            if ($stockChanged) {
+                app(PartStockService::class)->adjustTo(
+                    $part,
+                    (int) $requestedStock,
+                    $expectedStock !== null ? (int) $expectedStock : (int) $part->stock,
+                    $stockNotes,
+                    Auth::id()
+                );
+                $part->refresh();
+            }
+        });
 
         $this->dispatchBroadcastSafely(
             fn () => event(new PartUpdated([
@@ -390,7 +474,7 @@ class PartController extends Controller
             'PartUpdated'
         );
 
-        return $this->jsonOrRedirect('parts.index', [], 'Part updated successfully.', ['part' => $part]);
+        return $this->jsonOrRedirect('parts.index', [], 'Sparepart berhasil diperbarui.', ['part' => $part]);
     }
 
     // Alias nama pasaran dan kesesuaian tipe motor; null berarti tidak
@@ -408,9 +492,9 @@ class PartController extends Controller
         }
     }
 
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $part = Part::with(['supplier', 'category', 'categories'])->findOrFail($id);
+        $part = Part::with(['supplier', 'category', 'categories.parent', 'aliases', 'vehicleTypes'])->findOrFail($id);
 
         // Get stock movements/history for this part
         $stockHistory = \App\Models\PartStockMovement::where('part_id', $id)
@@ -421,12 +505,22 @@ class PartController extends Controller
         return Inertia::render('Dashboard/Parts/Show', [
             'part' => $part,
             'stock_history' => $stockHistory,
+            'can' => ['update' => $request->user()?->can('parts-update') ?? false],
         ]);
     }
 
     public function destroy(Request $request, $id)
     {
         $part = Part::findOrFail($id);
+        $historyCount = \Illuminate\Support\Facades\DB::table('part_sale_details')->where('part_id', $part->id)->count()
+            + $part->purchaseDetails()->count()
+            + $part->serviceOrderDetails()->count()
+            + $part->stockMovements()->count();
+        if ($historyCount > 0) {
+            throw ValidationException::withMessages([
+                'error' => "Sparepart ini punya {$historyCount} riwayat transaksi atau stok dan tidak bisa dihapus. Nonaktifkan sparepart bila tidak dipakai lagi.",
+            ]);
+        }
         $partId = $part->id;
         $part->delete();
 
@@ -435,7 +529,7 @@ class PartController extends Controller
             'PartDeleted'
         );
 
-        return $this->jsonOrRedirect('parts.index', [], 'Part deleted successfully.');
+        return $this->jsonOrRedirect('parts.index', [], 'Sparepart berhasil dihapus.');
     }
 
     private function emptySdmsPriceSummary(): array

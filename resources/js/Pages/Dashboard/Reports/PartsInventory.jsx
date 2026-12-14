@@ -4,8 +4,10 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 import { formatCurrency } from "@/Utils/format";
+import PartSearchPicker from "@/Components/Dashboard/PartSearchPicker";
+import Pagination from "@/Components/Dashboard/Pagination";
 
-export default function PartsInventoryReport({ parts = [], filters = {}, summary = {} }) {
+export default function PartsInventoryReport({ parts = {}, selectedPart = null, filters = {}, summary = {} }) {
     useRealtimeReportHistoryReload();
     const [selectedStatus, setSelectedStatus] = useState(filters.status);
 
@@ -13,8 +15,16 @@ export default function PartsInventoryReport({ parts = [], filters = {}, summary
         setSelectedStatus(status);
         router.get(route("reports.parts-inventory.index"), {
             status: status === "all" ? "" : status,
-        });
+            part_id: filters.part_id || "",
+        }, { preserveScroll: true });
     };
+    const handlePartChange = (part) => {
+        router.get(route("reports.parts-inventory.index"), {
+            status: selectedStatus === "all" ? "" : selectedStatus,
+            part_id: part?.id || "",
+        }, { preserveScroll: true });
+    };
+    const rows = parts.data || [];
 
     return (
         <>
@@ -77,7 +87,7 @@ export default function PartsInventoryReport({ parts = [], filters = {}, summary
                 {/* Filters */}
                 <Card>
                     <CardBody>
-                        <div className="flex gap-2">
+                        <div className="flex flex-col gap-4 md:flex-row md:items-end"><div className="min-w-64 flex-1"><PartSearchPicker label="Saring Sparepart" selectedPart={selectedPart} onSelect={handlePartChange} placeholder="Semua sparepart, ketik untuk menyaring..." /></div><div className="flex gap-2">
                             <button
                                 onClick={() => handleStatusChange("all")}
                                 className={`min-h-10 rounded-lg px-4 py-2 text-sm font-medium transition ${
@@ -98,7 +108,7 @@ export default function PartsInventoryReport({ parts = [], filters = {}, summary
                             >
                                 Stok Rendah
                             </button>
-                        </div>
+                        </div></div>
                     </CardBody>
                 </Card>
 
@@ -136,8 +146,8 @@ export default function PartsInventoryReport({ parts = [], filters = {}, summary
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                                    {parts.length > 0 ? (
-                                        parts.map((part) => (
+                                    {rows.length > 0 ? (
+                                        rows.map((part) => (
                                             <tr
                                                 key={part.id}
                                                 className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
@@ -185,13 +195,14 @@ export default function PartsInventoryReport({ parts = [], filters = {}, summary
                                                 colSpan="7"
                                                 className="py-6 text-center text-slate-500 dark:text-slate-400"
                                             >
-                                                {selectedStatus === "low" ? "Tidak ada sparepart dengan stok rendah." : "Belum ada data sparepart."}
+                                                {filters.part_id ? "Sparepart terpilih tidak cocok dengan saringan status ini." : selectedStatus === "low" ? "Tidak ada sparepart dengan stok rendah." : "Belum ada data sparepart."}
                                             </td>
                                         </tr>
                                     )}
                                 </tbody>
                             </table>
                         </div>
+                        <Pagination links={parts.links || []} />
                     </CardBody>
                 </Card>
             </div>

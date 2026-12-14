@@ -13,7 +13,13 @@ use Illuminate\Support\Facades\DB;
 class FIFOCostingService
 {
     /**
-     * Allocate stock from the oldest received purchase batches.
+     * Alokasi dari batch yang paling dulu diterima.
+     *
+     * Urutan memakai actual_delivery_date pembelian (tanggal terima),
+     * bukan tanggal detail dibuat; batch tanpa tanggal terima di
+     * belakang. Sisa batch dihitung subquery agregat dan batch dibaca
+     * mengalir sampai kebutuhan terpenuhi, jadi tidak memuat semua
+     * batch sepanjang masa dan tidak ada query per batch.
      */
     public static function allocateStock(int $partId, int $quantityNeeded, bool $useLock = false): array
     {
@@ -21,23 +27,43 @@ class FIFOCostingService
         $remainingQty = max(0, $quantityNeeded);
 
         $query = PartPurchaseDetail::query()
-            ->where('part_id', $partId)
-            ->whereHas('partPurchase', fn ($query) => $query->where('status', 'received'))
-            ->orderBy('created_at')
-            ->orderBy('id');
+            ->join('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
+            ->where('part_purchase_details.part_id', $partId)
+            ->where('part_purchases.status', 'received')
+            ->select('part_purchase_details.*')
+            ->addSelect([
+                'part_purchases.total_amount as header_total_amount',
+                'part_purchases.discount_amount as header_discount_amount',
+                'part_purchases.tax_amount as header_tax_amount',
+            ])
+            ->selectRaw(
+                'part_purchase_details.quantity'
+                . " - COALESCE((SELECT SUM(qty) FROM part_stock_movements"
+                . " WHERE part_purchase_detail_id = part_purchase_details.id"
+                . " AND type IN ('out', 'adjustment_out')), 0)"
+                . " + COALESCE((SELECT SUM(qty) FROM part_stock_movements"
+                . " WHERE part_purchase_detail_id = part_purchase_details.id"
+                . " AND type = 'in'"
+                . ' AND (reference_type IS NULL OR reference_type != ?'
+                . ' OR reference_id != part_purchase_details.part_purchase_id)), 0)'
+                . ' AS remaining_quantity',
+                [\App\Models\PartPurchase::class]
+            )
+            ->orderByRaw('CASE WHEN part_purchases.actual_delivery_date IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('part_purchases.actual_delivery_date')
+            ->orderBy('part_purchases.purchase_date')
+            ->orderBy('part_purchase_details.id');
 
         if ($useLock) {
-            $purchaseDetails = $query->lockForUpdate()->get();
-        } else {
-            $purchaseDetails = $query->get();
+            $query->lockForUpdate('part_purchase_details');
         }
 
-        foreach ($purchaseDetails as $detail) {
+        foreach ($query->cursor() as $detail) {
             if ($remainingQty <= 0) {
                 break;
             }
 
-            $remainingStock = $detail->getRemainingQuantity();
+            $remainingStock = max(0, (int) $detail->remaining_quantity);
             if ($remainingStock <= 0) {
                 continue;
             }
@@ -92,6 +118,22 @@ class FIFOCostingService
             'cost_price' => (int) round($totalCost / $totalQty),
             'selling_price' => (int) round($totalSelling / $totalQty),
         ];
+    }
+
+    /**
+     * Gabung modal reservasi tahap sebelumnya dengan tahap baru menjadi
+     * rata-rata tertimbang seluruh unit yang sudah direservasi.
+     */
+    public static function mergeWeightedCost(int $previousQty, int $previousCost, int $newQty, int $newCost): int
+    {
+        $totalQty = max(0, $previousQty) + max(0, $newQty);
+        if ($totalQty <= 0) {
+            return 0;
+        }
+
+        return (int) round(
+            (max(0, $previousQty) * max(0, $previousCost) + max(0, $newQty) * max(0, $newCost)) / $totalQty
+        );
     }
 
     public static function consumeStock(
@@ -173,9 +215,18 @@ class FIFOCostingService
             $lockedPart->update(['stock' => $runningStock]);
 
             $prices = self::calculateWeightedPrices($fifoResult['allocations']);
+            // Unit legacy tanpa batch berbiaya 0 dan ditandai di movement;
+            // modal per unit dirata-rata ke seluruh qty agar total modal
+            // detail tidak melebihi modal batch yang benar-benar terpakai.
+            $allocatedQty = $quantity - $untrackedQty;
+            if ($untrackedQty > 0 && $quantity > 0) {
+                $prices['cost_price'] = (int) round($prices['cost_price'] * max(0, $allocatedQty) / $quantity);
+            }
 
             return [
                 ...$prices,
+                'untracked_qty' => $untrackedQty,
+                'cost_known' => $untrackedQty === 0,
                 'source_purchase_detail_id' => $fifoResult['allocations'][0]['purchase_detail_id'] ?? null,
                 'allocations' => $fifoResult['allocations'],
                 'before_stock' => $beforeStock,
@@ -212,12 +263,14 @@ class FIFOCostingService
         ?int $partSaleDetailId = null,
         ?int $serviceOrderDetailId = null
     ): void {
+        DB::transaction(function () use ($referenceType, $referenceId, $notes, $createdBy, $partSaleDetailId, $serviceOrderDetailId) {
         $movements = PartStockMovement::query()
             ->where('reference_type', $referenceType)
             ->where('reference_id', $referenceId)
             ->where('type', 'out')
             ->when($partSaleDetailId, fn ($query) => $query->where('part_sale_detail_id', $partSaleDetailId))
             ->when($serviceOrderDetailId, fn ($query) => $query->where('service_order_detail_id', $serviceOrderDetailId))
+            ->lockForUpdate()
             ->get();
 
         $releasedByBatch = PartStockMovement::query()
@@ -264,7 +317,7 @@ class FIFOCostingService
                 $releasedUntrackedQty = 0;
             }
 
-            $part = $movement->part;
+            $part = Part::whereKey($movement->part_id)->lockForUpdate()->first();
             if (!$part) {
                 continue;
             }
@@ -289,5 +342,6 @@ class FIFOCostingService
                 'created_by' => $createdBy,
             ]);
         }
+        });
     }
 }

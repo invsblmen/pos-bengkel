@@ -206,42 +206,119 @@ class PartSalesProfitReportController extends Controller
         $quantityColumn = $this->quantityColumn();
         $lineRevenue = $this->lineRevenueExpression();
 
-        $profitBySupplier = DB::table('part_sale_details')
+        // Pendapatan dan modal dibagi menurut alokasi batch FIFO tiap
+        // detail (movement keluar bersih), bukan seluruhnya ke supplier
+        // batch pertama. Detail lama tanpa movement memakai batch
+        // sumbernya sebagai cadangan.
+        $details = DB::table('part_sale_details')
             ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id')
-            ->join('part_purchase_details', 'part_sale_details.source_purchase_detail_id', '=', 'part_purchase_details.id')
-            ->join('part_purchases', 'part_purchase_details.part_purchase_id', '=', 'part_purchases.id')
-            ->join('suppliers', 'part_purchases.supplier_id', '=', 'suppliers.id')
             ->leftJoinSub($this->saleMetricsQuery(), 'metrics', 'metrics.part_sale_id', '=', 'part_sales.id')
             ->where('part_sales.status', 'completed')
             ->where('part_sale_details.cost_price', '>', 0)
             ->when($startDate, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' >= ?', [$startDate->toDateString()]))
             ->when($endExclusive, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' < ?', [$endExclusive->toDateString()]))
-            ->selectRaw('suppliers.id as supplier_id, suppliers.name as supplier_name')
-            ->selectRaw("SUM({$lineRevenue}) as total_revenue")
-            ->selectRaw("SUM(COALESCE(part_sale_details.cost_price, 0) * COALESCE(part_sale_details.{$quantityColumn}, 0)) as total_cost")
-            ->selectRaw('COUNT(DISTINCT part_sales.id) as sales_count')
-            ->selectRaw("SUM(COALESCE(part_sale_details.{$quantityColumn}, 0)) as items_sold")
-            ->groupBy('suppliers.id', 'suppliers.name')
-            ->orderByDesc('total_revenue')
-            ->get()
-            ->map(function ($item) {
-                $item->total_revenue = (int) round((float) $item->total_revenue);
-                $item->total_cost = (int) round((float) $item->total_cost);
-                $item->total_profit = $item->total_revenue - $item->total_cost;
-                $item->sales_count = (int) $item->sales_count;
-                $item->items_sold = (int) $item->items_sold;
-                $item->profit_margin = $item->total_revenue > 0
-                    ? round(($item->total_profit / $item->total_revenue) * 100, 2)
-                    : 0;
+            ->select([
+                'part_sale_details.id',
+                'part_sale_details.part_sale_id',
+                'part_sale_details.source_purchase_detail_id',
+                'part_sale_details.cost_price',
+                "part_sale_details.{$quantityColumn} as quantity",
+            ])
+            ->selectRaw("{$lineRevenue} as line_revenue")
+            ->get();
 
-                return $item;
+        $allocations = DB::table('part_stock_movements')
+            ->whereIn('part_sale_detail_id', $details->pluck('id')->all())
+            ->whereNotNull('part_purchase_detail_id')
+            ->whereIn('type', ['out', 'in'])
+            ->selectRaw("part_sale_detail_id, part_purchase_detail_id, SUM(CASE WHEN type = 'out' THEN qty ELSE -qty END) as net_qty")
+            ->groupBy('part_sale_detail_id', 'part_purchase_detail_id')
+            ->get()
+            ->filter(fn ($row) => (int) $row->net_qty > 0)
+            ->groupBy('part_sale_detail_id');
+
+        $batchIds = $allocations->flatten(1)->pluck('part_purchase_detail_id')
+            ->merge($details->pluck('source_purchase_detail_id'))
+            ->filter()->unique()->all();
+        $batches = \App\Models\PartPurchaseDetail::query()
+            ->with('partPurchase.supplier:id,name')
+            ->whereIn('id', $batchIds)
+            ->get()
+            ->keyBy('id');
+
+        $bySupplier = [];
+        $add = function ($supplier, float $revenue, float $cost, int $qty, int $saleId) use (&$bySupplier) {
+            if (!$supplier) {
+                return;
+            }
+            $row = $bySupplier[$supplier->id] ?? [
+                'supplier_id' => (int) $supplier->id,
+                'supplier_name' => $supplier->name,
+                'total_revenue' => 0.0,
+                'total_cost' => 0.0,
+                'items_sold' => 0,
+                'sale_ids' => [],
+            ];
+            $row['total_revenue'] += $revenue;
+            $row['total_cost'] += $cost;
+            $row['items_sold'] += $qty;
+            $row['sale_ids'][$saleId] = true;
+            $bySupplier[$supplier->id] = $row;
+        };
+
+        foreach ($details as $detail) {
+            $quantity = max(1, (int) $detail->quantity);
+            $rows = $allocations->get($detail->id, collect());
+
+            if ($rows->isEmpty()) {
+                $batch = $batches->get($detail->source_purchase_detail_id);
+                $add(
+                    $batch?->partPurchase?->supplier,
+                    (float) $detail->line_revenue,
+                    (float) $detail->cost_price * $quantity,
+                    $quantity,
+                    (int) $detail->part_sale_id
+                );
+                continue;
+            }
+
+            foreach ($rows as $row) {
+                $batch = $batches->get($row->part_purchase_detail_id);
+                $qty = (int) $row->net_qty;
+                $add(
+                    $batch?->partPurchase?->supplier,
+                    (float) $detail->line_revenue * $qty / $quantity,
+                    $qty * ($batch ? $batch->getUnitCostPrice() : 0),
+                    $qty,
+                    (int) $detail->part_sale_id
+                );
+            }
+        }
+
+        $profitBySupplier = collect($bySupplier)
+            ->map(function ($row) {
+                $revenue = (int) round($row['total_revenue']);
+                $cost = (int) round($row['total_cost']);
+
+                return (object) [
+                    'supplier_id' => $row['supplier_id'],
+                    'supplier_name' => $row['supplier_name'],
+                    'total_revenue' => $revenue,
+                    'total_cost' => $cost,
+                    'total_profit' => $revenue - $cost,
+                    'sales_count' => count($row['sale_ids']),
+                    'items_sold' => $row['items_sold'],
+                    'profit_margin' => $revenue > 0
+                        ? round((($revenue - $cost) / $revenue) * 100, 2)
+                        : 0,
+                ];
             })
             ->sortByDesc('total_profit')->values();
 
         return response()->json([
             'supplier_performance' => $profitBySupplier,
             'filters' => $filters,
-            'definisi' => 'Hanya penjualan completed dengan modal FIFO tercatat; pendapatan proporsional grand_total.',
+            'definisi' => 'Hanya penjualan completed dengan modal FIFO tercatat; pendapatan proporsional grand_total dibagi menurut alokasi batch tiap supplier, modal dari batch FIFO termasuk alokasi diskon/pajak header pembelian.',
         ]);
     }
 

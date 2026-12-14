@@ -114,14 +114,18 @@ class PartCategoryController extends Controller
 
     public function destroy(PartCategory $partCategory)
     {
-        // Cek apakah ada parts yang menggunakan kategori ini
-        if ($partCategory->parts()->count() > 0) {
-            throw ValidationException::withMessages(['error' => 'Cannot delete category that has parts']);
+        // Kategori terpakai lewat kolom utama maupun pivot tidak boleh
+        // dihapus, agar part tidak kehilangan kategori diam-diam.
+        $usedCount = $partCategory->parts()->count()
+            + \Illuminate\Support\Facades\DB::table('part_part_category')
+                ->where('part_category_id', $partCategory->id)->count();
+        if ($usedCount > 0) {
+            throw ValidationException::withMessages(['error' => 'Kategori masih dipakai sparepart dan tidak bisa dihapus. Pindahkan dulu sparepartnya ke kategori lain.']);
         }
 
         // Cek apakah ada subkategori yang masih terkait
         if ($partCategory->children()->count() > 0) {
-            throw ValidationException::withMessages(['error' => 'Cannot delete category that has subcategories']);
+            throw ValidationException::withMessages(['error' => 'Kategori masih punya subkategori dan tidak bisa dihapus.']);
         }
 
         $categoryId = $partCategory->id;

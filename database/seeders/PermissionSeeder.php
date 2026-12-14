@@ -32,6 +32,9 @@ class PermissionSeeder extends Seeder
             // reports
             'reports-access',
 
+            // imports (menulis master dan transaksi, bukan sekadar laporan)
+            'imports-access', 'imports-create',
+
             // sdms
             'sdms-pkb-manage',
 
@@ -75,7 +78,7 @@ class PermissionSeeder extends Seeder
             'part-purchases-access', 'part-purchases-create', 'part-purchases-update', 'part-purchases-delete',
 
             // part sales
-            'part-sales-access', 'part-sales-create', 'part-sales-show', 'part-sales-edit', 'part-sales-delete',
+            'part-sales-access', 'part-sales-create', 'part-sales-show', 'part-sales-edit', 'part-sales-delete', 'part-sales-warranty-claim',
 
             // part sales orders
             'part-sales-orders-access', 'part-sales-orders-create', 'part-sales-orders-update', 'part-sales-orders-delete',

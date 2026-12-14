@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import {
     IconShieldCheck,
@@ -52,6 +52,9 @@ function sourceLabel(sourceType) {
 }
 
 export default function Index({ warranties, summary, filters, customers = [], vehicles = [], mechanics = [] }) {
+    const { auth } = usePage().props;
+    const canClaimPartSale = Boolean(auth?.super || auth?.permissions?.['part-sales-warranty-claim']);
+    const canClaimServiceOrder = Boolean(auth?.super || auth?.permissions?.['service-orders-update']);
     const [pendingActions, setPendingActions] = useState(() => new Set());
     const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
     const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
@@ -423,7 +426,8 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                 {warranties?.data?.length > 0 ? warranties.data.map((item) => {
                                     const conf = statusConfig[item.resolved_status] || statusConfig.active;
-                                    const canClaim = item.resolved_status === 'active';
+                                    const canClaim = item.resolved_status === 'active'
+                                        && ((item.source_type || '').includes('ServiceOrder') ? canClaimServiceOrder : canClaimPartSale);
 
                                     return (
                                         <tr key={item.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">

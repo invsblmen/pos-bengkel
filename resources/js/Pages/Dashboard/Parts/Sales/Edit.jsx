@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import Button from '@/Components/Dashboard/Button';
+import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
 import CustomerSelect from '@/Components/ServiceOrder/CustomerSelect';
 import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
@@ -15,7 +16,7 @@ import { extractDateFromISO } from '@/Utils/datetime';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
 import { formatCurrency } from '@/Utils/format';
 
-export default function Edit({ sale, customers = [], parts = [], availableVouchers = [], cashDenominations = [] }) {
+export default function Edit({ sale, customers = [], availableVouchers = [], cashDenominations = [] }) {
     const [localCustomers, setLocalCustomers] = useState(customers);
     useEffect(() => { setLocalCustomers(customers || []); }, [customers]);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -51,8 +52,6 @@ export default function Edit({ sale, customers = [], parts = [], availableVouche
     const [itemDiscountType, setItemDiscountType] = useState('percent');
     const [itemDiscountValue, setItemDiscountValue] = useState(0);
     const [itemWarrantyDays, setItemWarrantyDays] = useState(0);
-    const [searchPart, setSearchPart] = useState('');
-    const [isPartDropdownOpen, setIsPartDropdownOpen] = useState(false);
 
     const getPartId = (part) => part?.id ?? part?.part_id ?? part?.value ?? part?.key ?? null;
     const getPartName = (part) => part?.name ?? part?.part_name ?? part?.title ?? '';
@@ -62,15 +61,6 @@ export default function Edit({ sale, customers = [], parts = [], availableVouche
     };
     const getPartNumber = (part) => part?.part_number ?? part?.part_no ?? part?.code ?? '';
     const getPartStock = (part) => part?.stock ?? part?.qty ?? part?.quantity ?? 0;
-
-    const filteredParts = useMemo(() => {
-        const term = searchPart.trim().toLowerCase();
-        if (!term) return parts;
-        return parts.filter((p) =>
-            getPartName(p).toLowerCase().includes(term) ||
-            getPartNumber(p).toLowerCase().includes(term)
-        );
-    }, [parts, searchPart]);
 
 
     const handlePaymentConfirm = (paymentData) => {
@@ -124,19 +114,6 @@ export default function Edit({ sale, customers = [], parts = [], availableVouche
             return;
         }
         if (!partId) {
-            const term = (partName || searchPart || '').trim().toLowerCase();
-            const matchedPart = parts.find((p) => {
-                const name = getPartName(p).toLowerCase();
-                const number = getPartNumber(p).toLowerCase();
-                return term && (name === term || number === term);
-            });
-            if (matchedPart) {
-                part = matchedPart;
-                partId = getPartId(matchedPart);
-                partName = getPartName(matchedPart);
-            }
-        }
-        if (!partId) {
             toast.error('Sparepart tidak valid');
             return;
         }
@@ -178,7 +155,6 @@ export default function Edit({ sale, customers = [], parts = [], availableVouche
         setItemDiscountType('percent');
         setItemDiscountValue(0);
         setItemWarrantyDays(0);
-        setSearchPart('');
 
         toast.success('Item ditambahkan');
     };
@@ -409,77 +385,13 @@ export default function Edit({ sale, customers = [], parts = [], availableVouche
                             <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                                 <div className="flex flex-col gap-3 lg:flex-row lg:flex-nowrap lg:items-end">
                                     <div className="flex-1 min-w-[320px]">
-                                        <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Cari Sparepart</label>
-                                        <div className="relative">
-                                            <IconSearch size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                                            <input
-                                                type="text"
-                                                value={searchPart}
-                                                onChange={(e) => {
-                                                    setSearchPart(e.target.value);
-                                                    setIsPartDropdownOpen(true);
-                                                }}
-                                                onFocus={() => setIsPartDropdownOpen(true)}
-                                                onBlur={() => setTimeout(() => setIsPartDropdownOpen(false), 150)}
-                                                placeholder="Cari nama atau kode part..."
-                                                className="w-full h-10 pl-9 pr-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm font-medium text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500"
-                                            />
-                                            {searchPart && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setSearchPart('');
-                                                        setIsPartDropdownOpen(true);
-                                                    }}
-                                                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                                                    aria-label="Hapus pencarian" title="Hapus pencarian"
-                                                >
-                                                    <IconX size={16} />
-                                                </button>
-                                            )}
-                                            {isPartDropdownOpen && (
-                                                <div className="absolute z-20 mt-2 w-full max-h-60 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl">
-                                                    {filteredParts.length > 0 ? (
-                                                        <div className="divide-y divide-slate-200 dark:divide-slate-700">
-                                                            {filteredParts.map((part, index) => (
-                                                                <button
-                                                                    key={getPartId(part) ?? `part-${index}`}
-                                                                    type="button"
-                                                                    onMouseDown={(e) => {
-                                                                        e.preventDefault();
-                                                                        const partId = getPartId(part);
-                                                                        const partName = getPartName(part);
-                                                                        setSelectedPart({ ...part, id: partId, name: partName });
-                                                                        setItemPrice(getPartPrice(part));
-                                                                        setSearchPart(partName || '');
-                                                                        setIsPartDropdownOpen(false);
-                                                                    }}
-                                                                    className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                                                                >
-                                                                    <div className="flex items-center justify-between gap-3">
-                                                                        <div className="min-w-0">
-                                                                            <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
-                                                                                {getPartName(part) || 'Tanpa nama'}
-                                                                            </div>
-                                                                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                                                                                {getPartNumber(part) ? `Kode: ${getPartNumber(part)}` : 'Tanpa kode'} · Stok: {getPartStock(part)}
-                                                                            </div>
-                                                                        </div>
-                                                                        <div className="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-50">
-                                                                            {formatCurrency(getPartPrice(part))}
-                                                                        </div>
-                                                                    </div>
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    ) : (
-                                                        <div className="px-3 py-3 text-xs text-slate-500 dark:text-slate-400">
-                                                            Sparepart tidak ditemukan
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
+                                        <PartSearchPicker
+                                            selectedPart={selectedPart}
+                                            onSelect={(part) => {
+                                                setSelectedPart(part);
+                                                setItemPrice(part ? getPartPrice(part) : 0);
+                                            }}
+                                        />
                                     </div>
                                     <div className="w-20">
                                         <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah</label>

@@ -740,11 +740,30 @@ class ServiceReportController extends Controller
 
     public function partsInventory(Request $request)
     {
+        $validated = $request->validate([
+            'status' => 'nullable|in:all,low',
+            'part_id' => 'nullable|integer|exists:parts,id',
+        ]);
+        $status = $validated['status'] ?? 'all';
+        $partId = $validated['part_id'] ?? null;
+        $lowStock = fn ($query) => $query->whereRaw('stock <= COALESCE(reorder_level, 10)');
+
+        $summaryQuery = Part::query();
+        $summary = [
+            'total_parts' => (clone $summaryQuery)->count(),
+            'total_stock_value' => (int) (clone $summaryQuery)->sum(DB::raw('stock * sell_price')),
+            'low_stock_items' => $lowStock(clone $summaryQuery)->count(),
+        ];
+
         $parts = Part::query()
             ->with('category:id,name')
             ->select(['id', 'name', 'part_category_id', 'stock', 'reorder_level', 'sell_price'])
-            ->get()
-            ->map(fn ($part) => [
+            ->when($status === 'low', $lowStock)
+            ->when($partId, fn ($query) => $query->whereKey($partId))
+            ->orderBy('name')
+            ->paginate(25)
+            ->withQueryString()
+            ->through(fn ($part) => [
                 'id' => $part->id,
                 'name' => $part->name,
                 'category' => $part->category?->name,
@@ -755,18 +774,13 @@ class ServiceReportController extends Controller
                 'status' => $part->stock <= ($part->reorder_level ?? 10) ? 'low' : 'good',
             ]);
 
-        if ($request->get('status') === 'low') {
-            $parts = $parts->filter(fn ($p) => $p['status'] === 'low');
-        }
-
         return inertia('Dashboard/Reports/PartsInventory', [
-            'parts' => $parts->values(),
-            'filters' => ['status' => $request->get('status', 'all')],
-            'summary' => [
-                'total_parts' => $parts->count(),
-                'total_stock_value' => $parts->sum('stock_value'),
-                'low_stock_items' => $parts->where('status', 'low')->count(),
-            ],
+            'parts' => $parts,
+            'selectedPart' => $partId
+                ? Part::query()->find($partId, ['id', 'name', 'part_number', 'local_code', 'stock'])
+                : null,
+            'filters' => ['status' => $status, 'part_id' => $partId],
+            'summary' => $summary,
         ]);
     }
 

@@ -1082,6 +1082,19 @@ class ServiceOrderController extends Controller
     public function destroy($id)
     {
         $order = ServiceOrder::findOrFail($id);
+        // Order selesai atau yang sudah menyentuh uang/stok adalah
+        // riwayat bengkel; menghapusnya membocorkan stok dan garansi.
+        $hasMoneyOrStockHistory = (int) $order->paid_amount > 0
+            || $order->paymentRecords()->exists()
+            || \App\Models\PartStockMovement::where('reference_type', ServiceOrder::class)
+                ->where('reference_id', $order->id)->exists()
+            || WarrantyRegistration::where('source_type', ServiceOrder::class)
+                ->where('source_id', $order->id)->exists();
+        if ($order->status === 'completed' || $hasMoneyOrStockHistory) {
+            throw ValidationException::withMessages([
+                'error' => 'Order service yang sudah selesai atau punya riwayat pembayaran dan stok tidak bisa dihapus. Batalkan order aktif bila memang tidak jadi dikerjakan.',
+            ]);
+        }
         $orderId = $order->id;
         DB::transaction(function () use ($order) {
             $this->payments()->reverseAll($order, Auth::id(), 'Order service dihapus');

@@ -61,6 +61,7 @@ class PartStockTest extends TestCase
         $response = $this->actingAs($user)->post(route('parts.stock.out.store'), [
             'part_id' => $part->id,
             'qty' => 5,
+            'notes' => 'Uji stok tidak cukup',
         ]);
 
         $response->assertSessionHas('error');
@@ -87,12 +88,9 @@ class PartStockTest extends TestCase
 
         $response->assertRedirect(route('parts.stock.index'));
 
-        $this->assertDatabaseHas('part_stock_movements', [
-            'part_id' => $part->id,
-            'type' => 'out',
-            'qty' => 4,
-            'notes' => 'Digunakan servis',
-        ]);
+        $movement = \App\Models\PartStockMovement::where('part_id', $part->id)->where('type', 'out')->sole();
+        $this->assertSame(4, $movement->qty);
+        $this->assertStringStartsWith('Digunakan servis', $movement->notes);
 
         $this->assertSame(6, $part->fresh()->stock);
     }

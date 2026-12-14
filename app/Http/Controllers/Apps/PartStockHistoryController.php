@@ -82,7 +82,9 @@ class PartStockHistoryController extends Controller
 
         return Inertia::render('Dashboard/PartStockHistory/Index', [
             'movements' => $movements,
-            'parts' => Part::orderBy('name')->get(['id', 'name']),
+            'selectedPart' => $request->filled('part_id')
+                ? Part::query()->find($request->integer('part_id'), ['id', 'name', 'part_number', 'local_code', 'stock'])
+                : null,
             'types' => $types,
             'filters' => $request->only(['q', 'part_id', 'type', 'date_from', 'date_to']),
         ]);

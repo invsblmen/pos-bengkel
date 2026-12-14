@@ -10,10 +10,12 @@ use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Supplier;
 use App\Models\Vehicle;
+use App\Models\VehicleType;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use App\Services\PartStockService;
 use InvalidArgumentException;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -107,12 +109,12 @@ class WorkshopImportManager
             'label' => 'Sparepart',
             'description' => 'Master sparepart bengkel',
             'headers' => [
-                'name', 'part_number', 'barcode', 'description', 'buy_price', 'sell_price', 'stock',
+                'name', 'part_number', 'local_code', 'barcode', 'aliases', 'vehicle_types', 'description', 'buy_price', 'sell_price', 'stock',
                 'minimal_stock', 'rack_location', 'unit_measure', 'reorder_level', 'status',
                 'part_category_name', 'supplier_name', 'has_warranty', 'warranty_duration_days', 'warranty_terms',
             ],
             'sample' => [[
-                'Oli MPX 2 10W-30', 'OLI-HONDA-001', '8997770001112', 'Oli untuk motor matic', '45000', '55000', '30',
+                'Oli MPX 2 10W-30', 'OLI-HONDA-001', '', '8997770001112', 'oli matic', 'Honda Beat; Honda Vario', 'Oli untuk motor matic', '45000', '55000', '30',
                 '8', 'A-01', 'botol', '10', 'active',
                 'Oli', 'CV Sumber Jaya', 'true', '30', 'Garansi kebocoran pabrik',
             ]],
@@ -762,16 +764,27 @@ class WorkshopImportManager
         }
 
         $partNumber = $this->stringOrNull($row, 'part_number');
+        $localCode = $this->stringOrNull($row, 'local_code');
         $barcode = $this->stringOrNull($row, 'barcode');
+        foreach (['buy_price', 'sell_price', 'minimal_stock', 'reorder_level'] as $priceColumn) {
+            if ($this->intOrDefault($row, $priceColumn, 0) < 0) {
+                throw new InvalidArgumentException('Kolom ' . $priceColumn . ' tidak boleh negatif.');
+            }
+        }
+
+        $importedStock = $this->intOrDefault($row, 'stock', 0);
+        if ($importedStock < 0) {
+            throw new InvalidArgumentException('Kolom stock tidak boleh negatif.');
+        }
 
         $payload = [
             'name' => $name,
             'part_number' => $partNumber,
+            'local_code' => $localCode,
             'barcode' => $barcode,
             'description' => $this->stringOrNull($row, 'description'),
             'buy_price' => $this->intOrDefault($row, 'buy_price', 0),
             'sell_price' => $this->intOrDefault($row, 'sell_price', 0),
-            'stock' => $this->intOrDefault($row, 'stock', 0),
             'minimal_stock' => $this->intOrDefault($row, 'minimal_stock', 0),
             'rack_location' => $this->stringOrNull($row, 'rack_location'),
             'unit_measure' => $this->stringOrDefault($row, 'unit_measure', 'pcs'),
@@ -784,18 +797,20 @@ class WorkshopImportManager
             'warranty_terms' => $this->stringOrNull($row, 'warranty_terms'),
         ];
 
+        // Pencocokan hanya lewat kode unik. Nama sama tanpa kode tidak
+        // pernah menimpa part lain; baris ditolak dengan laporan jelas.
         $model = null;
-
-        if ($partNumber) {
-            $model = Part::withTrashed()->where('part_number', $partNumber)->first();
+        foreach ([['part_number', $partNumber], ['local_code', $localCode], ['barcode', $barcode]] as [$column, $value]) {
+            if (! $model && $value) {
+                $model = Part::withTrashed()->where($column, $value)->first();
+            }
         }
 
-        if (! $model && $barcode) {
-            $model = Part::withTrashed()->where('barcode', $barcode)->first();
-        }
-
-        if (! $model) {
-            $model = Part::withTrashed()->where('name', $name)->first();
+        if (! $model && ! $partNumber && ! $localCode && ! $barcode
+            && Part::withTrashed()->where('name', $name)->exists()) {
+            throw new InvalidArgumentException(
+                'Sparepart bernama "' . $name . '" sudah ada dan baris ini tidak punya part_number, local_code, atau barcode, jadi tidak ditimpa. Isi salah satu kode untuk memperbarui part yang sama.'
+            );
         }
 
         if ($model) {
@@ -806,15 +821,64 @@ class WorkshopImportManager
             }
 
             if (! $dryRun) {
+                $previousStock = (int) $model->stock;
                 $model->fill($payload)->save();
+                $model->syncCategoryIds($partCategoryId ? [$partCategoryId] : []);
+                $this->syncImportedCatalogMeta($model, $row);
+                if ($importedStock !== $previousStock) {
+                    app(PartStockService::class)->adjustTo(
+                        $model,
+                        $importedStock,
+                        $previousStock,
+                        'Penyesuaian stok dari impor data',
+                        auth()->id(),
+                        (int) $payload['buy_price']
+                    );
+                }
             }
             return 'updated';
         }
 
         if (! $dryRun) {
-            Part::create($payload);
+            $part = Part::create($payload);
+            $part->syncCategoryIds($partCategoryId ? [$partCategoryId] : []);
+            $this->syncImportedCatalogMeta($part, $row);
+            if ($importedStock > 0) {
+                app(PartStockService::class)->recordIn(
+                    $part,
+                    $importedStock,
+                    (int) $payload['buy_price'],
+                    'Stok awal dari impor data',
+                    auth()->id(),
+                    $supplierId,
+                    'adjustment_in'
+                );
+            }
         }
         return 'created';
+    }
+
+    // Alias pasaran dan kesesuaian tipe dari kolom impor; kosong berarti
+    // tidak disentuh. Tipe ditulis "Honda Beat; Yamaha NMAX".
+    private function syncImportedCatalogMeta(Part $part, array $row): void
+    {
+        $aliases = $this->csvListOrNull($row, 'aliases');
+        if ($aliases !== null) {
+            $part->aliases()->delete();
+            $part->aliases()->createMany(array_map(fn ($alias) => ['alias' => $alias], $aliases));
+        }
+
+        $vehicleTypes = $this->csvListOrNull($row, 'vehicle_types');
+        if ($vehicleTypes !== null) {
+            $ids = collect($vehicleTypes)->map(function (string $label) {
+                $parts = preg_split('/\s+/', trim($label), 2);
+                return VehicleType::firstOrCreate([
+                    'brand' => $parts[0],
+                    'model' => $parts[1] ?? $parts[0],
+                ])->id;
+            })->all();
+            $part->vehicleTypes()->sync($ids);
+        }
     }
 
     private function importServiceCategory(array $row, bool $dryRun = false): string
@@ -1044,7 +1108,7 @@ class WorkshopImportManager
             return null;
         }
 
-        $items = collect(explode(',', $value))
+        $items = collect(preg_split('/[;,]/', $value))
             ->map(fn ($item) => trim($item))
             ->filter(fn ($item) => $item !== '')
             ->values()

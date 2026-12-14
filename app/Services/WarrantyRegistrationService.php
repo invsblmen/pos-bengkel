@@ -13,10 +13,26 @@ use Carbon\Carbon;
 
 class WarrantyRegistrationService
 {
+    /**
+     * Garansi penjualan sparepart aktif mulai serah terima, yaitu saat
+     * penjualan mencapai status selesai. Draf, pemesanan, siap diambil,
+     * dan batal tidak mengaktifkan garansi.
+     */
     public function registerFromPartSaleDetail(PartSale $sale, PartSaleDetail $detail, ?Part $part = null): ?WarrantyRegistration
     {
         $periodDays = (int) ($detail->warranty_period_days ?? 0);
-        if ($periodDays <= 0 || empty($detail->warranty_start_date) || empty($detail->warranty_end_date)) {
+        if ($periodDays <= 0) {
+            return null;
+        }
+
+        if ($sale->status !== PartSale::STATUS_COMPLETED) {
+            WarrantyRegistration::query()
+                ->where('source_type', PartSale::class)
+                ->where('source_id', $sale->id)
+                ->where('source_detail_id', $detail->id)
+                ->whereNull('claimed_at')
+                ->delete();
+
             return null;
         }
 
@@ -25,8 +41,26 @@ class WarrantyRegistrationService
             return null;
         }
 
-        $startDate = Carbon::parse($detail->warranty_start_date)->toDateString();
-        $endDate = Carbon::parse($detail->warranty_end_date)->toDateString();
+        $existing = WarrantyRegistration::query()
+            ->where('source_type', PartSale::class)
+            ->where('source_id', $sale->id)
+            ->where('source_detail_id', $detail->id)
+            ->first();
+        if ($existing?->claimed_at) {
+            return $existing;
+        }
+
+        // Tanggal mulai dikunci saat pertama aktif agar pendaftaran ulang
+        // tidak menggeser masa garansi.
+        $startDate = $existing?->warranty_start_date
+            ? Carbon::parse($existing->warranty_start_date)->toDateString()
+            : now()->toDateString();
+        $endDate = Carbon::parse($startDate)->addDays($periodDays)->toDateString();
+
+        $detail->update([
+            'warranty_start_date' => $startDate,
+            'warranty_end_date' => $endDate,
+        ]);
 
         return WarrantyRegistration::updateOrCreate(
             [
@@ -53,6 +87,18 @@ class WarrantyRegistrationService
                 ],
             ]
         );
+    }
+
+    public function activateForPartSale(PartSale $sale): void
+    {
+        if ($sale->status !== PartSale::STATUS_COMPLETED) {
+            return;
+        }
+
+        $sale->loadMissing('details.part');
+        foreach ($sale->details as $detail) {
+            $this->registerFromPartSaleDetail($sale, $detail, $detail->part);
+        }
     }
 
     public function markClaimedFromPartSaleDetail(PartSaleDetail $detail, ?int $claimedBy = null): void

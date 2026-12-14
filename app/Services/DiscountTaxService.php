@@ -18,15 +18,17 @@ class DiscountTaxService
             return 0;
         }
 
-        $subtotal = (int) $subtotal;
-        $discountValue = (float) $discountValue;
+        $subtotal = max(0, (int) $subtotal);
+        $discountValue = max(0.0, (float) $discountValue);
 
         if ($discountType === 'percent') {
-            return (int) round($subtotal * ($discountValue / 100));
+            return (int) round($subtotal * (min(100.0, $discountValue) / 100));
         }
 
         if ($discountType === 'fixed') {
-            return (int) round($discountValue);
+            // Diskon tetap tidak pernah melebihi nilai yang didiskon,
+            // agar total dan harga jual tidak negatif.
+            return min($subtotal, (int) round($discountValue));
         }
 
         return 0;
@@ -46,11 +48,11 @@ class DiscountTaxService
             return 0;
         }
 
-        $amount = (int) $amount;
-        $taxValue = (float) $taxValue;
+        $amount = max(0, (int) $amount);
+        $taxValue = max(0.0, (float) $taxValue);
 
         if ($taxType === 'percent') {
-            return (int) round($amount * ($taxValue / 100));
+            return (int) round($amount * (min(100.0, $taxValue) / 100));
         }
 
         if ($taxType === 'fixed') {
@@ -103,6 +105,29 @@ class DiscountTaxService
             'rounding_adjustment' => $rounding['rounding_adjustment'],
             'grand_total' => $rounding['grand_total'],
         ];
+    }
+
+    // Persen di atas 100 ditolak di batas permintaan, bukan diam-diam
+    // dijepit, agar kasir sadar salah ketik. $fields: [kunci tipe, kunci
+    // nilai, label] dan $items untuk baris item.
+    public static function assertPercentWithin100(array $data, array $fields, array $itemFields = []): void
+    {
+        $errors = [];
+        foreach ($fields as [$typeKey, $valueKey, $label]) {
+            if (($data[$typeKey] ?? 'none') === 'percent' && (float) ($data[$valueKey] ?? 0) > 100) {
+                $errors[$valueKey] = $label . ' persen tidak boleh lebih dari 100%.';
+            }
+        }
+        foreach (($data['items'] ?? []) as $index => $item) {
+            foreach ($itemFields as [$typeKey, $valueKey, $label]) {
+                if (($item[$typeKey] ?? 'none') === 'percent' && (float) ($item[$valueKey] ?? 0) > 100) {
+                    $errors["items.{$index}.{$valueKey}"] = $label . ' persen tidak boleh lebih dari 100%.';
+                }
+            }
+        }
+        if ($errors) {
+            throw \Illuminate\Validation\ValidationException::withMessages($errors);
+        }
     }
 
     /**

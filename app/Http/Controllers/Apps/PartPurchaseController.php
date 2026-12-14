@@ -14,7 +14,9 @@ use App\Models\Supplier;
 use App\Models\User;
 use App\Notifications\PartPurchasePendingNotification;
 use App\Services\DiscountTaxService;
+use App\Services\PartPurchaseCorrectionService;
 use App\Services\PaymentRecordingService;
+use App\Services\PartSaleWaitingStockService;
 use App\Support\DispatchesBroadcastSafely;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -90,15 +92,10 @@ class PartPurchaseController extends Controller
     public function create()
     {
         $suppliers = Supplier::orderBy('name')->get();
-        $parts = Part::with('category')
-            ->where('status', 'active')
-            ->orderBy('name')
-            ->get();
         $categories = \App\Models\PartCategory::orderBy('name')->get();
 
         return inertia('Dashboard/PartPurchases/Create', [
             'suppliers' => $suppliers,
-            'parts' => $parts,
             'categories' => $categories,
             'cashDenominations' => $this->getCashDenominations(),
         ]);
@@ -132,6 +129,15 @@ class PartPurchaseController extends Controller
             'tax_type' => 'nullable|in:none,percent,fixed',
             'tax_value' => 'nullable|numeric|min:0',
             'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+        ]);
+
+
+        DiscountTaxService::assertPercentWithin100($validated, [
+            ['discount_type', 'discount_value', 'Diskon'],
+            ['tax_type', 'tax_value', 'Pajak'],
+        ], [
+            ['discount_type', 'discount_value', 'Diskon item'],
+            ['promo_discount_type', 'promo_discount_value', 'Promo'],
         ]);
 
         DB::beginTransaction();
@@ -227,25 +233,88 @@ class PartPurchaseController extends Controller
 
             $this->notifyPendingPurchase($purchase, 'created');
 
-            return $this->jsonOrRedirect('part-purchases.show', [$purchase->id], 'Purchase created successfully with number: ' . $purchase->purchase_number, $purchase->toArray());
+            return $this->jsonOrRedirect('part-purchases.show', [$purchase->id], 'Pembelian berhasil dibuat dengan nomor: ' . $purchase->purchase_number, $purchase->toArray());
         } catch (ValidationException $e) {
             DB::rollBack();
             throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->errorResponse('Failed to create purchase: ' . $e->getMessage(), ['error' => ['Failed to create purchase: ' . $e->getMessage()]], 422);
+            return $this->errorResponse('Gagal membuat pembelian: ' . $e->getMessage(), ['error' => ['Gagal membuat pembelian: ' . $e->getMessage()]], 422);
         }
     }
 
     public function show($id)
     {
-        $purchase = PartPurchase::with(['supplier', 'details.part.category'])
-            ->findOrFail($id);
+        $purchase = PartPurchase::with([
+            'supplier',
+            'details.part.category',
+            'corrections.part',
+            'corrections.creator',
+        ])->findOrFail($id);
+
+        $purchase->details->each(function ($detail) {
+            $detail->setAttribute('remaining_quantity', $detail->getRemainingQuantity());
+        });
 
         return inertia('Dashboard/PartPurchases/Show', [
             'purchase' => $purchase,
             'cashDenominations' => $this->getCashDenominations(),
+            // Retur/koreksi pembelian diterima hanya super admin,
+            // bukan permission biasa yang bisa diberikan ke kasir.
+            'canCorrectPurchase' => Auth::user()?->isSuperAdmin() === true
+                && $purchase->status === 'received'
+                && !str_starts_with((string) $purchase->purchase_number, 'STK-'),
         ]);
+    }
+
+    public function returnDetail(Request $request, $id, $detailId)
+    {
+        $validated = $request->validate([
+            'quantity' => 'required|integer|min:1',
+            'reason' => 'required|string|max:1000',
+            'idempotency_key' => 'required|string|max:100',
+        ], [
+            'quantity.required' => 'Jumlah retur wajib diisi.',
+            'quantity.min' => 'Jumlah retur minimal 1.',
+            'reason.required' => 'Alasan retur wajib diisi.',
+        ]);
+
+        app(PartPurchaseCorrectionService::class)->returnItem(
+            $request->user(),
+            (int) $id,
+            (int) $detailId,
+            (int) $validated['quantity'],
+            $validated['reason'],
+            $validated['idempotency_key']
+        );
+
+        return $this->jsonOrRedirect(null, [], 'Retur pembelian berhasil dicatat.');
+    }
+
+    public function correctDetail(Request $request, $id, $detailId)
+    {
+        $validated = $request->validate([
+            'quantity' => 'required|integer|min:0',
+            'unit_price' => 'required|integer|min:0',
+            'reason' => 'required|string|max:1000',
+            'idempotency_key' => 'required|string|max:100',
+        ], [
+            'quantity.required' => 'Jumlah koreksi wajib diisi.',
+            'unit_price.required' => 'Harga beli koreksi wajib diisi.',
+            'reason.required' => 'Alasan koreksi wajib diisi.',
+        ]);
+
+        app(PartPurchaseCorrectionService::class)->correctItem(
+            $request->user(),
+            (int) $id,
+            (int) $detailId,
+            (int) $validated['quantity'],
+            (int) $validated['unit_price'],
+            $validated['reason'],
+            $validated['idempotency_key']
+        );
+
+        return $this->jsonOrRedirect(null, [], 'Koreksi pembelian berhasil dicatat.');
     }
 
     public function print($id)
@@ -270,16 +339,11 @@ class PartPurchaseController extends Controller
         }
 
         $suppliers = Supplier::orderBy('name')->get();
-        $parts = Part::with('category')
-            ->where('status', 'active')
-            ->orderBy('name')
-            ->get();
         $categories = \App\Models\PartCategory::orderBy('name')->get();
 
         return inertia('Dashboard/PartPurchases/Edit', [
             'purchase' => $purchase,
             'suppliers' => $suppliers,
-            'parts' => $parts,
             'categories' => $categories,
             'cashDenominations' => $this->getCashDenominations(),
         ]);
@@ -319,6 +383,15 @@ class PartPurchaseController extends Controller
             'tax_type' => 'nullable|in:none,percent,fixed',
             'tax_value' => 'nullable|numeric|min:0',
             'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
+        ]);
+
+
+        DiscountTaxService::assertPercentWithin100($validated, [
+            ['discount_type', 'discount_value', 'Diskon'],
+            ['tax_type', 'tax_value', 'Pajak'],
+        ], [
+            ['discount_type', 'discount_value', 'Diskon item'],
+            ['promo_discount_type', 'promo_discount_value', 'Promo'],
         ]);
 
         DB::beginTransaction();
@@ -371,6 +444,13 @@ class PartPurchaseController extends Controller
             // Recalculate totals (consistent with store)
             $purchase->recalculateTotals()->save();
 
+            if ((int) $purchase->paid_amount > (int) $purchase->grand_total
+                && (int) ($validated['applied_amount'] ?? $validated['paid_amount'] ?? $purchase->paid_amount) >= (int) $purchase->paid_amount) {
+                throw ValidationException::withMessages([
+                    'items' => 'Total baru lebih kecil dari yang sudah dibayar ke supplier. Kurangi pembayaran dulu atau naikkan totalnya.',
+                ]);
+            }
+
             $this->payments()->syncCumulative(
                 $purchase,
                 (int) ($validated['applied_amount'] ?? $validated['paid_amount'] ?? $purchase->paid_amount ?? 0),
@@ -388,13 +468,13 @@ class PartPurchaseController extends Controller
 
             $this->dispatchBroadcastSafely(fn () => broadcast(new PartPurchaseUpdated($purchase->fresh()->toArray())), PartPurchaseUpdated::class);
 
-            return $this->jsonOrRedirect('part-purchases.show', [$purchase->id], 'Purchase updated successfully', $purchase->toArray());
+            return $this->jsonOrRedirect('part-purchases.show', [$purchase->id], 'Pembelian berhasil diperbarui.', $purchase->toArray());
         } catch (ValidationException $e) {
             DB::rollBack();
             throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->errorResponse('Failed to update purchase: ' . $e->getMessage(), ['error' => ['Failed to update purchase: ' . $e->getMessage()]], 422);
+            return $this->errorResponse('Gagal memperbarui pembelian: ' . $e->getMessage(), ['error' => ['Gagal memperbarui pembelian: ' . $e->getMessage()]], 422);
         }
     }
 
@@ -405,50 +485,61 @@ class PartPurchaseController extends Controller
             'actual_delivery_date' => 'nullable|date',
         ]);
 
-        $purchase = PartPurchase::with('details.part')->findOrFail($id);
-
-        // Status received dan cancelled bersifat final. UI menyembunyikan tombol
-        // ubah status untuk keduanya; endpoint ini menegakkan aturan yang sama agar
-        // stok yang sudah ditambah saat received tidak bisa bertambah dua kali atau
-        // menggantung bila status diubah lagi lewat request langsung.
-        if (in_array($purchase->status, ['received', 'cancelled'], true) && $validated['status'] !== $purchase->status) {
-            return $this->errorResponse(
-                'Status pembelian yang sudah ' . $purchase->status . ' tidak dapat diubah lagi.',
-                ['status' => ['Status pembelian sudah final dan tidak dapat diubah.']],
-                422
-            );
-        }
-
         DB::beginTransaction();
         try {
+            // Kunci baris pembelian dan cek status final di bawah kunci,
+            // agar dua terima bersamaan tidak menambah stok dua kali.
+            $purchase = PartPurchase::whereKey($id)->lockForUpdate()->firstOrFail();
             $oldStatus = $purchase->status;
             $newStatus = $validated['status'];
 
-            $shouldNotifyPending = $newStatus === 'pending' && $oldStatus !== 'pending';
+            if (in_array($oldStatus, ['received', 'cancelled'], true)) {
+                if ($newStatus !== $oldStatus) {
+                    DB::rollBack();
+                    return $this->errorResponse(
+                        'Status pembelian yang sudah ' . $oldStatus . ' tidak dapat diubah lagi.',
+                        ['status' => ['Status pembelian sudah final dan tidak dapat diubah.']],
+                        422
+                    );
+                }
 
-            // Update purchase status
+                DB::commit();
+                return $this->jsonOrRedirect(null, [], 'Purchase status updated to: ' . $newStatus, $purchase->toArray());
+            }
+
+            $details = $purchase->details()->orderBy('part_id')->orderBy('id')->lockForUpdate()->get();
+            $parts = Part::query()
+                ->whereIn('id', $details->pluck('part_id')->unique())
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+            $purchase->loadMissing('supplier');
+
+            $shouldNotifyPending = $newStatus === 'pending' && $oldStatus !== 'pending';
+            $readyToNotify = [];
+
             $purchase->status = $newStatus;
             if ($newStatus === 'received' && $request->filled('actual_delivery_date')) {
                 $purchase->actual_delivery_date = $validated['actual_delivery_date'];
             }
             $purchase->save();
 
-            // If status changed to 'received', update stock and buy_price
-            if ($newStatus === 'received' && $oldStatus !== 'received') {
-                foreach ($purchase->details as $detail) {
-                    $part = $detail->part;
-                    $beforeStock = $part->stock;
-                    $afterStock = $beforeStock + $detail->quantity;
-
+            if ($newStatus === 'received') {
+                foreach ($details as $detail) {
+                    $part = $parts->get($detail->part_id);
+                    if (!$part) {
+                        continue;
+                    }
+                    $beforeStock = (int) $part->stock;
+                    $afterStock = $beforeStock + (int) $detail->quantity;
                     $priceAfterDiscount = $detail->getUnitCostPrice();
 
-                    // Update stock and reference prices. Actual HPP still follows purchase batches/FIFO.
                     $part->stock = $afterStock;
                     $part->buy_price = $priceAfterDiscount;
                     $part->sell_price = (int) ($detail->selling_price ?: $part->sell_price ?: 0);
                     $part->save();
 
-                    // Create stock movement
                     PartStockMovement::create([
                         'part_id' => $part->id,
                         'part_purchase_detail_id' => $detail->id,
@@ -458,20 +549,29 @@ class PartPurchaseController extends Controller
                         'after_stock' => $afterStock,
                         'unit_price' => $priceAfterDiscount,
                         'supplier_id' => $purchase->supplier_id,
-                        'reference_type' => 'App\Models\PartPurchase',
+                        'reference_type' => 'App\\Models\\PartPurchase',
                         'reference_id' => $purchase->id,
                         'notes' => "Purchase from {$purchase->supplier->name} - {$purchase->purchase_number}",
                         'created_by' => Auth::id(),
                     ]);
                 }
+
+                // Barang yang baru diterima langsung memenuhi antrean
+                // pre-order tertua; notifikasi dikirim sesudah commit.
+                $readyToNotify = app(PartSaleWaitingStockService::class)->fulfillQueue(
+                    $details->pluck('part_id')->all(),
+                    null,
+                    false
+                );
             }
 
-            if ($newStatus === 'cancelled' && $oldStatus !== 'cancelled') {
+            if ($newStatus === 'cancelled') {
                 $this->payments()->reverseAll($purchase, Auth::id(), 'Pembelian dibatalkan');
             }
 
             DB::commit();
 
+            app(PartSaleWaitingStockService::class)->notifyReady($readyToNotify);
             if ($shouldNotifyPending) {
                 $this->notifyPendingPurchase($purchase, 'status-change');
             }
@@ -482,7 +582,7 @@ class PartPurchaseController extends Controller
             throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->errorResponse('Failed to update status: ' . $e->getMessage(), ['error' => ['Failed to update status: ' . $e->getMessage()]], 422);
+            return $this->errorResponse('Gagal memperbarui status pembelian: ' . $e->getMessage(), ['error' => ['Gagal memperbarui status pembelian: ' . $e->getMessage()]], 422);
         }
     }
 

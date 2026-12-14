@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
 import Modal from '@/Components/Dashboard/Modal';
@@ -29,6 +29,17 @@ const statusLabel = {
     cancelled: 'Dibatalkan',
 };
 
+// Sama dengan matriks PartSale::STATUS_TRANSITIONS di server.
+const statusTransitions = {
+    draft: ['confirmed', 'waiting_stock', 'cancelled'],
+    confirmed: ['draft', 'waiting_stock', 'ready_to_notify', 'waiting_pickup', 'completed', 'cancelled'],
+    waiting_stock: ['draft', 'confirmed', 'ready_to_notify', 'waiting_pickup', 'completed', 'cancelled'],
+    ready_to_notify: ['draft', 'waiting_pickup', 'completed', 'cancelled'],
+    waiting_pickup: ['draft', 'completed', 'cancelled'],
+    completed: [],
+    cancelled: [],
+};
+
 const paymentColors = {
     paid: 'bg-success-100 text-success-700 border-success-200 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
     partial: 'bg-primary-100 text-primary-700 border-primary-200 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
@@ -36,6 +47,9 @@ const paymentColors = {
 };
 
 export default function Show({ sale, businessProfile, cashDenominations = [] }) {
+    const { auth } = usePage().props;
+    const canNotifyWhatsApp = Boolean(auth?.super || auth?.permissions?.['part-sales-edit']);
+    const canClaimWarranty = Boolean(auth?.super || auth?.permissions?.['part-sales-warranty-claim']);
     const [showStatusModal, setShowStatusModal] = useState(false);
     const [newStatus, setNewStatus] = useState(sale.status || 'draft');
     const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -114,10 +128,19 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
             };
         }
 
+        if (sale.status !== 'completed') {
+            return {
+                label: 'Menunggu Serah Terima',
+                badgeClass: 'bg-warning-100 text-warning-700 border-warning-200 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300',
+                canClaim: false,
+                endDateLabel: formatDateShort(detail.warranty_end_date),
+            };
+        }
+
         return {
             label: 'Aktif',
             badgeClass: 'bg-success-100 text-success-700 border-success-200 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
-            canClaim: true,
+            canClaim: canClaimWarranty,
             endDateLabel: formatDateShort(detail.warranty_end_date),
         };
     };
@@ -255,6 +278,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                 denomination_id: Number(item.denomination_id),
                 quantity: Number(item.quantity || 0),
             })),
+            idempotency_key: paymentData?.idempotency_key || paymentMeta.idempotency_key || '',
         };
 
         setUpdatingPayment(true);
@@ -396,7 +420,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                             <IconEdit size={18} /> Ubah Status
                                         </button>
                                     )}
-                                    {['ready_to_notify', 'waiting_pickup'].includes(sale.status) && (
+                                    {canNotifyWhatsApp && ['ready_to_notify', 'waiting_pickup'].includes(sale.status) && (
                                         <button
                                             onClick={notifyWhatsApp}
                                             disabled={notifyingWhatsApp}
@@ -653,10 +677,10 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                     totalAmount={remainingAmount}
                     cashDenominations={cashDenominations}
                     initialPayment={{
-                        payment_method: sale.payment_method || 'cash',
-                        transfer_destination: sale.transfer_destination || '',
-                        paid_amount: remainingAmount,
-                        payment_meta: paymentMeta,
+                        payment_method: 'cash',
+                        transfer_destination: '',
+                        paid_amount: 0,
+                        payment_meta: {},
                     }}
                     formatCurrency={formatCurrency}
                 />
@@ -822,13 +846,10 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                         onChange={(e) => setNewStatus(e.target.value)}
                                         className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors"
                                     >
-                                        <option value="draft">Draf</option>
-                                        <option value="confirmed">Dikonfirmasi</option>
-                                        <option value="waiting_stock">Pemesanan</option>
-                                        <option value="ready_to_notify">Siap Diberitahu</option>
-                                        <option value="waiting_pickup">Menunggu Diambil</option>
-                                        <option value="completed">Selesai</option>
-                                        <option value="cancelled">Dibatalkan</option>
+                                        <option value={sale.status}>{statusLabel[sale.status] || sale.status} (sekarang)</option>
+                                        {(statusTransitions[sale.status] || []).map((status) => (
+                                            <option key={status} value={status}>{statusLabel[status]}</option>
+                                        ))}
                                     </select>
                                     {newStatus === 'waiting_stock' && grandTotal > 0 && (
                                         <p className="mt-2 text-xs font-medium text-warning-700 dark:text-warning-300">

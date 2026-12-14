@@ -33,7 +33,7 @@ class CatalogSearchController extends Controller
         $codeLike = '%' . $this->escapeLike($code) . '%';
 
         $query = Part::query()
-            ->with(['category:id,name', 'aliases:id,part_id,alias'])
+            ->with(['category:id,name', 'categories:id,name', 'aliases:id,part_id,alias'])
             ->withCount('vehicleTypes')
             ->when($vehicleTypeId, fn ($query) => $query->withCount([
                 'vehicleTypes as compatible_types_count' => fn ($q2) => $q2->where('vehicle_types.id', $vehicleTypeId),
@@ -71,20 +71,25 @@ class CatalogSearchController extends Controller
             ->limit($this->limit($request))
             ->get();
 
-        return $this->ok($parts->map(fn (Part $part) => [
+        $showBuyPrice = ($validated['context'] ?? null) === 'purchase'
+            && $request->user()?->canAny(['part-purchases-create', 'part-purchases-update']);
+
+        return $this->ok($parts->map(fn (Part $part) => array_diff_key([
             'id' => $part->id,
             'code' => $part->displayCode(),
             'part_number' => $part->part_number,
             'local_code' => $part->local_code,
             'name' => $part->name,
             'matched_alias' => $this->matchedAlias($part, $q),
-            'category' => $part->category?->name,
+            'category' => $part->category?->name ?? $part->categories->first()?->name,
             'stock' => (int) $part->stock,
             'minimal_stock' => $part->minimal_stock !== null ? (int) $part->minimal_stock : null,
             'sell_price' => (int) $part->sell_price,
             'rack_location' => $part->rack_location,
             'compatibility' => $this->compatibility($part, $vehicleTypeId),
-        ])->all());
+            'barcode' => $part->barcode,
+            'buy_price' => $showBuyPrice ? (int) $part->buy_price : null,
+        ], $showBuyPrice ? [] : ['buy_price' => true]))->all());
     }
 
     public function services(Request $request)
@@ -188,6 +193,7 @@ class CatalogSearchController extends Controller
             'vehicle_type_id' => 'nullable|integer|exists:vehicle_types,id',
             'compatible_only' => 'nullable|boolean',
             'limit' => 'nullable|integer|min:1|max:20',
+            'context' => 'nullable|in:purchase',
         ]);
     }
 

@@ -25,7 +25,7 @@ import {
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { formatPrice } from '@/Utils/format';
 
-export default function Show({ part, stock_history }) {
+export default function Show({ part, stock_history, can }) {
     const [livePart, setLivePart] = useState(part);
     const [dateFilter, setDateFilter] = useState('all');
     const [typeFilter, setTypeFilter] = useState('all');
@@ -199,11 +199,14 @@ export default function Show({ part, stock_history }) {
                             {currentData.name}
                         </h1>
                         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                            {currentData.part_number && (
+                            {(currentData.display_code || currentData.part_number || currentData.local_code) && (
                                 <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-100 px-3 py-1 font-mono text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                    <IconBox size={16} /> {currentData.part_number}
+                                    <IconBox size={16} /> {currentData.display_code || currentData.part_number || currentData.local_code}
                                 </span>
                             )}
+                            <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                {currentData.status === 'active' || !currentData.status ? 'Aktif' : 'Nonaktif'}
+                            </span>
                             {stockStatusBadge()}
                         </div>
                     </div>
@@ -215,13 +218,13 @@ export default function Show({ part, stock_history }) {
                             <IconArrowLeft size={18} />
                             Kembali
                         </Link>
-                        <Link
+                        {can?.update && <Link
                             href={route('parts.edit', part.id)}
                             className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconPencil size={18} />
                             Edit Sparepart
-                        </Link>
+                        </Link>}
                     </div>
                 </div>
 
@@ -270,24 +273,34 @@ export default function Show({ part, stock_history }) {
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Informasi Dasar</h2>
                         </div>
                         <div className="space-y-3 text-sm">
-                            {part.barcode && (
-                                <div>
-                                    <p className="text-slate-500 dark:text-slate-400">Barcode</p>
-                                    <p className="font-semibold text-slate-900 dark:text-slate-50">{part.barcode}</p>
-                                </div>
-                            )}
-                            {part.category && (
-                                <div>
-                                    <p className="text-slate-500 dark:text-slate-400">Kategori</p>
-                                    <p className="font-semibold text-slate-900 dark:text-slate-50">{part.category.name}</p>
-                                </div>
-                            )}
-                            {part.rack_location && (
-                                <div>
-                                    <p className="text-slate-500 dark:text-slate-400">Lokasi Rak</p>
-                                    <p className="font-semibold text-slate-900 dark:text-slate-50">{part.rack_location}</p>
-                                </div>
-                            )}
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">{part.part_number ? 'Kode Part' : 'Kode Lokal'}</p>
+                                <p className="font-semibold font-mono text-slate-900 dark:text-slate-50">{part.display_code || part.part_number || part.local_code || '-'}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Alias Pasaran</p>
+                                <p className="font-semibold text-slate-900 dark:text-slate-50">{part.aliases?.length > 0 ? part.aliases.map((a) => a.alias).join(', ') : '-'}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Barcode</p>
+                                <p className="font-semibold text-slate-900 dark:text-slate-50">{part.barcode || '-'}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Kategori</p>
+                                <p className="font-semibold text-slate-900 dark:text-slate-50">{part.categories?.length > 0 ? part.categories.map((c) => c.name).join(', ') : (part.category?.name || '-')}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Kesesuaian Tipe Motor</p>
+                                <p className="font-semibold text-slate-900 dark:text-slate-50">{part.vehicle_types?.length > 0 ? part.vehicle_types.map((t) => t.label || `${t.brand} ${t.model}`).join(', ') : 'Universal / belum tercatat'}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Lokasi Rak</p>
+                                <p className="font-semibold text-slate-900 dark:text-slate-50">{part.rack_location || '-'}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Status</p>
+                                <p className="font-semibold text-slate-900 dark:text-slate-50">{part.status === 'active' || !part.status ? 'Aktif' : 'Nonaktif'}</p>
+                            </div>
                         </div>
                     </div>
 
@@ -495,8 +508,8 @@ export default function Show({ part, stock_history }) {
                         ) : (
                             <div className="flex flex-col items-center justify-center py-12">
                                 <IconHistory size={40} className="mb-3 text-slate-400 dark:text-slate-500" />
-                                <p className="font-medium text-slate-900 dark:text-slate-50">Tidak ada riwayat yang cocok</p>
-                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Ubah filter atau atur ulang untuk melihat semua mutasi stok sparepart ini.</p>
+                                <p className="font-medium text-slate-900 dark:text-slate-50">{(stock_history?.total || 0) === 0 ? 'Belum ada riwayat stok' : 'Tidak ada riwayat yang cocok'}</p>
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{(stock_history?.total || 0) === 0 ? 'Mutasi stok sparepart ini akan tampil di sini.' : 'Ubah filter atau atur ulang untuk melihat semua mutasi stok sparepart ini.'}</p>
                             </div>
                         )}
 

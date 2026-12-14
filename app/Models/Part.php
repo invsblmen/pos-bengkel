@@ -37,6 +37,8 @@ class Part extends Model
         });
     }
 
+    protected $appends = ['display_code'];
+
     protected $fillable = [
         'part_number', 'local_code', 'barcode', 'name', 'description', 'buy_price', 'sell_price', 'stock', 'minimal_stock', 'rack_location',
         'supplier_id', 'part_category_id', 'unit_measure', 'reorder_level', 'status',
@@ -68,6 +70,11 @@ class Part extends Model
         return $this->part_number ?: $this->local_code;
     }
 
+    public function getDisplayCodeAttribute(): ?string
+    {
+        return $this->displayCode();
+    }
+
     public function category()
     {
         return $this->belongsTo(PartCategory::class, 'part_category_id');
@@ -76,6 +83,19 @@ class Part extends Model
     public function categories()
     {
         return $this->belongsToMany(PartCategory::class, 'part_part_category')->withTimestamps();
+    }
+
+    // Pivot adalah daftar kategori lengkap; kolom part_category_id adalah
+    // kategori utama (pertama) yang dibaca katalog dan voucher. Keduanya
+    // selalu disinkronkan lewat sini agar tidak beda antar layar.
+    public function syncCategoryIds(array $categoryIds): void
+    {
+        $ids = collect($categoryIds)->map(fn ($id) => (int) $id)->filter()->unique()->values()->all();
+        $this->categories()->sync($ids);
+        $primary = $ids[0] ?? null;
+        if ((int) ($this->part_category_id ?? 0) !== (int) ($primary ?? 0)) {
+            $this->forceFill(['part_category_id' => $primary])->saveQuietly();
+        }
     }
 
     public function serviceOrderDetails()

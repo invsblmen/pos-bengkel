@@ -25,11 +25,13 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
         part_number: part.part_number || '',
         barcode: part.barcode || '',
         part_category_id: part.part_category_id || '',
-        category_ids: (part.categories || []).map(c => c.id),
+        category_ids: (part.categories || []).length ? part.categories.map(c => c.id) : (part.part_category_id ? [part.part_category_id] : []),
         supplier_id: part.supplier_id || '',
         buy_price: part.buy_price || 0,
         sell_price: part.sell_price || 0,
         stock: part.stock || 0,
+        expected_stock: part.stock || 0,
+        stock_adjustment_notes: '',
         minimal_stock: part.minimal_stock || 0,
         rack_location: part.rack_location || '',
         description: part.description || '',
@@ -81,13 +83,6 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
     }, [data, categories, suppliers, part]);
 
     // Buat kode part otomatis
-    const generatePartNumber = () => {
-        const category = previewData.category;
-        const prefix = category ? category.name.substring(0, 3).toUpperCase() : 'PRT';
-        const random = Math.floor(Math.random() * 9000) + 1000;
-        setData('part_number', `${prefix}-${random}`);
-        toast.success('Kode part berhasil dibuat otomatis');
-    };
 
     const submit = (e) => {
         e.preventDefault();
@@ -149,19 +144,12 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                                 <div>
                                     <Input
                                         label="Kode Part"
-                                        placeholder="Contoh: PRT-001"
+                                        placeholder="Part number resmi, kosongkan bila generik"
                                         value={data.part_number}
                                         onChange={(e) => setData('part_number', e.target.value)}
                                         errors={errors.part_number}
                                     />
-                                    <button
-                                        type="button"
-                                        onClick={generatePartNumber}
-                                        className="mt-1 inline-flex min-h-10 items-center gap-1.5 px-1 text-sm font-medium text-primary-700 transition-colors hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
-                                    >
-                                        <IconEye size={14} />
-                                        Buat Otomatis
-                                    </button>
+                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Kosongkan untuk part generik, kode lokal dibuat otomatis.</p>
                                 </div>
                                 <div className="md:col-span-2">
                                     <Input label="Barcode" placeholder="Barcode (opsional)" value={data.barcode} onChange={(e) => setData('barcode', e.target.value)} errors={errors.barcode} />
@@ -277,17 +265,30 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div>
                                     <Input
-                                        label="Stok"
+                                        label="Stok (penyesuaian resmi)"
+                                        type="number"
+                                        min="0"
                                         placeholder="Stok"
                                         value={data.stock}
-                                        disabled={true}
+                                        onChange={(e) => setData('stock', parseInt(e.target.value) || 0)}
                                         errors={errors.stock}
                                     />
                                     {/* Stock comparison with original */}
                                     {data.stock !== part.stock && (
                                         <div className="flex items-center gap-1 mt-1.5 text-xs text-primary-600 dark:text-primary-400">
                                             {data.stock > part.stock ? <IconTrendingUp size={12} /> : <IconTrendingDown size={12} />}
-                                            <span>{data.stock > part.stock ? 'Naik' : 'Turun'} dari {part.stock}</span>
+                                            <span>{data.stock > part.stock ? 'Naik' : 'Turun'} dari {part.stock} menjadi {data.stock}, tercatat sebagai mutasi penyesuaian</span>
+                                        </div>
+                                    )}
+                                    {data.stock !== part.stock && (
+                                        <div className="mt-2">
+                                            <Input
+                                                label="Keterangan penyesuaian (wajib)"
+                                                placeholder="Contoh: hasil opname, barang rusak"
+                                                value={data.stock_adjustment_notes}
+                                                onChange={(e) => setData('stock_adjustment_notes', e.target.value)}
+                                                errors={errors.stock_adjustment_notes}
+                                            />
                                         </div>
                                     )}
                                 </div>
@@ -512,7 +513,7 @@ export default function Edit({ part, suppliers: initialSuppliers, categories: in
                             <div className="space-y-2 text-xs text-slate-500 dark:text-slate-400">
                                 <div className="flex items-start gap-2">
                                     <IconCheck size={14} className="mt-0.5 shrink-0 text-success-700 dark:text-success-300" />
-                                    <p>Stok tidak dapat diubah di sini. Gunakan menu "Sparepart Masuk/Keluar".</p>
+                                    <p>Mengubah stok di sini tercatat sebagai mutasi penyesuaian dan wajib berketerangan. Untuk barang datang atau keluar harian, gunakan menu "Sparepart Masuk/Keluar".</p>
                                 </div>
                                 <div className="flex items-start gap-2">
                                     <IconCheck size={14} className="mt-0.5 shrink-0 text-success-700 dark:text-success-300" />

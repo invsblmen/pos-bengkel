@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Head, router, Link } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
+import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
 import { IconFilter, IconArrowUp, IconArrowDown, IconDatabaseOff, IconDownload } from '@tabler/icons-react';
 import { toDisplayDateTime, dateToLocalDateInput } from '@/Utils/datetime';
 import { useRealtimeReportHistoryReload } from '@/Hooks/useRealtimeReportHistoryReload';
@@ -39,7 +40,8 @@ const typeLabels = {
     sale: 'Penjualan Sparepart',
 };
 
-export default function Index({ movements, parts, types, filters }) {
+export default function Index({ movements, selectedPart = null, types, filters }) {
+    const [filterPart, setFilterPart] = useState(selectedPart);
     const [filterData, setFilterData] = useState({
         ...defaultFilters,
         ...(typeof filters !== 'undefined' ? filters : {}),
@@ -89,6 +91,7 @@ export default function Index({ movements, parts, types, filters }) {
     };
 
     const resetFilters = () => {
+        setFilterPart(null);
         setFilterData(defaultFilters);
         router.get(route('part-stock-history.index'), defaultFilters, {
             preserveScroll: true,
@@ -183,19 +186,15 @@ export default function Index({ movements, parts, types, filters }) {
                                 />
                             </div>
 
-                            <div>
-                                <label htmlFor="stock-filter-2" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Sparepart</label>
-                                <select id="stock-filter-2"
-                                    value={filterData.part_id}
-                                    onChange={(e) => handleChange('part_id', e.target.value)}
-                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 transition-colors"
-                                >
-                                    <option value="">Semua Sparepart</option>
-                                    {parts.map((p) => (
-                                        <option key={p.id} value={p.id}>{p.name}</option>
-                                    ))}
-                                </select>
-                            </div>
+                            <PartSearchPicker
+                                label="Sparepart"
+                                selectedPart={filterPart}
+                                placeholder="Semua sparepart, ketik untuk menyaring..."
+                                onSelect={(part) => {
+                                    setFilterPart(part);
+                                    handleChange('part_id', part?.id || '');
+                                }}
+                            />
 
                             <div>
                                 <label htmlFor="stock-filter-3" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Jenis Mutasi</label>

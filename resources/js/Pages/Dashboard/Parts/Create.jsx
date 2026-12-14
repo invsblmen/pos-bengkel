@@ -64,13 +64,6 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
     }, [data, categories, suppliers]);
 
     // Buat kode part otomatis
-    const generatePartNumber = () => {
-        const category = previewData.category;
-        const prefix = category ? category.name.substring(0, 3).toUpperCase() : 'PRT';
-        const random = Math.floor(Math.random() * 9000) + 1000;
-        setData('part_number', `${prefix}-${random}`);
-        toast.success('Kode part berhasil dibuat otomatis');
-    };
 
     // Kategori baru terpilih otomatis
     const handleCategoryAdded = (newCategory) => {
@@ -132,19 +125,12 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
                                 <div>
                                     <Input
                                         label="Kode Part"
-                                        placeholder="Contoh: PRT-001"
+                                        placeholder="Part number resmi, kosongkan bila generik"
                                         value={data.part_number}
                                         onChange={(e) => setData('part_number', e.target.value)}
                                         errors={errors.part_number}
                                     />
-                                    <button
-                                        type="button"
-                                        onClick={generatePartNumber}
-                                        className="mt-1 inline-flex min-h-10 items-center gap-1.5 px-1 text-sm font-medium text-primary-700 transition-colors hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
-                                    >
-                                        <IconEye size={14} />
-                                        Buat Otomatis
-                                    </button>
+                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Kosongkan untuk part generik, kode lokal dibuat otomatis.</p>
                                 </div>
                                 <div className="md:col-span-2">
                                     <Input label="Barcode" placeholder="Barcode (opsional)" value={data.barcode} onChange={(e) => setData('barcode', e.target.value)} errors={errors.barcode} />

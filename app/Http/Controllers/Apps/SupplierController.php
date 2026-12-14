@@ -67,7 +67,7 @@ class SupplierController extends Controller
             'SupplierCreated'
         );
 
-        return $this->jsonOrRedirect('suppliers.index', [], 'Supplier created successfully.', ['supplier' => $supplier]);
+        return $this->jsonOrRedirect('suppliers.index', [], 'Supplier berhasil ditambahkan.', ['supplier' => $supplier]);
     }
 
     public function edit($id)
@@ -105,12 +105,28 @@ class SupplierController extends Controller
             'SupplierUpdated'
         );
 
-        return $this->jsonOrRedirect('suppliers.index', [], 'Supplier updated successfully.', ['supplier' => $supplier]);
+        return $this->jsonOrRedirect('suppliers.index', [], 'Supplier berhasil diperbarui.', ['supplier' => $supplier]);
     }
 
     public function destroy($id)
     {
         $supplier = Supplier::findOrFail($id);
+
+        $purchaseCount = $supplier->partPurchases()->count();
+        if ($purchaseCount > 0) {
+            $debt = (int) $supplier->partPurchases()
+                ->where('status', 'received')
+                ->sum('remaining_amount');
+            $message = "Supplier tidak bisa dihapus karena masih punya {$purchaseCount} riwayat pembelian";
+            $message .= $debt > 0
+                ? ' dan utang belum lunas sebesar Rp' . number_format($debt, 0, ',', '.') . '. Lunasi utangnya dan biarkan supplier sebagai arsip riwayat pembelian.'
+                : '. Biarkan supplier sebagai arsip riwayat pembelian.';
+
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'supplier' => [$message],
+            ]);
+        }
+
         $supplierId = $supplier->id;
         $supplier->delete();
 
@@ -119,7 +135,7 @@ class SupplierController extends Controller
             'SupplierDeleted'
         );
 
-        return $this->jsonOrRedirect(null, [], 'Supplier deleted successfully.');
+        return $this->jsonOrRedirect(null, [], 'Supplier berhasil dihapus.');
     }
 
     /**

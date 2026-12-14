@@ -12,6 +12,35 @@ class PartSale extends Model
 {
     use HasFactory, HandlesPaymentSettlement;
 
+    public const STATUS_DRAFT = 'draft';
+    public const STATUS_CONFIRMED = 'confirmed';
+    public const STATUS_WAITING_STOCK = 'waiting_stock';
+    public const STATUS_READY_TO_NOTIFY = 'ready_to_notify';
+    public const STATUS_WAITING_PICKUP = 'waiting_pickup';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_CANCELLED = 'cancelled';
+
+    /**
+     * Transisi status yang sah. Kembali ke draf dan batal selalu
+     * melepas reservasi; selesai dan batal adalah status final.
+     * Syarat lunas untuk selesai belum diputuskan pemilik, jadi
+     * matriks ini tidak menambah syarat pembayaran baru.
+     */
+    public const STATUS_TRANSITIONS = [
+        self::STATUS_DRAFT => [self::STATUS_CONFIRMED, self::STATUS_WAITING_STOCK, self::STATUS_CANCELLED],
+        self::STATUS_CONFIRMED => [self::STATUS_DRAFT, self::STATUS_WAITING_STOCK, self::STATUS_READY_TO_NOTIFY, self::STATUS_WAITING_PICKUP, self::STATUS_COMPLETED, self::STATUS_CANCELLED],
+        self::STATUS_WAITING_STOCK => [self::STATUS_DRAFT, self::STATUS_CONFIRMED, self::STATUS_READY_TO_NOTIFY, self::STATUS_WAITING_PICKUP, self::STATUS_COMPLETED, self::STATUS_CANCELLED],
+        self::STATUS_READY_TO_NOTIFY => [self::STATUS_DRAFT, self::STATUS_WAITING_PICKUP, self::STATUS_COMPLETED, self::STATUS_CANCELLED],
+        self::STATUS_WAITING_PICKUP => [self::STATUS_DRAFT, self::STATUS_COMPLETED, self::STATUS_CANCELLED],
+        self::STATUS_COMPLETED => [],
+        self::STATUS_CANCELLED => [],
+    ];
+
+    public function canTransitionTo(string $status): bool
+    {
+        return in_array($status, self::STATUS_TRANSITIONS[$this->status] ?? [], true);
+    }
+
     protected $fillable = [
         'sale_number',
         'customer_id',
@@ -36,6 +65,7 @@ class PartSale extends Model
         'transfer_destination',
         'payment_meta',
         'status',
+        'ready_notified_at',
         'notes',
         'created_by',
     ];
@@ -57,6 +87,7 @@ class PartSale extends Model
         'paid_amount' => 'integer',
         'remaining_amount' => 'integer',
         'payment_status' => 'string',
+        'ready_notified_at' => 'datetime',
     ];
 
     // Relationships
@@ -104,7 +135,7 @@ class PartSale extends Model
     public function recalculateTotals()
     {
         // Calculate subtotal from details (use final_amount which includes item discounts)
-        $subtotal = $this->details->sum(function($detail) {
+        $subtotal = $this->details()->get()->sum(function($detail) {
             return $detail->final_amount ?? $detail->subtotal;
         });
 

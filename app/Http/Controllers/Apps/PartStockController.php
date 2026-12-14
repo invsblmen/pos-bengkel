@@ -9,6 +9,8 @@ use App\Models\PartStockMovement;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use App\Services\PartStockService;
 use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
 
 class PartStockController extends Controller
@@ -29,7 +31,6 @@ class PartStockController extends Controller
 
         return Inertia::render('Dashboard/Parts/Stock/Index', [
             'movements' => $movements,
-            'parts' => Part::orderBy('name')->get(),
             'suppliers' => Supplier::orderBy('name')->get(),
         ]);
     }
@@ -37,7 +38,6 @@ class PartStockController extends Controller
     public function createIn()
     {
         return Inertia::render('Dashboard/Parts/Stock/In', [
-            'parts' => Part::orderBy('name')->get(),
             'suppliers' => Supplier::orderBy('name')->get(),
         ]);
     }
@@ -47,27 +47,24 @@ class PartStockController extends Controller
         $data = $request->validate([
             'part_id' => 'required|exists:parts,id',
             'qty' => 'required|integer|min:1',
-            'unit_price' => 'nullable|numeric|min:0',
+            'unit_price' => 'required|numeric|min:0',
             'supplier_id' => 'nullable|exists:suppliers,id',
-            'notes' => 'nullable|string',
+            'notes' => 'required|string|max:500',
+        ], [
+            'unit_price.required' => 'Harga masuk wajib diisi agar modal FIFO jujur.',
+            'notes.required' => 'Keterangan wajib diisi agar riwayat mutasi bisa menjelaskan stok masuk ini.',
         ]);
 
         $part = Part::findOrFail($data['part_id']);
-        $before = $part->stock;
-        $part->stock = $part->stock + $data['qty'];
-        $part->save();
-
-        PartStockMovement::create([
-            'part_id' => $part->id,
-            'type' => 'in',
-            'qty' => $data['qty'],
-            'before_stock' => $before,
-            'after_stock' => $part->stock,
-            'unit_price' => $data['unit_price'] ?? null,
-            'supplier_id' => $data['supplier_id'] ?? null,
-            'notes' => $data['notes'] ?? null,
-            'created_by' => Auth::id(),
-        ]);
+        app(PartStockService::class)->recordIn(
+            $part,
+            (int) $data['qty'],
+            (int) round((float) $data['unit_price']),
+            $data['notes'],
+            Auth::id(),
+            $data['supplier_id'] ?? null,
+            'in'
+        );
 
         return $this->jsonOrRedirect('parts.stock.index', [], 'Stok berhasil ditambah');
     }
@@ -75,7 +72,6 @@ class PartStockController extends Controller
     public function createOut()
     {
         return Inertia::render('Dashboard/Parts/Stock/Out', [
-            'parts' => Part::orderBy('name')->get(),
             'suppliers' => Supplier::orderBy('name')->get(),
         ]);
     }
@@ -85,27 +81,17 @@ class PartStockController extends Controller
         $data = $request->validate([
             'part_id' => 'required|exists:parts,id',
             'qty' => 'required|integer|min:1',
-            'notes' => 'nullable|string',
+            'notes' => 'required|string|max:500',
+        ], [
+            'notes.required' => 'Keterangan wajib diisi agar riwayat mutasi bisa menjelaskan stok keluar ini.',
         ]);
 
         $part = Part::findOrFail($data['part_id']);
-        if ($part->stock < $data['qty']) {
-            return $this->jsonOrRedirect(null, [], 'Stok tidak mencukupi', null, 409, 'error');
+        try {
+            app(PartStockService::class)->recordOut($part, (int) $data['qty'], $data['notes'], Auth::id(), 'out');
+        } catch (ValidationException $e) {
+            return $this->jsonOrRedirect(null, [], collect($e->errors())->flatten()->first() ?? 'Stok tidak mencukupi', null, 409, 'error');
         }
-
-        $before = $part->stock;
-        $part->stock = max(0, $part->stock - $data['qty']);
-        $part->save();
-
-        PartStockMovement::create([
-            'part_id' => $part->id,
-            'type' => 'out',
-            'qty' => $data['qty'],
-            'before_stock' => $before,
-            'after_stock' => $part->stock,
-            'notes' => $data['notes'] ?? null,
-            'created_by' => Auth::id(),
-        ]);
 
         return $this->jsonOrRedirect('parts.stock.index', [], 'Stok berhasil dikurangi');
     }

@@ -16,4 +16,9 @@ class Supplier extends Model
         'address',
         'contact_person',
     ];
+
+    public function partPurchases()
+    {
+        return $this->hasMany(PartPurchase::class);
+    }
 }

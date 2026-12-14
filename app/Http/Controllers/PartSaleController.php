@@ -13,13 +13,12 @@ use App\Models\Customer;
 use App\Models\Service;
 use App\Models\ServiceOrder;
 use App\Models\WarrantyRegistration;
-use App\Models\User;
 use App\Models\Voucher;
-use App\Notifications\PartSaleOrderReadyNotification;
 use App\Services\CashChangeSuggestionService;
 use App\Services\PaymentRecordingService;
 use App\Services\DiscountTaxService;
 use App\Services\FIFOCostingService;
+use App\Services\PartSaleWaitingStockService;
 use App\Services\VoucherService;
 use App\Services\VoucherApplier;
 use App\Services\WarrantyRegistrationService;
@@ -45,6 +44,20 @@ class PartSaleController extends Controller
         return app(PaymentRecordingService::class);
     }
 
+    private function waitingStock(): PartSaleWaitingStockService
+    {
+        return app(PartSaleWaitingStockService::class);
+    }
+
+    /**
+     * Antrean lama yang bisa dipenuhi didahulukan sebelum penjualan
+     * baru atau perubahan status mengambil stok yang sama.
+     */
+    private function fulfillWaitingQueueFirst(array $partIds, ?int $excludeSaleId = null): void
+    {
+        $this->waitingStock()->fulfillQueue($partIds, $excludeSaleId, true);
+    }
+
     protected $discountTaxService;
     protected $cashChangeSuggestionService;
     protected $warrantyRegistrationService;
@@ -67,7 +80,7 @@ class PartSaleController extends Controller
 
     public function index(Request $request)
     {
-        $this->syncWaitingStockOrders();
+        $this->waitingStock()->fulfillQueue();
 
         $query = PartSale::with(['customer', 'creator', 'salesOrder'])
             ->orderBy('created_at', 'desc');
@@ -395,18 +408,16 @@ class PartSaleController extends Controller
     public function create(Request $request)
     {
         $customers = Customer::orderBy('name')->get();
-        $parts = Part::orderBy('name')->get();
 
         // If fulfilling from sales order
         $salesOrder = null;
         if ($request->filled('sales_order_id')) {
-            $salesOrder = PartSalesOrder::with(['customer', 'details.part'])
+            $salesOrder = PartSalesOrder::with(['customer', 'details.part:id,name,part_number,local_code,sell_price,stock'])
                 ->findOrFail($request->sales_order_id);
         }
 
         return Inertia::render('Dashboard/Parts/Sales/Create', [
             'customers' => $customers,
-            'parts' => $parts,
             'salesOrder' => $salesOrder,
             'cashDenominations' => $this->getCashDenominations(),
             'availableVouchers' => Voucher::query()
@@ -444,9 +455,20 @@ class PartSaleController extends Controller
             'voucher_code' => 'nullable|string|max:50',
         ]);
 
+
+        DiscountTaxService::assertPercentWithin100($request->all(), [
+            ['discount_type', 'discount_value', 'Diskon'],
+            ['tax_type', 'tax_value', 'Pajak'],
+        ], [['discount_type', 'discount_value', 'Diskon item']]);
+        $this->assertPartsSellable($request->items);
+
+        $status = $request->status ?? 'confirmed';
+        if (in_array($status, ['confirmed', 'waiting_stock', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
+            $this->fulfillWaitingQueueFirst(collect($request->items)->pluck('part_id')->all());
+        }
+
         DB::beginTransaction();
         try {
-            $status = $request->status ?? 'confirmed';
 
             // Check stock availability (for direct-sale style statuses)
             if (in_array($status, ['confirmed', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
@@ -502,7 +524,7 @@ class PartSaleController extends Controller
                     );
                 }
 
-                $finalAmount = $subtotal - $discountAmount;
+                $finalAmount = max(0, $subtotal - $discountAmount);
                 $subtotalForVoucher += max(0, (int) $finalAmount);
                 $partIdsForVoucher[] = (int) $part->id;
                 if (!empty($part->part_category_id)) {
@@ -549,29 +571,7 @@ class PartSaleController extends Controller
                         'source_purchase_detail_id' => $pricing['source_purchase_detail_id'],
                         'cost_price' => $pricing['cost_price'],
                     ]);
-                } elseif ($status === 'waiting_stock' && (int) $part->stock >= (int) $item['quantity']) {
-                    try {
-                        $pricing = FIFOCostingService::consumeStock(
-                            $part,
-                            (int) $item['quantity'],
-                            PartSale::class,
-                            (int) $sale->id,
-                            "Reservasi Pesanan #{$sale->sale_number}",
-                            Auth::id(),
-                            $detail,
-                            null,
-                            (int) $item['unit_price']
-                        );
-                        $detail->update([
-                            'reserved_quantity' => (int) $item['quantity'],
-                            'source_purchase_detail_id' => $pricing['source_purchase_detail_id'],
-                            'cost_price' => $pricing['cost_price'],
-                        ]);
-                    } catch (ValidationException $exception) {
-                        // Keep the order waiting; stock may be manually corrected or received later.
-                    }
                 }
-
                 $this->warrantyRegistrationService->registerFromPartSaleDetail($sale, $detail, $part);
 
             }
@@ -591,8 +591,13 @@ class PartSaleController extends Controller
                 Auth::id()
             );
 
+            $readyToNotify = [];
             if ($sale->status === 'waiting_stock') {
-                $this->tryFulfillWaitingStock($sale);
+                $claimed = $this->waitingStock()->fulfillSale((int) $sale->id);
+                if ($claimed) {
+                    $readyToNotify[] = $claimed;
+                    $sale->refresh();
+                }
             }
 
             // If fulfilling a sales order, update SO status
@@ -602,6 +607,7 @@ class PartSaleController extends Controller
             }
 
             DB::commit();
+            $this->waitingStock()->notifyReady($readyToNotify ?? []);
 
             $this->dispatchBroadcastSafely(
                 fn () => event(new PartSaleCreated([
@@ -628,7 +634,11 @@ class PartSaleController extends Controller
 
     public function show(Request $request, PartSale $partSale)
     {
-        $this->tryFulfillWaitingStock($partSale);
+        $claimed = $this->waitingStock()->fulfillSale((int) $partSale->id);
+        if ($claimed) {
+            $this->waitingStock()->notifyReady([$claimed]);
+            $partSale->refresh();
+        }
 
         $partSale->load([
             'customer',
@@ -659,7 +669,11 @@ class PartSaleController extends Controller
 
     public function print(Request $request, PartSale $partSale)
     {
-        $this->tryFulfillWaitingStock($partSale);
+        $claimed = $this->waitingStock()->fulfillSale((int) $partSale->id);
+        if ($claimed) {
+            $this->waitingStock()->notifyReady([$claimed]);
+            $partSale->refresh();
+        }
 
         $partSale->load([
             'customer',
@@ -680,14 +694,12 @@ class PartSaleController extends Controller
             throw ValidationException::withMessages(['error' => 'Hanya penjualan draft yang bisa diedit']);
         }
 
-        $partSale->load('details.part');
+        $partSale->load('details.part:id,name,part_number,local_code,sell_price,stock');
         $customers = Customer::orderBy('name')->get();
-        $parts = Part::orderBy('name')->get();
 
         return Inertia::render('Dashboard/Parts/Sales/Edit', [
             'sale' => $partSale,
             'customers' => $customers,
-            'parts' => $parts,
             'cashDenominations' => $this->getCashDenominations(),
             'availableVouchers' => Voucher::query()
                 ->where('is_active', true)
@@ -728,17 +740,37 @@ class PartSaleController extends Controller
             'voucher_code' => 'nullable|string|max:50',
         ]);
 
+
+        DiscountTaxService::assertPercentWithin100($request->all(), [
+            ['discount_type', 'discount_value', 'Diskon'],
+            ['tax_type', 'tax_value', 'Pajak'],
+        ], [['discount_type', 'discount_value', 'Diskon item']]);
+        $this->assertPartsSellable($request->items);
+
+        $status = $request->status ?? $partSale->status;
+        if (in_array($status, ['confirmed', 'waiting_stock', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
+            $this->fulfillWaitingQueueFirst(collect($request->items)->pluck('part_id')->all(), (int) $partSale->id);
+        }
+
         DB::beginTransaction();
         try {
             $previousPaymentMeta = is_array($partSale->payment_meta) ? $partSale->payment_meta : [];
+            // Draf lama bisa masih membawa reservasi dari sebelum matriks
+            // transisi ada; lepas dulu agar edit tidak memotong dua kali.
+            $this->releaseReservedStock($partSale, "Edit Draf Penjualan #{$partSale->sale_number}");
             $this->warrantyRegistrationService->removeByPartSale($partSale->id);
             $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
+
+            // Mutasi stok lama dipertahankan sebagai riwayat; tautan ke
+            // detail yang akan diganti dilepas agar tidak menabrak FK.
+            \App\Models\PartStockMovement::where('reference_type', PartSale::class)
+                ->where('reference_id', $partSale->id)
+                ->update(['part_sale_detail_id' => null]);
 
             // Delete old details
             $partSale->details()->delete();
 
             // Update sale
-            $status = $request->status ?? $partSale->status;
             $partSale->update([
                 'customer_id' => $request->customer_id,
                 'sale_date' => $request->sale_date,
@@ -753,6 +785,7 @@ class PartSaleController extends Controller
                 'paid_amount' => (int) $partSale->paid_amount,
                 'payment_meta' => $request->payment_meta ?? $partSale->payment_meta ?? null,
                 'status' => $status,
+                'ready_notified_at' => null,
                 'notes' => $request->notes,
             ]);
 
@@ -776,7 +809,7 @@ class PartSaleController extends Controller
                     );
                 }
 
-                $finalAmount = $subtotal - $discountAmount;
+                $finalAmount = max(0, $subtotal - $discountAmount);
                 $subtotalForVoucher += max(0, (int) $finalAmount);
                 $part = Part::find($item['part_id']);
                 if ($part) {
@@ -812,10 +845,23 @@ class PartSaleController extends Controller
 
             $this->voucherApplier->applyToPartSale($partSale, $request->voucher_code ?? null);
 
+            $readyToNotify = [];
             if (in_array($status, ['confirmed', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
                 $this->reserveAllDetailsOrFail($partSale, "Konfirmasi Penjualan #{$partSale->sale_number}");
             } elseif ($status === 'waiting_stock') {
-                $this->tryFulfillWaitingStock($partSale);
+                $claimed = $this->waitingStock()->fulfillSale((int) $partSale->id);
+                if ($claimed) {
+                    $readyToNotify[] = $claimed;
+                    $partSale->refresh();
+                }
+            }
+
+            $partSale->refresh();
+            if ((int) $partSale->paid_amount > (int) $partSale->grand_total
+                && (int) ($request->applied_amount ?? $request->paid_amount ?? $partSale->paid_amount) >= (int) $partSale->paid_amount) {
+                throw ValidationException::withMessages([
+                    'items' => 'Total baru lebih kecil dari yang sudah dibayar. Kurangi pembayaran dulu atau naikkan totalnya, agar tidak ada kelebihan bayar tersembunyi.',
+                ]);
             }
 
             $this->payments()->syncCumulative(
@@ -836,6 +882,7 @@ class PartSaleController extends Controller
             }
 
             DB::commit();
+            $this->waitingStock()->notifyReady($readyToNotify ?? []);
 
             return $this->jsonOrRedirect('part-sales.show', [$partSale->id], 'Penjualan berhasil diupdate', $partSale);
 
@@ -848,6 +895,17 @@ class PartSaleController extends Controller
         }
     }
 
+    private function assertPartsSellable(array $items): void
+    {
+        $inactive = Part::whereIn('id', collect($items)->pluck('part_id'))
+            ->where('status', 'inactive')->pluck('name');
+        if ($inactive->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'items' => 'Sparepart nonaktif tidak bisa dijual: ' . $inactive->implode(', ') . '. Aktifkan dulu di master sparepart bila memang masih dijual.',
+            ]);
+        }
+    }
+
     public function destroy(Request $request, PartSale $partSale)
     {
         // Only allow deleting draft sales
@@ -857,9 +915,13 @@ class PartSaleController extends Controller
 
         DB::beginTransaction();
         try {
+            $this->releaseReservedStock($partSale, "Hapus Draf Penjualan #{$partSale->sale_number}");
             $this->payments()->reverseAll($partSale, Auth::id(), 'Penjualan dihapus');
             $this->warrantyRegistrationService->removeByPartSale($partSale->id);
             $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
+            \App\Models\PartStockMovement::where('reference_type', PartSale::class)
+                ->where('reference_id', $partSale->id)
+                ->update(['part_sale_detail_id' => null]);
 
             $partSale->details()->delete();
             $partSale->delete();
@@ -909,34 +971,64 @@ class PartSaleController extends Controller
             return $this->jsonOrRedirect(null, [], 'Status tidak berubah');
         }
 
-        if (in_array($currentStatus, ['completed', 'cancelled'], true)) {
-            throw ValidationException::withMessages(['error' => 'Status sudah final dan tidak bisa diubah']);
+        if (!$partSale->canTransitionTo($newStatus)) {
+            throw ValidationException::withMessages([
+                'error' => in_array($currentStatus, [PartSale::STATUS_COMPLETED, PartSale::STATUS_CANCELLED], true)
+                    ? 'Status sudah final dan tidak bisa diubah'
+                    : 'Perubahan status penjualan itu tidak diperbolehkan dari status sekarang',
+            ]);
+        }
+
+        if (in_array($newStatus, [PartSale::STATUS_CONFIRMED, PartSale::STATUS_WAITING_STOCK, PartSale::STATUS_READY_TO_NOTIFY, PartSale::STATUS_WAITING_PICKUP, PartSale::STATUS_COMPLETED], true)) {
+            $this->fulfillWaitingQueueFirst($partSale->details()->pluck('part_id')->all(), (int) $partSale->id);
         }
 
         DB::beginTransaction();
         try {
+            // Kunci baris penjualan agar dua perubahan status bersamaan
+            // tidak melepas atau mereservasi stok dua kali.
+            $partSale = PartSale::whereKey($partSale->id)->lockForUpdate()->firstOrFail();
+            if (!$partSale->canTransitionTo($newStatus)) {
+                throw ValidationException::withMessages(['error' => 'Perubahan status penjualan itu tidak diperbolehkan dari status sekarang']);
+            }
             $partSale->load('details.part');
 
-            if ($newStatus === 'waiting_stock') {
-                $this->releaseReservedStock($partSale, "Penyesuaian ke Waiting Stock #{$partSale->sale_number}");
-                $this->tryFulfillWaitingStock($partSale);
+            if (in_array($newStatus, [PartSale::STATUS_DRAFT, PartSale::STATUS_CANCELLED], true)) {
+                $this->releaseReservedStock($partSale, $newStatus === PartSale::STATUS_CANCELLED
+                    ? "Pembatalan Penjualan #{$partSale->sale_number}"
+                    : "Kembali ke Draf Penjualan #{$partSale->sale_number}");
             }
 
-            if (in_array($newStatus, ['confirmed', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
+            $readyToNotify = [];
+            if ($newStatus === PartSale::STATUS_WAITING_STOCK) {
+                $this->releaseReservedStock($partSale, "Penyesuaian ke Pemesanan #{$partSale->sale_number}");
+                $partSale->update(['status' => $newStatus, 'ready_notified_at' => null]);
+                $claimed = $this->waitingStock()->fulfillSale((int) $partSale->id);
+                if ($claimed) {
+                    $readyToNotify[] = $claimed;
+                    $partSale->refresh();
+                }
+            } elseif (in_array($newStatus, [PartSale::STATUS_CONFIRMED, PartSale::STATUS_READY_TO_NOTIFY, PartSale::STATUS_WAITING_PICKUP, PartSale::STATUS_COMPLETED], true)) {
                 $this->reserveAllDetailsOrFail($partSale, "Update Status Penjualan #{$partSale->sale_number}");
+                $partSale->update(['status' => $newStatus]);
+            } else {
+                $partSale->update([
+                    'status' => $newStatus,
+                    'ready_notified_at' => $newStatus === PartSale::STATUS_DRAFT ? null : $partSale->ready_notified_at,
+                ]);
             }
 
-            if ($newStatus === 'cancelled') {
-                $this->releaseReservedStock($partSale, "Pembatalan Penjualan #{$partSale->sale_number}");
-            }
-
-            $partSale->update(['status' => $newStatus]);
-
-            if ($newStatus === 'cancelled') {
+            if ($newStatus === PartSale::STATUS_CANCELLED) {
+                $this->warrantyRegistrationService->removeByPartSale($partSale->id);
                 $this->payments()->reverseAll($partSale, Auth::id(), 'Penjualan dibatalkan');
             }
 
+            if ($newStatus === PartSale::STATUS_COMPLETED) {
+                $this->warrantyRegistrationService->activateForPartSale($partSale->fresh());
+            }
+
             DB::commit();
+            $this->waitingStock()->notifyReady($readyToNotify ?? []);
             return $this->jsonOrRedirect('part-sales.show', [$partSale->id], 'Status penjualan berhasil diperbarui', $partSale);
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -944,119 +1036,6 @@ class PartSaleController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->errorResponse('Gagal memperbarui status: ' . $e->getMessage(), ['error' => [$e->getMessage()]], 500);
-        }
-    }
-
-    private function syncWaitingStockOrders(): void
-    {
-        PartSale::query()
-            ->where('status', 'waiting_stock')
-            ->with('details.part')
-            ->orderBy('created_at')
-            ->get()
-            ->each(function (PartSale $sale) {
-                $this->tryFulfillWaitingStock($sale);
-            });
-    }
-
-    private function tryFulfillWaitingStock(PartSale $sale): void
-    {
-        if ($sale->status !== 'waiting_stock') {
-            return;
-        }
-
-        $sale->loadMissing('details.part', 'customer');
-
-        $allReserved = true;
-
-        foreach ($sale->details as $detail) {
-            $part = $detail->part;
-            if (!$part) {
-                continue;
-            }
-
-            $need = max(0, (int) $detail->quantity - (int) ($detail->reserved_quantity ?? 0));
-
-            if ($need <= 0) {
-                continue;
-            }
-
-            if ((int) $part->stock >= $need) {
-                try {
-                    $pricing = FIFOCostingService::consumeStock(
-                        $part,
-                        $need,
-                        PartSale::class,
-                        (int) $sale->id,
-                        "Reservasi Pesanan #{$sale->sale_number}",
-                        Auth::id() ?? $sale->created_by,
-                        $detail,
-                        null,
-                        (int) $detail->unit_price
-                    );
-
-                    $detail->update([
-                        'reserved_quantity' => ((int) ($detail->reserved_quantity ?? 0)) + $need,
-                        'source_purchase_detail_id' => $detail->source_purchase_detail_id ?: $pricing['source_purchase_detail_id'],
-                        'cost_price' => $pricing['cost_price'] ?: $detail->cost_price,
-                    ]);
-                } catch (ValidationException $exception) {
-                    $allReserved = false;
-                }
-            } else {
-                $allReserved = false;
-            }
-        }
-
-        $sale->refresh()->load('details');
-        foreach ($sale->details as $detail) {
-            if ((int) ($detail->reserved_quantity ?? 0) < (int) $detail->quantity) {
-                $allReserved = false;
-                break;
-            }
-        }
-
-        if ($allReserved && $sale->status === 'waiting_stock') {
-            $sale->update(['status' => 'ready_to_notify']);
-
-            $users = User::query()->get();
-            foreach ($users as $user) {
-                $user->notify(new PartSaleOrderReadyNotification($sale));
-            }
-
-            $this->notifyCustomerPartSaleReady($sale);
-        }
-    }
-
-    /**
-     * Antrekan WhatsApp "pesanan siap" ke konsumen. Dijalankan otomatis
-     * saat penjualan menjadi ready_to_notify; kegagalan apa pun hanya
-     * dicatat di log agar tidak menggagalkan pemuatan halaman penjualan.
-     */
-    private function notifyCustomerPartSaleReady(PartSale $sale): void
-    {
-        try {
-            if (!config('whatsapp.enabled')) {
-                return;
-            }
-
-            if (!config('whatsapp.notifications.part_sale_order_ready', true)) {
-                return;
-            }
-
-            $sale->loadMissing('details.part', 'customer');
-
-            $outbound = app(WhatsAppMessageService::class)->sendPartSaleReadyNotification($sale);
-
-            if ($outbound && config('whatsapp.notifications.part_sale_auto_waiting_pickup', true)) {
-                $sale->update(['status' => 'waiting_pickup']);
-            }
-        } catch (\Throwable $e) {
-            Log::warning('Gagal mengirim notifikasi WhatsApp pesanan siap.', [
-                'part_sale_id' => $sale->id,
-                'sale_number' => $sale->sale_number,
-                'error' => $e->getMessage(),
-            ]);
         }
     }
 
@@ -1068,14 +1047,24 @@ class PartSaleController extends Controller
     {
         $sale = PartSale::with('customer', 'details.part')->findOrFail($id);
 
+        if (!in_array($sale->status, [PartSale::STATUS_READY_TO_NOTIFY, PartSale::STATUS_WAITING_PICKUP], true)) {
+            return $this->errorResponse(
+                'WhatsApp pesanan siap hanya bisa dikirim saat penjualan siap diberitahu atau menunggu diambil.',
+                ['status' => ['Status penjualan belum siap diberitahu.']],
+                422
+            );
+        }
+
         $outbound = $whatsAppMessageService->sendPartSaleReadyNotification($sale);
 
         if (!$outbound) {
             return $this->errorResponse('Pelanggan belum memiliki nomor WhatsApp yang valid.', ['phone' => ['Nomor pelanggan kosong.']], 422);
         }
 
-        if ($sale->status === 'ready_to_notify' && config('whatsapp.notifications.part_sale_auto_waiting_pickup', true)) {
-            $sale->update(['status' => 'waiting_pickup']);
+        if ($sale->status === PartSale::STATUS_READY_TO_NOTIFY && config('whatsapp.notifications.part_sale_auto_waiting_pickup', true)) {
+            PartSale::whereKey($sale->id)
+                ->where('status', PartSale::STATUS_READY_TO_NOTIFY)
+                ->update(['status' => PartSale::STATUS_WAITING_PICKUP]);
         }
 
         return $this->jsonOrRedirect('part-sales.show', [$sale->id], 'Pesan WhatsApp berhasil di-queue ke konsumen.');
@@ -1083,7 +1072,7 @@ class PartSaleController extends Controller
 
     private function reserveAllDetailsOrFail(PartSale $sale, string $notePrefix): void
     {
-        $sale->loadMissing('details.part');
+        $sale->load('details.part');
 
         foreach ($sale->details as $detail) {
             $part = $detail->part;
@@ -1117,14 +1106,19 @@ class PartSaleController extends Controller
             $detail->update([
                 'reserved_quantity' => ((int) ($detail->reserved_quantity ?? 0)) + $need,
                 'source_purchase_detail_id' => $detail->source_purchase_detail_id ?: $pricing['source_purchase_detail_id'],
-                'cost_price' => $pricing['cost_price'] ?: $detail->cost_price,
+                'cost_price' => FIFOCostingService::mergeWeightedCost(
+                    (int) ($detail->reserved_quantity ?? 0),
+                    (int) ($detail->cost_price ?? 0),
+                    $need,
+                    (int) $pricing['cost_price']
+                ),
             ]);
         }
     }
 
     private function releaseReservedStock(PartSale $sale, string $notePrefix): void
     {
-        $sale->loadMissing('details.part');
+        $sale->load('details.part');
 
         foreach ($sale->details as $detail) {
             $part = $detail->part;
@@ -1165,6 +1159,12 @@ class PartSaleController extends Controller
         $validated = $request->validate([
             'warranty_claim_notes' => 'nullable|string|max:1000',
         ]);
+
+        if ($partSale->status !== PartSale::STATUS_COMPLETED) {
+            throw ValidationException::withMessages([
+                'error' => ['Garansi baru aktif sesudah penjualan selesai dan barang diserahkan.'],
+            ]);
+        }
 
         if ((int) ($detail->warranty_period_days ?? 0) <= 0 || empty($detail->warranty_end_date)) {
             throw ValidationException::withMessages([

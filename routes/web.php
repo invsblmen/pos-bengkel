@@ -199,13 +199,13 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // Data import management
     Route::get('/imports', [DataImportController::class, 'index'])
-        ->middleware('permission:reports-access')
+        ->middleware('permission:imports-access')
         ->name('imports.index');
     Route::post('/imports', [DataImportController::class, 'store'])
-        ->middleware('permission:reports-access')
+        ->middleware('permission:imports-create')
         ->name('imports.store');
     Route::get('/imports/templates/{type}', [DataImportController::class, 'template'])
-        ->middleware('permission:reports-access')
+        ->middleware('permission:imports-access')
         ->name('imports.template');
 
     // SDMS API authentication page (Inertia)
@@ -274,6 +274,14 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/parts/low-stock', [LowStockAlertController::class, 'index'])->middleware('permission:parts-access')->name('parts.low-stock');
     Route::get('/parts/sdms-price-check', [\App\Http\Controllers\Apps\PartController::class, 'sdmsPriceCheck'])->middleware('permission:parts-access')->name('parts.sdms-price-check');
     Route::get('/parts/create', [\App\Http\Controllers\Apps\PartController::class, 'create'])->middleware('permission:parts-create')->name('parts.create');
+    // parts stock / movements (redirect to unified history)
+    Route::get('/parts/stock', function () {
+        return redirect()->route('part-stock-history.index');
+    })->middleware('permission:parts-stock-access|part-stock-history-access')->name('parts.stock.index');
+    Route::get('/parts/stock/in', [\App\Http\Controllers\Apps\PartStockController::class, 'createIn'])->middleware('permission:parts-stock-in')->name('parts.stock.in.create');
+    Route::post('/parts/stock/in', [\App\Http\Controllers\Apps\PartStockController::class, 'storeIn'])->middleware('permission:parts-stock-in')->name('parts.stock.in.store');
+    Route::get('/parts/stock/out', [\App\Http\Controllers\Apps\PartStockController::class, 'createOut'])->middleware('permission:parts-stock-out')->name('parts.stock.out.create');
+    Route::post('/parts/stock/out', [\App\Http\Controllers\Apps\PartStockController::class, 'storeOut'])->middleware('permission:parts-stock-out')->name('parts.stock.out.store');
     Route::get('/parts/{id}', [\App\Http\Controllers\Apps\PartController::class, 'show'])->middleware('permission:parts-access')->name('parts.show');
     Route::get('/parts/{id}/edit', [\App\Http\Controllers\Apps\PartController::class, 'edit'])->middleware('permission:parts-update')->name('parts.edit');
     Route::post('/parts', [\App\Http\Controllers\Apps\PartController::class, 'store'])->middleware('permission:parts-create')->name('parts.store');
@@ -290,6 +298,10 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::put('/part-purchases/{id}', [PartPurchaseController::class, 'update'])->middleware('permission:part-purchases-update')->name('part-purchases.update');
     Route::post('/part-purchases/{id}/update-payment', [PartPurchaseController::class, 'updatePayment'])->middleware('permission:part-purchases-update')->name('part-purchases.update-payment');
     Route::post('/part-purchases/{id}/update-status', [PartPurchaseController::class, 'updateStatus'])->middleware('permission:part-purchases-update')->name('part-purchases.update-status');
+    // Retur/koreksi pembelian diterima khusus peran super-admin;
+    // sengaja bukan permission biasa agar tidak bisa diberikan ke kasir.
+    Route::post('/part-purchases/{id}/details/{detailId}/return', [PartPurchaseController::class, 'returnDetail'])->middleware('role:super-admin')->name('part-purchases.details.return');
+    Route::post('/part-purchases/{id}/details/{detailId}/correct', [PartPurchaseController::class, 'correctDetail'])->middleware('role:super-admin')->name('part-purchases.details.correct');
 
     // Part Sales Orders - DISABLED
     // Route::get('/part-sales-orders', [PartSalesOrderController::class, 'index'])->middleware('permission:part-sales-orders-access')->name('part-sales-orders.index');
@@ -311,7 +323,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::delete('/part-sales/{partSale}', [PartSaleController::class, 'destroy'])->middleware('permission:part-sales-delete')->name('part-sales.destroy');
     Route::post('/part-sales/{partSale}/update-payment', [PartSaleController::class, 'updatePayment'])->middleware('permission:part-sales-edit')->name('part-sales.update-payment');
     Route::post('/part-sales/{partSale}/update-status', [PartSaleController::class, 'updateStatus'])->middleware('permission:part-sales-edit')->name('part-sales.update-status');
-    Route::post('/part-sales/{id}/whatsapp/notify-ready', [PartSaleController::class, 'sendWhatsAppReadyNotification'])->middleware('permission:part-sales-access')->name('part-sales.whatsapp.notify-ready');
+    Route::post('/part-sales/{id}/whatsapp/notify-ready', [PartSaleController::class, 'sendWhatsAppReadyNotification'])->middleware('permission:part-sales-edit')->name('part-sales.whatsapp.notify-ready');
     Route::post('/part-sales/{partSale}/details/{detail}/claim-warranty', [PartSaleController::class, 'claimWarranty'])->middleware('permission:part-sales-warranty-claim')->name('part-sales.details.claim-warranty');
     Route::post('/part-sales/create-from-order', [PartSaleController::class, 'createFromOrder'])->middleware('permission:part-sales-create')->name('part-sales.create-from-order');
 
@@ -326,14 +338,6 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/part-stock-history', [PartStockHistoryController::class, 'index'])->middleware('permission:part-stock-history-access|parts-stock-access')->name('part-stock-history.index');
     Route::get('/part-stock-history/export', [PartStockHistoryController::class, 'export'])->middleware('permission:part-stock-history-access|parts-stock-access')->name('part-stock-history.export');
 
-    // parts stock / movements (redirect to unified history)
-    Route::get('/parts/stock', function () {
-        return redirect()->route('part-stock-history.index');
-    })->middleware('permission:parts-stock-access|part-stock-history-access')->name('parts.stock.index');
-    Route::get('/parts/stock/in', [\App\Http\Controllers\Apps\PartStockController::class, 'createIn'])->middleware('permission:parts-stock-in')->name('parts.stock.in.create');
-    Route::post('/parts/stock/in', [\App\Http\Controllers\Apps\PartStockController::class, 'storeIn'])->middleware('permission:parts-stock-in')->name('parts.stock.in.store');
-    Route::get('/parts/stock/out', [\App\Http\Controllers\Apps\PartStockController::class, 'createOut'])->middleware('permission:parts-stock-out')->name('parts.stock.out.create');
-    Route::post('/parts/stock/out', [\App\Http\Controllers\Apps\PartStockController::class, 'storeOut'])->middleware('permission:parts-stock-out')->name('parts.stock.out.store');
 
     // suppliers create route
     Route::get('/suppliers/create', [\App\Http\Controllers\Apps\SupplierController::class, 'create'])->middleware('permission:suppliers-create')->name('suppliers.create');
@@ -353,7 +357,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // Pencarian katalog server untuk formulir Order Service; hasil
     // terbatas, katalog part tidak pernah dimuat seluruhnya.
-    Route::get('/catalog/search/parts', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'parts'])->middleware('permission:service-orders-create|service-orders-update')->name('catalog.search.parts');
+    Route::get('/catalog/search/parts', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'parts'])->middleware('permission:service-orders-create|service-orders-update|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update|parts-stock-in|parts-stock-out|parts-stock-access|part-stock-history-access|reports-access')->name('catalog.search.parts');
     Route::get('/catalog/search/services', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'services'])->middleware('permission:service-orders-create|service-orders-update')->name('catalog.search.services');
     Route::get('/catalog/search/vehicle-types', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'vehicleTypes'])->middleware('permission:service-orders-create|service-orders-update|vehicles-create|vehicles-edit|parts-create|parts-update|services-create|services-edit|vehicle-types-access')->name('catalog.search.vehicle-types');
 

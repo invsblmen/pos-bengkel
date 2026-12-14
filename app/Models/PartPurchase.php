@@ -66,6 +66,11 @@ class PartPurchase extends Model
         return $this->morphMany(PartStockMovement::class, 'reference');
     }
 
+    public function corrections()
+    {
+        return $this->hasMany(PartPurchaseCorrection::class)->latest();
+    }
+
     /**
      * Calculate selling price based on margin type and value
      */
@@ -99,7 +104,7 @@ class PartPurchase extends Model
     public function recalculateTotals()
     {
         // Calculate subtotal from details (use final_amount if available, otherwise subtotal)
-        $subtotal = $this->details->sum(function($detail) {
+        $subtotal = $this->details()->get()->sum(function($detail) {
             return $detail->final_amount ?? $detail->subtotal;
         });
 

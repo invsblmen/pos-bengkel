@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Head, useForm, Link, router } from '@inertiajs/react';
 import Input from '@/Components/Dashboard/Input';
-import Select from '@/Components/Dashboard/Select';
+import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
 import toast from 'react-hot-toast';
 import { IconArrowLeft, IconArrowUp, IconArrowDown, IconDeviceFloppy } from '@tabler/icons-react';
 
-export default function Create({ type, parts, suppliers }) {
+export default function Create({ type, suppliers }) {
+    const [selectedPart, setSelectedPart] = useState(null);
     const { data, setData, post, processing, errors } = useForm({
         part_id: '',
         qty: 1,
@@ -43,13 +44,18 @@ export default function Create({ type, parts, suppliers }) {
                 <div className="max-w-2xl">
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="space-y-4">
-                            <Select label="Sparepart" value={data.part_id} onChange={(e) => setData('part_id', e.target.value)} errors={errors.part_id}>
-                                <option value="">Pilih sparepart</option>
-                                {parts.map(p => <option key={p.id} value={p.id}>{p.name} ({p.part_number || '-'})</option>)}
-                            </Select>
+                            <PartSearchPicker
+                                label="Sparepart"
+                                selectedPart={selectedPart}
+                                errors={errors.part_id}
+                                onSelect={(part) => {
+                                    setSelectedPart(part);
+                                    setData('part_id', part?.id || '');
+                                }}
+                            />
                             <Input label="Jumlah" min="1" type="number" value={data.qty} onChange={(e) => setData('qty', e.target.value)} errors={errors.qty} />
                             {type === 'in' && (
-                                <Input label="Harga Satuan" value={data.unit_price} onChange={(e) => setData('unit_price', e.target.value)} errors={errors.unit_price} />
+                                <Input label="Harga Masuk per Satuan (modal, wajib)" type="number" min="0" placeholder="Harga beli per pcs" value={data.unit_price} onChange={(e) => setData('unit_price', e.target.value)} errors={errors.unit_price} />
                             )}
                             {type === 'in' && (
                                 <div>
@@ -60,7 +66,7 @@ export default function Create({ type, parts, suppliers }) {
                                     </select>
                                 </div>
                             )}
-                            <Input label="Catatan" value={data.notes} onChange={(e) => setData('notes', e.target.value)} errors={errors.notes} />
+                            <Input label="Keterangan (wajib)" placeholder={type === 'in' ? 'Contoh: titipan sales luar' : 'Contoh: dipakai motor operasional'} value={data.notes} onChange={(e) => setData('notes', e.target.value)} errors={errors.notes} />
                         </div>
 
                         <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">

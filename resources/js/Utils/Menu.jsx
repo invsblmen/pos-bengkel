@@ -120,7 +120,7 @@ export default function Menu() {
                     href: route("imports.index"),
                     active: url === "/dashboard/imports" || url.startsWith("/dashboard/imports"),
                     icon: <IconFileImport size={20} strokeWidth={1.5} />,
-                    permissions: hasAnyPermission(["reports-access"]),
+                    permissions: hasAnyPermission(["imports-access"]),
                 },
             ],
         },

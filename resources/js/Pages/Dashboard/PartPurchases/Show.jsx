@@ -3,8 +3,8 @@ import { Head, router, Link } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
 import Modal from '@/Components/Dashboard/Modal';
-import { IconArrowLeft, IconCalendar, IconTruck, IconUser, IconEdit, IconReceipt, IconPackage, IconCurrencyDollar, IconPrinter, IconCreditCard } from '@tabler/icons-react';
-import { toDisplayDate, todayLocalDate } from '@/Utils/datetime';
+import { IconArrowLeft, IconArrowBackUp, IconCalendar, IconTruck, IconUser, IconEdit, IconHistory, IconReceipt, IconPackage, IconCurrencyDollar, IconPrinter, IconCreditCard } from '@tabler/icons-react';
+import { toDisplayDate, toDisplayDateTime, todayLocalDate } from '@/Utils/datetime';
 import { formatCurrency } from '@/Utils/format';
 
 const statusColors = {
@@ -45,13 +45,17 @@ const extractReferenceFromNotes = (notes = '') => {
     };
 };
 
-export default function Show({ purchase, cashDenominations = [] }) {
+export default function Show({ purchase, cashDenominations = [], canCorrectPurchase = false }) {
     const [updating, setUpdating] = useState(false);
     const [showStatusModal, setShowStatusModal] = useState(false);
     const [newStatus, setNewStatus] = useState(purchase.status);
     const [actualDeliveryDate, setActualDeliveryDate] = useState(purchase.actual_delivery_date || todayLocalDate());
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [updatingPayment, setUpdatingPayment] = useState(false);
+    const [correctionModal, setCorrectionModal] = useState(null);
+    const [correctionForm, setCorrectionForm] = useState({ quantity: '', unit_price: '', reason: '' });
+    const [correctionErrors, setCorrectionErrors] = useState({});
+    const [submittingCorrection, setSubmittingCorrection] = useState(false);
 
     useEffect(() => {
         setNewStatus(purchase.status);
@@ -80,6 +84,59 @@ export default function Show({ purchase, cashDenominations = [] }) {
 
     const canChangeStatus = () => {
         return purchase.status !== 'cancelled' && purchase.status !== 'received';
+    };
+
+    const openCorrectionModal = (mode, detail) => {
+        setCorrectionModal({
+            mode,
+            detail,
+            idempotencyKey: typeof crypto !== 'undefined' && crypto.randomUUID
+                ? crypto.randomUUID()
+                : `koreksi-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        });
+        setCorrectionForm({
+            quantity: mode === 'return' ? '1' : String(detail.quantity ?? ''),
+            unit_price: String(detail.unit_price ?? ''),
+            reason: '',
+        });
+        setCorrectionErrors({});
+    };
+
+    const submitCorrection = () => {
+        if (!correctionModal || submittingCorrection) return;
+
+        const isReturn = correctionModal.mode === 'return';
+        const payload = {
+            quantity: Number(correctionForm.quantity),
+            reason: correctionForm.reason.trim(),
+            idempotency_key: correctionModal.idempotencyKey,
+        };
+        if (!isReturn) {
+            payload.unit_price = Number(correctionForm.unit_price);
+        }
+
+        setSubmittingCorrection(true);
+        setCorrectionErrors({});
+        router.post(
+            route(
+                isReturn ? 'part-purchases.details.return' : 'part-purchases.details.correct',
+                [purchase.id, correctionModal.detail.id]
+            ),
+            payload,
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success(isReturn ? 'Retur pembelian berhasil dicatat' : 'Koreksi pembelian berhasil dicatat');
+                    setCorrectionModal(null);
+                    router.reload();
+                },
+                onError: (errors) => {
+                    setCorrectionErrors(errors || {});
+                    toast.error(errors?.quantity?.[0] || errors?.reason?.[0] || 'Retur atau koreksi gagal dicatat');
+                },
+                onFinish: () => setSubmittingCorrection(false),
+            }
+        );
     };
 
     const updateStatus = () => {
@@ -133,6 +190,7 @@ export default function Show({ purchase, cashDenominations = [] }) {
                 transfer_destination: paymentData.transfer_destination || '',
                 payment_meta: Object.assign({}, paymentData.payment_meta || {}, { cash_given_total: cashGivenTotal }),
                 given_denominations: givenDenominations,
+                idempotency_key: paymentData.idempotency_key || paymentData.payment_meta?.idempotency_key || '',
             };
 
             router.post(
@@ -414,6 +472,9 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                             <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Subtotal</th>
                                             <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Diskon</th>
                                             <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Total</th>
+                                            {canCorrectPurchase && (
+                                                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Retur / Koreksi</th>
+                                            )}
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -432,7 +493,12 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                                         </div>
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4 text-center text-sm text-slate-600 dark:text-slate-400">{detail.quantity}</td>
+                                                <td className="px-6 py-4 text-center text-sm text-slate-600 dark:text-slate-400">
+                                                    {detail.quantity}
+                                                    {detail.remaining_quantity !== undefined && (
+                                                        <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Sisa batch {detail.remaining_quantity}</div>
+                                                    )}
+                                                </td>
                                                 <td className="px-6 py-4 text-right text-sm text-slate-600 dark:text-slate-400">{formatCurrency(detail.unit_price)}</td>
                                                 <td className="px-6 py-4 text-right text-sm text-slate-600 dark:text-slate-400">{formatCurrency(detail.subtotal)}</td>
                                                 <td className="px-6 py-4 text-right text-sm">
@@ -443,12 +509,76 @@ export default function Show({ purchase, cashDenominations = [] }) {
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4 text-right text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(detail.final_amount || detail.subtotal)}</td>
+                                                {canCorrectPurchase && (
+                                                    <td className="px-6 py-4">
+                                                        <div className="flex justify-end gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openCorrectionModal('return', detail)}
+                                                                disabled={(detail.remaining_quantity ?? detail.quantity) <= 0}
+                                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            >
+                                                                <IconArrowBackUp size={16} />
+                                                                Retur
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openCorrectionModal('correction', detail)}
+                                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            >
+                                                                <IconEdit size={16} />
+                                                                Koreksi
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
                             </div>
                         </div>
+
+                        {/* Riwayat retur dan koreksi */}
+                        {(purchase.corrections?.length || 0) > 0 && (
+                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-700 dark:bg-slate-800">
+                                    <IconHistory size={18} className="text-slate-500 dark:text-slate-400" />
+                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Riwayat Retur dan Koreksi</h2>
+                                </div>
+                                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                                    {purchase.corrections.map((correction) => (
+                                        <div key={correction.id} className="px-6 py-4">
+                                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                                <div>
+                                                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                                                        {correction.action === 'return' ? 'Retur' : 'Koreksi'} {correction.part?.name || 'sparepart'}
+                                                    </div>
+                                                    <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                                        {toDisplayDateTime(correction.created_at)}
+                                                        {correction.creator?.name ? ` oleh ${correction.creator.name}` : ''}
+                                                    </div>
+                                                </div>
+                                                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                                    {correction.action === 'return' ? 'Retur supplier' : 'Koreksi super admin'}
+                                                </span>
+                                            </div>
+                                            <div className="mt-3 grid gap-2 text-sm text-slate-600 dark:text-slate-400 sm:grid-cols-2 lg:grid-cols-4">
+                                                <div>Jumlah {correction.quantity_before} menjadi {correction.quantity_after}</div>
+                                                <div>Harga {formatCurrency(correction.unit_price_before)} menjadi {formatCurrency(correction.unit_price_after)}</div>
+                                                <div>Total {formatCurrency(correction.grand_total_before)} menjadi {formatCurrency(correction.grand_total_after)}</div>
+                                                <div>
+                                                    {correction.refund_amount > 0
+                                                        ? `Kelebihan bayar dibalik ${formatCurrency(correction.refund_amount)}`
+                                                        : 'Tidak ada kelebihan bayar'}
+                                                </div>
+                                            </div>
+                                            <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{correction.reason}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
                         {/* Ringkasan dan catatan */}
                         <div className="grid md:grid-cols-2 gap-6">
@@ -600,6 +730,110 @@ export default function Show({ purchase, cashDenominations = [] }) {
                             </div>
                         </div>
                 </Modal>
+                {/* Modal retur dan koreksi, hanya dirender untuk super admin */}
+                <Modal
+                    show={Boolean(correctionModal)}
+                    onClose={() => !submittingCorrection && setCorrectionModal(null)}
+                    maxWidth="md"
+                    scrollable={false}
+                    panelClassName="bg-transparent shadow-none overflow-y-auto"
+                >
+                    {correctionModal && (
+                        <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+                            <div className="border-b border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-800">
+                                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                                    {correctionModal.mode === 'return' ? 'Retur ke Supplier' : 'Koreksi Item Pembelian'}
+                                </h3>
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                    {correctionModal.detail.part?.name || 'Sparepart'} · sisa batch {correctionModal.detail.remaining_quantity ?? correctionModal.detail.quantity} dari {correctionModal.detail.quantity} unit
+                                </p>
+                            </div>
+                            <div className="space-y-4 p-6">
+                                <div>
+                                    <label htmlFor="correction-quantity" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        {correctionModal.mode === 'return' ? 'Jumlah Retur' : 'Jumlah Terima yang Benar'}
+                                    </label>
+                                    <input
+                                        id="correction-quantity"
+                                        type="number"
+                                        min={correctionModal.mode === 'return' ? 1 : 0}
+                                        max={correctionModal.mode === 'return' ? (correctionModal.detail.remaining_quantity ?? correctionModal.detail.quantity) : undefined}
+                                        step="1"
+                                        value={correctionForm.quantity}
+                                        onChange={(event) => setCorrectionForm((form) => ({ ...form, quantity: event.target.value }))}
+                                        aria-invalid={Boolean(correctionErrors.quantity)}
+                                        aria-describedby={correctionErrors.quantity ? 'correction-quantity-error' : undefined}
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    />
+                                    {correctionErrors.quantity && (
+                                        <p id="correction-quantity-error" className="mt-1 text-sm text-danger-700 dark:text-danger-300">{correctionErrors.quantity[0]}</p>
+                                    )}
+                                </div>
+                                {correctionModal.mode === 'correction' && (
+                                    <div>
+                                        <label htmlFor="correction-unit-price" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                            Harga Beli Satuan yang Benar
+                                        </label>
+                                        <input
+                                            id="correction-unit-price"
+                                            type="number"
+                                            min="0"
+                                            step="1"
+                                            value={correctionForm.unit_price}
+                                            onChange={(event) => setCorrectionForm((form) => ({ ...form, unit_price: event.target.value }))}
+                                            aria-invalid={Boolean(correctionErrors.unit_price)}
+                                            aria-describedby={correctionErrors.unit_price ? 'correction-unit-price-error' : undefined}
+                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        />
+                                        {correctionErrors.unit_price && (
+                                            <p id="correction-unit-price-error" className="mt-1 text-sm text-danger-700 dark:text-danger-300">{correctionErrors.unit_price[0]}</p>
+                                        )}
+                                    </div>
+                                )}
+                                <div>
+                                    <label htmlFor="correction-reason" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Alasan
+                                    </label>
+                                    <textarea
+                                        id="correction-reason"
+                                        rows="3"
+                                        maxLength="1000"
+                                        value={correctionForm.reason}
+                                        onChange={(event) => setCorrectionForm((form) => ({ ...form, reason: event.target.value }))}
+                                        aria-invalid={Boolean(correctionErrors.reason)}
+                                        aria-describedby={correctionErrors.reason ? 'correction-reason-error' : undefined}
+                                        placeholder={correctionModal.mode === 'return' ? 'Contoh: barang rusak saat diterima' : 'Contoh: faktur supplier terkoreksi'}
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    />
+                                    {correctionErrors.reason && (
+                                        <p id="correction-reason-error" className="mt-1 text-sm text-danger-700 dark:text-danger-300">{correctionErrors.reason[0]}</p>
+                                    )}
+                                </div>
+                                <p className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300">
+                                    Stok, batch, total, dan utang supplier dihitung ulang. Bila sudah dibayar melebihi total baru, kelebihan bayar dibalik lewat buku pembayaran.
+                                </p>
+                            </div>
+                            <div className="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900/60">
+                                <button
+                                    type="button"
+                                    onClick={() => setCorrectionModal(null)}
+                                    disabled={submittingCorrection}
+                                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={submitCorrection}
+                                    disabled={submittingCorrection || correctionForm.reason.trim() === '' || correctionForm.quantity === ''}
+                                    className="min-h-10 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                >
+                                    {submittingCorrection ? 'Menyimpan...' : correctionModal.mode === 'return' ? 'Catat Retur' : 'Simpan Koreksi'}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </Modal>
             <PaymentReceiptModal
                 direction="pay"
                 show={showPaymentModal}
@@ -608,10 +842,10 @@ export default function Show({ purchase, cashDenominations = [] }) {
                 totalAmount={livePurchase?.remaining_amount || 0}
                 cashDenominations={cashDenominations}
                 initialPayment={{
-                    payment_method: livePurchase?.payment_method || 'cash',
-                    transfer_destination: livePurchase?.transfer_destination || '',
-                    paid_amount: livePurchase?.remaining_amount || 0,
-                    payment_meta: livePurchase?.payment_meta || {},
+                    payment_method: 'cash',
+                    transfer_destination: '',
+                    paid_amount: 0,
+                    payment_meta: {},
                 }}
                 formatCurrency={formatCurrency}
             />
