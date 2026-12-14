@@ -321,22 +321,35 @@ class CustomerController extends Controller
      */
     public function destroy($id)
     {
-        //find customer by ID
-        $customer = Customer::findOrFail($id);
+        $customer = Customer::find($id);
+
+        // Daftar basi bisa menghapus id yang sudah hilang; segarkan, bukan 404.
+        if (! $customer) {
+            return $this->jsonOrRedirect('customers.index', [], 'Pelanggan sudah terhapus, daftar disegarkan.');
+        }
+
+        $vehicleCount = $customer->vehicles()->count();
+        $historyCount = $customer->serviceOrders()->count()
+            + $customer->appointments()->count()
+            + \Illuminate\Support\Facades\DB::table('part_sales')->where('customer_id', $customer->id)->count()
+            + \Illuminate\Support\Facades\DB::table('warranty_registrations')->where('customer_id', $customer->id)->count();
+
+        // FK kendaraan cascade dan riwayat set null: jangan hapus diam-diam.
+        if ($vehicleCount > 0 || $historyCount > 0) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'customer' => "Pelanggan ini masih punya {$vehicleCount} kendaraan dan {$historyCount} riwayat transaksi, jadi tidak bisa dihapus. Hapus kendaraannya dulu bila memang tidak ada riwayat, atau biarkan sebagai arsip.",
+            ]);
+        }
 
         $customerId = $customer->id;
-
-        //delete customer
         $customer->delete();
 
-        // Broadcast customer deleted event
         $this->dispatchBroadcastSafely(
             fn () => event(new CustomerDeleted($customerId)),
             'CustomerDeleted'
         );
 
-        //redirect
-        return $this->jsonOrRedirect(null, [], 'Customer deleted.');
+        return $this->jsonOrRedirect('customers.index', [], 'Pelanggan berhasil dihapus.');
     }
 
     /**

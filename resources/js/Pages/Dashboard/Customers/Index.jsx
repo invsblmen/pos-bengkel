@@ -129,6 +129,7 @@ function CustomerCard({ customer }) {
                         "inline-flex h-10 w-10 items-center justify-center rounded-lg text-danger-600 transition-colors hover:bg-danger-100 dark:text-danger-400 dark:hover:bg-danger-900/30"
                     }
                     url={route("customers.destroy", customer.id)}
+                    confirmText={`Hapus pelanggan ${customer.name}? Pelanggan yang masih punya kendaraan atau riwayat transaksi tidak bisa dihapus.`}
                     label=""
                     title="Hapus"
                     aria-label={`Hapus pelanggan ${customer.name}`}
@@ -388,6 +389,7 @@ export default function Index({ customers }) {
                                                             "inline-flex h-10 w-10 items-center justify-center rounded-lg text-danger-600 hover:bg-danger-100 dark:text-danger-400 dark:hover:bg-danger-900/30"
                                                         }
                                                         url={route("customers.destroy", customer.id)}
+                    confirmText={`Hapus pelanggan ${customer.name}? Pelanggan yang masih punya kendaraan atau riwayat transaksi tidak bisa dihapus.`}
                                                         title="Hapus"
                                                         aria-label={`Hapus pelanggan ${customer.name}`}
                                                     />

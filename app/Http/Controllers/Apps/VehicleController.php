@@ -340,7 +340,23 @@ class VehicleController extends Controller
 
     public function destroy($id)
     {
-        $vehicle = Vehicle::findOrFail($id);
+        $vehicle = Vehicle::find($id);
+
+        // Daftar basi bisa menghapus id yang sudah hilang; segarkan, bukan 404.
+        if (! $vehicle) {
+            return $this->jsonOrRedirect('vehicles.index', [], 'Kendaraan sudah terhapus, daftar disegarkan.');
+        }
+
+        $orderCount = $vehicle->serviceOrders()->count();
+        $appointmentCount = $vehicle->appointments()->count();
+        $warrantyCount = \Illuminate\Support\Facades\DB::table('warranty_registrations')->where('vehicle_id', $vehicle->id)->count();
+
+        if ($orderCount > 0 || $appointmentCount > 0 || $warrantyCount > 0) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'vehicle' => "Kendaraan ini masih punya {$orderCount} order service, {$appointmentCount} appointment, dan {$warrantyCount} garansi, jadi tidak bisa dihapus agar riwayatnya tidak hilang.",
+            ]);
+        }
+
         $vehicleId = $vehicle->id;
         $vehicle->delete();
 

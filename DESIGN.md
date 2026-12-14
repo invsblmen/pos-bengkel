@@ -337,7 +337,7 @@ Aturan pakai:
 
 | Komponen | Pakai untuk | Props kunci dan catatan |
 |---|---|---|
-| `Dashboard/Button` | Tombol aksi dashboard | `type`: `link`, `button`, `submit`, `delete`, `modal`, `edit`, `bulk`; `label`, `icon`, `href`/`url`, `loading`, `className`. `variant`: `primary` netral, `outline`, `ghost`, `danger`. Tanpa variant dan tanpa `className` menjadi primary netral; warna `className` pemanggil lama tidak ditimpa. `type="delete"` sudah berisi konfirmasi, hapus, dan reload sendiri. |
+| `Dashboard/Button` | Tombol aksi dashboard | `type`: `link`, `button`, `submit`, `delete`, `modal`, `edit`, `bulk`; `label`, `icon`, `href`/`url`, `loading`, `className`. `variant`: `primary` netral, `outline`, `ghost`, `danger`. Tanpa variant dan tanpa `className` menjadi primary netral; warna `className` pemanggil lama tidak ditimpa. `type="delete"` sudah berisi konfirmasi, hapus, dan reload sendiri; `confirmText` menyebut akibat hapus spesifik modul, pesan penolakan server ditampilkan apa adanya. |
 | `Dashboard/Input` | Input teks/angka/tanggal satu baris | `label`, `type`, `errors`, `id`, sisanya diteruskan ke elemen input. Tinggi 44px, rounded-lg. |
 | `Dashboard/Select` | Pilihan native satu nilai | `label`, `value`, `onChange`, `errors`, `required`; opsi sebagai `children` elemen `option`. |
 | `Dashboard/TextArea` | Teks multi-baris | `label`, `errors`, `rows`, `id`. |

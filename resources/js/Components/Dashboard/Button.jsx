@@ -13,6 +13,7 @@ export default function Button({
     id,
     loading,
     variant,
+    confirmText,
     ...props
 }) {
     const { delete: destroy } = useForm();
@@ -20,7 +21,7 @@ export default function Button({
     const deleteData = async (url) => {
         const result = await Swal.fire({
             title: "Hapus Data?",
-            text: "Data yang dihapus tidak dapat dikembalikan!",
+            text: confirmText || "Data yang dihapus tidak dapat dikembalikan!",
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#e11d48",
@@ -32,22 +33,23 @@ export default function Button({
         if (!result.isConfirmed) return;
 
         destroy(url, {
-            onSuccess: () => {
+            onSuccess: (page) => {
                 Swal.fire({
                     title: "Berhasil!",
-                    text: "Data berhasil dihapus!",
+                    text: page.props?.flash?.success || "Data berhasil dihapus!",
                     icon: "success",
                     showConfirmButton: false,
                     timer: 1500,
                 });
                 router.reload();
             },
-            onError: () => {
+            onError: (errors) => {
                 Swal.fire({
-                    title: "Gagal",
-                    text: "Gagal menghapus data",
+                    title: "Tidak Bisa Dihapus",
+                    text: Object.values(errors || {}).flat()[0] || "Gagal menghapus data",
                     icon: "error",
                 });
+                router.reload();
             },
         });
     };
