@@ -8,7 +8,6 @@ import {
     IconTrendingDown,
     IconHistory,
     IconAlertCircle,
-    IconCurrencyDollar,
     IconTruck,
     IconCategory,
     IconBarcode,
@@ -24,6 +23,8 @@ import {
 } from '@tabler/icons-react';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { formatPrice } from '@/Utils/format';
+import { stockMovementMeta } from '@/Utils/stockMovement';
+import SdmsPriceCheck from '@/Components/Dashboard/SdmsPriceCheck';
 
 export default function Show({ part, stock_history, can }) {
     const [livePart, setLivePart] = useState(part);
@@ -37,7 +38,6 @@ export default function Show({ part, stock_history, can }) {
     const currentData = livePart || part;
 
 
-    const formatDateTime = (dateString) => (dateString ? toDisplayDateTime(dateString) : '-');
 
     const getTransactionRoute = (movement) => {
         if (!movement.reference_type || !movement.reference_id) return null;
@@ -58,46 +58,31 @@ export default function Show({ part, stock_history, can }) {
         }
     };
 
-    const getMovementColor = (type, reference_type) => {
-        // Service order diberi warna aksen
-        if (reference_type && reference_type.includes('ServiceOrder')) {
+    const getMovementColor = (movement) => {
+        if (movement.reference_type?.includes('ServiceOrder')) {
             return 'text-primary-700 dark:text-primary-300';
         }
-
-        if (type === 'in' || type === 'purchase' || type === 'adjustment_in') {
-            return 'text-success-700 dark:text-success-300';
-        }
-        return 'text-danger-700 dark:text-danger-300';
+        return stockMovementMeta(movement).direction === 'in'
+            ? 'text-success-700 dark:text-success-300'
+            : 'text-danger-700 dark:text-danger-300';
     };
 
-    const getMovementIcon = (type, reference_type) => {
-        // Service order diberi ikon khusus
-        if (reference_type && reference_type.includes('ServiceOrder')) {
+    const getMovementIcon = (movement) => {
+        if (movement.reference_type?.includes('ServiceOrder')) {
             return <IconTool size={18} className="text-slate-500 dark:text-slate-400" />;
         }
-
-        if (type === 'in' || type === 'purchase' || type === 'adjustment_in') {
-            return <IconTrendingUp size={18} className="text-success-700 dark:text-success-300" />;
-        }
-        return <IconTrendingDown size={18} className="text-danger-700 dark:text-danger-300" />;
+        return stockMovementMeta(movement).direction === 'in'
+            ? <IconTrendingUp size={18} className="text-success-700 dark:text-success-300" />
+            : <IconTrendingDown size={18} className="text-danger-700 dark:text-danger-300" />;
     };
 
     const getMovementLabel = (movement) => {
-        // Label service order
-        if (movement.reference_type && movement.reference_type.includes('ServiceOrder')) {
-            return 'Service Order';
+        if (movement.reference_type?.includes('ServiceOrder')) {
+            return stockMovementMeta(movement).direction === 'in'
+                ? 'Pembatalan Order Service'
+                : 'Dipakai Order Service';
         }
-
-        const labels = {
-            'in': 'Stok Masuk',
-            'out': 'Stok Keluar',
-            'purchase': 'Pembelian',
-            'sale': 'Penjualan',
-            'adjustment_in': 'Penyesuaian (+)',
-            'adjustment_out': 'Penyesuaian (-)',
-            'return': 'Retur',
-        };
-        return labels[movement.type] || movement.type;
+        return stockMovementMeta(movement).label;
     };
 
     const filteredHistory = useMemo(() => {
@@ -108,7 +93,7 @@ export default function Show({ part, stock_history, can }) {
         // Saring menurut jenis
         if (typeFilter !== 'all') {
             if (typeFilter === 'service_order') {
-                // Filter for Service Order (type 'out' with ServiceOrder reference)
+                // Saring Order Service (type 'out' with ServiceOrder reference)
                 filtered = filtered.filter(item =>
                     item.type === 'out' &&
                     item.reference_type &&
@@ -121,11 +106,7 @@ export default function Show({ part, stock_history, can }) {
 
         // Saring menurut arah masuk/keluar
         if (directionFilter !== 'all') {
-            if (directionFilter === 'in') {
-                filtered = filtered.filter(item => ['in', 'purchase', 'adjustment_in', 'return'].includes(item.type));
-            } else if (directionFilter === 'out') {
-                filtered = filtered.filter(item => ['out', 'sale', 'adjustment_out'].includes(item.type));
-            }
+            filtered = filtered.filter(item => stockMovementMeta(item).direction === directionFilter);
         }
 
         // Saring menurut rentang tanggal
@@ -184,7 +165,7 @@ export default function Show({ part, stock_history, can }) {
         if (part.stock <= part.minimal_stock) {
             return <span className="inline-flex items-center gap-1 rounded-md border border-warning-200 bg-warning-100 px-3 py-1 text-xs font-semibold text-warning-700 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300">Stok Rendah</span>;
         }
-        return <span className="inline-flex items-center gap-1 rounded-md border border-success-200 bg-success-100 px-3 py-1 text-xs font-semibold text-success-700 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300">Tersedia</span>;
+        return null;
     };
 
     return (
@@ -241,7 +222,7 @@ export default function Show({ part, stock_history, can }) {
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Harga Beli</p>
-                            <IconCurrencyDollar size={18} className="text-slate-500 dark:text-slate-400" />
+                            <span aria-hidden="true" className="text-sm font-semibold text-slate-500 dark:text-slate-400">Rp</span>
                         </div>
                         <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(part.buy_price)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Per unit</p>
@@ -249,14 +230,14 @@ export default function Show({ part, stock_history, can }) {
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Harga Jual</p>
-                            <IconCurrencyDollar size={18} className="text-slate-500 dark:text-slate-400" />
+                            <span aria-hidden="true" className="text-sm font-semibold text-slate-500 dark:text-slate-400">Rp</span>
                         </div>
                         <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(part.sell_price)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Per unit</p>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Transaksi</p>
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Mutasi Stok</p>
                             <IconHistory size={18} className="text-slate-500 dark:text-slate-400" />
                         </div>
                         <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{stock_history?.total || 0}</p>
@@ -264,8 +245,14 @@ export default function Show({ part, stock_history, can }) {
                     </div>
                 </div>
 
+                <SdmsPriceCheck
+                    partNumber={part.part_number}
+                    buyPrice={part.buy_price}
+                    sellPrice={part.sell_price}
+                />
+
                 {/* Informasi */}
-                <div className="grid gap-6 lg:grid-cols-3">
+                <div className="grid gap-6 lg:grid-cols-2">
                     {/* Informasi dasar */}
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
@@ -304,8 +291,9 @@ export default function Show({ part, stock_history, can }) {
                         </div>
                     </div>
 
+                    <div className="space-y-6">
                     {/* Supplier */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconTruck size={20} className="text-slate-500 dark:text-slate-400" />
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Supplier</h2>
@@ -325,20 +313,21 @@ export default function Show({ part, stock_history, can }) {
                                     )}
                                 </>
                             ) : (
-                                <p className="text-slate-500">Tidak ada supplier</p>
+                                <p className="text-slate-500 dark:text-slate-400">Tidak ada supplier.</p>
                             )}
                         </div>
                     </div>
 
                     {/* Deskripsi */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconFileText size={20} className="text-slate-500 dark:text-slate-400" />
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Deskripsi</h2>
                         </div>
                         <div className="text-sm text-slate-700 dark:text-slate-300">
-                            {part.description || <span className="text-slate-500">Tidak ada deskripsi</span>}
+                            {part.description || <span className="text-slate-500 dark:text-slate-400">Tidak ada deskripsi.</span>}
                         </div>
+                    </div>
                     </div>
                 </div>
 
@@ -408,7 +397,7 @@ export default function Show({ part, stock_history, can }) {
                                     className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Jenis</option>
-                                    <option value="service_order">Service Order</option>
+                                    <option value="service_order">Order Service</option>
                                     <option value="purchase">Pembelian</option>
                                     <option value="sale">Penjualan</option>
                                     <option value="adjustment_in">Penyesuaian (+)</option>
@@ -447,7 +436,7 @@ export default function Show({ part, stock_history, can }) {
                                     const content = (
                                         <>
                                             <div className="flex-shrink-0">
-                                                {getMovementIcon(movement.type, movement.reference_type)}
+                                                {getMovementIcon(movement)}
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center justify-between gap-2">
@@ -459,12 +448,12 @@ export default function Show({ part, stock_history, can }) {
                                                             <IconExternalLink size={14} className="text-primary-700 opacity-0 transition-opacity group-hover:opacity-100" />
                                                         )}
                                                     </div>
-                                                    <p className={`text-sm font-semibold tabular-nums ${getMovementColor(movement.type, movement.reference_type)}`}>
-                                                        {movement.type === 'in' || movement.type === 'purchase' || movement.type === 'adjustment_in' ? '+' : '-'}{movement.qty}
+                                                    <p className={`text-sm font-semibold tabular-nums ${getMovementColor(movement)}`}>
+                                                        {stockMovementMeta(movement).direction === 'in' ? '+' : '-'}{movement.qty}
                                                     </p>
                                                 </div>
                                                 <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                                                    <span>{formatDateTime(movement.created_at)}</span>
+                                                    <span>{(toDisplayDateTime(movement.created_at) || '-')}</span>
                                                     {movement.user && <span>oleh {movement.user.name}</span>}
                                                     {movement.reference_type && (
                                                         <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 dark:border-slate-700 dark:bg-slate-800">

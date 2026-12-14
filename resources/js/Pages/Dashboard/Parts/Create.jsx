@@ -1,10 +1,11 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, useForm, Link, router } from '@inertiajs/react';
 import Input from '@/Components/Dashboard/Input';
 import Textarea from '@/Components/Dashboard/TextArea';
 import AddPartCategoryModal from '@/Components/Dashboard/AddPartCategoryModal';
 import AddSupplierModal from '@/Components/Dashboard/AddSupplierModal';
 import { PartCatalogFields } from '@/Components/Dashboard/CatalogCompatibility';
+import SdmsPriceCheck from '@/Components/Dashboard/SdmsPriceCheck';
 import toast from 'react-hot-toast';
 import {
     IconBox, IconDeviceFloppy, IconArrowLeft, IconAlertCircle, IconCheck,
@@ -39,29 +40,6 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
         aliases: [],
         vehicle_type_ids: [],
     });
-
-    // Data pratinjau
-    const previewData = useMemo(() => {
-        const selectedCategory = categories?.find(c => c.id == data.part_category_id);
-        const selectedSupplier = suppliers?.find(s => s.id == data.supplier_id);
-        const stockStatus = data.stock === 0 ? 'out' : (data.minimal_stock > 0 && data.stock <= data.minimal_stock ? 'low' : 'normal');
-        const completeness = [
-            data.name,
-            data.part_number,
-            data.part_category_id,
-            data.supplier_id,
-            data.rack_location
-        ].filter(Boolean).length;
-
-        return {
-            category: selectedCategory,
-            supplier: selectedSupplier,
-            stockStatus,
-            completeness,
-            totalFields: 5,
-            percentage: Math.round((completeness / 5) * 100)
-        };
-    }, [data, categories, suppliers]);
 
     // Buat kode part otomatis
 
@@ -112,7 +90,7 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Isi data sparepart, harga bawaan, dan kebijakan garansinya.</p>
             </div>
 
-            <form onSubmit={submit} className="space-y-6">
+            <form onSubmit={submit} className="space-y-6 pb-24">
                 <div className="grid gap-6 lg:grid-cols-3">
                     <div className="lg:col-span-2 space-y-6">
                         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
@@ -143,13 +121,13 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
                             <div className="mb-4">
                                 <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Harga Bawaan</h2>
                                 <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-                                    Harga jual ini menjadi harga bawaan di penjualan sparepart dan service order, namun tetap bisa diubah per transaksi.
+                                    Harga jual ini menjadi harga bawaan di penjualan sparepart dan Order Service, namun tetap bisa diubah per transaksi.
                                 </p>
                             </div>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <Input
                                     type="number"
-                                    label="Harga Beli / HPP Referensi"
+                                    label="Harga Beli (acuan modal/HPP)"
                                     placeholder="0"
                                     value={data.buy_price}
                                     onChange={(e) => setData('buy_price', parseInt(e.target.value) || 0)}
@@ -164,8 +142,16 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
                                     errors={errors.sell_price}
                                 />
                             </div>
+                            <div className="mt-4">
+                                <SdmsPriceCheck
+                                    partNumber={data.part_number}
+                                    buyPrice={data.buy_price}
+                                    sellPrice={data.sell_price}
+                                    onUseAsSellPrice={(price) => setData('sell_price', price)}
+                                />
+                            </div>
                             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                                Jika pembelian dari supplier memakai HET, harga jual juga akan diperbarui dari HET saat pembelian diterima.
+                                HET adalah harga eceran tertinggi acuan SDMS. Jika pembelian dari supplier memakai HET, harga jual juga akan diperbarui dari HET saat pembelian diterima. HPP adalah modal per unit dari batch FIFO.
                             </p>
                         </div>
 
@@ -343,117 +329,6 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
                     </div>
 
                     <div className="space-y-6">
-                        {/* Pratinjau */}
-                        <div>
-                            <div className={`rounded-xl p-6 shadow-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50`}>
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-sm font-semibold flex items-center gap-2">
-                                    <IconEye size={18} className="text-slate-500 dark:text-slate-400" />
-                                    Pratinjau Sparepart
-                                </h3>
-                                {previewData.completeness > 0 && (
-                                    <span className="text-xs bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 px-2 py-1 rounded-md">
-                                        {previewData.percentage}% Lengkap
-                                    </span>
-                                )}
-                            </div>
-
-                            {/* Isi pratinjau */}
-                            <div className="space-y-3">
-                                <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-4">
-                                    <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">Nama Part</div>
-                                    <div className="font-semibold text-base">
-                                        {data.name || <span className="text-slate-500 dark:text-slate-400">Belum diisi</span>}
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
-                                        <div className="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
-                                            <IconBarcode size={12} />
-                                            Kode
-                                        </div>
-                                        <div className="text-sm font-medium font-mono">
-                                            {data.part_number || <span className="text-slate-500 dark:text-slate-400">-</span>}
-                                        </div>
-                                    </div>
-                                    <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
-                                        <div className="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
-                                            <IconMapPin size={12} />
-                                            Rak
-                                        </div>
-                                        <div className="text-sm font-medium">
-                                            {data.rack_location || <span className="text-slate-500 dark:text-slate-400">-</span>}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
-                                        <div className="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
-                                            <IconCategory size={12} />
-                                            Kategori
-                                        </div>
-                                        <div className="text-sm font-medium">
-                                            {previewData.category?.name || <span className="text-slate-500 dark:text-slate-400">-</span>}
-                                        </div>
-                                    </div>
-                                    <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
-                                        <div className="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
-                                            <IconTruck size={12} />
-                                            Supplier
-                                        </div>
-                                        <div className="text-sm font-medium truncate">
-                                            {previewData.supplier?.name || <span className="text-slate-500 dark:text-slate-400">-</span>}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Status stok */}
-                                <div className="border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-lg p-3">
-                                    <div className="text-xs text-slate-500 dark:text-slate-400 mb-2">Status Stok</div>
-                                    <div className="flex items-center gap-2">
-                                        <div className="flex-1">
-                                            <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                                                <div
-                                                    className={`h-full transition-colors ${
-                                                        previewData.stockStatus === 'out' ? 'bg-danger-500' :
-                                                        previewData.stockStatus === 'low' ? 'bg-warning-500' : 'bg-success-500'
-                                                    }`}
-                                                    style={{ width: data.minimal_stock > 0 ? `${Math.min((data.stock / data.minimal_stock) * 100, 100)}%` : '100%' }}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-1 text-xs">
-                                            <IconPackage size={14} />
-                                            <span className="font-medium">{data.stock}</span>
-                                            {data.minimal_stock > 0 && (
-                                                <>
-                                                    <span className="text-slate-500 dark:text-slate-400">/</span>
-                                                    <span className="tabular-nums text-slate-500 dark:text-slate-400">{data.minimal_stock}</span>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Kelengkapan data */}
-                                <div className="pt-3 border-t border-slate-200 dark:border-slate-700">
-                                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
-                                        <span>Kelengkapan Data</span>
-                                        <span>{previewData.completeness}/{previewData.totalFields}</span>
-                                    </div>
-                                    <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                                        <div
-                                            className="h-full bg-primary-600 transition-[width] duration-150"
-                                            style={{ width: `${previewData.percentage}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2 mb-3">
                                 <IconAlertCircle size={18} className="text-slate-500 dark:text-slate-400" />
@@ -480,7 +355,7 @@ export default function Create({ suppliers: initialSuppliers, categories: initia
                 <PartCatalogFields data={data} setData={setData} errors={errors} />
 
                 {/* Aksi form */}
-                <div className="sticky bottom-0 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end">
+                <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end">
                     <Link href={route('parts.index')} className="inline-flex min-h-11 items-center justify-center rounded-lg px-6 py-2.5 font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</Link>
                     <button type="submit" disabled={processing} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"><IconDeviceFloppy size={18} />{processing ? 'Menyimpan...' : 'Simpan Sparepart'}</button>
                 </div>

@@ -11,47 +11,47 @@ class PartCategorySeeder extends Seeder
     {
         $categories = [
             [
-                'name' => 'Engine Parts',
+                'name' => 'Mesin',
                 'description' => 'Suku cadang mesin',
                 'sort_order' => 1,
             ],
             [
-                'name' => 'Transmission & Clutch',
+                'name' => 'Transmisi dan Kopling',
                 'description' => 'Suku cadang transmisi dan kopling',
                 'sort_order' => 2,
             ],
             [
-                'name' => 'Electrical Parts',
-                'description' => 'Suku cadang listrik',
+                'name' => 'Kelistrikan',
+                'description' => 'Suku cadang kelistrikan',
                 'sort_order' => 3,
             ],
             [
-                'name' => 'Brake Parts',
+                'name' => 'Rem',
                 'description' => 'Suku cadang rem',
                 'sort_order' => 4,
             ],
             [
-                'name' => 'Suspension Parts',
+                'name' => 'Suspensi',
                 'description' => 'Suku cadang suspensi',
                 'sort_order' => 5,
             ],
             [
-                'name' => 'Wheel & Tire',
+                'name' => 'Roda dan Ban',
                 'description' => 'Roda dan ban',
                 'sort_order' => 6,
             ],
             [
-                'name' => 'Filters & Fluids',
+                'name' => 'Filter dan Cairan',
                 'description' => 'Filter dan cairan servis',
                 'sort_order' => 7,
             ],
             [
-                'name' => 'Fasteners & Hardware',
-                'description' => 'Baut, mur, dan hardware',
+                'name' => 'Baut, Mur, dan Pengikat',
+                'description' => 'Baut, mur, dan pengikat',
                 'sort_order' => 8,
             ],
             [
-                'name' => 'Accessories',
+                'name' => 'Aksesori',
                 'description' => 'Aksesori motor',
                 'sort_order' => 9,
             ],

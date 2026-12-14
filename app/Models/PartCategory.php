@@ -33,6 +33,20 @@ class PartCategory extends Model
         return $this->belongsToMany(Part::class, 'part_part_category')->withTimestamps();
     }
 
+    /**
+     * Jumlah sparepart pemakai kategori ini, satu definisi dengan
+     * saringan kategori di master: kolom utama atau pivot, part yang
+     * tersinkron di keduanya tetap dihitung satu.
+     */
+    public function usedPartsCount(): int
+    {
+        return Part::query()
+            ->where(fn ($q) => $q
+                ->where('part_category_id', $this->id)
+                ->orWhereHas('categories', fn ($sub) => $sub->where('part_category_id', $this->id)))
+            ->count();
+    }
+
     public function getDepth(): int
     {
         $depth = 0;

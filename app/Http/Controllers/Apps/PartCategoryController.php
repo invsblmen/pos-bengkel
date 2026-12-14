@@ -6,8 +6,10 @@ use App\Events\PartCategoryCreated;
 use App\Events\PartCategoryUpdated;
 use App\Events\PartCategoryDeleted;
 use App\Http\Controllers\Controller;
+use App\Models\Part;
 use App\Models\PartCategory;
 use App\Support\DispatchesBroadcastSafely;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
@@ -22,10 +24,23 @@ class PartCategoryController extends Controller
     {
         $q = $request->query('q', '');
 
-        $query = PartCategory::with('parent:id,name')->orderBy('sort_order', 'asc')->orderBy('name', 'asc');
+        $query = PartCategory::with('parent:id,name')
+            // Jumlah pemakai satu definisi dengan saringan master:
+            // kolom utama atau pivot, tersinkron tetap dihitung satu.
+            ->addSelect(['parts_count' => Part::query()
+                ->selectRaw('count(*)')
+                ->where(fn ($sub) => $sub
+                    ->whereColumn('parts.part_category_id', 'part_categories.id')
+                    ->orWhereExists(fn ($pivot) => $pivot
+                        ->select(DB::raw(1))
+                        ->from('part_part_category')
+                        ->whereColumn('part_part_category.part_id', 'parts.id')
+                        ->whereColumn('part_part_category.part_category_id', 'part_categories.id')))])
+            ->orderBy('sort_order', 'asc')->orderBy('name', 'asc');
         if ($q) {
-            $query->where('name', 'like', "%{$q}%")
-                  ->orWhere('description', 'like', "%{$q}%");
+            $query->where(fn ($sub) => $sub
+                ->where('name', 'like', "%{$q}%")
+                ->orWhere('description', 'like', "%{$q}%"));
         }
 
         $categories = $query->paginate(15)->withQueryString();
@@ -33,6 +48,11 @@ class PartCategoryController extends Controller
         return Inertia::render('Dashboard/PartCategories/Index', [
             'categories' => $categories,
             'filters' => ['q' => $q],
+            'can' => [
+                'create' => $request->user()?->can('part-categories-create') ?? false,
+                'edit' => $request->user()?->can('part-categories-edit') ?? false,
+                'delete' => $request->user()?->can('part-categories-delete') ?? false,
+            ],
         ]);
     }
 
@@ -70,7 +90,7 @@ class PartCategoryController extends Controller
             'PartCategoryCreated'
         );
 
-        return $this->jsonOrRedirect('part-categories.index', [], 'Part category created successfully', $category, 201);
+        return $this->jsonOrRedirect('part-categories.index', [], 'Kategori sparepart berhasil ditambahkan', $category, 201);
     }
 
     public function edit(PartCategory $partCategory)
@@ -109,18 +129,16 @@ class PartCategoryController extends Controller
             'PartCategoryUpdated'
         );
 
-        return $this->jsonOrRedirect('part-categories.index', [], 'Part category updated successfully', $partCategory->toArray());
+        return $this->jsonOrRedirect('part-categories.index', [], 'Kategori sparepart berhasil diubah', $partCategory->toArray());
     }
 
     public function destroy(PartCategory $partCategory)
     {
         // Kategori terpakai lewat kolom utama maupun pivot tidak boleh
         // dihapus, agar part tidak kehilangan kategori diam-diam.
-        $usedCount = $partCategory->parts()->count()
-            + \Illuminate\Support\Facades\DB::table('part_part_category')
-                ->where('part_category_id', $partCategory->id)->count();
+        $usedCount = $partCategory->usedPartsCount();
         if ($usedCount > 0) {
-            throw ValidationException::withMessages(['error' => 'Kategori masih dipakai sparepart dan tidak bisa dihapus. Pindahkan dulu sparepartnya ke kategori lain.']);
+            throw ValidationException::withMessages(['error' => "Kategori masih dipakai {$usedCount} sparepart dan tidak bisa dihapus. Pindahkan dulu sparepartnya ke kategori lain."]);
         }
 
         // Cek apakah ada subkategori yang masih terkait
@@ -136,7 +154,7 @@ class PartCategoryController extends Controller
             'PartCategoryDeleted'
         );
 
-        return $this->jsonOrRedirect('part-categories.index', [], 'Part category deleted successfully');
+        return $this->jsonOrRedirect('part-categories.index', [], 'Kategori sparepart berhasil dihapus');
     }
 
     /**

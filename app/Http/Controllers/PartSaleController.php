@@ -82,40 +82,67 @@ class PartSaleController extends Controller
     {
         $this->waitingStock()->fulfillQueue();
 
-        $query = PartSale::with(['customer', 'creator', 'salesOrder'])
-            ->orderBy('created_at', 'desc');
+        $query = PartSale::query()
+            ->with(['customer:id,name,phone', 'details' => fn ($q) => $q->select('id', 'part_sale_id', 'part_id', 'quantity')->with('part:id,name')])
+            ->withCount('details');
 
-        // Filter by status. Nilai gabungan dipakai kartu dashboard agar
-        // penjualan siap diberitahu dan menunggu diambil tampil bersama.
         if ($request->filled('status')) {
             if ($request->status === 'ready_or_waiting_pickup') {
-                $query->whereIn('status', ['ready_to_notify', 'waiting_pickup']);
+                $query->whereIn('status', [PartSale::STATUS_READY_TO_NOTIFY, PartSale::STATUS_WAITING_PICKUP]);
             } else {
                 $query->where('status', $request->status);
             }
         }
-
-        // Filter by payment status
         if ($request->filled('payment_status')) {
             $query->where('payment_status', $request->payment_status);
         }
-
-        // Filter by customer
         if ($request->filled('customer_id')) {
             $query->where('customer_id', $request->customer_id);
         }
-
-        // Search by sale number
         if ($request->filled('search')) {
-            $query->where('sale_number', 'like', '%' . $request->search . '%');
+            $search = trim((string) $request->search);
+            $query->where(function ($sub) use ($search) {
+                $sub->where('sale_number', 'like', "%{$search}%")
+                    ->orWhere('notes', 'like', "%{$search}%")
+                    ->orWhereHas('customer', fn ($customer) => $customer
+                        ->where('name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%"));
+            });
         }
 
-        $sales = $query->paginate(15)->withQueryString();
+        // Antrean tindakan tertua dulu, riwayat final terbaru dulu.
+        $sales = $query
+            ->orderByRaw("CASE status WHEN 'waiting_stock' THEN 0 WHEN 'ready_to_notify' THEN 1 WHEN 'waiting_pickup' THEN 2 WHEN 'draft' THEN 3 WHEN 'confirmed' THEN 4 ELSE 5 END")
+            ->orderByRaw("CASE WHEN status IN ('completed', 'cancelled') THEN created_at END DESC")
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->paginate(15)
+            ->withQueryString();
+        $sales->getCollection()->transform(function (PartSale $sale) {
+            $names = $sale->details->map(fn ($detail) => $detail->part?->name)->filter()->values();
+            $sale->setAttribute('items_count', (int) $sale->details_count);
+            $sale->setAttribute('items_summary', $names->take(2)->implode(', ') . ($names->count() > 2 ? ' +' . ($names->count() - 2) . ' item lain' : ''));
+            $sale->unsetRelation('details');
+
+            return $sale;
+        });
+
+        $user = $request->user();
 
         return Inertia::render('Dashboard/Parts/Sales/Index', [
             'sales' => $sales,
+            'queue' => [
+                'waiting_stock' => PartSale::where('status', PartSale::STATUS_WAITING_STOCK)->count(),
+                'ready_to_notify' => PartSale::where('status', PartSale::STATUS_READY_TO_NOTIFY)->count(),
+                'waiting_pickup' => PartSale::where('status', PartSale::STATUS_WAITING_PICKUP)->count(),
+            ],
+            'can' => [
+                'create' => $user->can('part-sales-create'),
+                'edit' => $user->can('part-sales-edit'),
+                'delete' => $user->can('part-sales-delete'),
+                'show' => $user->can('part-sales-show'),
+            ],
             'filters' => $request->only(['status', 'payment_status', 'customer_id', 'search']),
-            'customers' => Customer::orderBy('name')->get(),
         ]);
     }
 
@@ -152,8 +179,9 @@ class PartSaleController extends Controller
         );
 
         $warranties = $query
-            ->orderByRaw('CASE WHEN claimed_at IS NULL THEN 0 ELSE 1 END ASC')
+            ->orderByRaw('CASE WHEN claimed_at IS NOT NULL THEN 2 WHEN warranty_end_date < ? THEN 1 ELSE 0 END ASC', [$today->toDateString()])
             ->orderBy('warranty_end_date')
+            ->orderBy('id')
             ->paginate(15)
             ->withQueryString();
 
@@ -180,7 +208,7 @@ class PartSaleController extends Controller
             ->get(['id', 'order_number', 'customer_id', 'vehicle_id', 'mechanic_id', 'created_at'])
             ->keyBy('id');
 
-        $warranties->getCollection()->transform(function (WarrantyRegistration $registration) use ($partSaleMap, $serviceOrderMap, $expiringIn) {
+        $warranties->getCollection()->transform(function (WarrantyRegistration $registration) use ($partSaleMap, $serviceOrderMap, $expiringIn, $today) {
             $source = null;
             if ($registration->source_type === PartSale::class) {
                 $source = $partSaleMap->get((int) $registration->source_id);
@@ -199,7 +227,7 @@ class PartSaleController extends Controller
                 'source_date' => $registration->source_type === PartSale::class
                     ? optional($source?->sale_date)?->toDateString()
                     : optional($source?->created_at)?->toDateString(),
-                'source_label' => $registration->source_type === PartSale::class ? 'Part Sale' : 'Service Order',
+                'source_label' => $registration->source_type === PartSale::class ? 'Penjualan Sparepart' : 'Order Service',
                 'customer_name' => $registration->customer?->name
                     ?? $source?->customer?->name
                     ?? '-',
@@ -219,7 +247,10 @@ class PartSaleController extends Controller
                 'warranty_end_date' => optional($registration->warranty_end_date)?->toDateString(),
                 'claimed_at' => optional($registration->claimed_at)?->toISOString(),
                 'claim_notes' => $registration->claim_notes,
-                'resolved_status' => $this->resolveUnifiedWarrantyStatusLabel($registration, $expiringIn),
+                'resolved_status' => $this->resolveUnifiedWarrantyStatus($registration, $expiringIn),
+                'remaining_days' => $registration->warranty_end_date
+                    ? (int) $today->diffInDays(Carbon::parse($registration->warranty_end_date)->startOfDay(), false)
+                    : null,
             ];
         });
 
@@ -272,6 +303,11 @@ class PartSaleController extends Controller
                 'date_to' => $dateTo,
                 'expiring_in_days' => $expiringIn,
             ],
+            'can' => [
+                'claimPartSale' => $request->user()->can('part-sales-warranty-claim'),
+                'claimServiceOrder' => $request->user()->can('service-orders-update'),
+            ],
+            'hasWarranties' => WarrantyRegistration::query()->where('warranty_period_days', '>', 0)->exists(),
             'customers' => Customer::orderBy('name')->get(['id', 'name']),
             'vehicles' => \App\Models\Vehicle::orderBy('plate_number')->get(['id', 'plate_number', 'brand', 'model']),
             'mechanics' => \App\Models\Mechanic::orderBy('name')->get(['id', 'name']),
@@ -309,8 +345,9 @@ class PartSaleController extends Controller
             $today,
             $expiringDate
         )
-            ->orderByRaw('CASE WHEN claimed_at IS NULL THEN 0 ELSE 1 END ASC')
+            ->orderByRaw('CASE WHEN claimed_at IS NOT NULL THEN 2 WHEN warranty_end_date < ? THEN 1 ELSE 0 END ASC', [$today->toDateString()])
             ->orderBy('warranty_end_date')
+            ->orderBy('id')
             ->get();
 
         $sourceIdsByType = [
@@ -363,8 +400,13 @@ class PartSaleController extends Controller
                     ? $partSaleMap->get((int) $registration->source_id)
                     : $serviceOrderMap->get((int) $registration->source_id);
 
-                $statusLabel = $this->resolveUnifiedWarrantyStatusLabel($registration, $expiringIn);
-                $sourceLabel = $registration->source_type === PartSale::class ? 'Part Sale' : 'Service Order';
+                $statusLabel = [
+                    'active' => 'Aktif',
+                    'expiring' => 'Akan Kedaluwarsa',
+                    'expired' => 'Kedaluwarsa',
+                    'claimed' => 'Sudah Diklaim',
+                ][$this->resolveUnifiedWarrantyStatus($registration, $expiringIn)];
+                $sourceLabel = $registration->source_type === PartSale::class ? 'Penjualan Sparepart' : 'Order Service';
                 $referenceNumber = $registration->source_type === PartSale::class
                     ? ($source?->sale_number ?? '-')
                     : ($source?->order_number ?? '-');
@@ -407,17 +449,15 @@ class PartSaleController extends Controller
 
     public function create(Request $request)
     {
-        $customers = Customer::orderBy('name')->get();
-
         // If fulfilling from sales order
         $salesOrder = null;
         if ($request->filled('sales_order_id')) {
-            $salesOrder = PartSalesOrder::with(['customer', 'details.part:id,name,part_number,local_code,sell_price,stock'])
+            $salesOrder = PartSalesOrder::with(['customer:id,name,phone,email', 'details.part:id,name,part_number,local_code,sell_price,stock'])
                 ->findOrFail($request->sales_order_id);
         }
 
         return Inertia::render('Dashboard/Parts/Sales/Create', [
-            'customers' => $customers,
+            'selectedCustomer' => $salesOrder?->customer,
             'salesOrder' => $salesOrder,
             'cashDenominations' => $this->getCashDenominations(),
             'availableVouchers' => Voucher::query()
@@ -449,7 +489,7 @@ class PartSaleController extends Controller
             'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
             'idempotency_key' => 'nullable|string|max:100',
-            'status' => 'nullable|in:draft,confirmed,waiting_stock,ready_to_notify,waiting_pickup,completed,cancelled',
+            'status' => 'nullable|in:draft,confirmed,waiting_stock',
             'notes' => 'nullable|string',
             'part_sales_order_id' => 'nullable|exists:part_sales_orders,id',
             'voucher_code' => 'nullable|string|max:50',
@@ -694,12 +734,14 @@ class PartSaleController extends Controller
             throw ValidationException::withMessages(['error' => 'Hanya penjualan draft yang bisa diedit']);
         }
 
-        $partSale->load('details.part:id,name,part_number,local_code,sell_price,stock');
-        $customers = Customer::orderBy('name')->get();
+        $partSale->load([
+            'customer:id,name,phone,email',
+            'details.part:id,name,part_number,local_code,sell_price,stock',
+        ]);
 
         return Inertia::render('Dashboard/Parts/Sales/Edit', [
             'sale' => $partSale,
-            'customers' => $customers,
+            'selectedCustomer' => $partSale->customer,
             'cashDenominations' => $this->getCashDenominations(),
             'availableVouchers' => Voucher::query()
                 ->where('is_active', true)
@@ -735,7 +777,7 @@ class PartSaleController extends Controller
             'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
             'idempotency_key' => 'nullable|string|max:100',
-            'status' => 'nullable|in:draft,confirmed,waiting_stock,ready_to_notify,waiting_pickup,completed,cancelled',
+            'status' => 'nullable|in:draft,confirmed,waiting_stock',
             'notes' => 'nullable|string',
             'voucher_code' => 'nullable|string|max:50',
         ]);
@@ -1278,25 +1320,25 @@ class PartSaleController extends Controller
         return $query;
     }
 
-    private function resolveUnifiedWarrantyStatusLabel(WarrantyRegistration $registration, int $expiringInDays): string
+    private function resolveUnifiedWarrantyStatus(WarrantyRegistration $registration, int $expiringInDays): string
     {
         if (!empty($registration->claimed_at)) {
-            return 'Sudah Diklaim';
+            return 'claimed';
         }
 
         $today = now()->startOfDay();
         $endDate = $registration->warranty_end_date ? Carbon::parse($registration->warranty_end_date)->startOfDay() : null;
 
         if (!$endDate || $endDate->lt($today)) {
-            return 'Expired';
+            return 'expired';
         }
 
         $threshold = (clone $today)->addDays(max(1, $expiringInDays));
         if ($endDate->lte($threshold)) {
-            return 'Akan Expired';
+            return 'expiring';
         }
 
-        return 'Aktif';
+        return 'active';
     }
 
     private function buildWarrantyData(array $item, string $saleDate, ?Part $part = null): array

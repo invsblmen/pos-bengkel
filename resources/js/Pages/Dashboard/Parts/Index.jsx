@@ -8,10 +8,12 @@ import {
     IconFilter, IconX, IconArrowUp, IconArrowDown, IconArrowsSort,
     IconCategory, IconTruck, IconBox, IconDownload, IconPrinter,
     IconEye, IconSearch, IconList, IconLayoutGrid,
-    IconShieldCheck, IconAlertTriangle, IconRefresh, IconCloudSearch, IconCheck, IconAlertCircleFilled,
+    IconShieldCheck, IconAlertTriangle, IconRefresh, IconCloudSearch, IconCheck, IconAlertCircleFilled, IconDotsVertical,
 } from '@tabler/icons-react';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
+import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import { formatCurrency } from '@/Utils/format';
+import { toDisplayDateTime } from '@/Utils/datetime';
 
 
 const stockMeta = {
@@ -131,6 +133,40 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
 
     useEffect(() => { setLiveItems(parts?.data || []); }, [parts?.data]);
 
+    const searchTimer = useRef(null);
+    const firstSearchRender = useRef(true);
+    const [searching, setSearching] = useState(false);
+
+    const applyFiltersNow = (overrides = {}) => {
+        const next = {
+            q: search || undefined,
+            stock_status: stockStatus !== 'all' ? stockStatus : undefined,
+            category_id: activeFilters.category_id || undefined,
+            supplier_id: activeFilters.supplier_id || undefined,
+            per_page: filters?.per_page || 10,
+            ...overrides,
+        };
+        setSearching(true);
+        router.get(route('parts.index'), next, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            onFinish: () => setSearching(false),
+        });
+    };
+
+    useEffect(() => {
+        if (firstSearchRender.current) {
+            firstSearchRender.current = false;
+            return;
+        }
+        if (search === (filters?.q || '')) return;
+        clearTimeout(searchTimer.current);
+        searchTimer.current = setTimeout(() => applyFiltersNow({ q: search || undefined }), 400);
+        return () => clearTimeout(searchTimer.current);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search]);
+
     const sdmsResultByPartId = useMemo(() => {
         return new Map((sdmsPriceCheck?.items || []).map((item) => [Number(item.part_id), item]));
     }, [sdmsPriceCheck]);
@@ -151,13 +187,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
 
     const handleFilter = (e) => {
         e?.preventDefault();
-        router.get(route('parts.index'), {
-            q:            search || undefined,
-            stock_status: stockStatus !== 'all' ? stockStatus : undefined,
-            category_id:  activeFilters.category_id || undefined,
-            supplier_id:  activeFilters.supplier_id || undefined,
-            per_page:     filters?.per_page || 10,
-        }, { preserveState: true, preserveScroll: true });
+        applyFiltersNow();
     };
 
     const handleQuickStockFilter = (val) => {
@@ -274,7 +304,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                 </span>
                 {result.sdms_price > 0 && (
                     <div className="text-[11px] leading-tight text-slate-500 dark:text-slate-400">
-                        SDMS {formatCurrency(result.sdms_price)}
+                        Jual lokal {formatCurrency(result.local_price)} · SDMS {formatCurrency(result.sdms_price)}
                         {diff !== 0 && (
                             <span className={diff < 0 ? 'text-warning-700 dark:text-warning-400' : 'text-primary-700 dark:text-primary-300'}>
                                 {' '}({diff > 0 ? '+' : ''}{formatCurrency(diff)})
@@ -311,7 +341,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                 className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 {sdmsPriceLoading ? <IconRefresh size={16} className="animate-spin" /> : <IconCloudSearch size={16} />}
-                                {sdmsPriceLoading ? 'Mengecek...' : 'Cek Harga SDMS'}
+                                {sdmsPriceLoading ? 'Mengecek...' : 'Cek Harga SDMS (20 Pertama)'}
                             </button>
                             {can?.categories && <Link href={route('part-categories.index')} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                 <IconCategory size={16} /> Kategori
@@ -370,7 +400,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                 </div>
                                 {sdmsPriceCheck?.checked_at && (
                                     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                                        Terakhir dicek: {new Date(sdmsPriceCheck.checked_at).toLocaleString('id-ID')}
+                                        Terakhir dicek: {toDisplayDateTime(sdmsPriceCheck.checked_at)}
                                     </p>
                                 )}
                             </div>
@@ -452,11 +482,14 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                 type="text" value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleFilter()}
-                                aria-label="Cari sparepart" placeholder="Cari kode, nama, alias pasaran, barcode, rak..."
+                                aria-label="Cari sparepart" placeholder="Cari kode, nama, alias pasaran, barcode, rak..." aria-describedby="parts-search-hint"
                                 className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-4 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
+                            <p id="parts-search-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
+                                {searching ? 'Mencari...' : 'Pencarian berjalan otomatis saat mengetik.'}
+                            </p>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             {/* Jumlah per halaman */}
                             <select
                                 value={filters?.per_page || 10}
@@ -471,8 +504,8 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
 
                             {/* Pilihan kolom */}
                             <div className="relative">
-                                <button onClick={() => setShowColumnToggle(!showColumnToggle)} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Pilih kolom yang ditampilkan" title="Kolom">
-                                    <IconEye size={16} />
+                                <button onClick={() => setShowColumnToggle(!showColumnToggle)} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Pilih kolom yang ditampilkan">
+                                    <IconEye size={16} /> Kolom
                                 </button>
                                 {showColumnToggle && (
                                     <div className="absolute right-0 top-full mt-2 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 shadow-lg z-20 min-w-[11rem]">
@@ -492,9 +525,9 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                             </div>
 
                             {/* Ekspor */}
-                            <button onClick={handleExportCSV} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Ekspor CSV" title="Ekspor CSV"><IconDownload size={16} /></button>
+                            <button onClick={handleExportCSV} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Ekspor CSV"><IconDownload size={16} /> Ekspor</button>
                             {/* Cetak */}
-                            <button onClick={() => window.print()} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Cetak daftar sparepart" title="Cetak"><IconPrinter size={16} /></button>
+                            <button onClick={() => window.print()} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Cetak daftar sparepart"><IconPrinter size={16} /> Cetak</button>
 
                             {/* Filter lanjutan */}
                             <button
@@ -506,7 +539,6 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                     <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary-500 text-[10px] font-bold text-white">{activeFiltersCount}</span>
                                 )}
                             </button>
-                            <button type="button" onClick={handleFilter} className="px-4 py-2.5 text-white text-sm font-medium rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">Terapkan</button>
                         </div>
                     </div>
 
@@ -515,21 +547,21 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-slate-200 dark:border-slate-700">
                             <div>
                                 <label htmlFor="parts-filter-1" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300"><IconCategory size={14} /> Kategori</label>
-                                <select id="parts-filter-1" value={activeFilters.category_id} onChange={(e) => setActiveFilters(prev => ({ ...prev, category_id: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select id="parts-filter-1" value={activeFilters.category_id} onChange={(e) => { setActiveFilters(prev => ({ ...prev, category_id: e.target.value })); applyFiltersNow({ category_id: e.target.value || undefined }); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Kategori</option>
                                     {categories?.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                                 </select>
                             </div>
                             <div>
                                 <label htmlFor="parts-filter-2" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300"><IconTruck size={14} /> Supplier</label>
-                                <select id="parts-filter-2" value={activeFilters.supplier_id} onChange={(e) => setActiveFilters(prev => ({ ...prev, supplier_id: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select id="parts-filter-2" value={activeFilters.supplier_id} onChange={(e) => { setActiveFilters(prev => ({ ...prev, supplier_id: e.target.value })); applyFiltersNow({ supplier_id: e.target.value || undefined }); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Supplier</option>
                                     {suppliers?.map(sup => <option key={sup.id} value={sup.id}>{sup.name}</option>)}
                                 </select>
                             </div>
                             <div>
                                 <label htmlFor="parts-filter-3" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300"><IconPackage size={14} /> Status Stok</label>
-                                <select id="parts-filter-3" value={stockStatus !== 'all' ? stockStatus : ''} onChange={(e) => { const v = e.target.value; setStockStatus(v || 'all'); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select id="parts-filter-3" value={stockStatus !== 'all' ? stockStatus : ''} onChange={(e) => { const v = e.target.value; setStockStatus(v || 'all'); applyFiltersNow({ stock_status: v || undefined }); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Status</option>
                                     <option value="normal">Normal</option>
                                     <option value="low">Stok Rendah</option>
@@ -538,7 +570,6 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                             </div>
                             <div className="md:col-span-3 flex flex-wrap justify-end gap-2 mt-1">
                                 <button type="button" onClick={handleReset} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconX size={16} /> Atur Ulang Filter</button>
-                                <button type="button" onClick={handleFilter} className="inline-flex items-center gap-2 px-4 py-2.5 text-white text-sm font-medium rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"><IconFilter size={16} /> Terapkan Filter</button>
                             </div>
                         </div>
                     )}
@@ -550,7 +581,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                         <>
                             {viewMode === 'table' ? (
                                 <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
+                                    <table className="min-w-[1080px] w-full divide-y divide-slate-200 dark:divide-slate-700">
                                         <thead className="bg-slate-50 dark:bg-slate-800/70">
                                             <tr>
                                                 <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">No</th>
@@ -573,8 +604,8 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                                 return (
                                                     <tr key={p.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
                                                         <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">{idx + 1 + ((parts.current_page || 1) - 1) * (parts.per_page || parts.data.length)}</td>
-                                                        {visibleColumns.name && <td className="px-4 py-3"><div className="text-sm font-semibold text-slate-900 dark:text-slate-50">{p.name}{p.status && p.status !== 'active' && <span className="ml-2 rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Nonaktif</span>}</div>{p.aliases?.length > 0 && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{p.aliases.map((a) => a.alias).join(', ')}</div>}{p.vehicle_types?.length > 0 && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cocok: {p.vehicle_types.map((t) => t.label || `${t.brand} ${t.model}`).join(', ')}</div>}</td>}
-                                                        {visibleColumns.part_number && <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-400 font-mono">{p.display_code || p.part_number || p.local_code || '-'}</td>}
+                                                        {visibleColumns.name && <td className="min-w-[190px] px-4 py-3"><div className="text-sm font-semibold text-slate-900 dark:text-slate-50">{p.name}{p.status && p.status !== 'active' && <span className="ml-2 rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Nonaktif</span>}</div>{p.aliases?.length > 0 && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{p.aliases.map((a) => a.alias).join(', ')}</div>}{p.vehicle_types?.length > 0 && <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cocok: {p.vehicle_types.map((t) => t.label || `${t.brand} ${t.model}`).join(', ')}</div>}</td>}
+                                                        {visibleColumns.part_number && <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-600 dark:text-slate-400 font-mono">{p.display_code || p.part_number || p.local_code || '-'}</td>}
                                                         {visibleColumns.category && (
                                                             <td className="px-4 py-3">
                                                                 <div className="flex flex-wrap gap-1">
@@ -592,7 +623,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                                                 </div>
                                                             </td>
                                                         )}
-                                                        {visibleColumns.supplier && <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">{p.supplier?.name || '-'}</td>}
+                                                        {visibleColumns.supplier && <td className="max-w-[170px] truncate px-4 py-3 text-sm text-slate-600 dark:text-slate-400" title={p.supplier?.name || ''}>{p.supplier?.name || '-'}</td>}
                                                         {visibleColumns.rack_location && (
                                                             <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">
                                                                 {p.rack_location ? <div className="flex items-center gap-1"><IconMapPin size={13} className="text-slate-500 shrink-0" />{p.rack_location}</div> : '-'}
@@ -616,8 +647,27 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                                         <td className="px-4 py-3">
                                                             <div className="flex items-center justify-center gap-1">
                                                                 <Link href={route('parts.show', p.id)} className="inline-flex min-h-10 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconEye size={14} /> Detail</Link>
-                                                                {can?.update && <Link href={route('parts.edit', p.id)} className="inline-flex min-h-10 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconPencilCog size={14} /> Edit</Link>}
-                                                                {can?.delete && <Button type="delete" icon={<IconTrash size={14} />} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md bg-danger-50 p-1.5 text-danger-700 hover:bg-danger-100 dark:bg-danger-950/40 dark:text-danger-300 dark:hover:bg-danger-900/40" url={route('parts.destroy', p.id)} label="" aria-label={`Hapus ${p.name}`} title="Hapus" />}
+                                                                {(can?.update || can?.delete) && (
+                                                                    <Menu as="div" className="relative">
+                                                                        <MenuButton aria-label={`Aksi lain untuk ${p.name}`} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                                                            <IconDotsVertical size={16} aria-hidden="true" />
+                                                                        </MenuButton>
+                                                                        <MenuItems anchor="bottom end" className="z-30 w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg focus:outline-none dark:border-slate-700 dark:bg-slate-900">
+                                                                            {can?.update && (
+                                                                                <MenuItem>
+                                                                                    <Link href={route('parts.edit', p.id)} className="flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 data-[focus]:bg-slate-100 dark:text-slate-200 dark:data-[focus]:bg-slate-800">
+                                                                                        <IconPencilCog size={15} /> Edit
+                                                                                    </Link>
+                                                                                </MenuItem>
+                                                                            )}
+                                                                            {can?.delete && (
+                                                                                <MenuItem>
+                                                                                    <Button type="delete" icon={<IconTrash size={15} />} className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-normal text-danger-700 shadow-none hover:bg-danger-50 dark:text-danger-300 dark:hover:bg-danger-950/40" url={route('parts.destroy', p.id)} label="Hapus" aria-label={`Hapus ${p.name}`} />
+                                                                                </MenuItem>
+                                                                            )}
+                                                                        </MenuItems>
+                                                                    </Menu>
+                                                                )}
                                                             </div>
                                                         </td>
                                                     </tr>

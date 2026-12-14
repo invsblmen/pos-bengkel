@@ -26,6 +26,18 @@ export function toDisplayDate(s, locale = 'id-ID') {
   });
 }
 
+// "14 Des 2026" tanpa nama hari, untuk tabel padat.
+export function toDisplayDateShort(s, locale = 'id-ID') {
+  if (!s) return '';
+  const str = s.includes('T') ? s : s.replace(' ', 'T');
+  const d = new Date(str);
+  return d.toLocaleDateString(locale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 export function toDisplayDateLong(s, locale = 'id-ID') {
   if (!s) return '';
   const str = s.includes('T') ? s : s.replace(' ', 'T');

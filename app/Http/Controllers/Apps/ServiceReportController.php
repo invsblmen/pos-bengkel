@@ -746,7 +746,9 @@ class ServiceReportController extends Controller
         ]);
         $status = $validated['status'] ?? 'all';
         $partId = $validated['part_id'] ?? null;
-        $lowStock = fn ($query) => $query->whereRaw('stock <= COALESCE(reorder_level, 10)');
+        // Stok rendah mengikuti stok minimal master (0 = tanpa batas),
+        // sama dengan daftar sparepart dan notifikasi stok minimal.
+        $lowStock = fn ($query) => $query->where('minimal_stock', '>', 0)->whereColumn('stock', '<=', 'minimal_stock');
 
         $summaryQuery = Part::query();
         $summary = [
@@ -757,7 +759,7 @@ class ServiceReportController extends Controller
 
         $parts = Part::query()
             ->with('category:id,name')
-            ->select(['id', 'name', 'part_category_id', 'stock', 'reorder_level', 'sell_price'])
+            ->select(['id', 'name', 'part_category_id', 'stock', 'minimal_stock', 'sell_price'])
             ->when($status === 'low', $lowStock)
             ->when($partId, fn ($query) => $query->whereKey($partId))
             ->orderBy('name')
@@ -768,10 +770,10 @@ class ServiceReportController extends Controller
                 'name' => $part->name,
                 'category' => $part->category?->name,
                 'stock' => $part->stock,
-                'reorder_level' => $part->reorder_level ?? 10,
+                'minimal_stock' => (int) ($part->minimal_stock ?? 0),
                 'price' => $part->sell_price,
                 'stock_value' => ($part->stock ?? 0) * ($part->sell_price ?? 0),
-                'status' => $part->stock <= ($part->reorder_level ?? 10) ? 'low' : 'good',
+                'status' => ($part->minimal_stock ?? 0) > 0 && $part->stock <= $part->minimal_stock ? 'low' : 'good',
             ]);
 
         return inertia('Dashboard/Reports/PartsInventory', [

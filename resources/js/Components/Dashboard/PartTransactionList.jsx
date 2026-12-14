@@ -1,0 +1,210 @@
+import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { Link, router } from '@inertiajs/react';
+import { Menu, Transition } from '@headlessui/react';
+import { IconDatabaseOff, IconDotsVertical, IconLayoutGrid, IconList, IconSearch } from '@tabler/icons-react';
+import { formatCurrency } from '@/Utils/format';
+
+export function useStoredView(key) {
+    const [viewMode, setViewModeState] = useState(() => {
+        if (typeof window === 'undefined') return 'table';
+        return window.localStorage.getItem(key) === 'card' ? 'card' : 'table';
+    });
+    const setViewMode = (mode) => {
+        setViewModeState(mode);
+        window.localStorage.setItem(key, mode);
+    };
+    return [viewMode, setViewMode];
+}
+
+export function useDirectFilters(routeName, filters, defaults) {
+    const [values, setValues] = useState({ ...defaults, ...Object.fromEntries(Object.entries(filters || {}).filter(([, v]) => v !== null && v !== undefined)) });
+    const [searching, setSearching] = useState(false);
+    const timer = useRef(null);
+    const first = useRef(true);
+    const searchKey = 'search' in defaults ? 'search' : 'q';
+
+    useEffect(() => {
+        setValues({ ...defaults, ...Object.fromEntries(Object.entries(filters || {}).filter(([, v]) => v !== null && v !== undefined)) });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [JSON.stringify(filters)]);
+
+    const visit = (next) => {
+        const params = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== '' && v !== null && v !== undefined));
+        setSearching(true);
+        router.get(route(routeName), params, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            onFinish: () => setSearching(false),
+        });
+    };
+
+    const change = (field, value, immediate = false) => {
+        const next = { ...values, [field]: value };
+        setValues(next);
+        clearTimeout(timer.current);
+        if (immediate || field !== searchKey) {
+            visit(next);
+        } else {
+            timer.current = setTimeout(() => visit(next), 400);
+        }
+    };
+
+    useEffect(() => {
+        if (first.current) first.current = false;
+        return () => clearTimeout(timer.current);
+    }, []);
+
+    const reset = () => {
+        setValues(defaults);
+        visit(defaults);
+    };
+
+    return { values, change, reset, searching, visit };
+}
+
+export function ViewToggle({ viewMode, setViewMode }) {
+    const button = (mode, label, Icon) => (
+        <button
+            type="button"
+            onClick={() => setViewMode(mode)}
+            aria-pressed={viewMode === mode}
+            className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${viewMode === mode ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`}
+        >
+            <Icon size={17} aria-hidden="true" /> {label}
+        </button>
+    );
+    return (
+        <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900" aria-label="Pilihan tampilan daftar">
+            {button('table', 'Tabel', IconList)}
+            {button('card', 'Kartu', IconLayoutGrid)}
+        </div>
+    );
+}
+
+const toneClasses = {
+    warning: 'border-warning-200 bg-warning-100 text-warning-700 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300',
+    primary: 'border-primary-200 bg-primary-100 text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
+    accent: 'border-accent-200 bg-accent-100 text-accent-700 dark:border-accent-800 dark:bg-accent-950/40 dark:text-accent-300',
+    success: 'border-success-200 bg-success-100 text-success-700 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
+    danger: 'border-danger-200 bg-danger-100 text-danger-700 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300',
+    slate: 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
+};
+
+export function QueueCards({ items, activeKey, onSelect }) {
+    return (
+        <section aria-label="Antrean yang perlu tindakan">
+            <h2 className="mb-2 text-sm font-semibold text-slate-900 dark:text-slate-50">Perlu Tindakan</h2>
+            <div className="grid gap-3 sm:grid-cols-3">
+                {items.map((item) => (
+                    <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => onSelect(item)}
+                        aria-pressed={activeKey === item.key}
+                        className={`min-h-10 rounded-xl border bg-white p-4 text-left shadow-sm transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:hover:border-slate-700 ${activeKey === item.key ? 'border-slate-900 ring-1 ring-slate-900 dark:border-slate-50 dark:ring-slate-50' : 'border-slate-200 dark:border-slate-800'}`}
+                    >
+                        <span className="flex items-center justify-between gap-3">
+                            <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{item.label}</span>
+                            <span className={`inline-flex min-w-7 items-center justify-center rounded-md border px-2 py-0.5 text-sm font-semibold tabular-nums ${toneClasses[item.tone] || toneClasses.slate}`}>{item.count}</span>
+                        </span>
+                        <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{item.hint}</span>
+                        {item.amount !== undefined && (
+                            <span className="mt-2 block text-base font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(item.amount)}</span>
+                        )}
+                    </button>
+                ))}
+            </div>
+        </section>
+    );
+}
+
+export function StatusBadge({ label, tone = 'slate' }) {
+    return <span className={`inline-flex items-center whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-semibold ${toneClasses[tone] || toneClasses.slate}`}>{label}</span>;
+}
+
+export function PaymentBadge({ status }) {
+    const map = {
+        paid: ['Lunas', 'success'],
+        partial: ['Sebagian', 'primary'],
+        unpaid: ['Belum Bayar', 'slate'],
+    };
+    const [label, tone] = map[status] || map.unpaid;
+    return <StatusBadge label={label} tone={tone} />;
+}
+
+export function RowActions({ primary, actions = [], label }) {
+    const visible = actions.filter(Boolean);
+    return (
+        <div className="flex items-center justify-end gap-2">
+            {primary?.href ? (
+                <Link href={primary.href} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                    {primary.label}
+                </Link>
+            ) : primary ? (
+                <button type="button" onClick={primary.onClick} disabled={primary.disabled} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                    {primary.disabled ? 'Memproses...' : primary.label}
+                </button>
+            ) : null}
+            {visible.length > 0 && (
+                <Menu as="div" className="relative">
+                    <Menu.Button aria-label={`Aksi lain ${label}`} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+                        <IconDotsVertical size={18} aria-hidden="true" />
+                    </Menu.Button>
+                    <Transition as={Fragment} enter="transition ease-out duration-100" enterFrom="opacity-0 scale-95" enterTo="opacity-100 scale-100" leave="transition ease-in duration-75" leaveFrom="opacity-100 scale-100" leaveTo="opacity-0 scale-95">
+                        <Menu.Items className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-xl border border-slate-200 bg-white p-1 shadow-lg focus:outline-none dark:border-slate-700 dark:bg-slate-900">
+                            {visible.map((action) => (
+                                <Menu.Item key={action.label}>
+                                    {({ active }) => action.href ? (
+                                        <Link href={action.href} className={`flex min-h-10 items-center rounded-lg px-3 py-2 text-sm ${action.danger ? 'text-danger-700 dark:text-danger-300' : 'text-slate-700 dark:text-slate-200'} ${active ? 'bg-slate-100 dark:bg-slate-800' : ''}`}>{action.label}</Link>
+                                    ) : (
+                                        <button type="button" onClick={action.onClick} disabled={action.disabled} className={`flex min-h-10 w-full items-center rounded-lg px-3 py-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${action.danger ? 'text-danger-700 dark:text-danger-300' : 'text-slate-700 dark:text-slate-200'} ${active ? 'bg-slate-100 dark:bg-slate-800' : ''}`}>{action.label}</button>
+                                    )}
+                                </Menu.Item>
+                            ))}
+                        </Menu.Items>
+                    </Transition>
+                </Menu>
+            )}
+        </div>
+    );
+}
+
+export function SearchField({ id, label, value, onChange, placeholder, searching }) {
+    return (
+        <div>
+            <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{label}</label>
+            <div className="relative">
+                <IconSearch size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+            </div>
+            {searching && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">Mencari...</p>}
+        </div>
+    );
+}
+
+export function FilterSelect({ id, label, value, onChange, children }) {
+    return (
+        <div>
+            <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{label}</label>
+            <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                {children}
+            </select>
+        </div>
+    );
+}
+
+export function EmptyList({ filtered, title, filteredText, emptyText, onReset, createHref, createLabel }) {
+    return (
+        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <IconDatabaseOff size={36} aria-hidden="true" className="mx-auto mb-3 text-slate-400" />
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">{filtered ? 'Tidak ada yang cocok' : title}</h3>
+            <p className="mx-auto mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">{filtered ? filteredText : emptyText}</p>
+            {filtered ? (
+                <button type="button" onClick={onReset} className="mt-5 inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang Saringan</button>
+            ) : createHref ? (
+                <Link href={createHref} className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900">{createLabel}</Link>
+            ) : null}
+        </div>
+    );
+}

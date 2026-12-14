@@ -62,7 +62,7 @@ export default function Menu() {
                 {
                     title: "Sparepart",
                     href: route("parts.index"),
-                    active: url === "/dashboard/parts" && !url.includes("/stock") && !url.includes("/sales") && !url.includes("/part-purchases"),
+                    active: (url.startsWith("/dashboard/parts") && !url.includes("/parts/stock") && !url.includes("/parts/sales")) || url.startsWith("/dashboard/part-categories"),
                     icon: <IconPackage size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["parts-access"]),
                 },
@@ -176,12 +176,12 @@ export default function Menu() {
             title: "Operasional Bengkel",
             details: [
                 {
-                    title: "Stock Movement",
+                    title: "Mutasi Stok",
                     icon: <IconHistory size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["part-stock-history-access", "parts-stock-access"]),
                     subdetails: [
                         {
-                            title: "History Transaksi",
+                            title: "Riwayat Transaksi",
                             href: route("part-stock-history.index"),
                             active: url.includes("/dashboard/part-stock-history"),
                             icon: <IconHistory size={20} strokeWidth={1.5} />,
@@ -223,7 +223,7 @@ export default function Menu() {
             title: "Laporan Bengkel",
             details: [
                 {
-                    title: "Profit Sparepart",
+                    title: "Laba Sparepart",
                     href: route("reports.part-sales-profit.index"),
                     active: url.startsWith("/dashboard/reports/part-sales-profit"),
                     icon: <IconTrendingUp size={20} strokeWidth={1.5} />,
@@ -270,7 +270,7 @@ export default function Menu() {
                             permissions: hasAnyPermission(["reports-access"]),
                         },
                         {
-                            title: "Inventory Sparepart",
+                            title: "Inventaris Sparepart",
                             href: route("reports.parts-inventory.index"),
                             active: url.startsWith("/dashboard/reports/parts-inventory"),
                             icon: <IconPackage size={20} strokeWidth={1.5} />,

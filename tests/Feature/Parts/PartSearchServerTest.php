@@ -182,9 +182,9 @@ class PartSearchServerTest extends TestCase
     #[Test]
     public function laporan_inventaris_berpaginasi_dan_bisa_disaring_part(): void
     {
-        $target = $this->part(['name' => 'Target Dummy', 'stock' => 2, 'reorder_level' => 5]);
+        $target = $this->part(['name' => 'Target Dummy', 'stock' => 2, 'minimal_stock' => 5]);
         for ($i = 0; $i < 30; $i++) {
-            $this->part(['name' => "Inventaris Dummy {$i}", 'part_number' => "INV-{$i}", 'stock' => 9]);
+            $this->part(['name' => "Inventaris Dummy {$i}", 'part_number' => "INV-{$i}", 'stock' => 9, 'minimal_stock' => 0]);
         }
         $user = $this->userWith('reports-access');
 

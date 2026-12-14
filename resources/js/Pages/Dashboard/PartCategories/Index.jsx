@@ -1,174 +1,178 @@
 import React, { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
-import Button from '@/Components/Dashboard/Button';
-import Search from '@/Components/Dashboard/Search';
+import { Head, Link, router } from '@inertiajs/react';
+import toast from 'react-hot-toast';
 import Pagination from '@/Components/Dashboard/Pagination';
+import { EmptyList, RowActions, SearchField, useDirectFilters } from '@/Components/Dashboard/PartTransactionList';
 import {
-    IconCirclePlus, IconPencilCog, IconTrash, IconDatabaseOff,
-    IconLayoutGrid, IconList, IconPackage, IconBox, IconTruck, IconTool,
-    IconBolt, IconCylinder, IconGauge, IconFilter, IconLink, IconCircle,
-    IconShield, IconSparkles, IconAlertTriangle, IconSettings
+    IconAlertTriangle, IconBolt, IconBox, IconCircle, IconCirclePlus,
+    IconCylinder, IconFilter, IconGauge, IconLink, IconList, IconPackage,
+    IconSettings, IconShield, IconSparkles, IconTool, IconTruck,
 } from '@tabler/icons-react';
+import { confirmAction } from '@/Utils/confirm';
+import { formatNumber } from '@/Utils/format';
 
-// Pemetaan ikon
 const ICON_MAP = {
-    'Box': IconBox,
-    'Truck': IconTruck,
-    'Tool': IconTool,
-    'Bolt': IconBolt,
-    'Cylinder': IconCylinder,
-    'Gauge': IconGauge,
-    'Filter': IconFilter,
-    'Link': IconLink,
-    'Circle': IconCircle,
-    'Shield': IconShield,
-    'Sparkles': IconSparkles,
-    'Alert': IconAlertTriangle,
-    'Settings': IconSettings,
+    Box: IconBox,
+    Truck: IconTruck,
+    Tool: IconTool,
+    Bolt: IconBolt,
+    Cylinder: IconCylinder,
+    Gauge: IconGauge,
+    Filter: IconFilter,
+    Link: IconLink,
+    Circle: IconCircle,
+    Shield: IconShield,
+    Sparkles: IconSparkles,
+    Alert: IconAlertTriangle,
+    Settings: IconSettings,
 };
 
-// Ikon kategori dari nama tersimpan
-function getIconComponent(iconName) {
-    return ICON_MAP[iconName] || IconPackage;
-}
-
-// Kartu kategori tampilan kisi
-function CategoryCard({ category }) {
-    const IconComponent = getIconComponent(category.icon);
-
-    return (
-        <div className="group bg-white dark:bg-slate-900 rounded-xl border shadow-sm border-slate-200 dark:border-slate-800 overflow-hidden hover:shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors duration-150">
-            <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-center h-20 bg-slate-50 dark:bg-slate-800">
-                <IconComponent size={36} className="text-slate-600 dark:text-slate-300" strokeWidth={1.5} />
-            </div>
-            <div className="p-3">
-                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1 line-clamp-1">{category.name}</h3>
-                {category.description && <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mb-2">{category.description}</p>}
-                <div className="mb-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    Induk: <span className="font-semibold">{category.parent?.name || '-'}</span>
-                </div>
-                <div className="flex gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <Link href={route('part-categories.edit', category.id)} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                        <IconPencilCog size={14} /> <span>Edit</span>
-                    </Link>
-                    <Button type="delete" icon={<IconTrash size={14} />} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-md bg-danger-50 px-3 py-1.5 text-xs font-medium text-danger-700 hover:bg-danger-100 dark:bg-danger-950/40 dark:text-danger-300 dark:hover:bg-danger-900/40" url={route('part-categories.destroy', category.id)} label="Hapus" />
-                </div>
-            </div>
-        </div>
+export default function Index({ categories, filters, can = {} }) {
+    const { values, change, reset, searching } = useDirectFilters(
+        'part-categories.index',
+        filters,
+        { q: '' },
     );
-}
+    const [busyId, setBusyId] = useState(null);
+    const rows = categories?.data || [];
+    const filtered = Boolean(values.q);
+    const hasParent = rows.some((category) => category.parent);
 
-function Index({ categories }) {
-    const [viewMode, setViewMode] = useState('grid');
+    const remove = async (category) => {
+        const count = Number(category.parts_count || 0);
+        const text = count > 0
+            ? `Hapus kategori ${category.name}? Kategori ini masih dipakai ${formatNumber(count)} sparepart, jadi penghapusan akan ditolak sampai sparepartnya dipindahkan.`
+            : `Hapus kategori ${category.name}? Kategori ini belum dipakai sparepart.`;
+        if (!(await confirmAction(text, { danger: true, confirmText: 'Hapus Kategori' }))) return;
+        setBusyId(category.id);
+        router.delete(route('part-categories.destroy', category.id), {
+            preserveScroll: true,
+            onError: (errors) => toast.error(
+                Object.values(errors || {}).flat()[0] || 'Kategori gagal dihapus.',
+            ),
+            onFinish: () => setBusyId(null),
+        });
+    };
 
     return (
         <>
             <Head title="Kategori Sparepart" />
 
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Kategori Sparepart</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">{categories?.total || 0} kategori tersedia</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-1">
-                            <button
-                                onClick={() => setViewMode('grid')}
-                                aria-label="Tampilan kisi" aria-pressed={viewMode === 'grid'} className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`}
-                                title="Tampilan kisi"
-                            >
-                                <IconLayoutGrid size={18} />
-                            </button>
-                            <button
-                                onClick={() => setViewMode('list')}
-                                aria-label="Tampilan daftar" aria-pressed={viewMode === 'list'} className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'list' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`}
-                                title="Tampilan daftar"
-                            >
-                                <IconList size={18} />
-                            </button>
-                        </div>
-                        <Search route={route('part-categories.index')} />
-                        <Button
-                            type="link"
-                            href={route('parts.index')}
-                            icon={<IconList size={18} />}
-                            label="Kembali ke Sparepart"
-                            className="bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700"
-                        />
-                        <Button type="link" href={route('part-categories.create')} icon={<IconCirclePlus size={18} />} label="Tambah Kategori" />
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        {formatNumber(categories?.total || 0)} kategori, jumlah sparepart pemakai tampil per kategori.
+                    </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                        href={route('parts.index')}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                        <IconList size={18} aria-hidden="true" /> Kembali ke Sparepart
+                    </Link>
+                    {can.create && (
+                        <Link
+                            href={route('part-categories.create')}
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                        >
+                            <IconCirclePlus size={18} aria-hidden="true" /> Tambah Kategori
+                        </Link>
+                    )}
+                </div>
+            </div>
+
+            <div className="mb-4 max-w-md">
+                <SearchField
+                    id="part-category-search"
+                    label="Cari kategori"
+                    value={values.q}
+                    onChange={(value) => change('q', value)}
+                    placeholder="Nama atau deskripsi kategori..."
+                    searching={searching}
+                />
+            </div>
+
+            {rows.length > 0 ? (
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[720px]">
+                            <thead>
+                                <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Kategori</th>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Deskripsi</th>
+                                    {hasParent && (
+                                        <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Induk</th>
+                                    )}
+                                    <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Sparepart</th>
+                                    {(can.edit || can.delete) && (
+                                        <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Aksi</th>
+                                    )}
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                {rows.map((category) => {
+                                    const IconComponent = ICON_MAP[category.icon] || IconPackage;
+                                    return (
+                                        <tr key={category.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                            <td className="px-4 py-3">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                                        <IconComponent size={20} aria-hidden="true" strokeWidth={1.5} />
+                                                    </span>
+                                                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{category.name}</span>
+                                                </div>
+                                            </td>
+                                            <td className="max-w-xs px-4 py-3">
+                                                <span className="block truncate text-sm text-slate-600 dark:text-slate-400" title={category.description || undefined}>
+                                                    {category.description || 'Belum ada deskripsi'}
+                                                </span>
+                                            </td>
+                                            {hasParent && (
+                                                <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">
+                                                    {category.parent?.name || ''}
+                                                </td>
+                                            )}
+                                            <td className="px-4 py-3 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                                {formatNumber(category.parts_count || 0)}
+                                            </td>
+                                            {(can.edit || can.delete) && (
+                                                <td className="px-4 py-3">
+                                                    <RowActions
+                                                        label={`kategori ${category.name}`}
+                                                        primary={can.edit ? { label: 'Edit', href: route('part-categories.edit', category.id) } : null}
+                                                        actions={[
+                                                            can.delete && {
+                                                                label: 'Hapus Kategori',
+                                                                danger: true,
+                                                                disabled: busyId === category.id,
+                                                                onClick: () => remove(category),
+                                                            },
+                                                        ]}
+                                                    />
+                                                </td>
+                                            )}
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
+            ) : (
+                <EmptyList
+                    filtered={filtered}
+                    title="Belum ada kategori sparepart"
+                    filteredText="Tidak ada kategori yang cocok dengan pencarian ini. Ubah kata pencarian atau atur ulang saringan."
+                    emptyText="Buat kategori pertama agar sparepart bisa dikelompokkan, misalnya Mesin, Rem, dan Kelistrikan."
+                    onReset={reset}
+                    createHref={can.create ? route('part-categories.create') : null}
+                    createLabel="Tambah Kategori Pertama"
+                />
+            )}
 
-                {categories.data && categories.data.length > 0 ? (
-                    <>
-                        {viewMode === 'grid' ? (
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-                                {categories.data.map((category) => (
-                                    <CategoryCard key={category.id} category={category} />
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                <div className="overflow-x-auto">
-                                    <table className="w-full">
-                                        <thead>
-                                            <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                                                <th scope="col" className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 ">No</th>
-                                                <th scope="col" className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 ">Ikon</th>
-                                                <th scope="col" className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 ">Nama Kategori</th>
-                                                <th scope="col" className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 ">Kategori Induk</th>
-                                                <th scope="col" className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 ">Deskripsi</th>
-                                                <th scope="col" className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 ">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                            {categories.data.map((category, idx) => {
-                                                const IconComponent = getIconComponent(category.icon);
-                                                return (
-                                                    <tr key={category.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                                        <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">{idx + 1 + ((categories.current_page || 1) - 1) * (categories.per_page || categories.data.length)}</td>
-                                                        <td className="px-4 py-4 whitespace-nowrap">
-                                                            <IconComponent size={24} className="text-slate-600 dark:text-slate-300" strokeWidth={1.5} />
-                                                        </td>
-                                                        <td className="px-4 py-4">
-                                                            <div className="text-sm font-semibold text-slate-900 dark:text-white">{category.name}</div>
-                                                        </td>
-                                                        <td className="px-4 py-4">
-                                                            <div className="text-sm text-slate-600 dark:text-slate-400">{category.parent?.name || '-'}</div>
-                                                        </td>
-                                                        <td className="px-4 py-4">
-                                                            <div className="text-sm text-slate-600 dark:text-slate-400 line-clamp-1">{category.description || '-'}</div>
-                                                        </td>
-                                                        <td className="px-4 py-4 text-center">
-                                                            <div className="flex items-center justify-center gap-1">
-                                                                <Link href={route('part-categories.edit', category.id)} className="inline-flex min-h-10 items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                                                                    <IconPencilCog size={14} className="mr-1" /> Edit
-                                                                </Link>
-                                                                <Button type="delete" icon={<IconTrash size={14} />} className="inline-flex min-h-10 items-center justify-center rounded-md bg-danger-50 px-3 py-1.5 text-xs font-medium text-danger-700 hover:bg-danger-100 dark:bg-danger-950/40 dark:text-danger-300 dark:hover:bg-danger-900/40" url={route('part-categories.destroy', category.id)} label="Hapus" />
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        )}
-                    </>
-                ) : (
-                    <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                        <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                            <IconDatabaseOff size={32} className="text-slate-500" strokeWidth={1.5} />
-                        </div>
-                        <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">Belum Ada Kategori atau Hasil Pencarian Kosong</h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Buat kategori pertama, atau ubah kata pencarian bila sedang mencari kategori tertentu.</p>
-                        <Button type="link" href={route('part-categories.create')} icon={<IconCirclePlus size={18} />} label="Tambah Kategori Pertama" />
-                    </div>
-                )}
-
-            {categories.last_page > 1 && <Pagination links={categories.links} />}
+            {categories?.last_page > 1 && <Pagination links={categories.links} />}
         </>
     );
 }
-export default Index;

@@ -344,6 +344,12 @@ Aturan pakai:
 | `Dashboard/Checkbox` | Checkbox berlabel | `label`, `errors`, `id`; `checked`/`onChange` diteruskan. |
 | `Dashboard/Autocomplete` | Pilihan dengan pencarian dari data yang sudah dimuat | `label`, `value`, `onChange`, `options`, `displayField`, `searchFields`, `errors`, `required`, `onCreateNew` + `createLabel` untuk tombol buat baru, `renderOption`, `getOptionDisabled`. Bukan untuk fetch server; data disiapkan halaman. |
 | `Dashboard/PartSearchPicker` | Pencarian sparepart server terbatas 20 hasil | `label`, `selectedPart`, `onSelect`, `context` (`purchase` untuk harga beli berpermission pembelian), `placeholder`, `errors`. Satu kolom kode/nama resmi/alias pasaran/kode lokal/barcode, debounce dan pembatalan basi, keadaan belum mencari/mencari/tanpa hasil/gagal, keyboard panah dan Enter. Dipakai penjualan, pembelian, stok masuk/keluar, saringan riwayat dan laporan inventaris; katalog tidak pernah dimuat seluruhnya. |
+| `Dashboard/PartySearchPicker` | Pencarian pelanggan/supplier server terbatas 20 hasil | `label`, `routeName`, `selected`, `onSelect`, `placeholder`, `error`, `onAddNew` + `addLabel` untuk tambah cepat. Snapshot edit datang sebagai pilihan awal; master tidak dimuat seluruhnya. Debounce, pembatalan basi, keyboard panah dan Enter. |
+| `Dashboard/PartTransactionForm` | Formulir bersama buat/edit penjualan dan pembelian sparepart | `kind` (`sale`/`purchase`), `transaction`, `selectedParty`, `salesOrder`, `availableVouchers`, `cashDenominations`. Identitas ringkas, pencarian part server, item terpilih, penyesuaian item/transaksi dilipat, ringkasan pembayaran lengket, tombol simpan berlabel akibat memetakan status sah server. Halaman Create/Edit hanya pembungkus tipis. |
+| `Dashboard/PartTransactionList` | Daftar transaksi penjualan dan pembelian sparepart | Ekspor `QueueCards`, `ViewToggle`, `RowActions`, `StatusBadge`, `PaymentBadge`, `SearchField`, `FilterSelect`, `EmptyList`, hook `useStoredView` dan `useDirectFilters`. Tabel padat bawaan dengan pilihan kartu tersimpan lokal, kartu antrean status bisa diklik ke saringan yang sama, pencarian langsung debounce, satu aksi utama berikutnya dan aksi sekunder menu titik tiga. |
+| `Dashboard/SdmsPriceCheck` | Cek harga SDMS satu part | `partNumber`, `buyPrice`, `sellPrice`, `onUseAsSellPrice` opsional. Harga SDMS acuan HET berdampingan harga jual/beli lokal dan selisih, waktu cek, keadaan memuat/gagal/lambat, part generik tanpa part number dijelaskan tidak bisa dicek. Tidak pernah menimpa harga lokal kecuali tombol pakai diklik. Dipakai detail, buat, dan edit sparepart. |
+| `Dashboard/PartSaleModals` | Modal detail penjualan sparepart | Modal ubah status (mengikuti matriks transisi server, pengingat DP pemesanan) dan pilihan cetak invoice/POS. State dan logika tetap di halaman detail penjualan; komponen ini hanya tampilan. |
+| `Dashboard/PartPurchaseModals` | Modal detail pembelian sparepart | Modal ubah status (termasuk tanggal penerimaan aktual) serta retur/koreksi item khusus super admin beralasan wajib. State dan logika tetap di halaman detail pembelian; komponen ini hanya tampilan. |
 | `Dashboard/ListBox` | Multi-pilih hak akses | `selected`, `data` (item `{id, name}`), `setSelected`, `label`, `errors`. Khusus pola role/permission, bukan select umum. |
 | `Dashboard/Search` | Pencarian daftar | `route` atau `url`, `placeholder`, `initialValue`; submit GET dengan query `q`. |
 | `Dashboard/IconPicker` | Memilih ikon Tabler | `label`, `value`, `onChange`, `errors`. Dipakai kategori part. |
@@ -435,7 +441,8 @@ Utilitas bersama di `resources/js/Utils/`: `format.js`
 `datetime.js` (format dan nilai input tanggal/waktu), `confirm.js`
 (`confirmAction`), `cashRounding.js` (`roundToCashDenomination`),
 `formError.js` (`focusFirstError`), `plate.js` (`compactPlate`,
-`formatPlate`), `sdmsWilayah.js` (`resolveSdmsWilayah`, nama wilayah
+`formatPlate`), `stockMovement.js` (label dan arah mutasi stok),
+`sdmsWilayah.js` (`resolveSdmsWilayah`, nama wilayah
 SDMS dari GUID lewat LOV wizard saat simpan data lokal),
 `sidebarShortcuts.js`,
 `socialMediaFormatter.js`. Jangan mendefinisikan helper format lokal

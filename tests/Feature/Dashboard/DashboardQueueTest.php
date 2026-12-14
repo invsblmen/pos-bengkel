@@ -202,8 +202,8 @@ class DashboardQueueTest extends TestCase
                 ->component('Dashboard/Parts/Sales/Index')
                 ->where('filters.status', 'ready_or_waiting_pickup')
                 ->has('sales.data', 2)
-                ->where('sales.data.0.sale_number', 'PS-WAITING-PICKUP')
-                ->where('sales.data.1.sale_number', 'PS-READY')
+                ->where('sales.data.0.sale_number', 'PS-READY')
+                ->where('sales.data.1.sale_number', 'PS-WAITING-PICKUP')
             );
     }
 

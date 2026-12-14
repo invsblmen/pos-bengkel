@@ -1,497 +1,176 @@
-import React, { useState, useEffect } from 'react';
-import { Head, router, Link } from '@inertiajs/react';
+import React, { useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import toast from 'react-hot-toast';
 import Pagination from '@/Components/Dashboard/Pagination';
-import { IconFilter, IconSearch, IconX, IconCirclePlus, IconEye, IconDatabaseOff, IconEdit, IconReceipt, IconTruck, IconCalendar, IconPackage, IconLayoutGrid, IconList, IconCreditCard } from '@tabler/icons-react';
-import { toDisplayDate } from '@/Utils/datetime';
+import { EmptyList, FilterSelect, PaymentBadge, QueueCards, RowActions, SearchField, StatusBadge, ViewToggle, useDirectFilters, useStoredView } from '@/Components/Dashboard/PartTransactionList';
+import { IconCirclePlus } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
+import { toDisplayDateShort } from '@/Utils/datetime';
+import { confirmAction } from '@/Utils/confirm';
 
-const defaultFilters = { q: '', supplier_id: '', status: '', date_from: '', date_to: '' };
-
-const normalizeFilters = (incoming = {}) => ({
-    q: incoming?.q ?? '',
-    supplier_id: incoming?.supplier_id ?? '',
-    status: incoming?.status ?? '',
-    date_from: incoming?.date_from ?? '',
-    date_to: incoming?.date_to ?? '',
-});
-
-const statusColors = {
-    pending: 'bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800',
-    ordered: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-800',
-    received: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800',
-    cancelled: 'bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800',
+const defaults = { q: '', supplier_id: '', status: '', queue: '', date_from: '', date_to: '' };
+const statusMap = {
+    pending: ['Menunggu', 'warning'],
+    ordered: ['Dipesan', 'primary'],
+    received: ['Diterima', 'success'],
+    cancelled: ['Dibatalkan', 'danger'],
 };
 
-const statusLabels = {
-    pending: 'Menunggu',
-    ordered: 'Dipesan',
-    received: 'Diterima',
-    cancelled: 'Dibatalkan',
-};
+export default function Index({ purchases, queue = {}, can = {}, filters }) {
+    const [viewMode, setViewMode] = useStoredView('pos-bengkel:part-purchases-view');
+    const { values, change, reset, searching, visit } = useDirectFilters('part-purchases.index', filters, defaults);
+    const [busyId, setBusyId] = useState(null);
+    const rows = purchases?.data || [];
+    const filtered = Boolean(values.q || values.supplier_id || values.status || values.queue || values.date_from || values.date_to);
 
-const paymentStatusColors = {
-    paid: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800',
-    partial: 'bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-800',
-    unpaid: 'bg-slate-100 text-slate-700 border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
-};
-
-const paymentStatusLabels = {
-    paid: 'Lunas',
-    partial: 'Sebagian',
-    unpaid: 'Belum Bayar',
-};
-
-export default function Index({ purchases, suppliers, filters }) {
-    const [filterData, setFilterData] = useState({
-        ...defaultFilters,
-        ...normalizeFilters(typeof filters !== 'undefined' ? filters : {}),
-    });
-    const [showFilters, setShowFilters] = useState(false);
-    const [viewMode, setViewMode] = useState('card'); // 'card' or 'table'
-    const [liveItems, setLiveItems] = useState(purchases.data || []);
-
-    useEffect(() => {
-        setFilterData({
-            ...defaultFilters,
-            ...normalizeFilters(typeof filters !== 'undefined' ? filters : {}),
-        });
-    }, [filters]);
-
-    useEffect(() => {
-        setLiveItems(purchases.data || []);
-    }, [purchases.data]);
-
-
-    const handleChange = (field, value) => {
-        setFilterData((prev) => ({ ...prev, [field]: value }));
-    };
-
-    const applyFilters = (event) => {
-        event.preventDefault();
-        router.get(route('part-purchases.index'), filterData, {
+    const setStatus = async (purchase, status, label, confirmText) => {
+        if (!(await confirmAction(confirmText, { confirmText: label, danger: status === 'cancelled' }))) return;
+        setBusyId(purchase.id);
+        router.post(route('part-purchases.update-status', purchase.id), { status }, {
             preserveScroll: true,
-            preserveState: true
-        });
-        setShowFilters(false);
-    };
-
-    const resetFilters = () => {
-        setFilterData(defaultFilters);
-        router.get(route('part-purchases.index'), defaultFilters, {
-            preserveScroll: true,
-            preserveState: true,
-            replace: true
+            onError: () => toast.error('Status pembelian gagal diubah. Periksa status terakhir lalu coba lagi.'),
+            onFinish: () => setBusyId(null),
         });
     };
 
+    const actionsFor = (purchase) => {
+        const busy = busyId === purchase.id;
+        let primary = { label: 'Lihat Detail', href: route('part-purchases.show', purchase.id) };
+        if (can.update && purchase.status === 'pending') primary = { label: 'Tandai Dipesan', disabled: busy, onClick: () => setStatus(purchase, 'ordered', 'Tandai Dipesan', `Tandai pembelian ${purchase.purchase_number} sudah dipesan ke supplier?`) };
+        if (can.update && purchase.status === 'ordered') primary = { label: 'Terima Barang', disabled: busy, onClick: () => setStatus(purchase, 'received', 'Terima Barang', `Terima seluruh barang pembelian ${purchase.purchase_number}? Stok dan batch akan masuk sekarang.`) };
+        if (can.update && purchase.status === 'received' && (purchase.remaining_amount || 0) > 0) primary = { label: 'Catat Pembayaran', href: route('part-purchases.show', purchase.id) };
 
-    const formatDate = (dateString) => (dateString ? toDisplayDate(dateString) : '-');
+        const actions = [];
+        if (primary.label !== 'Lihat Detail') actions.push({ label: 'Lihat Detail', href: route('part-purchases.show', purchase.id) });
+        if (can.update && ['pending', 'ordered'].includes(purchase.status)) actions.push({ label: 'Edit Pembelian', href: route('part-purchases.edit', purchase.id) });
+        if (can.update && purchase.status === 'pending') actions.push({ label: 'Terima Barang', disabled: busy, onClick: () => setStatus(purchase, 'received', 'Terima Barang', `Terima seluruh barang pembelian ${purchase.purchase_number}? Stok dan batch akan masuk sekarang.`) });
+        actions.push({ label: 'Cetak', href: route('part-purchases.print', purchase.id) });
+        if (can.update && ['pending', 'ordered'].includes(purchase.status)) actions.push({ label: 'Batalkan Pembelian', danger: true, disabled: busy, onClick: () => setStatus(purchase, 'cancelled', 'Batalkan', `Batalkan pembelian ${purchase.purchase_number}? Pembayaran yang sudah tercatat akan dibalik.`) });
+        return { primary, actions };
+    };
 
-    const hasActiveFilters = filterData.q || filterData.supplier_id || filterData.status || filterData.date_from || filterData.date_to;
+    const queueItems = [
+        { key: 'ordered', label: 'Dipesan, Belum Diterima', hint: 'Menunggu barang datang dari supplier', count: queue.ordered || 0, tone: 'primary' },
+        { key: 'pending', label: 'Menunggu Dipesan', hint: 'Pesanan belum diteruskan ke supplier', count: queue.pending || 0, tone: 'warning' },
+        { key: 'unpaid', label: 'Utang Belum Lunas', hint: 'Sisa pembayaran ke supplier', count: queue.unpaid || 0, amount: queue.unpaid_amount || 0, tone: 'danger' },
+    ];
+    const activeQueue = values.queue === 'unpaid' ? 'unpaid' : values.status;
+    const selectQueue = (item) => {
+        const next = { ...values, status: '', queue: '' };
+        if (activeQueue !== item.key) {
+            if (item.key === 'unpaid') next.queue = 'unpaid';
+            else next.status = item.key;
+        }
+        visit(next);
+    };
 
     return (
         <>
             <Head title="Pembelian Sparepart" />
-            <div className="min-h-screen -m-6 p-4 sm:p-5 lg:p-6">
-                {/* Header halaman */}
-                <div className="rounded-xl shadow-sm mb-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
-                    <div className="px-6 py-5">
-                        <div className="flex items-center justify-between gap-6">
-                            <div>
-                                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-3">
-                                    <IconTruck size={24} className="text-slate-500 dark:text-slate-400" />
-                                    Pembelian Sparepart
-                                </h1>
-                                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola transaksi pembelian dari supplier</p>
-                            </div>
-                            <div className="hidden lg:flex items-center gap-4">
-                                <div className="text-right">
-                                    <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">Total Pembelian</p>
-                                    <p className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{liveItems.length}</p>
-                                </div>
-                            </div>
-                        </div>
+            <div className="space-y-5">
+                <header className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pembelian Sparepart</h1>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{purchases.total || 0} transaksi, antrean tindakan tertua tampil dulu.</p>
                     </div>
-                </div>
-
-                <div className="space-y-6">
-                    {/* Kontrol tampilan dan filter */}
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            {/* Toggle tampilan */}
-                            <div className="inline-flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-1 shadow-sm">
-                                <button
-                                    aria-pressed={viewMode === 'card'}
-                                    onClick={() => setViewMode('card')}
-                                    className={`inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ${
-                                        viewMode === 'card'
-                                            ? 'bg-slate-900 text-white shadow-sm dark:bg-slate-50 dark:text-slate-900'
-                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300'
-                                    }`}
-                                >
-                                    <IconLayoutGrid size={16} />
-                                    <span className="hidden sm:inline">Kartu</span>
-                                </button>
-                                <button
-                                    aria-pressed={viewMode === 'table'}
-                                    onClick={() => setViewMode('table')}
-                                    className={`inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ${
-                                        viewMode === 'table'
-                                            ? 'bg-slate-900 text-white shadow-sm dark:bg-slate-50 dark:text-slate-900'
-                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300'
-                                    }`}
-                                >
-                                    <IconList size={16} />
-                                    <span className="hidden sm:inline">Tabel</span>
-                                </button>
-                            </div>
-
-                            <button
-                                type="button"
-                                aria-expanded={showFilters}
-                                onClick={() => setShowFilters(!showFilters)}
-                                className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium shadow-sm transition-colors duration-150 ${
-                                    showFilters || hasActiveFilters
-                                        ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
-                                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-                                }`}
-                            >
-                                <IconFilter size={18} />
-                                <span>Filter</span>
-                                {hasActiveFilters && <span className="h-2 w-2 rounded-full bg-primary-500"></span>}
-                            </button>
-                        </div>
-                        <Link
-                            href={route('part-purchases.create')}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 font-medium text-white shadow-sm transition-colors duration-150 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                        >
-                            <IconCirclePlus size={18} />
-                            <span>Buat Pembelian</span>
+                    {can.create && (
+                        <Link href={route('part-purchases.create')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                            <IconCirclePlus size={18} aria-hidden="true" /> Buat Pembelian
                         </Link>
-                    </div>
+                    )}
+                </header>
 
-                {/* Panel filter */}
-                {showFilters && (
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm motion-safe:animate-slide-up">
-                        <form onSubmit={applyFilters}>
-                            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-                                <div>
-                                    <label htmlFor="purchase-filter-q" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Cari</label>
-                                    <input
-                                        type="text"
-                                        placeholder="Nomor pembelian atau catatan"
-                                        id="purchase-filter-q"
-                                        value={filterData.q}
-                                        onChange={(e) => handleChange('q', e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm placeholder-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
-                                    />
-                                </div>
-                                <div>
-                                    <label htmlFor="purchase-filter-supplier" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Supplier</label>
-                                    <select
-                                        id="purchase-filter-supplier"
-                                        value={filterData.supplier_id}
-                                        onChange={(e) => handleChange('supplier_id', e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
-                                    >
-                                        <option value="">Semua Supplier</option>
-                                        {suppliers.map(s => (
-                                            <option key={s.id} value={s.id}>{s.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label htmlFor="purchase-filter-status" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Status</label>
-                                    <select
-                                        id="purchase-filter-status"
-                                        value={filterData.status}
-                                        onChange={(e) => handleChange('status', e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
-                                    >
-                                        <option value="">Semua Status</option>
-                                        <option value="pending">Menunggu</option>
-                                        <option value="ordered">Dipesan</option>
-                                        <option value="received">Diterima</option>
-                                        <option value="cancelled">Dibatalkan</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label htmlFor="purchase-filter-from" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Dari Tanggal</label>
-                                    <input
-                                        type="date"
-                                        id="purchase-filter-from"
-                                        value={filterData.date_from}
-                                        onChange={(e) => handleChange('date_from', e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
-                                    />
-                                </div>
-                                <div>
-                                    <label htmlFor="purchase-filter-to" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Sampai Tanggal</label>
-                                    <input
-                                        type="date"
-                                        id="purchase-filter-to"
-                                        value={filterData.date_to}
-                                        onChange={(e) => handleChange('date_to', e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 px-3 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors"
-                                    />
-                                </div>
-                                <div className="flex items-end gap-2">
-                                    <button
-                                        type="submit"
-                                        className="flex-1 h-11 inline-flex items-center justify-center gap-2 rounded-lg font-medium shadow-sm hover:shadow-sm transition-colors duration-150 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50"
-                                    >
-                                        <IconSearch size={18} />
-                                        <span>Cari</span>
-                                    </button>
-                                    {hasActiveFilters && (
-                                        <button aria-label="Atur ulang filter" title="Atur ulang filter"
-                                            type="button"
-                                            onClick={resetFilters}
-                                            className="h-11 px-4 inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                                        >
-                                            <IconX size={18} />
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                )}
+                <QueueCards items={queueItems} activeKey={activeQueue} onSelect={selectQueue} />
 
-                {/* Daftar pembelian */}
-                {liveItems && liveItems.length > 0 ? (
-                    <>
-                        {/* Tampilan kartu */}
-                        {viewMode === 'card' && (
-                            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                                {liveItems.map((p, idx) => (
-                                <div key={p.id} className="rounded-xl border hover:shadow-sm transition-colors duration-150 overflow-hidden shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-warning-300 dark:hover:border-warning-700">
-                                    {/* Kepala kartu */}
-                                    <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 flex items-center justify-center">
-                                                    <IconReceipt size={20} className="text-slate-600 dark:text-slate-300" />
-                                                </div>
-                                                <div>
-                                                    <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Pembelian #{idx + 1 + ((purchases.current_page || 1) - 1) * (purchases.per_page || purchases.data.length)}</div>
-                                                    <div className="text-lg font-semibold text-slate-900 dark:text-slate-50">{p.purchase_number}</div>
-                                                </div>
-                                            </div>
-                                            <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${statusColors[p.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
-                                                {statusLabels[p.status] || p.status}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    {/* Isi kartu */}
-                                    <div className="p-6 space-y-4">
-                                        {/* Supplier */}
-                                        <div className="flex items-start gap-3">
-                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800">
-                                                <IconTruck size={20} className="text-slate-600 dark:text-slate-300" />
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-0.5">Supplier</div>
-                                                <div className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
-                                                    {p.supplier?.name || '-'}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Tanggal dan item */}
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div className="flex items-start gap-2">
-                                                <IconCalendar size={18} className="text-slate-500 mt-0.5 flex-shrink-0" />
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Tanggal</div>
-                                                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                                                        {formatDate(p.purchase_date)}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-start gap-2">
-                                                <IconPackage size={18} className="text-slate-500 mt-0.5 flex-shrink-0" />
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Item</div>
-                                                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                                                        {p.details?.length || 0} item
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Catatan */}
-                                        {p.notes && (
-                                            <div className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 rounded-lg p-3 line-clamp-2 border border-slate-100 dark:border-slate-700">
-                                                {p.notes}
-                                            </div>
-                                        )}
-
-                                        {/* Total */}
-                                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
-                                            <div className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">Total Pembelian</div>
-                                            <div className="text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">
-                                                {formatCurrency(p.total_amount)}
-                                            </div>
-                                        </div>
-
-                                        {/* Status pembayaran */}
-                                        <div className="space-y-2">
-                                            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Status Pembayaran</div>
-                                            <div className="flex items-center justify-between">
-                                                <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${paymentStatusColors[p.payment_status] || paymentStatusColors.unpaid}`}>
-                                                    {paymentStatusLabels[p.payment_status] || 'Belum Bayar'}
-                                                </span>
-                                                {(p.remaining_amount || 0) > 0 && (
-                                                    <div className="text-xs font-semibold tabular-nums text-warning-700 dark:text-warning-300">
-                                                        Sisa: {formatCurrency(p.remaining_amount || 0)}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Kaki kartu */}
-                                    <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700 flex gap-2">
-                                        <Link
-                                            href={route('part-purchases.show', p.id)}
-                                            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                                        >
-                                            <IconEye size={16} />
-                                            <span>Lihat</span>
-                                        </Link>
-                                        {(p.status === 'pending' || p.status === 'ordered') && (
-                                            <Link
-                                                href={route('part-purchases.edit', p.id)}
-                                                className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-                                            >
-                                                <IconEdit size={16} />
-                                                <span>Edit</span>
-                                            </Link>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                            </div>
-                        )}
-
-                        {/* Tampilan tabel */}
-                        {viewMode === 'table' && (
-                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-                                <div className="overflow-x-auto">
-                                    <table className="w-full">
-                                        <thead>
-                                            <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">No</th>
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">No Pembelian</th>
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Supplier</th>
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Tanggal</th>
-                                                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Item</th>
-                                                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Total</th>
-                                                <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Status</th>
-                                                <th scope="col" className="px-6 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Pembayaran</th>
-                                                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                                            {liveItems.map((p, idx) => (
-                                                <tr key={p.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                                    <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 font-medium">
-                                                        {idx + 1 + ((purchases.current_page || 1) - 1) * (purchases.per_page || purchases.data.length)}
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">{p.purchase_number}</div>
-                                                        {p.notes && <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{p.notes}</div>}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                        {p.supplier?.name || '-'}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                        {formatDate(p.purchase_date)}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                        {p.details?.length || 0} item
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
-                                                        {formatCurrency(p.total_amount)}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-center">
-                                                        <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${statusColors[p.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
-                                                            {statusLabels[p.status] || p.status}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="flex flex-col items-center gap-2">
-                                                            <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${paymentStatusColors[p.payment_status] || paymentStatusColors.unpaid}`}>
-                                                                {paymentStatusLabels[p.payment_status] || 'Belum Bayar'}
-                                                            </span>
-                                                            {(p.remaining_amount || 0) > 0 && (
-                                                                <div className="text-xs font-semibold tabular-nums text-warning-700 dark:text-warning-300">
-                                                                    Sisa: {formatCurrency(p.remaining_amount || 0)}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="flex items-center justify-end gap-2">
-                                                            <Link
-                                                                href={route('part-purchases.show', p.id)}
-                                                                className="inline-flex min-h-10 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-                                                            >
-                                                                <IconEye size={16} />
-                                                                <span>Lihat</span>
-                                                            </Link>
-                                                            {(p.status === 'pending' || p.status === 'ordered') && (
-                                                                <Link
-                                                                    href={route('part-purchases.edit', p.id)}
-                                                                    className="inline-flex min-h-10 items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                                                                >
-                                                                    <IconEdit size={16} />
-                                                                    <span>Edit</span>
-                                                                </Link>
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="mt-6">
-                            <Pagination links={purchases.links} />
+                <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan pembelian">
+                    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_200px_170px_170px_auto] xl:items-end">
+                        <SearchField id="purchase-search" label="Cari" value={values.q} onChange={(v) => change('q', v)} placeholder="Nomor, supplier, catatan" searching={searching} />
+                        <FilterSelect id="purchase-status" label="Status" value={values.status} onChange={(v) => { const next = { ...values, status: v, queue: '' }; visit(next); }}>
+                            <option value="">Semua Status</option>
+                            {Object.entries(statusMap).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}
+                        </FilterSelect>
+                        <div>
+                            <label htmlFor="purchase-from" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Dari Tanggal</label>
+                            <input id="purchase-from" type="date" lang="id-ID" value={values.date_from} onChange={(e) => change('date_from', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
-                    </>
+                        <div>
+                            <label htmlFor="purchase-to" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Sampai Tanggal</label>
+                            <input id="purchase-to" type="date" lang="id-ID" value={values.date_to} onChange={(e) => change('date_to', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                        </div>
+                        <div className="flex items-center gap-2">
+                            {filtered && <button type="button" onClick={reset} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang</button>}
+                            <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
+                        </div>
+                    </div>
+                </section>
+
+                {rows.length === 0 ? (
+                    <EmptyList filtered={filtered} title="Belum ada pembelian" filteredText="Tidak ada pembelian yang cocok dengan saringan ini." emptyText="Buat pembelian sparepart pertama dari supplier." onReset={reset} createHref={can.create ? route('part-purchases.create') : null} createLabel="Buat Pembelian Baru" />
+                ) : viewMode === 'table' ? (
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[1060px]">
+                                <thead>
+                                    <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60">
+                                        {['Nomor', 'Tanggal', 'Supplier', 'Item', 'Total', 'Dibayar', 'Sisa Utang', 'Status', 'Pembayaran', 'Aksi Berikutnya'].map((label, i) => (
+                                            <th key={label} scope="col" className={`px-3 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 ${i >= 4 && i <= 6 ? 'text-right' : i === 9 ? 'text-right' : 'text-left'}`}>{label}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                    {rows.map((purchase) => {
+                                        const [statusLabel, tone] = statusMap[purchase.status] || [purchase.status, 'slate'];
+                                        const { primary, actions } = actionsFor(purchase);
+                                        return (
+                                            <tr key={purchase.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                                <td className="whitespace-nowrap px-3 py-3 text-sm font-semibold text-slate-900 dark:text-slate-50"><Link className="hover:underline" href={route('part-purchases.show', purchase.id)}>{purchase.purchase_number}</Link></td>
+                                                <td className="whitespace-nowrap px-3 py-3 text-sm text-slate-600 dark:text-slate-300">{toDisplayDateShort(purchase.purchase_date)}</td>
+                                                <td className="max-w-44 px-3 py-3"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50" title={purchase.supplier?.name || ''}>{purchase.supplier?.name || '-'}</span>{purchase.expected_delivery_date && purchase.status !== 'received' && <span className="block text-xs text-slate-500 dark:text-slate-400">Perkiraan tiba {toDisplayDateShort(purchase.expected_delivery_date)}</span>}</td>
+                                                <td className="max-w-56 px-3 py-3"><span className="block truncate text-sm text-slate-700 dark:text-slate-200" title={purchase.items_summary || ''}>{purchase.items_summary || '-'}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{purchase.items_count || 0} item</span></td>
+                                                <td className="whitespace-nowrap px-3 py-3 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.grand_total ?? purchase.total_amount)}</td>
+                                                <td className="whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(purchase.paid_amount || 0)}</td>
+                                                <td className="whitespace-nowrap px-3 py-3 text-right text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.remaining_amount || 0)}</td>
+                                                <td className="px-3 py-3"><StatusBadge label={statusLabel} tone={tone} /></td>
+                                                <td className="px-3 py-3"><PaymentBadge status={purchase.payment_status} /></td>
+                                                <td className="px-3 py-3"><RowActions primary={primary} actions={actions} label={purchase.purchase_number} /></td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 ) : (
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center shadow-sm">
-                        <IconDatabaseOff size={48} className="mx-auto text-slate-300 dark:text-slate-400 mb-4" />
-                        <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{hasActiveFilters ? 'Tidak ada pembelian yang cocok' : 'Belum ada pembelian'}</h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-                            {hasActiveFilters ? 'Coba longgarkan atau atur ulang filter.' : 'Buat pembelian sparepart pertama dari supplier.'}
-                        </p>
-                        {hasActiveFilters ? (
-                            <button
-                                type="button"
-                                onClick={resetFilters}
-                                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-                            >
-                                Atur Ulang Filter
-                            </button>
-                        ) : (
-                            <Link
-                                href={route('part-purchases.create')}
-                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 font-medium text-white shadow-sm transition-colors duration-150 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                            >
-                                <IconCirclePlus size={18} />
-                                <span>Buat Pembelian Baru</span>
-                            </Link>
-                        )}
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        {rows.map((purchase) => {
+                            const [statusLabel, tone] = statusMap[purchase.status] || [purchase.status, 'slate'];
+                            const { primary, actions } = actionsFor(purchase);
+                            return (
+                                <article key={purchase.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">{purchase.purchase_number}</h3>
+                                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{toDisplayDateShort(purchase.purchase_date)} · {purchase.supplier?.name || '-'}</p>
+                                        </div>
+                                        <StatusBadge label={statusLabel} tone={tone} />
+                                    </div>
+                                    <p className="mt-3 truncate text-sm text-slate-700 dark:text-slate-200" title={purchase.items_summary || ''}>{purchase.items_summary || '-'}</p>
+                                    <dl className="mt-3 grid grid-cols-3 gap-2 text-right">
+                                        <div><dt className="text-xs text-slate-500 dark:text-slate-400">Total</dt><dd className="truncate text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.grand_total ?? purchase.total_amount)}</dd></div>
+                                        <div><dt className="text-xs text-slate-500 dark:text-slate-400">Dibayar</dt><dd className="truncate text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(purchase.paid_amount || 0)}</dd></div>
+                                        <div><dt className="text-xs text-slate-500 dark:text-slate-400">Sisa Utang</dt><dd className="truncate text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.remaining_amount || 0)}</dd></div>
+                                    </dl>
+                                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+                                        <PaymentBadge status={purchase.payment_status} />
+                                        <RowActions primary={primary} actions={actions} label={purchase.purchase_number} />
+                                    </div>
+                                </article>
+                            );
+                        })}
                     </div>
                 )}
-                </div>
+
+                {rows.length > 0 && <Pagination links={purchases.links} />}
             </div>
         </>
     );

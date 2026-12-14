@@ -150,17 +150,23 @@ class PartController extends Controller
             ->take(20)
             ->values();
 
-        if ($ids->isEmpty()) {
+        // Formulir buat/edit mengecek satu part number yang belum tentu
+        // tersimpan; harga jual yang sedang diisi ikut untuk perbandingan.
+        $formPartNumber = trim((string) $request->input('part_number', ''));
+
+        if ($ids->isEmpty() && $formPartNumber === '') {
             return response()->json([
-                'message' => 'Tidak ada sparepart yang dipilih untuk dicek.',
+                'success' => false,
+                'message' => 'Isi kode part resmi dulu untuk mengecek harga SDMS. Part generik tanpa part number tidak bisa dicek.',
                 'items' => [],
                 'summary' => $this->emptySdmsPriceSummary(),
-            ]);
+            ], 422);
         }
 
         $headers = $this->sdmsForwardHeaders();
         if (empty($headers['Authorization'])) {
             return response()->json([
+                'success' => false,
                 'message' => 'Sesi SDMS belum aktif. Silakan login SDMS terlebih dahulu.',
                 'login_url' => route('sdms.auth.index'),
             ], 401);
@@ -168,9 +174,18 @@ class PartController extends Controller
 
         $parts = Part::query()
             ->whereIn('id', $ids)
-            ->get(['id', 'name', 'part_number', 'sell_price'])
+            ->get(['id', 'name', 'part_number', 'sell_price', 'buy_price'])
             ->sortBy(fn (Part $part) => $ids->search($part->id))
             ->values();
+
+        if ($parts->isEmpty() && $formPartNumber !== '') {
+            $parts = collect([new Part([
+                'name' => trim((string) $request->input('name', '')) ?: $formPartNumber,
+                'part_number' => $formPartNumber,
+                'sell_price' => max(0, (int) $request->input('sell_price', 0)),
+                'buy_price' => max(0, (int) $request->input('buy_price', 0)),
+            ])]);
+        }
 
         $baseUrl = rtrim((string) (config('services.sdms.base_url') ?? env('SDMS_API_BASE', 'https://sdmsdealer-h23.mpm-motor.com:22000')), '/');
         $endpoint = $baseUrl . '/api/part/GoodPartDetail/cs';
@@ -265,6 +280,7 @@ class PartController extends Controller
         $summary['total'] = $items->count();
 
         return response()->json([
+            'success' => true,
             'checked_at' => now()->toISOString(),
             'items' => $items,
             'summary' => $summary,
@@ -555,6 +571,7 @@ class PartController extends Controller
             'part_number' => $part->part_number,
             'name' => $part->name,
             'local_price' => $localPrice,
+            'local_buy_price' => (int) ($part->buy_price ?? 0),
             'sdms_part_number' => $sdms['part_number'] ?? null,
             'sdms_name' => $sdms['name'] ?? null,
             'sdms_price' => $sdmsPrice,

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
 use App\Models\Part;
+use App\Models\Supplier;
 use App\Models\Service;
 use App\Models\VehicleType;
 use Illuminate\Http\Request;
@@ -183,6 +185,64 @@ class CatalogSearchController extends Controller
             'year_from' => $type->year_from,
             'year_to' => $type->year_to,
             'label' => $type->label,
+        ])->all());
+    }
+
+    public function customers(Request $request)
+    {
+        $validated = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'limit' => 'nullable|integer|min:1|max:20',
+        ]);
+        $q = trim((string) ($validated['q'] ?? ''));
+        if ($q === '') {
+            return $this->ok([]);
+        }
+        $like = '%' . $this->escapeLike($q) . '%';
+
+        $customers = Customer::query()
+            ->where(fn ($query) => $query->where('name', 'like', $like)
+                ->orWhere('phone', 'like', $like)
+                ->orWhere('email', 'like', $like))
+            ->orderBy('name')
+            ->limit($this->limit($request))
+            ->get(['id', 'name', 'phone', 'email']);
+
+        return $this->ok($customers->map(fn (Customer $customer) => [
+            'id' => $customer->id,
+            'name' => $customer->name,
+            'phone' => $customer->phone,
+            'email' => $customer->email,
+        ])->all());
+    }
+
+    public function suppliers(Request $request)
+    {
+        $validated = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'limit' => 'nullable|integer|min:1|max:20',
+        ]);
+        $q = trim((string) ($validated['q'] ?? ''));
+        if ($q === '') {
+            return $this->ok([]);
+        }
+        $like = '%' . $this->escapeLike($q) . '%';
+
+        $suppliers = Supplier::query()
+            ->where(fn ($query) => $query->where('name', 'like', $like)
+                ->orWhere('contact_person', 'like', $like)
+                ->orWhere('phone', 'like', $like)
+                ->orWhere('email', 'like', $like))
+            ->orderBy('name')
+            ->limit($this->limit($request))
+            ->get(['id', 'name', 'contact_person', 'phone', 'email']);
+
+        return $this->ok($suppliers->map(fn (Supplier $supplier) => [
+            'id' => $supplier->id,
+            'name' => $supplier->name,
+            'contact_person' => $supplier->contact_person,
+            'phone' => $supplier->phone,
+            'email' => $supplier->email,
         ])->all());
     }
 

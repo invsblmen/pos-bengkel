@@ -86,6 +86,7 @@ class PartSalesProfitReportController extends Controller
             'summary' => $summary,
             'topParts' => $this->topParts($filters, $startDate, $endExclusive),
             'filters' => $filters,
+            'period' => $this->periodLabel($filters),
         ]);
     }
 
@@ -320,6 +321,25 @@ class PartSalesProfitReportController extends Controller
             'filters' => $filters,
             'definisi' => 'Hanya penjualan completed dengan modal FIFO tercatat; pendapatan proporsional grand_total dibagi menurut alokasi batch tiap supplier, modal dari batch FIFO termasuk alokasi diskon/pajak header pembelian.',
         ]);
+    }
+
+    private function periodLabel(array $filters): array
+    {
+        $start = ! empty($filters['start_date']) ? Carbon::parse($filters['start_date'], 'Asia/Jakarta') : null;
+        $end = ! empty($filters['end_date']) ? Carbon::parse($filters['end_date'], 'Asia/Jakarta') : null;
+        $months = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $format = fn (?Carbon $date) => $date ? $date->day . ' ' . $months[$date->month] . ' ' . $date->year : null;
+
+        return [
+            'start_date' => $start?->toDateString(),
+            'end_date' => $end?->toDateString(),
+            'label' => match (true) {
+                $start && $end => $format($start) . ' sampai ' . $format($end),
+                (bool) $start => 'Sejak ' . $format($start),
+                (bool) $end => 'Sampai ' . $format($end),
+                default => 'Semua tanggal',
+            },
+        ];
     }
 
     private function filterPeriod(array $filters): array

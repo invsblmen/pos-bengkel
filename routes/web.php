@@ -272,7 +272,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     // parts management
     Route::get('/parts', [\App\Http\Controllers\Apps\PartController::class, 'index'])->middleware('permission:parts-access')->name('parts.index');
     Route::get('/parts/low-stock', [LowStockAlertController::class, 'index'])->middleware('permission:parts-access')->name('parts.low-stock');
-    Route::get('/parts/sdms-price-check', [\App\Http\Controllers\Apps\PartController::class, 'sdmsPriceCheck'])->middleware('permission:parts-access')->name('parts.sdms-price-check');
+    Route::get('/parts/sdms-price-check', [\App\Http\Controllers\Apps\PartController::class, 'sdmsPriceCheck'])->middleware('permission:parts-access|parts-create|parts-update')->name('parts.sdms-price-check');
     Route::get('/parts/create', [\App\Http\Controllers\Apps\PartController::class, 'create'])->middleware('permission:parts-create')->name('parts.create');
     // parts stock / movements (redirect to unified history)
     Route::get('/parts/stock', function () {
@@ -359,6 +359,8 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     // terbatas, katalog part tidak pernah dimuat seluruhnya.
     Route::get('/catalog/search/parts', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'parts'])->middleware('permission:service-orders-create|service-orders-update|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update|parts-stock-in|parts-stock-out|parts-stock-access|part-stock-history-access|reports-access')->name('catalog.search.parts');
     Route::get('/catalog/search/services', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'services'])->middleware('permission:service-orders-create|service-orders-update')->name('catalog.search.services');
+    Route::get('/catalog/search/customers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'customers'])->middleware('permission:part-sales-create|part-sales-edit')->name('catalog.search.customers');
+    Route::get('/catalog/search/suppliers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'suppliers'])->middleware('permission:part-purchases-create|part-purchases-update')->name('catalog.search.suppliers');
     Route::get('/catalog/search/vehicle-types', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'vehicleTypes'])->middleware('permission:service-orders-create|service-orders-update|vehicles-create|vehicles-edit|parts-create|parts-update|services-create|services-edit|vehicle-types-access')->name('catalog.search.vehicle-types');
 
     // service orders

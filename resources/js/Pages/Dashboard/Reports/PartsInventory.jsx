@@ -28,13 +28,13 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
 
     return (
         <>
-            <Head title="Laporan Inventori Sparepart" />
+            <Head title="Laporan Inventaris Sparepart" />
 
             <div className="space-y-6">
                 {/* Header */}
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">
-                        Laporan Inventori Sparepart
+                        Laporan Inventaris Sparepart
                     </h1>
                     <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                         Nilai stok memakai harga jual saat ini. Angka ini bukan saldo kas, bukan pendapatan, dan bukan laba.
@@ -132,7 +132,7 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                                             Stok
                                         </th>
                                         <th scope="col" className="text-center py-3 px-4 font-semibold">
-                                            Batas Pesan Ulang
+                                            Stok Minimal
                                         </th>
                                         <th scope="col" className="text-right py-3 px-4 font-semibold">
                                             Harga Satuan
@@ -166,14 +166,12 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                                                     {part.stock}
                                                 </td>
                                                 <td className="py-3 px-4 text-center text-slate-600 dark:text-slate-300">
-                                                    {part.reorder_level}
+                                                    {part.minimal_stock > 0 ? part.minimal_stock : '-'}
                                                 </td>
-                                                <td className="py-3 px-4 text-right">
-                                                    Rp{" "}
+                                                <td className="py-3 px-4 text-right tabular-nums">
                                                     {formatCurrency(part.price)}
                                                 </td>
-                                                <td className="py-3 px-4 text-right font-semibold">
-                                                    Rp{" "}
+                                                <td className="py-3 px-4 text-right font-semibold tabular-nums">
                                                     {formatCurrency(part.stock_value)}
                                                 </td>
                                                 <td className="py-3 px-4 text-center">

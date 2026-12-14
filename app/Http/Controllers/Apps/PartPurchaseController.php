@@ -38,51 +38,72 @@ class PartPurchaseController extends Controller
     }
     public function index(Request $request)
     {
-        $query = PartPurchase::with(['supplier', 'details'])
-            ->orderBy('purchase_date', 'desc')
-            ->orderBy('created_at', 'desc');
+        $query = PartPurchase::query()
+            ->with(['supplier:id,name', 'details' => fn ($q) => $q->select('id', 'part_purchase_id', 'part_id', 'quantity')->with('part:id,name')])
+            ->withCount('details');
 
-        // Filter by supplier
         if ($request->filled('supplier_id')) {
             $query->where('supplier_id', $request->supplier_id);
         }
-
-        // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
-
-        // Filter by date range
+        if ($request->input('queue') === 'unpaid') {
+            $query->where('status', '!=', 'cancelled')->where('remaining_amount', '>', 0);
+        }
         if ($request->filled('date_from')) {
             $query->whereDate('purchase_date', '>=', $request->date_from);
         }
         if ($request->filled('date_to')) {
             $query->whereDate('purchase_date', '<=', $request->date_to);
         }
-
-        // Search
         if ($request->filled('q')) {
-            $q = $request->q;
+            $q = trim((string) $request->q);
             $query->where(function ($sub) use ($q) {
                 $sub->where('purchase_number', 'like', "%{$q}%")
                     ->orWhere('notes', 'like', "%{$q}%")
-                    ->orWhereHas('supplier', function ($supplierQuery) use ($q) {
-                        $supplierQuery->where('name', 'like', "%{$q}%");
-                    });
+                    ->orWhereHas('supplier', fn ($supplier) => $supplier->where('name', 'like', "%{$q}%"));
             });
         }
 
-        $purchases = $query->paginate(15)->withQueryString();
+        // Belum diterima dan utang diterima adalah antrean tindakan
+        // tertua; pembelian lunas dan batal adalah riwayat terbaru.
+        $purchases = $query
+            ->orderByRaw("CASE WHEN status = 'ordered' THEN 0 WHEN status = 'pending' THEN 1 WHEN status = 'received' AND remaining_amount > 0 THEN 2 ELSE 3 END")
+            ->orderByRaw("CASE WHEN status = 'cancelled' OR (status = 'received' AND remaining_amount <= 0) THEN created_at END DESC")
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->paginate(15)
+            ->withQueryString();
+        $purchases->getCollection()->transform(function (PartPurchase $purchase) {
+            $names = $purchase->details->map(fn ($detail) => $detail->part?->name)->filter()->values();
+            $purchase->setAttribute('items_count', (int) $purchase->details_count);
+            $purchase->setAttribute('items_summary', $names->take(2)->implode(', ') . ($names->count() > 2 ? ' +' . ($names->count() - 2) . ' item lain' : ''));
+            $purchase->unsetRelation('details');
 
-        $suppliers = Supplier::orderBy('name')->get();
+            return $purchase;
+        });
+
+        $unpaid = PartPurchase::where('status', '!=', 'cancelled')->where('remaining_amount', '>', 0);
+        $user = $request->user();
 
         return inertia('Dashboard/PartPurchases/Index', [
             'purchases' => $purchases,
-            'suppliers' => $suppliers,
+            'queue' => [
+                'ordered' => PartPurchase::where('status', 'ordered')->count(),
+                'pending' => PartPurchase::where('status', 'pending')->count(),
+                'unpaid' => (clone $unpaid)->count(),
+                'unpaid_amount' => (int) (clone $unpaid)->sum('remaining_amount'),
+            ],
+            'can' => [
+                'create' => $user->can('part-purchases-create'),
+                'update' => $user->can('part-purchases-update'),
+            ],
             'filters' => [
                 'q' => $request->q,
                 'supplier_id' => $request->supplier_id,
                 'status' => $request->status,
+                'queue' => $request->queue,
                 'date_from' => $request->date_from,
                 'date_to' => $request->date_to,
             ],
@@ -91,12 +112,7 @@ class PartPurchaseController extends Controller
 
     public function create()
     {
-        $suppliers = Supplier::orderBy('name')->get();
-        $categories = \App\Models\PartCategory::orderBy('name')->get();
-
         return inertia('Dashboard/PartPurchases/Create', [
-            'suppliers' => $suppliers,
-            'categories' => $categories,
             'cashDenominations' => $this->getCashDenominations(),
         ]);
     }
@@ -108,6 +124,7 @@ class PartPurchaseController extends Controller
             'purchase_date' => 'required|date',
             'expected_delivery_date' => 'nullable|date',
             'notes' => 'nullable|string',
+            'status' => 'nullable|in:pending,ordered',
             'payment_method' => 'nullable|in:cash,credit,mixed',
             'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
@@ -169,7 +186,7 @@ class PartPurchaseController extends Controller
                 'supplier_id' => $validated['supplier_id'],
                 'purchase_date' => $validated['purchase_date'],
                 'expected_delivery_date' => $validated['expected_delivery_date'] ?? null,
-                'status' => 'pending',
+                'status' => $validated['status'] ?? 'pending',
                 'total_amount' => $totalAmount,
                 'notes' => $validated['notes'] ?? null,
                 'payment_method' => $validated['payment_method'] ?? 'cash',
@@ -338,13 +355,8 @@ class PartPurchaseController extends Controller
             return $this->jsonOrRedirect('part-purchases.show', [$id], 'Cannot edit purchase with status: ' . $purchase->status, null, 302, 'error');
         }
 
-        $suppliers = Supplier::orderBy('name')->get();
-        $categories = \App\Models\PartCategory::orderBy('name')->get();
-
         return inertia('Dashboard/PartPurchases/Edit', [
             'purchase' => $purchase,
-            'suppliers' => $suppliers,
-            'categories' => $categories,
             'cashDenominations' => $this->getCashDenominations(),
         ]);
     }
@@ -363,6 +375,7 @@ class PartPurchaseController extends Controller
             'purchase_date' => 'required|date',
             'expected_delivery_date' => 'nullable|date',
             'notes' => 'nullable|string',
+            'status' => 'nullable|in:pending,ordered',
             'payment_method' => 'nullable|in:cash,credit,mixed',
             'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
@@ -399,10 +412,11 @@ class PartPurchaseController extends Controller
             $previousPaymentMeta = is_array($purchase->payment_meta) ? $purchase->payment_meta : [];
             // Update purchase header
             $purchase->update([
+                'status' => $validated['status'] ?? $purchase->status,
                 'supplier_id' => $validated['supplier_id'],
                 'purchase_date' => $validated['purchase_date'],
-                'expected_delivery_date' => $validated['expected_delivery_date'],
-                'notes' => $validated['notes'],
+                'expected_delivery_date' => $validated['expected_delivery_date'] ?? null,
+                'notes' => $validated['notes'] ?? null,
                 'transfer_destination' => $validated['transfer_destination'] ?? $purchase->transfer_destination ?? null,
                 'payment_method' => $validated['payment_method'] ?? $purchase->payment_method ?? 'cash',
                 // Target kumulatif diterapkan PaymentRecordingService
