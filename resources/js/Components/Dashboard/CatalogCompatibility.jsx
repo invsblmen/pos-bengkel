@@ -12,7 +12,7 @@ function typeLabel(type) {
 
 // Bagian kesesuaian katalog pada form sparepart: tipe motor yang cocok,
 // alias nama pasaran, dan kode lokal untuk part generik.
-export function PartCatalogFields({ data, setData, errors = {}, initialTypes = [], localCode = null }) {
+export function PartCatalogFields({ data, setData, errors = {}, initialTypes = [], localCode = null, embedded = false }) {
     const [selectedTypes, setSelectedTypes] = useState(initialTypes || []);
     const aliases = data.aliases || [];
 
@@ -22,20 +22,25 @@ export function PartCatalogFields({ data, setData, errors = {}, initialTypes = [
     };
 
     return (
-        <section className={sectionClass} aria-label="Kesesuaian katalog sparepart">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Kesesuaian Katalog</h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Tandai tipe motor yang cocok agar kasir menemukan part ini saat mencari. Barang generik seperti baut boleh dikosongkan.
-            </p>
+        <section className={embedded ? '' : sectionClass} aria-label="Kesesuaian katalog sparepart">
+            {!embedded && (
+                <>
+                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Kesesuaian Katalog</h2>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        Tandai tipe motor yang cocok agar kasir menemukan part ini saat mencari. Barang generik seperti baut boleh dikosongkan.
+                    </p>
+                </>
+            )}
             {localCode && (
-                <p className="mt-3 inline-flex rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                <p className={`${embedded ? '' : 'mt-3'} inline-flex rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200`}>
                     Kode lokal part generik: <strong className="ml-1 tabular-nums">{localCode}</strong>
                 </p>
             )}
-            <div className="mt-4">
+            <div className={`${localCode || !embedded ? 'mt-4' : ''} grid items-start gap-x-4 gap-y-5 lg:grid-cols-2`}>
+            <div>
                 <VehicleTypePicker selected={selectedTypes} onChange={changeTypes} error={errors.vehicle_type_ids} />
             </div>
-            <div className="mt-5">
+            <div>
                 <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Alias nama pasaran</span>
                 <div className="flex flex-col gap-2">
                     {aliases.map((alias, index) => (
@@ -67,6 +72,7 @@ export function PartCatalogFields({ data, setData, errors = {}, initialTypes = [
                 </button>
                 <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Nama yang biasa disebut kasir atau pelanggan, ikut dicari di formulir order.</p>
                 {errors.aliases && <p className="mt-1.5 text-sm text-danger-700 dark:text-danger-300">{errors.aliases}</p>}
+            </div>
             </div>
         </section>
     );

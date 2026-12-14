@@ -7,7 +7,7 @@ import { toDisplayDateTime } from '@/Utils/datetime';
 // Cek harga SDMS satu part untuk detail dan formulir buat/edit.
 // Harga SDMS hanya acuan (HET): tidak pernah menimpa harga lokal
 // kecuali kasir mengklik tombol pakai.
-export default function SdmsPriceCheck({ partNumber, buyPrice = 0, sellPrice = 0, onUseAsSellPrice = null }) {
+export default function SdmsPriceCheck({ partNumber, buyPrice = 0, sellPrice = 0, onUseAsSellPrice = null, variant = 'panel' }) {
     const [state, setState] = useState('idle');
     const [result, setResult] = useState(null);
     const [checkedAt, setCheckedAt] = useState(null);
@@ -47,13 +47,18 @@ export default function SdmsPriceCheck({ partNumber, buyPrice = 0, sellPrice = 0
 
     const diff = result?.difference;
 
+    const embedded = variant === 'embedded';
+
     return (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+        <div className={embedded
+            ? 'mt-5 border-t border-slate-200 pt-5 dark:border-slate-800'
+            : 'rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50'}
+        >
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Harga SDMS</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Acuan HET (harga eceran tertinggi) dari SDMS, dibandingkan dengan harga lokal.
+                        Acuan HET dari SDMS, dibandingkan dengan harga lokal di atas.
                     </p>
                 </div>
                 <button
