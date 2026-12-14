@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { Fragment, useState, useEffect, useRef, useMemo } from 'react';
 import { Head, router, Link } from '@inertiajs/react';
 import Button from '@/Components/Dashboard/Button';
 import Pagination from '@/Components/Dashboard/Pagination';
@@ -11,7 +11,8 @@ import {
     IconShieldCheck, IconAlertTriangle, IconRefresh, IconCloudSearch, IconCheck, IconAlertCircleFilled, IconDotsVertical,
 } from '@tabler/icons-react';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
-import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
+import { Menu, MenuButton, MenuItem, MenuItems, Transition } from '@headlessui/react';
+import { CloseMenuOnViewportChange } from '@/Components/Dashboard/PartTransactionList';
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateTime } from '@/Utils/datetime';
 
@@ -649,10 +650,14 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                                                 <Link href={route('parts.show', p.id)} className="inline-flex min-h-10 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconEye size={14} /> Detail</Link>
                                                                 {(can?.update || can?.delete) && (
                                                                     <Menu as="div" className="relative">
-                                                                        <MenuButton aria-label={`Aksi lain untuk ${p.name}`} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                                                                            <IconDotsVertical size={16} aria-hidden="true" />
-                                                                        </MenuButton>
-                                                                        <MenuItems anchor="bottom end" className="z-30 w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg focus:outline-none dark:border-slate-700 dark:bg-slate-900">
+                                                                        {({ open, close }) => (
+                                                                            <>
+                                                                                <CloseMenuOnViewportChange open={open} close={close} />
+                                                                                <MenuButton aria-label={`Aksi lain untuk ${p.name}`} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                                                                    <IconDotsVertical size={16} aria-hidden="true" />
+                                                                                </MenuButton>
+                                                                                <Transition as={Fragment} enter="transition duration-150 ease-out motion-reduce:transition-none" enterFrom="opacity-0 scale-95" enterTo="opacity-100 scale-100" leave="transition duration-100 ease-out motion-reduce:transition-none" leaveFrom="opacity-100 scale-100" leaveTo="opacity-0 scale-95">
+                                                                                    <MenuItems anchor={{ to: 'bottom end', gap: 8, padding: 8 }} className="z-50 max-h-[calc(100vh-1rem)] w-44 origin-top-right overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg focus:outline-none data-[anchor~=top]:origin-bottom-right dark:border-slate-700 dark:bg-slate-900">
                                                                             {can?.update && (
                                                                                 <MenuItem>
                                                                                     <Link href={route('parts.edit', p.id)} className="flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 data-[focus]:bg-slate-100 dark:text-slate-200 dark:data-[focus]:bg-slate-800">
@@ -665,7 +670,10 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                                                                     <Button type="delete" icon={<IconTrash size={15} />} className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-normal text-danger-700 shadow-none hover:bg-danger-50 dark:text-danger-300 dark:hover:bg-danger-950/40" url={route('parts.destroy', p.id)} label="Hapus" aria-label={`Hapus ${p.name}`} />
                                                                                 </MenuItem>
                                                                             )}
-                                                                        </MenuItems>
+                                                                                    </MenuItems>
+                                                                                </Transition>
+                                                                            </>
+                                                                        )}
                                                                     </Menu>
                                                                 )}
                                                             </div>
