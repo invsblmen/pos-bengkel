@@ -18,6 +18,7 @@ import {
 import { toDisplayDateTime } from '@/Utils/datetime';
 import toast from 'react-hot-toast';
 import { formatPrice } from '@/Utils/format';
+import { formatPlate } from '@/Utils/plate';
 import Modal from '@/Components/Dashboard/Modal';
 import OdometerCheckInModal from '@/Components/ServiceOrder/OdometerCheckInModal';
 import {
@@ -386,7 +387,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         <div>
                             <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Order Service {currentOrder.order_number}</h1>
                             <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-                                <span className="font-semibold text-slate-900 dark:text-slate-50">{currentOrder.vehicle?.plate_number || 'Tanpa plat'}</span>
+                                <span className="font-semibold text-slate-900 dark:text-slate-50">{currentOrder.vehicle?.plate_number ? formatPlate(currentOrder.vehicle.plate_number) : 'Tanpa plat'}</span>
                                 {' · '}{currentOrder.customer?.name || 'Tanpa pelanggan'}
                                 {currentOrder.vehicle ? ` · ${[currentOrder.vehicle.brand, currentOrder.vehicle.model].filter(Boolean).join(' ')}` : ''}
                             </p>
@@ -562,7 +563,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                             <IconCar size={14} /> Kendaraan
                         </p>
                         <p className="text-sm font-medium text-slate-900 dark:text-slate-50">{currentOrder.vehicle ? `${currentOrder.vehicle.brand || ''} ${currentOrder.vehicle.model || ''}`.trim() : '-'}</p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">Plat: {currentOrder.vehicle?.plate_number || '-'}</p>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">Plat: {currentOrder.vehicle?.plate_number ? formatPlate(currentOrder.vehicle.plate_number) : '-'}</p>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Tahun: {currentOrder.vehicle?.year || '-'}</p>
                         {permissions?.can_view_vehicles && currentOrder.vehicle?.id && (
                             <div className="mt-3">

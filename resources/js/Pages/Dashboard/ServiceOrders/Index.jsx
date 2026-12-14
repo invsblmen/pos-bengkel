@@ -31,6 +31,7 @@ import {
 } from '@/Components/Dashboard/ServiceOrderStatus';
 import { confirmAction } from '@/Utils/confirm';
 import { formatPrice } from '@/Utils/format';
+import { formatPlate } from '@/Utils/plate';
 
 const statusChips = ['all', 'pending', 'in_progress', 'ready_to_pickup', 'completed', 'cancelled'];
 
@@ -723,7 +724,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                         <td className="max-w-[260px] px-4 py-3 align-top">
                                                             <div className="flex items-baseline gap-x-2">
                                                                 <span className="whitespace-nowrap text-sm font-semibold tracking-wide text-slate-900 dark:text-slate-50">
-                                                                    {order.vehicle?.plate_number || 'Tanpa plat'}
+                                                                    {order.vehicle?.plate_number ? formatPlate(order.vehicle.plate_number) : 'Tanpa plat'}
                                                                 </span>
                                                                 <span className="truncate text-xs text-slate-500 dark:text-slate-400" title={vehicleLabel(order)}>{vehicleLabel(order)}</span>
                                                             </div>
@@ -928,7 +929,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                                         </div>
                                                                         <p className="mt-1.5 flex items-baseline gap-x-2">
                                                                             <span className="whitespace-nowrap text-base font-semibold tracking-wide text-slate-900 dark:text-slate-50">
-                                                                                {order.vehicle?.plate_number || 'Tanpa plat'}
+                                                                                {order.vehicle?.plate_number ? formatPlate(order.vehicle.plate_number) : 'Tanpa plat'}
                                                                             </span>
                                                                             <span className="truncate text-xs text-slate-500 dark:text-slate-400" title={vehicleLabel(order)}>
                                                                                 {vehicleLabel(order)}
@@ -1007,7 +1008,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                     <p className="text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">{touchGhost.order.order_number}</p>
                                     <p className="mt-1 flex items-baseline gap-x-2">
                                         <span className="whitespace-nowrap text-base font-semibold tracking-wide text-slate-900 dark:text-slate-50">
-                                            {touchGhost.order.vehicle?.plate_number || 'Tanpa plat'}
+                                            {touchGhost.order.vehicle?.plate_number ? formatPlate(touchGhost.order.vehicle.plate_number) : 'Tanpa plat'}
                                         </span>
                                         <span className="truncate text-xs text-slate-500 dark:text-slate-400">{vehicleLabel(touchGhost.order)}</span>
                                     </p>

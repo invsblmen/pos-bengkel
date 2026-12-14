@@ -8,6 +8,7 @@ import {
     IconX,
 } from "@tabler/icons-react";
 import QuickCreateVehicleModal from "@/Components/Dashboard/QuickCreateVehicleModal";
+import { compactPlate } from "@/Utils/plate";
 
 export default function VehicleSelect({
     vehicles = [],
@@ -33,9 +34,9 @@ export default function VehicleSelect({
     // Filter vehicles by search
     const filteredVehicles = vehicles.filter(
         (vehicle) =>
-            vehicle.plate_number.toLowerCase().includes(search.toLowerCase()) ||
-            vehicle.brand.toLowerCase().includes(search.toLowerCase()) ||
-            vehicle.model.toLowerCase().includes(search.toLowerCase())
+            compactPlate(vehicle.plate_number).includes(compactPlate(search)) && compactPlate(search) !== "" ||
+            (vehicle.brand || "").toLowerCase().includes(search.toLowerCase()) ||
+            (vehicle.model || "").toLowerCase().includes(search.toLowerCase())
     );
 
     // Close on click outside
@@ -248,7 +249,7 @@ export default function VehicleSelect({
                                     ref={inputRef}
                                     type="text"
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(e) => setSearch(/^[A-Za-z]{1,2}\d/.test(e.target.value.trim()) ? e.target.value.toUpperCase() : e.target.value)}
                                     placeholder="Cari plat/brand/model..."
                                     className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors"
                                 />

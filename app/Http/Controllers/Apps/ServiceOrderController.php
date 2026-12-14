@@ -394,6 +394,8 @@ class ServiceOrderController extends Controller
             'tags.*' => 'integer|exists:tags,id',
             'items' => 'required|array|min:1',
             'items.*.service_id' => 'nullable|exists:services,id',
+            'items.*.service_qty' => 'nullable|integer|in:1',
+            'items.*.qty' => 'nullable|integer|in:1',
             'items.*.service_discount_type' => 'nullable|in:none,percent,fixed',
             'items.*.service_discount_value' => 'nullable|numeric|min:0',
             'items.*.parts' => 'nullable|array',
@@ -412,6 +414,7 @@ class ServiceOrderController extends Controller
         Log::debug('Service Order Store - Request items', ['items' => $request->items]);
 
         $this->validateDiscountBounds($request);
+        $this->validateUniqueServices($request->items);
         $this->validateVehicleHasNoActiveOrder($request->vehicle_id);
         $this->validateOdometerNotBelowPrevious($request->vehicle_id, $request->odometer_km);
 
@@ -519,56 +522,56 @@ class ServiceOrderController extends Controller
             'complaint' => 'nullable|string|max:2000',
             'mechanic_id' => 'nullable|exists:mechanics,id',
             'submit_mode' => 'nullable|in:view_detail,create_again',
+            // Data pelengkap dari SDMS (alamat, email, rangka, mesin,
+            // tahun, warna) ikut disimpan lokal; field kosong saja
+            // yang dilengkapi, data lokal terisi tidak ditimpa.
+            'identity' => 'nullable|array',
+            'identity.customer' => 'nullable|array',
+            'identity.customer.email' => 'nullable|string|max:255',
+            'identity.customer.address' => 'nullable|string|max:1000',
+            'identity.customer.city' => 'nullable|string|max:100',
+            'identity.customer.birth_date' => 'nullable|string|max:30',
+            'identity.customer.identity_number' => 'nullable|string|max:30',
+            'identity.vehicle' => 'nullable|array',
+            'identity.vehicle.year' => 'nullable|integer|min:1900|max:'.(date('Y') + 1),
+            'identity.vehicle.color' => 'nullable|string|max:50',
+            'identity.vehicle.chassis_number' => 'nullable|string|max:100',
+            'identity.vehicle.engine_number' => 'nullable|string|max:100',
+            'identity.vehicle.type_label' => 'nullable|string|max:255',
+            'edited_fields' => 'nullable|array',
+            'edited_fields.*' => 'string|max:50',
         ]);
 
         $normalizedPlate = self::normalizePlate($validated['plate_number']);
-
-        $vehicle = \App\Models\Vehicle::query()
-            ->whereRaw(self::normalizedPlateSql('plate_number') . ' = ?', [$normalizedPlate])
+        $existingVehicle = \App\Models\Vehicle::query()
+            ->whereRaw(self::normalizedPlateSql('plate_number').' = ?', [$normalizedPlate])
             ->first();
+        if ($existingVehicle) {
+            $this->validateVehicleHasNoActiveOrder($existingVehicle->id);
+            $this->validateOdometerNotBelowPrevious($existingVehicle->id, $validated['odometer_km']);
+        }
 
-        if ($vehicle) {
-            $this->validateVehicleHasNoActiveOrder($vehicle->id);
-            $this->validateOdometerNotBelowPrevious($vehicle->id, $validated['odometer_km']);
-            $customer = $vehicle->customer;
-            if ($customer) {
-                $customer->update([
-                    'name' => $validated['customer_name'],
-                    'phone' => $validated['customer_phone'],
-                ]);
-            } else {
-                $customer = \App\Models\Customer::create([
-                    'name' => $validated['customer_name'],
-                    'phone' => $validated['customer_phone'],
-                ]);
-                $vehicle->update(['customer_id' => $customer->id]);
-            }
-
-            if (!empty($validated['vehicle_brand']) || !empty($validated['vehicle_model'])) {
-                $vehicle->update([
-                    'brand' => $validated['vehicle_brand'] ?: $vehicle->brand,
-                    'model' => $validated['vehicle_model'] ?: $vehicle->model,
-                ]);
-            }
-        } else {
-            // Plat baru tetapi nomor telepon sudah dikenal: pakai pelanggan
-            // lama agar tidak tercipta duplikat orang yang sama.
-            $customer = self::findCustomerByNormalizedPhone($validated['customer_phone'])
-                ?? \App\Models\Customer::create([
-                    'name' => $validated['customer_name'],
-                    'phone' => $validated['customer_phone'],
-                ]);
-
-            $vehicle = \App\Models\Vehicle::create([
-                'customer_id' => $customer->id,
+        // Isi manual murni adalah koreksi pengguna; bila data awal dari
+        // SDMS, hanya field inti yang diubah pengguna yang menimpa.
+        $editedFields = $validated['edited_fields']
+            ?? ['name', 'phone', 'brand', 'model'];
+        [$customer, $vehicle] = DB::transaction(fn () => $this->resolveIdentity(
+            [
+                'name' => $validated['customer_name'],
+                'phone' => $validated['customer_phone'],
+                ...($validated['identity']['customer'] ?? []),
+            ],
+            [
                 'plate_number' => $normalizedPlate,
                 'brand' => $validated['vehicle_brand'] ?? null,
                 'model' => $validated['vehicle_model'] ?? null,
-            ]);
-        }
+                ...($validated['identity']['vehicle'] ?? []),
+            ],
+            $editedFields,
+        ));
 
         $order = ServiceOrder::create([
-            'order_number' => 'SO-' . strtoupper(Str::random(8)),
+            'order_number' => 'SO-'.strtoupper(Str::random(8)),
             'customer_id' => $vehicle->customer_id,
             'vehicle_id' => $vehicle->id,
             'vehicle_type_id' => $vehicle->vehicle_type_id,
@@ -629,6 +632,8 @@ class ServiceOrderController extends Controller
             'tags.*' => 'integer|exists:tags,id',
             'items' => 'required|array|min:1',
             'items.*.service_id' => 'nullable|exists:services,id',
+            'items.*.service_qty' => 'nullable|integer|in:1',
+            'items.*.qty' => 'nullable|integer|in:1',
             'items.*.service_discount_type' => 'nullable|in:none,percent,fixed',
             'items.*.service_discount_value' => 'nullable|numeric|min:0',
             'items.*.parts' => 'nullable|array',
@@ -647,6 +652,7 @@ class ServiceOrderController extends Controller
         $this->validateDiscountBounds($request);
 
         $order = ServiceOrder::findOrFail($id);
+        $this->validateUniqueServices($request->items, $order);
         if ((int) $request->vehicle_id !== (int) $order->vehicle_id) {
             $this->validateVehicleHasNoActiveOrder($request->vehicle_id, (int) $order->id);
         }
@@ -869,6 +875,241 @@ class ServiceOrderController extends Controller
             'sdms_pkb_number' => $order->sdms_pkb_number,
             'sdms_pkb_synced_at' => $order->sdms_pkb_synced_at?->toISOString(),
         ]);
+    }
+
+    /**
+     * Simpan draf identitas hasil pencarian (SDMS/lokal) sebagai data
+     * lokal: pelanggan dan kendaraan dibuat bila belum ada, field yang
+     * masih kosong dilengkapi dari data SDMS, dan data lokal yang sudah
+     * terisi tidak ditimpa kecuali field inti yang memang dikoreksi
+     * pengguna di draf (edited_fields). Tidak ada penulisan ke SDMS.
+     */
+    public function saveIdentity(Request $request)
+    {
+        $validated = $request->validate([
+            'customer' => 'required|array',
+            'customer.name' => 'required|string|max:255',
+            'customer.phone' => 'required|string|max:30',
+            'customer.email' => 'nullable|string|max:255',
+            'customer.address' => 'nullable|string|max:1000',
+            'customer.city' => 'nullable|string|max:100',
+            'customer.birth_date' => 'nullable|string|max:30',
+            'customer.identity_number' => 'nullable|string|max:30',
+            'vehicle' => 'required|array',
+            'vehicle.plate_number' => 'required|string|max:20',
+            'vehicle.brand' => 'required|string|max:100',
+            'vehicle.model' => 'required|string|max:100',
+            'vehicle.year' => 'nullable|integer|min:1900|max:'.(date('Y') + 1),
+            'vehicle.color' => 'nullable|string|max:50',
+            'vehicle.chassis_number' => 'nullable|string|max:100',
+            'vehicle.engine_number' => 'nullable|string|max:100',
+            'vehicle.type_label' => 'nullable|string|max:255',
+            'edited_fields' => 'nullable|array',
+            'edited_fields.*' => 'string|max:50',
+        ]);
+
+        [$customer, $vehicle] = DB::transaction(fn () => $this->resolveIdentity(
+            $validated['customer'],
+            $validated['vehicle'],
+            $validated['edited_fields'] ?? [],
+        ));
+
+        $vehicle->load(['customer:id,name,phone', 'vehicleType:id,brand,model,variant']);
+        $customer->load(['vehicles.vehicleType:id,brand,model,variant']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data pelanggan dan kendaraan tersimpan lokal.',
+            'data' => [
+                'customer' => $customer,
+                'vehicle' => $vehicle,
+            ],
+        ]);
+    }
+
+    /**
+     * Satu jenis jasa hanya boleh muncul sekali dalam satu order;
+     * qty jasa selalu 1. Order lama yang terlanjur punya jasa dobel
+     * tetap bisa diedit selama jumlah dobelnya tidak bertambah, agar
+     * totalnya tidak berubah diam-diam; dobel baru ditolak.
+     */
+    private function validateUniqueServices($items, ?ServiceOrder $existingOrder = null): void
+    {
+        $counts = collect($items ?? [])
+            ->pluck('service_id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->countBy();
+
+        $existingCounts = $existingOrder
+            ? $existingOrder->details()->whereNotNull('service_id')->pluck('service_id')
+                ->map(fn ($id) => (int) $id)->countBy()
+            : collect();
+
+        foreach ($counts as $serviceId => $count) {
+            if ($count > 1 && $count > (int) ($existingCounts[$serviceId] ?? 0)) {
+                $title = \App\Models\Service::whereKey($serviceId)->value('title');
+                throw ValidationException::withMessages([
+                    'items' => 'Jasa '.($title ? "\"{$title}\" " : '')
+                        .'sudah ada di pesanan. Satu jenis jasa hanya bisa ditambahkan satu kali.',
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Temukan atau buat pelanggan + kendaraan dari data identitas.
+     * Kendaraan dicocokkan dari nomor polisi ternormalisasi, pelanggan
+     * dari telepon ternormalisasi atau NIK. Pemilik tercatat kendaraan
+     * tidak dipindahkan diam-diam bila berbeda dari hasil cocok telepon.
+     *
+     * @return array{0: \App\Models\Customer, 1: \App\Models\Vehicle}
+     */
+    private function resolveIdentity(array $customerData, array $vehicleData, array $editedFields = []): array
+    {
+        $plate = self::normalizePlate($vehicleData['plate_number'] ?? '');
+        $vehicle = \App\Models\Vehicle::query()
+            ->whereRaw(self::normalizedPlateSql('plate_number').' = ?', [$plate])
+            ->first();
+
+        $customer = $vehicle?->customer
+            ?? self::findCustomerByNormalizedPhone((string) ($customerData['phone'] ?? ''))
+            ?? (!empty($customerData['identity_number'])
+                ? \App\Models\Customer::where('identity_number', $customerData['identity_number'])->first()
+                : null);
+
+        $customerValues = $this->sanitizeCustomerIdentity($customerData);
+        if (!$customer) {
+            $customer = \App\Models\Customer::create($customerValues);
+        } else {
+            $this->fillEmptyFields($customer, $customerValues, $editedFields, ['name', 'phone']);
+        }
+
+        $vehicleValues = $this->sanitizeVehicleIdentity($vehicleData);
+        if (!$vehicle) {
+            $vehicle = \App\Models\Vehicle::create([
+                'customer_id' => $customer->id,
+                'plate_number' => $plate,
+                ...$vehicleValues,
+            ]);
+        } else {
+            $this->fillEmptyFields($vehicle, $vehicleValues, $editedFields, ['brand', 'model']);
+            // Pelanggan hasil cocok telepon/NIK bisa berbeda dari pemilik
+            // tercatat; yang dipakai adalah pemilik kendaraan.
+            $customer = $vehicle->customer ?? $customer;
+        }
+
+        return [$customer->fresh(), $vehicle->fresh()];
+    }
+
+    /** Field pelanggan lokal yang bisa dilengkapi dari SDMS. */
+    private function sanitizeCustomerIdentity(array $data): array
+    {
+        $email = trim((string) ($data['email'] ?? ''));
+        $birthDate = trim((string) ($data['birth_date'] ?? ''));
+        $identityNumber = preg_replace('/\D/', '', (string) ($data['identity_number'] ?? ''));
+
+        return array_filter([
+            'name' => trim((string) ($data['name'] ?? '')) ?: null,
+            'phone' => trim((string) ($data['phone'] ?? '')) ?: null,
+            // Email placeholder SDMS yang tidak valid dibuang, bukan
+            // menggagalkan simpan data lokal.
+            'email' => filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null,
+            'address' => trim((string) ($data['address'] ?? '')) ?: null,
+            'city' => trim((string) ($data['city'] ?? '')) ?: null,
+            'birth_date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $birthDate) && $birthDate > '1900-01-01'
+                ? $birthDate : null,
+            'identity_type' => $identityNumber !== '' ? 'KTP' : null,
+            'identity_number' => $identityNumber !== '' ? $identityNumber : null,
+        ], fn ($value) => $value !== null && $value !== '');
+    }
+
+    /** Field kendaraan lokal yang bisa dilengkapi dari SDMS. */
+    private function sanitizeVehicleIdentity(array $data): array
+    {
+        $year = isset($data['year']) && is_numeric($data['year']) ? (int) $data['year'] : null;
+        if ($year !== null && ($year < 1900 || $year > (int) date('Y') + 1)) {
+            $year = null;
+        }
+
+        return array_filter([
+            'vehicle_type_id' => $this->matchVehicleTypeId($data),
+            'brand' => trim((string) ($data['brand'] ?? '')) ?: null,
+            'model' => trim((string) ($data['model'] ?? '')) ?: null,
+            'year' => $year,
+            'manufacture_year' => $year,
+            'color' => trim((string) ($data['color'] ?? '')) ?: null,
+            'chassis_number' => trim((string) ($data['chassis_number'] ?? '')) ?: null,
+            'engine_number' => trim((string) ($data['engine_number'] ?? '')) ?: null,
+        ], fn ($value) => $value !== null && $value !== '');
+    }
+
+    /**
+     * Cocokkan tipe motor master dari label SDMS (marketName /
+     * nameVehicleType / description). Hanya kecocokan persis sesudah
+     * normalisasi dan hanya bila hasilnya tunggal, agar harga jasa
+     * per tipe tidak salah sasaran.
+     */
+    private function matchVehicleTypeId(array $vehicleData): ?int
+    {
+        $normalize = fn ($value) => preg_replace('/[^a-z0-9]/', '', strtolower((string) $value));
+        $labels = array_filter(array_map($normalize, [
+            $vehicleData['type_label'] ?? '',
+            $vehicleData['model'] ?? '',
+            trim(($vehicleData['brand'] ?? '').' '.($vehicleData['model'] ?? '')),
+        ]));
+        if ($labels === []) {
+            return null;
+        }
+
+        $matches = \App\Models\VehicleType::query()
+            ->where('is_active', true)
+            ->get()
+            ->filter(function ($type) use ($normalize, $labels) {
+                $candidates = array_filter(array_map($normalize, [
+                    trim("{$type->brand} {$type->model} {$type->variant}"),
+                    trim("{$type->model} {$type->variant}"),
+                    $type->variant ? null : $type->model,
+                ]));
+
+                return array_intersect($candidates, $labels) !== [];
+            });
+
+        return $matches->count() === 1 ? (int) $matches->first()->id : null;
+    }
+
+    /**
+     * Lengkapi field kosong dari data SDMS tanpa menimpa data lokal
+     * yang sudah terisi. Field inti yang dikoreksi pengguna di draf
+     * (editedFields) adalah pengecualian yang disengaja.
+     */
+    private function fillEmptyFields($model, array $values, array $editedFields, array $coreFields): void
+    {
+        $changes = [];
+        foreach ($values as $field => $value) {
+            $current = $model->{$field};
+            $isEmpty = $current === null || (is_string($current) && trim($current) === '');
+            $userCorrected = in_array($field, $coreFields, true)
+                && in_array($field, $editedFields, true)
+                && (string) $current !== (string) $value;
+            if (!$isEmpty && !$userCorrected) {
+                continue;
+            }
+            if ($field === 'identity_number'
+                && \App\Models\Customer::where('identity_number', $value)
+                    ->whereKeyNot($model->id)->exists()) {
+                continue;
+            }
+            if ($field === 'phone'
+                && \App\Models\Customer::where('phone', $value)
+                    ->whereKeyNot($model->id)->exists()) {
+                continue;
+            }
+            $changes[$field] = $value;
+        }
+        if ($changes !== []) {
+            $model->update($changes);
+        }
     }
 
     /**

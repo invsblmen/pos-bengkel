@@ -19,6 +19,7 @@ import {
     getGoogleBusinessQrUrl,
 } from "@/Utils/socialMediaFormatter";
 import { formatPrice } from '@/Utils/format';
+import { formatPlate } from '@/Utils/plate';
 
 export default function Print({ order, businessProfile, printMode: initialPrintMode = "invoice" }) {
     const [printMode, setPrintMode] = useState(initialPrintMode);
@@ -327,7 +328,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                     <p className="text-base font-semibold text-slate-900 dark:text-white print:text-sm">
                                         {order?.vehicle ? `${order.vehicle.brand || ""} ${order.vehicle.model || ""}`.trim() || "-" : "-"}
                                     </p>
-                                    <p className="text-sm text-slate-600 dark:text-slate-400 print:text-xs">Plat: {order?.vehicle?.plate_number || "-"}</p>
+                                    <p className="text-sm text-slate-600 dark:text-slate-400 print:text-xs">Plat: {order?.vehicle?.plate_number ? formatPlate(order.vehicle.plate_number) : "-"}</p>
                                     <p className="text-sm text-slate-600 dark:text-slate-400 print:text-xs">KM: {order?.odometer_km ? `${Number(order.odometer_km).toLocaleString("id-ID")} km` : "-"}</p>
                                 </div>
 
@@ -515,7 +516,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                     <p className="text-base font-semibold text-slate-900 dark:text-white print:text-sm">
                                         {order?.vehicle ? `${order.vehicle.brand} ${order.vehicle.model}` : "-"}
                                     </p>
-                                    <p className="text-sm text-slate-600 dark:text-slate-400 print:text-xs">{order?.vehicle?.plate_number || "-"}</p>
+                                    <p className="text-sm text-slate-600 dark:text-slate-400 print:text-xs">{order?.vehicle?.plate_number ? formatPlate(order.vehicle.plate_number) : "-"}</p>
                                     {order?.odometer_km && (
                                         <p className="text-sm text-slate-600 dark:text-slate-400 print:text-xs">KM: {Number(order.odometer_km).toLocaleString("id-ID")} km</p>
                                     )}

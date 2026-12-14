@@ -367,6 +367,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/service-orders/quick-intake', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'createQuick'])->middleware('permission:service-orders-create')->name('service-orders.quick-intake.create');
     Route::post('/service-orders/quick-intake', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'storeQuick'])->middleware('permission:service-orders-create')->name('service-orders.quick-intake.store');
     Route::get('/service-orders/local-search', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'localSearch'])->middleware('permission:service-orders-create')->name('service-orders.local-search');
+    Route::post('/service-orders/identity', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'saveIdentity'])->middleware('permission:service-orders-create|service-orders-update')->name('service-orders.save-identity');
     Route::get('/service-orders/{id}/print', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'print'])->middleware('permission:service-orders-access')->name('service-orders.print');
     Route::get('/service-orders/{id}', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'show'])->middleware('permission:service-orders-access')->name('service-orders.show');
     Route::post('/service-orders/{id}/whatsapp/send', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'sendWhatsAppSummary'])->middleware('permission:service-orders-access')->name('service-orders.whatsapp.send');

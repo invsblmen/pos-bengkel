@@ -62,7 +62,9 @@ const normalizeLocalCandidate = (item, index) => {
         plate,
         brand,
         model,
-        odometer: odometer === null || odometer === undefined || odometer === "" ? "" : String(odometer),
+        // Kilometer catatan terakhir adalah kilometer sebelumnya,
+        // bukan kilometer saat ini; field odometer diisi manual.
+        previous_odometer: odometer === null || odometer === undefined || odometer === "" ? "" : String(odometer),
         active_order_id: item?.active_order_id ?? null,
         active_order_number: item?.active_order_number ?? null,
         active_order_status: item?.active_order_status ?? null,
@@ -123,8 +125,13 @@ const normalizeSdmsVehicle = (item) => ({
     model: cleanText(pickField(item, "marketName", "MarketName"))
         || cleanText(pickField(item, "description", "Description"))
         || cleanText(pickField(item, "nameVehicleType", "NameVehicleType")),
+    typeLabel: cleanText(pickField(item, "marketName", "MarketName"))
+        || cleanText(pickField(item, "nameVehicleType", "NameVehicleType"))
+        || cleanText(pickField(item, "description", "Description")),
     year: cleanText(pickField(item, "yearManufactured", "YearManufactured")),
     color: cleanText(pickField(item, "nameColor", "NameColor")),
+    chassisNumber: cleanText(pickField(item, "noChasis", "NoChasis")),
+    engineNumber: cleanText(pickField(item, "noMachine", "NoMachine")),
     lastKilometer: pickField(item, "lastKilometer", "LastKilometer"),
     idCustomer: cleanText(pickField(item, "idcustomer", "IdCustomer")),
     nik: cleanText(pickField(item, "personalidnumber", "PersonalIdNumber")),
@@ -184,7 +191,11 @@ const parseSdmsCustomerNames = (payload) => {
         .filter((item) => item.idCustomer && item.name);
 };
 
-// customertab1: satu record konsumen, dipakai hanya untuk nama + telepon.
+// customertab1: satu record konsumen lengkap. Semua field yang punya
+// padanan kolom lokal dibawa (nama, telepon, email, alamat, wilayah,
+// tanggal lahir, NIK) agar simpan lokal tidak kehilangan data SDMS.
+// Email placeholder SDMS ("null"/"0"/"S") dianggap kosong, sama
+// seperti parser wizard PKB.
 const parseSdmsCustomerDetail = (payload) => {
     let record = parseMaybeJson(payload);
     if (typeof record === "string" && record.trim().startsWith("<")) {
@@ -199,9 +210,23 @@ const parseSdmsCustomerDetail = (payload) => {
         .filter(Boolean)
         .join(" ")
         .trim();
+    const personalEmail = record.privatemail
+        && !["null", "0", "S"].includes(String(record.privatemail).trim().toUpperCase())
+        ? cleanText(record.privatemail)
+        : "";
     return {
         name,
         phone: cleanText(record.cellphone1 || record.cellphone2),
+        email: personalEmail || cleanText(record.businessemail),
+        address: [record.address1, record.address2].map(cleanText).filter(Boolean).join(", "),
+        birth_date: record.dtob ? String(record.dtob).slice(0, 10) : "",
+        identity_number: cleanText(record.personalidnumber),
+        wilayah: {
+            province: cleanText(record.province),
+            city: cleanText(record.city),
+            district: cleanText(record.district),
+            village: cleanText(record.village),
+        },
     };
 };
 
@@ -250,13 +275,25 @@ const sdmsVehicleCandidate = (vehicle, owner, index) => {
         name: owner?.name || "",
         phone: owner?.phone || "",
         plate: vehicle.plate,
-        // Merek tidak dikarang: respons SDMS hanya memberi tipe/model.
-        brand: "",
+        // SDMS adalah sistem dealer Honda, jadi mereknya Honda;
+        // tipe/modelnya dari respons kendaraan SDMS.
+        brand: "Honda",
         model: vehicle.model,
-        odometer: vehicle.lastKilometer === "" || vehicle.lastKilometer == null
+        previous_odometer: vehicle.lastKilometer === "" || vehicle.lastKilometer == null
             ? ""
             : String(Math.round(Number(vehicle.lastKilometer))),
         context: contextParts.join(" · "),
+        customer: owner ? { ...owner } : null,
+        vehicle: {
+            plate_number: vehicle.plate,
+            brand: "Honda",
+            model: vehicle.model,
+            year: vehicle.year ? Number(vehicle.year) || null : null,
+            color: vehicle.color,
+            chassis_number: vehicle.chassisNumber,
+            engine_number: vehicle.engineNumber,
+            type_label: vehicle.typeLabel,
+        },
     };
 };
 
@@ -266,10 +303,12 @@ const sdmsCustomerCandidate = (customer, owner, index) => ({
     name: owner?.name || customer.name,
     phone: owner?.phone || "",
     plate: "",
-    brand: "",
+    brand: "Honda",
     model: "",
-    odometer: "",
+    previous_odometer: "",
     context: "Kendaraan belum diketahui dari pencarian nama, lengkapi di formulir",
+    customer: owner ? { ...owner } : null,
+    vehicle: null,
 });
 
 // --- Penanda perbedaan lokal vs SDMS ---------------------------------------
@@ -515,7 +554,13 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
     };
 
     const handleChange = (value) => {
-        setQuery(value);
+        // Ketikan yang berpola nomor polisi langsung huruf besar;
+        // pencarian nama/telepon tidak diubah.
+        const displayValue = /^[A-Za-z]{1,2}\d/.test(value.trim())
+            ? value.toUpperCase()
+            : value;
+        setQuery(displayValue);
+        value = displayValue;
         window.clearTimeout(timerRef.current);
         if (value.trim().length < 3) {
             seqRef.current += 1;

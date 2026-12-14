@@ -435,7 +435,9 @@ Utilitas bersama di `resources/js/Utils/`: `format.js`
 `datetime.js` (format dan nilai input tanggal/waktu), `confirm.js`
 (`confirmAction`), `cashRounding.js` (`roundToCashDenomination`),
 `formError.js` (`focusFirstError`), `plate.js` (`compactPlate`,
-`formatPlate`), `sidebarShortcuts.js`,
+`formatPlate`), `sdmsWilayah.js` (`resolveSdmsWilayah`, nama wilayah
+SDMS dari GUID lewat LOV wizard saat simpan data lokal),
+`sidebarShortcuts.js`,
 `socialMediaFormatter.js`. Jangan mendefinisikan helper format lokal
 baru. Hooks bersama: `Hooks/useRealtimeEvents`,
 `Hooks/useRealtimeReportHistoryReload`, `Hooks/useKeyboardShortcuts`.

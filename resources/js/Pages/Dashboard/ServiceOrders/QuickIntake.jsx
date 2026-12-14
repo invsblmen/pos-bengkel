@@ -4,6 +4,7 @@ import { IconBolt, IconDeviceFloppy, IconInfoCircle } from "@tabler/icons-react"
 import toast from "react-hot-toast";
 import QuickIntakeSearch from "@/Components/Dashboard/QuickIntakeSearch";
 import { compactPlate, formatPlate } from "@/Utils/plate";
+import { resolveSdmsWilayah } from "@/Utils/sdmsWilayah";
 
 const DEFAULT_FORM = {
     customer_name: "",
@@ -27,6 +28,12 @@ export default function QuickIntake({ mechanics = [] }) {
     const [selectedSource, setSelectedSource] = useState(null);
     const [activeOrder, setActiveOrder] = useState(null);
     const [searchResetKey, setSearchResetKey] = useState(0);
+    // Kilometer sebelumnya dari kandidat (SDMS/lokal) hanya acuan;
+    // odometer saat ini diisi manual. Data pelengkap SDMS ikut
+    // disimpan lokal lewat payload identity.
+    const [previousOdometer, setPreviousOdometer] = useState("");
+    const [identityExtras, setIdentityExtras] = useState(null);
+    const [editedFields, setEditedFields] = useState([]);
 
     // Hasil pencarian hanya mengisi awal formulir. Field yang tidak ada
     // datanya di kandidat tidak dikosongkan, supaya isian manual yang
@@ -39,7 +46,12 @@ export default function QuickIntake({ mechanics = [] }) {
         if (candidate.plate) next.plate_number = formatPlate(candidate.plate);
         if (candidate.brand) next.vehicle_brand = candidate.brand;
         if (candidate.model) next.vehicle_model = candidate.model;
-        if (candidate.odometer) next.odometer_km = candidate.odometer;
+        next.odometer_km = "";
+        setPreviousOdometer(candidate.previous_odometer || "");
+        setIdentityExtras(candidate.source === "sdms"
+            ? { customer: candidate.customer || null, vehicle: candidate.vehicle || null }
+            : null);
+        setEditedFields([]);
         setData(next);
         setSelectedSource(candidate.source);
         setActiveOrder(candidate.active_order_number
@@ -56,7 +68,9 @@ export default function QuickIntake({ mechanics = [] }) {
         window.requestAnimationFrame(() => document.getElementById(focusId)?.focus());
     };
 
-    const handleSubmit = (e, mode = "view_detail") => {
+    const markEdited = (field) => setEditedFields((prev) => (prev.includes(field) ? prev : [...prev, field]));
+
+    const handleSubmit = async (e, mode = "view_detail") => {
         e.preventDefault();
         if (activeOrder) {
             toast.error(`Motor ini masih punya order aktif ${activeOrder.number}`);
@@ -64,12 +78,34 @@ export default function QuickIntake({ mechanics = [] }) {
         }
 
         const savedMechanicId = data.mechanic_id;
+        let identity = null;
+        if (identityExtras) {
+            const wilayah = await resolveSdmsWilayah(identityExtras.customer || {});
+            identity = {
+                customer: {
+                    email: identityExtras.customer?.email || null,
+                    address: wilayah.address || null,
+                    city: wilayah.city || null,
+                    birth_date: identityExtras.customer?.birth_date || null,
+                    identity_number: identityExtras.customer?.identity_number || null,
+                },
+                vehicle: {
+                    year: identityExtras.vehicle?.year || null,
+                    color: identityExtras.vehicle?.color || null,
+                    chassis_number: identityExtras.vehicle?.chassis_number || null,
+                    engine_number: identityExtras.vehicle?.engine_number || null,
+                    type_label: identityExtras.vehicle?.type_label || data.vehicle_model || null,
+                },
+            };
+        }
 
         post(route("service-orders.quick-intake.store"), {
             data: {
                 ...data,
                 plate_number: normalizePlateInput(data.plate_number),
                 submit_mode: mode,
+                identity,
+                edited_fields: identityExtras ? editedFields : undefined,
             },
             preserveScroll: true,
             onSuccess: () => {
@@ -81,6 +117,9 @@ export default function QuickIntake({ mechanics = [] }) {
                     });
                     setSelectedSource(null);
                     setActiveOrder(null);
+                    setPreviousOdometer("");
+                    setIdentityExtras(null);
+                    setEditedFields([]);
                     setSearchResetKey((key) => key + 1);
                 }
             },
@@ -119,8 +158,9 @@ export default function QuickIntake({ mechanics = [] }) {
                             <IconInfoCircle size={17} className="mt-px shrink-0" aria-hidden="true" />
                             <span>
                                 Data awal dari {selectedSource === "sdms" ? "SDMS" : "data lokal"}.
-                                Periksa dan koreksi bila perlu sebelum disimpan, termasuk odometer yang
-                                terisi dari catatan terakhir. Yang tersimpan adalah data lokal hasil koreksi ini.
+                                Periksa dan koreksi bila perlu sebelum disimpan. Kilometer dari catatan
+                                terakhir hanya acuan kilometer sebelumnya, odometer saat ini diisi manual.
+                                Yang tersimpan adalah data lokal hasil koreksi ini.
                             </span>
                         </p>
                     )}
@@ -142,7 +182,7 @@ export default function QuickIntake({ mechanics = [] }) {
                                 type="text"
                                 id="quick-customer-name"
                                 value={data.customer_name}
-                                onChange={(e) => setData("customer_name", e.target.value)}
+                                onChange={(e) => { setData("customer_name", e.target.value); markEdited("name"); }}
                                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Nama lengkap"
                                 autoComplete="name"
@@ -158,7 +198,7 @@ export default function QuickIntake({ mechanics = [] }) {
                             <input
                                 id="quick-customer-phone"
                                 value={data.customer_phone}
-                                onChange={(e) => setData("customer_phone", e.target.value)}
+                                onChange={(e) => { setData("customer_phone", e.target.value); markEdited("phone"); }}
                                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="08xxxxxxxxxx"
                                 type="tel"
@@ -193,7 +233,7 @@ export default function QuickIntake({ mechanics = [] }) {
                             <label htmlFor="quick-odometer" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Odometer (KM)</label>
                             <input
                                 type="number"
-                                min="0"
+                                min={previousOdometer || 0}
                                 id="quick-odometer"
                                 value={data.odometer_km}
                                 onChange={(e) => setData("odometer_km", e.target.value)}
@@ -201,9 +241,14 @@ export default function QuickIntake({ mechanics = [] }) {
                                 placeholder="Contoh: 12500"
                                 inputMode="numeric"
                                 aria-invalid={Boolean(errors.odometer_km)}
-                                aria-describedby={errors.odometer_km ? "quick-odometer-error" : undefined}
+                                aria-describedby={`quick-odometer-hint${errors.odometer_km ? " quick-odometer-error" : ""}`}
                                 required
                             />
+                            <p id="quick-odometer-hint" className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                {previousOdometer
+                                    ? `Kilometer sebelumnya: ${Number(previousOdometer).toLocaleString("id-ID")} km. Isi kilometer saat ini dari odometer motor.`
+                                    : "Isi kilometer saat ini dari odometer motor."}
+                            </p>
                             {errors.odometer_km && <p id="quick-odometer-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.odometer_km}</p>}
                         </div>
 
@@ -213,7 +258,7 @@ export default function QuickIntake({ mechanics = [] }) {
                                 type="text"
                                 id="quick-vehicle-brand"
                                 value={data.vehicle_brand}
-                                onChange={(e) => setData("vehicle_brand", e.target.value)}
+                                onChange={(e) => { setData("vehicle_brand", e.target.value); markEdited("brand"); }}
                                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Honda / Yamaha / ..."
                             />
@@ -225,7 +270,7 @@ export default function QuickIntake({ mechanics = [] }) {
                                 type="text"
                                 id="quick-vehicle-model"
                                 value={data.vehicle_model}
-                                onChange={(e) => setData("vehicle_model", e.target.value)}
+                                onChange={(e) => { setData("vehicle_model", e.target.value); markEdited("model"); }}
                                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Beat / Vario / ..."
                             />

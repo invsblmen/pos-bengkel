@@ -35,6 +35,7 @@ import VoucherInput from '@/Components/VoucherInput';
 import { formatCurrency } from '@/Utils/format';
 import { formatPlate } from '@/Utils/plate';
 import { confirmAction } from '@/Utils/confirm';
+import { resolveSdmsWilayah } from '@/Utils/sdmsWilayah';
 
 // Respons simpan pelanggan/kendaraan dinormalkan ke bentuk prop
 // halaman (customers[].vehicles, vehicles[].customer/vehicle_type)
@@ -161,6 +162,9 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     // sesudah terpilih tampil kartu identitas, bukan dropdown dobel.
     const [manualOpen, setManualOpen] = useState(false);
     const [identitySource, setIdentitySource] = useState(null);
+    // Kilometer sebelumnya dari kandidat pencarian (SDMS/lokal). Hanya
+    // acuan tampilan dan batas bawah; field odometer tetap diisi manual.
+    const [candidatePrevKm, setCandidatePrevKm] = useState(null);
     const [searchKey, setSearchKey] = useState(0);
     const [submitStatus, setSubmitStatus] = useState(null);
 
@@ -299,7 +303,9 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
 
     // Kilometer sebelumnya dari server: terbesar order lain kendaraan
     // ini, definisi yang sama dengan validasi simpan.
-    const prevKm = insights.previous_odometer_km ?? null;
+    const prevKm = [insights.previous_odometer_km, candidatePrevKm]
+        .filter((value) => value !== null && value !== undefined && value !== '')
+        .reduce((max, value) => Math.max(max, Number(value)), null) ?? null;
     // Satu kendaraan satu order aktif. Mengedit order aktif itu
     // sendiri pada kendaraan yang sama tidak terhalang.
     const activeOrder = data.vehicle_id ? getVehicleServiceStatus(data.vehicle_id) : null;
@@ -607,25 +613,37 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     // penulisan ke SDMS dari formulir ini.
     const handleHybridSelect = (candidate) => {
         setIdentityError('');
+        // Kilometer dari SDMS maupun catatan lokal adalah kilometer
+        // sebelumnya, bukan kilometer saat ini. Field odometer order
+        // baru mulai kosong dan wajib diisi manual; mode edit tetap
+        // menampilkan kilometer order itu sendiri.
+        setCandidatePrevKm(candidate.previous_odometer ? Number(candidate.previous_odometer) : null);
+        if (!isEdit) setData('odometer_km', '');
         if (candidate.source === 'local' && (candidate.customer_id || candidate.vehicle_id)) {
             if (candidate.customer_id) handleCustomerChange(candidate.customer_id);
             if (candidate.vehicle_id) handleVehicleChange(candidate.vehicle_id);
-            if (candidate.odometer) setData('odometer_km', candidate.odometer);
             setIdentityDraft(null);
             setIdentitySource('local');
             setManualOpen(false);
             toast.success('Data lokal dipilih');
             return;
         }
-        setIdentityDraft({
+        const draft = {
             source: candidate.source,
             name: candidate.name || '',
             phone: candidate.phone || '',
             plate_number: (candidate.plate || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(),
             brand: candidate.brand || '',
             model: candidate.model || '',
-        });
-        if (candidate.odometer) setData('odometer_km', candidate.odometer);
+            // Data pelengkap SDMS yang ikut disimpan lokal.
+            customer: candidate.customer || null,
+            vehicle: candidate.vehicle || null,
+        };
+        draft.original = {
+            name: draft.name, phone: draft.phone,
+            plate_number: draft.plate_number, brand: draft.brand, model: draft.model,
+        };
+        setIdentityDraft(draft);
     };
 
     const saveIdentityDraft = async () => {
@@ -641,31 +659,35 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         setSavingIdentity(true);
         setIdentityError('');
         try {
-            // Pelanggan yang sudah dikenal dari nomor telepon dipakai ulang.
-            let customer = liveCustomers.find((c) => (c?.phone || '').replace(/\D/g, '').slice(-9) === identityDraft.phone.replace(/\D/g, '').slice(-9));
-            if (!customer) {
-                const response = await axios.post(route('customers.storeAjax'), {
+            const extraCustomer = identityDraft.customer || {};
+            const wilayah = await resolveSdmsWilayah(extraCustomer);
+            const editedFields = ['name', 'phone', 'brand', 'model']
+                .filter((field) => identityDraft[field].trim() !== (identityDraft.original?.[field] || '').trim());
+            const response = await axios.post(route('service-orders.save-identity'), {
+                customer: {
                     name: identityDraft.name.trim(),
                     phone: identityDraft.phone.trim(),
-                });
-                customer = normalizeSavedCustomer(response.data.customer ?? response.data.data);
-                if (!customer) throw new Error('Respons simpan pelanggan tidak berisi data pelanggan.');
-            }
-            let vehicle = liveVehicles.find((v) => (v?.plate_number || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase() === identityDraft.plate_number);
-            if (!vehicle) {
-                const response = await axios.post(route('vehicles.store'), {
-                    customer_id: customer.id,
+                    email: extraCustomer.email || null,
+                    address: wilayah.address || null,
+                    city: wilayah.city || null,
+                    birth_date: extraCustomer.birth_date || null,
+                    identity_number: extraCustomer.identity_number || null,
+                },
+                vehicle: {
                     plate_number: identityDraft.plate_number,
                     brand: identityDraft.brand.trim(),
                     model: identityDraft.model.trim(),
-                }, { headers: { Accept: 'application/json' } });
-                // Endpoint kendaraan membalas { success, message, data }.
-                vehicle = normalizeSavedVehicle(response.data.data ?? response.data.vehicle, customer);
-                if (!vehicle) throw new Error('Respons simpan kendaraan tidak berisi data kendaraan.');
-            } else {
-                vehicle = normalizeSavedVehicle(vehicle, customer);
-            }
-            customer = normalizeSavedCustomer(customer, [vehicle]);
+                    year: identityDraft.vehicle?.year || null,
+                    color: identityDraft.vehicle?.color || null,
+                    chassis_number: identityDraft.vehicle?.chassis_number || null,
+                    engine_number: identityDraft.vehicle?.engine_number || null,
+                    type_label: identityDraft.vehicle?.type_label || identityDraft.model.trim(),
+                },
+                edited_fields: editedFields,
+            });
+            const customer = normalizeSavedCustomer(response.data.data?.customer);
+            const vehicle = normalizeSavedVehicle(response.data.data?.vehicle, customer);
+            if (!customer || !vehicle) throw new Error('Respons simpan data lokal tidak lengkap.');
             setLiveVehicles((prev) => {
                 const clean = prev.filter((v) => v?.id);
                 return clean.some((v) => Number(v.id) === Number(vehicle.id))
@@ -777,13 +799,18 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         setCustomerVehicles([]);
         setIdentitySource(null);
         setIdentityDraft(null);
+        setCandidatePrevKm(null);
         setManualOpen(false);
         setSearchKey((key) => key + 1);
     };
 
-    // Kartu katalog jasa: klik menambah item jasa; klik lagi menambah
-    // jasa yang sama sebagai item berikutnya, sesuai kontrak payload.
+    // Kartu katalog jasa: satu jenis jasa hanya satu kali dalam satu
+    // order, qty jasa tidak pernah lebih dari 1.
     const handleCatalogAddService = (service) => {
+        if (data.items.some((item) => parseInt(item.service_id) === service.id)) {
+            toast.error(`${service.title} sudah ada di pesanan. Satu jenis jasa hanya bisa ditambahkan satu kali.`);
+            return;
+        }
         const nextIndex = data.items.length;
         setData('items', [...data.items, {
             service_id: service.id,
@@ -1096,6 +1123,20 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                 />
                                             </div>
                                         ))}
+                                        {(() => {
+                                            const extras = [
+                                                identityDraft.customer?.address,
+                                                identityDraft.customer?.email,
+                                                identityDraft.vehicle?.chassis_number ? `Rangka ${identityDraft.vehicle.chassis_number}` : null,
+                                                identityDraft.vehicle?.engine_number ? `Mesin ${identityDraft.vehicle.engine_number}` : null,
+                                                [identityDraft.vehicle?.year, identityDraft.vehicle?.color].filter(Boolean).join(' ') || null,
+                                            ].filter(Boolean);
+                                            return extras.length ? (
+                                                <p className="text-xs leading-relaxed text-warning-800 dark:text-warning-200">
+                                                    Ikut disimpan lokal: {extras.join(' · ')}. Field lokal yang sudah terisi tidak ditimpa.
+                                                </p>
+                                            ) : null;
+                                        })()}
                                         {identityError && (
                                             <p role="alert" className="text-xs font-medium text-danger-700 dark:text-danger-300">{identityError}</p>
                                         )}
@@ -1139,7 +1180,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         vehicles={customerVehicles.length > 0 ? customerVehicles : liveVehicles}
                                         customers={liveCustomers}
                                         selected={data.vehicle_id ? (customerVehicles.length > 0 ? customerVehicles : liveVehicles).find(v => v?.id && Number(v.id) === Number(data.vehicle_id)) : null}
-                                        onSelect={handleVehicleChange}
+                                        onSelect={(vehicleId) => { setCandidatePrevKm(null); handleVehicleChange(vehicleId); }}
                                         onClear={() => setData('vehicle_id', '')}
                                         onViewDetails={handleViewVehicleDetails}
                                         onVehicleAdded={handleVehicleCreated}
@@ -1236,10 +1277,10 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     className={`h-10 w-full rounded-lg border bg-white px-3 text-sm tabular-nums focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:bg-slate-900 dark:disabled:bg-slate-950 ${odometerTooLow || errors?.odometer_km ? 'border-danger-400 focus:border-danger-500 focus:ring-danger-500/25 dark:border-danger-700' : 'border-slate-200 focus:border-primary-500 focus:ring-primary-500/25 dark:border-slate-700'}`}
                                 />
                                 <p id="service-order-odometer-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                                    {!data.vehicle_id
+                                    {!data.vehicle_id && prevKm == null
                                         ? 'Odometer diisi sesudah kendaraan terpilih.'
                                         : prevKm != null
-                                          ? `Kilometer sebelumnya: ${Number(prevKm).toLocaleString('id-ID')} km`
+                                          ? `Kilometer sebelumnya: ${Number(prevKm).toLocaleString('id-ID')} km. ${data.vehicle_id ? 'Isi kilometer saat ini dari odometer motor.' : 'Simpan data lokal dulu, lalu isi kilometer saat ini.'}`
                                           : 'Belum ada catatan kilometer sebelumnya.'}
                                 </p>
                                 {odometerTooLow && (
@@ -1468,14 +1509,14 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         const lowStock = !isService && stock > 0 && entry.minimal_stock != null && stock <= Number(entry.minimal_stock);
                                         const selectedCount = isService ? selectedServiceCount(entry.id) : selectedPartQty(entry.id);
                                         const isSelected = selectedCount > 0;
-                                        const disabled = outOfStock || (!isService && data.items.length === 0);
+                                        const disabled = outOfStock || (!isService && data.items.length === 0) || (isService && isSelected);
                                         const entryName = isService ? entry.title : entry.name;
                                         return (
                                             <button
                                                 key={entry.id}
                                                 type="button"
                                                 disabled={disabled}
-                                                aria-label={`${entryName}${isSelected ? `, sudah ${selectedCount} di pesanan` : ''}${disabled && !isService && data.items.length === 0 ? ', pilih jasa terlebih dahulu' : ''}`}
+                                                aria-label={`${entryName}${isSelected ? (isService ? ', sudah di pesanan, satu jenis jasa hanya satu kali' : `, sudah ${selectedCount} di pesanan`) : ''}${disabled && !isService && data.items.length === 0 ? ', pilih jasa terlebih dahulu' : ''}`}
                                                 onClick={() => (isService ? handleCatalogAddService(entry) : handleCatalogAddPart(entry))}
                                                 className={`min-h-10 rounded-lg border p-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 ${isSelected ? 'border-primary-300 bg-primary-50 hover:border-primary-400 dark:border-primary-700 dark:bg-primary-950/40 dark:hover:border-primary-600' : 'border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700 dark:hover:bg-slate-900'}`}
                                             >
@@ -1505,7 +1546,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                     <span className="flex flex-wrap items-center gap-1.5">
                                                         {isSelected && (
                                                             <span className="text-[11px] font-medium text-primary-700 dark:text-primary-300">
-                                                                Di pesanan {isService ? `${selectedCount} kali` : `x${selectedCount}`}
+                                                                {isService ? 'Sudah di pesanan' : `Di pesanan x${selectedCount}`}
                                                             </span>
                                                         )}
                                                         {entry.compatibility && entry.compatibility !== 'unknown' && (
