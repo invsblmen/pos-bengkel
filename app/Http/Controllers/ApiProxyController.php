@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Log;
 
 class ApiProxyController extends Controller
@@ -130,10 +131,21 @@ class ApiProxyController extends Controller
 
         try {
             $response = Http::withHeaders($forwardHeaders)
+                ->connectTimeout(max(1, (int) config('services.sdms.connect_timeout_seconds', 3)))
+                ->timeout(max(1, (int) config('services.sdms.timeout_seconds', 15)))
                 ->send($request->method(), $targetUrl, $options);
-        } catch (\Exception $e) {
+        } catch (ConnectionException $e) {
+            Log::warning('ApiProxy - SDMS tidak terjangkau atau lambat', ['target' => $targetUrl]);
+            return response()->json([
+                'success' => false,
+                'message' => 'SDMS tidak terjangkau atau terlalu lambat. Lanjut dengan data lokal atau isi manual.',
+            ], 504);
+        } catch (\Throwable $e) {
             Log::error('ApiProxy - request exception', ['error' => $e->getMessage(), 'target' => $targetUrl]);
-            return response()->json(['message' => 'Proxy request failed', 'error' => $e->getMessage()], 502);
+            return response()->json([
+                'success' => false,
+                'message' => 'Permintaan ke SDMS gagal. Lanjut dengan data lokal atau isi manual.',
+            ], 502);
         }
 
         $body = $response->body();

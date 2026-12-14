@@ -4,6 +4,7 @@ namespace Tests\Feature\SDMS;
 
 use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use App\Models\User;
 use Spatie\Permission\Models\Permission;
@@ -58,6 +59,31 @@ class PkbWizardProxyAllowlistTest extends TestCase
             return str_starts_with($request->url(), 'https://sdms.example.test:22000/api/lov/color')
                 && str_contains($request->url(), 'idVehicleType=FD1');
         });
+    }
+
+    public function test_sdms_timeout_returns_controlled_504_not_fatal()
+    {
+        Http::fake(function () {
+            throw new ConnectionException('cURL error 28: Operation timed out');
+        });
+
+        $this->actingAs($this->userWithPkbPermission());
+
+        $this->getJson('/api/docs-proxy/reception/vehicleidentification?page=1&size=5')
+            ->assertStatus(504)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'SDMS tidak terjangkau atau terlalu lambat. Lanjut dengan data lokal atau isi manual.');
+    }
+
+    public function test_sdms_timeout_config_is_below_php_and_frontend_limits()
+    {
+        // SDMS memang lambat: 15 detik di server, frontend menunggu 20 detik.
+        $this->assertSame(15, (int) config('services.sdms.timeout_seconds'));
+        $this->assertLessThan(30, (int) config('services.sdms.timeout_seconds'));
+        $this->assertLessThan(
+            (int) config('services.sdms.timeout_seconds'),
+            (int) config('services.sdms.connect_timeout_seconds') + 1
+        );
     }
 
     public function test_loyalty_check_tier_is_forwarded_with_phone_number()

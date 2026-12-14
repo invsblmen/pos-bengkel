@@ -56,9 +56,11 @@ class SDMSAuthController extends Controller
         $url = rtrim($target, '/') . '/api/authenticate';
 
         try {
-            $response = Http::post($url, $data);
+            $response = Http::connectTimeout(max(1, (int) config('services.sdms.connect_timeout_seconds', 3)))
+                ->timeout(max(1, (int) config('services.sdms.timeout_seconds', 15)))
+                ->post($url, $data);
         } catch (\Exception $e) {
-            return back()->withErrors(['global' => 'Request to SDMS API failed: ' . $e->getMessage()]);
+            return back()->withErrors(['global' => 'SDMS tidak terjangkau atau terlalu lambat. Coba lagi nanti, operasional lokal tetap bisa jalan.']);
         }
 
         if ($response->successful()) {

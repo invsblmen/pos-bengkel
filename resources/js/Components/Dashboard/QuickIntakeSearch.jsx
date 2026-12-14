@@ -11,9 +11,14 @@ import { compactPlate, formatPlate } from "@/Utils/plate";
 // SDMS dari sini, dan kegagalan SDMS tidak pernah memblokir isi manual.
 
 const LOCAL_SEARCH_ROUTE = "service-orders.local-search";
-const SEARCH_TIMEOUT_MS = 8000;
+const LOCAL_SEARCH_TIMEOUT_MS = 8000;
+// SDMS memang lambat: server menunggu sampai 15 detik, frontend memberi
+// ruang 20 detik termasuk pengambilan pemilik, tetap di bawah batas PHP.
+// Hasil lokal tampil duluan tanpa menunggu batas ini.
+const SDMS_SEARCH_TIMEOUT_MS = 20000;
 const DEBOUNCE_MS = 450;
 const MAX_RESULTS_PER_SOURCE = 5;
+const MAX_OWNER_LOOKUPS = 3;
 
 const phoneDigits = (value) => {
     const digits = String(value || "").replace(/\D/g, "");
@@ -211,21 +216,23 @@ const parseLovIdByNik = (payload) => {
 // Melengkapi nama/telepon pemilik dari customertab1. Hasil pencarian
 // nomor polisi kadang tidak membawa idcustomer, jadi NIK dipakai sebagai
 // cadangan lewat LOV/nik, pola yang sama dengan wizard PKB.
-const fetchSdmsOwner = async ({ idCustomer, nik }, signal) => {
+const fetchSdmsOwner = async ({ idCustomer, nik }, signal, deadline) => {
+    const remaining = () => Math.max(0, deadline - Date.now());
     let resolvedId = idCustomer;
     if (!resolvedId && nik) {
+        if (remaining() <= 0) return null;
         const nikResponse = await axios.get("/api/docs-proxy/LOV/nik", {
             params: { nik },
             signal,
-            timeout: SEARCH_TIMEOUT_MS,
+            timeout: remaining(),
         });
         resolvedId = parseLovIdByNik(nikResponse.data);
     }
-    if (!resolvedId) return null;
+    if (!resolvedId || remaining() <= 0) return null;
     const response = await axios.get("/api/docs-proxy/reception/customertab1", {
         params: { idCustomer: resolvedId },
         signal,
-        timeout: SEARCH_TIMEOUT_MS,
+        timeout: remaining(),
     });
     return parseSdmsCustomerDetail(response.data);
 };
@@ -417,7 +424,7 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
             const response = await axios.get(url, {
                 params: { q: trimmed },
                 signal,
-                timeout: SEARCH_TIMEOUT_MS,
+                timeout: LOCAL_SEARCH_TIMEOUT_MS,
             });
             if (response.data?.success === false) throw new Error("local-search-failed");
             return extractLocalList(response.data)
@@ -425,6 +432,8 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                 .map(normalizeLocalCandidate);
         };
 
+        const sdmsDeadline = Date.now() + SDMS_SEARCH_TIMEOUT_MS;
+        const remainingSdms = () => Math.max(1, sdmsDeadline - Date.now());
         const searchSdms = async () => {
             if (kind === "phone") {
                 return { results: [], note: "Pencarian SDMS untuk nomor telepon belum tersedia, hasil di atas hanya dari data lokal." };
@@ -441,34 +450,44 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                         }),
                     },
                     signal,
-                    timeout: SEARCH_TIMEOUT_MS,
+                    timeout: remainingSdms(),
                 });
                 const vehicles = parseSdmsVehicles(response.data).slice(0, MAX_RESULTS_PER_SOURCE);
-                const owners = await Promise.allSettled(vehicles.map((vehicle) => fetchSdmsOwner(vehicle, signal)));
+                const owners = await Promise.allSettled(
+                    vehicles.slice(0, MAX_OWNER_LOOKUPS).map((vehicle) => fetchSdmsOwner(vehicle, signal, sdmsDeadline)),
+                );
                 return {
                     results: vehicles.map((vehicle, index) =>
-                        sdmsVehicleCandidate(vehicle, owners[index].status === "fulfilled" ? owners[index].value : null, index)),
+                        sdmsVehicleCandidate(vehicle, owners[index]?.status === "fulfilled" ? owners[index].value : null, index)),
                     note: "",
                 };
             }
             const response = await axios.get("/api/docs-proxy/LOV/customername", {
                 params: { name: trimmed },
                 signal,
-                timeout: SEARCH_TIMEOUT_MS,
+                timeout: remainingSdms(),
             });
             const customers = parseSdmsCustomerNames(response.data).slice(0, MAX_RESULTS_PER_SOURCE);
             const owners = await Promise.allSettled(
-                customers.map((customer) => fetchSdmsOwner({ idCustomer: customer.idCustomer }, signal)),
+                customers.slice(0, MAX_OWNER_LOOKUPS).map((customer) => fetchSdmsOwner({ idCustomer: customer.idCustomer }, signal, sdmsDeadline)),
             );
             return {
                 results: customers.map((customer, index) =>
-                    sdmsCustomerCandidate(customer, owners[index].status === "fulfilled" ? owners[index].value : null, index)),
+                    sdmsCustomerCandidate(customer, owners[index]?.status === "fulfilled" ? owners[index].value : null, index)),
                 note: "",
             };
         };
 
+        // Hasil lokal tampil begitu tiba, tidak menunggu SDMS yang lambat.
+        const localPromise = searchLocal();
+        localPromise.then((localResults) => {
+            if (seq !== seqRef.current) return;
+            setResults((prev) => withDifferences(localResults, prev.sdms));
+            setSearched(true);
+        }, () => {});
+
         const [localOutcome, sdmsOutcome] = await Promise.allSettled([
-            searchLocal(),
+            localPromise,
             canSearchSdms ? searchSdms() : Promise.resolve({ results: [], note: "" }),
         ]);
         if (seq !== seqRef.current) return;
@@ -480,7 +499,7 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
             setLocalError("Pencarian data lokal belum bisa dipakai, lanjut isi manual di bawah.");
         }
         if (sdmsOutcome.status === "rejected" && !axios.isCancel(sdmsOutcome.reason)) {
-            setSdmsNote("SDMS tidak terjangkau, lanjut dengan data lokal atau isi manual.");
+            setSdmsNote("SDMS tidak terjangkau atau terlalu lambat, lanjut dengan data lokal atau isi manual.");
         } else if (sdmsOutcome.status === "fulfilled" && sdmsOutcome.value.note) {
             setSdmsNote(sdmsOutcome.value.note);
         }

@@ -30,6 +30,12 @@ return [
 
     'sdms' => [
         'base_url' => env('SDMS_API_BASE', 'https://sdmsdealer-h23.mpm-motor.com:22000'),
+        // Server SDMS memang lambat, jadi batasnya 15 detik: cukup untuk
+        // jawaban normal, tetap di bawah batas PHP 30 detik dan batas
+        // frontend pencarian 20 detik, agar SDMS yang menggantung membalas
+        // error terkendali, bukan fatal Maximum execution time.
+        'connect_timeout_seconds' => (int) env('SDMS_CONNECT_TIMEOUT_SECONDS', 3),
+        'timeout_seconds' => (int) env('SDMS_TIMEOUT_SECONDS', 15),
         // Identitas dealer untuk request checkQrCode SDMS (mengikuti
         // koleksi Postman project). Bisa dioverride lewat .env bila
         // dealer/lokasi berubah.
