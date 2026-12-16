@@ -4,159 +4,70 @@ import {
     IconAlertTriangle,
     IconArrowRight,
     IconCalendarEvent,
-    IconCash,
     IconChartBar,
     IconClock,
     IconCoin,
     IconPackage,
-    IconReceipt,
-    IconShoppingCart,
     IconTool,
     IconUser,
-    IconWallet,
 } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import { toDisplayDateLong, toDisplayDateTime, toDisplayTime } from "@/Utils/datetime";
 
-// Number ticker Velora: nilai akhir selalu persis data server dan
-// reduced-motion langsung menampilkan nilai final.
-function AnimatedNumber({ value, format = "number" }) {
-    const target = Number(value) || 0;
-    const nodeRef = useRef(null);
-    const currentRef = useRef(0);
-    const render = (number) =>
-        format === "currency" ? formatCurrency(number) : formatNumber(number);
+// Strip Perlu Tindakan: padat, titik status hanya bila ada isi,
+// nilai nol meredup agar yang mendesak yang menonjol.
+const queueTones = {
+    warning: "bg-warning-500",
+    primary: "bg-primary-500",
+    accent: "bg-accent-500",
+    slate: "bg-slate-400 dark:bg-slate-500",
+};
 
-    useEffect(() => {
-        const node = nodeRef.current;
-        if (!node) return undefined;
-
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            currentRef.current = target;
-            node.textContent = render(target);
-            return undefined;
-        }
-
-        const from = currentRef.current;
-        if (from === target) {
-            node.textContent = render(target);
-            return undefined;
-        }
-
-        let frame;
-        const startedAt = performance.now();
-        const duration = 600;
-        const tick = (now) => {
-            const progress = Math.min((now - startedAt) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            const next = from + (target - from) * eased;
-            currentRef.current = next;
-            node.textContent = render(next);
-            if (progress < 1) frame = requestAnimationFrame(tick);
-        };
-
-        frame = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(frame);
-        // render stabil untuk format yang sama.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [target, format]);
-
-    return (
-        <>
-            <span ref={nodeRef} aria-hidden="true">
-                {render(0)}
-            </span>
-            <span className="sr-only">{render(target)}</span>
-        </>
-    );
-}
-
-function MetricCard({
-    title,
-    value,
-    subtitle,
-    detail,
-    icon: Icon,
-    href,
-    featured = false,
-    format = "number",
-    index = 0,
-}) {
-    const spotFrame = useRef(null);
-
-    const handleSpotlight = (event) => {
-        if (!featured) return;
-        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-
-        const element = event.currentTarget;
-        const { clientX, clientY } = event;
-        if (spotFrame.current) return;
-
-        spotFrame.current = requestAnimationFrame(() => {
-            spotFrame.current = null;
-            const rect = element.getBoundingClientRect();
-            element.style.setProperty("--velora-spot-x", `${clientX - rect.left}px`);
-            element.style.setProperty("--velora-spot-y", `${clientY - rect.top}px`);
-        });
-    };
-
+function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
+    const count = Number(value) || 0;
     const content = (
         <>
-            <div className="relative flex items-start justify-between gap-3">
-                <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                    {title}
+            <span className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+                    {count > 0 && (
+                        <span
+                            aria-hidden="true"
+                            className={`h-2 w-2 flex-none rounded-full ${queueTones[tone]}`}
+                        />
+                    )}
+                    <span className="truncate">{title}</span>
                 </span>
-                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-                    <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
-                </span>
-            </div>
-            <p
-                className={`relative mt-3 text-3xl font-semibold tracking-tight tabular-nums ${
-                    featured ? "velora-gradient-text" : "text-slate-900 dark:text-slate-50"
+                {href && (
+                    <IconArrowRight
+                        size={16}
+                        aria-hidden="true"
+                        className="flex-none text-slate-400"
+                    />
+                )}
+            </span>
+            <span
+                className={`mt-2 block text-2xl font-semibold tracking-tight tabular-nums ${
+                    count > 0
+                        ? "text-slate-900 dark:text-slate-50"
+                        : "text-slate-400 dark:text-slate-500"
                 }`}
             >
-                <AnimatedNumber value={value} format={format} />
-            </p>
-            <p className="relative mt-2 text-sm text-slate-500 dark:text-slate-400">
+                {formatNumber(count)}
+            </span>
+            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
                 {subtitle}
-            </p>
-            {detail && (
-                <p className="relative mt-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                    {detail}
-                </p>
-            )}
-            {href && (
-                <span className="relative mt-4 inline-flex min-h-10 items-center gap-1 text-sm font-medium text-primary-700 dark:text-primary-300">
-                    Buka daftar
-                    <IconArrowRight size={16} aria-hidden="true" />
-                </span>
-            )}
+                {detail ? ` · ${detail}` : ""}
+            </span>
         </>
     );
-
-    const className = `velora-rise velora-card-hover relative block min-h-40 overflow-hidden rounded-xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50 ${
-        featured ? "velora-border-beam velora-spotlight" : ""
-    } ${href ? "transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:border-slate-700" : ""}`;
-
-    if (!href) {
-        return (
-            <div
-                onMouseMove={handleSpotlight}
-                style={{ "--velora-delay": `${index * 70}ms` }}
-                className={className}
-            >
-                {content}
-            </div>
-        );
-    }
-
+    const className =
+        "block rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900";
+    if (!href) return <div className={className}>{content}</div>;
     return (
         <Link
             href={href}
-            onMouseMove={handleSpotlight}
-            style={{ "--velora-delay": `${index * 70}ms` }}
-            className={className}
-            aria-label={`${title}: ${format === "currency" ? formatCurrency(value) : formatNumber(value)}. ${subtitle}`}
+            className={`${className} transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:border-slate-700`}
+            aria-label={`${title}: ${formatNumber(count)}. ${subtitle}`}
         >
             {content}
         </Link>
@@ -192,6 +103,70 @@ function EmptyState({ title, description }) {
             <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
                 {description}
             </p>
+        </div>
+    );
+}
+
+// Satu kartu keuangan berkelompok: label kiri, nilai tabular kanan,
+// baris tetap tautan bila pengguna berhak membuka tujuannya.
+function FinanceRow({ label, hint, value, format = "currency", href, strong = false }) {
+    const content = (
+        <>
+            <span className="min-w-0">
+                <span
+                    className={`block truncate text-sm ${
+                        strong
+                            ? "font-semibold text-slate-900 dark:text-slate-50"
+                            : "text-slate-700 dark:text-slate-200"
+                    }`}
+                >
+                    {label}
+                </span>
+                {hint && (
+                    <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                        {hint}
+                    </span>
+                )}
+            </span>
+            <span
+                className={`flex flex-none items-center gap-1 tabular-nums ${
+                    strong
+                        ? "velora-gradient-text text-lg font-semibold tracking-tight"
+                        : "text-sm font-medium text-slate-900 dark:text-slate-50"
+                }`}
+            >
+                {format === "currency" ? formatCurrency(value) : formatNumber(value)}
+                {href && (
+                    <IconArrowRight size={14} aria-hidden="true" className="text-slate-400" />
+                )}
+            </span>
+        </>
+    );
+    const className = "flex min-h-11 items-center justify-between gap-4 px-2 py-2";
+    if (!href) return <div className={className}>{content}</div>;
+    return (
+        <Link
+            href={href}
+            className={`${className} rounded-lg transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60`}
+        >
+            {content}
+        </Link>
+    );
+}
+
+function FinanceGroup({ title, rows }) {
+    const visible = rows.filter((row) => row.value !== undefined && row.value !== null);
+    if (!visible.length) return null;
+    return (
+        <div>
+            <h3 className="px-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                {title}
+            </h3>
+            <div className="mt-1 divide-y divide-slate-100 dark:divide-slate-800/70">
+                {visible.map((row) => (
+                    <FinanceRow key={row.label} {...row} />
+                ))}
+            </div>
         </div>
     );
 }
@@ -240,7 +215,6 @@ function StatusBadge({ status }) {
         className:
             "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200",
     };
-
     return (
         <span
             className={`inline-flex flex-none items-center rounded-md border px-2 py-1 text-xs font-semibold ${meta.className}`}
@@ -250,16 +224,33 @@ function StatusBadge({ status }) {
     );
 }
 
+// Umur tunggu relatif agar kasir tidak menghitung tanggal sendiri.
+// Mendesak: menunggu lebih dari 2 jam, atau status apa pun lewat sehari.
+function waitingAge(since, status) {
+    const started = new Date(since).getTime();
+    if (Number.isNaN(started)) return { label: null, urgent: false };
+    const minutes = Math.max(0, Math.floor((Date.now() - started) / 60000));
+    const urgent = minutes >= 24 * 60 || (status === "pending" && minutes >= 120);
+    if (minutes < 1) return { label: "baru saja", urgent };
+    if (minutes < 60) return { label: `${minutes} mnt`, urgent };
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) {
+        const rest = minutes % 60;
+        return { label: rest ? `${hours} jam ${rest} mnt` : `${hours} jam`, urgent };
+    }
+    const days = Math.floor(hours / 24);
+    return { label: days === 1 ? "sejak kemarin" : `${days} hari`, urgent };
+}
+
 export default function Dashboard({ revenueTrend, workshop = {}, finance: financeProp }) {
     const { auth } = usePage().props;
-    const can = (permission) =>
-        Boolean(auth?.super || auth?.permissions?.[permission]);
+    const can = (permission) => Boolean(auth?.super || auth?.permissions?.[permission]);
     const canSeeManagerial = can("reports-access");
 
     const chartRef = useRef(null);
     const chartInstance = useRef(null);
     const chartData = useMemo(() => revenueTrend ?? [], [revenueTrend]);
-    // Kartu keuangan terperinci hanya tampil bila backend mengirimnya
+    // Nilai keuangan hanya tampil bila backend mengirimnya
     // (props lama/baru ditoleransi, angka tidak dikarang).
     const finance = financeProp ?? workshop?.finance ?? {};
     const financeValue = (...keys) => {
@@ -269,13 +260,6 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
         }
         return undefined;
     };
-    const extraFinanceCards = [
-        { title: "Penerimaan Non-Tunai Hari Ini", value: financeValue("penerimaanNonTunaiHariIni", "nonCashReceivedToday", "non_cash_received_today"), subtitle: "QRIS, transfer, EDC termasuk DP", icon: IconWallet },
-        { title: "Saldo Laci Fisik", value: financeValue("saldoLaciFisik", "drawerBalance", "cashDrawerBalance"), subtitle: "Uang tunai di laci dari jumlah tiap pecahan", icon: IconCash, href: can("cash-management-access") ? route("cash-management.index") : undefined },
-        { title: "Uang Muka", value: financeValue("uangMukaAmount", "downPayments", "down_payment"), subtitle: "DP tercatat terpisah dari pendapatan", icon: IconCoin },
-        { title: "Utang Supplier", value: financeValue("utangSupplierAmount", "supplierDebt", "supplier_debt"), subtitle: "Pembelian belum lunas ke supplier", icon: IconPackage },
-        { title: "Laba Hari Ini", value: financeValue("profitToday", "profit_today", "todayProfit"), subtitle: "Laba FIFO transaksi selesai/diserahkan", icon: IconChartBar },
-    ].filter((card) => card.value !== undefined);
     const priorityQueue = workshop?.priorityQueue ?? [];
     const todayAppointments = workshop?.todayAppointments ?? [];
     const urgentLowStockParts = workshop?.urgentLowStockParts ?? [];
@@ -283,24 +267,20 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
 
     useEffect(() => {
         if (!chartRef.current || !chartData.length) return undefined;
-
         if (chartInstance.current) {
             chartInstance.current.destroy();
             chartInstance.current = null;
         }
-
         const labels = chartData.map((item) => item.label);
         const totals = chartData.map((item) => item.total);
         const context = chartRef.current.getContext("2d");
+        // Warna garis = token primary-500 (#6366f1 di tailwind.config.js).
         const gradient = context.createLinearGradient(0, 0, 0, 200);
         gradient.addColorStop(0, "rgba(99, 102, 241, 0.3)");
         gradient.addColorStop(1, "rgba(99, 102, 241, 0.01)");
-
         let cancelled = false;
-
         import("chart.js/auto").then(({ default: Chart }) => {
             if (cancelled || !chartRef.current) return;
-
             chartInstance.current = new Chart(chartRef.current, {
                 type: "line",
                 data: {
@@ -357,10 +337,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                 color: "#71717a",
                                 font: { size: 11 },
                             },
-                            grid: {
-                                color: "rgba(113, 113, 122, 0.14)",
-                                drawBorder: false,
-                            },
+                            grid: { color: "rgba(113, 113, 122, 0.14)", drawBorder: false },
                             border: { display: false },
                         },
                         x: {
@@ -377,7 +354,6 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                 },
             });
         });
-
         return () => {
             cancelled = true;
             chartInstance.current?.destroy();
@@ -390,16 +366,97 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
     const secondaryButtonClass =
         "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
 
+    const financeGroups = [
+        {
+            title: "Pendapatan",
+            rows: [
+                {
+                    label: "Pendapatan Hari Ini",
+                    hint: "Service selesai + part diserahkan, bukan uang diterima",
+                    value: workshop.todayRevenue,
+                    strong: true,
+                    href:
+                        canSeeManagerial && today
+                            ? route("reports.overall.index", { start_date: today, end_date: today })
+                            : undefined,
+                },
+                { label: "Service", value: workshop.todayServiceRevenue },
+                { label: "Sparepart", value: workshop.todayPartRevenue },
+                {
+                    label: "Order Selesai Hari Ini",
+                    value: workshop.completedOrdersToday,
+                    format: "number",
+                    href: can("service-orders-access")
+                        ? route("service-orders.index", { status: "completed" })
+                        : undefined,
+                },
+                {
+                    label: "Laba Hari Ini",
+                    hint: "Laba FIFO transaksi selesai/diserahkan",
+                    value: financeValue("profitToday", "profit_today", "todayProfit"),
+                },
+            ],
+        },
+        {
+            title: "Penerimaan",
+            rows: [
+                {
+                    label: "Tunai",
+                    hint: "Cash masuk laci hari ini, termasuk DP",
+                    value:
+                        financeValue("penerimaanTunaiHariIni", "cashReceivedToday", "cash_received_today") ??
+                        workshop.cashInToday,
+                    href: can("cash-management-access") ? route("cash-management.index") : undefined,
+                },
+                {
+                    label: "Non-Tunai",
+                    hint: "QRIS, transfer, EDC termasuk DP",
+                    value: financeValue("penerimaanNonTunaiHariIni", "nonCashReceivedToday", "non_cash_received_today"),
+                },
+                {
+                    label: "Kembalian",
+                    hint: "Tercatat terpisah dari penerimaan",
+                    value: financeValue("kembalianHariIni"),
+                },
+            ],
+        },
+        {
+            title: "Laci & Kewajiban",
+            rows: [
+                {
+                    label: "Saldo Laci Fisik",
+                    hint: "Uang tunai di laci dari jumlah tiap pecahan",
+                    value: financeValue("saldoLaciFisik", "drawerBalance", "cashDrawerBalance"),
+                    href: can("cash-management-access") ? route("cash-management.index") : undefined,
+                },
+                {
+                    label: "Tertunggak",
+                    hint: `${formatNumber(workshop.outstandingCount)} order siap/selesai belum lunas, di luar uang muka`,
+                    value: workshop.outstandingAmount,
+                    href: canSeeManagerial ? route("reports.outstanding-payments.index") : undefined,
+                },
+                {
+                    label: "Uang Muka",
+                    hint: "DP tercatat terpisah dari pendapatan",
+                    value: financeValue("uangMukaAmount", "downPayments", "down_payment"),
+                },
+                {
+                    label: "Utang Supplier",
+                    hint: "Pembelian belum lunas ke supplier",
+                    value: financeValue("utangSupplierAmount", "supplierDebt", "supplier_debt"),
+                },
+            ],
+        },
+    ];
+
     return (
         <>
             <Head title="Dashboard" />
-
             <div className="relative isolate flex flex-col gap-6">
                 <div
                     aria-hidden="true"
                     className="velora-aurora-header absolute -inset-x-4 -top-6 -z-10 h-80 md:-inset-x-6 lg:-inset-x-8"
                 />
-
                 <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
@@ -418,7 +475,6 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                 ` · ${formatNumber(workshop.waitingStockSales)} penjualan menunggu stok`}
                         </p>
                     </div>
-
                     <div className="flex flex-wrap items-center gap-2">
                         {can("service-orders-create") && (
                             <Link href={route("service-orders.create")} className={primaryButtonClass}>
@@ -427,10 +483,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             </Link>
                         )}
                         {can("service-orders-create") && (
-                            <Link
-                                href={route("service-orders.quick-intake.create")}
-                                className={secondaryButtonClass}
-                            >
+                            <Link href={route("service-orders.quick-intake.create")} className={secondaryButtonClass}>
                                 <IconClock size={18} aria-hidden="true" />
                                 Penerimaan Cepat
                             </Link>
@@ -445,159 +498,52 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                 </header>
 
                 <section aria-labelledby="dashboard-queue-title">
-                    <div className="mb-3">
-                        <h2
-                            id="dashboard-queue-title"
-                            className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50"
-                        >
-                            Perlu Tindakan
-                        </h2>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Klik kartu untuk membuka daftar yang sudah tersaring.
-                        </p>
-                    </div>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <MetricCard
+                    <h2
+                        id="dashboard-queue-title"
+                        className="mb-3 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+                    >
+                        Perlu Tindakan
+                    </h2>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <QueueTile
                             title="Order Menunggu"
                             value={workshop.pendingOrders}
                             subtitle="Belum mulai dikerjakan"
-                            icon={IconClock}
-                            index={0}
-                            href={
-                                can("service-orders-access")
-                                    ? route("service-orders.index", { status: "pending" })
-                                    : undefined
-                            }
+                            tone="warning"
+                            href={can("service-orders-access") ? route("service-orders.index", { status: "pending" }) : undefined}
                         />
-                        <MetricCard
+                        <QueueTile
                             title="Sedang Dikerjakan"
                             value={workshop.inProgressOrders}
                             subtitle="Order Service sedang dikerjakan"
-                            icon={IconTool}
-                            index={1}
-                            href={
-                                can("service-orders-access")
-                                    ? route("service-orders.index", { status: "in_progress" })
-                                    : undefined
-                            }
+                            tone="primary"
+                            href={can("service-orders-access") ? route("service-orders.index", { status: "in_progress" }) : undefined}
                         />
-                        <MetricCard
+                        <QueueTile
                             title="Siap Diambil / Diingatkan"
                             value={workshop.readyPickupTotal ?? workshop.readyPickupSales}
-                            subtitle="Order Service dan penjualan part menunggu diambil"
+                            subtitle="Menunggu diambil pelanggan"
                             detail={
                                 workshop.readyPickupOrders !== undefined
-                                    ? `Order Service ${formatNumber(workshop.readyPickupOrders)} · Penjualan part ${formatNumber(workshop.readyPickupSales)}`
+                                    ? `Order ${formatNumber(workshop.readyPickupOrders)} · Part ${formatNumber(workshop.readyPickupSales)}`
                                     : undefined
                             }
-                            icon={IconShoppingCart}
-                            index={2}
+                            tone="accent"
                             href={
                                 can("service-orders-access")
-                                    ? route("service-orders.index", {
-                                          status: "ready_to_pickup",
-                                      })
+                                    ? route("service-orders.index", { status: "ready_to_pickup" })
                                     : can("part-sales-access")
-                                      ? route("part-sales.index", {
-                                            status: "ready_or_waiting_pickup",
-                                        })
+                                      ? route("part-sales.index", { status: "ready_or_waiting_pickup" })
                                       : undefined
                             }
                         />
-                        <MetricCard
+                        <QueueTile
                             title="Appointment Hari Ini"
                             value={workshop.appointmentsToday}
                             subtitle="Booking terjadwal atau terkonfirmasi"
-                            icon={IconCalendarEvent}
-                            index={3}
-                            href={
-                                can("appointments-access") && today
-                                    ? route("appointments.calendar", { date: today })
-                                    : undefined
-                            }
+                            tone="slate"
+                            href={can("appointments-access") && today ? route("appointments.calendar", { date: today }) : undefined}
                         />
-                    </div>
-                </section>
-
-                <section aria-labelledby="dashboard-finance-title">
-                    <div className="mb-3">
-                        <h2
-                            id="dashboard-finance-title"
-                            className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50"
-                        >
-                            Keuangan Hari Ini
-                        </h2>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Pendapatan memakai transaksi selesai/diserahkan. Penerimaan
-                            memakai tanggal terima per metode, termasuk DP, kembalian
-                            tercatat terpisah. Saldo laci fisik berbeda dari saldo buku.
-                        </p>
-                    </div>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <MetricCard
-                            title="Pendapatan Hari Ini"
-                            value={workshop.todayRevenue}
-                            format="currency"
-                            featured
-                            index={0}
-                            subtitle="Pendapatan service selesai + part diserahkan, bukan uang diterima"
-                            detail={`Service ${formatCurrency(workshop.todayServiceRevenue)} · Part ${formatCurrency(workshop.todayPartRevenue)}`}
-                            icon={IconCoin}
-                            href={
-                                canSeeManagerial && today
-                                    ? route("reports.overall.index", {
-                                          start_date: today,
-                                          end_date: today,
-                                      })
-                                    : undefined
-                            }
-                        />
-                        <MetricCard
-                            title="Selesai Hari Ini"
-                            value={workshop.completedOrdersToday}
-                            subtitle="Order Service selesai hari ini"
-                            icon={IconReceipt}
-                            index={1}
-                            href={
-                                can("service-orders-access")
-                                    ? route("service-orders.index", { status: "completed" })
-                                    : undefined
-                            }
-                        />
-                        <MetricCard
-                            title="Penerimaan Tunai Hari Ini"
-                            value={financeValue("penerimaanTunaiHariIni", "cashReceivedToday", "cash_received_today") ?? workshop.cashInToday}
-                            format="currency"
-                            subtitle="Cash masuk laci hari ini, termasuk DP; kembalian terpisah"
-                            icon={IconCash}
-                            index={2}
-                            href={can("cash-management-access") ? route("cash-management.index") : undefined}
-                        />
-                        <MetricCard
-                            title="Tertunggak"
-                            value={workshop.outstandingAmount}
-                            format="currency"
-                            subtitle={`${formatNumber(workshop.outstandingCount)} order siap/selesai belum lunas, di luar uang muka`}
-                            icon={IconWallet}
-                            index={3}
-                            href={
-                                canSeeManagerial
-                                    ? route("reports.outstanding-payments.index")
-                                    : undefined
-                            }
-                        />
-                        {extraFinanceCards.map((card, extraIndex) => (
-                            <MetricCard
-                                key={card.title}
-                                title={card.title}
-                                value={card.value}
-                                format="currency"
-                                subtitle={card.subtitle}
-                                icon={card.icon}
-                                index={4 + extraIndex}
-                                href={card.href}
-                            />
-                        ))}
                     </div>
                 </section>
 
@@ -616,6 +562,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                             : item.kind === "part_sale" && can("part-sales-show")
                                               ? route("part-sales.show", item.id)
                                               : null;
+                                    const age = waitingAge(item.since, item.status);
                                     const row = (
                                         <>
                                             <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-slate-100 text-xs font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -631,21 +578,23 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                                 <span className="mt-1 block truncate text-sm text-slate-600 dark:text-slate-300">
                                                     {item.customer} · {item.context}
                                                 </span>
-                                                <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
-                                                    {item.action_label} · sejak{" "}
-                                                    {toDisplayDateTime(item.since)}
+                                                <span
+                                                    className={`mt-1 block text-xs ${
+                                                        age.urgent
+                                                            ? "font-semibold text-warning-700 dark:text-warning-300"
+                                                            : "text-slate-500 dark:text-slate-400"
+                                                    }`}
+                                                    title={`Sejak ${toDisplayDateTime(item.since)}`}
+                                                >
+                                                    {item.action_label}
+                                                    {age.label ? ` · ${age.label}` : ""}
                                                 </span>
                                             </span>
                                             {href && (
-                                                <IconArrowRight
-                                                    size={18}
-                                                    className="flex-none text-slate-400"
-                                                    aria-hidden="true"
-                                                />
+                                                <IconArrowRight size={18} className="flex-none text-slate-400" aria-hidden="true" />
                                             )}
                                         </>
                                     );
-
                                     return (
                                         <li key={item.key}>
                                             {href ? (
@@ -656,9 +605,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                                     {row}
                                                 </Link>
                                             ) : (
-                                                <div className="flex min-h-16 items-center gap-3 px-2 py-3">
-                                                    {row}
-                                                </div>
+                                                <div className="flex min-h-16 items-center gap-3 px-2 py-3">{row}</div>
                                             )}
                                         </li>
                                     );
@@ -690,25 +637,45 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                     >
                         {todayAppointments.length ? (
                             <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-                                {todayAppointments.map((appointment) => (
-                                    <li
-                                        key={appointment.id}
-                                        className="flex min-h-16 items-center gap-3 px-2 py-3"
-                                    >
-                                        <span className="w-14 flex-none text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
-                                            {toDisplayTime(appointment.scheduled_at)}
-                                        </span>
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
-                                                {appointment.customer}
+                                {todayAppointments.map((appointment) => {
+                                    const href =
+                                        can("appointments-access") && today
+                                            ? route("appointments.calendar", { date: today })
+                                            : null;
+                                    const row = (
+                                        <>
+                                            <span className="w-14 flex-none text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                                {toDisplayTime(appointment.scheduled_at)}
                                             </span>
-                                            <span className="mt-1 block truncate text-sm text-slate-500 dark:text-slate-400">
-                                                {appointment.vehicle} · {appointment.mechanic}
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+                                                    {appointment.customer}
+                                                </span>
+                                                <span className="mt-1 block truncate text-sm text-slate-500 dark:text-slate-400">
+                                                    {appointment.vehicle} · {appointment.mechanic}
+                                                </span>
                                             </span>
-                                        </span>
-                                        <StatusBadge status={appointment.status} />
-                                    </li>
-                                ))}
+                                            <StatusBadge status={appointment.status} />
+                                            {href && (
+                                                <IconArrowRight size={18} className="flex-none text-slate-400" aria-hidden="true" />
+                                            )}
+                                        </>
+                                    );
+                                    return (
+                                        <li key={appointment.id}>
+                                            {href ? (
+                                                <Link
+                                                    href={href}
+                                                    className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
+                                                >
+                                                    {row}
+                                                </Link>
+                                            ) : (
+                                                <div className="flex min-h-16 items-center gap-3 px-2 py-3">{row}</div>
+                                            )}
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         ) : (
                             <EmptyState
@@ -720,6 +687,23 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <ListCard
+                        title="Keuangan Hari Ini"
+                        subtitle="Pendapatan, penerimaan, dan kewajiban dalam satu ringkasan"
+                        icon={IconCoin}
+                    >
+                        <div className="flex flex-col gap-5">
+                            {financeGroups.map((group) => (
+                                <FinanceGroup key={group.title} {...group} />
+                            ))}
+                        </div>
+                        <p className="mt-5 border-t border-slate-100 px-2 pt-3 text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
+                            Pendapatan memakai transaksi selesai/diserahkan. Penerimaan memakai
+                            tanggal terima per metode, termasuk DP, kembalian tercatat terpisah.
+                            Saldo laci fisik berbeda dari saldo buku.
+                        </p>
+                    </ListCard>
+
                     <ListCard
                         title="Tren Pendapatan 14 Hari"
                         subtitle="Service selesai + penjualan part selesai, termasuk hari kosong"
@@ -733,18 +717,20 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             />
                         </div>
                     </ListCard>
+                </div>
 
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <ListCard
                         title="Sparepart Perlu Restock"
                         subtitle="Lima stok paling mendesak"
                         icon={IconAlertTriangle}
                     >
                         {urgentLowStockParts.length ? (
-                            <ul className="space-y-3">
+                            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
                                 {urgentLowStockParts.map((part) => {
                                     const row = (
                                         <>
-                                            <span className="min-w-0">
+                                            <span className="min-w-0 flex-1">
                                                 <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
                                                     {part.name}
                                                 </span>
@@ -754,30 +740,21 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                                 </span>
                                             </span>
                                             {can("parts-access") && (
-                                                <span className="inline-flex min-h-10 flex-none items-center gap-1 text-sm font-medium text-primary-700 dark:text-primary-300">
-                                                    Buka
-                                                    <IconArrowRight size={16} aria-hidden="true" />
-                                                </span>
+                                                <IconArrowRight size={18} className="flex-none text-slate-400" aria-hidden="true" />
                                             )}
                                         </>
                                     );
-
                                     return (
                                         <li key={part.id}>
                                             {can("parts-access") ? (
                                                 <Link
-                                                    href={route("parts.index", {
-                                                        filter: "low_stock",
-                                                        q: part.name,
-                                                    })}
-                                                    className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 transition-colors hover:border-slate-300 hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700 dark:hover:bg-slate-900"
+                                                    href={route("parts.index", { filter: "low_stock", q: part.name })}
+                                                    className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
                                                 >
                                                     {row}
                                                 </Link>
                                             ) : (
-                                                <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
-                                                    {row}
-                                                </div>
+                                                <div className="flex min-h-14 items-center gap-3 px-2 py-3">{row}</div>
                                             )}
                                         </li>
                                     );
@@ -790,53 +767,37 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             />
                         )}
                     </ListCard>
-                </div>
 
-                {canSeeManagerial && (
-                    <ListCard
-                        title="Monitoring Laporan Bengkel"
-                        subtitle="Akses cepat laporan yang relevan"
-                        icon={IconChartBar}
-                    >
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                            {[
-                                [
-                                    "reports.service-revenue.index",
-                                    "Pendapatan Service",
-                                    "Analisis pendapatan layanan",
-                                ],
-                                [
-                                    "reports.mechanic-productivity.index",
-                                    "Produktivitas Mekanik",
-                                    "Order dan performa mekanik",
-                                ],
-                                [
-                                    "reports.mechanic-payroll.index",
-                                    "Gaji Mekanik",
-                                    "Estimasi gaji yang dibawa pulang",
-                                ],
-                                [
-                                    "reports.outstanding-payments.index",
-                                    "Tertunggak",
-                                    "Pantau tagihan service belum lunas",
-                                ],
-                            ].map(([routeName, title, description]) => (
-                                <Link
-                                    key={routeName}
-                                    href={route(routeName)}
-                                    className="min-h-20 rounded-lg border border-slate-200 p-4 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:hover:bg-slate-800/60"
-                                >
-                                    <span className="block text-sm font-medium text-slate-900 dark:text-slate-50">
-                                        {title}
-                                    </span>
-                                    <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
-                                        {description}
-                                    </span>
-                                </Link>
-                            ))}
-                        </div>
-                    </ListCard>
-                )}
+                    {canSeeManagerial && (
+                        <ListCard
+                            title="Monitoring Laporan Bengkel"
+                            subtitle="Akses cepat laporan yang relevan"
+                            icon={IconChartBar}
+                        >
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                {[
+                                    ["reports.service-revenue.index", "Pendapatan Service", "Analisis pendapatan layanan"],
+                                    ["reports.mechanic-productivity.index", "Produktivitas Mekanik", "Order dan performa mekanik"],
+                                    ["reports.mechanic-payroll.index", "Gaji Mekanik", "Estimasi gaji yang dibawa pulang"],
+                                    ["reports.outstanding-payments.index", "Tertunggak", "Pantau tagihan service belum lunas"],
+                                ].map(([routeName, title, description]) => (
+                                    <Link
+                                        key={routeName}
+                                        href={route(routeName)}
+                                        className="min-h-20 rounded-lg border border-slate-200 p-4 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                                    >
+                                        <span className="block text-sm font-medium text-slate-900 dark:text-slate-50">
+                                            {title}
+                                        </span>
+                                        <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                                            {description}
+                                        </span>
+                                    </Link>
+                                ))}
+                            </div>
+                        </ListCard>
+                    )}
+                </div>
             </div>
         </>
     );

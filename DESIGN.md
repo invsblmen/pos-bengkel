@@ -219,17 +219,18 @@ Motion: `velora-aurora`, `velora-border-beam`,
 pemakaiannya adalah polesan momen, bukan dekorasi merata:
 
 - Aurora berdrift pelan hanya di login/GuestLayout dan area header
-  dashboard utama. Border beam berputar, spotlight mengikuti kursor,
-  dan angka gradien bergeser pelan hanya pada satu kartu statistik
-  unggulan dashboard utama.
-- Number ticker angka statistik dashboard utama memakai
-  requestAnimationFrame dan easing, format lewat helper bersama,
-  nilai akhir persis data server, dan perubahan data beranimasi dari
-  nilai tampil terakhir, bukan kembali ke nol.
-- Kartu statistik masuk berurutan (stagger fade dan rise), item
-  notifikasi serta daftar dashboard utama masuk berurutan, kartu
-  dashboard terangkat sangat tipis saat hover, dan tombol utama
-  bertransisi halus.
+  dashboard utama. Angka gradien hanya pada nilai Pendapatan Hari Ini
+  di kartu ringkasan keuangan dashboard utama.
+- Dashboard utama adalah antrean kerja, bukan kisi kartu statistik:
+  strip Perlu Tindakan padat dengan titik status hanya bila ada isi
+  (nilai nol meredup), lalu Antrean Prioritas dan Appointment,
+  kemudian satu kartu Keuangan Hari Ini berkelompok
+  Pendapatan/Penerimaan/Laci & Kewajiban dengan baris label kiri dan
+  nilai tabular kanan yang tetap bisa diklik bila berhak. Umur tunggu
+  antrean tampil relatif (mis. "2 jam 15 mnt") dan memerah kuning
+  bila menunggu lebih dari 2 jam atau lewat sehari. Angka dashboard
+  tampil langsung final tanpa number ticker atau animasi masuk,
+  karena halaman ini dibuka berkali-kali sehari.
 - Shimmer hanya untuk skeleton/loading. Marquee, meteors, sparkles,
   dan typewriter tidak dipakai di dashboard operasional.
 - Semua animasi hanya hidup pada `prefers-reduced-motion:
