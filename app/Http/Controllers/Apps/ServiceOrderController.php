@@ -415,6 +415,7 @@ class ServiceOrderController extends Controller
 
         $this->validateDiscountBounds($request);
         $this->validateUniqueServices($request->items);
+        $this->validateActiveServices($request->items);
         $this->validateVehicleHasNoActiveOrder($request->vehicle_id);
         $this->validateOdometerNotBelowPrevious($request->vehicle_id, $request->odometer_km);
 
@@ -653,6 +654,7 @@ class ServiceOrderController extends Controller
 
         $order = ServiceOrder::findOrFail($id);
         $this->validateUniqueServices($request->items, $order);
+        $this->validateActiveServices($request->items, $order);
         if ((int) $request->vehicle_id !== (int) $order->vehicle_id) {
             $this->validateVehicleHasNoActiveOrder($request->vehicle_id, (int) $order->id);
         }
@@ -954,6 +956,40 @@ class ServiceOrderController extends Controller
                         .'sudah ada di pesanan. Satu jenis jasa hanya bisa ditambahkan satu kali.',
                 ]);
             }
+        }
+    }
+
+    /**
+     * Jasa nonaktif tidak boleh dipilih kasir. Pengecualian hanya jasa
+     * yang sudah ada di order ini, agar order lama tetap bisa diedit
+     * tanpa mengganti jasanya; jasa nonaktif baru ditolak.
+     */
+    private function validateActiveServices($items, ?ServiceOrder $existingOrder = null): void
+    {
+        $existingIds = $existingOrder
+            ? $existingOrder->details()->whereNotNull('service_id')->pluck('service_id')
+                ->map(fn ($id) => (int) $id)->all()
+            : [];
+
+        $newIds = collect($items ?? [])
+            ->pluck('service_id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->diff($existingIds);
+
+        if ($newIds->isEmpty()) {
+            return;
+        }
+
+        $inactive = \App\Models\Service::whereIn('id', $newIds)
+            ->where('status', '!=', 'active')
+            ->first();
+
+        if ($inactive) {
+            throw ValidationException::withMessages([
+                'items' => "Jasa \"{$inactive->title}\" sudah nonaktif dan tidak bisa dipilih. Pilih jasa aktif lain.",
+            ]);
         }
     }
 

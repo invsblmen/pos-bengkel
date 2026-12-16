@@ -51,6 +51,11 @@ class Service extends Model
         return (int) $this->price;
     }
 
+    public function aliases()
+    {
+        return $this->hasMany(ServiceAlias::class);
+    }
+
     public function category()
     {
         return $this->belongsTo(ServiceCategory::class, 'service_category_id');

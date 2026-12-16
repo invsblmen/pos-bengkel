@@ -20,19 +20,55 @@ class ServiceCategoryController extends Controller
 
     public function index(Request $request)
     {
-        $q = $request->query('q', '');
+        $q = trim((string) $request->query('q', ''));
+        $sorts = ['latest', 'name-asc', 'name-desc', 'order-asc', 'order-desc'];
+        $sort = in_array($request->query('sort'), $sorts, true) ? $request->query('sort') : 'order-asc';
+        $perPage = in_array((int) $request->query('per_page'), [10, 15, 25, 50], true)
+            ? (int) $request->query('per_page') : 15;
 
-        $query = ServiceCategory::with('parent:id,name')->orderBy('sort_order', 'asc')->orderBy('name', 'asc');
-        if ($q) {
-            $query->where('name', 'like', "%{$q}%")
-                  ->orWhere('description', 'like', "%{$q}%");
+        $query = ServiceCategory::query()
+            ->with('parent:id,name')
+            ->withCount(['services', 'children']);
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('description', 'like', "%{$q}%");
+            });
         }
 
-        $categories = $query->paginate(15)->withQueryString();
+        // Ringkasan atas seluruh hasil pencarian, bukan halaman ini.
+        $summary = [
+            'total' => (clone $query)->count(),
+            'with_services' => (clone $query)->has('services')->count(),
+        ];
+        $summary['empty'] = $summary['total'] - $summary['with_services'];
+
+        match ($sort) {
+            'latest' => $query->orderByDesc('updated_at')->orderByDesc('id'),
+            'name-asc' => $query->orderBy('name'),
+            'name-desc' => $query->orderByDesc('name'),
+            'order-desc' => $query->orderByDesc('sort_order')->orderBy('name'),
+            default => $query->orderBy('sort_order')->orderBy('name'),
+        };
+
+        $categories = $query->paginate($perPage)->withQueryString();
+        $categories->transform(fn (ServiceCategory $category) => [
+            'id' => $category->id,
+            'name' => $category->name,
+            'description' => $category->description,
+            'icon' => $category->icon,
+            'sort_order' => $category->sort_order,
+            'parent' => $category->parent
+                ? ['id' => $category->parent->id, 'name' => $category->parent->name]
+                : null,
+            'services_count' => $category->services_count,
+            'children_count' => $category->children_count,
+        ]);
 
         return Inertia::render('Dashboard/ServiceCategories/Index', [
             'categories' => $categories,
-            'filters' => ['q' => $q],
+            'summary' => $summary,
+            'filters' => ['q' => $q, 'sort' => $sort, 'per_page' => $perPage],
         ]);
     }
 
@@ -103,6 +139,17 @@ class ServiceCategoryController extends Controller
             'icon' => 'nullable|string',
             'sort_order' => 'nullable|integer|min:0',
         ]);
+
+        // Induk tidak boleh keturunan sendiri (lingkaran kategori).
+        $ancestor = $data['parent_id'] ? ServiceCategory::find($data['parent_id']) : null;
+        while ($ancestor) {
+            if ($ancestor->id === $serviceCategory->id) {
+                throw ValidationException::withMessages([
+                    'parent_id' => 'Kategori induk tidak boleh subkategori dari kategori ini sendiri.',
+                ]);
+            }
+            $ancestor = $ancestor->parent_id ? ServiceCategory::find($ancestor->parent_id) : null;
+        }
 
         $serviceCategory->update($data);
 

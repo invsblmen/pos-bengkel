@@ -172,7 +172,13 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middlewareFor('destroy', 'permission:part-categories-delete');
     Route::post('part-categories/storeAjax', [PartCategoryController::class, 'storeAjax'])->middleware('permission:part-categories-create')->name('part-categories.storeAjax');
 
-    // Services Management
+    // Services Management (ekspor sebelum resource agar tidak tertangkap show)
+    Route::get('services/trigger-search', [ServiceController::class, 'triggerSearch'])
+        ->middleware('permission:services-create|services-edit')
+        ->name('services.trigger-search');
+    Route::get('services/export', [ServiceController::class, 'export'])
+        ->middleware('permission:services-access')
+        ->name('services.export');
     Route::resource('services', ServiceController::class)
         ->middlewareFor(['index', 'show'], 'permission:services-access')
         ->middlewareFor(['create', 'store'], 'permission:services-create')

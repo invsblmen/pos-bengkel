@@ -103,7 +103,9 @@ class CatalogSearchController extends Controller
         $like = '%' . $this->escapeLike($q) . '%';
         $code = $this->normalizeCode($q);
 
+        // Jasa nonaktif tidak boleh dipilih kasir.
         $services = Service::query()
+            ->active()
             ->with([
                 'category:id,name',
                 'vehiclePrices' => fn ($prices) => $prices->when(
@@ -117,7 +119,8 @@ class CatalogSearchController extends Controller
             ]))
             ->when($q !== '', fn ($query) => $query->where(function ($query) use ($like, $code) {
                 $query->where('title', 'like', $like)
-                    ->orWhere('description', 'like', $like);
+                    ->orWhere('description', 'like', $like)
+                    ->orWhereHas('aliases', fn ($alias) => $alias->where('alias', 'like', $like));
                 if ($code !== '') {
                     $query->orWhereRaw(
                         $this->normalizedColumn('code') . ' like ?',
