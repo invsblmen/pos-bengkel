@@ -2,9 +2,7 @@
 
 namespace App\Events;
 
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -32,12 +30,17 @@ class AppointmentDeleted implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel('workshop.appointments'),
+            new PrivateChannel('workshop.appointments'),
         ];
     }
 
     public function broadcastAs(): string
     {
         return 'appointment.deleted';
+    }
+
+    public function broadcastWith(): array
+    {
+        return ['id' => $this->appointmentId];
     }
 }

@@ -163,9 +163,9 @@ export default function Menu() {
                     permissions: hasAnyPermission(["part-purchases-access"]),
                 },
                 {
-                    title: "Appointment",
+                    title: "Booking",
                     href: route("appointments.calendar"),
-                    active: url.startsWith("/dashboard/appointments/calendar") || url === "/dashboard/appointments",
+                    active: url.startsWith("/dashboard/appointments"),
                     icon: <IconCalendar size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["appointments-access"]),
                     disableWhenActive: true,

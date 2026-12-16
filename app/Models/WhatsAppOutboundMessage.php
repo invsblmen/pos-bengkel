@@ -25,6 +25,7 @@ class WhatsAppOutboundMessage extends Model
         'error_message',
         'sent_at',
         'failed_at',
+        'dedupe_key',
     ];
 
     protected $casts = [

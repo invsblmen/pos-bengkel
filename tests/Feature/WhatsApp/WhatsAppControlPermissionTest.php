@@ -84,7 +84,6 @@ class WhatsAppControlPermissionTest extends TestCase
             'whatsapp.go.local.status',
             'whatsapp.health.check',
             'whatsapp.logs.retry',
-            'whatsapp.messages.reminder',
         ] as $name) {
             $this->assertContains(
                 'permission:reports-access',
@@ -92,5 +91,12 @@ class WhatsAppControlPermissionTest extends TestCase
                 $name
             );
         }
+
+        // Pengingat manual booking mengikuti permission booking,
+        // bukan laporan.
+        $this->assertContains(
+            'permission:appointments-update',
+            Route::getRoutes()->getByName('whatsapp.messages.reminder')->gatherMiddleware()
+        );
     }
 }

@@ -1,8 +1,20 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
-import { IconDeviceFloppy, IconBuildingStore } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconBuildingStore, IconPlus, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import { toDisplayDateLong } from "@/Utils/datetime";
+
+// Nilai hari tutup mengikuti Carbon dayOfWeek: 0 Minggu sampai 6 Sabtu.
+const WEEKDAYS = [
+    [1, "Senin"],
+    [2, "Selasa"],
+    [3, "Rabu"],
+    [4, "Kamis"],
+    [5, "Jumat"],
+    [6, "Sabtu"],
+    [0, "Minggu"],
+];
 
 export default function BusinessProfile({ profile }) {
     const { flash } = usePage().props;
@@ -20,7 +32,16 @@ export default function BusinessProfile({ profile }) {
         receipt_note_service_order: profile?.receipt_note_service_order ?? "",
         receipt_note_part_sale: profile?.receipt_note_part_sale ?? "",
         receipt_note_part_purchase: profile?.receipt_note_part_purchase ?? "",
+        appointment_open_time: String(profile?.appointment_open_time ?? "09:00").slice(0, 5),
+        appointment_close_time: String(profile?.appointment_close_time ?? "17:00").slice(0, 5),
+        appointment_slot_minutes: profile?.appointment_slot_minutes ?? 60,
+        appointment_capacity_per_slot: profile?.appointment_capacity_per_slot ?? 2,
+        appointment_closed_weekdays: (profile?.appointment_closed_weekdays ?? []).map(Number),
+        appointment_holidays: (profile?.appointment_holidays ?? []).map((item) =>
+            typeof item === "string" ? item : item?.date,
+        ).filter(Boolean),
     });
+    const [holidayInput, setHolidayInput] = useState("");
 
     useEffect(() => {
         if (flash?.success) toast.success(flash.success);
@@ -219,6 +240,169 @@ export default function BusinessProfile({ profile }) {
                                 )}
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div>
+                        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Booking</h2>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Jam kedatangan yang ditawarkan ke pelanggan, kapasitas motor per slot, hari tutup, dan hari libur.
+                        </p>
+                    </div>
+
+                    <div className="grid gap-4 md:grid-cols-2">
+                        <Input
+                            id="appointment-open-time"
+                            label="Jam Buka Booking"
+                            type="time"
+                            value={data.appointment_open_time}
+                            onChange={(e) => setData("appointment_open_time", e.target.value)}
+                            errors={errors?.appointment_open_time}
+                            required
+                        />
+                        <Input
+                            id="appointment-close-time"
+                            label="Jam Tutup Booking"
+                            type="time"
+                            value={data.appointment_close_time}
+                            onChange={(e) => setData("appointment_close_time", e.target.value)}
+                            errors={errors?.appointment_close_time}
+                            required
+                        />
+                        <div>
+                            <label htmlFor="appointment-slot-minutes" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                Interval Slot
+                            </label>
+                            <select
+                                id="appointment-slot-minutes"
+                                value={data.appointment_slot_minutes}
+                                onChange={(e) => setData("appointment_slot_minutes", Number(e.target.value))}
+                                aria-invalid={errors?.appointment_slot_minutes ? true : undefined}
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            >
+                                {[15, 30, 60, 120].map((minutes) => (
+                                    <option key={minutes} value={minutes}>
+                                        {minutes === 120 ? "2 jam" : `${minutes} menit`}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors?.appointment_slot_minutes && (
+                                <small className="mt-1 block text-xs text-danger-600 dark:text-danger-300">
+                                    {errors.appointment_slot_minutes}
+                                </small>
+                            )}
+                        </div>
+                        <Input
+                            id="appointment-capacity-per-slot"
+                            label="Kapasitas per Slot (motor)"
+                            type="number"
+                            min="1"
+                            max="50"
+                            step="1"
+                            inputMode="numeric"
+                            value={data.appointment_capacity_per_slot}
+                            onChange={(e) => setData("appointment_capacity_per_slot", e.target.value)}
+                            errors={errors?.appointment_capacity_per_slot}
+                            required
+                        />
+                    </div>
+
+                    <fieldset>
+                        <legend className="text-sm font-medium text-slate-700 dark:text-slate-200">Hari Tutup</legend>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            {WEEKDAYS.map(([value, label]) => {
+                                const checked = data.appointment_closed_weekdays.includes(value);
+                                return (
+                                    <label
+                                        key={value}
+                                        className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                                            checked
+                                                ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+                                                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        }`}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={checked}
+                                            onChange={() =>
+                                                setData(
+                                                    "appointment_closed_weekdays",
+                                                    checked
+                                                        ? data.appointment_closed_weekdays.filter((day) => day !== value)
+                                                        : [...data.appointment_closed_weekdays, value].sort(),
+                                                )
+                                            }
+                                            className="h-4 w-4 rounded border-slate-400 text-slate-900 focus:ring-primary-500/25 dark:border-slate-600"
+                                        />
+                                        {label}
+                                    </label>
+                                );
+                            })}
+                        </div>
+                        {errors?.appointment_closed_weekdays && (
+                            <small className="mt-1 block text-xs text-danger-600 dark:text-danger-300">
+                                {errors.appointment_closed_weekdays}
+                            </small>
+                        )}
+                    </fieldset>
+
+                    <div>
+                        <label htmlFor="appointment-holiday-input" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                            Hari Libur
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                            <input
+                                id="appointment-holiday-input"
+                                type="date"
+                                value={holidayInput}
+                                onChange={(e) => setHolidayInput(e.target.value)}
+                                className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            />
+                            <button
+                                type="button"
+                                disabled={!holidayInput || data.appointment_holidays.includes(holidayInput)}
+                                onClick={() => {
+                                    setData("appointment_holidays", [...data.appointment_holidays, holidayInput].sort());
+                                    setHolidayInput("");
+                                }}
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            >
+                                <IconPlus size={16} aria-hidden="true" /> Tambah Hari Libur
+                            </button>
+                        </div>
+                        {data.appointment_holidays.length > 0 ? (
+                            <ul className="mt-3 flex flex-wrap gap-2">
+                                {data.appointment_holidays.map((holiday) => (
+                                    <li
+                                        key={holiday}
+                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-1.5 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    >
+                                        {toDisplayDateLong(holiday)}
+                                        <button
+                                            type="button"
+                                            aria-label={`Hapus hari libur ${toDisplayDateLong(holiday)}`}
+                                            onClick={() =>
+                                                setData(
+                                                    "appointment_holidays",
+                                                    data.appointment_holidays.filter((item) => item !== holiday),
+                                                )
+                                            }
+                                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-700"
+                                        >
+                                            <IconX size={15} aria-hidden="true" />
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Belum ada hari libur tercatat.</p>
+                        )}
+                        {errors?.appointment_holidays && (
+                            <small className="mt-1 block text-xs text-danger-600 dark:text-danger-300">
+                                {errors.appointment_holidays}
+                            </small>
+                        )}
                     </div>
                 </div>
 

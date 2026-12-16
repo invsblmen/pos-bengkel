@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Apps;
 
+use App\Events\AppointmentUpdated;
 use App\Events\ServiceOrderCreated;
 use App\Events\ServiceOrderUpdated;
 use App\Events\ServiceOrderDeleted;
 use App\Http\Controllers\Controller;
+use App\Models\Appointment;
 use App\Models\BusinessProfile;
 use App\Models\CashDenomination;
 use App\Models\Mechanic;
@@ -211,11 +213,66 @@ class ServiceOrderController extends Controller
         ]);
     }
 
-    public function createQuick()
+    public function createQuick(Request $request)
     {
+        $appointmentPayload = null;
+        $activeOrder = null;
+
+        if ($request->filled('appointment_id')) {
+            $validated = $request->validate([
+                'appointment_id' => 'required|integer|exists:appointments,id',
+            ], [
+                'appointment_id.exists' => 'Booking yang dipilih tidak ditemukan.',
+            ]);
+            $appointment = Appointment::with(['customer', 'vehicle', 'service', 'serviceOrder'])
+                ->findOrFail($validated['appointment_id']);
+
+            // Prefill hanya untuk booking hari ini yang masih aktif,
+            // atau booking yang sudah terhubung ke order (idempoten).
+            if (! $appointment->service_order_id
+                && (! $appointment->isEditable() || ! $appointment->isScheduledToday())) {
+                return redirect()->route('appointments.calendar')
+                    ->with('error', 'Booking hanya bisa diterima pada hari kedatangannya dan sebelum status final.');
+            }
+
+            $appointmentPayload = $appointment->payload();
+            $activeOrder = $this->activeOrderForAppointment($appointment);
+        }
+
         return inertia('Dashboard/ServiceOrders/QuickIntake', [
             'mechanics' => $this->mechanicOptions(null, true),
+            'appointment' => $appointmentPayload,
+            'active_order' => $activeOrder,
         ]);
+    }
+
+    // Order aktif kendaraan/plat booking, untuk peringatan order ganda
+    // sebelum kasir menyimpan Penerimaan Cepat.
+    private function activeOrderForAppointment(Appointment $appointment): ?array
+    {
+        $vehicleId = $appointment->vehicle_id;
+        if (! $vehicleId && $appointment->plate_number) {
+            $vehicleId = \App\Models\Vehicle::query()
+                ->whereRaw(self::normalizedPlateSql('plate_number').' = ?', [
+                    Appointment::normalizePlate($appointment->plate_number),
+                ])
+                ->value('id');
+        }
+        if (! $vehicleId) {
+            return null;
+        }
+
+        $order = ServiceOrder::query()
+            ->where('vehicle_id', $vehicleId)
+            ->whereIn('status', ['pending', 'in_progress', 'ready_to_pickup'])
+            ->oldest()
+            ->first(['id', 'order_number', 'status']);
+
+        return $order ? [
+            'id' => $order->id,
+            'order_number' => $order->order_number,
+            'status' => $order->status,
+        ] : null;
     }
 
     public function edit($id)
@@ -515,6 +572,9 @@ class ServiceOrderController extends Controller
             'odometer_km' => 'required|integer|min:0|max:1000000',
             'complaint' => 'nullable|string|max:2000',
             'mechanic_id' => 'nullable|exists:mechanics,id',
+            'appointment_id' => 'nullable|integer|exists:appointments,id',
+            'deliverer_name' => 'nullable|string|max:255',
+            'deliverer_phone' => 'nullable|string|max:30',
             'submit_mode' => 'nullable|in:view_detail,create_again',
             // Data pelengkap dari SDMS (alamat, email, rangka, mesin,
             // tahun, warna) ikut disimpan lokal; field kosong saja
@@ -535,6 +595,10 @@ class ServiceOrderController extends Controller
             'edited_fields' => 'nullable|array',
             'edited_fields.*' => 'string|max:50',
         ]);
+
+        if (! empty($validated['appointment_id'])) {
+            return $this->storeQuickFromAppointment($validated);
+        }
 
         $this->assertMechanicSelectable(isset($validated['mechanic_id']) ? (int) $validated['mechanic_id'] : null);
 
@@ -576,7 +640,12 @@ class ServiceOrderController extends Controller
             'odometer_km' => $validated['odometer_km'],
             'estimated_start_at' => now(),
             'estimated_finish_at' => now(),
-            'notes' => $validated['complaint'] ?? null,
+            'notes' => $this->quickIntakeNotes(
+                $validated['complaint'] ?? null,
+                null,
+                $validated['deliverer_name'] ?? null,
+                $validated['deliverer_phone'] ?? null
+            ),
             'total' => 0,
             'discount_type' => 'none',
             'discount_value' => 0,
@@ -602,6 +671,172 @@ class ServiceOrderController extends Controller
         }
 
         return $this->jsonOrRedirect('service-orders.show', [$order->id], 'Penerimaan konsumen berhasil dibuat.', $order->toArray());
+    }
+
+    /**
+     * Check-in booking menjadi Order Service. Transaksi mengunci baris
+     * booking: klik/simpan ganda mengembalikan order yang sama
+     * (idempoten), order aktif kendaraan dicegah, identitas pemilik
+     * dari booking tidak ditimpa data pengantar, jasa awal booking
+     * menjadi detail pertama bila masih aktif.
+     */
+    private function storeQuickFromAppointment(array $validated)
+    {
+        $this->assertMechanicSelectable(isset($validated['mechanic_id']) ? (int) $validated['mechanic_id'] : null);
+
+        [$order, $appointment, $alreadyLinked] = DB::transaction(function () use ($validated) {
+            $appointment = Appointment::query()
+                ->with(['customer', 'vehicle', 'service'])
+                ->whereKey($validated['appointment_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($appointment->service_order_id) {
+                return [ServiceOrder::findOrFail($appointment->service_order_id), $appointment, true];
+            }
+            if (! $appointment->isEditable() || ! $appointment->isScheduledToday()) {
+                throw ValidationException::withMessages([
+                    'appointment_id' => 'Booking hanya bisa diterima pada hari kedatangannya dan sebelum status final.',
+                ]);
+            }
+
+            // Pemilik dari booking; nama/telepon yang dikirim form
+            // (prefill) tidak menimpa data pemilik tercatat.
+            if ($appointment->customer_id) {
+                $customerData = [
+                    'name' => $appointment->customer?->name,
+                    'phone' => $appointment->customer?->phone,
+                ];
+                $plate = $appointment->vehicle?->plate_number
+                    ?: ($appointment->plate_number ?: $validated['plate_number']);
+            } else {
+                $customerData = [
+                    'name' => $appointment->guest_name,
+                    'phone' => $appointment->guest_phone,
+                ];
+                $plate = $validated['plate_number'];
+            }
+
+            [$customer, $vehicle] = $this->resolveIdentity(
+                $customerData,
+                [
+                    'plate_number' => self::normalizePlate($plate),
+                    'brand' => $appointment->vehicle?->brand ?? ($validated['vehicle_brand'] ?? null),
+                    'model' => $appointment->vehicle?->model ?? ($validated['vehicle_model'] ?? null),
+                ],
+                []
+            );
+
+            $this->validateVehicleHasNoActiveOrder($vehicle->id);
+            $this->validateOdometerNotBelowPrevious($vehicle->id, $validated['odometer_km']);
+
+            $delivererName = trim((string) ($validated['deliverer_name'] ?? '')) ?: $appointment->deliverer_name;
+            $delivererPhone = trim((string) ($validated['deliverer_phone'] ?? '')) ?: $appointment->deliverer_phone;
+            $service = $appointment->service && $appointment->service->status === 'active'
+                ? $appointment->service
+                : null;
+
+            $order = ServiceOrder::create([
+                'order_number' => 'SO-'.strtoupper(Str::random(8)),
+                'customer_id' => $vehicle->customer_id,
+                'vehicle_id' => $vehicle->id,
+                'mechanic_id' => $validated['mechanic_id'] ?? null,
+                'status' => 'pending',
+                'odometer_km' => $validated['odometer_km'],
+                'estimated_start_at' => now(),
+                'estimated_finish_at' => now(),
+                'notes' => $this->quickIntakeNotes(
+                    ($validated['complaint'] ?? null) ?: $appointment->complaint,
+                    $service?->title,
+                    $delivererName,
+                    $delivererPhone
+                ),
+                'total' => 0,
+                'discount_type' => 'none',
+                'discount_value' => 0,
+                'tax_type' => 'none',
+                'tax_value' => 0,
+                'voucher_id' => null,
+                'voucher_code' => null,
+                'voucher_discount_amount' => 0,
+                'labor_cost' => 0,
+                'material_cost' => 0,
+                'grand_total' => 0,
+            ]);
+
+            if ($service) {
+                $price = $service->priceForVehicleType(
+                    $vehicle->vehicle_type_id ? (int) $vehicle->vehicle_type_id : null
+                );
+                ServiceOrderDetail::create([
+                    'service_order_id' => $order->id,
+                    'service_id' => $service->id,
+                    'part_id' => null,
+                    'qty' => 1,
+                    'price' => $price,
+                    'amount' => $price,
+                    'base_amount' => $price,
+                    'auto_discount_amount' => 0,
+                    'discount_type' => 'none',
+                    'discount_value' => 0,
+                    'discount_amount' => 0,
+                    'final_amount' => $price,
+                    'incentive_percentage' => 0,
+                    'incentive_amount' => 0,
+                ]);
+                $order->labor_cost = $price;
+                $order->recalculateTotals()->save();
+            }
+
+            $appointment->update([
+                'service_order_id' => $order->id,
+                'status' => Appointment::STATUS_CHECKED_IN,
+                'checked_in_at' => Appointment::nowLocal(),
+                'status_changed_at' => Appointment::nowLocal(),
+                'status_changed_by' => Auth::id(),
+                'deliverer_name' => $delivererName,
+                'deliverer_phone' => $delivererPhone,
+            ]);
+
+            return [$order->fresh(), $appointment->fresh(), false];
+        });
+
+        if (! $alreadyLinked) {
+            $this->dispatchBroadcastSafely(
+                fn () => ServiceOrderCreated::dispatch($order->load(['customer', 'vehicle', 'mechanic'])->toArray()),
+                'ServiceOrderCreated'
+            );
+            $this->dispatchBroadcastSafely(
+                fn () => broadcast(new AppointmentUpdated([
+                    'id' => $appointment->id,
+                    'status' => $appointment->status,
+                    'scheduled_at' => $appointment->scheduled_at?->format('Y-m-d H:i:s'),
+                ])),
+                AppointmentUpdated::class
+            );
+        }
+
+        $data = [...$order->toArray(), 'appointment' => $appointment->payload()];
+
+        if (($validated['submit_mode'] ?? 'view_detail') === 'create_again') {
+            return $this->jsonOrRedirect('service-orders.quick-intake.create', [], 'Booking berhasil diterima menjadi order service.', $data);
+        }
+
+        return $this->jsonOrRedirect('service-orders.show', [$order->id], 'Booking berhasil diterima menjadi order service.', $data);
+    }
+
+    // Catatan order dari keluhan, jasa awal, dan pengantar yang dikabari.
+    private function quickIntakeNotes(?string $complaint, ?string $serviceTitle, ?string $delivererName, ?string $delivererPhone): ?string
+    {
+        $lines = array_filter([
+            $complaint ? trim($complaint) : null,
+            $serviceTitle ? 'Jasa awal: '.$serviceTitle : null,
+            $delivererName
+                ? 'Pengantar: '.$delivererName.($delivererPhone ? ' ('.$delivererPhone.')' : '')
+                : null,
+        ]);
+
+        return $lines === [] ? null : implode("\n", $lines);
     }
 
     public function update(Request $request, $id)

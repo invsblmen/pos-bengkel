@@ -41,15 +41,14 @@ class DashboardController extends Controller
         $waitingStockSales = PartSale::where('status', 'waiting_stock')->count();
 
         $appointmentsTodayQuery = Appointment::query()
-            ->whereIn('status', ['scheduled', 'confirmed'])
-            ->whereBetween('scheduled_at', [$today, $tomorrow->copy()->subSecond()]);
+            ->whereIn('status', Appointment::CAPACITY_STATUSES)
+            ->whereDate('scheduled_at', $today->toDateString());
 
         $appointmentsToday = (clone $appointmentsTodayQuery)->count();
         $todayAppointments = (clone $appointmentsTodayQuery)
             ->with([
                 'customer:id,name',
                 'vehicle:id,plate_number,brand,model',
-                'mechanic:id,name',
             ])
             ->orderBy('scheduled_at')
             ->take(6)
@@ -58,15 +57,17 @@ class DashboardController extends Controller
                 'id' => $appointment->id,
                 'status' => $appointment->status,
                 'scheduled_at' => $appointment->scheduled_at?->format('Y-m-d H:i:s'),
-                'customer' => $appointment->customer?->name ?? 'Tanpa nama pelanggan',
+                'customer' => $appointment->customer?->name
+                    ?? $appointment->guest_name
+                    ?? $appointment->deliverer_name
+                    ?? 'Tanpa nama pelanggan',
                 'vehicle' => $appointment->vehicle
                     ? trim(implode(' ', array_filter([
                         $appointment->vehicle->plate_number,
                         $appointment->vehicle->brand,
                         $appointment->vehicle->model,
                     ])))
-                    : 'Kendaraan belum dicatat',
-                'mechanic' => $appointment->mechanic?->name ?? 'Mekanik belum ditentukan',
+                    : ($appointment->plate_number ?: 'Kendaraan belum dicatat'),
             ])
             ->values();
 

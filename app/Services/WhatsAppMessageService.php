@@ -5,14 +5,18 @@ namespace App\Services;
 use App\Events\WhatsAppOutboundUpdated;
 use App\Jobs\SendWhatsAppMessageJob;
 use App\Models\Appointment;
+use App\Models\BusinessProfile;
 use App\Models\Customer;
 use App\Models\PartSale;
 use App\Models\ServiceOrder;
 use App\Models\WhatsAppOutboundMessage;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class WhatsAppMessageService
@@ -90,19 +94,134 @@ class WhatsAppMessageService
 
     public function sendAppointmentReminder(Appointment $appointment, ?string $note = null): ?WhatsAppOutboundMessage
     {
-        $customer = $appointment->customer;
+        return $this->queueAppointmentMessage($appointment, 'reminder');
+    }
 
-        if (!$customer || trim((string) $customer->phone) === '') {
+    /**
+     * Antrekan kabar booking ke kontak yang dikabari (pengantar, lalu
+     * tamu, lalu pelanggan tercatat). Dedupe per jenis + booking +
+     * jadwal, jadi jadwal ulang sesudah pengingat tetap dikabari lagi;
+     * manual selalu unik per klik. Kegagalan WhatsApp tidak pernah
+     * menggagalkan simpan booking: outbound dicatat failed dan status
+     * kirimnya terlihat di payload booking.
+     */
+    public function queueAppointmentMessage(Appointment $appointment, string $kind): ?WhatsAppOutboundMessage
+    {
+        $appointment->loadMissing(['customer', 'vehicle', 'service']);
+        $phone = trim((string) $appointment->contactPhone());
+        if ($phone === '') {
             return null;
         }
 
-        return $this->queueCustomerMessage(
-            $customer,
-            $this->buildAppointmentReminder($appointment, $note),
-            'appointment.reminder',
-            'appointment',
-            $appointment->id
-        );
+        $scheduledKey = $appointment->scheduled_at?->format('YmdHis') ?? 'tanpa-jadwal';
+        $dedupeKey = $kind === 'manual'
+            ? "appointment:{$appointment->id}:manual:{$scheduledKey}:".Str::uuid()
+            : "appointment:{$appointment->id}:{$kind}:{$scheduledKey}";
+
+        $existing = WhatsAppOutboundMessage::query()->where('dedupe_key', $dedupeKey)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $enabled = (bool) config('whatsapp.enabled');
+        try {
+            $outbound = WhatsAppOutboundMessage::create([
+                'event_type' => 'appointment.'.$kind,
+                'related_type' => 'appointment',
+                'related_id' => $appointment->id,
+                'customer_id' => $appointment->customer_id,
+                'device_id' => config('whatsapp.api.device_id'),
+                'phone' => $phone,
+                'message' => $this->buildAppointmentMessage($appointment, $kind),
+                'status' => $enabled ? 'queued' : 'failed',
+                'error_message' => $enabled ? null : 'WhatsApp belum aktif, kabar booking tidak terkirim.',
+                'failed_at' => $enabled ? null : now(),
+                'dedupe_key' => $dedupeKey,
+            ]);
+        } catch (QueryException $e) {
+            // Balapan dua proses dengan dedupe_key sama: yang menang
+            // sudah antre, kembalikan barisnya.
+            $winner = WhatsAppOutboundMessage::query()->where('dedupe_key', $dedupeKey)->first();
+            if ($winner) {
+                return $winner;
+            }
+            Log::warning('WhatsApp booking gagal dicatat', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $this->announceOutbound($outbound);
+
+        if ($enabled) {
+            try {
+                SendWhatsAppMessageJob::dispatch($outbound->id)
+                    ->onQueue((string) config('whatsapp.notifications.queue', 'default'));
+            } catch (\Throwable $e) {
+                $outbound->forceFill([
+                    'status' => 'failed',
+                    'error_message' => $e->getMessage(),
+                    'failed_at' => now(),
+                ])->save();
+                $this->announceOutbound($outbound->fresh());
+            }
+        }
+
+        return $outbound->fresh();
+    }
+
+    private function announceOutbound(?WhatsAppOutboundMessage $outbound): void
+    {
+        if (! $outbound) {
+            return;
+        }
+        try {
+            event(new WhatsAppOutboundUpdated($outbound));
+        } catch (\Throwable $e) {
+            Log::warning('Broadcast status WhatsApp gagal', ['message' => $e->getMessage()]);
+        }
+    }
+
+    public function buildAppointmentMessage(Appointment $appointment, string $kind): string
+    {
+        $appointment->loadMissing(['customer', 'vehicle', 'service']);
+        $name = $appointment->contactName() ?: 'Pelanggan';
+        $plate = $appointment->displayPlate() ?: '-';
+        $workshopName = BusinessProfile::query()->value('business_name') ?: (string) config('app.name');
+        $scheduledAt = $appointment->scheduled_at
+            ? $appointment->scheduled_at->copy()->locale('id')->translatedFormat('l, d F Y').' pukul '
+                .$appointment->scheduled_at->format('H.i')
+            : '-';
+
+        $opening = match ($kind) {
+            'created' => 'Booking servis Anda berhasil dibuat.',
+            'rescheduled' => 'Jadwal booking servis Anda berubah.',
+            'cancelled' => 'Booking servis Anda dibatalkan.',
+            default => 'Ini pengingat jadwal servis Anda.',
+        };
+
+        $lines = [
+            "Halo {$name},",
+            $opening,
+            "Jam kedatangan: {$scheduledAt}",
+            "Plat kendaraan: {$plate}",
+        ];
+        if ($appointment->service) {
+            $lines[] = 'Jasa awal: '.$appointment->service->title;
+        }
+        if ($appointment->complaint) {
+            $lines[] = 'Keluhan: '.$appointment->complaint;
+        }
+        if ($kind === 'cancelled') {
+            if ($appointment->cancellation_reason) {
+                $lines[] = 'Alasan: '.$appointment->cancellation_reason;
+            }
+            $lines[] = 'Silakan hubungi kami bila ingin membuat jadwal baru.';
+        } else {
+            $lines[] = 'Mohon datang pada jam kedatangan tersebut. Sesudah diterima, motor masuk antrean pengerjaan bengkel.';
+        }
+        $lines[] = "Bengkel: {$workshopName}";
+
+        return implode("\n", $lines);
     }
 
     public function sendPartSaleReadyNotification(PartSale $sale, ?string $note = null): ?WhatsAppOutboundMessage
@@ -281,32 +400,12 @@ class WhatsAppMessageService
 
     public function buildAppointmentReminder(Appointment $appointment, ?string $note = null): string
     {
-        $customerName = $appointment->customer?->name ?? 'Pelanggan';
-        $vehiclePlate = $appointment->vehicle?->plate_number ?? '-';
-        $mechanicName = $appointment->mechanic?->name ?? '-';
-        $workshopName = (string) config('app.name');
-        $scheduledAt = $appointment->scheduled_at instanceof CarbonInterface
-            ? $appointment->scheduled_at->timezone(config('app.timezone'))->format('d-m-Y H:i')
-            : ($appointment->scheduled_at ? Carbon::parse($appointment->scheduled_at)->timezone(config('app.timezone'))->format('d-m-Y H:i') : '-');
-
-        $lines = [
-            "Halo {$customerName},",
-            'Ini pengingat jadwal servis Anda.',
-            "Jadwal: {$scheduledAt}",
-            "Plat Kendaraan: {$vehiclePlate}",
-            "Mekanik: {$mechanicName}",
-            "Bengkel: {$workshopName}",
-        ];
-
+        $message = $this->buildAppointmentMessage($appointment, 'reminder');
         if ($note) {
-            $lines[] = '';
-            $lines[] = 'Catatan:';
-            $lines[] = $note;
+            $message .= "\n\nCatatan:\n".$note;
         }
 
-        $lines[] = 'Silakan datang tepat waktu agar pelayanan berjalan lancar.';
-
-        return implode("\n", $lines);
+        return $message;
     }
 
     public function buildPartSaleReadyMessage(PartSale $sale, ?string $note = null): string

@@ -211,9 +211,11 @@ class CatalogSearchController extends Controller
         $like = '%' . $this->escapeLike($q) . '%';
 
         $customers = Customer::query()
+            ->with(['vehicles:id,customer_id,plate_number,brand,model,vehicle_type_id'])
             ->where(fn ($query) => $query->where('name', 'like', $like)
                 ->orWhere('phone', 'like', $like)
-                ->orWhere('email', 'like', $like))
+                ->orWhere('email', 'like', $like)
+                ->orWhereHas('vehicles', fn ($vehicle) => $vehicle->where('plate_number', 'like', $like)))
             ->orderBy('name')
             ->limit($this->limit($request))
             ->get(['id', 'name', 'phone', 'email']);
@@ -223,6 +225,14 @@ class CatalogSearchController extends Controller
             'name' => $customer->name,
             'phone' => $customer->phone,
             'email' => $customer->email,
+            'vehicles' => $customer->vehicles->map(fn ($vehicle) => [
+                'id' => $vehicle->id,
+                'customer_id' => $vehicle->customer_id,
+                'plate_number' => $vehicle->plate_number,
+                'brand' => $vehicle->brand,
+                'model' => $vehicle->model,
+                'vehicle_type_id' => $vehicle->vehicle_type_id,
+            ])->values()->all(),
         ])->all());
     }
 

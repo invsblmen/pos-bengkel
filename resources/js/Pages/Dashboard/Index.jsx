@@ -12,6 +12,7 @@ import {
     IconUser,
 } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
+import { formatPlate } from "@/Utils/plate";
 import { toDisplayDateLong, toDisplayDateTime, toDisplayTime } from "@/Utils/datetime";
 
 // Strip Perlu Tindakan: padat, titik status hanya bila ada isi,
@@ -538,7 +539,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             }
                         />
                         <QueueTile
-                            title="Appointment Hari Ini"
+                            title="Booking Hari Ini"
                             value={workshop.appointmentsToday}
                             subtitle="Booking terjadwal atau terkonfirmasi"
                             tone="slate"
@@ -620,7 +621,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                     </ListCard>
 
                     <ListCard
-                        title="Appointment Hari Ini"
+                        title="Booking Hari Ini"
                         subtitle="Booking terjadwal dan terkonfirmasi menurut jam"
                         icon={IconCalendarEvent}
                         action={
@@ -649,10 +650,10 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                             </span>
                                             <span className="min-w-0 flex-1">
                                                 <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
-                                                    {appointment.customer}
+                                                    {appointment.customer?.name || appointment.customer || appointment.guest_name || "Tanpa nama"}
                                                 </span>
                                                 <span className="mt-1 block truncate text-sm text-slate-500 dark:text-slate-400">
-                                                    {appointment.vehicle} · {appointment.mechanic}
+                                                    {[formatPlate(appointment.vehicle?.plate_number || appointment.vehicle || appointment.plate_number || ""), appointment.service?.title].filter(Boolean).join(" · ")}
                                                 </span>
                                             </span>
                                             <StatusBadge status={appointment.status} />
@@ -679,7 +680,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             </ul>
                         ) : (
                             <EmptyState
-                                title="Tidak ada appointment hari ini"
+                                title="Tidak ada booking hari ini"
                                 description="Belum ada booking terjadwal atau terkonfirmasi untuk hari ini."
                             />
                         )}

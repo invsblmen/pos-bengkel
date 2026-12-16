@@ -98,7 +98,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/whatsapp/logs/outbound/{outbound}/retry', [WhatsAppLogController::class, 'retry'])->middleware('permission:reports-access')->name('whatsapp.logs.retry');
     Route::get('/whatsapp/messages', [WhatsAppMessageController::class, 'index'])->middleware('permission:reports-access')->name('whatsapp.messages.index');
     Route::post('/whatsapp/messages/broadcast', [WhatsAppMessageController::class, 'broadcast'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.messages.broadcast');
-    Route::post('/whatsapp/messages/appointments/{appointment}/reminder', [WhatsAppMessageController::class, 'sendReminder'])->middleware('permission:reports-access')->name('whatsapp.messages.reminder');
+    Route::post('/whatsapp/messages/appointments/{appointment}/reminder', [WhatsAppMessageController::class, 'sendReminder'])->middleware('permission:appointments-update')->name('whatsapp.messages.reminder');
 
     Route::get('/', [DashboardController::class, 'index'])->middleware(['auth', 'verified', 'permission:dashboard-access'])->name('dashboard');
     Route::get('/permissions', [PermissionController::class, 'index'])->middleware('permission:permissions-access')->name('permissions.index');
@@ -118,7 +118,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middlewareFor('destroy', 'permission:users-delete');
 
     // customers search (AJAX) - MUST be before resource route to avoid conflict
-    Route::get('/customers/search', [CustomerController::class, 'search'])->middleware('permission:customers-access')->name('customers.search');
+    Route::get('/customers/search', [CustomerController::class, 'search'])->middleware('permission:customers-access|appointments-create|appointments-update')->name('customers.search');
 
     Route::resource('customers', CustomerController::class)
         ->middlewareFor(['index', 'show'], 'permission:customers-access')
@@ -377,13 +377,13 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/mechanics/performance/export', [\App\Http\Controllers\Apps\MechanicPerformanceController::class, 'export'])->middleware('permission:mechanics-access')->name('mechanics.performance.export');
 
     //route customer store via AJAX (no redirect)
-    Route::post('/customers/store-ajax', [CustomerController::class, 'storeAjax'])->middleware('permission:customers-create|part-sales-create|part-sales-edit')->name('customers.storeAjax');
+    Route::post('/customers/store-ajax', [CustomerController::class, 'storeAjax'])->middleware('permission:customers-create|part-sales-create|part-sales-edit|appointments-create|appointments-update')->name('customers.storeAjax');
 
     // Pencarian katalog server untuk formulir Order Service; hasil
     // terbatas, katalog part tidak pernah dimuat seluruhnya.
     Route::get('/catalog/search/parts', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'parts'])->middleware('permission:service-orders-create|service-orders-update|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update|parts-stock-in|parts-stock-out|parts-stock-access|part-stock-history-access|reports-access')->name('catalog.search.parts');
-    Route::get('/catalog/search/services', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'services'])->middleware('permission:service-orders-create|service-orders-update')->name('catalog.search.services');
-    Route::get('/catalog/search/customers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'customers'])->middleware('permission:part-sales-create|part-sales-edit')->name('catalog.search.customers');
+    Route::get('/catalog/search/services', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'services'])->middleware('permission:service-orders-create|service-orders-update|appointments-create|appointments-update')->name('catalog.search.services');
+    Route::get('/catalog/search/customers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'customers'])->middleware('permission:part-sales-create|part-sales-edit|appointments-create|appointments-update')->name('catalog.search.customers');
     Route::get('/catalog/search/suppliers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'suppliers'])->middleware('permission:part-purchases-create|part-purchases-update|parts-create|parts-update')->name('catalog.search.suppliers');
     Route::get('/catalog/search/vehicle-types', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'vehicleTypes'])->middleware('permission:service-orders-create|service-orders-update|vehicles-create|vehicles-edit|parts-create|parts-update|services-create|services-edit|vehicle-types-access')->name('catalog.search.vehicle-types');
 
@@ -410,11 +410,16 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/service-orders/{id}/details/{detailId}/claim-warranty', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'claimWarranty'])->middleware('permission:service-orders-update')->name('service-orders.details.claim-warranty');
     Route::delete('/service-orders/{id}', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'destroy'])->middleware('permission:service-orders-delete')->name('service-orders.destroy');
 
-    //appointments
+    // Booking janji jam kedatangan. Urutan penting: segmen tetap
+    // (calendar/create/slots) sebelum {id}.
     Route::get('/appointments', [\App\Http\Controllers\Apps\AppointmentController::class, 'index'])->middleware('permission:appointments-access')->name('appointments.index');
     Route::get('/appointments/calendar', [\App\Http\Controllers\Apps\AppointmentController::class, 'calendar'])->middleware('permission:appointments-access')->name('appointments.calendar');
+    Route::get('/appointments/create', [\App\Http\Controllers\Apps\AppointmentController::class, 'create'])->middleware('permission:appointments-create')->name('appointments.create');
+    Route::get('/appointments/slots', [\App\Http\Controllers\Apps\AppointmentController::class, 'getAvailableSlots'])->middleware('permission:appointments-create|appointments-update')->name('appointments.available-slots');
     Route::get('/appointments/{id}/edit', [\App\Http\Controllers\Apps\AppointmentController::class, 'edit'])->middleware('permission:appointments-update')->name('appointments.edit');
-    Route::get('/appointments/slots', [\App\Http\Controllers\Apps\AppointmentController::class, 'getAvailableSlots'])->middleware('permission:appointments-access')->name('appointments.available-slots');
+    // Terima (check-in) butuh KEDUA permission: koma pada spatie adalah
+    // guard, jadi dipakai dua middleware permission terpisah (AND).
+    Route::get('/appointments/{id}/check-in', [\App\Http\Controllers\Apps\AppointmentController::class, 'checkIn'])->middleware(['permission:appointments-update', 'permission:service-orders-create'])->name('appointments.check-in');
     Route::post('/appointments', [\App\Http\Controllers\Apps\AppointmentController::class, 'store'])->middleware('permission:appointments-create')->name('appointments.store');
     Route::put('/appointments/{id}', [\App\Http\Controllers\Apps\AppointmentController::class, 'update'])->middleware('permission:appointments-update')->name('appointments.update');
     Route::patch('/appointments/{id}/status', [\App\Http\Controllers\Apps\AppointmentController::class, 'updateStatus'])->middleware('permission:appointments-update')->name('appointments.updateStatus');

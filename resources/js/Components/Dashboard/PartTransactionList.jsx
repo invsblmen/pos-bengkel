@@ -60,7 +60,7 @@ export function useDirectFilters(routeName, filters, defaults) {
         visit(defaults);
     };
 
-    return { values, change, reset, searching, visit };
+    return { values, setValues, change, reset, searching, visit };
 }
 
 export function ViewToggle({ viewMode, setViewMode }) {

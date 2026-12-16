@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import QuickIntakeSearch from "@/Components/Dashboard/QuickIntakeSearch";
 import { compactPlate, formatPlate } from "@/Utils/plate";
 import { resolveSdmsWilayah } from "@/Utils/sdmsWilayah";
+import { toDisplayDateLong, toDisplayTime } from "@/Utils/datetime";
 
 const DEFAULT_FORM = {
     customer_name: "",
@@ -15,18 +16,50 @@ const DEFAULT_FORM = {
     odometer_km: "",
     complaint: "",
     mechanic_id: "",
+    appointment_id: null,
+    deliverer_name: "",
+    deliverer_phone: "",
 };
+
+// Prefill dari booking check-in: pemilik tercatat atau tamu, kendaraan,
+// jasa awal dan keluhan, pengantar terpisah. Mekanik tetap belum
+// ditentukan dan odometer tetap kosong untuk diisi manual.
+function appointmentForm(appointment) {
+    if (!appointment) return DEFAULT_FORM;
+    return {
+        ...DEFAULT_FORM,
+        customer_name: appointment.customer?.name || appointment.guest_name || "",
+        customer_phone: appointment.customer?.phone || appointment.guest_phone || "",
+        plate_number: formatPlate(appointment.vehicle?.plate_number || appointment.plate_number || ""),
+        vehicle_brand: appointment.vehicle?.brand || "",
+        vehicle_model: appointment.vehicle?.model || "",
+        complaint: [
+            appointment.service?.title ? `Jasa awal: ${appointment.service.title}` : null,
+            appointment.complaint || null,
+            appointment.notes ? `Catatan booking: ${appointment.notes}` : null,
+        ]
+            .filter(Boolean)
+            .join("\n"),
+        appointment_id: appointment.id,
+        deliverer_name: appointment.deliverer_name || "",
+        deliverer_phone: appointment.deliverer_phone || "",
+    };
+}
 
 const normalizePlateInput = (value) => compactPlate(value).slice(0, 9);
 
-export default function QuickIntake({ mechanics = [] }) {
-    const { data, setData, post, processing, errors } = useForm(DEFAULT_FORM);
+export default function QuickIntake({ mechanics = [], appointment = null, active_order = null }) {
+    const { data, setData, post, processing, errors } = useForm(appointmentForm(appointment));
     const { auth } = usePage().props;
     // Gerbang yang sama dengan middleware proxy SDMS di server, jadi UI
     // tidak menawarkan pencarian yang pasti ditolak 403.
     const canSearchSdms = Boolean(auth?.permissions?.["sdms-pkb-manage"]);
     const [selectedSource, setSelectedSource] = useState(null);
-    const [activeOrder, setActiveOrder] = useState(null);
+    const [activeOrder, setActiveOrder] = useState(
+        active_order
+            ? { id: active_order.id, number: active_order.order_number, status: active_order.status }
+            : null,
+    );
     const [searchResetKey, setSearchResetKey] = useState(0);
     // Kilometer sebelumnya dari kandidat (SDMS/lokal) hanya acuan;
     // odometer saat ini diisi manual. Data pelengkap SDMS ikut
@@ -153,6 +186,23 @@ export default function QuickIntake({ mechanics = [] }) {
                 />
 
                 <form onSubmit={(e) => handleSubmit(e, "view_detail")} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    {appointment && (
+                        <p className="flex items-start gap-2 rounded-lg border border-primary-200 bg-primary-50 px-3.5 py-2.5 text-sm text-primary-900 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-100">
+                            <IconInfoCircle size={17} className="mt-px shrink-0" aria-hidden="true" />
+                            <span>
+                                Menerima booking {toDisplayDateLong(appointment.scheduled_at)} pukul{" "}
+                                {toDisplayTime(appointment.scheduled_at).replace(":", ".")}
+                                {appointment.service?.title ? `, jasa awal ${appointment.service.title}` : ""}.
+                                Data di bawah terisi dari booking, periksa dan koreksi bila perlu.
+                                Odometer tetap diisi manual dan mekanik ditentukan saat mulai dikerjakan.
+                                {errors.appointment_id && (
+                                    <span className="mt-1 block font-medium text-danger-700 dark:text-danger-300">
+                                        {errors.appointment_id}
+                                    </span>
+                                )}
+                            </span>
+                        </p>
+                    )}
                     {selectedSource && (
                         <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
                             <IconInfoCircle size={17} className="mt-px shrink-0" aria-hidden="true" />
@@ -276,6 +326,40 @@ export default function QuickIntake({ mechanics = [] }) {
                             />
                         </div>
 
+                        <h2 className="pt-2 text-sm font-semibold text-slate-900 dark:text-slate-50 md:col-span-2">
+                            Pengantar / Kontak yang Dikabari
+                            <span className="ml-2 text-xs font-normal text-slate-500 dark:text-slate-400">Opsional, isi bila motor diantar bukan pemiliknya</span>
+                        </h2>
+                        <div>
+                            <label htmlFor="quick-deliverer-name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Nama Pengantar</label>
+                            <input
+                                type="text"
+                                id="quick-deliverer-name"
+                                value={data.deliverer_name}
+                                onChange={(e) => setData("deliverer_name", e.target.value)}
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                placeholder="Nama pengantar"
+                                autoComplete="off"
+                                aria-invalid={Boolean(errors.deliverer_name)}
+                            />
+                            {errors.deliverer_name && <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.deliverer_name}</p>}
+                        </div>
+                        <div>
+                            <label htmlFor="quick-deliverer-phone" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">No. Telepon Pengantar</label>
+                            <input
+                                type="tel"
+                                id="quick-deliverer-phone"
+                                value={data.deliverer_phone}
+                                onChange={(e) => setData("deliverer_phone", e.target.value)}
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                placeholder="08xxxxxxxxxx"
+                                autoComplete="off"
+                                inputMode="tel"
+                                aria-invalid={Boolean(errors.deliverer_phone)}
+                            />
+                            {errors.deliverer_phone && <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.deliverer_phone}</p>}
+                        </div>
+
                         <h2 className="pt-2 text-sm font-semibold text-slate-900 dark:text-slate-50 md:col-span-2">Penugasan dan Keluhan</h2>
                         <div className="md:col-span-2">
                             <label htmlFor="quick-mechanic" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Mekanik Tujuan (opsional)</label>
@@ -310,6 +394,7 @@ export default function QuickIntake({ mechanics = [] }) {
                     </div>
 
                     <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 dark:border-slate-800 md:flex-row md:justify-end">
+                        {!appointment && (
                         <button
                             type="button"
                             onClick={(e) => handleSubmit(e, "create_again")}
@@ -319,13 +404,14 @@ export default function QuickIntake({ mechanics = [] }) {
                             <IconDeviceFloppy size={16} />
                             {processing ? "Menyimpan..." : "Simpan & Buat Lagi"}
                         </button>
+                        )}
                         <button
                             type="submit"
                             disabled={processing || Boolean(activeOrder)}
                             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconDeviceFloppy size={16} />
-                            {processing ? "Menyimpan..." : "Simpan & Lihat Detail"}
+                            {processing ? "Menyimpan..." : appointment ? "Terima, Buat Order Servis" : "Simpan & Lihat Detail"}
                         </button>
                     </div>
                 </form>

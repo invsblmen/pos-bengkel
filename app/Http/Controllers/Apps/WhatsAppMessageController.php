@@ -25,12 +25,17 @@ class WhatsAppMessageController extends Controller
             ->get(['id', 'name', 'phone']);
 
         $appointments = Appointment::query()
-            ->with(['customer:id,name,phone', 'vehicle:id,plate_number', 'mechanic:id,name'])
-            ->whereIn('status', ['scheduled', 'confirmed'])
+            ->with(['customer:id,name,phone', 'vehicle:id,plate_number', 'service:id,title'])
+            ->whereIn('status', Appointment::EDITABLE_STATUSES)
             ->whereDate('scheduled_at', '>=', now()->toDateString())
             ->whereDate('scheduled_at', '<=', now()->addDays(7)->toDateString())
             ->orderBy('scheduled_at')
-            ->get();
+            ->get([
+                'id', 'customer_id', 'vehicle_id', 'service_id',
+                'guest_name', 'guest_phone', 'plate_number',
+                'deliverer_name', 'deliverer_phone', 'complaint',
+                'scheduled_at', 'status',
+            ]);
 
         return Inertia::render('Dashboard/WhatsApp/Manage', [
             'summary' => [
@@ -48,17 +53,22 @@ class WhatsAppMessageController extends Controller
 
     public function sendReminder(Appointment $appointment, WhatsAppMessageService $whatsAppMessageService)
     {
-        $appointment->load(['customer', 'vehicle', 'mechanic']);
-
-        $outbound = $whatsAppMessageService->sendAppointmentReminder($appointment);
+        // Pengingat manual kasir: unik per klik, ke kontak pengantar/
+        // tamu/pelanggan tercatat.
+        $outbound = $whatsAppMessageService->queueAppointmentMessage($appointment, 'manual');
 
         if (!$outbound) {
             throw ValidationException::withMessages([
-                'phone' => 'Pelanggan tidak memiliki nomor WhatsApp yang valid.',
+                'phone' => 'Booking ini tidak memiliki nomor telepon kontak yang valid.',
+            ]);
+        }
+        if ($outbound->status === 'failed') {
+            throw ValidationException::withMessages([
+                'phone' => $outbound->error_message ?: 'Pengingat WhatsApp gagal diantrekan.',
             ]);
         }
 
-        return $this->jsonOrRedirect('whatsapp.messages.index', [], 'Reminder servis berhasil di-queue ke WhatsApp pelanggan.');
+        return $this->jsonOrRedirect('whatsapp.messages.index', [], 'Pengingat servis berhasil diantrekan ke WhatsApp kontak booking.');
     }
 
     public function broadcast(Request $request, WhatsAppMessageService $whatsAppMessageService)

@@ -3,438 +3,693 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Events\AppointmentCreated;
-use App\Events\AppointmentDeleted;
 use App\Events\AppointmentUpdated;
+use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
-use App\Models\Mechanic;
+use App\Models\BusinessProfile;
+use App\Models\Customer;
+use App\Models\Service;
+use App\Models\Vehicle;
+use App\Services\AppointmentSlotService;
+use App\Services\WhatsAppMessageService;
 use App\Support\DispatchesBroadcastSafely;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
-use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
+// Booking janji jam kedatangan. Mekanik tidak ditentukan di sini;
+// check-in mengubah booking menjadi Order Service lewat Penerimaan
+// Cepat, lalu status booking mengikuti order.
 class AppointmentController extends Controller
 {
     use DispatchesBroadcastSafely;
     use RespondsWithJsonOrRedirect;
 
-    /**
-     * Display appointments list view
-     */
-    public function index(Request $request)
-    {
-        $query = Appointment::with('customer', 'vehicle', 'mechanic');
-
-        // Filter by status
-        if ($request->status && $request->status !== 'all') {
-            $query->where('status', $request->status);
-        }
-
-        // Filter by mechanic
-        if ($request->mechanic_id && $request->mechanic_id !== 'all') {
-            $query->where('mechanic_id', $request->mechanic_id);
-        }
-
-        // Filter by date range
-        if ($request->date_from) {
-            $query->whereDate('scheduled_at', '>=', $request->date_from);
-        }
-        if ($request->date_to) {
-            $query->whereDate('scheduled_at', '<=', $request->date_to);
-        }
-
-        // Search
-        if ($request->search) {
-            $query->where(function($q) use ($request) {
-                $q->whereHas('customer', function($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->search . '%')
-                      ->orWhere('phone', 'like', '%' . $request->search . '%');
-                })
-                ->orWhereHas('vehicle', function($q) use ($request) {
-                    $q->where('plate_number', 'like', '%' . $request->search . '%');
-                });
-            });
-        }
-
-        $appointments = $query
-            ->orderBy('scheduled_at')
-            ->paginate(20)
-            ->withQueryString()
-            ->through(function ($apt) {
-                return [
-                    'id' => $apt->id,
-                    'status' => $apt->status,
-                    'customer' => $apt->customer ? [
-                        'id' => $apt->customer->id,
-                        'name' => $apt->customer->name,
-                        'phone' => $apt->customer->phone,
-                    ] : null,
-                    'vehicle' => $apt->vehicle ? [
-                        'id' => $apt->vehicle->id,
-                        'plate_number' => $apt->vehicle->plate_number,
-                        'brand' => $apt->vehicle->brand,
-                        'model' => $apt->vehicle->model,
-                    ] : null,
-                    'mechanic' => $apt->mechanic ? [
-                        'id' => $apt->mechanic->id,
-                        'name' => $apt->mechanic->name,
-                        'specialty' => $apt->mechanic->specialty,
-                    ] : null,
-                    'mechanic_id' => $apt->mechanic_id,
-                    'scheduled_at' => $apt->scheduled_at ? $apt->scheduled_at->format('Y-m-d H:i:s') : null,
-                    'notes' => $apt->notes,
-                ];
-            });
-
-        // Stats
-        $stats = [
-            'scheduled' => Appointment::where('status', 'scheduled')->count(),
-            'confirmed' => Appointment::where('status', 'confirmed')->count(),
-            'completed' => Appointment::where('status', 'completed')->count(),
-            'cancelled' => Appointment::where('status', 'cancelled')->count(),
-            'today' => Appointment::whereDate('scheduled_at', today())->count(),
-        ];
-
-        $payload = [
-            'appointments' => $appointments,
-            'stats' => $stats,
-            'mechanics' => Mechanic::all(['id', 'name']),
-            'filters' => $request->only(['search', 'status', 'date_from', 'date_to', 'mechanic_id']),
-        ];
-
-        return inertia('Dashboard/Appointments/Index', $payload);
+    public function __construct(
+        private AppointmentSlotService $slots,
+        private WhatsAppMessageService $whatsApp,
+    ) {
     }
 
-    /**
-     * Display calendar view
-     */
+    public function index(Request $request)
+    {
+        $validated = $request->validate([
+            'search' => 'nullable|string|max:100',
+            'status' => 'nullable|in:all,'.implode(',', Appointment::STATUSES),
+            'date_from' => 'nullable|date_format:Y-m-d',
+            'date_to' => 'nullable|date_format:Y-m-d',
+            'per_page' => 'nullable|in:10,20,50',
+        ], [
+            'status.in' => 'Status booking tidak dikenal.',
+            'date_from.date_format' => 'Tanggal mulai harus berformat YYYY-MM-DD.',
+            'date_to.date_format' => 'Tanggal akhir harus berformat YYYY-MM-DD.',
+            'per_page.in' => 'Jumlah per halaman harus 10, 20, atau 50.',
+        ]);
+
+        $search = trim((string) ($validated['search'] ?? ''));
+        $status = $validated['status'] ?? 'all';
+        $perPage = (int) ($validated['per_page'] ?? 20);
+        $todayStart = Appointment::nowLocal()->startOfDay()->format('Y-m-d H:i:s');
+        $activeList = "'".implode("','", Appointment::CAPACITY_STATUSES)."'";
+
+        $appointments = Appointment::query()
+            ->with(['customer', 'vehicle', 'service', 'serviceOrder', 'latestWhatsApp'])
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->when(! empty($validated['date_from']), fn ($query) => $query->whereDate('scheduled_at', '>=', $validated['date_from']))
+            ->when(! empty($validated['date_to']), fn ($query) => $query->whereDate('scheduled_at', '<=', $validated['date_to']))
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%'.$search.'%';
+                $plate = Appointment::normalizePlate($search);
+                $query->where(function ($query) use ($like, $plate) {
+                    $query->where('guest_name', 'like', $like)
+                        ->orWhere('guest_phone', 'like', $like)
+                        ->orWhere('deliverer_name', 'like', $like)
+                        ->orWhere('deliverer_phone', 'like', $like)
+                        ->orWhereHas('customer', fn ($customer) => $customer
+                            ->where('name', 'like', $like)
+                            ->orWhere('phone', 'like', $like))
+                        ->orWhereHas('vehicle', fn ($vehicle) => $vehicle
+                            ->where('plate_number', 'like', $like));
+                    if ($plate !== '') {
+                        $query->orWhereRaw(
+                            "UPPER(REPLACE(REPLACE(REPLACE(COALESCE(plate_number, ''), ' ', ''), '-', ''), '.', '')) like ?",
+                            ['%'.$plate.'%']
+                        );
+                    }
+                });
+            })
+            // Booking aktif hari ini/mendatang terdekat dulu, lalu yang
+            // sudah lewat atau final dari yang terbaru.
+            ->orderByRaw(
+                "CASE WHEN status IN ({$activeList}) AND scheduled_at >= ? THEN 0 ELSE 1 END",
+                [$todayStart]
+            )
+            ->orderByRaw(
+                "CASE WHEN status IN ({$activeList}) AND scheduled_at >= ? THEN scheduled_at END ASC",
+                [$todayStart]
+            )
+            ->orderByDesc('scheduled_at')
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->withQueryString()
+            ->through(fn (Appointment $appointment) => $appointment->payload());
+
+        return Inertia::render('Dashboard/Appointments/Index', [
+            'appointments' => $appointments,
+            'stats' => $this->stats(),
+            'settings' => $this->slots->settings(),
+            'filters' => [
+                'search' => $search !== '' ? $search : null,
+                'status' => $status === 'all' ? null : $status,
+                'date_from' => $validated['date_from'] ?? null,
+                'date_to' => $validated['date_to'] ?? null,
+                'per_page' => $perPage,
+            ],
+        ]);
+    }
+
     public function calendar(Request $request)
     {
-        $currentYear = now()->year;
-        $currentMonth = now()->month;
-
-        $selectedDate = null;
-        $dateInput = $request->query('date');
-        if (is_string($dateInput) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateInput)) {
-            try {
-                $parsedDate = Carbon::createFromFormat('Y-m-d', $dateInput);
-                if ($parsedDate && $parsedDate->format('Y-m-d') === $dateInput) {
-                    $selectedDate = $parsedDate->toDateString();
-                }
-            } catch (\Throwable) {
-                $selectedDate = null;
-            }
-        }
-
+        $selectedDate = $this->validDate($request->query('date'));
         $yearInput = $selectedDate
             ? (int) substr($selectedDate, 0, 4)
-            : (int) $request->query('year', $currentYear);
+            : (int) $request->query('year', Appointment::nowLocal()->year);
         $monthInput = $selectedDate
             ? (int) substr($selectedDate, 5, 2)
-            : (int) $request->query('month', $currentMonth);
+            : (int) $request->query('month', Appointment::nowLocal()->month);
 
         if ($yearInput < 1970 || $yearInput > 9999) {
-            $yearInput = $currentYear;
+            $yearInput = Appointment::nowLocal()->year;
         }
-
         if ($monthInput === 0) {
-            $monthInput = $currentMonth;
+            $monthInput = Appointment::nowLocal()->month;
         }
 
-        // Normalize overflow/underflow months (e.g. 21 => Sep next year, 0 => Dec previous year).
+        // Normalisasi bulan meluber (mis. 21 = September tahun depan).
         $totalMonths = ($yearInput * 12) + ($monthInput - 1);
         $year = (int) floor($totalMonths / 12);
         $month = (($totalMonths % 12) + 12) % 12 + 1;
-
         if ($year < 1970 || $year > 9999) {
-            $year = $currentYear;
-            $month = $currentMonth;
+            $year = Appointment::nowLocal()->year;
+            $month = Appointment::nowLocal()->month;
         }
 
-        $startDate = Carbon::createFromDate($year, $month, 1);
-        $endDate = $startDate->clone()->endOfMonth();
+        $startDate = Carbon::createFromDate($year, $month, 1)->startOfDay();
+        $endDate = $startDate->copy()->endOfMonth();
 
-        $appointments = Appointment::with('customer', 'vehicle', 'mechanic')
+        $byDate = Appointment::query()
+            ->with(['customer', 'vehicle', 'service', 'serviceOrder', 'latestWhatsApp'])
             ->whereBetween('scheduled_at', [$startDate, $endDate])
+            ->orderBy('scheduled_at')
             ->get()
-            ->groupBy(function ($appointment) {
-                return $appointment->scheduled_at->format('Y-m-d');
-            });
+            ->groupBy(fn (Appointment $appointment) => $appointment->scheduled_at->format('Y-m-d'));
 
-        // Get mechanics for filter
-        $mechanics = Mechanic::all();
-
-        // Calculate calendar data
         $calendarDays = [];
-        $dayOfWeek = $startDate->dayOfWeek;
-
-        // Add empty days for days before month starts
-        for ($i = 0; $i < $dayOfWeek; $i++) {
+        for ($i = 0; $i < $startDate->dayOfWeek; $i++) {
             $calendarDays[] = null;
         }
-
-        // Add days of the month
-        while ($startDate <= $endDate) {
-            $dateStr = $startDate->format('Y-m-d');
+        for ($day = $startDate->copy(); $day->lte($endDate); $day->addDay()) {
+            $dateString = $day->format('Y-m-d');
             $calendarDays[] = [
-                'date' => $dateStr, // Send as string to avoid serialization issues
-                'day_num' => $startDate->day,
-                'appointments' => $appointments->get($dateStr, collect())->map(function ($apt) {
-                    return [
-                        'id' => $apt->id,
-                        'status' => $apt->status,
-                        'customer' => $apt->customer ? ['name' => $apt->customer->name] : null,
-                        'mechanic' => $apt->mechanic ? ['id' => $apt->mechanic->id, 'name' => $apt->mechanic->name] : null,
-                        'mechanic_id' => $apt->mechanic_id,
-                        'scheduled_at' => $apt->scheduled_at->format('Y-m-d H:i:s'),
-                    ];
-                })->toArray(),
+                'date' => $dateString,
+                'day_num' => $day->day,
+                'appointments' => $byDate->get($dateString, collect())
+                    ->map(fn (Appointment $appointment) => $appointment->payload())
+                    ->values()
+                    ->all(),
             ];
-            $startDate->addDay();
         }
 
-        $payload = [
+        return Inertia::render('Dashboard/Appointments/Calendar', [
             'calendar_days' => $calendarDays,
-            'current_date' => now(),
+            'current_date' => Appointment::nowLocal()->format('Y-m-d H:i:s'),
             'year' => $year,
             'month' => $month,
-            'mechanics' => $mechanics,
+            'stats' => $this->stats(),
+            'settings' => $this->slots->settings(),
             'selected_date' => $selectedDate,
             'csrf_token' => csrf_token(),
-        ];
-
-        return inertia('Dashboard/Appointments/Calendar', $payload);
-    }
-
-    /**
-     * Show available time slots for a mechanic on a specific date
-     */
-    public function getAvailableSlots(Request $request)
-    {
-        $request->validate([
-            'mechanic_id' => 'required|exists:mechanics,id',
-            'date' => 'required|date',
         ]);
-
-        $mechanic = Mechanic::findOrFail($request->mechanic_id);
-        $date = Carbon::parse($request->date);
-
-        // Define working hours (9 AM to 5 PM)
-        $workStart = 9;
-        $workEnd = 17;
-        $slotDuration = 2; // 2 hour slots
-
-        $availableSlots = [];
-        $existingAppointments = Appointment::where('mechanic_id', $mechanic->id)
-            ->whereDate('scheduled_at', $date)
-            ->get();
-
-        for ($hour = $workStart; $hour < $workEnd; $hour += $slotDuration) {
-            $slotStart = $date->clone()->setHour($hour)->setMinute(0);
-            $slotEnd = $slotStart->clone()->addHours($slotDuration);
-
-            // Check if slot is available
-            $isBooked = $existingAppointments->some(function ($appointment) use ($slotStart, $slotEnd) {
-                $appointmentStart = Carbon::parse($appointment->scheduled_at);
-                $appointmentEnd = $appointmentStart->clone()->addHours(2);
-
-                return !($slotEnd <= $appointmentStart || $slotStart >= $appointmentEnd);
-            });
-
-            if (!$isBooked) {
-                $availableSlots[] = [
-                    'time' => $slotStart->format('H:i'),
-                    'display' => $slotStart->format('H:i') . ' - ' . $slotEnd->format('H:i'),
-                    'timestamp' => $slotStart->format('Y-m-d H:i:s'),
-                ];
-            }
-        }
-
-        $payload = [
-            'available_slots' => $availableSlots,
-            'mechanic_name' => $mechanic->name,
-        ];
-
-        return response()->json($payload);
     }
 
-    /**
-     * Store appointment with time slot
-     */
-    public function store(Request $request)
+    public function create(Request $request)
     {
-        $request->validate([
-            'customer_id' => 'nullable|exists:customers,id',
-            'vehicle_id' => 'nullable|exists:vehicles,id',
-            'mechanic_id' => 'required|exists:mechanics,id',
-            'scheduled_at' => 'required|date',
-            'notes' => 'nullable|string',
+        return Inertia::render('Dashboard/Appointments/Create', [
+            'appointment' => null,
+            'settings' => $this->slots->settings(),
+            'selected_date' => $this->validDate($request->query('date')),
         ]);
-
-        // Check if slot is available
-        $existingAppointment = Appointment::where('mechanic_id', $request->mechanic_id)
-            ->where('scheduled_at', $request->scheduled_at)
-            ->first();
-
-        if ($existingAppointment) {
-            throw ValidationException::withMessages(['scheduled_at' => 'Slot ini sudah dibooking.']);
-        }
-
-        // Parse scheduled_at in app timezone (Asia/Jakarta)
-        $scheduledAt = \Carbon\Carbon::parse($request->scheduled_at, config('app.timezone'));
-
-        $appointment = Appointment::create([
-            'customer_id' => $request->customer_id,
-            'vehicle_id' => $request->vehicle_id,
-            'mechanic_id' => $request->mechanic_id,
-            'scheduled_at' => $scheduledAt,
-            'status' => 'scheduled',
-            'notes' => $request->notes,
-        ]);
-
-        try {
-            $broadcast = broadcast(new AppointmentCreated($appointment->toArray()));
-            unset($broadcast);
-        } catch (\Throwable $e) {
-            Log::warning('AppointmentCreated broadcast failed after local store', [
-                'message' => $e->getMessage(),
-            ]);
-        }
-
-        return $this->jsonOrRedirect('appointments.calendar', [], 'Appointment berhasil dijadwalkan.', $appointment->toArray());
     }
 
-    /**
-     * Update appointment status
-     */
-    public function updateStatus(Request $request, $id)
-    {
-        $request->validate(['status' => 'required|in:scheduled,confirmed,cancelled,completed']);
-
-        $appointment = Appointment::findOrFail($id);
-        $appointment->status = $request->status;
-        $appointment->save();
-
-        return $this->jsonOrRedirect(null, [], 'Appointment updated.', $appointment->toArray());
-    }
-
-    /**
-     * Show edit form for appointment
-     */
     public function edit($id)
     {
-        $appointment = Appointment::with('customer', 'vehicle', 'mechanic')->findOrFail($id);
-        // Normalize datetime to string to avoid timezone serialization issues
-        $appointmentPayload = $appointment->toArray();
-        $appointmentPayload['scheduled_at'] = $appointment->scheduled_at
-            ? $appointment->scheduled_at->format('Y-m-d H:i:s')
-            : null;
-        $mechanics = Mechanic::all();
+        $appointment = Appointment::with(['customer', 'vehicle', 'service', 'serviceOrder'])->findOrFail($id);
 
-        return inertia('Dashboard/Appointments/Edit', [
-            'appointment' => $appointmentPayload,
-            'mechanics' => $mechanics,
-        ]);
-    }
-
-    /**
-     * Update appointment
-     */
-    public function update(Request $request, $id)
-    {
-        $appointment = Appointment::findOrFail($id);
-
-        $request->validate([
-            'customer_id' => 'nullable|exists:customers,id',
-            'vehicle_id' => 'nullable|exists:vehicles,id',
-            'mechanic_id' => 'required|exists:mechanics,id',
-            'scheduled_at' => 'required|date',
-            'notes' => 'nullable|string',
-        ]);
-
-        // Check if new slot is available (if mechanic or time changed)
-        if ($appointment->mechanic_id != $request->mechanic_id || $appointment->scheduled_at->format('Y-m-d H:i') != (new \DateTime($request->scheduled_at))->format('Y-m-d H:i')) {
-            $existingAppointment = Appointment::where('mechanic_id', $request->mechanic_id)
-                ->where('scheduled_at', $request->scheduled_at)
-                ->where('id', '!=', $id)
-                ->first();
-
-            if ($existingAppointment) {
-                throw ValidationException::withMessages(['scheduled_at' => 'Slot ini sudah dibooking mekanik lain.']);
-            }
+        if (! $appointment->isEditable()) {
+            return redirect()->route('appointments.index')
+                ->with('error', 'Booking yang sudah datang, tidak datang, batal, atau selesai tidak bisa diedit.');
         }
 
-        // Parse scheduled_at in app timezone (Asia/Jakarta)
-        $scheduledAt = \Carbon\Carbon::parse($request->scheduled_at, config('app.timezone'));
-
-        $appointment->update([
-            'customer_id' => $request->customer_id,
-            'vehicle_id' => $request->vehicle_id,
-            'mechanic_id' => $request->mechanic_id,
-            'scheduled_at' => $scheduledAt,
-            'notes' => $request->notes,
+        return Inertia::render('Dashboard/Appointments/Edit', [
+            'appointment' => $appointment->payload(),
+            'settings' => $this->slots->settings(),
+            'selected_date' => $appointment->scheduled_at?->toDateString(),
         ]);
-
-        $this->dispatchBroadcastSafely(
-            fn () => broadcast(new AppointmentUpdated($appointment->fresh()->toArray())),
-            AppointmentUpdated::class
-        );
-
-        return $this->jsonOrRedirect('appointments.calendar', [], 'Appointment berhasil diperbarui.', $appointment->fresh()->toArray());
     }
 
-    /**
-     * Delete appointment
-     */
-    public function destroy($id)
+    public function getAvailableSlots(Request $request)
     {
-        $appointment = Appointment::findOrFail($id);
-        $appointmentId = $appointment->id;
-        $appointment->delete();
+        $validated = $request->validate([
+            'date' => 'required|date_format:Y-m-d',
+            'exclude_id' => 'nullable|integer|exists:appointments,id',
+        ], [
+            'date.required' => 'Tanggal slot wajib diisi.',
+            'date.date_format' => 'Tanggal slot harus berformat YYYY-MM-DD.',
+            'exclude_id.exists' => 'Booking yang dikecualikan tidak ditemukan.',
+        ]);
 
-        try {
-            $broadcast = broadcast(new AppointmentDeleted($appointmentId));
-            unset($broadcast);
-        } catch (\Throwable $e) {
-            Log::warning('AppointmentDeleted broadcast failed after local delete', [
-                'message' => $e->getMessage(),
+        return response()->json([
+            'success' => true,
+            'data' => $this->slots->slotsForDate(
+                Carbon::createFromFormat('Y-m-d', $validated['date'])->startOfDay(),
+                isset($validated['exclude_id']) ? (int) $validated['exclude_id'] : null
+            ),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validatedBooking($request);
+        $identity = $this->resolveIdentity($data);
+        $scheduledAt = Carbon::parse($data['scheduled_at'], config('app.timezone'));
+        $profile = BusinessProfile::current();
+
+        $appointment = DB::transaction(function () use ($data, $identity, $scheduledAt, $profile) {
+            // Kunci baris singleton pengaturan: semua simpan booking
+            // antre di sini, lalu kapasitas dihitung dari baris terkunci.
+            $lockedProfile = BusinessProfile::query()->whereKey($profile->id)->lockForUpdate()->first();
+            $this->slots->assertBookable(
+                $scheduledAt,
+                null,
+                $lockedProfile?->appointmentSettings() ?? $this->slots->settings()
+            );
+
+            return Appointment::create([
+                ...$identity,
+                'mechanic_id' => null,
+                'service_id' => $data['service_id'] ?? null,
+                'deliverer_name' => $data['deliverer_name'] ?? null,
+                'deliverer_phone' => $data['deliverer_phone'] ?? null,
+                'complaint' => $data['complaint'] ?? null,
+                'notes' => $data['notes'] ?? null,
+                'scheduled_at' => $scheduledAt,
+                'status' => Appointment::STATUS_SCHEDULED,
+                'status_changed_at' => Appointment::nowLocal(),
+                'status_changed_by' => Auth::id(),
+            ]);
+        });
+
+        $this->whatsApp->queueAppointmentMessage($appointment, 'created');
+        $this->broadcastAppointment(new AppointmentCreated($this->broadcastPayload($appointment)));
+
+        return $this->jsonOrRedirect(
+            'appointments.calendar',
+            [],
+            'Booking berhasil dibuat.',
+            $appointment->fresh()->payload()
+        );
+    }
+
+    public function update(Request $request, $id)
+    {
+        $data = $this->validatedBooking($request, true);
+        $identity = $this->resolveIdentity($data);
+        $scheduledAt = Carbon::parse($data['scheduled_at'], config('app.timezone'));
+        $profile = BusinessProfile::current();
+
+        $result = DB::transaction(function () use ($data, $identity, $scheduledAt, $profile, $id) {
+            $lockedProfile = BusinessProfile::query()->whereKey($profile->id)->lockForUpdate()->first();
+            $appointment = Appointment::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+
+            if (! $appointment->isEditable()) {
+                throw ValidationException::withMessages([
+                    'status' => 'Booking yang sudah datang, tidak datang, batal, atau selesai tidak bisa diedit.',
+                ]);
+            }
+            $this->assertFresh($appointment, $data['expected_updated_at']);
+
+            $scheduleChanged = ! $appointment->scheduled_at->equalTo($scheduledAt);
+            if ($scheduleChanged) {
+                $this->slots->assertBookable(
+                    $scheduledAt,
+                    (int) $appointment->id,
+                    $lockedProfile?->appointmentSettings() ?? $this->slots->settings()
+                );
+            }
+
+            $appointment->update([
+                ...$identity,
+                'mechanic_id' => null,
+                'service_id' => $data['service_id'] ?? null,
+                'deliverer_name' => $data['deliverer_name'] ?? null,
+                'deliverer_phone' => $data['deliverer_phone'] ?? null,
+                'complaint' => $data['complaint'] ?? null,
+                'notes' => $data['notes'] ?? null,
+                'scheduled_at' => $scheduledAt,
+            ]);
+
+            return [$appointment->fresh(), $scheduleChanged];
+        });
+
+        [$appointment, $scheduleChanged] = $result;
+        if ($scheduleChanged) {
+            $this->whatsApp->queueAppointmentMessage($appointment, 'rescheduled');
+        }
+        $this->broadcastAppointment(new AppointmentUpdated($this->broadcastPayload($appointment)));
+
+        return $this->jsonOrRedirect(
+            'appointments.calendar',
+            [],
+            'Booking berhasil diperbarui.',
+            $appointment->payload()
+        );
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:'.implode(',', [
+                Appointment::STATUS_SCHEDULED,
+                Appointment::STATUS_CONFIRMED,
+                Appointment::STATUS_CANCELLED,
+                Appointment::STATUS_NO_SHOW,
+            ]),
+            'reason' => 'nullable|string|max:1000',
+            'cancellation_reason' => 'nullable|string|max:1000',
+            'expected_updated_at' => 'nullable|string|max:30',
+        ], [
+            'status.required' => 'Status booking wajib dipilih.',
+            'status.in' => 'Status tersebut tidak bisa diubah manual. Sudah Datang hanya lewat Terima (check-in), Selesai mengikuti Order Service.',
+        ]);
+
+        $reason = trim((string) ($validated['reason'] ?? $validated['cancellation_reason'] ?? ''));
+        if ($validated['status'] === Appointment::STATUS_CANCELLED && $reason === '') {
+            throw ValidationException::withMessages([
+                'reason' => 'Alasan pembatalan wajib diisi.',
             ]);
         }
 
-        return $this->jsonOrRedirect(null, [], 'Appointment cancelled.');
+        $appointment = DB::transaction(function () use ($validated, $reason, $id) {
+            $appointment = Appointment::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+
+            if (! empty($validated['expected_updated_at'])) {
+                $this->assertFresh($appointment, $validated['expected_updated_at']);
+            }
+            if ($appointment->status === $validated['status']) {
+                return $appointment;
+            }
+            if (! $appointment->canTransitionTo($validated['status'])) {
+                throw ValidationException::withMessages([
+                    'status' => 'Status booking tidak bisa diubah dari '
+                        .$this->statusLabel($appointment->status).' ke '
+                        .$this->statusLabel($validated['status']).'.',
+                ]);
+            }
+
+            $appointment->status = $validated['status'];
+            $appointment->status_changed_at = Appointment::nowLocal();
+            $appointment->status_changed_by = Auth::id();
+            if ($validated['status'] === Appointment::STATUS_CANCELLED) {
+                $appointment->cancellation_reason = $reason;
+                $appointment->cancelled_at = Appointment::nowLocal();
+            }
+            if ($validated['status'] === Appointment::STATUS_NO_SHOW) {
+                $appointment->no_show_at = Appointment::nowLocal();
+            }
+            $appointment->save();
+
+            return $appointment->fresh();
+        });
+
+        if ($appointment->status === Appointment::STATUS_CANCELLED) {
+            $this->whatsApp->queueAppointmentMessage($appointment, 'cancelled');
+        }
+        $this->broadcastAppointment(new AppointmentUpdated($this->broadcastPayload($appointment)));
+
+        return $this->jsonOrRedirect(null, [], 'Status booking berhasil diperbarui.', $appointment->payload());
+    }
+
+    // Riwayat booking tidak dihapus; pembatalan adalah jalannya.
+    public function destroy($id)
+    {
+        Appointment::findOrFail($id);
+
+        throw ValidationException::withMessages([
+            'appointment' => 'Booking tidak bisa dihapus. Gunakan Batal untuk membatalkan booking.',
+        ]);
+    }
+
+    // Terima booking hari ini: buka Penerimaan Cepat ter-prefill.
+    // Permission route mewajibkan appointments-update DAN
+    // service-orders-create (dua middleware permission terpisah).
+    public function checkIn($id)
+    {
+        $appointment = Appointment::findOrFail($id);
+
+        if ($appointment->service_order_id) {
+            return redirect()->route('service-orders.show', $appointment->service_order_id);
+        }
+        if (! $appointment->isEditable() || ! $appointment->isScheduledToday()) {
+            return redirect()->back()
+                ->with('error', 'Booking hanya bisa diterima pada hari kedatangannya dan sebelum status final.');
+        }
+
+        return redirect()->route('service-orders.quick-intake.create', [
+            'appointment_id' => $appointment->id,
+        ]);
+    }
+
+    public function exportIcs($id)
+    {
+        $appointment = Appointment::with(['customer', 'vehicle', 'service'])->findOrFail($id);
+        $profile = BusinessProfile::current();
+        $settings = $profile->appointmentSettings();
+        $startUtc = Carbon::parse($appointment->scheduled_at->format('Y-m-d H:i:s'), 'Asia/Jakarta')->utc();
+        $endUtc = $startUtc->copy()->addMinutes($settings['appointment_slot_minutes']);
+
+        $name = $appointment->contactName() ?: 'Tanpa nama';
+        $plate = $appointment->displayPlate();
+        $summary = 'Jadwal servis '.$name.($plate ? ' - '.$plate : '');
+        $description = collect([
+            $appointment->service ? 'Jasa awal: '.$appointment->service->title : null,
+            $appointment->complaint ? 'Keluhan: '.$appointment->complaint : null,
+            $appointment->notes,
+            $appointment->cancellation_reason ? 'Alasan batal: '.$appointment->cancellation_reason : null,
+        ])->filter()->implode("\n");
+        $location = trim(implode(', ', array_filter([
+            $profile->business_name,
+            $profile->business_address,
+        ])));
+
+        $lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//POS Bengkel//Booking//ID',
+            'CALSCALE:GREGORIAN',
+            'BEGIN:VEVENT',
+            'UID:appointment-'.$appointment->id.'@pos-bengkel.local',
+            'DTSTAMP:'.now()->utc()->format('Ymd\THis\Z'),
+            'DTSTART:'.$startUtc->format('Ymd\THis\Z'),
+            'DTEND:'.$endUtc->format('Ymd\THis\Z'),
+            'SUMMARY:'.$this->escapeIcs($summary),
+            'DESCRIPTION:'.$this->escapeIcs($description),
+            'LOCATION:'.$this->escapeIcs($location),
+            'STATUS:'.($appointment->status === Appointment::STATUS_CANCELLED ? 'CANCELLED' : 'CONFIRMED'),
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ];
+
+        $ics = collect($lines)->map(fn (string $line) => $this->foldIcsLine($line))->implode("\r\n")."\r\n";
+
+        return response($ics, 200)
+            ->header('Content-Type', 'text/calendar; charset=utf-8')
+            ->header('Content-Disposition', 'attachment; filename="booking_'.$appointment->id.'.ics"');
+    }
+
+    private function stats(): array
+    {
+        return [
+            'today' => Appointment::query()
+                ->whereIn('status', Appointment::CAPACITY_STATUSES)
+                ->whereDate('scheduled_at', Appointment::nowLocal()->toDateString())
+                ->count(),
+            'upcoming' => Appointment::query()
+                ->whereIn('status', Appointment::EDITABLE_STATUSES)
+                ->where('scheduled_at', '>', Appointment::nowLocal())
+                ->count(),
+            'checked_in' => Appointment::where('status', Appointment::STATUS_CHECKED_IN)->count(),
+            'no_show' => Appointment::where('status', Appointment::STATUS_NO_SHOW)->count(),
+            'cancelled' => Appointment::where('status', Appointment::STATUS_CANCELLED)->count(),
+            'completed' => Appointment::where('status', Appointment::STATUS_COMPLETED)->count(),
+        ];
+    }
+
+    private function validatedBooking(Request $request, bool $isUpdate = false): array
+    {
+        $rules = [
+            'customer_id' => 'nullable|integer|exists:customers,id',
+            'vehicle_id' => 'nullable|integer|exists:vehicles,id',
+            'guest_name' => 'nullable|string|max:255',
+            'guest_phone' => 'nullable|string|max:30',
+            'plate_number' => 'nullable|string|max:20',
+            'service_id' => 'nullable|integer|exists:services,id',
+            'deliverer_name' => 'nullable|string|max:255',
+            'deliverer_phone' => 'nullable|string|max:30',
+            'complaint' => 'nullable|string|max:2000',
+            'notes' => 'nullable|string|max:2000',
+            'scheduled_at' => 'required|date',
+        ];
+        if ($isUpdate) {
+            $rules['expected_updated_at'] = 'required|string|max:30';
+        }
+
+        $data = $request->validate($rules, [
+            'customer_id.exists' => 'Pelanggan yang dipilih tidak ditemukan.',
+            'vehicle_id.exists' => 'Kendaraan yang dipilih tidak ditemukan.',
+            'service_id.exists' => 'Jasa awal yang dipilih tidak ditemukan.',
+            'guest_name.max' => 'Nama tamu terlalu panjang.',
+            'guest_phone.max' => 'Telepon tamu terlalu panjang.',
+            'plate_number.max' => 'Plat nomor terlalu panjang.',
+            'deliverer_name.max' => 'Nama pengantar terlalu panjang.',
+            'deliverer_phone.max' => 'Telepon pengantar terlalu panjang.',
+            'scheduled_at.required' => 'Jam kedatangan wajib dipilih.',
+            'scheduled_at.date' => 'Jam kedatangan tidak valid.',
+            'expected_updated_at.required' => 'Data booking sudah berubah. Muat ulang halaman lalu coba lagi.',
+        ]);
+
+        foreach (['guest_name', 'guest_phone', 'plate_number', 'deliverer_name', 'deliverer_phone', 'complaint', 'notes'] as $field) {
+            $data[$field] = isset($data[$field]) ? (trim((string) $data[$field]) ?: null) : null;
+        }
+
+        if (! empty($data['service_id'])) {
+            $service = Service::find($data['service_id']);
+            if (! $service || $service->status !== 'active') {
+                throw ValidationException::withMessages([
+                    'service_id' => 'Jasa awal harus jasa yang masih aktif.',
+                ]);
+            }
+        }
+
+        return $data;
     }
 
     /**
-     * Export appointments to ICS format
+     * Identitas booking: pelanggan tercatat wajib kendaraan miliknya
+     * atau plat; tanpa pelanggan wajib nama + telepon + plat tamu.
+     * Plat milik kendaraan tercatat tidak boleh ditempelkan ke orang
+     * lain, arahkan memilih pelanggan pemiliknya.
      */
-    public function exportIcs($id)
+    private function resolveIdentity(array $data): array
     {
-        $appointment = Appointment::with('customer', 'vehicle', 'mechanic')->findOrFail($id);
+        $plate = Appointment::normalizePlate($data['plate_number'] ?? null);
+        $plateVehicle = $plate !== ''
+            ? Vehicle::query()
+                ->whereRaw("UPPER(REPLACE(REPLACE(REPLACE(plate_number, ' ', ''), '-', ''), '.', '')) = ?", [$plate])
+                ->first()
+            : null;
 
-        $ics = "BEGIN:VCALENDAR\r\n";
-        $ics .= "VERSION:2.0\r\n";
-        $ics .= "PRODID:-//POS Bengkel//Calendar//EN\r\n";
-        $ics .= "CALSCALE:GREGORIAN\r\n";
-        $ics .= "BEGIN:VEVENT\r\n";
-        $ics .= "UID:" . $appointment->id . "@pos-bengkel.local\r\n";
-        $ics .= "DTSTAMP:" . now()->format('Ymd\THis\Z') . "\r\n";
-        $ics .= "DTSTART:" . $appointment->scheduled_at->format('Ymd\THis') . "\r\n";
-        $ics .= "DTEND:" . $appointment->scheduled_at->clone()->addHours(2)->format('Ymd\THis') . "\r\n";
-        $ics .= "SUMMARY:Service Appointment - " . ($appointment->customer->name ?? 'No Customer') . "\r\n";
-        $ics .= "DESCRIPTION:" . ($appointment->notes ?? '') . "\r\n";
-        $ics .= "LOCATION:" . ($appointment->vehicle->plate_number ?? '') . "\r\n";
-        $ics .= "ORGANIZER;CN=" . ($appointment->mechanic->name ?? '') . ":mailto:info@pos-bengkel.local\r\n";
-        $ics .= "STATUS:CONFIRMED\r\n";
-        $ics .= "END:VEVENT\r\n";
-        $ics .= "END:VCALENDAR\r\n";
+        if (! empty($data['customer_id'])) {
+            $customer = Customer::findOrFail($data['customer_id']);
+            $vehicle = ! empty($data['vehicle_id']) ? Vehicle::findOrFail($data['vehicle_id']) : null;
 
-        return response($ics, 200)
-            ->header('Content-Type', 'text/calendar')
-            ->header('Content-Disposition', 'attachment; filename="appointment_' . $appointment->id . '.ics"');
+            if ($vehicle && (int) $vehicle->customer_id !== (int) $customer->id) {
+                throw ValidationException::withMessages([
+                    'vehicle_id' => 'Kendaraan tersebut bukan milik pelanggan yang dipilih.',
+                ]);
+            }
+            if ($plateVehicle && (int) $plateVehicle->customer_id !== (int) $customer->id) {
+                throw ValidationException::withMessages([
+                    'plate_number' => 'Plat tersebut sudah tercatat milik pelanggan lain. Pilih pelanggan pemilik plat tersebut.',
+                ]);
+            }
+            if ($vehicle && $plate !== '' && Appointment::normalizePlate($vehicle->plate_number) !== $plate) {
+                throw ValidationException::withMessages([
+                    'plate_number' => 'Plat tidak cocok dengan kendaraan yang dipilih.',
+                ]);
+            }
+            if (! $vehicle && $plate === '') {
+                throw ValidationException::withMessages([
+                    'plate_number' => 'Pilih kendaraan pelanggan atau isi plat nomornya.',
+                ]);
+            }
+
+            $vehicle ??= $plateVehicle;
+
+            return [
+                'customer_id' => $customer->id,
+                'vehicle_id' => $vehicle?->id,
+                'guest_name' => null,
+                'guest_phone' => null,
+                'plate_number' => $plate !== '' ? $plate : Appointment::normalizePlate($vehicle?->plate_number),
+            ];
+        }
+
+        if (! empty($data['vehicle_id'])) {
+            throw ValidationException::withMessages([
+                'vehicle_id' => 'Kendaraan tercatat harus dipilih bersama pelanggan pemiliknya.',
+            ]);
+        }
+
+        $errors = [];
+        if (empty($data['guest_name'])) {
+            $errors['guest_name'] = 'Nama tamu wajib diisi bila pelanggan belum tercatat.';
+        }
+        if (empty($data['guest_phone'])) {
+            $errors['guest_phone'] = 'Telepon tamu wajib diisi bila pelanggan belum tercatat.';
+        }
+        if ($plate === '') {
+            $errors['plate_number'] = 'Plat nomor wajib diisi.';
+        }
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+        if ($plateVehicle) {
+            throw ValidationException::withMessages([
+                'plate_number' => 'Plat tersebut sudah tercatat milik pelanggan lain. Pilih pelanggan pemilik plat tersebut.',
+            ]);
+        }
+
+        return [
+            'customer_id' => null,
+            'vehicle_id' => null,
+            'guest_name' => $data['guest_name'],
+            'guest_phone' => $data['guest_phone'],
+            'plate_number' => $plate,
+        ];
     }
 
+    private function assertFresh(Appointment $appointment, string $expectedUpdatedAt): void
+    {
+        if ($appointment->updated_at?->format('Y-m-d H:i:s') !== $expectedUpdatedAt) {
+            throw ValidationException::withMessages([
+                'expected_updated_at' => 'Data booking sudah diubah di tempat lain. Muat ulang halaman lalu coba lagi.',
+            ]);
+        }
+    }
+
+    private function validDate(mixed $input): ?string
+    {
+        if (! is_string($input) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $input)) {
+            return null;
+        }
+        try {
+            $parsed = Carbon::createFromFormat('Y-m-d', $input);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $parsed && $parsed->format('Y-m-d') === $input ? $input : null;
+    }
+
+    private function statusLabel(string $status): string
+    {
+        return [
+            Appointment::STATUS_SCHEDULED => 'Terjadwal',
+            Appointment::STATUS_CONFIRMED => 'Dikonfirmasi',
+            Appointment::STATUS_CHECKED_IN => 'Sudah Datang',
+            Appointment::STATUS_NO_SHOW => 'Tidak Datang',
+            Appointment::STATUS_CANCELLED => 'Batal',
+            Appointment::STATUS_COMPLETED => 'Selesai',
+        ][$status] ?? $status;
+    }
+
+    private function broadcastPayload(Appointment $appointment): array
+    {
+        return [
+            'id' => $appointment->id,
+            'status' => $appointment->status,
+            'scheduled_at' => $appointment->scheduled_at?->format('Y-m-d H:i:s'),
+        ];
+    }
+
+    private function broadcastAppointment(object $event): void
+    {
+        $this->dispatchBroadcastSafely(
+            fn () => broadcast($event),
+            $event::class
+        );
+    }
+
+    private function escapeIcs(string $value): string
+    {
+        return str_replace(
+            ['\\', ';', ',', "\r\n", "\n", "\r"],
+            ['\\\\', '\\;', '\\,', '\\n', '\\n', '\\n'],
+            $value
+        );
+    }
+
+    // Baris ICS maksimal 75 oktet; lanjutannya diawali satu spasi.
+    private function foldIcsLine(string $line): string
+    {
+        if (strlen($line) <= 75) {
+            return $line;
+        }
+
+        $folded = '';
+        $current = '';
+        foreach (mb_str_split($line) as $char) {
+            if (strlen($current.$char) > 75) {
+                $folded .= $current."\r\n ";
+                $current = '';
+            }
+            $current .= $char;
+        }
+
+        return $folded.$current;
+    }
 }

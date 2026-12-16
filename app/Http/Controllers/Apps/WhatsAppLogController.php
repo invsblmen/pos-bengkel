@@ -145,9 +145,9 @@ class WhatsAppLogController extends Controller
                 'queue_failed' => $monitoring['queue_failed'],
                 'customers' => Customer::query()->where('phone', '!=', '')->count(),
                 'appointments' => Appointment::query()
-                    ->whereIn('status', ['scheduled', 'confirmed'])
-                    ->whereDate('scheduled_at', '>=', now()->toDateString())
-                    ->whereDate('scheduled_at', '<=', now()->addDays(7)->toDateString())
+                    ->whereIn('status', Appointment::EDITABLE_STATUSES)
+                    ->whereDate('scheduled_at', '>=', Appointment::nowLocal()->toDateString())
+                    ->whereDate('scheduled_at', '<=', Appointment::nowLocal()->addDays(7)->toDateString())
                     ->count(),
             ],
             'monitoring' => $monitoring,

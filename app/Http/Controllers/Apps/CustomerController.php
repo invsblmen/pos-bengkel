@@ -171,6 +171,7 @@ class CustomerController extends Controller
                     'address' => $customer->address,
                     'identity_type' => $customer->identity_type,
                     'identity_number' => $customer->identity_number,
+                    'vehicles' => [],
                 ],
             ]);
         } catch (\Exception $e) {
@@ -364,19 +365,30 @@ class CustomerController extends Controller
         $limit = (int) $request->get('limit', 20);
 
         $customers = Customer::query()
+            ->with(['vehicles:id,customer_id,plate_number,brand,model,vehicle_type_id'])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where('name', 'like', "%$q%")
-                      ->orWhere('phone', 'like', "%$q%");
+                      ->orWhere('phone', 'like', "%$q%")
+                      ->orWhereHas('vehicles', fn ($vehicle) => $vehicle->where('plate_number', 'like', "%$q%"));
             })
             ->orderBy('name')
-            ->limit($limit)
+            ->limit(max(1, min(50, $limit)))
             ->get(['id', 'name', 'phone']);
 
         return response()->json([
+            'success' => true,
             'data' => $customers->map(fn($c) => [
                 'id' => $c->id,
                 'name' => $c->name,
                 'phone' => $c->phone,
+                'vehicles' => $c->vehicles->map(fn ($vehicle) => [
+                    'id' => $vehicle->id,
+                    'customer_id' => $vehicle->customer_id,
+                    'plate_number' => $vehicle->plate_number,
+                    'brand' => $vehicle->brand,
+                    'model' => $vehicle->model,
+                    'vehicle_type_id' => $vehicle->vehicle_type_id,
+                ])->values()->all(),
             ]),
         ]);
     }

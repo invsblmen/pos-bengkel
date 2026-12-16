@@ -3,13 +3,12 @@
 namespace App\Providers;
 
 use App\Models\PartSale;
+use App\Models\ServiceOrder;
 use App\Models\WhatsAppSetting;
 use App\Observers\PartSaleObserver;
+use App\Observers\ServiceOrderAppointmentObserver;
 use App\Listeners\FlushReportCaches;
 use App\Listeners\SendServiceOrderWhatsAppNotification;
-use App\Listeners\SendAppointmentWhatsAppNotification;
-use App\Events\AppointmentCreated;
-use App\Events\AppointmentUpdated;
 use App\Events\ServiceOrderCreated;
 use App\Events\ServiceOrderUpdated;
 use App\Events\ServiceOrderDeleted;
@@ -41,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
         $this->registerWhatsAppSettingsOverride();
 
         PartSale::observe(PartSaleObserver::class);
+        // Status booking mengikuti Order Service sesudah check-in.
+        ServiceOrder::observe(ServiceOrderAppointmentObserver::class);
 
         // Register event listeners for report cache invalidation
         $this->registerCacheInvalidationListeners();
@@ -63,7 +64,6 @@ class AppServiceProvider extends ServiceProvider
     {
         $listener = new FlushReportCaches();
         $whatsAppListener = new SendServiceOrderWhatsAppNotification();
-        $appointmentWhatsAppListener = new SendAppointmentWhatsAppNotification();
 
         // Service order events
         $this->app['events']->listen(
@@ -77,11 +77,10 @@ class AppServiceProvider extends ServiceProvider
             [$whatsAppListener, 'handle']
         );
 
-        // Appointment WhatsApp notifications (queued)
-        $this->app['events']->listen(
-            [AppointmentCreated::class, AppointmentUpdated::class],
-            [$appointmentWhatsAppListener, 'handle']
-        );
+        // Kabar WhatsApp booking diantrekan langsung oleh
+        // AppointmentController lewat WhatsAppMessageService
+        // (created/rescheduled/cancelled) agar tidak dobel dengan
+        // listener event broadcast.
 
         // Part sale events
         $this->app['events']->listen(
