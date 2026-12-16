@@ -186,6 +186,11 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middlewareFor('destroy', 'permission:services-delete');
 
     // Vouchers Management
+    // Picker kelayakan form voucher: pencarian server terbatas,
+    // permission pengelola voucher yang sudah ada.
+    Route::get('vouchers/eligibility-search', [VoucherController::class, 'eligibilitySearch'])
+        ->middleware('permission:vouchers-create|vouchers-edit')
+        ->name('vouchers.eligibility-search');
     Route::resource('vouchers', VoucherController::class)
         ->except(['show'])
         ->middlewareFor(['index'], 'permission:vouchers-access')
@@ -196,6 +201,9 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('vouchers/preview', [VoucherController::class, 'preview'])
         ->middleware('permission:vouchers-access|service-orders-create|service-orders-update|part-sales-create|part-sales-edit')
         ->name('vouchers.preview');
+    Route::patch('vouchers/{voucher}/status', [VoucherController::class, 'updateStatus'])
+        ->middleware('permission:vouchers-edit')
+        ->name('vouchers.status');
     Route::get('vouchers/{voucher}/usages', [VoucherController::class, 'usages'])
         ->middleware('permission:vouchers-access')
         ->name('vouchers.usages.index');
@@ -266,13 +274,17 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/mechanics', [\App\Http\Controllers\Apps\MechanicController::class, 'index'])->middleware('permission:mechanics-access')->name('mechanics.index');
     Route::post('/mechanics', [\App\Http\Controllers\Apps\MechanicController::class, 'store'])->middleware('permission:mechanics-create')->name('mechanics.store');
     Route::patch('/mechanics/{id}', [\App\Http\Controllers\Apps\MechanicController::class, 'update'])->middleware('permission:mechanics-update')->name('mechanics.update');
+    Route::patch('/mechanics/{id}/status', [\App\Http\Controllers\Apps\MechanicController::class, 'updateStatus'])->middleware('permission:mechanics-update')->name('mechanics.status');
     Route::delete('/mechanics/{id}', [\App\Http\Controllers\Apps\MechanicController::class, 'destroy'])->middleware('permission:mechanics-delete')->name('mechanics.destroy');
 
     //suppliers management
     Route::get('/suppliers', [\App\Http\Controllers\Apps\SupplierController::class, 'index'])->middleware('permission:suppliers-access')->name('suppliers.index');
     Route::post('/suppliers', [\App\Http\Controllers\Apps\SupplierController::class, 'store'])->middleware('permission:suppliers-create')->name('suppliers.store');
-    Route::post('/suppliers/storeAjax', [\App\Http\Controllers\Apps\SupplierController::class, 'storeAjax'])->middleware('permission:suppliers-create')->name('suppliers.storeAjax');
+    // Tambah supplier cepat di tengah transaksi: pengguna pembelian
+    // cukup, tidak perlu permission master supplier.
+    Route::post('/suppliers/storeAjax', [\App\Http\Controllers\Apps\SupplierController::class, 'storeAjax'])->middleware('permission:suppliers-create|part-purchases-create|part-purchases-update')->name('suppliers.storeAjax');
     Route::patch('/suppliers/{id}', [\App\Http\Controllers\Apps\SupplierController::class, 'update'])->middleware('permission:suppliers-update')->name('suppliers.update');
+    Route::patch('/suppliers/{id}/status', [\App\Http\Controllers\Apps\SupplierController::class, 'updateStatus'])->middleware('permission:suppliers-update')->name('suppliers.status');
     Route::delete('/suppliers/{id}', [\App\Http\Controllers\Apps\SupplierController::class, 'destroy'])->middleware('permission:suppliers-delete')->name('suppliers.destroy');
 
     // parts management
@@ -347,10 +359,12 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // suppliers create route
     Route::get('/suppliers/create', [\App\Http\Controllers\Apps\SupplierController::class, 'create'])->middleware('permission:suppliers-create')->name('suppliers.create');
+    Route::get('/suppliers/{id}', [\App\Http\Controllers\Apps\SupplierController::class, 'show'])->middleware('permission:suppliers-access')->name('suppliers.show');
     Route::get('/suppliers/{id}/edit', [\App\Http\Controllers\Apps\SupplierController::class, 'edit'])->middleware('permission:suppliers-update')->name('suppliers.edit');
 
     // mechanics create route
     Route::get('/mechanics/create', [\App\Http\Controllers\Apps\MechanicController::class, 'create'])->middleware('permission:mechanics-create')->name('mechanics.create');
+    Route::get('/mechanics/{id}/edit', [\App\Http\Controllers\Apps\MechanicController::class, 'edit'])->middleware('permission:mechanics-update')->name('mechanics.edit');
 
     // mechanics performance dashboard
     Route::get('/mechanics/performance/dashboard', [\App\Http\Controllers\Apps\MechanicPerformanceController::class, 'dashboard'])->middleware('permission:mechanics-access')->name('mechanics.performance.dashboard');
@@ -366,7 +380,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/catalog/search/parts', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'parts'])->middleware('permission:service-orders-create|service-orders-update|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update|parts-stock-in|parts-stock-out|parts-stock-access|part-stock-history-access|reports-access')->name('catalog.search.parts');
     Route::get('/catalog/search/services', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'services'])->middleware('permission:service-orders-create|service-orders-update')->name('catalog.search.services');
     Route::get('/catalog/search/customers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'customers'])->middleware('permission:part-sales-create|part-sales-edit')->name('catalog.search.customers');
-    Route::get('/catalog/search/suppliers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'suppliers'])->middleware('permission:part-purchases-create|part-purchases-update')->name('catalog.search.suppliers');
+    Route::get('/catalog/search/suppliers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'suppliers'])->middleware('permission:part-purchases-create|part-purchases-update|parts-create|parts-update')->name('catalog.search.suppliers');
     Route::get('/catalog/search/vehicle-types', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'vehicleTypes'])->middleware('permission:service-orders-create|service-orders-update|vehicles-create|vehicles-edit|parts-create|parts-update|services-create|services-edit|vehicle-types-access')->name('catalog.search.vehicle-types');
 
     // Pencarian global Cmd+K: rute cukup login, tiap kelompok hasil

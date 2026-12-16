@@ -136,7 +136,9 @@ class PartController extends Controller
     public function create()
     {
         return Inertia::render('Dashboard/Parts/Create', [
-            'suppliers' => Supplier::orderBy('name')->get(),
+            // Supplier dipilih lewat pencarian server terbatas, bukan
+            // seluruh master dimuat ke form.
+            'supplier_options' => [],
             'categories' => \App\Models\PartCategory::orderBy('name')->get(),
         ]);
     }
@@ -289,10 +291,12 @@ class PartController extends Controller
 
     public function edit($id)
     {
-        $part = Part::with(['categories', 'aliases', 'vehicleTypes'])->findOrFail($id);
+        $part = Part::with(['categories', 'aliases', 'vehicleTypes', 'supplier', 'suppliers'])->findOrFail($id);
         return Inertia::render('Dashboard/Parts/Edit', [
             'part' => $part,
-            'suppliers' => Supplier::orderBy('name')->get(),
+            // Pilihan lama tampil utuh termasuk yang kini nonaktif,
+            // lengkap harga beli terakhir per supplier.
+            'supplier_options' => $part->supplierOptionsWithLastPrice(),
             'categories' => \App\Models\PartCategory::orderBy('name')->get(),
         ]);
     }
@@ -312,6 +316,8 @@ class PartController extends Controller
             'category_ids' => 'nullable|array',
             'category_ids.*' => 'exists:part_categories,id',
             'supplier_id' => 'nullable|exists:suppliers,id',
+            'alternative_supplier_ids' => 'nullable|array|max:10',
+            'alternative_supplier_ids.*' => 'integer|exists:suppliers,id',
             'buy_price' => 'nullable|numeric|min:0',
             'sell_price' => 'nullable|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
@@ -322,6 +328,13 @@ class PartController extends Controller
             'warranty_duration_days' => 'nullable|integer|min:0',
             'warranty_terms' => 'nullable|string',
         ]);
+
+        Supplier::assertSelectable(isset($data['supplier_id']) ? (int) $data['supplier_id'] : null);
+        $alternativeSupplierIds = $this->alternativeSupplierIds($data);
+        foreach ($alternativeSupplierIds as $alternativeId) {
+            Supplier::assertSelectable($alternativeId);
+        }
+        unset($data['alternative_supplier_ids']);
 
         $categoryIds = $data['category_ids'] ?? [];
         if (empty($categoryIds) && !empty($data['part_category_id'])) {
@@ -347,8 +360,9 @@ class PartController extends Controller
         $initialStock = (int) ($data['stock'] ?? 0);
         $data['stock'] = 0;
 
-        $part = DB::transaction(function () use ($data, $aliases, $vehicleTypeIds, $categoryIds, $initialStock) {
+        $part = DB::transaction(function () use ($data, $aliases, $vehicleTypeIds, $categoryIds, $initialStock, $alternativeSupplierIds) {
             $part = Part::create($data);
+            $part->syncSuppliers($part->supplier_id ? (int) $part->supplier_id : null, $alternativeSupplierIds);
             $this->syncCatalogMeta($part, $aliases, $vehicleTypeIds);
             $part->syncCategoryIds($categoryIds);
             if ($initialStock > 0) {
@@ -409,6 +423,8 @@ class PartController extends Controller
             'category_ids' => 'nullable|array',
             'category_ids.*' => 'exists:part_categories,id',
             'supplier_id' => 'nullable|exists:suppliers,id',
+            'alternative_supplier_ids' => 'nullable|array|max:10',
+            'alternative_supplier_ids.*' => 'integer|exists:suppliers,id',
             'buy_price' => 'nullable|numeric|min:0',
             'sell_price' => 'nullable|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
@@ -419,6 +435,23 @@ class PartController extends Controller
             'warranty_duration_days' => 'nullable|integer|min:0',
             'warranty_terms' => 'nullable|string',
         ]);
+
+        Supplier::assertSelectable(
+            isset($data['supplier_id']) ? (int) $data['supplier_id'] : null,
+            $part->supplier_id ? (int) $part->supplier_id : null
+        );
+        // Alternatif lama yang kini nonaktif tetap boleh dipertahankan;
+        // alternatif baru harus aktif.
+        $currentAlternativeIds = $part->alternativeSuppliers()->pluck('suppliers.id')->map(fn ($id) => (int) $id)->all();
+        $alternativeSupplierIds = array_key_exists('alternative_supplier_ids', $data)
+            ? $this->alternativeSupplierIds($data)
+            : $currentAlternativeIds;
+        foreach ($alternativeSupplierIds as $alternativeId) {
+            if (!in_array($alternativeId, $currentAlternativeIds, true)) {
+                Supplier::assertSelectable($alternativeId);
+            }
+        }
+        unset($data['alternative_supplier_ids']);
 
         $categoryIds = array_key_exists('category_ids', $data) && $data['category_ids'] !== null
             ? $data['category_ids']
@@ -454,8 +487,9 @@ class PartController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($part, $data, $aliases, $vehicleTypeIds, $categoryIds, $stockChanged, $requestedStock, $expectedStock, $stockNotes) {
+        DB::transaction(function () use ($part, $data, $aliases, $vehicleTypeIds, $categoryIds, $stockChanged, $requestedStock, $expectedStock, $stockNotes, $alternativeSupplierIds) {
             $part->update($data);
+            $part->syncSuppliers($part->supplier_id ? (int) $part->supplier_id : null, $alternativeSupplierIds);
             $this->syncCatalogMeta($part, $aliases, $vehicleTypeIds);
             $part->syncCategoryIds($categoryIds);
             if ($stockChanged) {
@@ -493,6 +527,18 @@ class PartController extends Controller
         return $this->jsonOrRedirect('parts.index', [], 'Sparepart berhasil diperbarui.', ['part' => $part]);
     }
 
+    private function alternativeSupplierIds(array $data): array
+    {
+        $primaryId = isset($data['supplier_id']) ? (int) $data['supplier_id'] : null;
+
+        return collect($data['alternative_supplier_ids'] ?? [])
+            ->map(fn ($id) => (int) $id)
+            ->filter(fn ($id) => $id > 0 && $id !== $primaryId)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     // Alias nama pasaran dan kesesuaian tipe motor; null berarti tidak
     // disentuh, array kosong berarti dikosongkan.
     private function syncCatalogMeta(Part $part, ?array $aliases, ?array $vehicleTypeIds): void
@@ -510,7 +556,7 @@ class PartController extends Controller
 
     public function show(Request $request, $id)
     {
-        $part = Part::with(['supplier', 'category', 'categories.parent', 'aliases', 'vehicleTypes'])->findOrFail($id);
+        $part = Part::with(['supplier', 'suppliers', 'category', 'categories.parent', 'aliases', 'vehicleTypes'])->findOrFail($id);
 
         // Get stock movements/history for this part
         $stockHistory = \App\Models\PartStockMovement::where('part_id', $id)
@@ -520,6 +566,7 @@ class PartController extends Controller
 
         return Inertia::render('Dashboard/Parts/Show', [
             'part' => $part,
+            'supplier_options' => $part->supplierOptionsWithLastPrice(),
             'stock_history' => $stockHistory,
             'can' => ['update' => $request->user()?->can('parts-update') ?? false],
         ]);

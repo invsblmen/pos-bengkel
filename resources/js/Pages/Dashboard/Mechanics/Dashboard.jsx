@@ -8,7 +8,7 @@ import {
 } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 
-export default function MechanicDashboard({ mechanics, summary }) {
+export default function MechanicDashboard({ mechanics, summary, can_view_managerial = false }) {
     return (
         <>
             <Head title="Dashboard Performa Mekanik" />
@@ -16,10 +16,10 @@ export default function MechanicDashboard({ mechanics, summary }) {
             <div className="space-y-6">
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Performa Mekanik</h1>
-                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Bandingkan beban order, penyelesaian, dan penghasilan tiap mekanik.</p>
+                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{can_view_managerial ? 'Bandingkan beban order, penyelesaian, dan penghasilan tiap mekanik.' : 'Bandingkan beban order dan penyelesaian tiap mekanik. Penghasilan hanya untuk manajerial.'}</p>
                 </div>
                 {/* Ringkasan */}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
@@ -56,6 +56,7 @@ export default function MechanicDashboard({ mechanics, summary }) {
                         </CardBody>
                     </Card>
 
+                    {can_view_managerial && (
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
@@ -73,7 +74,9 @@ export default function MechanicDashboard({ mechanics, summary }) {
                             />
                         </CardBody>
                     </Card>
+                    )}
 
+                    {can_view_managerial && (
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
@@ -91,6 +94,7 @@ export default function MechanicDashboard({ mechanics, summary }) {
                             />
                         </CardBody>
                     </Card>
+                    )}
                 </div>
 
                 {/* Mechanics Table */}
@@ -121,9 +125,11 @@ export default function MechanicDashboard({ mechanics, summary }) {
                                         <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Dikerjakan
                                         </th>
+                                        {can_view_managerial && (
                                         <th scope="col" className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Penghasilan
                                         </th>
+                                        )}
                                         <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Tingkat Selesai
                                         </th>
@@ -163,12 +169,14 @@ export default function MechanicDashboard({ mechanics, summary }) {
                                                         {mechanic.in_progress_orders}
                                                     </span>
                                                 </td>
+                                                {can_view_managerial && (
                                                 <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900 dark:text-slate-50">
                                                     Rp{" "}
                                                     {mechanic.total_earnings.toLocaleString(
                                                         "id-ID"
                                                     )}
                                                 </td>
+                                                )}
                                                 <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
                                                     <div className="flex items-center justify-center">
                                                         <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">

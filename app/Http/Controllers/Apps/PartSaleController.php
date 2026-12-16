@@ -141,6 +141,8 @@ class PartSaleController extends Controller
         ]);
 
         $updatedSale = DB::transaction(function () use ($partSale, $data) {
+            $oldVoucherCode = $partSale->voucher_code;
+            $oldVoucherDiscountAmount = (int) $partSale->voucher_discount_amount;
             $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
 
             FIFOCostingService::releaseStockForReference(
@@ -171,7 +173,7 @@ class PartSaleController extends Controller
             ]);
 
             $partSale->total = $this->syncPartSaleItems($partSale, $data['items']);
-            $this->voucherApplier->applyToPartSale($partSale, $data['voucher_code'] ?? null);
+            $this->voucherApplier->applyToPartSale($partSale, $data['voucher_code'] ?? null, $oldVoucherCode, $oldVoucherDiscountAmount);
 
             $partSale->recalculateTotals()->save();
 

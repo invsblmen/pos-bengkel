@@ -35,7 +35,7 @@ class CatalogSearchController extends Controller
         $codeLike = '%' . $this->escapeLike($code) . '%';
 
         $query = Part::query()
-            ->with(['category:id,name', 'categories:id,name', 'aliases:id,part_id,alias'])
+            ->with(['category:id,name', 'categories:id,name', 'aliases:id,part_id,alias', 'supplier', 'suppliers'])
             ->withCount('vehicleTypes')
             ->when($vehicleTypeId, fn ($query) => $query->withCount([
                 'vehicleTypes as compatible_types_count' => fn ($q2) => $q2->where('vehicle_types.id', $vehicleTypeId),
@@ -91,7 +91,11 @@ class CatalogSearchController extends Controller
             'compatibility' => $this->compatibility($part, $vehicleTypeId),
             'barcode' => $part->barcode,
             'buy_price' => $showBuyPrice ? (int) $part->buy_price : null,
-        ], $showBuyPrice ? [] : ['buy_price' => true]))->all());
+            // Pembelian bisa memilih supplier utama atau alternatif
+            // resmi part ini; harga beli terakhir per supplier tampil
+            // apa adanya, null bila belum pernah dibeli dari sana.
+            'supplier_options' => $showBuyPrice ? $part->supplierOptionsWithLastPrice() : null,
+        ], $showBuyPrice ? [] : ['buy_price' => true, 'supplier_options' => true]))->all());
     }
 
     public function services(Request $request)
@@ -232,6 +236,7 @@ class CatalogSearchController extends Controller
         $like = '%' . $this->escapeLike($q) . '%';
 
         $suppliers = Supplier::query()
+            ->where('is_active', true)
             ->where(fn ($query) => $query->where('name', 'like', $like)
                 ->orWhere('contact_person', 'like', $like)
                 ->orWhere('phone', 'like', $like)

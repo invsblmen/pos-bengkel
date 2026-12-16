@@ -10,7 +10,7 @@ class Mechanic extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'phone', 'email', 'employee_number', 'notes',
+        'name', 'phone', 'email', 'employee_number', 'source_code', 'notes',
         'status', 'specialization', 'hourly_rate', 'commission_percentage', 'certification'
     ];
 
@@ -20,6 +20,13 @@ class Mechanic extends Model
         'hourly_rate' => 'integer',
         'commission_percentage' => 'decimal:2',
     ];
+
+    public static function normalizeSourceCode(?string $value): ?string
+    {
+        $code = mb_strtoupper(trim(preg_replace('/\s+/', ' ', (string) $value)));
+
+        return $code === '' ? null : $code;
+    }
 
     public function serviceOrders()
     {

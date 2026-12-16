@@ -8,6 +8,7 @@ import {
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import Modal from '@/Components/Dashboard/Modal';
+import { confirmAction } from '@/Utils/confirm';
 
 /**
  * AddSupplierModal - Modal to add new supplier from part creation page
@@ -32,27 +33,12 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
         }
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        // Basic validation
-        const newErrors = {};
-        if (!form.name.trim()) newErrors.name = "Nama supplier wajib diisi";
-        if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-            newErrors.email = "Email tidak valid";
-        }
-
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
-            return;
-        }
-
+    const submitSupplier = async (confirmDuplicate = false) => {
         setIsSubmitting(true);
-
         try {
             const response = await axios.post(
                 route("suppliers.storeAjax"),
-                form
+                { ...form, confirm_duplicate: confirmDuplicate }
             );
 
             if (response.data.success) {
@@ -65,26 +51,56 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
                     address: "",
                 });
                 setErrors({});
-                setIsSubmitting(false);
-                onSuccess?.(response.data.supplier);
+                onSuccess?.(response.data.data?.supplier || response.data.supplier);
                 onClose();
             } else {
                 setErrors(response.data.errors || {});
                 toast.error(
                     response.data.message || "Gagal menambahkan supplier"
                 );
-                setIsSubmitting(false);
             }
         } catch (err) {
-            console.error("Add supplier error:", err);
-            if (err.response?.data?.errors) {
-                setErrors(err.response.data.errors);
+            const serverErrors = err.response?.data?.errors || {};
+            const duplicateMessage = serverErrors.duplicate_name?.[0] || serverErrors.duplicate_name;
+            // Nama sama diperingatkan server seperti jasa; simpan
+            // ulang hanya sesudah pengguna mengonfirmasi sadar.
+            if (duplicateMessage && !confirmDuplicate) {
+                setIsSubmitting(false);
+                const ok = await confirmAction(duplicateMessage, {
+                    title: 'Nama supplier sudah ada',
+                    confirmText: 'Tetap Simpan',
+                });
+                if (ok) await submitSupplier(true);
+                return;
+            }
+            if (Object.keys(serverErrors).length > 0) {
+                setErrors(Object.fromEntries(
+                    Object.entries(serverErrors).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value])
+                ));
             }
             toast.error(
                 err.response?.data?.message || "Gagal menambahkan supplier"
             );
+        } finally {
             setIsSubmitting(false);
         }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        const newErrors = {};
+        if (!form.name.trim()) newErrors.name = "Nama supplier wajib diisi";
+        if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+            newErrors.email = "Email tidak valid";
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            return;
+        }
+
+        await submitSupplier(false);
     };
 
     const handleClose = () => {

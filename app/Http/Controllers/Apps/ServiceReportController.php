@@ -568,7 +568,7 @@ class ServiceReportController extends Controller
 
     private function mechanicDefinition(): string
     {
-        return 'Periode tanggal selesai order completed. Gaji pokok dari menit standar dan tarif yang dikunci saat order selesai (standard_minutes_snapshot dan mechanic_rate_snapshot); order lama tanpa snapshot ditandai estimasi_lama dan dihitung dari master saat ini. Insentif dari detail order.';
+        return 'Periode tanggal selesai order completed. Gaji pokok dari menit standar dan tarif yang dikunci saat order selesai (standard_minutes_snapshot dan mechanic_rate_snapshot); order lama tanpa snapshot ditandai estimasi_lama dan dihitung dari master saat ini. Insentif dari detail order. Order lama tanpa mekanik tampil sebagai Tanpa Mekanik agar tidak hilang dari laporan.';
     }
 
     /**
@@ -585,7 +585,6 @@ class ServiceReportController extends Controller
         $orders = DB::table('service_orders')
             ->whereNull('deleted_at')
             ->where('status', 'completed')
-            ->whereNotNull('mechanic_id')
             ->whereRaw("{$finishedAt} >= ?", [$startDate])
             ->whereRaw("{$finishedAt} < ?", [$endExclusive])
             ->select([
@@ -602,7 +601,6 @@ class ServiceReportController extends Controller
             ->leftJoin('services as s', 'sod.service_id', '=', 's.id')
             ->whereNull('so.deleted_at')
             ->where('so.status', 'completed')
-            ->whereNotNull('so.mechanic_id')
             ->whereNotNull('sod.service_id')
             ->whereRaw($this->serviceFinishedAtExpression('so') . ' >= ?', [$startDate])
             ->whereRaw($this->serviceFinishedAtExpression('so') . ' < ?', [$endExclusive])
@@ -617,7 +615,8 @@ class ServiceReportController extends Controller
 
         $byMechanic = [];
         foreach ($orders as $order) {
-            $mechanicId = (int) $order->mechanic_id;
+            // 0 adalah ember Tanpa Mekanik untuk order lama.
+            $mechanicId = (int) ($order->mechanic_id ?? 0);
             $byMechanic[$mechanicId] ??= [
                 'total_orders' => 0, 'total_revenue' => 0,
                 'total_labor_cost' => 0, 'total_material_cost' => 0,
@@ -639,16 +638,18 @@ class ServiceReportController extends Controller
             $agg['total_auto_discount'] += (int) ($detail->total_auto_discount ?? 0);
             $agg['total_incentive'] += (int) ($detail->total_incentive ?? 0);
 
-            if ($order->standard_minutes_snapshot !== null && $order->mechanic_rate_snapshot !== null) {
+            if ($order->standard_minutes_snapshot !== null) {
                 $minutes = (int) $order->standard_minutes_snapshot;
                 $agg['snapshot_orders']++;
                 $agg['snapshot_minutes'] += $minutes;
                 $agg['estimated_work_minutes'] += $minutes;
-                $agg['base_salary'] += (int) round(($minutes / 60) * (int) $order->mechanic_rate_snapshot);
-                $agg['mechanic_rate_snapshot'] = max(
-                    $agg['mechanic_rate_snapshot'] ?? 0,
-                    (int) $order->mechanic_rate_snapshot,
-                );
+                if ($order->mechanic_rate_snapshot !== null) {
+                    $agg['base_salary'] += (int) round(($minutes / 60) * (int) $order->mechanic_rate_snapshot);
+                    $agg['mechanic_rate_snapshot'] = max(
+                        $agg['mechanic_rate_snapshot'] ?? 0,
+                        (int) $order->mechanic_rate_snapshot,
+                    );
+                }
             } else {
                 // Tarif master diterapkan sesudah mekanik dimuat.
                 $agg['legacy_orders']++;
@@ -658,7 +659,17 @@ class ServiceReportController extends Controller
             unset($agg);
         }
 
-        return Mechanic::query()->get()->map(function ($mechanic) use ($byMechanic) {
+        $mechanics = Mechanic::query()->get();
+        if (isset($byMechanic[0])) {
+            $tanpaMekanik = new Mechanic(['name' => 'Tanpa Mekanik']);
+            $tanpaMekanik->id = 0;
+            $tanpaMekanik->employee_number = null;
+            $tanpaMekanik->hourly_rate = 0;
+            $tanpaMekanik->specialization = null;
+            $mechanics->push($tanpaMekanik);
+        }
+
+        return $mechanics->map(function ($mechanic) use ($byMechanic) {
             $agg = $byMechanic[$mechanic->id] ?? [
                 'total_orders' => 0, 'total_revenue' => 0,
                 'total_labor_cost' => 0, 'total_material_cost' => 0,

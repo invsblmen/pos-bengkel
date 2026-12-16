@@ -213,8 +213,10 @@ class VoucherValidationTest extends TestCase
     }
 
     #[Test]
-    public function voucher_rejects_manual_discount_when_combine_is_disabled()
+    public function voucher_stacks_with_manual_discount_by_field_decision()
     {
+        // Keputusan lapangan: voucher boleh bertumpuk diskon manual,
+        // can_combine lama tidak lagi menolak kombinasi.
         Voucher::query()->create([
             'code' => 'NOCOMBINE',
             'name' => 'No Combine',
@@ -228,13 +230,14 @@ class VoucherValidationTest extends TestCase
             'can_combine_with_discount' => false,
         ]);
 
-        $this->expectException(ValidationException::class);
-        $this->voucherService->validateForTransaction('NOCOMBINE', [
+        $result = $this->voucherService->validateForTransaction('NOCOMBINE', [
             'customer_id' => 1,
             'subtotal' => 150000,
             'transaction_discount_type' => 'percent',
             'transaction_discount_value' => 5,
         ]);
+
+        $this->assertSame(10000, $result['discount_amount']);
     }
 
     #[Test]

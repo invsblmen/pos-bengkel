@@ -16,26 +16,93 @@ class SupplierController extends Controller
     use DispatchesBroadcastSafely;
     use RespondsWithJsonOrRedirect;
 
+    // Utang per supplier hanya manajerial (keputusan Dany
+    // 2026-12-16): pemegang reports-access atau super-admin.
+    private function canViewManagerial(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user && ($user->can('reports-access') || $user->isSuperAdmin());
+    }
+
     public function index(Request $request)
     {
-        $q = $request->query('q', '');
+        $filters = [
+            'q' => trim((string) $request->query('q', '')),
+            'status' => in_array($request->query('status'), ['active', 'inactive'], true)
+                ? $request->query('status') : 'all',
+            'sort' => in_array($request->query('sort'), ['name-asc', 'name-desc', 'latest'], true)
+                ? $request->query('sort') : 'name-asc',
+        ];
+        $perPage = in_array((int) $request->query('per_page'), [10, 15, 25, 50], true)
+            ? (int) $request->query('per_page') : 15;
+        $managerial = $this->canViewManagerial($request);
 
-        $query = Supplier::orderBy('name');
-        if ($q) {
-            $query->where(function ($sub) use ($q) {
+        $base = Supplier::query();
+        if ($filters['q'] !== '') {
+            $q = $filters['q'];
+            $base->where(function ($sub) use ($q) {
                 $sub->where('name', 'like', "%{$q}%")
                     ->orWhere('phone', 'like', "%{$q}%")
                     ->orWhere('email', 'like', "%{$q}%")
-                    ->orWhere('contact_person', 'like', "%{$q}%");
+                    ->orWhere('contact_person', 'like', "%{$q}%")
+                    ->orWhere('address', 'like', "%{$q}%");
             });
         }
 
-        $suppliers = $query->paginate(15)->withQueryString();
+        // Ringkasan atas seluruh hasil pencarian, bukan halaman berjalan.
+        $summary = [
+            'total' => (clone $base)->count(),
+            'active' => (clone $base)->where('is_active', true)->count(),
+            'inactive' => (clone $base)->where('is_active', false)->count(),
+        ];
+
+        $query = clone $base;
+        if ($filters['status'] !== 'all') {
+            $query->where('is_active', $filters['status'] === 'active');
+        }
+        match ($filters['sort']) {
+            'name-desc' => $query->orderByDesc('name'),
+            'latest' => $query->orderByDesc('created_at')->orderByDesc('id'),
+            default => $query->orderBy('name'),
+        };
+        if ($managerial) {
+            // Satu query agregat, tanpa N+1. Definisi sama dengan
+            // penjaga hapus: pembelian belum batal, sisa di atas nol.
+            $query->withSum(['partPurchases as debt_amount' => function ($sub) {
+                $sub->where('status', '!=', 'cancelled')->where('remaining_amount', '>', 0);
+            }], 'remaining_amount');
+        }
+
+        $suppliers = $query->paginate($perPage)->withQueryString();
+        $suppliers->transform(fn (Supplier $supplier) => array_merge([
+            'id' => $supplier->id,
+            'name' => $supplier->name,
+            'phone' => $supplier->phone,
+            'email' => $supplier->email,
+            'address' => $supplier->address,
+            'contact_person' => $supplier->contact_person,
+            'is_active' => (bool) $supplier->is_active,
+        ], $managerial ? ['debt_amount' => (int) ($supplier->debt_amount ?? 0)] : []));
 
         return inertia('Dashboard/Suppliers/Index', [
             'suppliers' => $suppliers,
-            'filters' => ['q' => $q],
+            'summary' => $summary,
+            'filters' => $filters + ['per_page' => $perPage],
         ]);
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'is_active' => 'required|boolean',
+        ]);
+        $supplier = Supplier::findOrFail($id);
+        $supplier->update(['is_active' => $validated['is_active']]);
+
+        return $this->jsonOrRedirect(null, [], $validated['is_active']
+            ? 'Supplier diaktifkan kembali.'
+            : 'Supplier dinonaktifkan. Riwayat pembelian tetap utuh.');
     }
 
     public function create()
@@ -43,15 +110,50 @@ class SupplierController extends Controller
         return inertia('Dashboard/Suppliers/Create');
     }
 
+    public function show(Request $request, $id)
+    {
+        $supplier = Supplier::findOrFail($id);
+        $managerial = $this->canViewManagerial($request);
+
+        $payload = [
+            'supplier' => $supplier->only([
+                'id', 'name', 'phone', 'email', 'address', 'contact_person', 'is_active',
+            ]),
+            'supplied_parts_count' => $supplier->suppliedParts()->count(),
+            'can_view_managerial' => $managerial,
+        ];
+
+        if ($managerial) {
+            // Definisi sama persis kolom utang daftar (Paket 3):
+            // pembelian belum batal dengan sisa di atas nol.
+            $debts = $supplier->partPurchases()
+                ->where('status', '!=', 'cancelled')
+                ->where('remaining_amount', '>', 0)
+                ->orderByDesc('purchase_date')
+                ->orderByDesc('id')
+                ->get(['id', 'purchase_number', 'purchase_date', 'status', 'grand_total', 'total_amount', 'paid_amount', 'remaining_amount']);
+            $payload['debts'] = $debts->map(fn ($purchase) => [
+                'id' => $purchase->id,
+                'purchase_number' => $purchase->purchase_number,
+                'purchase_date' => optional($purchase->purchase_date)->format('Y-m-d'),
+                // Skema pembelian belum punya jatuh tempo pembayaran.
+                'due_date' => null,
+                'status' => $purchase->status,
+                'total_amount' => (int) ($purchase->grand_total ?: $purchase->total_amount),
+                'paid_amount' => (int) $purchase->paid_amount,
+                'remaining_amount' => (int) $purchase->remaining_amount,
+            ])->all();
+            $payload['debt_total'] = (int) $debts->sum('remaining_amount');
+        }
+
+        return inertia('Dashboard/Suppliers/Show', $payload);
+    }
+
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:50',
-            'email' => 'nullable|email|max:255',
-            'address' => 'nullable|string',
-            'contact_person' => 'nullable|string|max:255',
-        ]);
+        $data = $this->validateSupplier($request);
+        $this->assertNoDuplicateName($data['name'], null, !empty($data['confirm_duplicate']));
+        unset($data['confirm_duplicate']);
 
         $supplier = Supplier::create($data);
 
@@ -75,7 +177,9 @@ class SupplierController extends Controller
         $supplier = Supplier::findOrFail($id);
 
         return inertia('Dashboard/Suppliers/Edit', [
-            'supplier' => $supplier,
+            'supplier' => $supplier->only([
+                'id', 'name', 'phone', 'email', 'address', 'contact_person', 'is_active',
+            ]),
         ]);
     }
 
@@ -83,13 +187,10 @@ class SupplierController extends Controller
     {
         $supplier = Supplier::findOrFail($id);
 
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:50',
-            'email' => 'nullable|email|max:255',
-            'address' => 'nullable|string',
-            'contact_person' => 'nullable|string|max:255',
-        ]);
+        $data = $this->validateSupplier($request);
+        // Edit diri sendiri tidak memperingatkan nama sama.
+        $this->assertNoDuplicateName($data['name'], $supplier->id, !empty($data['confirm_duplicate']));
+        unset($data['confirm_duplicate']);
 
         $supplier->update($data);
 
@@ -108,19 +209,31 @@ class SupplierController extends Controller
         return $this->jsonOrRedirect('suppliers.index', [], 'Supplier berhasil diperbarui.', ['supplier' => $supplier]);
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $supplier = Supplier::findOrFail($id);
 
         $purchaseCount = $supplier->partPurchases()->count();
-        if ($purchaseCount > 0) {
+        $poCount = $supplier->partPurchaseOrders()->count();
+        $partCount = $supplier->parts()->count();
+        $suppliedPartCount = $supplier->suppliedParts()->count();
+        $movementCount = \Illuminate\Support\Facades\DB::table('part_stock_movements')
+            ->where('supplier_id', $supplier->id)->count();
+        if ($purchaseCount + $poCount + $partCount + $suppliedPartCount + $movementCount > 0) {
             $debt = (int) $supplier->partPurchases()
-                ->where('status', 'received')
+                ->where('status', '!=', 'cancelled')
+                ->where('remaining_amount', '>', 0)
                 ->sum('remaining_amount');
-            $message = "Supplier tidak bisa dihapus karena masih punya {$purchaseCount} riwayat pembelian";
-            $message .= $debt > 0
-                ? ' dan utang belum lunas sebesar Rp' . number_format($debt, 0, ',', '.') . '. Lunasi utangnya dan biarkan supplier sebagai arsip riwayat pembelian.'
-                : '. Biarkan supplier sebagai arsip riwayat pembelian.';
+            $parts = [];
+            if ($purchaseCount > 0) $parts[] = "{$purchaseCount} riwayat pembelian";
+            if ($poCount > 0) $parts[] = "{$poCount} purchase order";
+            if ($partCount > 0) $parts[] = "{$partCount} sparepart utama";
+            if ($suppliedPartCount > $partCount) $parts[] = ($suppliedPartCount - $partCount) . ' sparepart alternatif';
+            if ($movementCount > 0) $parts[] = "{$movementCount} mutasi stok";
+            $message = 'Supplier tidak bisa dihapus karena sudah dipakai pada ' . implode(', ', $parts);
+            $message .= $debt > 0 && $this->canViewManagerial($request)
+                ? ' dan utang belum lunas sebesar Rp' . number_format($debt, 0, ',', '.') . '. Nonaktifkan supplier ini agar riwayat tetap utuh.'
+                : '. Nonaktifkan supplier ini agar riwayat tetap utuh.';
 
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'supplier' => [$message],
@@ -139,39 +252,93 @@ class SupplierController extends Controller
     }
 
     /**
-     * AJAX endpoint for quick supplier creation
+     * Tambah supplier cepat dari transaksi pembelian atau form part.
+     * Nama sama persis (tidak peka huruf dan spasi berlebih)
+     * diperingatkan seperti jasa: tersimpan hanya sesudah konfirmasi
+     * sadar, bukan ditolak keras.
      */
     public function storeAjax(Request $request)
     {
-        $validated = $request->validate([
+        $validated = $this->validateSupplier($request, false);
+        $this->assertNoDuplicateName($validated['name'], null, !empty($validated['confirm_duplicate']));
+        unset($validated['confirm_duplicate'], $validated['is_active']);
+
+        $supplier = Supplier::create($validated);
+        $payload = [
+            'id' => $supplier->id,
+            'name' => $supplier->name,
+            'contact_person' => $supplier->contact_person,
+            'phone' => $supplier->phone,
+            'email' => $supplier->email,
+            'address' => $supplier->address,
+        ];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Supplier berhasil ditambahkan.',
+            'data' => ['supplier' => $payload],
+            'supplier' => $payload,
+        ]);
+    }
+
+    private function validateSupplier(Request $request, bool $withStatus = true): array
+    {
+        $rules = [
             'name' => 'required|string|max:255',
-            'contact_person' => 'nullable|string|max:255',
-            'phone' => 'nullable|string|max:50',
+            'phone' => ['nullable', 'string', 'max:50', 'regex:/^[0-9+\s\-()]+$/'],
             'email' => 'nullable|email|max:255',
-            'address' => 'nullable|string',
+            'address' => 'nullable|string|max:1000',
+            'contact_person' => 'nullable|string|max:255',
+            'confirm_duplicate' => 'nullable|boolean',
+        ];
+        if ($withStatus) {
+            $rules['is_active'] = 'nullable|boolean';
+        }
+
+        $data = $request->validate($rules, [
+            'name.required' => 'Nama supplier wajib diisi.',
+            'name.max' => 'Nama supplier maksimal 255 karakter.',
+            'phone.regex' => 'Nomor telepon supplier hanya boleh berisi angka, spasi, tanda +, -, dan kurung.',
+            'phone.max' => 'Nomor telepon supplier maksimal 50 karakter.',
+            'email.email' => 'Email supplier tidak valid. Contoh: nama@perusahaan.com.',
+            'email.max' => 'Email supplier maksimal 255 karakter.',
+            'address.max' => 'Alamat supplier maksimal 1000 karakter.',
+            'contact_person.max' => 'Nama kontak supplier maksimal 255 karakter.',
+            'is_active.boolean' => 'Status supplier harus Aktif atau Nonaktif.',
         ]);
 
-        try {
-            $supplier = Supplier::create($validated);
+        $data['name'] = trim(preg_replace('/\s+/', ' ', $data['name']));
+        foreach (['phone', 'email', 'address', 'contact_person'] as $field) {
+            if (isset($data[$field])) {
+                $data[$field] = trim($data[$field]) ?: null;
+            }
+        }
+        if ($withStatus) {
+            $data['is_active'] = $data['is_active'] ?? true;
+        }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Supplier berhasil ditambahkan',
-                'supplier' => [
-                    'id' => $supplier->id,
-                    'name' => $supplier->name,
-                    'contact_person' => $supplier->contact_person,
-                    'phone' => $supplier->phone,
-                    'email' => $supplier->email,
-                    'address' => $supplier->address,
-                ],
+        return $data;
+    }
+
+    // Nama sama persis (tidak peka huruf dan spasi berlebih)
+    // diperingatkan di master dan tambah cepat: tersimpan hanya
+    // sesudah konfirmasi sadar, bukan ditolak keras.
+    private function assertNoDuplicateName(string $name, ?int $ignoreId, bool $confirmed): void
+    {
+        if ($confirmed) {
+            return;
+        }
+
+        $needle = mb_strtolower(trim(preg_replace('/\s+/', ' ', $name)));
+        $duplicate = Supplier::query()
+            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
+            ->get(['id', 'name', 'is_active'])
+            ->first(fn (Supplier $other) => mb_strtolower(trim(preg_replace('/\s+/', ' ', $other->name))) === $needle);
+        if ($duplicate) {
+            $status = $duplicate->is_active === false ? 'nonaktif' : 'aktif';
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'duplicate_name' => "Sudah ada supplier bernama \"{$duplicate->name}\" ({$status}). Tetap simpan sebagai supplier terpisah?",
             ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Gagal menambahkan supplier',
-                'errors' => ['name' => ['Terjadi kesalahan saat menyimpan supplier']]
-            ], 422);
         }
     }
 }

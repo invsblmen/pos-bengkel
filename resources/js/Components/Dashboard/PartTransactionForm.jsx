@@ -86,7 +86,6 @@ export default function PartTransactionForm({
     transaction = null,
     selectedParty = null,
     salesOrder = null,
-    availableVouchers = [],
     cashDenominations = [],
 }) {
     const isSale = kind === 'sale';
@@ -107,6 +106,7 @@ export default function PartTransactionForm({
     const [itemPromoType, setItemPromoType] = useState('percent');
     const [itemPromoValue, setItemPromoValue] = useState('');
     const [submittingStatus, setSubmittingStatus] = useState(null);
+    const [voucherPreview, setVoucherPreview] = useState(null);
     const statusRef = useRef(isSale ? 'confirmed' : 'pending');
 
     const initialItems = (transaction?.details || salesOrder?.details || []).map((detail) => ({
@@ -166,28 +166,39 @@ export default function PartTransactionForm({
     };
     const itemTotal = (item) => Math.max(0, (Number(item.quantity) || 0) * (Number(item.unit_price) || 0) - itemDiscount(item));
     const itemsSubtotal = data.items.reduce((sum, item) => sum + itemTotal(item), 0);
+    const voucherContext = isSale ? {
+        customer_id: data.customer_id || null,
+        items: data.items.map((item) => ({
+            type: 'part',
+            id: item.part_id,
+            amount: itemTotal(item),
+        })),
+        transaction_discount_type: Number(data.discount_value) > 0 ? data.discount_type : 'none',
+        transaction_discount_value: Number(data.discount_value) || 0,
+    } : null;
+    const previewMatches = Boolean(voucherContext)
+        && voucherPreview?.context_key === JSON.stringify(voucherContext);
+    // Subtotal server adalah basis simpan; klien hanya cadangan
+    // sebelum pratinjau pertama kembali.
+    const effectiveSubtotal = previewMatches ? Number(voucherPreview.subtotal || 0) : itemsSubtotal;
     const transactionDiscount = (() => {
         const value = Number(data.discount_value) || 0;
         if (!value) return 0;
-        return Math.min(itemsSubtotal, Math.round(data.discount_type === 'fixed' ? value : (itemsSubtotal * value) / 100));
+        return Math.min(effectiveSubtotal, Math.round(data.discount_type === 'fixed' ? value : (effectiveSubtotal * value) / 100));
     })();
-    const afterDiscount = Math.max(0, itemsSubtotal - transactionDiscount);
+    // Nilai voucher datang dari pratinjau server, jalur hitung yang
+    // sama dengan simpan. Selama kode berubah, nilai lama tidak dipakai.
+    const voucherDiscount = isSale && previewMatches && voucherPreview?.status === 'ok'
+        && voucherPreview.code === String(data.voucher_code || '').trim().toUpperCase()
+        ? Math.max(0, Math.min(Number(voucherPreview.discount_amount || 0), effectiveSubtotal))
+        : 0;
+    const afterDiscount = Math.max(0, effectiveSubtotal - transactionDiscount - voucherDiscount);
     const taxAmount = (() => {
         const value = Number(data.tax_value) || 0;
         if (!value) return 0;
         return Math.round(data.tax_type === 'fixed' ? value : (afterDiscount * value) / 100);
     })();
-    const voucher = isSale && data.voucher_code
-        ? availableVouchers.find((entry) => (entry.code || '').toUpperCase() === String(data.voucher_code).toUpperCase())
-        : null;
-    const voucherDiscount = (() => {
-        if (!voucher) return 0;
-        const value = Number(voucher.discount_value || 0);
-        let discount = voucher.discount_type === 'fixed' ? Math.round(value) : Math.round((itemsSubtotal * value) / 100);
-        if (voucher.max_discount) discount = Math.min(discount, Number(voucher.max_discount));
-        return Math.max(0, Math.min(discount, itemsSubtotal - transactionDiscount));
-    })();
-    const rawTotal = Math.max(0, afterDiscount + taxAmount - voucherDiscount);
+    const rawTotal = Math.max(0, afterDiscount + taxAmount);
     const { roundingAdjustment, grandTotal: totalAmount } = roundToCashDenomination(rawTotal);
     const paidAmount = Number(data.applied_amount ?? data.paid_amount) || 0;
     const remainingAmount = Math.max(0, totalAmount - paidAmount);
@@ -247,6 +258,7 @@ export default function PartTransactionForm({
             part_number: selectedPart.code || selectedPart.part_number || selectedPart.local_code || '',
             quantity: Number(itemQty),
             unit_price: Number(itemPrice),
+            supplier_options: isSale ? [] : (selectedPart.supplier_options || []),
             discount_type: itemDiscountType,
             discount_value: Number(itemDiscountValue) || 0,
             ...(isSale
@@ -308,7 +320,7 @@ export default function PartTransactionForm({
             status,
             discount_value: Number(formData.discount_value) || 0,
             tax_value: Number(formData.tax_value) || 0,
-            items: formData.items.map((item) => ({
+            items: formData.items.map(({ supplier_options: _supplierOptions, ...item }) => ({
                 ...item,
                 quantity: Number(item.quantity) || 0,
                 unit_price: Number(item.unit_price) || 0,
@@ -489,6 +501,50 @@ export default function PartTransactionForm({
                                     />
                                 </div>
                             </div>
+                            {!isSale && selectedPart && (selectedPart.supplier_options || []).length > 0 && (
+                                <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Supplier part ini</p>
+                                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                        Pilih utama atau alternatif resmi sebagai supplier pembelian ini. Harga adalah pembelian diterima terakhir dari supplier itu.
+                                    </p>
+                                    <ul className="mt-2 space-y-2">
+                                        {selectedPart.supplier_options.map((supplier) => {
+                                            const chosen = Number(data.supplier_id) === supplier.id;
+                                            return (
+                                                <li key={supplier.id} className="flex min-h-11 flex-wrap items-center gap-2">
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+                                                            {supplier.name}
+                                                            <span className="ml-2 text-xs font-normal text-slate-500 dark:text-slate-400">
+                                                                {supplier.is_primary ? 'Utama' : 'Alternatif resmi'}
+                                                                {supplier.is_active === false ? ', nonaktif' : ''}
+                                                            </span>
+                                                        </span>
+                                                        <span className="block text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                                                            {supplier.last_buy_price === null || supplier.last_buy_price === undefined
+                                                                ? 'Belum pernah dibeli dari supplier ini.'
+                                                                : `Harga beli terakhir ${formatCurrency(supplier.last_buy_price)}${supplier.last_purchase_date ? `, ${supplier.last_purchase_date}` : ''}.`}
+                                                        </span>
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        disabled={supplier.is_active === false || chosen}
+                                                        onClick={() => {
+                                                            chooseParty(supplier);
+                                                            if (supplier.last_buy_price !== null && supplier.last_buy_price !== undefined) {
+                                                                setItemPrice(supplier.last_buy_price);
+                                                            }
+                                                        }}
+                                                        className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                    >
+                                                        {chosen ? 'Supplier Terpilih' : 'Pakai Supplier Ini'}
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                            )}
                             <AdjustmentDetails
                                 title="Penyesuaian item"
                                 summary={addAdjustmentFilled ? 'terisi' : 'diskon dan lainnya'}
@@ -611,11 +667,14 @@ export default function PartTransactionForm({
                                     <VoucherInput
                                         value={data.voucher_code}
                                         onChange={(value) => setData('voucher_code', value)}
-                                        availableVouchers={availableVouchers}
-                                        itemsSubtotal={itemsSubtotal}
+                                        previewContext={voucherContext}
+                                        preservedVoucher={transaction?.voucher_code ? {
+                                            code: transaction.voucher_code,
+                                            amount: Number(transaction.voucher_discount_amount || 0),
+                                        } : null}
                                         transactionDiscount={transactionDiscount}
-                                        taxAmount={taxAmount}
                                         errors={errors.voucher_code}
+                                        onPreviewChange={setVoucherPreview}
                                     />
                                 )}
                                 <DiscountFields type={data.discount_type} value={data.discount_value} onType={(value) => setData('discount_type', value)} onValue={(value) => setData('discount_value', value)} error={errors.discount_value} />
@@ -624,9 +683,10 @@ export default function PartTransactionForm({
                         </div>
 
                         <dl className="space-y-2 text-sm">
-                            <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Subtotal item</dt><dd className="font-medium tabular-nums">{formatCurrency(itemsSubtotal)}</dd></div>
+                            <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Subtotal item</dt><dd className="font-medium tabular-nums">{formatCurrency(isSale ? effectiveSubtotal : itemsSubtotal)}</dd></div>
                             {transactionDiscount > 0 && <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Diskon transaksi</dt><dd className="font-medium tabular-nums text-danger-600 dark:text-danger-300">-{formatCurrency(transactionDiscount)}</dd></div>}
-                            {voucherDiscount > 0 && <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Voucher</dt><dd className="font-medium tabular-nums text-danger-600 dark:text-danger-300">-{formatCurrency(voucherDiscount)}</dd></div>}
+                            {voucherDiscount > 0 && <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Voucher{data.voucher_code ? ` ${String(data.voucher_code).toUpperCase()}` : ''}</dt><dd className="font-medium tabular-nums text-danger-600 dark:text-danger-300">-{formatCurrency(voucherDiscount)}</dd></div>}
+                            {transactionDiscount > 0 && voucherDiscount > 0 && <div className="flex justify-between gap-3 font-medium"><dt className="text-slate-700 dark:text-slate-200">Total potongan</dt><dd className="tabular-nums text-danger-600 dark:text-danger-300">-{formatCurrency(transactionDiscount + voucherDiscount)}</dd></div>}
                             {taxAmount > 0 && <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Pajak</dt><dd className="font-medium tabular-nums">+{formatCurrency(taxAmount)}</dd></div>}
                             {roundingAdjustment !== 0 && <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Pembulatan</dt><dd className="font-medium tabular-nums">{formatCurrency(roundingAdjustment)}</dd></div>}
                             <div className="flex justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-800">

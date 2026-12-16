@@ -53,7 +53,9 @@ class WorkshopPricingService
             }
         }
 
-        if (!is_null($service->default_incentive_percentage)) {
+        // Default jasa tersimpan 0 bila tidak diisi, jadi hanya nilai
+        // positif yang menang; selain itu komisi mekanik yang berlaku.
+        if ((float) ($service->default_incentive_percentage ?? 0) > 0) {
             return (float) $service->default_incentive_percentage;
         }
 

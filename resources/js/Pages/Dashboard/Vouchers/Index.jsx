@@ -1,251 +1,292 @@
 import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
+import Button from '@/Components/Dashboard/Button';
+import Pagination from '@/Components/Dashboard/Pagination';
+import Table, { tableNumericCellClass } from '@/Components/Dashboard/Table';
+import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
+import { PerPageSelect, SearchInput, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
+import { EmptyList, RowActions, StatusBadge, ViewToggle, useStoredView } from '@/Components/Dashboard/PartTransactionList';
 import toast from 'react-hot-toast';
-import { IconEdit, IconTrash, IconPlus, IconSearch, IconCalendar, IconAlertTriangle, IconCheck, IconTag } from '@tabler/icons-react';
+import { IconCirclePlus, IconX } from '@tabler/icons-react';
+import { formatCurrency, formatNumber } from '@/Utils/format';
+import { toDisplayDateShort } from '@/Utils/datetime';
 import { confirmAction } from '@/Utils/confirm';
 
-function formatDateTime(value) {
-    if (!value) return '-';
-    try {
-        return new Date(value).toLocaleDateString('id-ID', { month: 'short', day: 'numeric' });
-    } catch {
-        return value;
-    }
+const selectClass = 'h-11 rounded-lg border border-slate-300 bg-white px-3 pr-8 text-sm text-slate-700 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300';
+const outlineClass = 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+
+const scopeMeta = {
+    transaction: { label: 'Transaksi', tone: 'primary' },
+    item_part: { label: 'Sparepart', tone: 'warning' },
+    item_service: { label: 'Layanan', tone: 'accent' },
+};
+
+const sortOptions = [
+    { key: 'latest', label: 'Terbaru' },
+    { key: 'code-asc', label: 'Kode A-Z' },
+    { key: 'name-asc', label: 'Nama A-Z' },
+    { key: 'quota-used-desc', label: 'Kuota Terpakai Terbanyak' },
+];
+
+function voucherStatus(voucher) {
+    if (!voucher.is_active) return { label: 'Nonaktif', tone: 'slate' };
+    if (voucher.ends_at && new Date(voucher.ends_at) < new Date()) return { label: 'Kedaluwarsa', tone: 'danger' };
+    if (voucher.quota_total && voucher.quota_used >= voucher.quota_total) return { label: 'Kuota Habis', tone: 'warning' };
+    if (voucher.starts_at && new Date(voucher.starts_at) > new Date()) return { label: 'Belum Mulai', tone: 'primary' };
+    return { label: 'Aktif', tone: 'success' };
 }
 
-function ScopeBadge({ scope }) {
-    const scopeConfig = {
-        transaction: { bg: 'bg-primary-100 border border-primary-200 dark:bg-primary-950/40 dark:border-primary-900/50', text: 'text-primary-700 dark:text-primary-300', label: 'Transaksi' },
-        item_part: { bg: 'bg-warning-100 border border-warning-200 dark:bg-warning-950/40 dark:border-warning-900/50', text: 'text-warning-700 dark:text-warning-300', label: 'Sparepart' },
-        item_service: { bg: 'bg-accent-100 border border-accent-200 dark:bg-accent-950/40 dark:border-accent-900/50', text: 'text-accent-700 dark:text-accent-300', label: 'Servis' },
+export default function Index({ vouchers, summary = {}, filters = {} }) {
+    const { auth } = usePage().props;
+    const can = (permission) => Boolean(auth?.super || auth?.permissions?.[permission]);
+    const canCreate = can('vouchers-create');
+    const canEdit = can('vouchers-edit');
+    const canDelete = can('vouchers-delete');
+
+    const [viewMode, setViewMode] = useStoredView('pos-bengkel:vouchers-view');
+    const [search, setSearch] = useState(filters.q || '');
+    const [pendingId, setPendingId] = useState(null);
+
+    const items = vouchers.data || [];
+    const hasFilter = Boolean(filters.q)
+        || (filters.status && filters.status !== 'all')
+        || (filters.scope && filters.scope !== 'all');
+
+    const visit = (next) => {
+        const params = { ...filters, ...next };
+        router.get(route('vouchers.index'), {
+            q: params.q || undefined,
+            status: params.status !== 'all' ? params.status : undefined,
+            scope: params.scope !== 'all' ? params.scope : undefined,
+            sort: params.sort !== 'latest' ? params.sort : undefined,
+            per_page: params.per_page,
+        }, { preserveScroll: true, preserveState: true, replace: true });
     };
-    const config = scopeConfig[scope] || { bg: 'bg-slate-100 border border-slate-200 dark:bg-slate-800 dark:border-slate-700', text: 'text-slate-700 dark:text-slate-300', label: scope };
-    return <span className={`inline-block rounded-md px-2.5 py-1 text-xs font-semibold ${config.bg} ${config.text}`}>{config.label}</span>;
-}
 
-function StatusBadge({ isActive, isExpired, quotaFull }) {
-    if (!isActive) {
-        return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"><IconAlertTriangle size={14} /> Nonaktif</span>;
-    }
-    if (isExpired) {
-        return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-danger-100 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-900/50"><IconAlertTriangle size={14} /> Kedaluwarsa</span>;
-    }
-    if (quotaFull) {
-        return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50"><IconAlertTriangle size={14} /> Kuota Habis</span>;
-    }
-    return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-success-100 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50"><IconCheck size={14} /> Aktif</span>;
-}
+    useDebouncedSearch(search, filters.q || '', (value) => visit({ q: value }));
 
-export default function Index({ vouchers, filters = {} }) {
-    const [showDelete, setShowDelete] = useState(null);
-    const [pendingActions, setPendingActions] = useState(() => new Set());
-    const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
-    const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
+    const clearFilters = () => {
+        setSearch('');
+        visit({ q: '', status: 'all', scope: 'all' });
+    };
 
-    const applyFilter = (next) => {
-        router.get(route('vouchers.index'), next, {
-            preserveState: true,
+    const toggleStatus = async (voucher) => {
+        const next = !voucher.is_active;
+        if (!next && !(await confirmAction(
+            `Nonaktifkan voucher ${voucher.code}? Voucher ini tidak bisa dipakai transaksi baru, riwayat pemakaian tetap utuh.`,
+            { title: 'Nonaktifkan Voucher?', confirmText: 'Ya, Nonaktifkan' },
+        ))) return;
+        setPendingId(voucher.id);
+        router.patch(route('vouchers.status', voucher.id), { is_active: next }, {
             preserveScroll: true,
-            replace: true,
+            onSuccess: () => toast.success(next ? 'Voucher diaktifkan kembali.' : 'Voucher dinonaktifkan.'),
+            onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal mengubah status voucher.'),
+            onFinish: () => setPendingId(null),
         });
     };
 
-    const current = {
-        q: filters.q || '',
-        status: filters.status || 'all',
-        scope: filters.scope || 'all',
+    const deleteVoucher = async (voucher) => {
+        if (!(await confirmAction(
+            `Hapus voucher ${voucher.code}? Hapus hanya bisa bila belum pernah dipakai; yang sudah berriwayat cukup dinonaktifkan.`,
+            { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true },
+        ))) return;
+        setPendingId(voucher.id);
+        router.delete(route('vouchers.destroy', voucher.id), {
+            preserveScroll: true,
+            onSuccess: () => toast.success('Voucher berhasil dihapus.'),
+            onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal menghapus voucher.'),
+            onFinish: () => setPendingId(null),
+        });
     };
 
-    const handleDelete = async (voucher) => {
-        const key = `${voucher.id}:delete`;
-        if (pendingActions.has(key)) return;
-        if (await confirmAction(`Hapus voucher ${voucher.code}? Tindakan ini tidak dapat dibatalkan.`, { danger: true, confirmText: 'Ya, Hapus' })) {
-            addPending(key);
-            router.delete(route('vouchers.destroy', voucher.id), {
-                preserveScroll: true,
-                onSuccess: () => {
-                    toast.success('Voucher berhasil dihapus');
-                    setShowDelete(null);
+    const rowActions = (voucher) => (
+        <RowActions
+            primary={{ label: 'Riwayat', variant: 'outline', href: route('vouchers.usages.index', voucher.id) }}
+            label={voucher.code}
+            actions={[
+                canEdit && { label: 'Edit', href: route('vouchers.edit', voucher.id) },
+                canEdit && {
+                    label: voucher.is_active ? 'Nonaktifkan' : 'Aktifkan',
+                    disabled: pendingId === voucher.id,
+                    onClick: () => toggleStatus(voucher),
                 },
-                onError: () => {
-                    toast.error('Gagal menghapus voucher');
-                },
-                onFinish: () => clearPending(key),
-            });
-        }
+                canDelete && { label: 'Hapus', danger: true, disabled: pendingId === voucher.id, onClick: () => deleteVoucher(voucher) },
+            ]}
+        />
+    );
+
+    const discountLabel = (voucher) => (voucher.discount_type === 'percent'
+        ? `${Number(voucher.discount_value || 0).toLocaleString('id-ID')}%`
+        : formatCurrency(voucher.discount_value || 0));
+
+    const periodLabel = (voucher) => {
+        if (!voucher.starts_at && !voucher.ends_at) return 'Tanpa batas waktu';
+        return `${voucher.starts_at ? toDisplayDateShort(voucher.starts_at) : 'sekarang'} sampai ${voucher.ends_at ? toDisplayDateShort(voucher.ends_at) : 'tanpa akhir'}`;
     };
 
-    const isExpired = (v) => v.ends_at && new Date(v.ends_at) < new Date();
-    const quotaFull = (v) => v.quota_total && v.quota_used >= v.quota_total;
-    const quotaPercent = (v) => v.quota_total ? Math.round((v.quota_used / v.quota_total) * 100) : 0;
+    const quotaCell = (voucher) => {
+        const percent = voucher.quota_total
+            ? Math.min(100, Math.round((voucher.quota_used / voucher.quota_total) * 100))
+            : 0;
+        return (
+            <div className="space-y-1.5">
+                {voucher.quota_total ? (
+                    <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true">
+                        <div
+                            className={`h-full rounded-full ${percent >= 90 ? 'bg-danger-500' : percent >= 70 ? 'bg-warning-500' : 'bg-success-500'}`}
+                            style={{ width: `${percent}%` }}
+                        />
+                    </div>
+                ) : null}
+                <div className="text-xs font-medium tabular-nums text-slate-600 dark:text-slate-400">
+                    {formatNumber(voucher.quota_used)}/{voucher.quota_total ? formatNumber(voucher.quota_total) : 'tanpa batas'}
+                </div>
+            </div>
+        );
+    };
+
+    const statusBadge = (voucher) => {
+        const meta = voucherStatus(voucher);
+        return <StatusBadge label={meta.label} tone={meta.tone} />;
+    };
+
+    const scopeBadge = (voucher) => {
+        const meta = scopeMeta[voucher.scope] || { label: voucher.scope, tone: 'slate' };
+        return <StatusBadge label={meta.label} tone={meta.tone} />;
+    };
 
     return (
         <>
             <Head title="Voucher" />
 
-            <div className="space-y-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Voucher</h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Kelola diskon dan promosi untuk transaksi sparepart dan order servis.</p>
-                    </div>
-                    <Link
-                        href={route('vouchers.create')}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                    >
-                        <IconPlus size={18} />
-                        Tambah Voucher
-                    </Link>
-                </div>
+            <PageHeader title="Voucher" description="Kelola diskon dan promosi untuk transaksi sparepart dan order servis. Yang nonaktif tidak bisa dipakai transaksi baru, riwayatnya tetap utuh.">
+                {canCreate && (
+                    <Button type="link" href={route('vouchers.create')} icon={<IconCirclePlus size={18} />} label="Tambah Voucher" />
+                )}
+            </PageHeader>
 
-                {/* Filter Section */}
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                    <div className="grid gap-3 md:grid-cols-4">
-                        <div className="relative">
-                            <label htmlFor="voucher-search" className="sr-only">Cari voucher</label>
-                            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" size={18} />
-                            <input
-                                id="voucher-search"
-                                type="text"
-                                placeholder="Cari kode atau nama..."
-                                value={current.q}
-                                onChange={(e) => applyFilter({ ...current, q: e.target.value })}
-                                className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                            />
-                        </div>
-                        <label htmlFor="voucher-status" className="sr-only">Status voucher</label>
-                        <select
-                            id="voucher-status"
-                            value={current.status}
-                            onChange={(e) => applyFilter({ ...current, status: e.target.value })}
-                            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                        >
-                            <option value="all">Semua Status</option>
-                            <option value="active">Aktif</option>
-                            <option value="inactive">Nonaktif</option>
-                        </select>
-                        <label htmlFor="voucher-scope" className="sr-only">Cakupan voucher</label>
-                        <select
-                            id="voucher-scope"
-                            value={current.scope}
-                            onChange={(e) => applyFilter({ ...current, scope: e.target.value })}
-                            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                        >
-                            <option value="all">Semua Cakupan</option>
-                            <option value="transaction">Transaksi</option>
-                            <option value="item_part">Item Sparepart</option>
-                            <option value="item_service">Item Layanan</option>
-                        </select>
-                        <button
-                            type="button"
-                            onClick={() => applyFilter({ q: '', status: 'all', scope: 'all' })}
-                            className="h-10 rounded-lg px-3 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                            Reset Filter
-                        </button>
-                    </div>
-                </div>
+            <div className="mt-6">
+                <StatStrip items={[
+                    { title: 'Total Voucher', value: summary.total ?? vouchers.total ?? 0, subtitle: filters.q || filters.scope !== 'all' ? 'Sesuai pencarian dan cakupan' : 'Semua terdaftar', tone: 'slate' },
+                    { title: 'Aktif', value: summary.active ?? 0, subtitle: 'Berstatus aktif', tone: 'success', active: filters.status === 'active', onClick: () => visit({ status: filters.status === 'active' ? 'all' : 'active' }) },
+                    { title: 'Nonaktif', value: summary.inactive ?? 0, subtitle: 'Tidak bisa dipakai transaksi baru', tone: 'warning', active: filters.status === 'inactive', onClick: () => visit({ status: filters.status === 'inactive' ? 'all' : 'inactive' }) },
+                ]} />
+            </div>
 
-                {/* Vouchers List */}
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                    {vouchers?.data?.length ? (
-                        <div className="overflow-x-auto">
-                            <table className="min-w-full text-sm">
-                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
-                                    <tr>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Kode</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Nama</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Cakupan</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Diskon</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Periode</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Kuota</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Status</th>
-                                        <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                    {vouchers.data.map((voucher) => (
-                                        <tr key={voucher.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                                            <td className="px-4 py-3">
-                                                <div className="font-semibold text-slate-900 dark:text-slate-50">{voucher.code}</div>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <div className="text-slate-700 dark:text-slate-300">{voucher.name}</div>
-                                                {voucher.description && <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{voucher.description}</div>}
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <ScopeBadge scope={voucher.scope} />
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold tabular-nums text-slate-900 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-50">
-                                                    {voucher.discount_type === 'percent' ? (
-                                                        <>
-                                                            <IconTag size={14} />
-                                                            {voucher.discount_value}%
-                                                        </>
-                                                    ) : (
-                                                        <>Rp {Number(voucher.discount_value || 0).toLocaleString('id-ID')}</>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
-                                                <div className="inline-flex items-center gap-1">
-                                                    <IconCalendar size={14} />
-                                                    {formatDateTime(voucher.starts_at)} → {formatDateTime(voucher.ends_at)}
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <div className="space-y-1.5">
-                                                    <div className="w-24 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                                                        <div
-                                                            className={`h-full rounded-full transition-[width,background-color] duration-300 ease-out ${quotaPercent(voucher) >= 90 ? 'bg-danger-500' : quotaPercent(voucher) >= 70 ? 'bg-warning-500' : 'bg-success-500'}`}
-                                                            style={{ width: `${quotaPercent(voucher)}%` }}
-                                                        />
-                                                    </div>
-                                                    <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">{voucher.quota_used}/{voucher.quota_total || '∞'}</div>
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <StatusBadge isActive={voucher.is_active} isExpired={isExpired(voucher)} quotaFull={quotaFull(voucher)} />
-                                            </td>
-                                            <td className="px-4 py-3 text-right">
-                                                <div className="inline-flex items-center gap-2">
-                                                    <Link
-                                                        href={route('vouchers.edit', voucher.id)}
-                                                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                                                    >
-                                                        <IconEdit size={14} />
-                                                        Edit
-                                                    </Link>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDelete(voucher)}
-                                                        disabled={pendingActions.has(`${voucher.id}:delete`)}
-                                                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-danger-200 bg-white px-3 py-1.5 text-xs font-semibold text-danger-700 shadow-sm transition hover:bg-danger-50 dark:border-danger-900/50 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/30 disabled:cursor-not-allowed disabled:opacity-60"
-                                                    >
-                                                        <IconTrash size={14} />
-                                                        {pendingActions.has(`${voucher.id}:delete`) ? 'Menghapus...' : 'Hapus'}
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <div className="px-8 py-12 text-center">
-                            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300"><IconTag size={22} /></div>
-                            <div className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{current.q || current.status !== 'all' || current.scope !== 'all' ? 'Tidak ada voucher untuk filter ini' : 'Belum ada voucher'}</div>
-                            <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">{current.q || current.status !== 'all' || current.scope !== 'all' ? 'Coba ubah pencarian atau reset filter untuk melihat semua voucher.' : 'Buat voucher pertama untuk mulai memberikan diskon kepada pelanggan.'}</p>
-                            <Link href={route('vouchers.create')} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
-                                <IconPlus size={18} />
-                                Buat Voucher
-                            </Link>
-                        </div>
-                    )}
+            <div className="mb-6 mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="w-full sm:w-80">
+                    <SearchInput
+                        id="voucher-search"
+                        value={search}
+                        onChange={setSearch}
+                        onEnter={() => visit({ q: search })}
+                        placeholder="Cari kode, nama, atau deskripsi"
+                        ariaLabel="Cari voucher"
+                    />
+                </div>
+                <select aria-label="Filter status voucher" value={filters.status || 'all'} onChange={(e) => visit({ status: e.target.value })} className={selectClass}>
+                    <option value="all">Semua Status</option>
+                    <option value="active">Aktif</option>
+                    <option value="inactive">Nonaktif</option>
+                </select>
+                <select aria-label="Filter cakupan voucher" value={filters.scope || 'all'} onChange={(e) => visit({ scope: e.target.value })} className={selectClass}>
+                    <option value="all">Semua Cakupan</option>
+                    <option value="transaction">Transaksi</option>
+                    <option value="item_part">Item Sparepart</option>
+                    <option value="item_service">Item Layanan</option>
+                </select>
+                <select aria-label="Urutkan voucher" value={filters.sort || 'latest'} onChange={(e) => visit({ sort: e.target.value })} className={selectClass}>
+                    {sortOptions.map((option) => (
+                        <option key={option.key} value={option.key}>{option.label}</option>
+                    ))}
+                </select>
+                {hasFilter && (
+                    <button type="button" onClick={clearFilters} className={outlineClass}>
+                        <IconX size={18} aria-hidden="true" /> Reset Filter
+                    </button>
+                )}
+                <div className="ml-auto flex items-center gap-3">
+                    <PerPageSelect value={filters.per_page || 15} options={[10, 15, 25, 50]} onChange={(value) => visit({ per_page: value })} ariaLabel="Jumlah voucher per halaman" />
+                    <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
                 </div>
             </div>
+
+            {items.length > 0 ? (
+                viewMode === 'card' ? (
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        {items.map((voucher) => (
+                            <div key={voucher.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <h3 className="truncate text-base font-semibold text-slate-900 dark:text-slate-50">{voucher.code}</h3>
+                                        <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{voucher.name}</p>
+                                    </div>
+                                    {statusBadge(voucher)}
+                                </div>
+                                <div className="mt-3 flex items-center gap-2">
+                                    {scopeBadge(voucher)}
+                                    <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{discountLabel(voucher)}</span>
+                                </div>
+                                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{periodLabel(voucher)}</p>
+                                <div className="mt-3">{quotaCell(voucher)}</div>
+                                <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+                                    {rowActions(voucher)}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <Table>
+                            <Table.Thead>
+                                <tr>
+                                    <Table.Th>Kode</Table.Th>
+                                    <Table.Th>Nama Voucher</Table.Th>
+                                    <Table.Th>Cakupan</Table.Th>
+                                    <Table.Th align="right">Diskon</Table.Th>
+                                    <Table.Th>Periode</Table.Th>
+                                    <Table.Th>Kuota Terpakai</Table.Th>
+                                    <Table.Th align="center">Status</Table.Th>
+                                    <Table.Th align="right">Aksi</Table.Th>
+                                </tr>
+                            </Table.Thead>
+                            <Table.Tbody>
+                                {items.map((voucher) => (
+                                    <tr key={voucher.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                        <Table.Td>
+                                            <span className="font-semibold text-slate-900 dark:text-slate-50">{voucher.code}</span>
+                                        </Table.Td>
+                                        <Table.Td>
+                                            <div className="font-medium text-slate-900 dark:text-slate-50">{voucher.name}</div>
+                                            {voucher.description && <div className="mt-0.5 line-clamp-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">{voucher.description}</div>}
+                                        </Table.Td>
+                                        <Table.Td>{scopeBadge(voucher)}</Table.Td>
+                                        <td className={`${tableNumericCellClass} font-medium text-slate-900 dark:text-slate-50`}>{discountLabel(voucher)}</td>
+                                        <Table.Td>
+                                            <span className="whitespace-nowrap text-xs text-slate-600 dark:text-slate-400">{periodLabel(voucher)}</span>
+                                        </Table.Td>
+                                        <Table.Td>{quotaCell(voucher)}</Table.Td>
+                                        <Table.Td align="center">{statusBadge(voucher)}</Table.Td>
+                                        <Table.Td align="right">{rowActions(voucher)}</Table.Td>
+                                    </tr>
+                                ))}
+                            </Table.Tbody>
+                        </Table>
+                    </div>
+                )
+            ) : (
+                <EmptyList
+                    filtered={hasFilter}
+                    title="Belum ada voucher"
+                    filteredText="Tidak ada voucher untuk filter ini. Reset filter untuk melihat semua voucher."
+                    emptyText="Buat voucher pertama untuk mulai memberikan diskon kepada pelanggan."
+                    onReset={clearFilters}
+                    createHref={canCreate ? route('vouchers.create') : null}
+                    createLabel="Tambah Voucher Pertama"
+                />
+            )}
+
+            {vouchers.last_page > 1 && <Pagination links={vouchers.links} />}
         </>
     );
 }

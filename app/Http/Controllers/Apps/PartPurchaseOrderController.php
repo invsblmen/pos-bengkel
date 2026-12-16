@@ -63,7 +63,7 @@ class PartPurchaseOrderController extends Controller
     public function create()
     {
         return Inertia::render('Dashboard/PartPurchaseOrders/Create', [
-            'suppliers' => Supplier::orderBy('name')->get(['id', 'name']),
+            'suppliers' => Supplier::active()->orderBy('name')->get(['id', 'name']),
             'parts' => Part::with('category')->orderBy('name')->get(),
         ]);
     }
@@ -80,6 +80,8 @@ class PartPurchaseOrderController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
             'items.*.unit_price' => 'required|integer|min:0',
         ]);
+
+        Supplier::assertSelectable((int) $validated['supplier_id']);
 
         try {
             DB::beginTransaction();

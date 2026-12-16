@@ -13,7 +13,6 @@ use App\Models\Customer;
 use App\Models\Service;
 use App\Models\ServiceOrder;
 use App\Models\WarrantyRegistration;
-use App\Models\Voucher;
 use App\Services\CashChangeSuggestionService;
 use App\Services\PaymentRecordingService;
 use App\Services\DiscountTaxService;
@@ -460,10 +459,6 @@ class PartSaleController extends Controller
             'selectedCustomer' => $salesOrder?->customer,
             'salesOrder' => $salesOrder,
             'cashDenominations' => $this->getCashDenominations(),
-            'availableVouchers' => Voucher::query()
-                ->where('is_active', true)
-                ->orderBy('code')
-                ->get(['id', 'code', 'name', 'scope']),
         ]);
     }
 
@@ -743,10 +738,6 @@ class PartSaleController extends Controller
             'sale' => $partSale,
             'selectedCustomer' => $partSale->customer,
             'cashDenominations' => $this->getCashDenominations(),
-            'availableVouchers' => Voucher::query()
-                ->where('is_active', true)
-                ->orderBy('code')
-                ->get(['id', 'code', 'name', 'scope']),
         ]);
     }
 
@@ -801,6 +792,8 @@ class PartSaleController extends Controller
             // transisi ada; lepas dulu agar edit tidak memotong dua kali.
             $this->releaseReservedStock($partSale, "Edit Draf Penjualan #{$partSale->sale_number}");
             $this->warrantyRegistrationService->removeByPartSale($partSale->id);
+            $oldVoucherCode = $partSale->voucher_code;
+            $oldVoucherDiscountAmount = (int) $partSale->voucher_discount_amount;
             $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
 
             // Mutasi stok lama dipertahankan sebagai riwayat; tautan ke
@@ -885,7 +878,7 @@ class PartSaleController extends Controller
                 $this->warrantyRegistrationService->registerFromPartSaleDetail($partSale, $detail, $part);
             }
 
-            $this->voucherApplier->applyToPartSale($partSale, $request->voucher_code ?? null);
+            $this->voucherApplier->applyToPartSale($partSale, $request->voucher_code ?? null, $oldVoucherCode, $oldVoucherDiscountAmount);
 
             $readyToNotify = [];
             if (in_array($status, ['confirmed', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
@@ -920,6 +913,7 @@ class PartSaleController extends Controller
             );
 
             if ($status === 'cancelled') {
+                $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
                 $this->payments()->reverseAll($partSale, Auth::id(), 'Penjualan dibatalkan');
             }
 
@@ -1010,6 +1004,9 @@ class PartSaleController extends Controller
         $currentStatus = $partSale->status;
 
         if ($newStatus === $currentStatus) {
+            if ($newStatus === PartSale::STATUS_CANCELLED) {
+                $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
+            }
             return $this->jsonOrRedirect(null, [], 'Status tidak berubah');
         }
 
@@ -1062,6 +1059,8 @@ class PartSaleController extends Controller
 
             if ($newStatus === PartSale::STATUS_CANCELLED) {
                 $this->warrantyRegistrationService->removeByPartSale($partSale->id);
+                // Kuota voucher kembali; aman dipanggil ulang saat batal dua kali.
+                $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
                 $this->payments()->reverseAll($partSale, Auth::id(), 'Penjualan dibatalkan');
             }
 

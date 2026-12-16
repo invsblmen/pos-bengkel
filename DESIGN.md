@@ -246,14 +246,25 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   status sesi tampil sebagai badge/baris status tepat di bawah
   header, statistik lewat StatStrip; struktur wizard PKB tidak
   berubah oleh pola header ini.
-- Daftar master (Pelanggan, Kendaraan, dan sejenisnya) memakai
-  tabel padat sebagai tampilan bawaan, kartu sebagai pilihan lewat
-  toggle Tabel/Kartu yang tersimpan lokal per halaman. Aksi baris:
-  Detail terlihat, Edit/Hapus di menu titik tiga (Hapus merah hanya
-  di dalam menu, bukan tombol permanen), dan tombol
-  Tambah/Edit/Hapus hanya tampil bila pengguna memegang
-  permission-nya. Nomor plat selalu tampil berspasi lewat helper
-  `formatPlate`.
+- Daftar master (Pelanggan, Kendaraan, Layanan, Mekanik, Supplier,
+  Voucher, dan sejenisnya) memakai tabel padat sebagai tampilan
+  bawaan, kartu sebagai pilihan lewat toggle Tabel/Kartu yang
+  tersimpan lokal per halaman, PageHeader + StatStrip (angka atas
+  seluruh hasil pencarian/filter server, bukan halaman berjalan),
+  dan toolbar pencarian debounce + filter status + "N per halaman".
+  Aksi baris: Detail/Riwayat terlihat bila ada halamannya,
+  Edit/Nonaktif/Hapus di menu titik tiga melayang (Hapus merah
+  hanya di dalam menu, bukan tombol permanen), dan tombol
+  Tambah/Edit/Nonaktif/Hapus hanya tampil bila pengguna memegang
+  permission-nya. Nonaktif adalah jalan keluar data berriwayat;
+  hapus hanya untuk yang belum pernah dipakai. Tarif/komisi
+  mekanik, penghasilan di Performa Mekanik (termasuk ekspor), dan
+  utang per supplier (daftar dan detail) hanya manajerial: kolomnya
+  hanya tampil dan payload server hanya mengirimnya untuk pemegang
+  `reports-access` atau super-admin. Detail supplier satu pola
+  PageHeader + StatStrip dengan utang per pembelian untuk
+  manajerial. Nomor plat selalu tampil
+  berspasi lewat helper `formatPlate`.
 - Tabel daftar satu pola kanonis (`Dashboard/Table`): header
   `text-xs font-medium text-slate-500` (gelap slate-400) di atas latar
   slate-50 (gelap slate-800/60) dengan border bawah hairline, sel
@@ -303,8 +314,13 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   dan Pengguna. Form pengaturan satu kolom mengikuti pola yang sama
   (Profil Bengkel, Pembayaran, Konfigurasi WhatsApp); halaman
   pengaturan berisi daftar, tabel, atau status koneksi tetap lebar
-  penuh. Form yang memang modal (Tipe Motor, edit Mekanik,
-  Role) tetap modal. Form transaksi kasir dan wizard PKB di luar
+  penuh. Form yang memang modal (Tipe Motor, Role) tetap modal;
+  edit Mekanik halaman form yang sama dengan tambah, bukan modal.
+  Nama supplier dan nama/telepon mekanik sama persis diperingatkan
+  dan hanya tersimpan sesudah konfirmasi sadar. Kelayakan voucher
+  dipilih lewat pencarian server terbatas 20 hasil berchip, pilihan
+  lama tampil utuh walau di luar hasil pencarian, dan katalog
+  part/jasa tidak pernah dimuat seluruhnya ke form. Form transaksi kasir dan wizard PKB di luar
   pola ini karena tata letaknya beda fungsi. Di layar sempit wadah
   penuh dengan padding halaman, tanpa gulir horizontal.
 - Shimmer hanya untuk skeleton/loading. Marquee, meteors, sparkles,
@@ -434,8 +450,11 @@ Aturan pakai:
 | `Dashboard/PartySearchPicker` | Pencarian pelanggan/supplier server terbatas 20 hasil | `label`, `routeName`, `selected`, `onSelect`, `placeholder`, `error`, `onAddNew` + `addLabel` untuk tambah cepat. Snapshot edit datang sebagai pilihan awal; master tidak dimuat seluruhnya. Debounce, pembatalan basi, keyboard panah dan Enter. |
 | `Dashboard/PartTransactionForm` | Formulir bersama buat/edit penjualan dan pembelian sparepart | `kind` (`sale`/`purchase`), `transaction`, `selectedParty`, `salesOrder`, `availableVouchers`, `cashDenominations`. Identitas ringkas, pencarian part server, item terpilih, penyesuaian item/transaksi dilipat, ringkasan pembayaran lengket, tombol simpan berlabel akibat memetakan status sah server. Halaman Create/Edit hanya pembungkus tipis. |
 | `Dashboard/PartTransactionList` | Daftar transaksi penjualan dan pembelian sparepart | Ekspor `QueueCards`, `ViewToggle`, `RowActions`, `CloseMenuOnViewportChange`, `StatusBadge`, `PaymentBadge`, `SearchField`, `FilterSelect`, `EmptyList`, hook `useStoredView` dan `useDirectFilters`. Tabel padat bawaan dengan pilihan kartu tersimpan lokal, kartu antrean status bisa diklik ke saringan yang sama, pencarian langsung debounce, satu aksi utama berikutnya (hitam; `primary.variant: 'outline'` untuk Detail master) dan aksi sekunder menu titik tiga. Menu titik tiga anchored portal Headless UI agar tidak terpotong overflow tabel/kartu, membuka ke atas bila ruang bawah kurang, dan tertutup saat klik luar, Escape, gulir halaman, atau ubah ukuran jendela. |
-| `Dashboard/PartForm` | Formulir bersama tambah dan edit sparepart | `mode` (`create`/`edit`), `part` untuk edit, `suppliers`, `categories`. Satu kolom terpusat `max-w-4xl`, seksi Identitas Part, Harga dan Harga SDMS, Stok dan Rak, Kesesuaian Katalog, lalu Garansi dan Deskripsi terlipat. Kategori chip checkbox, harga SDMS menyatu di seksi harga, penyesuaian stok edit berketerangan wajib, kaki lengket menyebut perubahan belum disimpan dan tombol simpan berlabel akibat. Halaman Create/Edit hanya pembungkus tipis. |
+| `Dashboard/PartForm` | Formulir bersama tambah dan edit sparepart | `mode` (`create`/`edit`), `part` untuk edit, `suppliers`, `categories`. Satu kolom terpusat `max-w-4xl`, seksi Identitas Part, Harga dan Harga SDMS, Stok dan Rak, Kesesuaian Katalog, lalu Garansi dan Deskripsi terlipat. Supplier utama dan alternatif resmi dipilih lewat pencarian server terbatas berchip, pilihan lama tampil utuh termasuk yang nonaktif, harga beli terakhir per supplier dari pembelian diterima tampil apa adanya atau dinyatakan belum pernah dibeli. Kategori chip checkbox, harga SDMS menyatu di seksi harga, penyesuaian stok edit berketerangan wajib, kaki lengket menyebut perubahan belum disimpan dan tombol simpan berlabel akibat. Halaman Create/Edit hanya pembungkus tipis. |
 | `Dashboard/ServiceForm` | Formulir bersama tambah dan edit jasa | `mode` (`create`/`edit`), `service` untuk edit, `categories`, `mechanics`. Satu kolom terpusat `max-w-4xl`, seksi Identitas Layanan (kategori wajib, kode manual SDMS atau otomatis, alias nama pasaran), Harga dan Durasi, Status dan Alat, garansi/insentif/potongan, lalu Kesesuaian Katalog dan harga khusus per tipe. Nama sama persis diperingatkan dan hanya tersimpan sesudah konfirmasi sadar; pemicu potongan dicari dari server terbatas hasil. Halaman Create/Edit hanya pembungkus tipis. |
+| `Dashboard/MechanicForm` | Formulir bersama tambah dan edit mekanik | `mode` (`create`/`edit`), `mechanic` untuk edit, `canViewManagerial`. Satu kolom terpusat `max-w-4xl`, seksi Identitas Mekanik, Tarif dan Komisi (hanya manajerial, server tidak mengirim nilainya ke non-manajerial), lalu Catatan. Kode sumber historis opsional dan unik untuk migrasi Access. Nama atau telepon sama diperingatkan dan hanya tersimpan sesudah konfirmasi sadar. Halaman Create/Edit hanya pembungkus tipis. |
+| `Dashboard/SupplierForm` | Formulir bersama tambah dan edit supplier | `mode` (`create`/`edit`), `supplier` untuk edit. Satu kolom terpusat `max-w-4xl`, seksi Identitas Supplier, Kontak Supplier, lalu Alamat dan Status. Nama sama persis diperingatkan seperti tambah cepat dan hanya tersimpan sesudah konfirmasi sadar; edit diri sendiri tidak memperingatkan. Halaman Create/Edit hanya pembungkus tipis. |
+| `Dashboard/VoucherForm` | Formulir bersama tambah dan edit voucher | `mode` (`create`/`edit`), `voucher` untuk edit. Satu kolom terpusat `max-w-4xl`, seksi Identitas Voucher, Potongan (dengan estimasi), Masa Berlaku dan Kuota, lalu Kelayakan Item pada cakupan item. Picker part/jasa/kategori pencarian server terbatas 20 hasil berchip, pilihan lama tampil utuh; tanpa saklar gabung diskon karena voucher boleh bertumpuk. Halaman Create/Edit hanya pembungkus tipis. |
 | `Dashboard/SdmsPriceCheck` | Cek harga SDMS satu part | `partNumber`, `buyPrice`, `sellPrice`, `onUseAsSellPrice` opsional, `variant` (`panel` bawaan untuk detail, `embedded` menyatu berdivider di seksi harga formulir). Harga SDMS acuan HET berdampingan harga jual/beli lokal dan selisih, waktu cek, keadaan memuat/gagal/lambat, part generik tanpa part number dijelaskan tidak bisa dicek. Tidak pernah menimpa harga lokal kecuali tombol pakai diklik. Dipakai detail, buat, dan edit sparepart. |
 | `Dashboard/PartSaleModals` | Modal detail penjualan sparepart | Modal ubah status (mengikuti matriks transisi server, pengingat DP pemesanan) dan pilihan cetak invoice/POS. State dan logika tetap di halaman detail penjualan; komponen ini hanya tampilan. |
 | `Dashboard/PartPurchaseModals` | Modal detail pembelian sparepart | Modal ubah status (termasuk tanggal penerimaan aktual) serta retur/koreksi item khusus super admin beralasan wajib. State dan logika tetap di halaman detail pembelian; komponen ini hanya tampilan. |

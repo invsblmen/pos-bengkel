@@ -201,6 +201,7 @@ class ServiceOrderFormFlowTest extends TestCase
             'order_number' => $number,
             'customer_id' => $this->customerId,
             'vehicle_id' => $vehicleId ?? $this->vehicleId,
+            'mechanic_id' => $this->mechanicId,
             'status' => $status,
             'odometer_km' => $odometerKm,
             'total' => 0, 'labor_cost' => 0, 'material_cost' => 0,

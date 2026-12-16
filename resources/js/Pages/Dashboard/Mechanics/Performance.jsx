@@ -11,7 +11,7 @@ import {
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { toDisplayDate } from "@/Utils/datetime";
 
-export default function MechanicPerformance({ mechanic, service_orders, stats, monthly_earnings }) {
+export default function MechanicPerformance({ mechanic, service_orders, stats, monthly_earnings, can_view_managerial = false }) {
     const statusColors = {
         pending: "bg-warning-100 border border-warning-200 text-warning-700 dark:bg-warning-900/30 dark:text-warning-300 dark:border-warning-800",
         in_progress: "bg-primary-100 border border-primary-200 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300 dark:border-primary-800",
@@ -74,6 +74,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                         </CardBody>
                     </Card>
 
+                    {can_view_managerial && (
                     <Card>
                         <CardBody className="flex items-center justify-between">
                             <div>
@@ -88,9 +89,11 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                 size={32}
                                 strokeWidth={1.5}
                                 className="text-success-700"
+                                aria-hidden="true"
                             />
                         </CardBody>
                     </Card>
+                    )}
 
                     <Card>
                         <CardBody className="flex items-center justify-between">
@@ -173,6 +176,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                         </CardBody>
                     </Card>
 
+                    {can_view_managerial && (
                     <Card>
                         <CardBody>
                             <div>
@@ -185,6 +189,7 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                             </div>
                         </CardBody>
                     </Card>
+                    )}
                 </div>
 
                 {/* Service Orders Table */}
@@ -209,9 +214,11 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                         <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Status
                                         </th>
+                                        {can_view_managerial && (
                                         <th scope="col" className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Total
                                         </th>
+                                        )}
                                         <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                                             Tanggal Dibuat
                                         </th>
@@ -251,12 +258,14 @@ export default function MechanicPerformance({ mechanic, service_orders, stats, m
                                                         {statusLabels[order.status]}
                                                     </span>
                                                 </td>
+                                                {can_view_managerial && (
                                                 <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900 dark:text-slate-50">
                                                     Rp{" "}
                                                     {order.total.toLocaleString(
                                                         "id-ID"
                                                     )}
                                                 </td>
+                                                )}
                                                 <td className="px-4 py-3 text-center text-sm tabular-nums text-slate-500 dark:text-slate-400">
                                                     {toDisplayDate(order.created_at)}
                                                 </td>

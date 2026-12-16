@@ -23,6 +23,8 @@ class ServiceOrderReadyPickupTest extends TestCase
 
     private int $vehicleId;
 
+    private int $mechanicId;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -37,6 +39,11 @@ class ServiceOrderReadyPickupTest extends TestCase
         $this->customerId = DB::table('customers')->insertGetId([
             'name' => 'Pelanggan Dummy',
             'phone' => '+6281234567890',
+            'created_at' => '2026-12-01 08:00:00',
+            'updated_at' => '2026-12-01 08:00:00',
+        ]);
+        $this->mechanicId = DB::table('mechanics')->insertGetId([
+            'name' => 'Mekanik Dummy', 'status' => 'active',
             'created_at' => '2026-12-01 08:00:00',
             'updated_at' => '2026-12-01 08:00:00',
         ]);
@@ -56,6 +63,7 @@ class ServiceOrderReadyPickupTest extends TestCase
             'order_number' => $number,
             'customer_id' => $this->customerId,
             'vehicle_id' => $this->vehicleId,
+            'mechanic_id' => $this->mechanicId,
             'status' => $status,
             'odometer_km' => 15000,
             'total' => 0,

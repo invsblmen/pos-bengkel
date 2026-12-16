@@ -26,7 +26,7 @@ import { formatPrice } from '@/Utils/format';
 import { stockMovementMeta } from '@/Utils/stockMovement';
 import SdmsPriceCheck from '@/Components/Dashboard/SdmsPriceCheck';
 
-export default function Show({ part, stock_history, can }) {
+export default function Show({ part, supplier_options = [], stock_history, can }) {
     const [livePart, setLivePart] = useState(part);
     const [dateFilter, setDateFilter] = useState('all');
     const [typeFilter, setTypeFilter] = useState('all');
@@ -299,21 +299,28 @@ export default function Show({ part, stock_history, can }) {
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Supplier</h2>
                         </div>
                         <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
-                            {part.supplier ? (
-                                <>
-                                    <div>
-                                        <p className="text-slate-500 dark:text-slate-400">Nama</p>
-                                        <p className="font-semibold text-slate-900 dark:text-slate-50">{part.supplier.name}</p>
-                                    </div>
-                                    {part.supplier.phone && (
-                                        <div>
-                                            <p className="text-slate-500 dark:text-slate-400">Telepon</p>
-                                            <p className="font-semibold text-slate-900 dark:text-slate-50">{part.supplier.phone}</p>
-                                        </div>
-                                    )}
-                                </>
+                            {supplier_options.length > 0 ? (
+                                <ul className="space-y-3">
+                                    {supplier_options.map((supplier) => (
+                                        <li key={supplier.id} className="border-b border-slate-100 pb-3 last:border-b-0 last:pb-0 dark:border-slate-800">
+                                            <p className="font-semibold text-slate-900 dark:text-slate-50">
+                                                {supplier.name}
+                                                <span className="ml-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                                                    {supplier.is_primary ? 'Utama' : 'Alternatif resmi'}
+                                                    {supplier.is_active === false ? ', nonaktif' : ''}
+                                                </span>
+                                            </p>
+                                            {supplier.phone && <p className="mt-0.5 text-slate-500 dark:text-slate-400">{supplier.phone}</p>}
+                                            <p className="mt-0.5 tabular-nums text-slate-500 dark:text-slate-400">
+                                                {supplier.last_buy_price === null || supplier.last_buy_price === undefined
+                                                    ? 'Belum pernah dibeli dari supplier ini.'
+                                                    : `Harga beli terakhir ${formatPrice(supplier.last_buy_price)}${supplier.last_purchase_date ? `, ${supplier.last_purchase_date}` : ''}.`}
+                                            </p>
+                                        </li>
+                                    ))}
+                                </ul>
                             ) : (
-                                <p className="text-slate-500 dark:text-slate-400">Tidak ada supplier.</p>
+                                <p className="text-slate-500 dark:text-slate-400">Tidak ada supplier utama atau alternatif resmi.</p>
                             )}
                         </div>
                     </div>

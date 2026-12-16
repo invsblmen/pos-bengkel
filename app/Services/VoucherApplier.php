@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\PartSale;
+use Illuminate\Support\Facades\DB;
 use App\Services\VoucherService;
 
 class VoucherApplier
@@ -11,7 +12,14 @@ class VoucherApplier
     {
     }
 
-    public function applyToPartSale(PartSale $sale, ?string $voucherCode): void
+    public function applyToPartSale(PartSale $sale, ?string $voucherCode, ?string $preserveVoucherCode = null, ?int $preserveDiscountAmount = null): void
+    {
+        // Validasi berkunci dan pencatatan pemakaian satu transaksi,
+        // termasuk pemanggil lama yang belum membungkus transaksinya.
+        DB::transaction(fn () => $this->applyLocked($sale, $voucherCode, $preserveVoucherCode, $preserveDiscountAmount));
+    }
+
+    private function applyLocked(PartSale $sale, ?string $voucherCode, ?string $preserveVoucherCode = null, ?int $preserveDiscountAmount = null): void
     {
         $sale->loadMissing('details.part.category');
 
@@ -28,8 +36,15 @@ class VoucherApplier
         }
 
         $subtotal = 0;
+        $items = [];
         foreach ($sale->details as $detail) {
-            $subtotal += max(0, (int) ($detail->final_amount ?? $detail->subtotal ?? 0));
+            $amount = max(0, (int) ($detail->final_amount ?? $detail->subtotal ?? 0));
+            $subtotal += $amount;
+            $items[] = [
+                'amount' => $amount,
+                'part_id' => $detail->part_id ? (int) $detail->part_id : null,
+                'part_category_id' => $detail->part?->part_category_id ? (int) $detail->part->part_category_id : null,
+            ];
         }
 
         $voucherResult = $this->voucherService->validateForTransaction($voucherCode, [
@@ -41,15 +56,26 @@ class VoucherApplier
             'service_category_ids' => [],
             'transaction_discount_type' => $sale->discount_type ?? 'none',
             'transaction_discount_value' => $sale->discount_value ?? 0,
+            'preserve_voucher_code' => $preserveVoucherCode,
+            'preserve_discount_amount' => $preserveDiscountAmount,
+            'items' => $items,
+            'lock' => true,
+            'exclude_source_type' => PartSale::class,
+            'exclude_source_id' => (int) $sale->id,
         ]);
 
         $voucher = $voucherResult['voucher'];
         $voucherDiscountAmount = (int) ($voucherResult['discount_amount'] ?? 0);
+        $keptCode = $voucher?->code ?? ($voucherResult['preserved_code'] ?? null);
+
+        if (!$keptCode) {
+            $this->voucherService->clearUsageBySource(PartSale::class, (int) $sale->id);
+        }
 
         $sale->update([
             'voucher_id' => $voucher?->id,
-            'voucher_code' => $voucher?->code,
-            'voucher_discount_amount' => $voucher ? $voucherDiscountAmount : 0,
+            'voucher_code' => $keptCode,
+            'voucher_discount_amount' => $keptCode ? $voucherDiscountAmount : 0,
         ]);
 
         $sale->recalculateTotals()->save();
@@ -59,7 +85,7 @@ class VoucherApplier
                 $voucher,
                 PartSale::class,
                 (int) $sale->id,
-                (int) ($sale->customer_id ?? 0),
+                $sale->customer_id ? (int) $sale->customer_id : null,
                 $voucherDiscountAmount,
                 [
                     'reference' => $sale->sale_number ?? ($sale->invoice ?? null),

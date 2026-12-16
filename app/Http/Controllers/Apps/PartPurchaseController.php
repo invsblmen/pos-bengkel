@@ -157,6 +157,8 @@ class PartPurchaseController extends Controller
             ['promo_discount_type', 'promo_discount_value', 'Promo'],
         ]);
 
+        Supplier::assertSelectable((int) $validated['supplier_id']);
+
         DB::beginTransaction();
         try {
             // Calculate total with item discounts
@@ -406,6 +408,8 @@ class PartPurchaseController extends Controller
             ['discount_type', 'discount_value', 'Diskon item'],
             ['promo_discount_type', 'promo_discount_value', 'Promo'],
         ]);
+
+        Supplier::assertSelectable((int) $validated['supplier_id'], $purchase->supplier_id ? (int) $purchase->supplier_id : null);
 
         DB::beginTransaction();
         try {

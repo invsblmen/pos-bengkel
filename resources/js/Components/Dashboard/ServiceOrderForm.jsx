@@ -66,7 +66,7 @@ const generateSubmissionToken = () => {
 // boleh kosong sampai mulai dikerjakan, pembayaran pilihan (kosong, DP,
 // atau lunas), tanpa janji estimasi selesai. Kontrak payload store dan
 // update tidak berubah; mode hanya mengubah nilai awal dan tujuan simpan.
-export default function ServiceOrderForm({ mode = 'create', order = null, customers, mechanics, vehicles, tags, partCategories = [], activeServiceOrders, availableVouchers = [], cashDenominations = [] }) {
+export default function ServiceOrderForm({ mode = 'create', order = null, customers, mechanics, vehicles, tags, partCategories = [], activeServiceOrders, cashDenominations = [] }) {
     const isEdit = mode === 'edit';
     const { auth } = usePage().props;
     const canSearchSdms = Boolean(auth?.permissions?.['sdms-pkb-manage']);
@@ -167,6 +167,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     const [candidatePrevKm, setCandidatePrevKm] = useState(null);
     const [searchKey, setSearchKey] = useState(0);
     const [submitStatus, setSubmitStatus] = useState(null);
+    const [voucherPreview, setVoucherPreview] = useState(null);
 
     useEffect(() => {
         if (errors?.voucher_code || errors?.discount_value || errors?.tax_value) setAdjustmentsOpen(true);
@@ -386,33 +387,43 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     const partsSubtotal = Math.max(0, itemsSubtotal - serviceSubtotal);
     const paidAmount = Number(data.applied_amount ?? data.paid_amount ?? 0) || 0;
 
-    const transactionDiscount = discountMode === 'percent'
-        ? itemsSubtotal * (data.discount_value / 100)
-        : data.discount_value;
+    const voucherContext = {
+        customer_id: data.customer_id || null,
+        items: data.items.flatMap((item) => [
+            ...(item.service_id ? [{
+                type: 'service',
+                id: item.service_id,
+                base_amount: Number(item.service_price || 0),
+                discount_type: item.service_discount_type || 'none',
+                discount_value: Number(item.service_discount_value || 0),
+            }] : []),
+            ...(item.parts || []).filter((part) => part.part_id).map((part) => ({
+                type: 'part',
+                id: part.part_id,
+                amount: calculatePartFinalAmount(part),
+            })),
+        ]),
+        transaction_discount_type: Number(data.discount_value) > 0 ? (discountMode === 'nominal' ? 'fixed' : 'percent') : 'none',
+        transaction_discount_value: Number(data.discount_value) || 0,
+    };
+    const previewMatches = voucherPreview?.context_key === JSON.stringify(voucherContext);
+    // Subtotal server sudah sesudah potongan otomatis jasa, basis
+    // yang sama dengan simpan; selisihnya ditampilkan sebagai
+    // potongan otomatis agar total sebelum simpan tidak menipu.
+    const effectiveSubtotal = previewMatches ? Number(voucherPreview.subtotal || 0) : itemsSubtotal;
+    const autoDiscountAmount = Math.max(0, Math.round(itemsSubtotal - effectiveSubtotal));
+    const transactionDiscount = Math.min(effectiveSubtotal, discountMode === 'percent'
+        ? effectiveSubtotal * (data.discount_value / 100)
+        : Number(data.discount_value) || 0);
 
-    const afterDiscount = Math.max(0, itemsSubtotal - transactionDiscount);
-    // Voucher discount (client-side preview when voucher code entered)
-    const voucherFromCode = (data.voucher_code || '')
-        ? (availableVouchers || []).find(v => (v.code || '').toUpperCase() === (data.voucher_code || '').toString().toUpperCase())
-        : null;
-
-    const voucherDiscountAmount = (() => {
-        if (!voucherFromCode) return 0;
-        const subtotal = Math.max(0, Number(itemsSubtotal || 0));
-        const type = voucherFromCode.discount_type || 'percent';
-        const val = Number(voucherFromCode.discount_value || 0);
-        let discount = 0;
-        if (type === 'percent') {
-            discount = Math.round((subtotal * val) / 100);
-        } else if (type === 'fixed') {
-            discount = Math.round(val);
-        }
-        if (voucherFromCode.max_discount) {
-            discount = Math.min(discount, Number(voucherFromCode.max_discount || 0));
-        }
-        // Ensure discount doesn't exceed subtotal-after-other-discounts
-        return Math.max(0, Math.min(discount, subtotal - transactionDiscount));
-    })();
+    // Nilai voucher datang dari pratinjau server, jalur hitung yang
+    // sama dengan simpan, termasuk item yang memenuhi syarat.
+    // Nilai lama tidak dipakai saat kode atau item berubah.
+    const voucherDiscountAmount = previewMatches && voucherPreview?.status === 'ok'
+        && voucherPreview.code === String(data.voucher_code || '').trim().toUpperCase()
+        ? Math.max(0, Math.min(Number(voucherPreview.discount_amount || 0), Math.max(0, effectiveSubtotal)))
+        : 0;
+    const afterDiscount = Math.max(0, effectiveSubtotal - transactionDiscount - voucherDiscountAmount);
     const taxAmount = (() => {
         const taxValue = Number(data.tax_value) || 0;
         if (taxMode === 'percent') {
@@ -421,8 +432,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             return taxValue;
         }
     })();
-    const rawGrandTotal = afterDiscount + taxAmount;
-    const rawGrandMinusVoucher = Math.max(0, rawGrandTotal - voucherDiscountAmount);
+    const rawGrandMinusVoucher = Math.max(0, afterDiscount + taxAmount);
     const { roundingAdjustment, grandTotal } = roundToCashDenomination(rawGrandMinusVoucher);
 
     useEffect(() => {
@@ -1821,11 +1831,14 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         <VoucherInput
                                             value={data.voucher_code}
                                             onChange={(v) => setData('voucher_code', v)}
-                                            availableVouchers={availableVouchers}
-                                            itemsSubtotal={itemsSubtotal}
+                                            previewContext={voucherContext}
+                                            preservedVoucher={order?.voucher_code ? {
+                                                code: order.voucher_code,
+                                                amount: Number(order.voucher_discount_amount || 0),
+                                            } : null}
                                             transactionDiscount={transactionDiscount}
-                                            taxAmount={taxAmount}
                                             errors={errors.voucher_code}
+                                            onPreviewChange={setVoucherPreview}
                                         />
                                         <div>
                                             <label htmlFor="service-order-discount" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Diskon</label>
@@ -1867,8 +1880,14 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                 )}
                             </div>
 
-                            {(transactionDiscount > 0 || voucherDiscountAmount > 0 || taxAmount > 0 || roundingAdjustment !== 0) && (
+                            {(autoDiscountAmount > 0 || transactionDiscount > 0 || voucherDiscountAmount > 0 || taxAmount > 0 || roundingAdjustment !== 0) && (
                                 <dl className="space-y-2 text-sm">
+                                    {autoDiscountAmount > 0 && (
+                                        <div className="flex items-center justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Potongan otomatis jasa</dt>
+                                            <dd className="tabular-nums text-danger-600 dark:text-danger-400">-{formatCurrency(autoDiscountAmount)}</dd>
+                                        </div>
+                                    )}
                                     {transactionDiscount > 0 && (
                                         <div className="flex items-center justify-between gap-3">
                                             <dt className="text-slate-500 dark:text-slate-400">Diskon</dt>
@@ -1877,8 +1896,14 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     )}
                                     {voucherDiscountAmount > 0 && (
                                         <div className="flex items-center justify-between gap-3">
-                                            <dt className="text-slate-500 dark:text-slate-400">Voucher</dt>
+                                            <dt className="text-slate-500 dark:text-slate-400">Voucher{data.voucher_code ? ` ${String(data.voucher_code).toUpperCase()}` : ''}</dt>
                                             <dd className="tabular-nums text-danger-600 dark:text-danger-400">-{formatCurrency(voucherDiscountAmount)}</dd>
+                                        </div>
+                                    )}
+                                    {[autoDiscountAmount, transactionDiscount, voucherDiscountAmount].filter((amount) => amount > 0).length > 1 && (
+                                        <div className="flex items-center justify-between gap-3 font-medium">
+                                            <dt className="text-slate-700 dark:text-slate-200">Total potongan</dt>
+                                            <dd className="tabular-nums text-danger-600 dark:text-danger-400">-{formatCurrency(autoDiscountAmount + transactionDiscount + voucherDiscountAmount)}</dd>
                                         </div>
                                     )}
                                     {taxAmount > 0 && (

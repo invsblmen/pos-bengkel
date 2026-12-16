@@ -108,6 +108,81 @@ class Part extends Model
         return $this->belongsTo(Supplier::class);
     }
 
+    // Satu supplier utama (cermin kolom supplier_id) plus alternatif
+    // resmi, misalnya Supplier2 Access kelak.
+    public function suppliers()
+    {
+        return $this->belongsToMany(Supplier::class, 'part_suppliers')
+            ->withPivot('is_primary')
+            ->withTimestamps();
+    }
+
+    public function alternativeSuppliers()
+    {
+        return $this->suppliers()->wherePivot('is_primary', false);
+    }
+
+    public function syncSuppliers(?int $primaryId, array $alternativeIds): void
+    {
+        $alternatives = collect($alternativeIds)
+            ->map(fn ($id) => (int) $id)
+            ->filter(fn ($id) => $id > 0 && $id !== $primaryId)
+            ->unique()
+            ->values();
+        $rows = $alternatives->mapWithKeys(fn ($id) => [$id => ['is_primary' => false]])->all();
+        if ($primaryId) {
+            $rows[$primaryId] = ['is_primary' => true];
+        }
+        $this->suppliers()->sync($rows);
+        if ((int) ($this->supplier_id ?? 0) !== (int) ($primaryId ?? 0)) {
+            $this->forceFill(['supplier_id' => $primaryId])->saveQuietly();
+        }
+    }
+
+    /**
+     * Pilihan supplier part ini beserta harga beli terakhir per
+     * supplier dari pembelian diterima; null bila belum pernah dibeli
+     * dari supplier itu, tidak dikarang dari harga beli global.
+     */
+    public function supplierOptionsWithLastPrice(): array
+    {
+        $suppliers = $this->relationLoaded('suppliers') ? $this->suppliers : $this->suppliers()->get();
+        // Data lama sebelum pivot terisi tetap menampilkan utamanya.
+        if ($suppliers->isEmpty() && $this->supplier_id) {
+            $primary = $this->relationLoaded('supplier') ? $this->supplier : $this->supplier()->first();
+            $suppliers = $primary ? collect([$primary]) : collect();
+        }
+
+        return $suppliers
+            ->sortByDesc(fn (Supplier $supplier) => (bool) ($supplier->pivot->is_primary ?? $supplier->id === $this->supplier_id))
+            ->map(function (Supplier $supplier) {
+                $last = $this->purchaseDetails()
+                    ->join('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
+                    ->where('part_purchases.supplier_id', $supplier->id)
+                    ->where('part_purchases.status', 'received')
+                    ->orderByRaw('COALESCE(part_purchases.actual_delivery_date, part_purchases.purchase_date) DESC')
+                    ->orderByDesc('part_purchase_details.id')
+                    ->select('part_purchase_details.*', 'part_purchases.purchase_date', 'part_purchases.actual_delivery_date')
+                    ->first();
+
+                return [
+                    'id' => $supplier->id,
+                    'name' => $supplier->name,
+                    'contact_person' => $supplier->contact_person,
+                    'phone' => $supplier->phone,
+                    'email' => $supplier->email,
+                    'is_active' => (bool) ($supplier->is_active ?? true),
+                    'is_primary' => (bool) ($supplier->pivot->is_primary ?? $supplier->id === $this->supplier_id),
+                    'last_buy_price' => $last ? (int) $last->unit_price : null,
+                    'last_purchase_date' => $last
+                        ? substr((string) ($last->actual_delivery_date ?? $last->purchase_date), 0, 10)
+                        : null,
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
     public function stockMovements()
     {
         return $this->hasMany(PartStockMovement::class);

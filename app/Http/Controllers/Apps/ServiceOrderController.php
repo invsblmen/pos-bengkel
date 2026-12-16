@@ -203,22 +203,18 @@ class ServiceOrderController extends Controller
         return inertia('Dashboard/ServiceOrders/Create', [
             'customers' => \App\Models\Customer::with('vehicles.vehicleType:id,brand,model,variant')->get(),
             'vehicles' => \App\Models\Vehicle::with(['customer', 'vehicleType:id,brand,model,variant'])->get(),
-            'mechanics' => \App\Models\Mechanic::all(),
+            'mechanics' => $this->mechanicOptions(),
             'tags' => \App\Models\Tag::all(),
             'partCategories' => \App\Models\PartCategory::query()->orderBy('name')->get(['id', 'name']),
             'activeServiceOrders' => $activeServiceOrders,
             'cashDenominations' => $this->getCashDenominations(),
-            'availableVouchers' => Voucher::query()
-                ->where('is_active', true)
-                ->orderBy('code')
-                ->get(['id', 'code', 'name', 'scope']),
         ]);
     }
 
     public function createQuick()
     {
         return inertia('Dashboard/ServiceOrders/QuickIntake', [
-            'mechanics' => Mechanic::all(['id', 'name']),
+            'mechanics' => $this->mechanicOptions(null, true),
         ]);
     }
 
@@ -283,15 +279,11 @@ class ServiceOrderController extends Controller
             'order' => $order,
             'customers' => \App\Models\Customer::with('vehicles.vehicleType:id,brand,model,variant')->get(),
             'vehicles' => \App\Models\Vehicle::with(['customer', 'vehicleType:id,brand,model,variant'])->get(),
-            'mechanics' => \App\Models\Mechanic::all(),
+            'mechanics' => $this->mechanicOptions($order->mechanic_id ? (int) $order->mechanic_id : null),
             'tags' => \App\Models\Tag::all(),
             'partCategories' => \App\Models\PartCategory::query()->orderBy('name')->get(['id', 'name']),
             'activeServiceOrders' => $activeServiceOrders,
             'cashDenominations' => $this->getCashDenominations(),
-            'availableVouchers' => Voucher::query()
-                ->where('is_active', true)
-                ->orderBy('code')
-                ->get(['id', 'code', 'name', 'scope']),
         ]);
     }
 
@@ -330,7 +322,7 @@ class ServiceOrderController extends Controller
             'order' => $order,
             'warrantyRegistrations' => $warrantyMap,
             'permissions' => $permissions,
-            'mechanics' => Mechanic::all(['id', 'name']),
+            'mechanics' => $this->mechanicOptions($order->mechanic_id ? (int) $order->mechanic_id : null, true),
             'cashDenominations' => $this->getCashDenominations(),
         ]);
     }
@@ -414,6 +406,7 @@ class ServiceOrderController extends Controller
         Log::debug('Service Order Store - Request items', ['items' => $request->items]);
 
         $this->validateDiscountBounds($request);
+        $this->assertMechanicSelectable($request->mechanic_id ? (int) $request->mechanic_id : null);
         $this->validateUniqueServices($request->items);
         $this->validateActiveServices($request->items);
         $this->validateVehicleHasNoActiveOrder($request->vehicle_id);
@@ -543,6 +536,8 @@ class ServiceOrderController extends Controller
             'edited_fields.*' => 'string|max:50',
         ]);
 
+        $this->assertMechanicSelectable(isset($validated['mechanic_id']) ? (int) $validated['mechanic_id'] : null);
+
         $normalizedPlate = self::normalizePlate($validated['plate_number']);
         $existingVehicle = \App\Models\Vehicle::query()
             ->whereRaw(self::normalizedPlateSql('plate_number').' = ?', [$normalizedPlate])
@@ -653,6 +648,22 @@ class ServiceOrderController extends Controller
         $this->validateDiscountBounds($request);
 
         $order = ServiceOrder::findOrFail($id);
+        // Field mekanik yang tidak dikirim mempertahankan mekanik lama;
+        // mengirim kosong secara eksplisit tetap ditolak di bawah.
+        $newMechanicId = $request->has('mechanic_id')
+            ? ($request->mechanic_id ? (int) $request->mechanic_id : null)
+            : ($order->mechanic_id ? (int) $order->mechanic_id : null);
+        if (in_array($order->status, ['in_progress', 'ready_to_pickup', 'completed'], true) && !$newMechanicId) {
+            throw ValidationException::withMessages([
+                'mechanic_id' => 'Mekanik wajib dipilih untuk order yang sudah dikerjakan.',
+            ]);
+        }
+        if ($order->status === 'completed' && $newMechanicId !== ($order->mechanic_id ? (int) $order->mechanic_id : null)) {
+            throw ValidationException::withMessages([
+                'mechanic_id' => 'Mekanik order yang sudah selesai tidak bisa diganti karena komisi dan gaji sudah dikunci. Buka ulang order menjadi Dikerjakan dulu bila memang perlu koreksi.',
+            ]);
+        }
+        $this->assertMechanicSelectable($newMechanicId, $order->mechanic_id ? (int) $order->mechanic_id : null);
         $this->validateUniqueServices($request->items, $order);
         $this->validateActiveServices($request->items, $order);
         if ((int) $request->vehicle_id !== (int) $order->vehicle_id) {
@@ -661,8 +672,23 @@ class ServiceOrderController extends Controller
         if ($request->odometer_km !== null) {
             $this->validateOdometerNotBelowPrevious($request->vehicle_id, $request->odometer_km, (int) $order->id);
         }
-        return DB::transaction(function () use ($request, $order) {
+        return DB::transaction(function () use ($request, $order, $newMechanicId) {
         $previousPaymentMeta = is_array($order->payment_meta) ? $order->payment_meta : [];
+        $oldMechanicId = $order->mechanic_id ? (int) $order->mechanic_id : null;
+        $oldVoucher = [
+            'voucher_id' => $order->voucher_id,
+            'voucher_code' => $order->voucher_code,
+            'voucher_discount_amount' => (int) $order->voucher_discount_amount,
+        ];
+        // Komisi order selesai terkunci: simpan per jasa untuk dipulihkan
+        // sesudah detail dibuat ulang oleh edit.
+        $lockedIncentives = $order->status === 'completed'
+            ? $order->details()->whereNotNull('service_id')->get()
+                ->mapWithKeys(fn ($detail) => [(int) $detail->service_id => [
+                    'incentive_percentage' => $detail->incentive_percentage,
+                    'incentive_amount' => (int) $detail->incentive_amount,
+                ]])->all()
+            : [];
         $this->voucherService->clearUsageBySource(ServiceOrder::class, (int) $order->id);
         $appliedAmount = (int) ($request->input('applied_amount') ?? $request->paid_amount ?? $order->paid_amount ?? 0);
         $paymentMeta = is_array($request->payment_meta) ? $request->payment_meta : $previousPaymentMeta;
@@ -670,7 +696,7 @@ class ServiceOrderController extends Controller
         $order->update([
             'customer_id' => $request->customer_id,
             'vehicle_id' => $request->vehicle_id,
-            'mechanic_id' => $request->mechanic_id,
+            'mechanic_id' => $newMechanicId,
             'odometer_km' => $request->odometer_km,
             'estimated_start_at' => $request->estimated_start_at,
             'estimated_finish_at' => $request->estimated_finish_at,
@@ -716,7 +742,18 @@ class ServiceOrderController extends Controller
         $order->details()->delete();
 
         $this->calculateServiceOrderCosts($order, $request->items);
-        $this->applyVoucherToServiceOrder($order, $request->voucher_code);
+        foreach ($lockedIncentives as $serviceId => $locked) {
+            $order->details()->where('service_id', $serviceId)->update($locked);
+        }
+        if ($order->status === 'cancelled') {
+            // Order batal tidak memotong kuota lagi; snapshot voucher lama
+            // dipertahankan sebagai riwayat.
+            $order->update($oldVoucher);
+            $order->recalculateTotals()->save();
+        } else {
+            $this->applyVoucherToServiceOrder($order, $request->voucher_code, $oldVoucher['voucher_code'], $oldVoucher['voucher_discount_amount']);
+        }
+        $this->recordMechanicChange($order, $oldMechanicId, $order->mechanic_id ? (int) $order->mechanic_id : null, $order->status);
 
         if ($order->status === 'completed') {
             $this->deductPartsFromInventory($order);
@@ -762,6 +799,23 @@ class ServiceOrderController extends Controller
             ]);
         }
 
+        $oldMechanicId = $order->mechanic_id ? (int) $order->mechanic_id : null;
+        $effectiveMechanicId = $request->filled('mechanic_id')
+            ? (int) $request->mechanic_id
+            : $oldMechanicId;
+        if (in_array($request->status, ['in_progress', 'ready_to_pickup', 'completed'], true) && !$effectiveMechanicId) {
+            throw ValidationException::withMessages([
+                'mechanic_id' => 'Mekanik wajib dipilih sebelum order mulai dikerjakan.',
+            ]);
+        }
+        if ($oldStatus === 'completed' && $request->status === 'completed'
+            && $effectiveMechanicId !== $oldMechanicId) {
+            throw ValidationException::withMessages([
+                'mechanic_id' => 'Mekanik order yang sudah selesai tidak bisa diganti karena komisi dan gaji sudah dikunci. Buka ulang order menjadi Dikerjakan dulu bila memang perlu koreksi.',
+            ]);
+        }
+        $this->assertMechanicSelectable($effectiveMechanicId, $oldMechanicId);
+
         // If moving to completed, require odometer (either existing or provided now)
         if ($request->status === 'completed') {
             if (is_null($order->odometer_km) && is_null($request->odometer_km)) {
@@ -782,6 +836,12 @@ class ServiceOrderController extends Controller
         if ($request->filled('mechanic_id')) {
             $order->mechanic_id = (int) $request->mechanic_id;
         }
+        $mechanicChanged = $effectiveMechanicId !== $oldMechanicId;
+        if ($mechanicChanged) {
+            // Komisi mengikuti mekanik terakhir; harga jasa ke konsumen
+            // tidak berubah karena hanya insentif detail yang dihitung ulang.
+            $this->recalculateIncentives($order);
+        }
 
         $order->status = $request->status;
         $order->applyWorkStatusTimestamps($oldStatus, $request->status);
@@ -801,12 +861,17 @@ class ServiceOrderController extends Controller
         $order->save();
 
         // Record status history
+        $historyNotes = $request->notes ?? null;
+        if ($mechanicChanged) {
+            $changeNote = $this->mechanicChangeNote($oldMechanicId, $effectiveMechanicId);
+            $historyNotes = $historyNotes ? $historyNotes . ' ' . $changeNote : $changeNote;
+        }
         ServiceOrderStatusHistory::create([
             'service_order_id' => $order->id,
             'old_status' => $oldStatus,
             'new_status' => $request->status,
             'user_id' => Auth::id(),
-            'notes' => $request->notes ?? null,
+            'notes' => $historyNotes,
         ]);
 
         if ($oldStatus !== 'completed' && $request->status === 'completed') {
@@ -829,6 +894,10 @@ class ServiceOrderController extends Controller
             $this->warrantyRegistrationService->removeByServiceOrder($order->id);
         }
 
+        if ($request->status === 'cancelled') {
+            // Kuota voucher kembali; aman dipanggil ulang saat batal dua kali.
+            $this->voucherService->clearUsageBySource(ServiceOrder::class, (int) $order->id);
+        }
         if ($oldStatus !== 'cancelled' && $request->status === 'cancelled') {
             $this->payments()->reverseAll($order, Auth::id(), 'Order service dibatalkan');
         }
@@ -1658,7 +1727,16 @@ class ServiceOrderController extends Controller
         }
     }
 
-    private function applyVoucherToServiceOrder(ServiceOrder $order, ?string $voucherCode): void
+    private function applyVoucherToServiceOrder(ServiceOrder $order, ?string $voucherCode, ?string $preserveVoucherCode = null, ?int $preserveDiscountAmount = null): void
+    {
+        // Satu transaksi agar kunci baris voucher bertahan dari
+        // validasi sampai pemakaian tercatat.
+        \Illuminate\Support\Facades\DB::transaction(
+            fn () => $this->applyVoucherToServiceOrderLocked($order, $voucherCode, $preserveVoucherCode, $preserveDiscountAmount)
+        );
+    }
+
+    private function applyVoucherToServiceOrderLocked(ServiceOrder $order, ?string $voucherCode, ?string $preserveVoucherCode = null, ?int $preserveDiscountAmount = null): void
     {
         $context = $this->collectServiceOrderVoucherContext($order);
 
@@ -1671,15 +1749,26 @@ class ServiceOrderController extends Controller
             'service_category_ids' => $context['service_category_ids'],
             'transaction_discount_type' => $order->discount_type ?? 'none',
             'transaction_discount_value' => $order->discount_value ?? 0,
+            'preserve_voucher_code' => $preserveVoucherCode,
+            'preserve_discount_amount' => $preserveDiscountAmount,
+            'items' => $context['items'],
+            'lock' => true,
+            'exclude_source_type' => ServiceOrder::class,
+            'exclude_source_id' => (int) $order->id,
         ]);
 
         $voucher = $voucherResult['voucher'];
         $voucherDiscountAmount = (int) ($voucherResult['discount_amount'] ?? 0);
+        $keptCode = $voucher?->code ?? ($voucherResult['preserved_code'] ?? null);
+
+        if (!$keptCode) {
+            $this->voucherService->clearUsageBySource(ServiceOrder::class, (int) $order->id);
+        }
 
         $order->update([
             'voucher_id' => $voucher?->id,
-            'voucher_code' => $voucher?->code,
-            'voucher_discount_amount' => $voucher ? $voucherDiscountAmount : 0,
+            'voucher_code' => $keptCode,
+            'voucher_discount_amount' => $keptCode ? $voucherDiscountAmount : 0,
         ]);
 
         $order->recalculateTotals()->save();
@@ -1689,7 +1778,7 @@ class ServiceOrderController extends Controller
                 $voucher,
                 ServiceOrder::class,
                 (int) $order->id,
-                (int) ($order->customer_id ?? 0),
+                $order->customer_id ? (int) $order->customer_id : null,
                 $voucherDiscountAmount,
                 [
                     'order_number' => $order->order_number,
@@ -1706,6 +1795,7 @@ class ServiceOrderController extends Controller
         $serviceCategoryIds = [];
         $partIds = [];
         $partCategoryIds = [];
+        $items = [];
 
         foreach ($order->details as $detail) {
             if ($detail->service_id) {
@@ -1721,6 +1811,16 @@ class ServiceOrderController extends Controller
                     $partCategoryIds[] = (int) $detail->part->part_category_id;
                 }
             }
+
+            // Nilai akhir baris sudah sesudah diskon item dan
+            // potongan otomatis jasa, basis potongan voucher.
+            $items[] = [
+                'amount' => max(0, (int) ($detail->final_amount ?? 0)),
+                'part_id' => $detail->part_id ? (int) $detail->part_id : null,
+                'part_category_id' => $detail->part?->part_category_id ? (int) $detail->part->part_category_id : null,
+                'service_id' => $detail->service_id ? (int) $detail->service_id : null,
+                'service_category_id' => $detail->service?->service_category_id ? (int) $detail->service->service_category_id : null,
+            ];
         }
 
         return [
@@ -1728,7 +1828,73 @@ class ServiceOrderController extends Controller
             'service_category_ids' => array_values(array_unique($serviceCategoryIds)),
             'part_ids' => array_values(array_unique($partIds)),
             'part_category_ids' => array_values(array_unique($partCategoryIds)),
+            'items' => $items,
         ];
+    }
+
+    // Pilihan mekanik transaksi baru hanya yang aktif; mekanik lama order
+    // ini tetap tampil agar order lama bisa diedit tanpa mengganti.
+    private function mechanicOptions(?int $currentMechanicId = null, bool $idNameOnly = false)
+    {
+        $query = Mechanic::query()
+            ->where(fn ($q) => $q->where('status', 'active')
+                ->when($currentMechanicId, fn ($sub) => $sub->orWhere('id', $currentMechanicId)))
+            ->orderBy('name');
+
+        return $idNameOnly ? $query->get(['id', 'name']) : $query->get();
+    }
+
+    private function assertMechanicSelectable(?int $mechanicId, ?int $currentMechanicId = null): void
+    {
+        if (!$mechanicId || $mechanicId === $currentMechanicId) {
+            return;
+        }
+        $mechanic = Mechanic::find($mechanicId);
+        if ($mechanic && $mechanic->status !== 'active') {
+            throw ValidationException::withMessages([
+                'mechanic_id' => "Mekanik {$mechanic->name} sedang tidak aktif dan tidak bisa dipilih untuk order baru.",
+            ]);
+        }
+    }
+
+    private function recalculateIncentives(ServiceOrder $order): void
+    {
+        $mechanic = $order->mechanic_id ? Mechanic::find($order->mechanic_id) : null;
+        $details = $order->details()->whereNotNull('service_id')
+            ->with('service.mechanicIncentives')->get();
+        foreach ($details as $detail) {
+            if (!$detail->service) {
+                continue;
+            }
+            $percentage = WorkshopPricingService::resolveIncentivePercentage($detail->service, $mechanic);
+            $detail->update([
+                'incentive_percentage' => $percentage,
+                'incentive_amount' => WorkshopPricingService::calculateIncentiveAmount((int) $detail->final_amount, $percentage),
+            ]);
+        }
+    }
+
+    private function mechanicChangeNote(?int $oldMechanicId, ?int $newMechanicId): string
+    {
+        $name = fn (?int $id) => $id ? (Mechanic::whereKey($id)->value('name') ?? "#{$id}") : 'belum ada mekanik';
+
+        return $oldMechanicId
+            ? 'Mekanik diganti dari ' . $name($oldMechanicId) . ' ke ' . $name($newMechanicId) . '.'
+            : 'Mekanik ditetapkan: ' . $name($newMechanicId) . '.';
+    }
+
+    private function recordMechanicChange(ServiceOrder $order, ?int $oldMechanicId, ?int $newMechanicId, string $status): void
+    {
+        if ($oldMechanicId === $newMechanicId) {
+            return;
+        }
+        ServiceOrderStatusHistory::create([
+            'service_order_id' => $order->id,
+            'old_status' => $status,
+            'new_status' => $status,
+            'user_id' => Auth::id(),
+            'notes' => $this->mechanicChangeNote($oldMechanicId, $newMechanicId),
+        ]);
     }
 
     private function getCashDenominations()

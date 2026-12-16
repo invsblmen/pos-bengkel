@@ -2,13 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import {
-    IconArrowLeft, IconCheck, IconChevronDown, IconDeviceFloppy,
+    IconArrowLeft, IconCheck, IconChevronDown, IconDeviceFloppy, IconX,
     IconExclamationCircle, IconPlus, IconTrendingDown, IconTrendingUp,
 } from '@tabler/icons-react';
 import Input from '@/Components/Dashboard/Input';
 import Textarea from '@/Components/Dashboard/TextArea';
 import AddPartCategoryModal from '@/Components/Dashboard/AddPartCategoryModal';
 import AddSupplierModal from '@/Components/Dashboard/AddSupplierModal';
+import PartySearchPicker from '@/Components/Dashboard/PartySearchPicker';
 import { PartCatalogFields } from '@/Components/Dashboard/CatalogCompatibility';
 import SdmsPriceCheck from '@/Components/Dashboard/SdmsPriceCheck';
 import { formatCurrency } from '@/Utils/format';
@@ -39,16 +40,19 @@ function FieldLabel({ children, action }) {
     );
 }
 
-export default function PartForm({ mode, part = null, suppliers: initialSuppliers, categories: initialCategories }) {
+export default function PartForm({ mode, part = null, supplierOptions = [], categories: initialCategories }) {
     const isEdit = mode === 'edit';
     const [categories, setCategories] = useState(initialCategories || []);
-    const [suppliers, setSuppliers] = useState(initialSuppliers || []);
+    const initialPrimarySupplier = (supplierOptions || []).find((option) => option.is_primary) || null;
+    const initialAlternativeSuppliers = (supplierOptions || []).filter((option) => !option.is_primary);
+    const [primarySupplier, setPrimarySupplier] = useState(initialPrimarySupplier);
+    const [alternativeSuppliers, setAlternativeSuppliers] = useState(initialAlternativeSuppliers);
+    const [alternativePickerKey, setAlternativePickerKey] = useState(0);
     const [showCategoryModal, setShowCategoryModal] = useState(false);
     const [showSupplierModal, setShowSupplierModal] = useState(false);
     const [otherOpen, setOtherOpen] = useState(Boolean(part?.has_warranty || part?.description || part?.warranty_terms));
 
     useEffect(() => { setCategories(initialCategories || []); }, [initialCategories]);
-    useEffect(() => { setSuppliers(initialSuppliers || []); }, [initialSuppliers]);
 
     const initialCategoryIds = part
         ? ((part.categories || []).length ? part.categories.map((c) => c.id) : (part.part_category_id ? [part.part_category_id] : []))
@@ -60,7 +64,8 @@ export default function PartForm({ mode, part = null, suppliers: initialSupplier
         barcode: part?.barcode || '',
         part_category_id: part?.part_category_id || '',
         category_ids: initialCategoryIds,
-        supplier_id: part?.supplier_id || '',
+        supplier_id: part?.supplier_id || initialPrimarySupplier?.id || '',
+        alternative_supplier_ids: initialAlternativeSuppliers.map((option) => option.id),
         buy_price: part?.buy_price || 0,
         sell_price: part?.sell_price || 0,
         stock: part?.stock || 0,
@@ -84,7 +89,7 @@ export default function PartForm({ mode, part = null, suppliers: initialSupplier
         if (!isEdit) {
             return Boolean(
                 text(data.name) || text(data.part_number) || text(data.barcode)
-                || text(data.supplier_id) || num(data.buy_price) || num(data.sell_price)
+                || text(data.supplier_id) || (data.alternative_supplier_ids || []).length || num(data.buy_price) || num(data.sell_price)
                 || num(data.minimal_stock) || text(data.rack_location) || text(data.description)
                 || data.has_warranty || text(data.warranty_duration_days) || text(data.warranty_terms)
                 || (data.category_ids || []).length || (data.aliases || []).some(Boolean)
@@ -95,6 +100,7 @@ export default function PartForm({ mode, part = null, suppliers: initialSupplier
             || text(data.part_number) !== text(part.part_number)
             || text(data.barcode) !== text(part.barcode)
             || text(data.supplier_id) !== text(part.supplier_id)
+            || sorted(data.alternative_supplier_ids) !== sorted(initialAlternativeSuppliers.map((option) => option.id))
             || num(data.buy_price) !== num(part.buy_price)
             || num(data.sell_price) !== num(part.sell_price)
             || num(data.stock) !== num(part.stock)
@@ -141,10 +147,46 @@ export default function PartForm({ mode, part = null, suppliers: initialSupplier
     };
 
     const handleSupplierAdded = (newSupplier) => {
-        setSuppliers((current) => [...current, newSupplier]);
+        setPrimarySupplier({ ...newSupplier, is_active: true, is_primary: true, last_buy_price: null, last_purchase_date: null });
         setData('supplier_id', newSupplier.id);
-        toast.success(`Supplier "${newSupplier.name}" berhasil ditambahkan dan dipilih.`);
+        toast.success(`Supplier "${newSupplier.name}" berhasil ditambahkan dan dipilih sebagai utama.`);
     };
+
+    const choosePrimarySupplier = (supplier) => {
+        setPrimarySupplier(supplier);
+        setData('supplier_id', supplier?.id || '');
+        if (supplier) {
+            const nextAlternatives = alternativeSuppliers.filter((option) => option.id !== supplier.id);
+            setAlternativeSuppliers(nextAlternatives);
+            setData('alternative_supplier_ids', nextAlternatives.map((option) => option.id));
+        }
+    };
+
+    const addAlternativeSupplier = (supplier) => {
+        setAlternativePickerKey((key) => key + 1);
+        if (!supplier) return;
+        if (supplier.id === primarySupplier?.id) {
+            toast.error('Supplier itu sudah menjadi supplier utama part ini.');
+            return;
+        }
+        if (alternativeSuppliers.some((option) => option.id === supplier.id)) {
+            toast.error('Supplier alternatif itu sudah dipilih.');
+            return;
+        }
+        const next = [...alternativeSuppliers, { ...supplier, is_primary: false }];
+        setAlternativeSuppliers(next);
+        setData('alternative_supplier_ids', next.map((option) => option.id));
+    };
+
+    const removeAlternativeSupplier = (supplierId) => {
+        const next = alternativeSuppliers.filter((option) => option.id !== supplierId);
+        setAlternativeSuppliers(next);
+        setData('alternative_supplier_ids', next.map((option) => option.id));
+    };
+
+    const lastPriceText = (supplier) => (supplier?.last_buy_price === null || supplier?.last_buy_price === undefined
+        ? 'Belum pernah dibeli dari supplier ini.'
+        : `Harga beli terakhir ${formatCurrency(supplier.last_buy_price)}${supplier.last_purchase_date ? `, ${supplier.last_purchase_date}` : ''}.`);
 
     const submit = (event) => {
         event.preventDefault();
@@ -224,24 +266,60 @@ export default function PartForm({ mode, part = null, suppliers: initialSupplier
                                 />
                             </div>
                             <div>
-                                <FieldLabel action={(
-                                    <button type="button" onClick={() => setShowSupplierModal(true)} className={smallButtonClass}>
-                                        <IconPlus size={14} aria-hidden="true" /> Baru
-                                    </button>
-                                )}>
-                                    Supplier (opsional)
-                                </FieldLabel>
-                                <select
-                                    value={data.supplier_id}
-                                    onChange={(e) => setData('supplier_id', e.target.value)}
-                                    aria-label="Supplier"
-                                    aria-invalid={errors.supplier_id ? true : undefined}
-                                    className={selectClass}
-                                >
-                                    <option value="">Belum ditentukan</option>
-                                    {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                                </select>
-                                {errors.supplier_id && <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.supplier_id}</p>}
+                                <PartySearchPicker
+                                    label="Supplier Utama (opsional)"
+                                    routeName="catalog.search.suppliers"
+                                    selected={primarySupplier}
+                                    onSelect={choosePrimarySupplier}
+                                    placeholder="Cari nama, kontak, telepon, atau email supplier..."
+                                    error={errors.supplier_id}
+                                    onAddNew={() => setShowSupplierModal(true)}
+                                    addLabel="Tambah supplier baru"
+                                />
+                                {primarySupplier && (
+                                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                        {primarySupplier.is_active === false ? 'Supplier utama lama ini sedang nonaktif, tetap tampil dan bisa dipertahankan. ' : ''}
+                                        {lastPriceText(primarySupplier)}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <PartySearchPicker
+                                    key={alternativePickerKey}
+                                    label="Supplier Alternatif Resmi (opsional)"
+                                    routeName="catalog.search.suppliers"
+                                    selected={null}
+                                    onSelect={addAlternativeSupplier}
+                                    placeholder="Cari supplier alternatif untuk ditambahkan..."
+                                    error={errors.alternative_supplier_ids}
+                                />
+                                {alternativeSuppliers.length > 0 ? (
+                                    <ul className="mt-2 space-y-2">
+                                        {alternativeSuppliers.map((supplier) => (
+                                            <li key={supplier.id} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-800">
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+                                                        {supplier.name}
+                                                        {supplier.is_active === false && <span className="ml-2 text-xs font-normal text-warning-700 dark:text-warning-300">Nonaktif</span>}
+                                                    </span>
+                                                    <span className="block text-xs text-slate-500 dark:text-slate-400">{lastPriceText(supplier)}</span>
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeAlternativeSupplier(supplier.id)}
+                                                    aria-label={`Hapus supplier alternatif ${supplier.name}`}
+                                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800"
+                                                >
+                                                    <IconX size={16} aria-hidden="true" />
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                        Belum ada alternatif. Pembelian tetap bisa memilih supplier aktif lain lewat pencarian supplier.
+                                    </p>
+                                )}
                             </div>
                             <div className="sm:col-span-2">
                                 <FieldLabel action={(
