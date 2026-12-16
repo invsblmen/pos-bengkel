@@ -239,6 +239,16 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   halaman SDMS, dan struk termal. Di area itu kecepatan dan kejelasan
   adalah desainnya.
 
+### Gerak permukaan sesekali
+Modal dan menu titik tiga memakai kelas `motion-modal-enter/leave`
+dan `motion-menu-enter/leave` di `app.css`, diadaptasi dari resep
+Transitions.dev: modal masuk 250ms skala 0.96 dan keluar 150ms,
+menu masuk 200ms skala 0.97 dan keluar 120ms skala 0.99, tumbuh
+dari pemicunya, hanya opacity dan transform, easing `--ease-out`
+project. Pada `prefers-reduced-motion: reduce` gerak posisi mati
+dan hanya fade 120ms yang tersisa. Resep yang lebih besar (panel
+reveal 400ms, success check 550ms) tidak dipakai di area operasional.
+
 ### Domain-Specific Components
 - POS/kasir: target sentuh dan kepadatan dipertahankan; radius mengikuti
   skala baru, tanpa aurora, beam, atau animasi dekoratif.

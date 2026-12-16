@@ -249,12 +249,12 @@ export function SecondaryActionsMenu({
             </Menu.Button>
             <Transition
                 as={Fragment}
-                enter="transition duration-150 ease-out motion-reduce:transition-none"
-                enterFrom="transform scale-95 opacity-0"
+                enter="motion-menu-enter"
+                enterFrom="transform scale-[0.97] opacity-0"
                 enterTo="transform scale-100 opacity-100"
-                leave="transition duration-100 ease-out motion-reduce:transition-none"
+                leave="motion-menu-leave"
                 leaveFrom="transform scale-100 opacity-100"
-                leaveTo="transform scale-95 opacity-0"
+                leaveTo="transform scale-[0.99] opacity-0"
             >
                 <Menu.Items
                     anchor="bottom end"

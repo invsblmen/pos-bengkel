@@ -17,7 +17,7 @@ export default function Modal({ children, show = false, maxWidth = '2xl', closea
     }[maxWidth];
 
     return (
-        <Transition show={show} as={Fragment} leave="duration-200">
+        <Transition show={show} as={Fragment} leave="duration-150">
             <Dialog
                 as="div"
                 id="modal"
@@ -26,10 +26,10 @@ export default function Modal({ children, show = false, maxWidth = '2xl', closea
             >
                 <Transition.Child
                     as={Fragment}
-                    enter="ease-out duration-200"
+                    enter="motion-modal-enter"
                     enterFrom="opacity-0"
                     enterTo="opacity-100"
-                    leave="ease-out duration-150"
+                    leave="motion-modal-leave"
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
@@ -38,12 +38,12 @@ export default function Modal({ children, show = false, maxWidth = '2xl', closea
 
                 <Transition.Child
                     as={Fragment}
-                    enter="ease-out duration-200"
-                    enterFrom="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-95"
+                    enter="motion-modal-enter"
+                    enterFrom="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-[0.96]"
                     enterTo="opacity-100 translate-y-0 sm:scale-100"
-                    leave="ease-out duration-150"
+                    leave="motion-modal-leave"
                     leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                    leaveTo="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-95"
+                    leaveTo="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-[0.96]"
                 >
                     <Dialog.Panel
                         className={`mb-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl transition-[opacity,transform] sm:w-full sm:mx-auto ${maxWidthClass}`}

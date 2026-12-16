@@ -175,7 +175,7 @@ export function RowActions({ primary, actions = [], label }) {
                             <Menu.Button aria-label={`Aksi lain ${label}`} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
                                 <IconDotsVertical size={18} aria-hidden="true" />
                             </Menu.Button>
-                            <Transition as={Fragment} enter="transition duration-150 ease-out motion-reduce:transition-none" enterFrom="opacity-0 scale-95" enterTo="opacity-100 scale-100" leave="transition duration-100 ease-out motion-reduce:transition-none" leaveFrom="opacity-100 scale-100" leaveTo="opacity-0 scale-95">
+                            <Transition as={Fragment} enter="motion-menu-enter" enterFrom="opacity-0 scale-[0.97]" enterTo="opacity-100 scale-100" leave="motion-menu-leave" leaveFrom="opacity-100 scale-100" leaveTo="opacity-0 scale-[0.99]">
                                 <Menu.Items anchor={{ to: 'bottom end', gap: 8, padding: 8 }} className="z-50 max-h-[calc(100vh-1rem)] w-56 origin-top-right overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg focus:outline-none data-[anchor~=top]:origin-bottom-right dark:border-slate-700 dark:bg-slate-900">
                                     {visible.map((action) => (
                                         <Menu.Item key={action.label}>

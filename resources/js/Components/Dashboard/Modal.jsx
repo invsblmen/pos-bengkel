@@ -29,7 +29,7 @@ export default function Modal({
     }[maxWidth];
 
     return (
-        <Transition show={show} as={Fragment} leave="duration-200">
+        <Transition show={show} as={Fragment} leave="duration-150">
             <Dialog
                 as="div"
                 id="modal"
@@ -38,10 +38,10 @@ export default function Modal({
             >
                 <Transition.Child
                     as={Fragment}
-                    enter="ease-out duration-200"
+                    enter="motion-modal-enter"
                     enterFrom="opacity-0"
                     enterTo="opacity-100"
-                    leave="ease-out duration-100"
+                    leave="motion-modal-leave"
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
@@ -50,12 +50,12 @@ export default function Modal({
 
                 <Transition.Child
                     as={Fragment}
-                    enter="ease-out duration-200"
-                    enterFrom="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-95"
+                    enter="motion-modal-enter"
+                    enterFrom="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-[0.96]"
                     enterTo="opacity-100 translate-y-0 sm:scale-100"
-                    leave="ease-out duration-150"
+                    leave="motion-modal-leave"
                     leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                    leaveTo="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-95"
+                    leaveTo="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-[0.96]"
                 >
                     <Dialog.Panel
                         className={`relative mb-10 max-h-[calc(100vh-5rem)] w-full sm:mx-auto transition-[opacity,transform] ${maxWidthClass} ${panelClassName ?? 'overflow-hidden border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900 rounded-xl'}`}

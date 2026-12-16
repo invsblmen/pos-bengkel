@@ -13,6 +13,42 @@
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
+/*
+ * Gerak permukaan sesekali (modal dan menu), diadaptasi dari resep
+ * modal-open-close dan menu-dropdown Transitions.dev (Jakub Antalik,
+ * lisensi: boleh dipakai/dimodifikasi di proyek komersial, koleksinya
+ * tidak boleh didistribusikan ulang sebagai library). Nilai aslinya
+ * modal 250/150ms skala 0.96 dan menu 250/150ms skala 0.97 ke 0.99;
+ * menu di sini dipersingkat karena dibuka jauh lebih sering di kasir.
+ * Easing memakai --ease-out project agar tidak ada sistem gerak kedua.
+ * Hanya opacity dan transform yang bergerak.
+ */
+.motion-modal-enter {
+    transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+}
+
+.motion-modal-leave {
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+.motion-menu-enter {
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.motion-menu-leave {
+    transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* Gerak posisi mati, fade pendek yang membantu pemahaman tetap ada. */
+    .motion-modal-enter,
+    .motion-modal-leave,
+    .motion-menu-enter,
+    .motion-menu-leave {
+        transition: opacity 120ms ease;
+    }
+}
+
 html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
