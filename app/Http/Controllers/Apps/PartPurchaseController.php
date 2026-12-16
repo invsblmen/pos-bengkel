@@ -39,17 +39,27 @@ class PartPurchaseController extends Controller
     public function index(Request $request)
     {
         $query = PartPurchase::query()
-            ->with(['supplier:id,name', 'details' => fn ($q) => $q->select('id', 'part_purchase_id', 'part_id', 'quantity')->with('part:id,name')])
+            ->select(['id', 'purchase_number', 'supplier_id', 'purchase_date', 'expected_delivery_date', 'actual_delivery_date', 'due_date', 'first_received_at', 'status', 'total_amount', 'discount_amount', 'tax_amount', 'rounding_adjustment', 'grand_total', 'payment_method', 'paid_amount', 'remaining_amount', 'payment_status', 'transfer_destination', 'notes', 'created_at', 'updated_at'])
+            ->with(['supplier:id,name', 'details' => fn ($q) => $q->select('id', 'part_purchase_id', 'part_id', 'quantity', 'received_quantity', 'final_amount', 'subtotal')->with('part:id,name')])
             ->withCount('details');
 
         if ($request->filled('supplier_id')) {
             $query->where('supplier_id', $request->supplier_id);
         }
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $this->applyStatusFilter($query, $request->status);
+        }
+        if ($request->filled('payment_status')) {
+            $query->where('payment_status', $request->payment_status);
         }
         if ($request->input('queue') === 'unpaid') {
-            $query->where('status', '!=', 'cancelled')->where('remaining_amount', '>', 0);
+            $debt = PartPurchase::supplierDebtExpression();
+            $query->where('status', '!=', 'cancelled')->whereRaw("{$debt} > 0");
+        }
+        if ($request->input('queue') === 'due') {
+            $debt = PartPurchase::supplierDebtExpression();
+            $query->where('status', '!=', 'cancelled')->whereRaw("{$debt} > 0")
+                ->whereNotNull('due_date')->whereDate('due_date', '<=', now('Asia/Jakarta')->addDays(7)->toDateString());
         }
         if ($request->filled('date_from')) {
             $query->whereDate('purchase_date', '>=', $request->date_from);
@@ -62,29 +72,39 @@ class PartPurchaseController extends Controller
             $query->where(function ($sub) use ($q) {
                 $sub->where('purchase_number', 'like', "%{$q}%")
                     ->orWhere('notes', 'like', "%{$q}%")
-                    ->orWhereHas('supplier', fn ($supplier) => $supplier->where('name', 'like', "%{$q}%"));
+                    ->orWhereHas('supplier', fn ($supplier) => $supplier->where('name', 'like', "%{$q}%"))
+                    ->orWhereHas('details.part', fn ($part) => $part->where('name', 'like', "%{$q}%")
+                        ->orWhere('part_number', 'like', "%{$q}%")
+                        ->orWhere('local_code', 'like', "%{$q}%"));
             });
         }
 
         // Belum diterima dan utang diterima adalah antrean tindakan
         // tertua; pembelian lunas dan batal adalah riwayat terbaru.
         $purchases = $query
+            ->when($request->input('queue') === 'due', fn ($q) => $q->orderBy('due_date'))
             ->orderByRaw("CASE WHEN status = 'ordered' THEN 0 WHEN status = 'pending' THEN 1 WHEN status = 'received' AND remaining_amount > 0 THEN 2 ELSE 3 END")
             ->orderByRaw("CASE WHEN status = 'cancelled' OR (status = 'received' AND remaining_amount <= 0) THEN created_at END DESC")
             ->orderBy('created_at')
             ->orderBy('id')
-            ->paginate(15)
+            ->paginate(in_array((int) $request->input('per_page'), [10, 15, 25, 50], true) ? (int) $request->input('per_page') : 15)
             ->withQueryString();
         $purchases->getCollection()->transform(function (PartPurchase $purchase) {
             $names = $purchase->details->map(fn ($detail) => $detail->part?->name)->filter()->values();
             $purchase->setAttribute('items_count', (int) $purchase->details_count);
             $purchase->setAttribute('items_summary', $names->take(2)->implode(', ') . ($names->count() > 2 ? ' +' . ($names->count() - 2) . ' item lain' : ''));
+            $purchase->setAttribute('receiving_state', $purchase->receivingState());
+            $purchase->setAttribute('received_quantity', (int) $purchase->details->sum('received_quantity'));
+            $purchase->setAttribute('ordered_quantity', (int) $purchase->details->sum('quantity'));
+            $purchase->setAttribute('supplier_debt_amount', $purchase->supplierDebtAmount());
+            $purchase->setAttribute('received_amount', $purchase->receivedAmount());
             $purchase->unsetRelation('details');
 
             return $purchase;
         });
 
-        $unpaid = PartPurchase::where('status', '!=', 'cancelled')->where('remaining_amount', '>', 0);
+        $debtExpression = PartPurchase::supplierDebtExpression();
+        $unpaid = PartPurchase::where('status', '!=', 'cancelled')->whereRaw("{$debtExpression} > 0");
         $user = $request->user();
 
         return inertia('Dashboard/PartPurchases/Index', [
@@ -93,7 +113,9 @@ class PartPurchaseController extends Controller
                 'ordered' => PartPurchase::where('status', 'ordered')->count(),
                 'pending' => PartPurchase::where('status', 'pending')->count(),
                 'unpaid' => (clone $unpaid)->count(),
-                'unpaid_amount' => (int) (clone $unpaid)->sum('remaining_amount'),
+                'unpaid_amount' => (int) round((float) (clone $unpaid)->sum(DB::raw($debtExpression))),
+                'due_soon' => (clone $unpaid)->whereNotNull('due_date')->whereDate('due_date', '<=', now('Asia/Jakarta')->addDays(7)->toDateString())->count(),
+                'overdue' => (clone $unpaid)->whereNotNull('due_date')->whereDate('due_date', '<', now('Asia/Jakarta')->toDateString())->count(),
             ],
             'can' => [
                 'create' => $user->can('part-purchases-create'),
@@ -106,8 +128,60 @@ class PartPurchaseController extends Controller
                 'queue' => $request->queue,
                 'date_from' => $request->date_from,
                 'date_to' => $request->date_to,
+                'payment_status' => $request->payment_status,
+                'per_page' => $request->per_page,
             ],
         ]);
+    }
+
+    private function applyStatusFilter($query, string $status): void
+    {
+        if ($status === 'partially_received') {
+            $query->whereIn('status', ['pending', 'ordered'])
+                ->whereHas('details', fn ($d) => $d->where('received_quantity', '>', 0));
+            return;
+        }
+        $query->where('status', $status);
+    }
+
+    private function csvCell(mixed $value): mixed
+    {
+        if (!is_string($value)) return $value;
+        $trimmed = ltrim($value);
+        return $trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@'], true) ? "'" . $value : $value;
+    }
+
+    public function export(Request $request)
+    {
+        $query = PartPurchase::query()->with(['supplier:id,name', 'details']);
+        if ($request->filled('supplier_id')) $query->where('supplier_id', $request->supplier_id);
+        if ($request->filled('status')) $this->applyStatusFilter($query, $request->status);
+        if (in_array($request->input('queue'), ['unpaid', 'due'], true)) {
+            $debt = PartPurchase::supplierDebtExpression();
+            $query->where('status', '!=', 'cancelled')->whereRaw("{$debt} > 0");
+            if ($request->input('queue') === 'due') {
+                $query->whereNotNull('due_date')->whereDate('due_date', '<=', now('Asia/Jakarta')->addDays(7)->toDateString());
+            }
+        }
+        if ($request->filled('payment_status')) $query->where('payment_status', $request->payment_status);
+        if ($request->filled('date_from')) $query->whereDate('purchase_date', '>=', $request->date_from);
+        if ($request->filled('date_to')) $query->whereDate('purchase_date', '<=', $request->date_to);
+        if ($request->filled('q')) {
+            $q = trim((string) $request->q);
+            $query->where(fn ($sub) => $sub->where('purchase_number', 'like', "%{$q}%")
+                ->orWhereHas('supplier', fn ($supplier) => $supplier->where('name', 'like', "%{$q}%"))
+                ->orWhereHas('details.part', fn ($part) => $part->where('name', 'like', "%{$q}%")
+                    ->orWhere('part_number', 'like', "%{$q}%")->orWhere('local_code', 'like', "%{$q}%")));
+        }
+
+        return response()->streamDownload(function () use ($query) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Nomor', 'Tanggal', 'Supplier', 'Status', 'Jatuh Tempo', 'Total', 'Diterima', 'Dibayar', 'Utang Supplier']);
+            foreach ($query->orderBy('created_at')->cursor() as $purchase) {
+                fputcsv($out, [$purchase->purchase_number, optional($purchase->purchase_date)->format('Y-m-d'), $this->csvCell($purchase->supplier?->name), $purchase->receivingState(), optional($purchase->due_date)->format('Y-m-d'), (int) $purchase->grand_total, $purchase->receivedAmount(), (int) $purchase->paid_amount, $purchase->supplierDebtAmount()]);
+            }
+            fclose($out);
+        }, 'pembelian-sparepart.csv', ['Content-Type' => 'text/csv']);
     }
 
     public function create()
@@ -123,6 +197,8 @@ class PartPurchaseController extends Controller
             'supplier_id' => 'required|exists:suppliers,id',
             'purchase_date' => 'required|date',
             'expected_delivery_date' => 'nullable|date',
+            'due_date' => 'nullable|date',
+            'idempotency_key' => 'nullable|string|max:100',
             'notes' => 'nullable|string',
             'status' => 'nullable|in:pending,ordered',
             'payment_method' => 'nullable|in:cash,credit,mixed',
@@ -159,6 +235,11 @@ class PartPurchaseController extends Controller
 
         Supplier::assertSelectable((int) $validated['supplier_id']);
 
+        $idempotencyKey = trim((string) ($validated['idempotency_key'] ?? '')) ?: null;
+        if ($idempotencyKey && ($existing = PartPurchase::where('idempotency_key', $idempotencyKey)->first())) {
+            return $this->jsonOrRedirect('part-purchases.show', [$existing->id], 'Pembelian sudah tersimpan sebelumnya', $existing->toArray());
+        }
+
         DB::beginTransaction();
         try {
             // Calculate total with item discounts
@@ -188,6 +269,8 @@ class PartPurchaseController extends Controller
                 'supplier_id' => $validated['supplier_id'],
                 'purchase_date' => $validated['purchase_date'],
                 'expected_delivery_date' => $validated['expected_delivery_date'] ?? null,
+                'due_date' => $validated['due_date'] ?? null,
+                'idempotency_key' => $idempotencyKey,
                 'status' => $validated['status'] ?? 'pending',
                 'total_amount' => $totalAmount,
                 'notes' => $validated['notes'] ?? null,
@@ -256,20 +339,30 @@ class PartPurchaseController extends Controller
         } catch (ValidationException $e) {
             DB::rollBack();
             throw $e;
+        } catch (\Illuminate\Database\QueryException $e) {
+            DB::rollBack();
+            if ($idempotencyKey && ($existing = PartPurchase::where('idempotency_key', $idempotencyKey)->first())) {
+                return $this->jsonOrRedirect('part-purchases.show', [$existing->id], 'Pembelian sudah tersimpan sebelumnya', $existing->toArray());
+            }
+            return $this->errorResponse('Gagal membuat pembelian: ' . $e->getMessage(), ['error' => ['Gagal membuat pembelian: ' . $e->getMessage()]], 422);
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->errorResponse('Gagal membuat pembelian: ' . $e->getMessage(), ['error' => ['Gagal membuat pembelian: ' . $e->getMessage()]], 422);
         }
     }
 
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $purchase = PartPurchase::with([
             'supplier',
             'details.part.category',
             'corrections.part',
             'corrections.creator',
+            'paymentRecords' => fn ($q) => $q->orderBy('id'),
         ])->findOrFail($id);
+        $purchase->setAttribute('receiving_state', $purchase->receivingState());
+        $purchase->setAttribute('received_amount', $purchase->receivedAmount());
+        $purchase->setAttribute('supplier_debt_amount', $purchase->supplierDebtAmount());
 
         $purchase->details->each(function ($detail) {
             $detail->setAttribute('remaining_quantity', $detail->getRemainingQuantity());
@@ -280,6 +373,10 @@ class PartPurchaseController extends Controller
             'cashDenominations' => $this->getCashDenominations(),
             // Retur/koreksi pembelian diterima hanya super admin,
             // bukan permission biasa yang bisa diberikan ke kasir.
+            'can' => [
+                'update' => $request->user()->can('part-purchases-update'),
+                'managerial' => $request->user()->can('reports-access') || $request->user()->isSuperAdmin(),
+            ],
             'canCorrectPurchase' => Auth::user()?->isSuperAdmin() === true
                 && $purchase->status === 'received'
                 && !str_starts_with((string) $purchase->purchase_number, 'STK-'),
@@ -338,8 +435,11 @@ class PartPurchaseController extends Controller
 
     public function print($id)
     {
-        $purchase = PartPurchase::with(['supplier', 'details.part.category'])
+        $purchase = PartPurchase::with(['supplier', 'details.part.category', 'paymentRecords' => fn ($q) => $q->orderBy('id')])
             ->findOrFail($id);
+        $purchase->setAttribute('receiving_state', $purchase->receivingState());
+        $purchase->setAttribute('received_amount', $purchase->receivedAmount());
+        $purchase->setAttribute('supplier_debt_amount', $purchase->supplierDebtAmount());
 
         return inertia('Dashboard/PartPurchases/Print', [
             'purchase' => $purchase,
@@ -352,9 +452,8 @@ class PartPurchaseController extends Controller
         $purchase = PartPurchase::with(['supplier', 'details.part.category'])
             ->findOrFail($id);
 
-        // Only allow editing pending or ordered purchases
-        if (!in_array($purchase->status, ['pending', 'ordered'])) {
-            return $this->jsonOrRedirect('part-purchases.show', [$id], 'Cannot edit purchase with status: ' . $purchase->status, null, 302, 'error');
+        if (!in_array($purchase->status, ['pending', 'ordered']) || $purchase->details->sum('received_quantity') > 0) {
+            return $this->jsonOrRedirect('part-purchases.show', [$id], 'Pembelian yang sudah diterima sebagian tidak bisa diedit. Terima sisanya atau pakai retur/koreksi.', null, 302, 'error');
         }
 
         return inertia('Dashboard/PartPurchases/Edit', [
@@ -367,15 +466,11 @@ class PartPurchaseController extends Controller
     {
         $purchase = PartPurchase::findOrFail($id);
 
-        // Only allow updating pending or ordered purchases
-        if (!in_array($purchase->status, ['pending', 'ordered'])) {
-            throw ValidationException::withMessages(['error' => 'Cannot update purchase with status: ' . $purchase->status]);
-        }
-
         $validated = $request->validate([
             'supplier_id' => 'required|exists:suppliers,id',
             'purchase_date' => 'required|date',
             'expected_delivery_date' => 'nullable|date',
+            'due_date' => 'nullable|date',
             'notes' => 'nullable|string',
             'status' => 'nullable|in:pending,ordered',
             'payment_method' => 'nullable|in:cash,credit,mixed',
@@ -413,6 +508,13 @@ class PartPurchaseController extends Controller
 
         DB::beginTransaction();
         try {
+            // Kunci baris yang sama dengan terima barang: edit dan
+            // terima bersamaan tidak bisa saling menghidupkan final.
+            $purchase = PartPurchase::whereKey($id)->lockForUpdate()->firstOrFail();
+            if (!in_array($purchase->status, ['pending', 'ordered'], true)
+                || $purchase->details()->lockForUpdate()->sum('received_quantity') > 0) {
+                throw ValidationException::withMessages(['error' => 'Pembelian yang sudah diterima sebagian atau final tidak bisa diedit.']);
+            }
             $previousPaymentMeta = is_array($purchase->payment_meta) ? $purchase->payment_meta : [];
             // Update purchase header
             $purchase->update([
@@ -420,6 +522,7 @@ class PartPurchaseController extends Controller
                 'supplier_id' => $validated['supplier_id'],
                 'purchase_date' => $validated['purchase_date'],
                 'expected_delivery_date' => $validated['expected_delivery_date'] ?? null,
+                'due_date' => array_key_exists('due_date', $validated) ? $validated['due_date'] : $purchase->due_date,
                 'notes' => $validated['notes'] ?? null,
                 'transfer_destination' => $validated['transfer_destination'] ?? $purchase->transfer_destination ?? null,
                 'payment_method' => $validated['payment_method'] ?? $purchase->payment_method ?? 'cash',
@@ -500,7 +603,11 @@ class PartPurchaseController extends Controller
     {
         $validated = $request->validate([
             'status' => 'required|in:pending,ordered,received,cancelled',
-            'actual_delivery_date' => 'nullable|date',
+            'actual_delivery_date' => 'nullable|date|before_or_equal:today',
+            'items' => 'nullable|array',
+            'items.*.detail_id' => 'required_with:items|integer',
+            'items.*.quantity' => 'required_with:items|integer|min:0',
+            'items.*.expected_received_quantity' => 'nullable|integer|min:0',
         ]);
 
         DB::beginTransaction();
@@ -537,32 +644,59 @@ class PartPurchaseController extends Controller
             $shouldNotifyPending = $newStatus === 'pending' && $oldStatus !== 'pending';
             $readyToNotify = [];
 
-            $purchase->status = $newStatus;
-            if ($newStatus === 'received' && $request->filled('actual_delivery_date')) {
-                $purchase->actual_delivery_date = $validated['actual_delivery_date'];
+            if ($newStatus === 'cancelled' && $details->sum('received_quantity') > 0) {
+                throw ValidationException::withMessages(['status' => 'Pembelian yang sudah diterima sebagian tidak bisa dibatalkan. Pakai retur pembelian.']);
             }
-            $purchase->save();
+            if ($newStatus === 'received' && !empty($validated['actual_delivery_date'])
+                && $validated['actual_delivery_date'] < optional($purchase->purchase_date)->format('Y-m-d')) {
+                throw ValidationException::withMessages(['actual_delivery_date' => 'Tanggal terima tidak boleh sebelum tanggal pembelian.']);
+            }
 
             if ($newStatus === 'received') {
+                $requested = collect($validated['items'] ?? [])->keyBy('detail_id');
+                if ($requested->keys()->diff($details->pluck('id'))->isNotEmpty()) {
+                    throw ValidationException::withMessages(['items' => 'Item terima tidak dikenal untuk pembelian ini.']);
+                }
+                $receivedAny = false;
                 foreach ($details as $detail) {
-                    $part = $parts->get($detail->part_id);
-                    if (!$part) {
+                    $remainingQty = max(0, (int) $detail->quantity - (int) ($detail->received_quantity ?? 0));
+                    $qty = $requested->isEmpty()
+                        ? $remainingQty
+                        : min($remainingQty, max(0, (int) ($requested->get($detail->id)['quantity'] ?? 0)));
+                    if ($requested->isNotEmpty() && (int) ($requested->get($detail->id)['quantity'] ?? 0) > $remainingQty) {
+                        throw ValidationException::withMessages(['items' => 'Jumlah terima melebihi sisa pesanan.']);
+                    }
+                    $expected = $requested->get($detail->id)['expected_received_quantity'] ?? null;
+                    if ($expected !== null && (int) $expected !== (int) $detail->received_quantity) {
+                        throw ValidationException::withMessages(['items' => 'Penerimaan ini sudah tercatat sebelumnya. Muat ulang halaman untuk melihat sisa terbaru.']);
+                    }
+                    if ($qty <= 0) {
                         continue;
                     }
+                    $part = $parts->get($detail->part_id);
+                    if (!$part) {
+                        throw ValidationException::withMessages(['items' => 'Sparepart item terima tidak ditemukan.']);
+                    }
+                    $receivedAny = true;
                     $beforeStock = (int) $part->stock;
-                    $afterStock = $beforeStock + (int) $detail->quantity;
+                    $afterStock = $beforeStock + $qty;
                     $priceAfterDiscount = $detail->getUnitCostPrice();
 
                     $part->stock = $afterStock;
-                    $part->buy_price = $priceAfterDiscount;
-                    $part->sell_price = (int) ($detail->selling_price ?: $part->sell_price ?: 0);
+                    // buy_price adalah harga faktur untuk pembelian
+                    // berikutnya; modal FIFO sesudah diskon terpisah.
+                    $part->buy_price = (int) $detail->unit_price;
+                    if ((int) $detail->selling_price > (int) $part->sell_price) {
+                        $part->sell_price = (int) $detail->selling_price;
+                    }
                     $part->save();
+                    $detail->update(['received_quantity' => (int) $detail->received_quantity + $qty]);
 
                     PartStockMovement::create([
                         'part_id' => $part->id,
                         'part_purchase_detail_id' => $detail->id,
                         'type' => 'purchase',
-                        'qty' => $detail->quantity,
+                        'qty' => $qty,
                         'before_stock' => $beforeStock,
                         'after_stock' => $afterStock,
                         'unit_price' => $priceAfterDiscount,
@@ -573,14 +707,27 @@ class PartPurchaseController extends Controller
                         'created_by' => Auth::id(),
                     ]);
                 }
+                if (!$receivedAny) {
+                    throw ValidationException::withMessages(['items' => 'Isi jumlah barang yang diterima, minimal satu item.']);
+                }
+                $details->each->refresh();
+                $complete = $details->every(fn ($detail) => (int) $detail->received_quantity >= (int) $detail->quantity);
+                $purchase->status = $complete ? 'received' : 'ordered';
+                $purchase->first_received_at = $purchase->first_received_at ?: now();
+                // Tanggal batch FIFO tahap pertama tidak bergeser oleh
+                // penerimaan tahap berikutnya.
+                $purchase->actual_delivery_date = $purchase->actual_delivery_date
+                    ?: ($validated['actual_delivery_date'] ?? now('Asia/Jakarta')->toDateString());
+                $purchase->save();
 
-                // Barang yang baru diterima langsung memenuhi antrean
-                // pre-order tertua; notifikasi dikirim sesudah commit.
                 $readyToNotify = app(PartSaleWaitingStockService::class)->fulfillQueue(
                     $details->pluck('part_id')->all(),
                     null,
                     false
                 );
+            } else {
+                $purchase->status = $newStatus;
+                $purchase->save();
             }
 
             if ($newStatus === 'cancelled') {

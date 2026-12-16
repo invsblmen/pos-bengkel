@@ -3,14 +3,17 @@ import Modal from '@/Components/Dashboard/Modal';
 
 // Modal ubah status serta retur/koreksi super admin detail pembelian.
 // Logika dan state tetap di halaman detail; komponen ini hanya tampilan.
-export default function PartPurchaseModals({ showStatusModal, setShowStatusModal, newStatus, setNewStatus, actualDeliveryDate, setActualDeliveryDate, updating, updateStatus, correctionModal, setCorrectionModal, correctionForm, setCorrectionForm, correctionErrors, submittingCorrection, submitCorrection }) {
+export default function PartPurchaseModals({ purchase, receiveQuantities = {}, setReceiveQuantities, showStatusModal, setShowStatusModal, newStatus, setNewStatus, actualDeliveryDate, setActualDeliveryDate, updating, updateStatus, correctionModal, setCorrectionModal, correctionForm, setCorrectionForm, correctionErrors, submittingCorrection, submitCorrection }) {
+    const partiallyReceived = (purchase?.details || []).some((detail) => Number(detail.received_quantity || 0) > 0);
+    const receiveTotal = (purchase?.details || []).reduce((sum, detail) => sum + Number(receiveQuantities[detail.id] || 0), 0);
     return (
         <>
                 {/* Modal ubah status */}
-                <Modal show={showStatusModal} onClose={() => setShowStatusModal(false)} maxWidth="md" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
-                        <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+                <Modal show={showStatusModal} onClose={() => setShowStatusModal(false)} maxWidth="2xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-y-auto">
+                        <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
                             <div className="border-b border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-800">
-                                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Ubah Status Pembelian</h3>
+                                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">{newStatus === 'received' ? 'Terima Barang' : 'Ubah Status Pembelian'}</h3>
+                                {partiallyReceived && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Sudah diterima sebagian. Edit dan pembatalan ditutup; terima sisanya; retur tersedia sesudah penerimaan lengkap.</p>}
                             </div>
                             <div className="p-6 space-y-4">
                                 <div>
@@ -26,24 +29,58 @@ export default function PartPurchaseModals({ showStatusModal, setShowStatusModal
                                         <option value="pending">Menunggu</option>
                                         <option value="ordered">Dipesan</option>
                                         <option value="received">Diterima</option>
-                                        <option value="cancelled">Dibatalkan</option>
+                                        {!partiallyReceived && <option value="cancelled">Dibatalkan</option>}
                                     </select>
                                 </div>
                                 {newStatus === 'received' && (
-                                    <div>
-                                        <label htmlFor="purchase-actual-delivery" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                            Tanggal Penerimaan Aktual
-                                        </label>
-                                        <input
-                                            id="purchase-actual-delivery"
-                                            type="date" lang="id-ID"
-                                            value={actualDeliveryDate}
-                                            onChange={(e) => setActualDeliveryDate(e.target.value)}
-                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                        />
-                                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                            Saat status diubah menjadi "Diterima", stok sparepart diperbarui otomatis.
-                                        </p>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label htmlFor="purchase-actual-delivery" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                Tanggal Penerimaan Aktual
+                                            </label>
+                                            <input
+                                                id="purchase-actual-delivery"
+                                                type="date" lang="id-ID"
+                                                value={actualDeliveryDate}
+                                                onChange={(e) => setActualDeliveryDate(e.target.value)}
+                                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            />
+                                            <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                                                Isi jumlah yang benar-benar datang per item. Sisa tetap ditunggu, stok masuk hanya yang diterima, dan utang supplier hanya dari nilai yang diterima.
+                                            </p>
+                                        </div>
+                                        <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+                                            <div className="grid grid-cols-[minmax(0,1fr)_56px_56px_96px] gap-2 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                                                <span>Sparepart</span><span className="text-right">Sudah</span><span className="text-right">Sisa</span><span className="text-right">Terima Kini</span>
+                                            </div>
+                                            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                                                {(purchase?.details || []).map((detail) => {
+                                                    const received = Number(detail.received_quantity || 0);
+                                                    const remaining = Math.max(0, Number(detail.quantity || 0) - received);
+                                                    return (
+                                                        <div key={detail.id} className="grid grid-cols-[minmax(0,1fr)_56px_56px_96px] items-center gap-2 px-3 py-2.5">
+                                                            <div className="min-w-0">
+                                                                <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">{detail.part?.name || '-'}</p>
+                                                                <p className="text-xs text-slate-500 dark:text-slate-400">Pesan {detail.quantity}</p>
+                                                            </div>
+                                                            <span className="text-right text-sm tabular-nums text-slate-600 dark:text-slate-300">{received}</span>
+                                                            <span className="text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{remaining}</span>
+                                                            <input
+                                                                type="number"
+                                                                min="0"
+                                                                max={remaining}
+                                                                step="1"
+                                                                value={receiveQuantities[detail.id] ?? remaining}
+                                                                onChange={(event) => setReceiveQuantities?.((previous) => ({ ...previous, [detail.id]: event.target.value }))}
+                                                                aria-label={`Terima kini ${detail.part?.name || 'sparepart'}`}
+                                                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-right font-semibold tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                            />
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">Total diterima kali ini: <strong className="tabular-nums text-slate-900 dark:text-slate-50">{receiveTotal} unit</strong>. Kosongkan item yang belum datang.</p>
                                     </div>
                                 )}
                             </div>
@@ -59,10 +96,10 @@ export default function PartPurchaseModals({ showStatusModal, setShowStatusModal
                                 <button
                                     type="button"
                                     onClick={updateStatus}
-                                    disabled={updating}
+                                    disabled={updating || (newStatus === 'received' && receiveTotal <= 0)}
                                     className="min-h-10 rounded-lg px-4 py-2 font-medium text-white shadow-sm transition-colors disabled:opacity-50 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
-                                    {updating ? 'Menyimpan...' : 'Simpan Status'}
+                                    {updating ? 'Menyimpan...' : newStatus === 'received' ? 'Catat Penerimaan' : 'Simpan Status'}
                                 </button>
                             </div>
                         </div>

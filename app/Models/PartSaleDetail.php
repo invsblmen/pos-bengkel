@@ -14,6 +14,7 @@ class PartSaleDetail extends Model
         'part_sale_id',
         'part_id',
         'quantity',
+        'returned_quantity',
         'reserved_quantity',
         'unit_price',
         'subtotal',
@@ -33,6 +34,7 @@ class PartSaleDetail extends Model
 
     protected $casts = [
         'quantity' => 'integer',
+        'returned_quantity' => 'integer',
         'reserved_quantity' => 'integer',
         'unit_price' => 'integer',
         'subtotal' => 'integer',

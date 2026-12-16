@@ -3,12 +3,13 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
 import PartSaleModals from '@/Components/Dashboard/PartSaleModals';
+import Modal from '@/Components/Dashboard/Modal';
 import { IconArrowLeft, IconPrinter, IconPencil, IconEdit, IconCash, IconShoppingCart, IconReceipt, IconUser, IconDiscount, IconShieldCheck } from '@tabler/icons-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { formatBusinessSocials } from '@/Utils/socialMediaFormatter';
 import { formatCurrency } from '@/Utils/format';
-import { toDisplayDateLong, toDisplayDateShort } from '@/Utils/datetime';
+import { toDisplayDateLong, toDisplayDateShort, toDisplayDateTime } from '@/Utils/datetime';
 
 const statusColors = {
     confirmed: 'bg-success-100 text-success-700 border-success-200 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
@@ -47,10 +48,11 @@ const paymentColors = {
     unpaid: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800/60 dark:text-slate-100',
 };
 
-export default function Show({ sale, businessProfile, cashDenominations = [] }) {
+export default function Show({ sale, businessProfile, cashDenominations = [], can = {} }) {
     const { auth } = usePage().props;
     const canNotifyWhatsApp = Boolean(auth?.super || auth?.permissions?.['part-sales-edit']);
-    const canClaimWarranty = Boolean(auth?.super || auth?.permissions?.['part-sales-warranty-claim']);
+    const canClaimWarranty = Boolean(can.claim_warranty ?? (auth?.super || auth?.permissions?.['part-sales-warranty-claim']));
+    const canEdit = Boolean(can.edit ?? (auth?.super || auth?.permissions?.['part-sales-edit']));
     const [showStatusModal, setShowStatusModal] = useState(false);
     const [newStatus, setNewStatus] = useState(sale.status || 'draft');
     const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -63,6 +65,12 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
     const [updatingPayment, setUpdatingPayment] = useState(false);
     const [suggestingChange, setSuggestingChange] = useState(false);
     const [claimingDetailId, setClaimingDetailId] = useState(null);
+    const [cancellationReason, setCancellationReason] = useState('');
+    const [warrantyModal, setWarrantyModal] = useState(null);
+    const [warrantyForm, setWarrantyForm] = useState({ quantity: '1', notes: '' });
+    const [returnModal, setReturnModal] = useState(null);
+    const [returnForm, setReturnForm] = useState({ quantity: '1', reason: '' });
+    const [returning, setReturning] = useState(false);
     const [changeSuggestion, setChangeSuggestion] = useState(null);
     const [receivedDenominations, setReceivedDenominations] = useState(() => {
         const initial = {};
@@ -89,11 +97,13 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
             };
         }
 
-        if (detail.warranty_claimed_at) {
+        const warrantyRemaining = Number(detail.warranty_remaining_quantity ?? Math.max(0, Number(detail.quantity || 0) - Number(detail.returned_quantity || 0)));
+        if (warrantyRemaining <= 0 || detail.warranty_claimed_at) {
             return {
                 label: 'Sudah Diklaim',
                 badgeClass: 'bg-primary-100 text-primary-700 border-primary-200 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
                 canClaim: false,
+                remaining: 0,
                 endDateLabel: (toDisplayDateShort(detail.warranty_end_date) || '-'),
             };
         }
@@ -122,19 +132,24 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
         }
 
         return {
-            label: 'Aktif',
+            label: Number(detail.warranty_claimed_quantity || 0) > 0 ? 'Aktif Sebagian' : 'Aktif',
             badgeClass: 'bg-success-100 text-success-700 border-success-200 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
             canClaim: canClaimWarranty,
+            remaining: warrantyRemaining,
             endDateLabel: (toDisplayDateShort(detail.warranty_end_date) || '-'),
         };
     };
 
     const calculateItemSubtotal = (detail) => (detail.quantity || 0) * (detail.unit_price || 0);
     const calculateItemDiscount = (detail) => detail.discount_amount || 0;
-    const calculateItemTotal = (detail) =>
-        detail.final_amount !== null && detail.final_amount !== undefined
-            ? detail.final_amount
+    const calculateItemTotal = (detail) => {
+        const gross = detail.final_amount !== null && detail.final_amount !== undefined
+            ? Number(detail.final_amount)
             : calculateItemSubtotal(detail) - calculateItemDiscount(detail);
+        const qty = Number(detail.quantity || 0);
+        const returned = Math.min(qty, Number(detail.returned_quantity || 0));
+        return qty > 0 ? gross * ((qty - returned) / qty) : gross;
+    };
 
     const subtotal = sale.subtotal ?? sale.details.reduce((sum, detail) => sum + calculateItemTotal(detail), 0);
     const discountAmount = sale.discount_amount || 0;
@@ -148,6 +163,21 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
     const cashChangeAmount = Number(paymentMeta.cash_change_amount || 0);
     const paidAmount = sale.paid_amount || 0;
     const remainingAmount = sale.remaining_amount ?? (grandTotal - paidAmount);
+    const paymentRecords = sale.payment_records || sale.paymentRecords || [];
+    const paymentMethodLabel = (record) => {
+        const method = String(record?.non_cash_method || record?.method || '').toLowerCase();
+        if (method.includes('qris')) return 'QRIS';
+        if (method.includes('transfer') || ['bni', 'bca', 'bri'].includes(method)) return 'Transfer';
+        if (method.includes('edc')) return 'EDC';
+        if (method === 'mixed') return 'Campuran';
+        if (method === 'credit') return 'Kredit';
+        return 'Tunai';
+    };
+    const paymentMethodsLabel = paymentRecords.length
+        ? [...new Set(paymentRecords.filter((record) => Number(record.applied_amount || 0) !== 0).map(paymentMethodLabel))].join(' + ')
+        : (sale.transfer_destination ? paymentMethodLabel({ non_cash_method: sale.transfer_destination }) : sale.payment_method === 'credit' ? 'Kredit' : sale.payment_method === 'mixed' ? 'Campuran' : 'Tunai');
+    const waitingAgeDays = sale.status === 'waiting_stock' && sale.created_at
+        ? Math.max(0, Math.floor((Date.now() - new Date(sale.created_at).getTime()) / 86400000)) : null;
     const businessName = businessProfile?.business_name || 'POS BENGKEL';
     const businessPhone = businessProfile?.business_phone || '';
     const businessAddress = businessProfile?.business_address || '';
@@ -182,7 +212,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
         setTimeout(() => window.print(), 120);
     };
 
-    const canChangeStatus = () => !['completed', 'cancelled'].includes(sale.status);
+    const canChangeStatus = () => canEdit && !['completed', 'cancelled'].includes(sale.status);
 
     const updateStatus = () => {
         if (newStatus === sale.status) {
@@ -193,7 +223,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
         setUpdatingStatus(true);
         router.post(
             route('part-sales.update-status', sale.id),
-            { status: newStatus },
+            { status: newStatus, cancellation_reason: newStatus === 'cancelled' ? cancellationReason : null },
             {
                 preserveScroll: true,
                 onSuccess: () => {
@@ -230,7 +260,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
 
     const handleUpdatePayment = (paymentData = null) => {
         const paymentMeta = paymentData?.payment_meta || {};
-        const amount = Number((paymentMeta.cash_received_total ?? paymentData?.paid_amount ?? paymentAmount) || 0);
+        const amount = Number((paymentData?.applied_amount ?? paymentData?.paid_amount ?? paymentAmount) || 0);
         if (amount <= 0) {
             toast.error('Masukkan jumlah pembayaran');
             return;
@@ -331,23 +361,53 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
     };
 
     const handleClaimWarranty = (detail) => {
-        if (claimingDetailId !== null) return;
-        const notes = window.prompt('Catatan klaim garansi (opsional):') || '';
-        setClaimingDetailId(detail.id);
+        setWarrantyModal(detail);
+        setWarrantyForm({ quantity: '1', notes: '' });
+    };
 
+    const submitClaimWarranty = () => {
+        if (!warrantyModal || claimingDetailId !== null) return;
+        const detail = warrantyModal;
+        setClaimingDetailId(detail.id);
         router.post(
             route('part-sales.details.claim-warranty', { partSale: sale.id, detail: detail.id }),
-            { warranty_claim_notes: notes },
+            { quantity: Number(warrantyForm.quantity || 1), warranty_claim_notes: warrantyForm.notes },
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success('Klaim garansi berhasil dicatat');
+                    toast.success('Klaim garansi berhasil dicatat; unit pengganti mengurangi stok');
+                    setWarrantyModal(null);
                     router.reload();
                 },
-                onError: (errors) => {
-                    toast.error(errors?.error || 'Gagal mencatat klaim garansi');
-                },
+                onError: (errors) => toast.error(errors?.quantity?.[0] || errors?.error?.[0] || errors?.error || 'Gagal mencatat klaim garansi'),
                 onFinish: () => setClaimingDetailId(null),
+            }
+        );
+    };
+
+    const openReturn = (detail) => {
+        setReturnModal({
+            detail,
+            idempotencyKey: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `retur-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        });
+        setReturnForm({ quantity: '1', reason: '' });
+    };
+
+    const submitReturn = () => {
+        if (!returnModal || returning) return;
+        setReturning(true);
+        router.post(
+            route('part-sales.details.return', { partSale: sale.id, detail: returnModal.detail.id }),
+            { quantity: Number(returnForm.quantity || 1), reason: returnForm.reason.trim(), idempotency_key: returnModal.idempotencyKey },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success('Retur penjualan berhasil dicatat');
+                    setReturnModal(null);
+                    router.reload();
+                },
+                onError: (errors) => toast.error(errors?.quantity?.[0] || errors?.reason?.[0] || errors?.error || 'Gagal mencatat retur'),
+                onFinish: () => setReturning(false),
             }
         );
     };
@@ -388,7 +448,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                     >
                                         <IconPrinter size={18} /> Cetak
                                     </Link>
-                                    {sale.status === 'draft' && (
+                                    {canEdit && sale.status === 'draft' && (
                                         <Link
                                             href={route('part-sales.edit', sale.id)}
                                             className="inline-flex items-center gap-2 rounded-lg min-h-10 px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"
@@ -455,7 +515,10 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                                         <div className="font-semibold text-slate-900 dark:text-slate-50">{detail.part?.name || '-'}</div>
                                                         <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{detail.part?.part_number || '-'}</div>
                                                     </td>
-                                                    <td className="px-6 py-4 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">{detail.quantity}</td>
+                                                    <td className="px-6 py-4 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                                            {detail.quantity}
+                                                            <div className="mt-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">Tereservasi {detail.reserved_quantity || 0}{Number(detail.returned_quantity || 0) > 0 ? ` · retur ${detail.returned_quantity}` : ''}</div>
+                                                        </td>
                                                     <td className="px-6 py-4 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(detail.unit_price)}</td>
                                                     <td className="px-6 py-4 text-right font-semibold tabular-nums text-danger-700 dark:text-danger-300">-{formatCurrency(calculateItemDiscount(detail))}</td>
                                                     <td className="px-6 py-4 text-center">
@@ -469,14 +532,17 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                                                     {detail.warranty_period_days} hari • s.d. {warranty.endDateLabel}
                                                                 </span>
                                                             )}
+                                                            {Number(detail.warranty_period_days || 0) > 0 && (
+                                                                <span className="text-[11px] text-slate-500 dark:text-slate-400">Sisa unit {warranty.remaining ?? detail.warranty_remaining_quantity ?? 0} dari {detail.warranty_quantity ?? detail.quantity}</span>
+                                                            )}
                                                             {warranty.canClaim && (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => handleClaimWarranty(detail)}
-                                                                    disabled={claimingDetailId !== null}
-                                                                    className="inline-flex min-h-10 items-center rounded-md border border-primary-200 bg-white px-3 py-1 text-xs font-medium text-primary-700 transition-colors hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary-800 dark:bg-slate-900 dark:text-primary-300 dark:hover:bg-primary-950/40"
-                                                                >
-                                                                    {claimingDetailId === detail.id ? 'Memproses...' : 'Klaim'}
+                                                                <button type="button" onClick={() => handleClaimWarranty(detail)} disabled={claimingDetailId !== null} className="inline-flex min-h-10 items-center rounded-md border border-primary-200 bg-white px-3 py-1 text-xs font-medium text-primary-700 transition-colors hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-primary-800 dark:bg-slate-900 dark:text-primary-300 dark:hover:bg-primary-950/40">
+                                                                    Klaim per Unit
+                                                                </button>
+                                                            )}
+                                                            {canEdit && sale.status === 'completed' && Number(detail.quantity || 0) > Number(detail.returned_quantity || 0) && (
+                                                                <button type="button" onClick={() => openReturn(detail)} className="inline-flex min-h-10 items-center rounded-md border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                                                    Retur
                                                                 </button>
                                                             )}
                                                         </div>
@@ -539,6 +605,24 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                                 {statusLabel[sale.status] || sale.status}
                                             </span>
                                         </div>
+                                        {sale.delivered_at && (
+                                            <div className="flex items-center justify-between py-3 border-b border-slate-200 dark:border-slate-800">
+                                                <span className="text-slate-600 dark:text-slate-400 font-medium">Diserahkan</span>
+                                                <span className="font-semibold text-slate-900 dark:text-slate-50">{toDisplayDateTime(sale.delivered_at)}</span>
+                                            </div>
+                                        )}
+                                        {waitingAgeDays !== null && (
+                                            <div className="flex items-center justify-between py-3 border-b border-slate-200 dark:border-slate-800">
+                                                <span className="text-slate-600 dark:text-slate-400 font-medium">Umur Tunggu</span>
+                                                <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{waitingAgeDays} hari</span>
+                                            </div>
+                                        )}
+                                        {sale.status === 'cancelled' && (sale.cancellation_reason || sale.cancelled_by?.name) && (
+                                            <div className="py-3 border-b border-slate-200 dark:border-slate-800">
+                                                <span className="text-slate-600 dark:text-slate-400 font-medium">Pembatalan</span>
+                                                <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{sale.cancellation_reason || '-'}{sale.cancelled_by?.name ? ` · oleh ${sale.cancelled_by.name}` : ''}</p>
+                                            </div>
+                                        )}
                                         <div className="flex items-center justify-between py-3">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Status Pembayaran</span>
                                             <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${
@@ -638,7 +722,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                             </div>
 
                             {/* Pembayaran */}
-                            {remainingAmount > 0 && sale.status !== 'draft' && (
+                            {canEdit && remainingAmount > 0 && !['draft', 'cancelled'].includes(sale.status) && (
                                 <TransactionPaymentSection
                                     title="Pembayaran"
                                     paymentMethod={sale.payment_method || 'cash'}
@@ -653,6 +737,55 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                         </div>
                     </div>
                 </div>
+
+
+                    {(paymentRecords.length > 0 || (sale.returns || []).length > 0 || (can.managerial && (sale.price_audit || []).length > 0)) && (
+                        <div className="grid gap-6 lg:grid-cols-3">
+                            {paymentRecords.length > 0 && (
+                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Riwayat Pembayaran</h2>
+                                    <div className="mt-4 space-y-3">
+                                        {paymentRecords.map((record) => (
+                                            <div key={record.id} className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 text-sm last:border-0 dark:border-slate-800">
+                                                <div>
+                                                    <p className="font-medium text-slate-900 dark:text-slate-50">{paymentMethodLabel(record)}{Number(record.applied_amount || 0) < 0 ? ' · pembalikan' : ''}</p>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">{toDisplayDateTime(record.paid_at || record.created_at)}</p>
+                                                </div>
+                                                <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(record.applied_amount || 0)}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+                            {(sale.returns || []).length > 0 && (
+                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Riwayat Retur</h2>
+                                    <div className="mt-4 space-y-3">
+                                        {sale.returns.map((item) => (
+                                            <div key={item.id} className="border-b border-slate-100 pb-3 text-sm last:border-0 dark:border-slate-800">
+                                                <div className="flex justify-between gap-3"><span className="font-medium text-slate-900 dark:text-slate-50">{item.quantity} unit</span><span className="font-semibold tabular-nums">{formatCurrency(item.amount || 0)}</span></div>
+                                                <p className="mt-1 text-slate-600 dark:text-slate-300">{item.reason}</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">{toDisplayDateTime(item.created_at)}{item.creator?.name ? ` · ${item.creator.name}` : ''}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+                            {can.managerial && (sale.price_audit || []).length > 0 && (
+                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Audit Harga Manajerial</h2>
+                                    <div className="mt-4 space-y-3 text-sm">
+                                        {sale.price_audit.map((item, index) => (
+                                            <div key={`${item.part_id}-${index}`} className="border-b border-slate-100 pb-3 last:border-0 dark:border-slate-800">
+                                                <p className="font-medium text-slate-900 dark:text-slate-50">{item.part_name}</p>
+                                                <p className="text-slate-600 dark:text-slate-300">Master {formatCurrency(item.master_price)} → dikenakan {formatCurrency(item.charged_price)} · efektif {formatCurrency(item.effective_unit_price)}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+                        </div>
+                    )}
 
                 <PaymentReceiptModal
                     show={showPaymentModal}
@@ -701,7 +834,9 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                 </div>
                                 <div className="border border-slate-300 rounded-md p-3 text-right">
                                     <p className="font-semibold mb-1">Pembayaran</p>
-                                    <p>{sale.payment_status === 'paid' ? 'Lunas' : sale.payment_status === 'partial' ? 'Sebagian' : 'Belum Bayar'}</p>
+                                    <p>{sale.payment_status === 'paid' ? 'Lunas' : sale.payment_status === 'partial' ? 'Sebagian' : 'Belum Bayar'} · {paymentMethodsLabel}</p>
+                                    <p>Dibayar {formatCurrency(paidAmount)} · Sisa {formatCurrency(remainingAmount)}</p>
+                                    {sale.delivered_at && <p>Diserahkan {toDisplayDateTime(sale.delivered_at)}</p>}
                                 </div>
                             </div>
 
@@ -736,8 +871,11 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                     <div className="flex justify-between"><span>Pajak</span><span>+{formatCurrency(taxAmount)}</span></div>
                                     {roundingAdjustment !== 0 && <div className="flex justify-between"><span>Pembulatan</span><span>{roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}</span></div>}
                                     <div className="flex justify-between border-t border-slate-300 pt-2 font-semibold text-base"><span>Total</span><span>{formatCurrency(grandTotal)}</span></div>
+                                    <div className="flex justify-between"><span>Dibayar ({paymentMethodsLabel})</span><span>{formatCurrency(paidAmount)}</span></div>
+                                    <div className="flex justify-between"><span>Sisa Piutang</span><span>{formatCurrency(remainingAmount)}</span></div>
                                 </div>
                             </div>
+                            {paymentRecords.length > 0 && <div className="mt-4 text-sm"><p className="font-semibold">Riwayat Pembayaran</p>{paymentRecords.map((record) => <div key={record.id} className="flex justify-between"><span>{toDisplayDateTime(record.paid_at || record.created_at)} · {paymentMethodLabel(record)}</span><span>{formatCurrency(record.applied_amount || 0)}</span></div>)}</div>}
 
                             {sale.notes && (
                                 <div className="mt-4 text-sm border border-slate-300 rounded-md p-3">
@@ -788,7 +926,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                                 <div className="flex justify-between"><span>Pajak</span><span>+{formatCurrency(taxAmount)}</span></div>
                                 {roundingAdjustment !== 0 && <div className="flex justify-between"><span>Pembulatan</span><span>{roundingAdjustment > 0 ? '+' : ''}{formatCurrency(roundingAdjustment)}</span></div>}
                                 <div className="flex justify-between font-bold tabular-nums text-sm pt-1"><span>Total</span><span>{formatCurrency(grandTotal)}</span></div>
-                                <div className="flex justify-between"><span>Bayar</span><span>{formatCurrency(paidAmount)}</span></div>
+                                <div className="flex justify-between"><span>Bayar ({paymentMethodsLabel})</span><span>{formatCurrency(paidAmount)}</span></div>
                                 <div className="flex justify-between"><span>Sisa</span><span>{formatCurrency(remainingAmount)}</span></div>
                             </div>
 
@@ -804,6 +942,8 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                     setShowStatusModal={setShowStatusModal}
                     newStatus={newStatus}
                     setNewStatus={setNewStatus}
+                    cancellationReason={cancellationReason}
+                    setCancellationReason={setCancellationReason}
                     sale={sale}
                     statusLabel={statusLabel}
                     statusTransitions={statusTransitions}
@@ -816,6 +956,52 @@ export default function Show({ sale, businessProfile, cashDenominations = [] }) 
                     doPrint={doPrint}
                 />
 
+
+
+                <Modal show={Boolean(warrantyModal)} onClose={() => claimingDetailId === null && setWarrantyModal(null)} title="Klaim Garansi per Unit" maxWidth="md">
+                    {warrantyModal && (
+                        <div className="space-y-4 p-6">
+                            <div>
+                                <p className="font-semibold text-slate-900 dark:text-slate-50">{warrantyModal.part?.name || '-'}</p>
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Sisa unit garansi {warrantyModal.warranty_remaining_quantity ?? 0} dari {warrantyModal.warranty_quantity ?? warrantyModal.quantity}. Unit pengganti mengurangi stok FIFO.</p>
+                            </div>
+                            <div>
+                                <label htmlFor="warranty-claim-quantity" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah Unit Diklaim</label>
+                                <input id="warranty-claim-quantity" type="number" min="1" max={warrantyModal.warranty_remaining_quantity || 1} step="1" value={warrantyForm.quantity} onChange={(event) => setWarrantyForm((form) => ({ ...form, quantity: event.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            </div>
+                            <div>
+                                <label htmlFor="warranty-claim-notes" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Catatan Klaim</label>
+                                <textarea id="warranty-claim-notes" rows="3" maxLength="1000" value={warrantyForm.notes} onChange={(event) => setWarrantyForm((form) => ({ ...form, notes: event.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            </div>
+                            <div className="flex justify-end gap-3">
+                                <button type="button" onClick={() => setWarrantyModal(null)} disabled={claimingDetailId !== null} className="min-h-10 rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button>
+                                <button type="button" onClick={submitClaimWarranty} disabled={claimingDetailId !== null || Number(warrantyForm.quantity) < 1} className="min-h-10 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900">{claimingDetailId !== null ? 'Mencatat...' : 'Catat Klaim'}</button>
+                            </div>
+                        </div>
+                    )}
+                </Modal>
+                <Modal show={Boolean(returnModal)} onClose={() => !returning && setReturnModal(null)} title="Retur Penjualan Selesai" maxWidth="md">
+                    {returnModal && (
+                        <div className="space-y-4 p-6">
+                            <div>
+                                <p className="font-semibold text-slate-900 dark:text-slate-50">{returnModal.detail.part?.name || '-'}</p>
+                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Sisa bisa diretur {Math.max(0, Number(returnModal.detail.quantity || 0) - Number(returnModal.detail.returned_quantity || 0))} unit. Stok kembali ke batch asal dan kelebihan bayar dibalik.</p>
+                            </div>
+                            <div>
+                                <label htmlFor="sale-return-quantity" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah Retur</label>
+                                <input id="sale-return-quantity" type="number" min="1" max={Math.max(1, Number(returnModal.detail.quantity || 0) - Number(returnModal.detail.returned_quantity || 0))} step="1" value={returnForm.quantity} onChange={(event) => setReturnForm((form) => ({ ...form, quantity: event.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            </div>
+                            <div>
+                                <label htmlFor="sale-return-reason" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Alasan Retur</label>
+                                <textarea id="sale-return-reason" rows="3" maxLength="1000" value={returnForm.reason} onChange={(event) => setReturnForm((form) => ({ ...form, reason: event.target.value }))} placeholder="Contoh: salah tipe, barang belum dipakai" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            </div>
+                            <div className="flex justify-end gap-3">
+                                <button type="button" onClick={() => setReturnModal(null)} disabled={returning} className="min-h-10 rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button>
+                                <button type="button" onClick={submitReturn} disabled={returning || Number(returnForm.quantity) < 1 || returnForm.reason.trim() === ''} className="min-h-10 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900">{returning ? 'Mencatat...' : 'Catat Retur'}</button>
+                            </div>
+                        </div>
+                    )}
+                </Modal>
 
                 <style>{`
                     @media print {

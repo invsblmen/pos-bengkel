@@ -9,7 +9,7 @@ import { toDisplayDateShort } from '@/Utils/datetime';
 import { confirmAction } from '@/Utils/confirm';
 import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from '@/Components/Dashboard/Table';
 
-const defaults = { search: '', status: '', payment_status: '', customer_id: '' };
+const defaults = { search: '', status: '', payment_status: '', customer_id: '', date_from: '', date_to: '', per_page: '15' };
 const statusMap = {
     draft: ['Draf', 'slate'],
     confirmed: ['Dikonfirmasi', 'success'],
@@ -25,7 +25,7 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
     const { values, change, reset, searching, visit } = useDirectFilters('part-sales.index', filters, defaults);
     const [busyId, setBusyId] = useState(null);
     const rows = sales?.data || [];
-    const filtered = Boolean(values.search || values.status || values.payment_status || values.customer_id);
+    const filtered = Boolean(values.search || values.status || values.payment_status || values.customer_id || values.date_from || values.date_to);
 
     const post = async (sale, url, data, confirmText, confirmLabel) => {
         if (confirmText && !(await confirmAction(confirmText, { confirmText: confirmLabel }))) return;
@@ -52,15 +52,15 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
         const busy = busyId === sale.id;
         let primary = can.show ? { label: 'Lihat Detail', href: route('part-sales.show', sale.id) } : null;
         if (can.edit && sale.status === 'draft') primary = { label: 'Kurangi Stok', disabled: busy, onClick: () => setStatus(sale, 'confirmed', 'Kurangi Stok', `Konfirmasi penjualan ${sale.sale_number} dan kurangi stok sekarang?`) };
-        if (can.edit && sale.status === 'ready_to_notify') primary = { label: 'Kabari Pelanggan', disabled: busy, onClick: () => notify(sale) };
-        if (can.edit && ['confirmed', 'waiting_pickup'].includes(sale.status)) primary = { label: 'Selesaikan', disabled: busy, onClick: () => setStatus(sale, 'completed', 'Selesaikan', `Selesaikan penjualan ${sale.sale_number}? Barang dianggap sudah diserahkan.`) };
+        if (can.edit && sale.status === 'ready_to_notify') primary = { label: 'Kabari', disabled: busy, onClick: () => notify(sale) };
+        if (can.edit && ['confirmed', 'waiting_pickup'].includes(sale.status)) primary = { label: 'Selesaikan', disabled: busy, onClick: () => setStatus(sale, 'completed', 'Selesaikan', `Selesaikan penjualan ${sale.sale_number}? Barang sudah diserahkan, boleh belum lunas; sisa menjadi piutang dan garansi mulai serah terima.`) };
 
         const actions = [];
         if (can.show && primary?.label !== 'Lihat Detail') actions.push({ label: 'Lihat Detail', href: route('part-sales.show', sale.id) });
         if (can.edit && sale.status === 'draft') actions.push({ label: 'Edit Draf', href: route('part-sales.edit', sale.id) });
         if (can.edit && sale.status === 'ready_to_notify') {
             actions.push({ label: 'Tandai Menunggu Diambil', disabled: busy, onClick: () => setStatus(sale, 'waiting_pickup', 'Tandai', `Tandai penjualan ${sale.sale_number} menunggu diambil?`) });
-            actions.push({ label: 'Selesaikan', disabled: busy, onClick: () => setStatus(sale, 'completed', 'Selesaikan', `Selesaikan penjualan ${sale.sale_number}? Barang dianggap sudah diserahkan.`) });
+            actions.push({ label: 'Selesaikan', disabled: busy, onClick: () => setStatus(sale, 'completed', 'Selesaikan', `Selesaikan penjualan ${sale.sale_number}? Barang sudah diserahkan, boleh belum lunas; sisa menjadi piutang dan garansi mulai serah terima.`) });
         }
         if (can.edit && sale.status === 'waiting_pickup') actions.push({ label: 'Kabari Lagi', disabled: busy, onClick: () => notify(sale) });
         if (can.edit && sale.status === 'confirmed') actions.push({ label: 'Tandai Menunggu Diambil', disabled: busy, onClick: () => setStatus(sale, 'waiting_pickup', 'Tandai', `Tandai penjualan ${sale.sale_number} menunggu diambil?`) });
@@ -100,8 +100,8 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                 <QueueCards items={queueItems} activeKey={values.status} onSelect={selectQueue} />
 
                 <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan penjualan">
-                    <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_220px_200px_auto] md:items-end">
-                        <SearchField id="sale-search" label="Cari" value={values.search} onChange={(v) => change('search', v)} placeholder="Nomor, pelanggan, telepon, catatan" searching={searching} />
+                    <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(160px,1fr)_150px_160px_130px_130px_140px_auto] xl:items-end">
+                        <SearchField id="sale-search" label="Cari" value={values.search} onChange={(v) => change('search', v)} placeholder="Nomor, pelanggan, sparepart, telepon" searching={searching} />
                         <FilterSelect id="sale-status" label="Status" value={values.status} onChange={(v) => change('status', v, true)}>
                             <option value="">Semua Status</option>
                             {Object.entries(statusMap).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}
@@ -113,7 +113,19 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                             <option value="partial">Sebagian</option>
                             <option value="paid">Lunas</option>
                         </FilterSelect>
-                        <div className="flex items-center gap-2">
+                        <div>
+                            <label htmlFor="sale-from" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Dari tanggal</label>
+                            <input id="sale-from" type="date" lang="id-ID" value={values.date_from} onChange={(e) => change('date_from', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                        </div>
+                        <div>
+                            <label htmlFor="sale-to" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Sampai tanggal</label>
+                            <input id="sale-to" type="date" lang="id-ID" value={values.date_to} onChange={(e) => change('date_to', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                        </div>
+                        <FilterSelect id="sale-per-page" label="Per halaman" value={values.per_page} onChange={(v) => change('per_page', v, true)}>
+                            {[10, 15, 25, 50].map((n) => <option key={n} value={n}>{n} per halaman</option>)}
+                        </FilterSelect>
+                        <div className="flex flex-wrap items-center justify-end gap-2 md:col-span-3 xl:col-span-1">
+                            <a href={route('part-sales.export', values)} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Ekspor CSV</a>
                             {filtered && <button type="button" onClick={reset} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang</button>}
                             <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
                         </div>
@@ -125,11 +137,11 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                 ) : viewMode === 'table' ? (
                     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[1020px] table-fixed">
+                            <table className="w-full min-w-[1280px] table-fixed">
                                 <colgroup>
-                                    <col className="w-[11%]" /><col className="w-[9%]" /><col className="w-[12%]" /><col className="w-[12%]" />
-                                    <col className="w-[8%]" /><col className="w-[8%]" /><col className="w-[8%]" /><col className="w-[7%]" />
-                                    <col className="w-[8%]" /><col className="w-[17%]" />
+                                    <col className="w-[15%]" /><col className="w-[7%]" /><col className="w-[10%]" /><col className="w-[10%]" />
+                                    <col className="w-[7%]" /><col className="w-[7%]" /><col className="w-[7.5%]" /><col className="w-[12%]" />
+                                    <col className="w-[9.5%]" /><col className="w-[15%]" />
                                 </colgroup>
                                 <thead>
                                     <tr className={tableHeadRowClass}>
@@ -144,16 +156,16 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                                         const { primary, actions } = actionsFor(sale);
                                         return (
                                             <tr key={sale.id} className={tableRowClass}>
-                                                <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-900 dark:text-slate-50">{can.show ? <Link className="hover:underline" href={route('part-sales.show', sale.id)}>{sale.sale_number}</Link> : sale.sale_number}</td>
+                                                <td className="px-4 py-3 text-sm font-semibold text-slate-900 dark:text-slate-50">{can.show ? <Link className="block truncate hover:underline" title={sale.sale_number} href={route('part-sales.show', sale.id)}>{sale.sale_number}</Link> : <span className="block truncate" title={sale.sale_number}>{sale.sale_number}</span>}</td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-600 dark:text-slate-300">{toDisplayDateShort(sale.sale_date)}</td>
                                                 <td className="max-w-40 px-4 py-3"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50" title={sale.customer?.name || ''}>{sale.customer?.name || '-'}</span>{sale.customer?.phone && <span className="block text-xs tabular-nums text-slate-500 dark:text-slate-400">{sale.customer.phone}</span>}</td>
-                                                <td className="max-w-48 px-4 py-3"><span className="block truncate text-sm text-slate-700 dark:text-slate-200" title={sale.items_summary || ''}>{sale.items_summary || '-'}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{sale.items_count || 0} item</span></td>
+                                                <td className="max-w-48 px-4 py-3"><span className="block truncate text-sm text-slate-700 dark:text-slate-200" title={sale.items_summary || ''}>{sale.items_summary || '-'}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{sale.items_count || 0} item{sale.status === 'waiting_stock' ? ` · tereservasi ${sale.reserved_quantity || 0}/${sale.ordered_quantity || 0} · menunggu ${sale.waiting_age_days || 0} hari` : ''}</span></td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(sale.grand_total)}</td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-right text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(sale.paid_amount || 0)}</td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(sale.remaining_amount || 0)}</td>
-                                                <td className="px-4 py-3"><StatusBadge label={statusLabel} tone={tone} /></td>
-                                                <td className="px-4 py-3"><PaymentBadge status={sale.payment_status} /></td>
-                                                <td className="w-[1%] whitespace-nowrap px-4 py-3"><RowActions primary={primary} actions={actions} label={sale.sale_number} /></td>
+                                                <td className="px-2 py-3"><StatusBadge label={statusLabel} tone={tone} /></td>
+                                                <td className="px-2 py-3"><PaymentBadge status={sale.payment_status} /></td>
+                                                <td className="whitespace-nowrap px-2 py-3"><RowActions primary={primary} actions={actions} label={sale.sale_number} /></td>
                                             </tr>
                                         );
                                     })}
@@ -176,6 +188,7 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                                         <StatusBadge label={statusLabel} tone={tone} />
                                     </div>
                                     <p className="mt-3 truncate text-sm text-slate-700 dark:text-slate-200" title={sale.items_summary || ''}>{sale.items_summary || '-'}</p>
+                                    {sale.status === 'waiting_stock' && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Tereservasi {sale.reserved_quantity || 0}/{sale.ordered_quantity || 0} · menunggu {sale.waiting_age_days || 0} hari</p>}
                                     <dl className="mt-3 grid grid-cols-3 gap-2 text-right">
                                         <div><dt className="text-xs text-slate-500 dark:text-slate-400">Total</dt><dd className="truncate text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(sale.grand_total)}</dd></div>
                                         <div><dt className="text-xs text-slate-500 dark:text-slate-400">Dibayar</dt><dd className="truncate text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(sale.paid_amount || 0)}</dd></div>

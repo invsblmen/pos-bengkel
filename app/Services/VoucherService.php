@@ -37,13 +37,22 @@ class VoucherService
         // sesudahnya. Mengganti kode berarti menghitung ulang penuh.
         $isPreserved = strtoupper(trim((string) ($context['preserve_voucher_code'] ?? ''))) === $code;
         if ($isPreserved && ($context['preserve_discount_amount'] ?? null) !== null) {
-            $voucher = Voucher::query()->where('code', $code)->first();
+            $voucher = Voucher::query()->with('eligibilities')->where('code', $code)->first();
+            // Nominal lama terkunci, tetapi syarat item tetap hidup:
+            // item syarat dibuang berarti voucher gugur, bukan tetap
+            // memotong item lain.
+            $eligible = $voucher
+                ? $this->eligibleSubtotal($voucher, $this->normalizeItems($context), $subtotal, $context)
+                : 0;
+            if ($eligible <= 0) {
+                return ['voucher' => null, 'discount_amount' => 0, 'eligible_subtotal' => 0];
+            }
 
             return [
                 'voucher' => $voucher,
                 'preserved_code' => $code,
-                'discount_amount' => max(0, min($subtotal, (int) $context['preserve_discount_amount'])),
-                'eligible_subtotal' => $subtotal,
+                'discount_amount' => max(0, min($eligible, (int) $context['preserve_discount_amount'])),
+                'eligible_subtotal' => $eligible,
             ];
         }
 
@@ -146,6 +155,7 @@ class VoucherService
             // walau definisinya kini tidak lolos untuk transaksi baru.
             if (strtoupper(trim((string) ($context['preserve_voucher_code'] ?? ''))) === strtoupper($voucher->code)
                 && ($context['preserve_discount_amount'] ?? null) !== null) {
+                $eligible = $this->eligibleSubtotal($voucher, $this->normalizeItems($context), max(0, (int) ($context['subtotal'] ?? 0)), $context);
                 $suggestions[] = [
                     'id' => $voucher->id,
                     'code' => $voucher->code,
@@ -153,10 +163,10 @@ class VoucherService
                     'scope' => $voucher->scope,
                     'discount_type' => $voucher->discount_type,
                     'discount_value' => (float) $voucher->discount_value,
-                    'eligible' => true,
-                    'reason' => null,
-                    'discount_amount' => max(0, min(max(0, (int) ($context['subtotal'] ?? 0)), (int) $context['preserve_discount_amount'])),
-                    'eligible_subtotal' => max(0, (int) ($context['subtotal'] ?? 0)),
+                    'eligible' => $eligible > 0,
+                    'reason' => $eligible > 0 ? null : 'Item syarat voucher sudah tidak ada pada transaksi ini.',
+                    'discount_amount' => $eligible > 0 ? max(0, min($eligible, (int) $context['preserve_discount_amount'])) : 0,
+                    'eligible_subtotal' => $eligible,
                 ];
                 continue;
             }

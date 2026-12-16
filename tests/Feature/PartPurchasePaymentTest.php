@@ -57,6 +57,9 @@ class PartPurchasePaymentTest extends TestCase
             'given_denominations' => [
                 ['denomination_id' => $d100->id, 'quantity' => 1],
             ],
+            'change_denominations' => [
+                ['denomination_id' => $d25->id, 'quantity' => 1],
+            ],
             'payment_meta' => [
                 'cash_given_total' => 100000,
                 'cash_change_amount' => 25000,

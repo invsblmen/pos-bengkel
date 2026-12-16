@@ -67,6 +67,9 @@ class ServiceReportController extends Controller
         'service-order-change',
         'part-purchase-payment',
         'part-purchase-change',
+        'part-sale-payment-reversal',
+        'service-order-payment-reversal',
+        'part-purchase-payment-reversal',
     ];
 
     public function overall(Request $request)

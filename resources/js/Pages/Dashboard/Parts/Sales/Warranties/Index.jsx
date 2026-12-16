@@ -71,6 +71,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
     const { values, change, reset, searching } = useDirectFilters('part-sales.warranties.index', filters, defaults);
     const [claimItem, setClaimItem] = useState(null);
     const [claimNotes, setClaimNotes] = useState('');
+    const [claimQuantity, setClaimQuantity] = useState('1');
     const [claiming, setClaiming] = useState(false);
 
     const advancedActive = values.source_type !== 'all'
@@ -115,6 +116,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
     const openClaim = (item) => {
         setClaimItem(item);
         setClaimNotes('');
+        setClaimQuantity('1');
     };
 
     const submitClaim = () => {
@@ -126,13 +128,13 @@ export default function Index({ warranties, summary, filters, customers = [], ve
             ? route('part-sales.details.claim-warranty', { partSale: claimItem.source_id, detail: claimItem.source_detail_id })
             : route('service-orders.details.claim-warranty', { id: claimItem.source_id, detailId: claimItem.source_detail_id });
 
-        router.post(url, isPartSale ? { warranty_claim_notes: claimNotes } : { claim_notes: claimNotes }, {
+        router.post(url, isPartSale ? { quantity: Number(claimQuantity || 1), warranty_claim_notes: claimNotes } : { claim_notes: claimNotes }, {
             preserveScroll: true,
             onSuccess: () => {
                 toast.success('Klaim garansi berhasil dicatat');
                 setClaimItem(null);
             },
-            onError: (errors) => toast.error(errors?.error || 'Gagal mencatat klaim garansi'),
+            onError: (errors) => toast.error(errors?.quantity?.[0] || errors?.error?.[0] || errors?.error || 'Gagal mencatat klaim garansi'),
             onFinish: () => setClaiming(false),
         });
     };
@@ -296,7 +298,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                         const conf = statusConfig[item.resolved_status] || statusConfig.active;
                                         const isServiceOrder = (item.source_type || '').includes('ServiceOrder');
                                         const canClaim = ['active', 'expiring'].includes(item.resolved_status)
-                                            && (isServiceOrder ? can.claimServiceOrder : can.claimPartSale);
+                                            && (isServiceOrder ? can.claimServiceOrder : can.claimPartSale && Number(item.remaining_quantity ?? 1) > 0);
 
                                         return (
                                             <tr key={item.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
@@ -313,6 +315,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                                 </td>
                                                 <td className="px-5 py-4">
                                                     <div className="font-semibold text-slate-900 dark:text-slate-50">{item.item_name || '-'}</div>
+                                                    {!isServiceOrder && <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">Unit sisa {item.remaining_quantity ?? 0} dari {item.quantity ?? 1} · diklaim {item.claimed_quantity ?? 0}</div>}
                                                     <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                                         {item.item_type === 'service' ? 'Jasa' : 'Sparepart'}
                                                         {item.item_number && item.item_number !== '-' ? ` • ${item.item_number}` : ''}
@@ -375,6 +378,13 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                             </p>
                         </div>
                         <div>
+                            {!(claimItem.source_type || '').includes('ServiceOrder') && (
+                                <div>
+                                    <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">Sisa unit {claimItem.remaining_quantity ?? 0} dari {claimItem.quantity ?? 1}. Unit pengganti mengurangi stok FIFO.</p>
+                                    <label htmlFor="warranty-claim-quantity" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah Unit Diklaim</label>
+                                    <input id="warranty-claim-quantity" type="number" min="1" max={claimItem.remaining_quantity || 1} step="1" value={claimQuantity} onChange={(event) => setClaimQuantity(event.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                                </div>
+                            )}
                             <label htmlFor="warranty-claim-notes" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                 Catatan klaim <span className="font-normal text-slate-500 dark:text-slate-400">(opsional)</span>
                             </label>

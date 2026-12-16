@@ -161,9 +161,10 @@ class PaymentRecordingService
                     }
                 }
                 if ($change > 0) {
-                    $changeRows = $normalized['change_claim_rows'] !== null
-                        ? $this->validatedChangeClaimRows($normalized['change_claim_rows'], $change)
-                        : $this->supplierChangeRows($change);
+                    if ($normalized['change_claim_rows'] === null) {
+                        $this->fail('change_denominations', 'Isi pecahan kembalian yang benar-benar diterima dari supplier sebesar ' . $this->rupiah($change) . '.');
+                    }
+                    $changeRows = $this->validatedChangeClaimRows($normalized['change_claim_rows'], $change);
                 }
             }
 
@@ -303,8 +304,30 @@ class PaymentRecordingService
                 }
             }
 
+            // Klaim kembalian formulir bersifat kumulatif; record baru
+            // hanya menerima selisihnya terhadap buku.
+            $deltaChangeRows = null;
+            if ($normalized['change_claim_rows'] !== null) {
+                $baselineChange = [];
+                foreach (PaymentRecord::query()
+                    ->where('payable_type', $order::class)->where('payable_id', $order->id)
+                    ->where('applied_amount', '>', 0)->get() as $record) {
+                    foreach (($record->meta['change_breakdown'] ?? []) as $row) {
+                        $id = (int) ($row['denomination_id'] ?? 0);
+                        if ($id > 0) $baselineChange[$id] = ($baselineChange[$id] ?? 0) + (int) ($row['quantity'] ?? 0);
+                    }
+                }
+                $deltaChangeRows = [];
+                foreach ($normalized['change_claim_rows'] as $id => $qty) {
+                    $added = $qty - (int) ($baselineChange[$id] ?? 0);
+                    if ($added > 0) $deltaChangeRows[] = ['denomination_id' => $id, 'quantity' => $added];
+                }
+            }
+
             $deltaMeta = $meta;
             unset(
+                $deltaMeta['change_breakdown'],
+                $deltaMeta['cash_change_breakdown'],
                 $deltaMeta['manual_rounding_enabled'],
                 $deltaMeta['manual_rounding_denomination'],
                 $deltaMeta['manual_rounding_adjustment'],
@@ -326,6 +349,7 @@ class PaymentRecordingService
                 'non_cash_amount' => $deltaNonCash,
                 'received_denominations' => $deltaRows,
                 'given_denominations' => $deltaRows,
+                'change_denominations' => $deltaChangeRows,
                 'applied_amount' => $delta,
                 'payment_meta' => $deltaMeta,
                 '_manual_rounding_amount' => $discount,
@@ -420,7 +444,7 @@ class PaymentRecordingService
                             $available[$value] = ($available[$value] ?? 0) - $quantity;
                         }
                     } else {
-                        $step['cash_rows'] = $this->supplierChangeRows($step['take_cash']);
+                        $step['cash_rows'] = $this->originalCashRows($step['original'], $step['take_cash']);
                     }
                 }
                 $plan[$index] = $step;
@@ -797,16 +821,29 @@ class PaymentRecordingService
         return $rows;
     }
 
-    /** Pecahan kembalian dari supplier: uangnya dari supplier, bukan laci. */
-    private function supplierChangeRows(int $change): array
+    /** Pengembalian dari supplier memakai pecahan pembayaran aslinya. */
+    private function originalCashRows(PaymentRecord $original, int $amount): array
     {
-        $available = CashDenomination::query()
-            ->pluck('value')
-            ->mapWithKeys(fn ($value) => [(int) $value => 999999])
-            ->all();
-        $suggestion = $this->changeSuggestion->suggest($change, $available);
+        $available = [];
+        foreach (($original->meta['cash_breakdown'] ?? []) as $row) {
+            $value = (int) ($row['value'] ?? 0);
+            if ($value > 0) {
+                $available[$value] = ($available[$value] ?? 0) + (int) ($row['quantity'] ?? 0);
+            }
+        }
+        // Pecahan yang sudah dikembalikan reversal sebelumnya tidak
+        // boleh dipakai lagi untuk reversal berikutnya.
+        foreach (PaymentRecord::query()->where('reversal_of_id', $original->id)->get() as $reversal) {
+            foreach (($reversal->meta['cash_breakdown'] ?? []) as $row) {
+                $value = (int) ($row['value'] ?? 0);
+                if ($value > 0) {
+                    $available[$value] = max(0, ($available[$value] ?? 0) - (int) ($row['quantity'] ?? 0));
+                }
+            }
+        }
+        $suggestion = $this->changeSuggestion->suggest($amount, $available);
         if (!$suggestion['exact']) {
-            $this->fail('given_denominations', 'Pecahan kas yang tersedia tidak bisa membentuk kembalian supplier pas ' . $this->rupiah($change) . '.');
+            $this->fail('paid_amount', 'Pecahan pembayaran asli tidak bisa membentuk pengembalian supplier pas ' . $this->rupiah($amount) . '. Catat koreksinya lewat kas manual agar komposisi laci jujur.');
         }
 
         return $this->suggestionRows($suggestion);

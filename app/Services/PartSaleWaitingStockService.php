@@ -42,10 +42,22 @@ class PartSaleWaitingStockService
             ->pluck('id');
 
         $ready = [];
+        $blockedPartIds = [];
         foreach ($saleIds as $saleId) {
-            $claimed = $this->fulfillSale((int) $saleId);
+            $claimed = $this->fulfillSale((int) $saleId, $blockedPartIds);
             if ($claimed) {
                 $ready[] = $claimed;
+                continue;
+            }
+            // Antrean tertua yang belum lengkap menahan part-nya;
+            // pemesanan lebih muda tidak menyerobot part yang sama.
+            $waiting = PartSale::with('details')->find($saleId);
+            if ($waiting?->status === PartSale::STATUS_WAITING_STOCK) {
+                foreach ($waiting->details as $detail) {
+                    if ((int) ($detail->reserved_quantity ?? 0) < (int) $detail->quantity) {
+                        $blockedPartIds[] = (int) $detail->part_id;
+                    }
+                }
             }
         }
 
@@ -59,14 +71,14 @@ class PartSaleWaitingStockService
     /**
      * Coba penuhi satu penjualan waiting_stock.
      *
-     * Perilaku reservasi lama dipertahankan: detail yang stoknya cukup
-     * direservasi penuh, detail yang belum cukup tetap menunggu.
+     * Reservasi parsial ditahan untuk pelanggan ini (keputusan Dany
+     * 2026-12-16): stok yang sudah datang dikunci walau belum lengkap.
      *
      * @return PartSale|null penjualan bila notifikasi siap baru diklaim
      */
-    public function fulfillSale(int $saleId): ?PartSale
+    public function fulfillSale(int $saleId, array $blockedPartIds = []): ?PartSale
     {
-        return DB::transaction(function () use ($saleId) {
+        return DB::transaction(function () use ($saleId, $blockedPartIds) {
             $sale = PartSale::whereKey($saleId)->lockForUpdate()->first();
             if (!$sale || $sale->status !== PartSale::STATUS_WAITING_STOCK) {
                 return null;
@@ -95,10 +107,11 @@ class PartSaleWaitingStockService
                 }
 
                 $part = $parts->get($detail->part_id);
-                if (!$part || (int) $part->stock < $need) {
+                if (!$part || in_array((int) $detail->part_id, $blockedPartIds, true) || (int) $part->stock <= 0) {
                     $allReserved = false;
                     continue;
                 }
+                $need = min($need, (int) $part->stock);
 
                 try {
                     $pricing = FIFOCostingService::consumeStock(
@@ -165,7 +178,7 @@ class PartSaleWaitingStockService
             try {
                 $sale->loadMissing('customer', 'details.part');
 
-                foreach (User::query()->get() as $user) {
+                foreach (User::permission(['part-sales-access', 'part-sales-edit'])->get() as $user) {
                     $user->notify(new PartSaleOrderReadyNotification($sale));
                 }
 

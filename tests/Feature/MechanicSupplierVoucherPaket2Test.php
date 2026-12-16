@@ -268,7 +268,7 @@ class MechanicSupplierVoucherPaket2Test extends TestCase
         $this->assertSame('SNAP1', $sale->voucher_code);
         $this->assertSame(10000, (int) $sale->voucher_discount_amount);
         $this->assertSame(90000, (int) $sale->grand_total);
-        $this->assertSame(1, (int) $voucher->fresh()->quota_used);
+        $this->assertSame(0, (int) $voucher->fresh()->quota_used);
 
         // Mengganti voucher secara sadar menghitung ulang aturan baru.
         $this->putJson(route('part-sales.update', $sale->id), $this->salePayload(

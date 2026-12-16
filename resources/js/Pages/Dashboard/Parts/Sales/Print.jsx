@@ -22,14 +22,34 @@ export default function Print({ sale, businessProfile }) {
     const saleStatusLabel = statusLabel[sale?.status] || sale?.status || '-';
 
 
-    const subtotal = sale?.subtotal ?? (sale?.details || []).reduce((sum, detail) => {
-        const fallback = (Number(detail.quantity || 0) * Number(detail.unit_price || 0)) - Number(detail.discount_amount || 0);
-        return sum + Number(detail.final_amount ?? fallback);
-    }, 0);
+    const netLineTotal = (detail) => {
+        const qty = Number(detail.quantity || 0);
+        const fallback = (qty * Number(detail.unit_price || 0)) - Number(detail.discount_amount || 0);
+        const gross = Number(detail.final_amount ?? fallback) || 0;
+        const returned = Math.min(qty, Number(detail.returned_quantity || 0));
+        return qty > 0 ? gross * ((qty - returned) / qty) : gross;
+    };
+    const subtotal = sale?.subtotal ?? (sale?.details || []).reduce((sum, detail) => sum + netLineTotal(detail), 0);
     const discountAmount = Number(sale?.discount_amount || 0);
+    const voucherDiscountAmount = Number(sale?.voucher_discount_amount || 0);
     const taxAmount = Number(sale?.tax_amount || 0);
     const roundingAdjustment = Number(sale?.rounding_adjustment || 0);
-    const grandTotal = Number(sale?.grand_total ?? (subtotal - discountAmount + taxAmount));
+    const grandTotal = Number(sale?.grand_total ?? (subtotal - discountAmount - voucherDiscountAmount + taxAmount + roundingAdjustment));
+    const paidAmount = Number(sale?.paid_amount || 0);
+    const remainingAmount = Number(sale?.remaining_amount ?? Math.max(0, grandTotal - paidAmount));
+    const paymentRecords = sale?.payment_records || sale?.paymentRecords || [];
+    const paymentMethodLabel = (record) => {
+        const method = String(record?.non_cash_method || record?.method || '').toLowerCase();
+        if (method.includes('qris')) return 'QRIS';
+        if (method.includes('transfer') || ['bni', 'bca', 'bri'].includes(method)) return 'Transfer';
+        if (method.includes('edc')) return 'EDC';
+        if (method === 'mixed') return 'Campuran';
+        if (method === 'credit') return 'Kredit';
+        return 'Tunai';
+    };
+    const paymentMethodsLabel = paymentRecords.length
+        ? [...new Set(paymentRecords.filter((record) => Number(record.applied_amount || 0) !== 0).map(paymentMethodLabel))].join(' + ')
+        : (sale?.transfer_destination ? paymentMethodLabel({ non_cash_method: sale.transfer_destination }) : sale?.payment_method === 'credit' ? 'Kredit' : sale?.payment_method === 'mixed' ? 'Campuran' : paidAmount > 0 ? 'Tunai' : 'Belum Bayar');
 
     const businessName = businessProfile?.business_name || 'POS BENGKEL';
     const businessPhone = businessProfile?.business_phone || '';
@@ -50,7 +70,7 @@ export default function Print({ sale, businessProfile }) {
         customer: sale?.customer ? { name: sale.customer.name } : null,
         details: (sale?.details || []).map((detail) => {
             const qty = Number(detail.quantity) || 1;
-            const itemTotal = Number(detail.final_amount ?? ((detail.quantity || 0) * (detail.unit_price || 0) - (detail.discount_amount || 0))) || 0;
+            const itemTotal = netLineTotal(detail);
             return {
                 id: detail.id,
                 qty,
@@ -62,12 +82,24 @@ export default function Print({ sale, businessProfile }) {
         }),
         subtotal,
         discount: discountAmount,
+        voucher_discount: voucherDiscountAmount,
+        voucher_code: sale?.voucher_code || '',
+        tax: taxAmount,
         rounding_adjustment: roundingAdjustment,
         grand_total: grandTotal,
-        cash: Number(sale?.payment_meta?.cash_received_total || sale?.paid_amount || 0),
+        cash: paidAmount,
+        paid_amount: paidAmount,
         change: Number(sale?.payment_meta?.cash_change_amount || 0),
-        payment_method: 'cash',
-    }), [sale, subtotal, discountAmount, roundingAdjustment, grandTotal]);
+        remaining_amount: remainingAmount,
+        remaining_label: 'Sisa Piutang',
+        payment_method: sale?.payment_method || 'cash',
+        payment_method_label: paymentMethodsLabel,
+        status_label: sale?.status === 'completed' ? 'SELESAI / DISERAHKAN' : undefined,
+        extra_lines: [
+            ...(sale?.delivered_at ? [{ label: 'Diserahkan', value: toDisplayDateTime(sale.delivered_at) }] : []),
+            ...((sale?.returns || []).length ? [{ label: 'Retur', value: `${sale.returns.reduce((sum, item) => sum + Number(item.quantity || 0), 0)} unit` }] : []),
+        ],
+    }), [sale, subtotal, discountAmount, voucherDiscountAmount, taxAmount, roundingAdjustment, grandTotal, paidAmount, remainingAmount, paymentMethodsLabel]);
 
     return (
         <>
@@ -201,7 +233,9 @@ export default function Print({ sale, businessProfile }) {
                                 </div>
                                 <div>
                                     <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2 print:mb-1">Status Penjualan</p>
-                                    <p className="text-base font-semibold text-slate-900 dark:text-slate-50 print:text-sm">{saleStatusLabel}</p>
+                                    <p className="text-base font-semibold text-slate-900 dark:text-slate-50 print:text-sm">{saleStatusLabel}{sale?.status === 'completed' ? ' · barang diserahkan' : ''}</p>
+                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{sale?.payment_status === 'paid' ? 'Lunas' : sale?.payment_status === 'partial' ? 'Sebagian' : 'Belum Bayar'} · {paymentMethodsLabel}</p>
+                                    {sale?.delivered_at && <p className="text-xs text-slate-500 dark:text-slate-400">Diserahkan {toDisplayDateTime(sale.delivered_at)}</p>}
                                 </div>
                             </div>
 
@@ -218,8 +252,9 @@ export default function Print({ sale, businessProfile }) {
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                         {(sale?.details || []).map((detail) => {
                                             const qty = Number(detail.quantity || 0);
-                                            const lineTotal = Number(detail.final_amount ?? ((detail.quantity || 0) * (detail.unit_price || 0) - (detail.discount_amount || 0))) || 0;
-                                            const unitPrice = qty > 0 ? lineTotal / qty : 0;
+                                            const lineTotal = netLineTotal(detail);
+                                            const grossLineTotal = Number(detail.final_amount ?? ((qty * Number(detail.unit_price || 0)) - Number(detail.discount_amount || 0))) || 0;
+                                            const unitPrice = qty > 0 ? grossLineTotal / qty : 0;
 
                                             return (
                                                 <tr key={detail.id}>
@@ -228,7 +263,7 @@ export default function Print({ sale, businessProfile }) {
                                                         {detail.part?.part_number && <p className="text-xs text-slate-500 dark:text-slate-400 print:text-[10px]">Kode: {detail.part.part_number}</p>}
                                                     </td>
                                                     <td className="py-3 print:py-1.5 text-right text-slate-600 dark:text-slate-400">{formatCurrency(unitPrice)}</td>
-                                                    <td className="py-3 print:py-1.5 text-center text-slate-600 dark:text-slate-400">{qty}</td>
+                                                    <td className="py-3 print:py-1.5 text-center text-slate-600 dark:text-slate-400">{qty}{Number(detail.returned_quantity || 0) > 0 ? ` (retur ${detail.returned_quantity})` : ''}</td>
                                                     <td className="py-3 print:py-1.5 text-right font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(lineTotal)}</td>
                                                 </tr>
                                             );
@@ -272,6 +307,12 @@ export default function Print({ sale, businessProfile }) {
                                             <span>Diskon</span>
                                             <span>- {formatCurrency(discountAmount)}</span>
                                         </div>
+                                        {voucherDiscountAmount > 0 && (
+                                            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                                                <span>Voucher{sale?.voucher_code ? ` (${sale.voucher_code})` : ''}</span>
+                                                <span>- {formatCurrency(voucherDiscountAmount)}</span>
+                                            </div>
+                                        )}
                                         {taxAmount > 0 && (
                                             <div className="flex justify-between text-slate-600 dark:text-slate-400">
                                                 <span>Pajak</span>
@@ -288,10 +329,18 @@ export default function Print({ sale, businessProfile }) {
                                             <span>Total</span>
                                             <span>{formatCurrency(grandTotal)}</span>
                                         </div>
+                                        <div className="flex justify-between text-slate-600 dark:text-slate-400"><span>Dibayar ({paymentMethodsLabel})</span><span>{formatCurrency(paidAmount)}</span></div>
+                                        <div className="flex justify-between font-semibold text-slate-900 dark:text-slate-50"><span>Sisa Piutang</span><span>{formatCurrency(remainingAmount)}</span></div>
                                     </div>
                                 </div>
                             </div>
 
+                            {(paymentRecords.length > 0 || (sale?.returns || []).length > 0) && (
+                                <div className="grid gap-4 px-6 py-4 text-sm text-slate-700 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 print:grid-cols-2 print:px-4 print:py-2 print:text-xs">
+                                    {paymentRecords.length > 0 && <div><p className="font-semibold">Riwayat Pembayaran</p>{paymentRecords.map((record) => <div key={record.id} className="flex justify-between gap-3"><span>{toDisplayDateTime(record.paid_at || record.created_at)} · {paymentMethodLabel(record)}</span><span className="tabular-nums">{formatCurrency(record.applied_amount || 0)}</span></div>)}</div>}
+                                    {(sale?.returns || []).length > 0 && <div><p className="font-semibold">Retur</p>{sale.returns.map((item) => <div key={item.id} className="flex justify-between gap-3"><span>{item.quantity} unit · {item.reason}</span><span className="tabular-nums">{formatCurrency(item.amount || 0)}</span></div>)}</div>}
+                                </div>
+                            )}
                             {sale?.notes && (
                                 <div className="px-6 py-4 text-sm text-slate-700 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 print:px-4 print:py-2 print:text-xs">
                                     <p className="font-semibold mb-1 print:mb-0.5">Catatan</p>

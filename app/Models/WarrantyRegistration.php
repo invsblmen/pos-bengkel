@@ -25,6 +25,8 @@ class WarrantyRegistration extends Model
         'claimed_by',
         'claim_notes',
         'metadata',
+        'quantity',
+        'claimed_quantity',
     ];
 
     protected $casts = [
@@ -39,6 +41,8 @@ class WarrantyRegistration extends Model
         'claimed_at' => 'datetime',
         'claimed_by' => 'integer',
         'metadata' => 'array',
+        'quantity' => 'integer',
+        'claimed_quantity' => 'integer',
     ];
 
     public function warrantable()

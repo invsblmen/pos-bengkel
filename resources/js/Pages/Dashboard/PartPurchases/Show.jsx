@@ -54,7 +54,7 @@ const extractReferenceFromNotes = (notes = '') => {
     };
 };
 
-export default function Show({ purchase, cashDenominations = [], canCorrectPurchase = false }) {
+export default function Show({ purchase, cashDenominations = [], canCorrectPurchase = false, can = {} }) {
     const [updating, setUpdating] = useState(false);
     const [showStatusModal, setShowStatusModal] = useState(false);
     const [newStatus, setNewStatus] = useState(purchase.status);
@@ -65,14 +65,14 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
     const [correctionForm, setCorrectionForm] = useState({ quantity: '', unit_price: '', reason: '' });
     const [correctionErrors, setCorrectionErrors] = useState({});
     const [submittingCorrection, setSubmittingCorrection] = useState(false);
+    const [receiveQuantities, setReceiveQuantities] = useState(() => Object.fromEntries((purchase.details || []).map((detail) => [detail.id, Math.max(0, Number(detail.quantity || 0) - Number(detail.received_quantity || 0))])));
 
     useEffect(() => {
         setNewStatus(purchase.status);
         setActualDeliveryDate(purchase.actual_delivery_date || todayLocalDate());
-    }, [purchase.status, purchase.actual_delivery_date]);
+        setReceiveQuantities(Object.fromEntries((purchase.details || []).map((detail) => [detail.id, Math.max(0, Number(detail.quantity || 0) - Number(detail.received_quantity || 0))])));
+    }, [purchase.status, purchase.actual_delivery_date, purchase.details]);
 
-    const [livePurchase, setLivePurchase] = useState(purchase);
-    useEffect(() => { setLivePurchase(purchase); }, [purchase]);
 
 
     const roundingAdjustment = Number(purchase.rounding_adjustment || 0);
@@ -90,8 +90,33 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
     const notesAreOnlyReferences = notesSegments.length > 0
         && notesSegments.every((segment) => /^(SPG|Billing|PS|Surat Jalan)\s+/i.test(segment));
 
+    const canUpdate = Boolean(can.update);
+    const partiallyReceived = (purchase.details || []).some((detail) => Number(detail.received_quantity || 0) > 0);
+    const receivingState = purchase.receiving_state || (purchase.status === 'received' ? 'received' : partiallyReceived ? 'partially_received' : purchase.status);
+    const receivingLabel = receivingState === 'partially_received' ? 'Diterima Sebagian' : (statusLabels[receivingState] || receivingState);
+    const receivedAmount = Number(purchase.received_amount ?? (purchase.status === 'received' ? grandTotalValue : 0));
+    const supplierDebtAmount = Number(purchase.supplier_debt_amount ?? Math.max(0, receivedAmount - paidValue));
+    const remainingToPay = Math.max(0, grandTotalValue - paidValue);
+    const dueDateValue = purchase.due_date ? String(purchase.due_date).slice(0, 10) : '';
+    const todayValue = todayLocalDate();
+    const isOverdue = Boolean(dueDateValue && supplierDebtAmount > 0 && dueDateValue < todayValue);
+    const isDueSoon = Boolean(dueDateValue && supplierDebtAmount > 0 && !isOverdue && dueDateValue <= new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+    const paymentRecords = purchase.payment_records || purchase.paymentRecords || [];
+    const paymentMethodLabel = (record) => {
+        const method = String(record?.non_cash_method || record?.method || '').toLowerCase();
+        if (method.includes('qris')) return 'QRIS';
+        if (method.includes('transfer') || ['bni', 'bca', 'bri'].includes(method)) return 'Transfer';
+        if (method.includes('edc')) return 'EDC';
+        if (method === 'mixed') return 'Campuran';
+        if (method === 'credit') return 'Kredit';
+        return 'Tunai';
+    };
+    const paymentMethodsLabel = paymentRecords.length
+        ? [...new Set(paymentRecords.filter((record) => Number(record.applied_amount || 0) !== 0).map(paymentMethodLabel))].join(' + ')
+        : (purchase.transfer_destination ? paymentMethodLabel({ non_cash_method: purchase.transfer_destination }) : paymentMethodLabels[purchase.payment_method] || 'Belum dibayar');
+
     const canChangeStatus = () => {
-        return purchase.status !== 'cancelled' && purchase.status !== 'received';
+        return canUpdate && purchase.status !== 'cancelled' && purchase.status !== 'received';
     };
 
     const openCorrectionModal = (mode, detail) => {
@@ -147,9 +172,23 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
         );
     };
 
+    const openStatusModal = () => {
+        setActualDeliveryDate(todayLocalDate());
+        setNewStatus(['pending', 'ordered'].includes(purchase.status) ? 'received' : purchase.status);
+        setReceiveQuantities(Object.fromEntries((purchase.details || []).map((detail) => [detail.id, Math.max(0, Number(detail.quantity || 0) - Number(detail.received_quantity || 0))])));
+        setShowStatusModal(true);
+    };
+
     const updateStatus = () => {
-        if (newStatus === purchase.status) {
+        if (newStatus === purchase.status && newStatus !== 'received') {
             setShowStatusModal(false);
+            return;
+        }
+        const items = newStatus === 'received'
+            ? (purchase.details || []).map((detail) => ({ detail_id: detail.id, quantity: Number(receiveQuantities[detail.id] || 0), expected_received_quantity: Number(detail.received_quantity || 0) }))
+            : undefined;
+        if (newStatus === 'received' && items.reduce((sum, item) => sum + item.quantity, 0) <= 0) {
+            toast.error('Isi jumlah barang yang diterima, minimal satu item.');
             return;
         }
 
@@ -159,20 +198,19 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
             {
                 status: newStatus,
                 actual_delivery_date: newStatus === 'received' ? actualDeliveryDate : null,
+                ...(items ? { items } : {}),
             },
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success('Status pembelian berhasil diperbarui');
+                    toast.success(newStatus === 'received' ? 'Penerimaan barang berhasil dicatat' : 'Status pembelian berhasil diperbarui');
                     setShowStatusModal(false);
                     router.reload();
                 },
                 onError: (errors) => {
-                    toast.error(errors?.message || 'Gagal memperbarui status');
+                    toast.error(errors?.items?.[0] || errors?.status?.[0] || errors?.actual_delivery_date?.[0] || errors?.message || 'Gagal memperbarui status');
                 },
-                onFinish: () => {
-                    setUpdating(false);
-                },
+                onFinish: () => setUpdating(false),
             }
         );
     };
@@ -198,6 +236,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                 transfer_destination: paymentData.transfer_destination || '',
                 payment_meta: Object.assign({}, paymentData.payment_meta || {}, { cash_given_total: cashGivenTotal }),
                 given_denominations: givenDenominations,
+                change_denominations: paymentData.change_denominations || paymentData.payment_meta?.change_breakdown || [],
                 idempotency_key: paymentData.idempotency_key || paymentData.payment_meta?.idempotency_key || '',
             };
 
@@ -254,7 +293,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                             <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 mb-2">{purchase.purchase_number}</h1>
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-sm font-semibold ${statusColors[purchase.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
-                                                    {statusLabels[purchase.status] || purchase.status}
+                                                    {receivingLabel}
                                                 </span>
                                                 <span className="text-slate-500 dark:text-slate-400 text-sm">
                                                     {(toDisplayDate(purchase.purchase_date) || '-')}
@@ -270,7 +309,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                             <IconPrinter size={18} />
                                             <span>Cetak</span>
                                         </Link>
-                                        {(purchase.status === 'pending' || purchase.status === 'ordered') && (
+                                        {canUpdate && !partiallyReceived && (purchase.status === 'pending' || purchase.status === 'ordered') && (
                                             <Link
                                                 href={route('part-purchases.edit', purchase.id)}
                                                 className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-colors duration-150"
@@ -281,10 +320,10 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                         )}
                                         {canChangeStatus() && (
                                             <button
-                                                onClick={() => setShowStatusModal(true)}
+                                                onClick={openStatusModal}
                                                 className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white font-medium transition-colors duration-150 shadow-sm"
                                             >
-                                                Ubah Status
+                                                {['pending', 'ordered'].includes(purchase.status) ? 'Terima Barang' : 'Ubah Status'}
                                             </button>
                                         )}
                                     </div>
@@ -300,27 +339,28 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                             </div>
                         ) : purchase.status !== 'received' ? (
                             <div className="rounded-xl border border-primary-200 bg-primary-50 p-5 dark:border-primary-800 dark:bg-primary-950/40">
-                                <p className="text-sm font-semibold text-primary-900 dark:text-primary-300">Langkah berikutnya: tandai barang diterima</p>
+                                <p className="text-sm font-semibold text-primary-900 dark:text-primary-300">Langkah berikutnya: {partiallyReceived ? 'terima sisa barang' : 'terima barang'}</p>
                                 <p className="mt-1 text-sm text-primary-800 dark:text-primary-300">
-                                    Setelah barang datang dan dicek, ubah status menjadi <strong>Diterima</strong> lewat tombol Ubah Status di atas, stok sparepart bertambah otomatis.
-                                    {(purchase.remaining_amount || 0) > 0 && <> Pembayaran sebesar {formatCurrency(purchase.remaining_amount)} juga masih belum dibayar dan bisa dicatat di bagian Pembayaran di bawah.</>}
+                                    {partiallyReceived ? 'Sebagian barang sudah masuk stok. Catat penerimaan berikutnya per item; sisa tetap ditunggu.' : 'Setelah barang datang dan dicek, catat jumlah per item lewat tombol Terima Barang. Boleh sebagian; sisa tetap ditunggu.'}
+                                    {supplierDebtAmount > 0 && <> Utang dari barang yang sudah diterima sebesar <strong>{formatCurrency(supplierDebtAmount)}</strong>{dueDateValue ? `, jatuh tempo ${toDisplayDate(dueDateValue)}` : ''}.</>}
+                                    {remainingToPay > supplierDebtAmount && <> Pembayaran/DP sebelum barang lengkap masih bisa dicatat sebesar {formatCurrency(remainingToPay)}.</>}
                                 </p>
                             </div>
-                        ) : (purchase.remaining_amount || 0) > 0 ? (
+                        ) : supplierDebtAmount > 0 ? (
                             <div className="flex flex-col gap-3 rounded-xl border border-warning-200 bg-warning-50 p-5 dark:border-warning-800 dark:bg-warning-950/40 md:flex-row md:items-center md:justify-between">
                                 <div>
                                     <p className="text-sm font-semibold text-warning-900 dark:text-warning-300">Langkah berikutnya: selesaikan pembayaran</p>
                                     <p className="mt-1 text-sm text-warning-800 dark:text-warning-300">
-                                        Barang sudah diterima. Sisa pembayaran <strong>{formatCurrency(purchase.remaining_amount)}</strong> belum dibayar.
+                                        Barang sudah diterima. Utang supplier <strong>{formatCurrency(supplierDebtAmount)}</strong> belum dibayar{dueDateValue ? `, jatuh tempo ${toDisplayDate(dueDateValue)}${isOverdue ? ' (lewat)' : ''}` : ''}.
                                     </p>
                                 </div>
-                                <button
+                                {canUpdate && <button
                                     onClick={() => setShowPaymentModal(true)}
                                     className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     <IconCreditCard size={16} />
                                     Catat Pembayaran
-                                </button>
+                                </button>}
                             </div>
                         ) : (
                             <div className="rounded-xl border border-success-200 bg-success-50 p-5 dark:border-success-800 dark:bg-success-950/40">
@@ -367,12 +407,24 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                             </div>
                                             {purchase.actual_delivery_date && (
                                                 <div>
-                                                    <div className="text-xs text-slate-500 dark:text-slate-400">Aktual</div>
+                                                    <div className="text-xs text-slate-500 dark:text-slate-400">Aktual Terakhir</div>
                                                     <div className="font-semibold text-success-700 dark:text-success-300">
                                                         {(toDisplayDate(purchase.actual_delivery_date) || '-')}
                                                     </div>
                                                 </div>
                                             )}
+                                            {purchase.first_received_at && (
+                                                <div>
+                                                    <div className="text-xs text-slate-500 dark:text-slate-400">Pertama Diterima</div>
+                                                    <div className="font-semibold text-slate-900 dark:text-slate-50">{toDisplayDate(purchase.first_received_at)}</div>
+                                                </div>
+                                            )}
+                                            <div>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400">Jatuh Tempo Utang</div>
+                                                <div className={`font-semibold ${isOverdue ? 'text-danger-700 dark:text-danger-300' : isDueSoon ? 'text-warning-700 dark:text-warning-300' : 'text-slate-900 dark:text-slate-50'}`}>
+                                                    {dueDateValue ? `${toDisplayDate(dueDateValue)}${isOverdue ? ' · lewat' : isDueSoon ? ' · dekat' : ''}` : 'Belum tercatat'}
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -422,8 +474,8 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                 <div className="flex flex-col items-start gap-2">
                                     <div className="text-sm text-slate-500 dark:text-slate-400 font-medium">Metode Pembayaran</div>
                                     <div className="text-base font-semibold text-slate-900 dark:text-slate-50">
-                                        {purchase.payment_method ? (
-                                            <span>{paymentMethodLabels[purchase.payment_method] || purchase.payment_method}</span>
+                                        {paymentMethodsLabel ? (
+                                            <span>{paymentMethodsLabel}</span>
                                         ) : (
                                             <span className="text-slate-500 dark:text-slate-400">-</span>
                                         )}
@@ -435,19 +487,25 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                         <span className="text-sm text-slate-500 dark:text-slate-400">Sudah Dibayar</span>
                                         <span className="font-semibold text-success-700 dark:text-success-300">{formatCurrency(purchase.paid_amount || 0)}</span>
                                     </div>
+                                    <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800">
+                                        <span className="text-sm text-slate-500 dark:text-slate-400">Nilai Diterima</span>
+                                        <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(receivedAmount)}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800">
+                                        <span className="text-sm text-slate-500 dark:text-slate-400">Utang Supplier</span>
+                                        <span className={`font-semibold tabular-nums ${supplierDebtAmount > 0 ? 'text-warning-700 dark:text-warning-300' : 'text-success-700 dark:text-success-300'}`}>{formatCurrency(supplierDebtAmount)}</span>
+                                    </div>
                                     <div className="flex justify-between items-center py-2">
-                                        <span className="text-sm text-slate-500 dark:text-slate-400">Sisa Pembayaran</span>
-                                        <span className={`font-semibold tabular-nums ${(purchase.remaining_amount || 0) > 0 ? 'text-warning-700 dark:text-warning-300' : 'text-success-700 dark:text-success-300'}`}>
-                                            {formatCurrency(purchase.remaining_amount || 0)}
-                                        </span>
+                                        <span className="text-sm text-slate-500 dark:text-slate-400">Sisa Total Belum Dibayar</span>
+                                        <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(remainingToPay)}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            {(livePurchase?.remaining_amount || 0) > 0 && purchase.status !== 'cancelled' && purchase.status !== 'received' && (
+                            {canUpdate && remainingToPay > 0 && purchase.status !== 'cancelled' && (
                                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
                                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Pembayaran ke supplier bisa dicatat sebelum barang diterima.
+                                        Pembayaran/DP ke supplier bisa dicatat sebelum barang lengkap; utang hanya dihitung dari barang yang sudah diterima.
                                     </p>
                                     <button
                                         type="button"
@@ -502,7 +560,8 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4 text-center text-sm text-slate-600 dark:text-slate-400">
-                                                    {detail.quantity}
+                                                    <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{detail.received_quantity || 0}/{detail.quantity}</span>
+                                                    <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">diterima · sisa {Math.max(0, Number(detail.quantity || 0) - Number(detail.received_quantity || 0))}</div>
                                                     {detail.remaining_quantity !== undefined && (
                                                         <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Sisa batch {detail.remaining_quantity}</div>
                                                     )}
@@ -588,6 +647,24 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                             </div>
                         )}
 
+
+                        {paymentRecords.length > 0 && (
+                            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Riwayat Pembayaran Supplier</h2>
+                                <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+                                    {paymentRecords.map((record) => (
+                                        <div key={record.id} className="flex items-start justify-between gap-3 py-3 text-sm">
+                                            <div>
+                                                <p className="font-medium text-slate-900 dark:text-slate-50">{paymentMethodLabel(record)}{Number(record.applied_amount || 0) < 0 ? ' · pembalikan' : ''}</p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400">{toDisplayDate(record.paid_at || record.created_at)}</p>
+                                            </div>
+                                            <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(record.applied_amount || 0)}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+
                         {/* Ringkasan dan catatan */}
                         <div className="grid md:grid-cols-2 gap-6">
                             {/* Ringkasan pembayaran */}
@@ -630,6 +707,10 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                         <span className="text-sm text-slate-700 dark:text-slate-300 font-semibold">Total Keseluruhan</span>
                                         <span className="text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.grand_total || purchase.total_amount)}</span>
                                     </div>
+                                    <div className="flex justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Nilai Diterima</span><span className="font-medium tabular-nums">{formatCurrency(receivedAmount)}</span></div>
+                                    <div className="flex justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Dibayar ({paymentMethodsLabel})</span><span className="font-medium tabular-nums">{formatCurrency(paidValue)}</span></div>
+                                    <div className="flex justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Utang Supplier</span><span className="font-semibold tabular-nums">{formatCurrency(supplierDebtAmount)}</span></div>
+                                    <div className="flex justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Jatuh Tempo</span><span className="font-medium">{dueDateValue ? toDisplayDate(dueDateValue) : 'Belum tercatat'}</span></div>
                                 </div>
                             </div>
 
@@ -678,6 +759,9 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                 </div>
 
                 <PartPurchaseModals
+                    purchase={purchase}
+                    receiveQuantities={receiveQuantities}
+                    setReceiveQuantities={setReceiveQuantities}
                     showStatusModal={showStatusModal}
                     setShowStatusModal={setShowStatusModal}
                     newStatus={newStatus}
@@ -699,7 +783,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                 show={showPaymentModal}
                 onClose={() => setShowPaymentModal(false)}
                 onConfirm={handlePaymentConfirm}
-                totalAmount={livePurchase?.remaining_amount || 0}
+                totalAmount={remainingToPay}
                 cashDenominations={cashDenominations}
                 initialPayment={{
                     payment_method: 'cash',
@@ -734,7 +818,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                     </div>
                                     <div className="text-right">
                                         <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-md ${statusColors[purchase.status] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
-                                            {statusLabels[purchase.status] || purchase.status}
+                                            {receivingLabel}
                                         </span>
                                     </div>
                                 </div>
@@ -763,6 +847,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                             Aktual: {(toDisplayDate(purchase.actual_delivery_date) || '-')}
                                         </p>
                                     )}
+                                    <p className="text-sm text-slate-700">Jatuh tempo utang: {dueDateValue ? toDisplayDate(dueDateValue) : 'Belum tercatat'}</p>
                                 </div>
                             </div>
 
@@ -794,7 +879,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                                     {formatCurrency(detail.unit_price)}
                                                 </td>
                                                 <td className="py-3 text-center text-slate-600">
-                                                    {detail.quantity}
+                                                    {detail.received_quantity || 0}/{detail.quantity}
                                                 </td>
                                                 <td className="py-3 text-right text-slate-600">
                                                     {(detail.discount_amount || 0) > 0
@@ -838,9 +923,18 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                         <span>Total</span>
                                         <span>{formatCurrency(purchase.grand_total || purchase.total_amount)}</span>
                                     </div>
+                                    <div className="flex justify-between text-slate-600"><span>Nilai Diterima</span><span>{formatCurrency(receivedAmount)}</span></div>
+                                    <div className="flex justify-between text-slate-600"><span>Dibayar ({paymentMethodsLabel})</span><span>{formatCurrency(paidValue)}</span></div>
+                                    <div className="flex justify-between font-semibold text-slate-900"><span>Utang Supplier</span><span>{formatCurrency(supplierDebtAmount)}</span></div>
                                 </div>
                             </div>
 
+                            {paymentRecords.length > 0 && (
+                                <div className="px-6 py-4 border-t border-slate-100 text-sm">
+                                    <p className="mb-2 font-semibold text-slate-900">Riwayat Pembayaran</p>
+                                    {paymentRecords.map((record) => <div key={record.id} className="flex justify-between"><span>{toDisplayDate(record.paid_at || record.created_at)} · {paymentMethodLabel(record)}</span><span>{formatCurrency(record.applied_amount || 0)}</span></div>)}
+                                </div>
+                            )}
                             {purchase.notes && (
                                 <div className="px-6 py-4 border-t border-slate-100">
                                     <p className="mb-2 text-xs font-medium text-slate-500">Catatan</p>

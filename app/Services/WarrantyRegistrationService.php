@@ -79,6 +79,8 @@ class WarrantyRegistrationService
                 'status' => $this->resolveStatus($detail->warranty_claimed_at, $endDate),
                 'claimed_at' => $detail->warranty_claimed_at,
                 'claim_notes' => $detail->warranty_claim_notes,
+                'quantity' => max(1, (int) $detail->quantity - (int) ($detail->returned_quantity ?? 0)),
+                'claimed_quantity' => (int) ($existing->claimed_quantity ?? 0),
                 'metadata' => [
                     'part_sale_number' => $sale->sale_number,
                     'part_name' => $partModel->name,

@@ -33,19 +33,28 @@ export default function ThermalReceipt({
 
     // Calculate totals
     const discount = Number(transaction?.discount || 0);
+    const voucherDiscount = Number(transaction?.voucher_discount || 0);
+    const tax = Number(transaction?.tax || 0);
     const roundingAdjustment = Number(transaction?.rounding_adjustment || 0);
     const total = Number(transaction?.grand_total || 0);
-    const subtotal = Number(transaction?.subtotal ?? (total + discount - roundingAdjustment));
-    const cash = transaction?.cash || 0;
-    const change = transaction?.change || 0;
+    const subtotal = Number(transaction?.subtotal ?? (total + discount + voucherDiscount - tax - roundingAdjustment));
+    const cash = Number(transaction?.cash ?? transaction?.paid_amount ?? 0);
+    const change = Number(transaction?.change || 0);
+    const remaining = Number(transaction?.remaining_amount || 0);
 
     const paymentLabels = {
         cash: "TUNAI",
+        qris: "QRIS",
+        transfer: "TRANSFER",
+        edc: "EDC",
+        mixed: "CAMPURAN",
+        credit: "KREDIT",
         midtrans: "MIDTRANS",
         xendit: "XENDIT",
     };
-    const paymentMethod =
-        paymentLabels[transaction?.payment_method?.toLowerCase()] || "TUNAI";
+    const paymentMethod = transaction?.payment_method_label
+        || paymentLabels[String(transaction?.payment_method || '').toLowerCase()]
+        || (cash > 0 ? "TUNAI" : "BELUM BAYAR");
 
     const thermalStatusMap = {
         draft: 'DRAFT',
@@ -55,8 +64,12 @@ export default function ThermalReceipt({
         waiting_pickup: 'MENUNGGU DIAMBIL',
         completed: 'SELESAI',
         cancelled: 'DIBATALKAN',
+        partially_received: 'DITERIMA SEBAGIAN',
+        received: 'DITERIMA',
+        ordered: 'DIPESAN',
+        pending: 'MENUNGGU',
     };
-    const statusLabel = thermalStatusMap[transaction?.status] || (transaction?.status || '-');
+    const statusLabel = transaction?.status_label || thermalStatusMap[transaction?.status] || (transaction?.status || '-');
 
     // Line separator
     const line = "=".repeat(32);
@@ -141,6 +154,18 @@ export default function ThermalReceipt({
                         <span>-{formatPrice(discount)}</span>
                     </div>
                 )}
+                {voucherDiscount > 0 && (
+                    <div className="flex justify-between">
+                        <span>Voucher{transaction?.voucher_code ? ` (${transaction.voucher_code})` : ''}</span>
+                        <span>-{formatPrice(voucherDiscount)}</span>
+                    </div>
+                )}
+                {tax > 0 && (
+                    <div className="flex justify-between">
+                        <span>Pajak</span>
+                        <span>+{formatPrice(tax)}</span>
+                    </div>
+                )}
                 {roundingAdjustment !== 0 && (
                     <div className="flex justify-between">
                         <span>Pembulatan</span>
@@ -167,6 +192,18 @@ export default function ThermalReceipt({
                         <span>{formatPrice(change)}</span>
                     </div>
                 )}
+                {remaining > 0 && (
+                    <div className="flex justify-between font-bold">
+                        <span>{transaction?.remaining_label || 'Sisa'}</span>
+                        <span>{formatPrice(remaining)}</span>
+                    </div>
+                )}
+                {(transaction?.extra_lines || []).map((line) => (
+                    <div key={line.label} className="flex justify-between">
+                        <span>{line.label}</span>
+                        <span>{line.value}</span>
+                    </div>
+                ))}
             </div>
 
             <pre className="whitespace-pre-wrap">{line}</pre>
@@ -202,7 +239,7 @@ export default function ThermalReceipt({
                 </div>
                 <p className="text-xs">Terima kasih</p>
                 <p className="text-xs">Barang yang sudah dibeli</p>
-                <p className="text-xs">tidak dapat ditukar/dikembalikan</p>
+                <p className="text-xs">Retur sesuai kebijakan bengkel</p>
             </div>
 
             {/* Print-specific styles */}
@@ -251,14 +288,22 @@ export function ThermalReceipt58mm({
         waiting_pickup: 'MENUNGGU DIAMBIL',
         completed: 'SELESAI',
         cancelled: 'DIBATALKAN',
+        partially_received: 'DITERIMA SEBAGIAN',
+        received: 'DITERIMA',
+        ordered: 'DIPESAN',
+        pending: 'MENUNGGU',
     };
-    const statusLabel = thermalStatusMap[transaction?.status] || (transaction?.status || '-');
+    const statusLabel = transaction?.status_label || thermalStatusMap[transaction?.status] || (transaction?.status || '-');
 
     const items = transaction?.details ?? [];
     const discount = Number(transaction?.discount || 0);
+    const voucherDiscount = Number(transaction?.voucher_discount || 0);
+    const tax = Number(transaction?.tax || 0);
     const roundingAdjustment = Number(transaction?.rounding_adjustment || 0);
     const total = Number(transaction?.grand_total || 0);
-    const subtotal = Number(transaction?.subtotal ?? (total + discount - roundingAdjustment));
+    const subtotal = Number(transaction?.subtotal ?? (total + discount + voucherDiscount - tax - roundingAdjustment));
+    const paymentLabels = { cash: 'TUNAI', qris: 'QRIS', transfer: 'TRANSFER', edc: 'EDC', mixed: 'CAMPURAN', credit: 'KREDIT' };
+    const paymentMethod = transaction?.payment_method_label || paymentLabels[String(transaction?.payment_method || '').toLowerCase()] || (Number(transaction?.cash || transaction?.paid_amount || 0) > 0 ? 'TUNAI' : 'BELUM BAYAR');
     const line = "-".repeat(24);
     const mergedSocialLine = businessSocialInfo?.mergedLine || '';
     const footerSocials = businessSocialInfo?.socials || businessSocials;
@@ -300,6 +345,18 @@ export function ThermalReceipt58mm({
                     <span>-{formatPrice(discount)}</span>
                 </div>
             )}
+            {voucherDiscount > 0 && (
+                <div className="flex justify-between">
+                    <span>Voucher{transaction?.voucher_code ? ` (${transaction.voucher_code})` : ''}</span>
+                    <span>-{formatPrice(voucherDiscount)}</span>
+                </div>
+            )}
+            {tax > 0 && (
+                <div className="flex justify-between">
+                    <span>Pajak</span>
+                    <span>+{formatPrice(tax)}</span>
+                </div>
+            )}
             {roundingAdjustment !== 0 && (
                 <div className="flex justify-between">
                     <span>Pembulatan</span>
@@ -311,13 +368,27 @@ export function ThermalReceipt58mm({
                 <span>{formatPrice(total)}</span>
             </div>
             <div className="flex justify-between">
-                <span>Bayar</span>
-                <span>{formatPrice(transaction?.cash)}</span>
+                <span>Bayar ({paymentMethod})</span>
+                <span>{formatPrice(transaction?.cash ?? transaction?.paid_amount ?? 0)}</span>
             </div>
-            <div className="flex justify-between">
-                <span>Kembali</span>
-                <span>{formatPrice(transaction?.change)}</span>
-            </div>
+            {Number(transaction?.change || 0) > 0 && (
+                <div className="flex justify-between">
+                    <span>Kembali</span>
+                    <span>{formatPrice(transaction?.change)}</span>
+                </div>
+            )}
+            {Number(transaction?.remaining_amount || 0) > 0 && (
+                <div className="flex justify-between font-bold">
+                    <span>{transaction?.remaining_label || 'Sisa'}</span>
+                    <span>{formatPrice(transaction?.remaining_amount)}</span>
+                </div>
+            )}
+            {(transaction?.extra_lines || []).map((line) => (
+                <div key={line.label} className="flex justify-between">
+                    <span>{line.label}</span>
+                    <span>{line.value}</span>
+                </div>
+            ))}
             <pre>{line}</pre>
             {(mergedSocialLine || footerSocials.length > 0) && (
                 <div className="text-center mb-1">

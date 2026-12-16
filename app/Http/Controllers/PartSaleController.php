@@ -79,10 +79,11 @@ class PartSaleController extends Controller
 
     public function index(Request $request)
     {
-        $this->waitingStock()->fulfillQueue();
-
+        // GET daftar tidak mengubah antrean/stok. Pemenuhan antrean
+        // dipicu terima pembelian dan perubahan status penjualan.
         $query = PartSale::query()
-            ->with(['customer:id,name,phone', 'details' => fn ($q) => $q->select('id', 'part_sale_id', 'part_id', 'quantity')->with('part:id,name')])
+            ->select(['id', 'sale_number', 'customer_id', 'sale_date', 'subtotal', 'discount_amount', 'voucher_code', 'voucher_discount_amount', 'tax_amount', 'rounding_adjustment', 'grand_total', 'payment_method', 'paid_amount', 'remaining_amount', 'payment_status', 'transfer_destination', 'status', 'notes', 'created_by', 'delivered_at', 'cancellation_reason', 'created_at', 'updated_at'])
+            ->with(['customer:id,name,phone', 'details' => fn ($q) => $q->select('id', 'part_sale_id', 'part_id', 'quantity', 'reserved_quantity', 'returned_quantity')->with('part:id,name')])
             ->withCount('details');
 
         if ($request->filled('status')) {
@@ -98,6 +99,12 @@ class PartSaleController extends Controller
         if ($request->filled('customer_id')) {
             $query->where('customer_id', $request->customer_id);
         }
+        if ($request->filled('date_from')) {
+            $query->whereDate('sale_date', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $query->whereDate('sale_date', '<=', $request->date_to);
+        }
         if ($request->filled('search')) {
             $search = trim((string) $request->search);
             $query->where(function ($sub) use ($search) {
@@ -105,7 +112,11 @@ class PartSaleController extends Controller
                     ->orWhere('notes', 'like', "%{$search}%")
                     ->orWhereHas('customer', fn ($customer) => $customer
                         ->where('name', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%"));
+                        ->orWhere('phone', 'like', "%{$search}%"))
+                    ->orWhereHas('details.part', fn ($part) => $part
+                        ->where('name', 'like', "%{$search}%")
+                        ->orWhere('part_number', 'like', "%{$search}%")
+                        ->orWhere('local_code', 'like', "%{$search}%"));
             });
         }
 
@@ -115,12 +126,16 @@ class PartSaleController extends Controller
             ->orderByRaw("CASE WHEN status IN ('completed', 'cancelled') THEN created_at END DESC")
             ->orderBy('created_at')
             ->orderBy('id')
-            ->paginate(15)
+            ->paginate(in_array((int) $request->input('per_page'), [10, 15, 25, 50], true) ? (int) $request->input('per_page') : 15)
             ->withQueryString();
         $sales->getCollection()->transform(function (PartSale $sale) {
             $names = $sale->details->map(fn ($detail) => $detail->part?->name)->filter()->values();
             $sale->setAttribute('items_count', (int) $sale->details_count);
             $sale->setAttribute('items_summary', $names->take(2)->implode(', ') . ($names->count() > 2 ? ' +' . ($names->count() - 2) . ' item lain' : ''));
+            $sale->setAttribute('reserved_quantity', (int) $sale->details->sum('reserved_quantity'));
+            $sale->setAttribute('ordered_quantity', (int) $sale->details->sum('quantity'));
+            $sale->setAttribute('waiting_age_days', $sale->status === PartSale::STATUS_WAITING_STOCK && $sale->created_at
+                ? (int) $sale->created_at->diffInDays(now()) : null);
             $sale->unsetRelation('details');
 
             return $sale;
@@ -141,8 +156,33 @@ class PartSaleController extends Controller
                 'delete' => $user->can('part-sales-delete'),
                 'show' => $user->can('part-sales-show'),
             ],
-            'filters' => $request->only(['status', 'payment_status', 'customer_id', 'search']),
+            'filters' => $request->only(['status', 'payment_status', 'customer_id', 'search', 'date_from', 'date_to', 'per_page']),
         ]);
+    }
+
+    public function export(Request $request)
+    {
+        $query = PartSale::query()->with('customer:id,name');
+        if ($request->filled('status')) $query->where('status', $request->status);
+        if ($request->filled('payment_status')) $query->where('payment_status', $request->payment_status);
+        if ($request->filled('customer_id')) $query->where('customer_id', $request->customer_id);
+        if ($request->filled('date_from')) $query->whereDate('sale_date', '>=', $request->date_from);
+        if ($request->filled('date_to')) $query->whereDate('sale_date', '<=', $request->date_to);
+        if ($request->filled('search')) {
+            $search = trim((string) $request->search);
+            $query->where(fn ($sub) => $sub->where('sale_number', 'like', "%{$search}%")
+                ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%{$search}%"))
+                ->orWhereHas('details.part', fn ($part) => $part->where('name', 'like', "%{$search}%")));
+        }
+
+        return response()->streamDownload(function () use ($query) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Nomor', 'Tanggal', 'Pelanggan', 'Status', 'Total', 'Dibayar', 'Sisa']);
+            foreach ($query->orderBy('created_at')->cursor() as $sale) {
+                fputcsv($out, [$sale->sale_number, optional($sale->sale_date)->format('Y-m-d'), $this->csvCell($sale->customer?->name), $sale->status, (int) $sale->grand_total, (int) $sale->paid_amount, max(0, (int) $sale->grand_total - (int) $sale->paid_amount)]);
+            }
+            fclose($out);
+        }, 'penjualan-sparepart.csv', ['Content-Type' => 'text/csv']);
     }
 
     public function warranties(Request $request)
@@ -181,7 +221,7 @@ class PartSaleController extends Controller
             ->orderByRaw('CASE WHEN claimed_at IS NOT NULL THEN 2 WHEN warranty_end_date < ? THEN 1 ELSE 0 END ASC', [$today->toDateString()])
             ->orderBy('warranty_end_date')
             ->orderBy('id')
-            ->paginate(15)
+            ->paginate(in_array((int) $request->input('per_page'), [10, 15, 25, 50], true) ? (int) $request->input('per_page') : 15)
             ->withQueryString();
 
         $sourceIdsByType = [
@@ -244,6 +284,9 @@ class PartSaleController extends Controller
                 'warranty_period_days' => (int) $registration->warranty_period_days,
                 'warranty_start_date' => optional($registration->warranty_start_date)?->toDateString(),
                 'warranty_end_date' => optional($registration->warranty_end_date)?->toDateString(),
+                'quantity' => (int) ($registration->quantity ?? 1),
+                'claimed_quantity' => (int) ($registration->claimed_quantity ?? ($registration->claimed_at ? ($registration->quantity ?? 1) : 0)),
+                'remaining_quantity' => max(0, (int) ($registration->quantity ?? 1) - (int) ($registration->claimed_quantity ?? ($registration->claimed_at ? ($registration->quantity ?? 1) : 0))),
                 'claimed_at' => optional($registration->claimed_at)?->toISOString(),
                 'claim_notes' => $registration->claim_notes,
                 'resolved_status' => $this->resolveUnifiedWarrantyStatus($registration, $expiringIn),
@@ -307,9 +350,9 @@ class PartSaleController extends Controller
                 'claimServiceOrder' => $request->user()->can('service-orders-update'),
             ],
             'hasWarranties' => WarrantyRegistration::query()->where('warranty_period_days', '>', 0)->exists(),
-            'customers' => Customer::orderBy('name')->get(['id', 'name']),
-            'vehicles' => \App\Models\Vehicle::orderBy('plate_number')->get(['id', 'plate_number', 'brand', 'model']),
-            'mechanics' => \App\Models\Mechanic::orderBy('name')->get(['id', 'name']),
+            'customers' => Customer::query()->when($customerId, fn ($q) => $q->orWhere('id', $customerId))->orderBy('name')->limit(100)->get(['id', 'name']),
+            'vehicles' => \App\Models\Vehicle::query()->when($vehicleId, fn ($q) => $q->orWhere('id', $vehicleId))->orderBy('plate_number')->limit(100)->get(['id', 'plate_number', 'brand', 'model']),
+            'mechanics' => \App\Models\Mechanic::query()->when($mechanicId, fn ($q) => $q->orWhere('id', $mechanicId))->orderBy('name')->limit(100)->get(['id', 'name']),
         ]);
     }
 
@@ -495,7 +538,14 @@ class PartSaleController extends Controller
             ['discount_type', 'discount_value', 'Diskon'],
             ['tax_type', 'tax_value', 'Pajak'],
         ], [['discount_type', 'discount_value', 'Diskon item']]);
+        // Retry idempoten mengembalikan transaksi lama sebelum
+        // pemeriksaan harga/part yang mungkin sudah berubah.
+        $idempotencyKey = trim((string) ($request->idempotency_key ?? '')) ?: null;
+        if ($idempotencyKey && ($existing = PartSale::where('idempotency_key', $idempotencyKey)->first())) {
+            return $this->jsonOrRedirect('part-sales.show', [$existing->id], 'Penjualan sudah tersimpan sebelumnya', $existing);
+        }
         $this->assertPartsSellable($request->items);
+        $priceAudit = $this->assertPriceAuthority($request);
 
         $status = $request->status ?? 'confirmed';
         if (in_array($status, ['confirmed', 'waiting_stock', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
@@ -534,6 +584,8 @@ class PartSaleController extends Controller
                 'notes' => $request->notes,
                 'status' => $status,
                 'created_by' => Auth::id(),
+                'idempotency_key' => $idempotencyKey,
+                'price_audit' => $priceAudit ?: null,
             ]);
 
             // Create sale details and update stock
@@ -661,6 +713,12 @@ class PartSaleController extends Controller
         } catch (ValidationException $e) {
             DB::rollBack();
             throw $e;
+        } catch (\Illuminate\Database\QueryException $e) {
+            DB::rollBack();
+            if ($idempotencyKey && ($existing = PartSale::where('idempotency_key', $idempotencyKey)->first())) {
+                return $this->jsonOrRedirect('part-sales.show', [$existing->id], 'Penjualan sudah tersimpan sebelumnya', $existing);
+            }
+            return $this->errorResponse('Gagal membuat penjualan: ' . $e->getMessage(), ['error' => [$e->getMessage()]], 500);
         } catch (\Exception $e) {
             DB::rollBack();
             return $this->errorResponse('Gagal membuat penjualan: ' . $e->getMessage(), ['error' => [$e->getMessage()]], 500);
@@ -669,22 +727,26 @@ class PartSaleController extends Controller
 
     public function show(Request $request, PartSale $partSale)
     {
-        $claimed = $this->waitingStock()->fulfillSale((int) $partSale->id);
-        if ($claimed) {
-            $this->waitingStock()->notifyReady([$claimed]);
-            $partSale->refresh();
-        }
-
         $partSale->load([
-            'customer',
-            'salesOrder',
-            'details.part',
-            'creator',
-            'stockMovements.part',
+            'customer:id,name,phone,email,address',
+            'salesOrder:id,customer_id,status',
+            'details.part:id,name,part_number,local_code,sell_price,stock,status',
+            'creator:id,name',
+            'cancelledBy:id,name',
+            'returns.creator:id,name',
+            'paymentRecords' => fn ($q) => $q->orderBy('id'),
         ]);
+        $this->attachWarrantyQuantities($partSale);
+        $this->stripCostFromSale($partSale, $request);
 
         return Inertia::render('Dashboard/Parts/Sales/Show', [
             'sale' => $partSale,
+            'can' => [
+                'edit' => $request->user()->can('part-sales-edit'),
+                'delete' => $request->user()->can('part-sales-delete'),
+                'claim_warranty' => $request->user()->can('part-sales-warranty-claim'),
+                'managerial' => $request->user()->can('reports-access') || $request->user()->isSuperAdmin(),
+            ],
             'businessProfile' => BusinessProfile::first(),
             'cashDenominations' => CashDenomination::query()
                 ->with('drawerStock')
@@ -704,17 +766,16 @@ class PartSaleController extends Controller
 
     public function print(Request $request, PartSale $partSale)
     {
-        $claimed = $this->waitingStock()->fulfillSale((int) $partSale->id);
-        if ($claimed) {
-            $this->waitingStock()->notifyReady([$claimed]);
-            $partSale->refresh();
-        }
-
         $partSale->load([
-            'customer',
-            'details.part',
-            'creator',
+            'customer:id,name,phone,email,address',
+            'details.part:id,name,part_number,local_code,sell_price',
+            'creator:id,name',
+            'cancelledBy:id,name',
+            'returns.creator:id,name',
+            'paymentRecords' => fn ($q) => $q->orderBy('id'),
         ]);
+        $this->attachWarrantyQuantities($partSale);
+        $this->stripCostFromSale($partSale, $request);
 
         return Inertia::render('Dashboard/Parts/Sales/Print', [
             'sale' => $partSale,
@@ -779,6 +840,7 @@ class PartSaleController extends Controller
             ['tax_type', 'tax_value', 'Pajak'],
         ], [['discount_type', 'discount_value', 'Diskon item']]);
         $this->assertPartsSellable($request->items);
+        $priceAudit = $this->assertPriceAuthority($request, $partSale);
 
         $status = $request->status ?? $partSale->status;
         if (in_array($status, ['confirmed', 'waiting_stock', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
@@ -822,6 +884,7 @@ class PartSaleController extends Controller
                 'status' => $status,
                 'ready_notified_at' => null,
                 'notes' => $request->notes,
+                'price_audit' => array_merge(is_array($partSale->price_audit) ? $partSale->price_audit : [], $priceAudit) ?: null,
             ]);
 
             // Create new details
@@ -931,6 +994,138 @@ class PartSaleController extends Controller
         }
     }
 
+    private function csvCell(mixed $value): mixed
+    {
+        if (!is_string($value)) return $value;
+        $trimmed = ltrim($value);
+        return $trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@'], true) ? "'" . $value : $value;
+    }
+
+    private function attachWarrantyQuantities(PartSale $sale): void
+    {
+        $registrations = WarrantyRegistration::query()
+            ->where('source_type', PartSale::class)
+            ->where('source_id', $sale->id)
+            ->get(['source_detail_id', 'quantity', 'claimed_quantity', 'claimed_at'])
+            ->keyBy('source_detail_id');
+        foreach ($sale->details as $detail) {
+            $registration = $registrations->get($detail->id);
+            $quantity = (int) ($registration->quantity ?? max(0, (int) $detail->quantity - (int) ($detail->returned_quantity ?? 0)));
+            $claimed = (int) ($registration->claimed_quantity ?? (!empty($detail->warranty_claimed_at) ? $quantity : 0));
+            $detail->setAttribute('warranty_quantity', $quantity);
+            $detail->setAttribute('warranty_claimed_quantity', $claimed);
+            $detail->setAttribute('warranty_remaining_quantity', max(0, $quantity - $claimed));
+        }
+    }
+
+    private function stripCostFromSale(PartSale $sale, Request $request): void
+    {
+        $managerial = $request->user() && ($request->user()->can('reports-access') || $request->user()->isSuperAdmin());
+        if ($managerial) {
+            return;
+        }
+        foreach ($sale->details as $detail) {
+            $detail->setAttribute('cost_price', null);
+            $detail->part?->setAttribute('buy_price', null);
+        }
+        $sale->setAttribute('price_audit', null);
+    }
+
+    /** Harga di bawah modal hanya manajerial; perubahan tercatat. */
+    private function assertPriceAuthority(Request $request, ?PartSale $existing = null): array
+    {
+        $managerial = $request->user() && ($request->user()->can('reports-access') || $request->user()->isSuperAdmin());
+        $audit = [];
+        $items = collect($request->items ?? []);
+        $itemFinals = $items->map(function ($item) {
+            $qty = max(1, (int) ($item['quantity'] ?? 1));
+            $subtotal = $qty * (int) ($item['unit_price'] ?? 0);
+            $discount = DiscountTaxService::calculateDiscount($subtotal, $item['discount_type'] ?? 'none', $item['discount_value'] ?? 0);
+            return max(0, $subtotal - $discount);
+        });
+        $itemsSubtotal = max(1, (int) $itemFinals->sum());
+        $headerDiscount = DiscountTaxService::calculateDiscount($itemsSubtotal, $request->discount_type ?? 'none', $request->discount_value ?? 0);
+        // Nominal voucher dihitung server, bukan dipercaya dari klien,
+        // agar voucher tidak menembus larangan di bawah modal.
+        $voucherEstimate = 0;
+        if (trim((string) ($request->voucher_code ?? '')) !== '') {
+            $voucherItems = $items->map(fn ($item, $i) => [
+                'amount' => (int) ($itemFinals[$i] ?? 0),
+                'part_id' => (int) ($item['part_id'] ?? 0),
+                'part_category_id' => Part::whereKey($item['part_id'] ?? null)->value('part_category_id'),
+            ])->all();
+            $voucherEstimate = (int) ($this->voucherService->validateForTransaction($request->voucher_code, [
+                'customer_id' => (int) ($request->customer_id ?? 0),
+                'subtotal' => $itemsSubtotal,
+                'items' => $voucherItems,
+                'transaction_discount_type' => $request->discount_type ?? 'none',
+                'transaction_discount_value' => $request->discount_value ?? 0,
+                'preserve_voucher_code' => $existing?->voucher_code,
+                'preserve_discount_amount' => $existing ? (int) $existing->voucher_discount_amount : null,
+                'exclude_source_type' => $existing ? PartSale::class : null,
+                'exclude_source_id' => $existing?->id,
+            ])['discount_amount'] ?? 0);
+        }
+        $headerShareRate = min(1, ($headerDiscount + $voucherEstimate) / $itemsSubtotal);
+
+        foreach ($items as $index => $item) {
+            $part = Part::find($item['part_id'] ?? null);
+            if (!$part) continue;
+            $qty = max(1, (int) ($item['quantity'] ?? 1));
+            $subtotal = $qty * (int) ($item['unit_price'] ?? 0);
+            $discount = DiscountTaxService::calculateDiscount($subtotal, $item['discount_type'] ?? 'none', $item['discount_value'] ?? 0);
+            $allocatedHeader = (int) round(($itemFinals[$index] ?? 0) * $headerShareRate);
+            $effectiveUnit = (int) floor(max(0, ($itemFinals[$index] ?? 0) - $allocatedHeader) / $qty);
+            // Qty part yang sama di semua baris digabung agar alokasi
+            // FIFO batch mahal tidak lolos lewat baris pertama.
+            $groupQty = (int) $items->where('part_id', $item['part_id'])->sum(fn ($row) => max(1, (int) ($row['quantity'] ?? 1)));
+            $costFloor = max((int) $part->buy_price, $this->fifoUnitCostFloor($part, $groupQty));
+            // Draf belum dijual; larangan ditegakkan saat keluar draf.
+            $isDraft = ($request->status ?? $existing?->status) === PartSale::STATUS_DRAFT;
+            if (!$managerial && !$isDraft && $costFloor <= 0 && $effectiveUnit <= 0) {
+                throw ValidationException::withMessages([
+                    'items' => "Modal {$part->name} belum diketahui; harga nol hanya boleh ditetapkan pengguna manajerial.",
+                ]);
+            }
+            if (!$managerial && !$isDraft && $costFloor > 0 && $effectiveUnit < $costFloor) {
+                throw ValidationException::withMessages([
+                    'items' => "Harga {$part->name} di bawah modal. Minta pengguna manajerial bila memang harus dijual rugi.",
+                ]);
+            }
+            if ((int) ($item['unit_price'] ?? 0) !== (int) $part->sell_price || $discount > 0 || $allocatedHeader > 0) {
+                $audit[] = [
+                    'part_id' => (int) $part->id,
+                    'part_name' => $part->name,
+                    'master_price' => (int) $part->sell_price,
+                    'charged_price' => (int) ($item['unit_price'] ?? 0),
+                    'effective_unit_price' => $effectiveUnit,
+                    'cost_floor' => $managerial ? $costFloor : null,
+                    'changed_by' => Auth::id(),
+                    'changed_at' => now()->toISOString(),
+                ];
+            }
+        }
+
+        return $audit;
+    }
+
+    private function fifoUnitCostFloor(Part $part, int $quantity): int
+    {
+        // Pakai alokasi FIFO yang sama dengan konsumsi stok. Sisa batch
+        // dihitung dari detail pembelian dan movement, bukan kolom
+        // remaining_quantity yang tidak ada di tabel movement.
+        $allocation = FIFOCostingService::allocateStock((int) $part->id, max(1, $quantity));
+        $weighted = 0;
+        $covered = 0;
+        foreach ($allocation['allocations'] ?? [] as $row) {
+            $take = max(0, (int) ($row['quantity'] ?? 0));
+            $weighted += $take * max(0, (int) ($row['cost_price'] ?? 0));
+            $covered += $take;
+        }
+
+        return $covered > 0 ? (int) ceil($weighted / $covered) : 0;
+    }
+
     private function assertPartsSellable(array $items): void
     {
         $inactive = Part::whereIn('id', collect($items)->pluck('part_id'))
@@ -949,6 +1144,7 @@ class PartSaleController extends Controller
             throw ValidationException::withMessages(['error' => 'Hanya penjualan draft yang bisa dihapus']);
         }
 
+        $freedPartIds = $partSale->details()->pluck('part_id')->all();
         DB::beginTransaction();
         try {
             $this->releaseReservedStock($partSale, "Hapus Draf Penjualan #{$partSale->sale_number}");
@@ -963,6 +1159,7 @@ class PartSaleController extends Controller
             $partSale->delete();
 
             DB::commit();
+            $this->waitingStock()->fulfillQueue($freedPartIds, null, true);
 
             return $this->jsonOrRedirect('part-sales.index', [], 'Penjualan berhasil dihapus');
 
@@ -998,6 +1195,7 @@ class PartSaleController extends Controller
     {
         $request->validate([
             'status' => 'required|in:draft,confirmed,waiting_stock,ready_to_notify,waiting_pickup,completed,cancelled',
+            'cancellation_reason' => 'nullable|string|max:1000',
         ]);
 
         $newStatus = $request->status;
@@ -1032,6 +1230,15 @@ class PartSaleController extends Controller
             }
             $partSale->load('details.part');
 
+            // Keluar dari draf mengunci kuota voucher saat itu juga;
+            // bila kuota sudah habis, perubahan status ditolak utuh.
+            if ($currentStatus === PartSale::STATUS_DRAFT && !in_array($newStatus, [PartSale::STATUS_DRAFT, PartSale::STATUS_CANCELLED], true)
+                && $partSale->voucher_code) {
+                $partSale->update(['status' => $newStatus]);
+                $this->voucherApplier->applyToPartSale($partSale, $partSale->voucher_code, $partSale->voucher_code, (int) $partSale->voucher_discount_amount);
+                $partSale->refresh()->load('details.part');
+            }
+
             if (in_array($newStatus, [PartSale::STATUS_DRAFT, PartSale::STATUS_CANCELLED], true)) {
                 $this->releaseReservedStock($partSale, $newStatus === PartSale::STATUS_CANCELLED
                     ? "Pembatalan Penjualan #{$partSale->sale_number}"
@@ -1058,6 +1265,10 @@ class PartSaleController extends Controller
             }
 
             if ($newStatus === PartSale::STATUS_CANCELLED) {
+                $partSale->update([
+                    'cancellation_reason' => $request->cancellation_reason ?: $partSale->cancellation_reason,
+                    'cancelled_by' => Auth::id(),
+                ]);
                 $this->warrantyRegistrationService->removeByPartSale($partSale->id);
                 // Kuota voucher kembali; aman dipanggil ulang saat batal dua kali.
                 $this->voucherService->clearUsageBySource(PartSale::class, (int) $partSale->id);
@@ -1065,10 +1276,16 @@ class PartSaleController extends Controller
             }
 
             if ($newStatus === PartSale::STATUS_COMPLETED) {
+                // Selesai berarti barang diserahkan; boleh belum lunas,
+                // sisa tetap piutang dan garansi mulai dari sini.
+                $partSale->update(['delivered_at' => $partSale->delivered_at ?: now()]);
                 $this->warrantyRegistrationService->activateForPartSale($partSale->fresh());
             }
 
             DB::commit();
+            if (in_array($newStatus, [PartSale::STATUS_DRAFT, PartSale::STATUS_CANCELLED], true)) {
+                $this->waitingStock()->fulfillQueue($partSale->details()->pluck('part_id')->all(), (int) $partSale->id, true);
+            }
             $this->waitingStock()->notifyReady($readyToNotify ?? []);
             return $this->jsonOrRedirect('part-sales.show', [$partSale->id], 'Status penjualan berhasil diperbarui', $partSale);
         } catch (ValidationException $e) {
@@ -1189,49 +1406,176 @@ class PartSaleController extends Controller
         return $this->jsonOrRedirect('part-sales.create', ['sales_order_id' => $request->sales_order_id]);
     }
 
+    public function returnDetail(Request $request, PartSale $partSale, PartSaleDetail $detail)
+    {
+        if ((int) $detail->part_sale_id !== (int) $partSale->id) {
+            throw ValidationException::withMessages(['error' => 'Detail retur tidak valid untuk transaksi ini.']);
+        }
+        $validated = $request->validate([
+            'quantity' => 'required|integer|min:1',
+            'reason' => 'required|string|max:1000',
+            'idempotency_key' => 'nullable|string|max:100',
+        ], ['reason.required' => 'Alasan retur wajib diisi.']);
+
+        $key = trim((string) ($validated['idempotency_key'] ?? '')) ?: null;
+        if ($key && \App\Models\PartSaleReturn::where('idempotency_key', $key)->exists()) {
+            return $this->jsonOrRedirect(null, [], 'Retur sudah tercatat sebelumnya');
+        }
+
+        DB::transaction(function () use ($partSale, $detail, $validated, $key) {
+            $sale = PartSale::whereKey($partSale->id)->lockForUpdate()->firstOrFail();
+            $lockedDetail = PartSaleDetail::whereKey($detail->id)->lockForUpdate()->firstOrFail();
+            if ($sale->status !== PartSale::STATUS_COMPLETED) {
+                throw ValidationException::withMessages(['error' => 'Retur hanya untuk penjualan selesai yang sudah diserahkan.']);
+            }
+            $returnable = (int) $lockedDetail->quantity - (int) ($lockedDetail->returned_quantity ?? 0);
+            if ((int) $validated['quantity'] > $returnable) {
+                throw ValidationException::withMessages(['quantity' => "Jumlah retur melebihi sisa yang bisa diretur ({$returnable})."]);
+            }
+            $registration = WarrantyRegistration::query()
+                ->where('source_type', PartSale::class)->where('source_id', $sale->id)
+                ->where('source_detail_id', $lockedDetail->id)->lockForUpdate()->first();
+            if ($registration && $returnable - (int) $validated['quantity'] < (int) $registration->claimed_quantity) {
+                throw ValidationException::withMessages(['quantity' => 'Unit yang sudah diklaim garansi tidak bisa diretur.']);
+            }
+            $oldGrandTotal = (int) $sale->grand_total;
+
+            FIFOCostingService::releaseQuantityForSaleDetail(
+                $lockedDetail,
+                (int) $validated['quantity'],
+                "Retur Penjualan #{$sale->sale_number}: {$validated['reason']}",
+                Auth::id()
+            );
+            $lockedDetail->increment('returned_quantity', (int) $validated['quantity']);
+            $lockedDetail->update([
+                'reserved_quantity' => max(0, (int) $lockedDetail->reserved_quantity - (int) $validated['quantity']),
+            ]);
+            // Hitung ulang keranjang tersisa: diskon header, voucher
+            // (gugur bila item syarat diretur), pajak, pembulatan.
+            // Nominal retur = selisih grand total lama dan baru.
+            $sale->refresh();
+            if ($sale->voucher_code) {
+                $this->voucherApplier->applyToPartSale($sale, $sale->voucher_code, $sale->voucher_code, (int) $sale->voucher_discount_amount);
+            } else {
+                $sale->recalculateTotals()->save();
+            }
+            $sale->refresh();
+            $amount = max(0, $oldGrandTotal - (int) $sale->grand_total);
+            \App\Models\PartSaleReturn::create([
+                'part_sale_id' => $sale->id,
+                'part_sale_detail_id' => $lockedDetail->id,
+                'quantity' => (int) $validated['quantity'],
+                'amount' => $amount,
+                'reason' => $validated['reason'],
+                'refund_method' => $sale->payment_method ?: 'cash',
+                'idempotency_key' => $key,
+                'created_by' => Auth::id(),
+            ]);
+            WarrantyRegistration::query()
+                ->where('source_type', PartSale::class)
+                ->where('source_id', $sale->id)
+                ->where('source_detail_id', $lockedDetail->id)
+                ->update(['quantity' => max(0, (int) $lockedDetail->quantity - (int) $lockedDetail->fresh()->returned_quantity)]);
+            $excess = max(0, (int) $sale->fresh()->paid_amount - (int) $sale->fresh()->grand_total);
+            if ($excess > 0) {
+                $this->payments()->reversePartial($sale, $excess, Auth::id(), 'Retur penjualan: ' . $validated['reason']);
+            }
+            $sale->refresh()->applyPaymentSettlementStatus();
+            $sale->save();
+        });
+        // Stok yang bebas dari retur langsung ke antrean tertua.
+        $this->waitingStock()->fulfillQueue([(int) $detail->part_id], null, true);
+
+        return $this->jsonOrRedirect(null, [], 'Retur penjualan berhasil dicatat');
+    }
+
     public function claimWarranty(Request $request, PartSale $partSale, PartSaleDetail $detail)
     {
         if ((int) $detail->part_sale_id !== (int) $partSale->id) {
-            throw ValidationException::withMessages([
-                'error' => ['Detail garansi tidak valid untuk transaksi ini.'],
-            ]);
+            throw ValidationException::withMessages(['error' => ['Detail garansi tidak valid untuk transaksi ini.']]);
         }
-
         $validated = $request->validate([
+            'quantity' => 'nullable|integer|min:1',
             'warranty_claim_notes' => 'nullable|string|max:1000',
         ]);
+        $quantity = (int) ($validated['quantity'] ?? 1);
 
-        if ($partSale->status !== PartSale::STATUS_COMPLETED) {
-            throw ValidationException::withMessages([
-                'error' => ['Garansi baru aktif sesudah penjualan selesai dan barang diserahkan.'],
+        DB::transaction(function () use ($partSale, $detail, $validated, $quantity) {
+            $sale = PartSale::whereKey($partSale->id)->lockForUpdate()->firstOrFail();
+            $lockedDetail = PartSaleDetail::whereKey($detail->id)->lockForUpdate()->firstOrFail();
+            if ($sale->status !== PartSale::STATUS_COMPLETED) {
+                throw ValidationException::withMessages(['error' => ['Garansi baru aktif sesudah penjualan selesai dan barang diserahkan.']]);
+            }
+            if ((int) ($lockedDetail->warranty_period_days ?? 0) <= 0 || empty($lockedDetail->warranty_end_date)) {
+                throw ValidationException::withMessages(['error' => ['Item ini tidak memiliki garansi.']]);
+            }
+            if (now()->startOfDay()->gt(Carbon::parse($lockedDetail->warranty_end_date)->startOfDay())) {
+                throw ValidationException::withMessages(['error' => ['Masa garansi item ini sudah berakhir.']]);
+            }
+            $registration = WarrantyRegistration::query()
+                ->where('source_type', PartSale::class)
+                ->where('source_id', $sale->id)
+                ->where('source_detail_id', $lockedDetail->id)
+                ->lockForUpdate()
+                ->first();
+            $totalUnits = (int) ($registration->quantity ?? max(1, (int) $lockedDetail->quantity - (int) ($lockedDetail->returned_quantity ?? 0)));
+            $claimed = (int) ($registration->claimed_quantity ?? (!empty($lockedDetail->warranty_claimed_at) ? $totalUnits : 0));
+            if ($quantity > max(0, $totalUnits - $claimed)) {
+                throw ValidationException::withMessages(['quantity' => 'Jumlah klaim melebihi unit garansi yang tersisa.']);
+            }
+
+            // Antrean pre-order tertua didahulukan sebelum unit
+            // pengganti garansi mengambil stok yang sama.
+            $this->waitingStock()->fulfillQueue([(int) $lockedDetail->part_id], (int) $sale->id, true);
+            // Unit pengganti mengurangi stok FIFO; stok habis menolak
+            // klaim utuh, bukan mencatat klaim tanpa barang pengganti.
+            $part = Part::whereKey($lockedDetail->part_id)->lockForUpdate()->firstOrFail();
+            FIFOCostingService::consumeStock(
+                $part,
+                $quantity,
+                PartSale::class,
+                (int) $sale->id,
+                "Pengganti garansi Penjualan #{$sale->sale_number}",
+                Auth::id(),
+                $lockedDetail,
+                null,
+                0,
+                'out'
+            );
+
+            $claimed += $quantity;
+            $fullyClaimed = $claimed >= $totalUnits;
+            $lockedDetail->update([
+                'warranty_claimed_at' => $fullyClaimed ? now() : $lockedDetail->warranty_claimed_at,
+                'warranty_claim_notes' => $validated['warranty_claim_notes'] ?? $lockedDetail->warranty_claim_notes,
             ]);
-        }
-
-        if ((int) ($detail->warranty_period_days ?? 0) <= 0 || empty($detail->warranty_end_date)) {
-            throw ValidationException::withMessages([
-                'error' => ['Item ini tidak memiliki garansi.'],
-            ]);
-        }
-
-        if (!empty($detail->warranty_claimed_at)) {
-            throw ValidationException::withMessages([
-                'error' => ['Garansi item ini sudah pernah diklaim.'],
-            ]);
-        }
-
-        $endDate = Carbon::parse($detail->warranty_end_date)->startOfDay();
-        if (now()->startOfDay()->gt($endDate)) {
-            throw ValidationException::withMessages([
-                'error' => ['Masa garansi item ini sudah berakhir.'],
-            ]);
-        }
-
-        $detail->update([
-            'warranty_claimed_at' => now(),
-            'warranty_claim_notes' => $validated['warranty_claim_notes'] ?? null,
-        ]);
-
-        $this->warrantyRegistrationService->markClaimedFromPartSaleDetail($detail, Auth::id());
+            if (!$registration) {
+                $registration = WarrantyRegistration::create([
+                    'source_type' => PartSale::class,
+                    'source_id' => $sale->id,
+                    'source_detail_id' => $lockedDetail->id,
+                    'warrantable_type' => Part::class,
+                    'warrantable_id' => $lockedDetail->part_id,
+                    'warranty_period_days' => (int) $lockedDetail->warranty_period_days,
+                    'customer_id' => $sale->customer_id,
+                    'quantity' => $totalUnits,
+                    'claimed_quantity' => 0,
+                    'status' => 'active',
+                    'warranty_start_date' => $lockedDetail->warranty_start_date,
+                    'warranty_end_date' => $lockedDetail->warranty_end_date,
+                ]);
+            }
+            if ($registration) {
+                $registration->update([
+                    'quantity' => $totalUnits,
+                    'claimed_quantity' => $claimed,
+                    'status' => $fullyClaimed ? 'claimed' : 'active',
+                    'claimed_at' => $fullyClaimed ? now() : $registration->claimed_at,
+                    'claimed_by' => Auth::id(),
+                    'claim_notes' => $validated['warranty_claim_notes'] ?? $registration->claim_notes,
+                ]);
+            }
+        });
 
         return $this->jsonOrRedirect(null, [], 'Klaim garansi berhasil dicatat');
     }

@@ -283,6 +283,7 @@ class PartHppWarrantyTest extends TestCase
         $this->assertNull($detail->fresh()->warranty_claimed_at);
 
         $this->user->givePermissionTo('part-sales-warranty-claim');
+        $this->part->update(['stock' => 1]);
         $this->actingAs($this->user)->postJson($url, ['warranty_claim_notes' => 'Klaim dummy'])
             ->assertSuccessful();
         $this->assertNotNull($detail->fresh()->warranty_claimed_at);

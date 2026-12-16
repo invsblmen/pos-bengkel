@@ -142,8 +142,11 @@ export default function PartTransactionForm({
         paid_amount: transaction?.paid_amount || 0,
         applied_amount: transaction?.paid_amount || 0,
         payment_meta: transaction?.payment_meta || {},
+        change_denominations: transaction?.payment_meta?.change_breakdown || [],
         transfer_destination: transaction?.transfer_destination || '',
         status: transaction?.status || (isSale ? 'confirmed' : 'pending'),
+        idempotency_key: transaction?.idempotency_key || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `trx-${Date.now()}-${Math.random().toString(16).slice(2)}`),
+        ...(isSale ? {} : { due_date: extractDateFromISO(transaction?.due_date) || '' }),
         ...(salesOrder ? { part_sales_order_id: salesOrder.id } : {}),
     });
     const { data, setData, processing, errors, isDirty } = form;
@@ -296,7 +299,9 @@ export default function PartTransactionForm({
             paid_amount: Number(paymentData.paid_amount || 0),
             applied_amount: Number(paymentData.applied_amount ?? paymentData.paid_amount ?? 0),
             transfer_destination: paymentData.transfer_destination || '',
-            idempotency_key: paymentData.idempotency_key || current.idempotency_key,
+            change_denominations: paymentData.change_denominations || paymentData.payment_meta?.change_breakdown || [],
+            // Kunci form stabil: modal pembayaran tidak menggantinya.
+            idempotency_key: current.idempotency_key || paymentData.idempotency_key,
             payment_meta: {
                 ...(paymentData.payment_meta || {}),
                 payment_received_at: new Date().toISOString(),
@@ -454,6 +459,8 @@ export default function PartTransactionForm({
                                     className={inputClass}
                                 />
                                 {data.expected_delivery_date && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{toDisplayDateShort(data.expected_delivery_date)}</p>}
+                                <label className={`${labelClass} mt-3`} htmlFor="due-date">Jatuh Tempo Utang (opsional)</label>
+                                <input id="due-date" type="date" lang="id-ID" value={data.due_date || ''} onChange={(event) => setData('due_date', event.target.value)} className={inputClass} />
                                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Penerimaan barang dan penambahan stok dilakukan dari detail pembelian.</p>
                             </div>
                         )}
@@ -478,7 +485,7 @@ export default function PartTransactionForm({
                             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_96px_150px]">
                                 <PartSearchPicker
                                     selectedPart={selectedPart}
-                                    context={isSale ? null : 'purchase'}
+                                    context={isSale ? 'sale' : 'purchase'}
                                     onSelect={(part) => {
                                         setSelectedPart(part);
                                         setItemPrice(part ? partPrice(part) : '');

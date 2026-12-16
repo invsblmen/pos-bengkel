@@ -35,6 +35,7 @@ class CatalogSearchController extends Controller
         $codeLike = '%' . $this->escapeLike($code) . '%';
 
         $query = Part::query()
+            ->when(($validated['context'] ?? null) === 'sale', fn ($q) => $q->where('status', 'active'))
             ->with(['category:id,name', 'categories:id,name', 'aliases:id,part_id,alias', 'supplier', 'suppliers'])
             ->withCount('vehicleTypes')
             ->when($vehicleTypeId, fn ($query) => $query->withCount([
@@ -261,7 +262,7 @@ class CatalogSearchController extends Controller
             'vehicle_type_id' => 'nullable|integer|exists:vehicle_types,id',
             'compatible_only' => 'nullable|boolean',
             'limit' => 'nullable|integer|min:1|max:20',
-            'context' => 'nullable|in:purchase',
+            'context' => 'nullable|in:purchase,sale',
         ]);
     }
 

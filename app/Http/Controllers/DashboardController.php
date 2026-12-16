@@ -17,8 +17,9 @@ class DashboardController extends Controller
 {
     use FinancialReportDefinitions;
 
-    public function index()
+    public function index(\Illuminate\Http\Request $request)
     {
+        $managerial = $request->user() && ($request->user()->can('reports-access') || $request->user()->isSuperAdmin());
         $today = $this->jakartaToday();
         $tomorrow = $today->copy()->addDay();
         $trendStart = $today->copy()->subDays(13);
@@ -241,14 +242,15 @@ class DashboardController extends Controller
                 'tunaiDiterimaHariIni' => $penerimaanHariIni['cash_received'] ?? null,
                 'pembayaranSupplierHariIni' => $penerimaanHariIni['pembayaran_supplier'] ?? null,
                 'penerimaanLamaTakTerperinci' => $penerimaanLama['total_masuk'],
-                'saldoLaciFisik' => $this->saldoLaciFisik(),
+                'saldoLaciFisik' => $managerial ? $this->saldoLaciFisik() : null,
+                'canViewManagerial' => $managerial,
                 'outstandingAmount' => $tertunggak['total'],
                 'outstandingCount' => $tertunggak['count'],
                 'tertunggak' => $tertunggak,
                 'uangMuka' => $uangMuka,
                 'uangMukaAmount' => $uangMuka['total'],
-                'utangSupplier' => $utangSupplier,
-                'utangSupplierAmount' => $utangSupplier['total'],
+                'utangSupplier' => $managerial ? $utangSupplier : null,
+                'utangSupplierAmount' => $managerial ? $utangSupplier['total'] : null,
                 'definisiKeuangan' => $this->definisiKeuangan(),
                 'activeMechanics' => Mechanic::where('status', 'active')->count(),
                 'totalMechanics' => Mechanic::count(),

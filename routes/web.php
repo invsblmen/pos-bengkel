@@ -308,6 +308,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // Part Purchases
     Route::get('/part-purchases', [PartPurchaseController::class, 'index'])->middleware('permission:part-purchases-access')->name('part-purchases.index');
+    Route::get('/part-purchases/export', [PartPurchaseController::class, 'export'])->middleware('permission:part-purchases-access')->name('part-purchases.export');
     Route::get('/part-purchases/create', [PartPurchaseController::class, 'create'])->middleware('permission:part-purchases-create')->name('part-purchases.create');
     Route::post('/part-purchases', [PartPurchaseController::class, 'store'])->middleware('permission:part-purchases-create')->name('part-purchases.store');
     Route::get('/part-purchases/{id}', [PartPurchaseController::class, 'show'])->middleware('permission:part-purchases-access')->name('part-purchases.show');
@@ -330,6 +331,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // Part Sales (Direct Sales & Invoices)
     Route::get('/part-sales', [PartSaleController::class, 'index'])->middleware('permission:part-sales-access')->name('part-sales.index');
+    Route::get('/part-sales/export', [PartSaleController::class, 'export'])->middleware('permission:part-sales-access')->name('part-sales.export');
     Route::get('/part-sales/create', [PartSaleController::class, 'create'])->middleware('permission:part-sales-create')->name('part-sales.create');
     Route::post('/part-sales', [PartSaleController::class, 'store'])->middleware('permission:part-sales-create')->name('part-sales.store');
     Route::get('/part-sales/warranties', [PartSaleController::class, 'warranties'])->middleware('permission:part-sales-access')->name('part-sales.warranties.index');
@@ -342,6 +344,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/part-sales/{partSale}/update-payment', [PartSaleController::class, 'updatePayment'])->middleware('permission:part-sales-edit')->name('part-sales.update-payment');
     Route::post('/part-sales/{partSale}/update-status', [PartSaleController::class, 'updateStatus'])->middleware('permission:part-sales-edit')->name('part-sales.update-status');
     Route::post('/part-sales/{id}/whatsapp/notify-ready', [PartSaleController::class, 'sendWhatsAppReadyNotification'])->middleware('permission:part-sales-edit')->name('part-sales.whatsapp.notify-ready');
+    Route::post('/part-sales/{partSale}/details/{detail}/return', [PartSaleController::class, 'returnDetail'])->middleware('permission:part-sales-edit')->name('part-sales.details.return');
     Route::post('/part-sales/{partSale}/details/{detail}/claim-warranty', [PartSaleController::class, 'claimWarranty'])->middleware('permission:part-sales-warranty-claim')->name('part-sales.details.claim-warranty');
     Route::post('/part-sales/create-from-order', [PartSaleController::class, 'createFromOrder'])->middleware('permission:part-sales-create')->name('part-sales.create-from-order');
 

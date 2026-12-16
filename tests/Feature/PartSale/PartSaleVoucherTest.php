@@ -277,6 +277,6 @@ class PartSaleVoucherTest extends TestCase
         $this->assertSame(5000, (int) $sale->voucher_discount_amount);
         $this->assertSame(95000, (int) $sale->grand_total);
         $this->assertSame(0, (int) $voucherOld->fresh()->quota_used);
-        $this->assertSame(1, (int) $voucherNew->fresh()->quota_used);
+        $this->assertSame(0, (int) $voucherNew->fresh()->quota_used);
     }
 }

@@ -373,8 +373,10 @@ class PartSalesProfitReportController extends Controller
     {
         $quantity = $this->quantityColumn();
 
-        return 'COALESCE(NULLIF(part_sale_details.final_amount, 0), '
-            . "COALESCE(part_sale_details.selling_price, 0) * COALESCE(part_sale_details.{$quantity}, 0), 0)";
+        $net = "(CASE WHEN COALESCE(part_sale_details.{$quantity}, 0) > COALESCE(part_sale_details.returned_quantity, 0) THEN COALESCE(part_sale_details.{$quantity}, 0) - COALESCE(part_sale_details.returned_quantity, 0) ELSE 0 END)";
+        return "(COALESCE(NULLIF(part_sale_details.final_amount, 0), "
+            . "COALESCE(part_sale_details.selling_price, 0) * COALESCE(part_sale_details.{$quantity}, 0), 0)"
+            . " * 1.0 * {$net} / (CASE WHEN COALESCE(part_sale_details.{$quantity}, 0) > 1 THEN COALESCE(part_sale_details.{$quantity}, 0) ELSE 1 END))";
     }
 
     private function saleMetricsQuery()
@@ -387,8 +389,8 @@ class PartSalesProfitReportController extends Controller
             ->select('part_sale_details.part_sale_id')
             ->selectRaw("SUM({$gross}) as gross_all")
             ->selectRaw("SUM(CASE WHEN {$known} THEN {$gross} ELSE 0 END) as gross_known")
-            ->selectRaw("SUM(CASE WHEN {$known} THEN COALESCE(part_sale_details.cost_price, 0) * COALESCE(part_sale_details.{$quantity}, 0) ELSE 0 END) as cost_known")
-            ->selectRaw("SUM(CASE WHEN {$known} THEN COALESCE(part_sale_details.{$quantity}, 0) ELSE 0 END) as quantity_known")
+            ->selectRaw("SUM(CASE WHEN {$known} THEN COALESCE(part_sale_details.cost_price, 0) * (CASE WHEN COALESCE(part_sale_details.{$quantity}, 0) > COALESCE(part_sale_details.returned_quantity, 0) THEN COALESCE(part_sale_details.{$quantity}, 0) - COALESCE(part_sale_details.returned_quantity, 0) ELSE 0 END) ELSE 0 END) as cost_known")
+            ->selectRaw("SUM(CASE WHEN {$known} THEN (CASE WHEN COALESCE(part_sale_details.{$quantity}, 0) > COALESCE(part_sale_details.returned_quantity, 0) THEN COALESCE(part_sale_details.{$quantity}, 0) - COALESCE(part_sale_details.returned_quantity, 0) ELSE 0 END) ELSE 0 END) as quantity_known")
             ->selectRaw("SUM(CASE WHEN {$known} THEN 0 ELSE 1 END) as unknown_details")
             ->groupBy('part_sale_details.part_sale_id');
     }
@@ -446,7 +448,7 @@ class PartSalesProfitReportController extends Controller
     {
         $quantity = $this->quantityColumn();
         $lineRevenue = $this->lineRevenueExpression();
-        $lineCost = "COALESCE(part_sale_details.cost_price, 0) * COALESCE(part_sale_details.{$quantity}, 0)";
+        $lineCost = "COALESCE(part_sale_details.cost_price, 0) * (CASE WHEN COALESCE(part_sale_details.{$quantity}, 0) > COALESCE(part_sale_details.returned_quantity, 0) THEN COALESCE(part_sale_details.{$quantity}, 0) - COALESCE(part_sale_details.returned_quantity, 0) ELSE 0 END)";
 
         return DB::table('part_sale_details')
             ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id')

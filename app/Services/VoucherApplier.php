@@ -21,7 +21,7 @@ class VoucherApplier
 
     private function applyLocked(PartSale $sale, ?string $voucherCode, ?string $preserveVoucherCode = null, ?int $preserveDiscountAmount = null): void
     {
-        $sale->loadMissing('details.part.category');
+        $sale->load('details.part.category');
 
         $partIds = [];
         $partCategoryIds = [];
@@ -38,7 +38,9 @@ class VoucherApplier
         $subtotal = 0;
         $items = [];
         foreach ($sale->details as $detail) {
-            $amount = max(0, (int) ($detail->final_amount ?? $detail->subtotal ?? 0));
+            $qty = max(1, (int) $detail->quantity);
+            $net = max(0, $qty - (int) ($detail->returned_quantity ?? 0));
+            $amount = (int) round(max(0, (int) ($detail->final_amount ?? $detail->subtotal ?? 0)) * $net / $qty);
             $subtotal += $amount;
             $items[] = [
                 'amount' => $amount,
@@ -68,7 +70,9 @@ class VoucherApplier
         $voucherDiscountAmount = (int) ($voucherResult['discount_amount'] ?? 0);
         $keptCode = $voucher?->code ?? ($voucherResult['preserved_code'] ?? null);
 
-        if (!$keptCode) {
+        // Draf menyimpan kode/nominal pratinjau tanpa mengonsumsi
+        // kuota; kuota terkunci saat keluar dari draf.
+        if (!$keptCode || $sale->status === PartSale::STATUS_DRAFT) {
             $this->voucherService->clearUsageBySource(PartSale::class, (int) $sale->id);
         }
 
@@ -80,7 +84,7 @@ class VoucherApplier
 
         $sale->recalculateTotals()->save();
 
-        if ($voucher) {
+        if ($voucher && $sale->status !== PartSale::STATUS_DRAFT) {
             $this->voucherService->markUsed(
                 $voucher,
                 PartSale::class,

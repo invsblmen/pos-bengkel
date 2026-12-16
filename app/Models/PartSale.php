@@ -68,6 +68,11 @@ class PartSale extends Model
         'ready_notified_at',
         'notes',
         'created_by',
+        'idempotency_key',
+        'delivered_at',
+        'price_audit',
+        'cancellation_reason',
+        'cancelled_by',
     ];
 
     protected $casts = [
@@ -88,6 +93,8 @@ class PartSale extends Model
         'remaining_amount' => 'integer',
         'payment_status' => 'string',
         'ready_notified_at' => 'datetime',
+        'delivered_at' => 'datetime',
+        'price_audit' => 'array',
     ];
 
     // Relationships
@@ -131,12 +138,26 @@ class PartSale extends Model
         return $this->morphMany(PaymentRecord::class, 'payable');
     }
 
+    public function cancelledBy()
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    public function returns()
+    {
+        return $this->hasMany(PartSaleReturn::class)->latest();
+    }
+
     // Methods
     public function recalculateTotals()
     {
         // Calculate subtotal from details (use final_amount which includes item discounts)
+        // Subtotal bersih sesudah retur: nilai baris proporsional qty
+        // yang tidak diretur, agar header selalu menjumlah.
         $subtotal = $this->details()->get()->sum(function($detail) {
-            return $detail->final_amount ?? $detail->subtotal;
+            $qty = max(1, (int) $detail->quantity);
+            $net = max(0, $qty - (int) ($detail->returned_quantity ?? 0));
+            return (int) round(($detail->final_amount ?? $detail->subtotal ?? 0) * $net / $qty);
         });
 
         $this->subtotal = $subtotal;
@@ -171,14 +192,6 @@ class PartSale extends Model
 
     public static function generateSaleNumber()
     {
-        $prefix = 'SAL';
-        $date = now()->format('Ymd');
-        $lastSale = static::whereDate('created_at', now()->toDateString())
-            ->latest('id')
-            ->first();
-
-        $number = $lastSale ? (intval(substr($lastSale->sale_number, -4)) + 1) : 1;
-
-        return $prefix . $date . str_pad($number, 4, '0', STR_PAD_LEFT);
+        return app(\App\Services\TransactionNumberService::class)->next('part-sale', 'SAL');
     }
 }

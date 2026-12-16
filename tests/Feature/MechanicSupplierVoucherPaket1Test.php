@@ -354,7 +354,7 @@ class MechanicSupplierVoucherPaket1Test extends TestCase
             'voucher_code' => 'NONAKTIF1',
         ]))->assertSuccessful();
         $sale = PartSale::firstOrFail();
-        $this->assertSame(1, (int) $voucher->fresh()->quota_used);
+        $this->assertSame(0, (int) $voucher->fresh()->quota_used);
 
         $voucher->update(['is_active' => false]);
 
@@ -374,12 +374,12 @@ class MechanicSupplierVoucherPaket1Test extends TestCase
             'voucher_code' => 'NONAKTIF1',
         ]))->assertUnprocessable()->assertJsonValidationErrors('voucher_code');
 
-        // Edit draf lama mempertahankan voucher yang sama tetap bisa dan
-        // kuotanya tetap terpotong satu, bukan dua.
+        // Edit draf lama mempertahankan voucher yang sama tetap bisa;
+        // kuota draf belum terpotong sampai keluar dari draf.
         $this->putJson(route('part-sales.update', $sale->id), $this->salePayload($part, [
             'voucher_code' => 'NONAKTIF1',
         ]))->assertSuccessful();
-        $this->assertSame(1, (int) $voucher->fresh()->quota_used);
+        $this->assertSame(0, (int) $voucher->fresh()->quota_used);
         $this->assertSame('NONAKTIF1', $sale->fresh()->voucher_code);
     }
 

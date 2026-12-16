@@ -95,7 +95,7 @@ export function QueueCards({ items, activeKey, onSelect }) {
     return (
         <section aria-label="Antrean yang perlu tindakan">
             <h2 className="mb-2 text-sm font-semibold text-slate-900 dark:text-slate-50">Perlu Tindakan</h2>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className={`grid gap-3 ${items.length > 3 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
                 {items.map((item) => (
                     <button
                         key={item.key}
@@ -106,7 +106,7 @@ export function QueueCards({ items, activeKey, onSelect }) {
                     >
                         <span className="flex items-center justify-between gap-3">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{item.label}</span>
-                            <span className={`inline-flex min-w-7 items-center justify-center rounded-md border px-2 py-0.5 text-sm font-semibold tabular-nums ${toneClasses[item.tone] || toneClasses.slate}`}>{item.count}</span>
+                            <span className={`inline-flex min-w-7 items-center justify-center rounded-md border px-2 py-0.5 text-sm font-semibold tabular-nums ${Number(item.count) > 0 ? (toneClasses[item.tone] || toneClasses.slate) : toneClasses.slate}`}>{item.count}</span>
                         </span>
                         <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{item.hint}</span>
                         {item.amount !== undefined && (
@@ -120,7 +120,7 @@ export function QueueCards({ items, activeKey, onSelect }) {
 }
 
 export function StatusBadge({ label, tone = 'slate' }) {
-    return <span className={`inline-flex items-center whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-semibold ${toneClasses[tone] || toneClasses.slate}`}>{label}</span>;
+    return <span title={label} className={`inline-block max-w-full truncate align-middle whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-semibold ${toneClasses[tone] || toneClasses.slate}`}>{label}</span>;
 }
 
 export function PaymentBadge({ status }) {

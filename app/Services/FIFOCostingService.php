@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Part;
 use App\Models\PartPurchaseDetail;
+use App\Models\PartSale;
 use App\Models\PartSaleDetail;
 use App\Models\PartStockMovement;
 use App\Models\ServiceOrderDetail;
@@ -29,7 +30,11 @@ class FIFOCostingService
         $query = PartPurchaseDetail::query()
             ->join('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
             ->where('part_purchase_details.part_id', $partId)
-            ->where('part_purchases.status', 'received')
+            ->where('part_purchases.status', '!=', 'cancelled')
+            ->where(function ($q) {
+                $q->where('part_purchases.status', 'received')
+                    ->orWhere('part_purchase_details.received_quantity', '>', 0);
+            })
             ->select('part_purchase_details.*')
             ->addSelect([
                 'part_purchases.total_amount as header_total_amount',
@@ -37,7 +42,7 @@ class FIFOCostingService
                 'part_purchases.tax_amount as header_tax_amount',
             ])
             ->selectRaw(
-                'part_purchase_details.quantity'
+                '(CASE WHEN part_purchases.status = \'received\' THEN part_purchase_details.quantity ELSE COALESCE(part_purchase_details.received_quantity, 0) END)'
                 . " - COALESCE((SELECT SUM(qty) FROM part_stock_movements"
                 . " WHERE part_purchase_detail_id = part_purchase_details.id"
                 . " AND type IN ('out', 'adjustment_out')), 0)"
@@ -253,6 +258,68 @@ class FIFOCostingService
                 'notes' => "FIFO allocation from purchase detail #{$allocation['purchase_detail_id']}",
             ]);
         }
+    }
+
+    /** Kembalikan sebagian qty detail penjualan ke batch asalnya. */
+    public static function releaseQuantityForSaleDetail(PartSaleDetail $detail, int $quantity, string $notes, ?int $createdBy = null): void
+    {
+        DB::transaction(function () use ($detail, $quantity, $notes, $createdBy) {
+            $remaining = $quantity;
+            $movements = PartStockMovement::query()
+                ->where('part_sale_detail_id', $detail->id)
+                ->where('type', 'out')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+            foreach ($movements as $movement) {
+                if ($remaining <= 0) break;
+                $already = (int) PartStockMovement::query()
+                    ->where('part_sale_detail_id', $detail->id)
+                    ->where('type', 'in')
+                    ->where('part_purchase_detail_id', $movement->part_purchase_detail_id)
+                    ->sum('qty');
+                $available = max(0, (int) $movement->qty - $already);
+                $qty = min($available, $remaining);
+                if ($qty <= 0) continue;
+                $part = Part::whereKey($movement->part_id)->lockForUpdate()->firstOrFail();
+                $before = (int) $part->stock;
+                $part->update(['stock' => $before + $qty]);
+                PartStockMovement::create([
+                    'part_id' => $part->id,
+                    'part_purchase_detail_id' => $movement->part_purchase_detail_id,
+                    'part_sale_detail_id' => $detail->id,
+                    'reference_type' => PartSale::class,
+                    'reference_id' => $detail->part_sale_id,
+                    'type' => 'in',
+                    'qty' => $qty,
+                    'before_stock' => $before,
+                    'after_stock' => $before + $qty,
+                    'unit_price' => $movement->unit_price,
+                    'notes' => $notes,
+                    'created_by' => $createdBy,
+                ]);
+                $remaining -= $qty;
+            }
+            if ($remaining > 0) {
+                // Stok legacy tanpa movement keluar tetap kembali fisik.
+                $part = Part::whereKey($detail->part_id)->lockForUpdate()->firstOrFail();
+                $before = (int) $part->stock;
+                $part->update(['stock' => $before + $remaining]);
+                PartStockMovement::create([
+                    'part_id' => $part->id,
+                    'part_sale_detail_id' => $detail->id,
+                    'reference_type' => PartSale::class,
+                    'reference_id' => $detail->part_sale_id,
+                    'type' => 'in',
+                    'qty' => $remaining,
+                    'before_stock' => $before,
+                    'after_stock' => $before + $remaining,
+                    'unit_price' => $detail->unit_price,
+                    'notes' => $notes,
+                    'created_by' => $createdBy,
+                ]);
+            }
+        });
     }
 
     public static function releaseStockForReference(

@@ -11,6 +11,7 @@ class PartPurchaseDetail extends Model
         'part_purchase_id',
         'part_id',
         'quantity',
+        'received_quantity',
         'unit_price',
         'subtotal',
         'discount_type',
@@ -30,6 +31,7 @@ class PartPurchaseDetail extends Model
 
     protected $casts = [
         'quantity' => 'integer',
+        'received_quantity' => 'integer',
         'unit_price' => 'integer',
         'subtotal' => 'integer',
         'discount_value' => 'float',
@@ -169,7 +171,12 @@ class PartPurchaseDetail extends Model
             })
             ->sum('qty');
 
-        return max(0, (int) $this->quantity - (int) $outbound + (int) $returned);
+        $received = (int) ($this->received_quantity ?? 0);
+        if ($received === 0 && $this->partPurchase()->value('status') === 'received') {
+            $received = (int) $this->quantity;
+        }
+
+        return max(0, $received - (int) $outbound + (int) $returned);
     }
 
     /**

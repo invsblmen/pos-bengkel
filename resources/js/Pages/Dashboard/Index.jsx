@@ -423,12 +423,12 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
         {
             title: "Laci & Kewajiban",
             rows: [
-                {
+                ...(canSeeManagerial ? [{
                     label: "Saldo Laci Fisik",
                     hint: "Uang tunai di laci dari jumlah tiap pecahan",
                     value: financeValue("saldoLaciFisik", "drawerBalance", "cashDrawerBalance"),
                     href: can("cash-management-access") ? route("cash-management.index") : undefined,
-                },
+                }] : []),
                 {
                     label: "Tertunggak",
                     hint: `${formatNumber(workshop.outstandingCount)} order siap/selesai belum lunas, di luar uang muka`,
@@ -440,11 +440,11 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                     hint: "DP tercatat terpisah dari pendapatan",
                     value: financeValue("uangMukaAmount", "downPayments", "down_payment"),
                 },
-                {
+                ...(canSeeManagerial ? [{
                     label: "Utang Supplier",
-                    hint: "Pembelian belum lunas ke supplier",
+                    hint: "Barang diterima yang belum lunas ke supplier",
                     value: financeValue("utangSupplierAmount", "supplierDebt", "supplier_debt"),
-                },
+                }] : []),
             ],
         },
     ];

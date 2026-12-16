@@ -62,9 +62,11 @@ trait FinancialReportDefinitions
 
     private function partSaleDeliveredAtExpression(string $table = 'part_sales'): string
     {
-        // Belum ada kolom waktu serah terima; sale_date adalah tanggal
-        // penjualan tercatat, created_at cadangan data lama.
-        return "COALESCE({$table}.sale_date, {$table}.created_at)";
+        // Selesai berarti diserahkan. Data lama tanpa delivered_at
+        // memakai sale_date, lalu created_at sebagai cadangan terakhir.
+        return Schema::hasColumn('part_sales', 'delivered_at')
+            ? "COALESCE({$table}.delivered_at, {$table}.sale_date, {$table}.created_at)"
+            : "COALESCE({$table}.sale_date, {$table}.created_at)";
     }
 
     private function paymentRecordsAvailable(): bool
@@ -258,7 +260,14 @@ trait FinancialReportDefinitions
      */
     private function utangSupplierSummary(): array
     {
-        return $this->remainingSummary('part_purchases', 'total_amount', ['received'], false);
+        $debt = \App\Models\PartPurchase::supplierDebtExpression();
+        $row = DB::table('part_purchases')
+            ->where('status', '!=', 'cancelled')
+            ->whereRaw("{$debt} > 0")
+            ->selectRaw("COALESCE(SUM({$debt}), 0) as total, COUNT(*) as cnt")
+            ->first();
+
+        return ['total' => (int) round((float) ($row->total ?? 0)), 'count' => (int) ($row->cnt ?? 0)];
     }
 
     /** @return array{total:int, count:int} */

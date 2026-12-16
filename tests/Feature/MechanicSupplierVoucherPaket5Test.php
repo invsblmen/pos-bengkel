@@ -366,20 +366,18 @@ class MechanicSupplierVoucherPaket5Test extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard/Suppliers/Show')
                 ->where('can_view_managerial', true)
-                ->where('debt_total', 550000)
-                ->has('debts', 2)
-                ->where('debts.0.purchase_number', 'PP-P5-UTANG-2')
-                ->where('debts.0.remaining_amount', 250000)
+                ->where('debt_total', 300000)
+                ->has('debts', 1)
+                ->where('debts.0.purchase_number', 'PP-P5-UTANG-1')
+                ->where('debts.0.remaining_amount', 300000)
                 ->where('debts.0.due_date', null)
-                ->where('debts.1.purchase_number', 'PP-P5-UTANG-1')
-                ->where('debts.1.remaining_amount', 300000)
             );
 
         // Total detail sama dengan kolom utang daftar manajerial.
         $this->actingAs($this->manager)->get(route('suppliers.index', ['q' => 'Detail Utang']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('suppliers.data.0.debt_amount', 550000)
+                ->where('suppliers.data.0.debt_amount', 300000)
             );
     }
 

@@ -53,6 +53,7 @@ export default function PaymentReceiptModal({
     const [transferDestination, setTransferDestination] = useState('');
     const [nonCashAmount, setNonCashAmount] = useState(0);
     const [cashQuantities, setCashQuantities] = useState({});
+    const [changeQuantities, setChangeQuantities] = useState({});
     const [cashSuggestion, setCashSuggestion] = useState(null);
     const [suggestionAccepted, setSuggestionAccepted] = useState(false);
     const [manualRoundingEnabled, setManualRoundingEnabled] = useState(false);
@@ -80,11 +81,15 @@ export default function PaymentReceiptModal({
 
         const meta = initialPayment.payment_meta || {};
         const breakdown = Array.isArray(meta.cash_breakdown) ? meta.cash_breakdown : [];
+        const changeBreakdown = Array.isArray(meta.change_breakdown) ? meta.change_breakdown : [];
         const nextQuantities = {};
+        const nextChangeQuantities = {};
 
         denominationList.forEach((denomination) => {
             const match = breakdown.find((item) => Number(item.denomination_id) === Number(denomination.id));
             nextQuantities[denomination.id] = Number(match?.quantity || 0);
+            const changeMatch = changeBreakdown.find((item) => Number(item.denomination_id) === Number(denomination.id));
+            nextChangeQuantities[denomination.id] = Number(changeMatch?.quantity || 0);
         });
 
         setPaymentMethod(initialPayment.payment_method || 'cash');
@@ -93,6 +98,7 @@ export default function PaymentReceiptModal({
         // kasir mengisi nominal yang benar-benar diterima/dibayarkan.
         setNonCashAmount(Number(meta.non_cash_amount ?? initialPayment.non_cash_amount ?? 0));
         setCashQuantities(nextQuantities);
+        setChangeQuantities(nextChangeQuantities);
         setCashSuggestion(isPay ? null : (meta.cash_change_suggestion || null));
         setSuggestionAccepted(isPay ? false : Boolean(meta.cash_change_suggestion_accepted));
         setManualRoundingEnabled(Boolean(meta.manual_rounding_enabled));
@@ -125,6 +131,18 @@ export default function PaymentReceiptModal({
     const cashReceivedTotal = useMemo(() => {
         return cashBreakdown.reduce((total, row) => total + row.value * row.quantity, 0);
     }, [cashBreakdown]);
+
+    const changeBreakdown = useMemo(() => denominationList
+        .map((denomination) => ({
+            denomination_id: denomination.id,
+            value: Number(denomination.value || 0),
+            quantity: toInt(changeQuantities[denomination.id]),
+        }))
+        .filter((row) => row.quantity > 0), [changeQuantities, denominationList]);
+    const changeClaimTotal = useMemo(
+        () => changeBreakdown.reduce((total, row) => total + row.value * row.quantity, 0),
+        [changeBreakdown],
+    );
 
     const cashDueAmount = useMemo(() => {
         if (paymentMethod === 'cash') {
@@ -173,6 +191,14 @@ export default function PaymentReceiptModal({
         setSuggestionAccepted(false);
         setFormError('');
         setCashQuantities((previous) => ({
+            ...previous,
+            [denominationId]: Math.max(0, toInt(value)),
+        }));
+    };
+
+    const setChangeQuantity = (denominationId, value) => {
+        setFormError('');
+        setChangeQuantities((previous) => ({
             ...previous,
             [denominationId]: Math.max(0, toInt(value)),
         }));
@@ -303,6 +329,11 @@ export default function PaymentReceiptModal({
             return;
         }
 
+        if (isPay && cashChangeAmount > 0 && changeClaimTotal !== cashChangeAmount) {
+            fail(`Isi pecahan kembalian fisik dari supplier sampai pas ${formatCurrency(cashChangeAmount)}. Sekarang terisi ${formatCurrency(changeClaimTotal)}.`);
+            return;
+        }
+
         if (totalPaidAmount <= 0) {
             fail('Belum ada nominal pembayaran yang bisa disimpan.');
             return;
@@ -317,6 +348,7 @@ export default function PaymentReceiptModal({
                 cash_received_total: cashReceivedTotal,
                 cash_change_amount: cashChangeAmount,
                 cash_breakdown: cashBreakdown,
+                change_breakdown: isPay ? changeBreakdown : [],
             });
         }
         if (paymentMethod !== 'cash') {
@@ -334,6 +366,7 @@ export default function PaymentReceiptModal({
             non_cash_amount: nonCashApplied,
             idempotency_key: idempotencyKeyRef.current,
             payment_records: paymentRecords,
+            change_denominations: isPay ? changeBreakdown : [],
             payment_meta: {
                 payment_method: paymentMethod,
                 idempotency_key: idempotencyKeyRef.current,
@@ -342,6 +375,7 @@ export default function PaymentReceiptModal({
                 cash_received_total: cashReceivedTotal,
                 cash_due_amount: cashDueAmount,
                 cash_change_amount: cashChangeAmount,
+                change_breakdown: isPay ? changeBreakdown : [],
                 cash_change_suggestion: cashSuggestion,
                 cash_change_suggestion_accepted: suggestionAccepted,
                 manual_rounding_enabled: manualRoundingEnabled,
@@ -666,6 +700,39 @@ export default function PaymentReceiptModal({
 
                                     {cashNote && !cashSuggestion && (
                                         <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400" aria-live="polite">{cashNote}</p>
+                                    )}
+
+
+                                    {isPay && cashChangeAmount > 0 && (
+                                        <div className="mt-4 rounded-xl border border-warning-300 bg-warning-50 p-4 dark:border-warning-900/60 dark:bg-warning-950/20">
+                                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                                <div>
+                                                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Pecahan Kembalian dari Supplier</p>
+                                                    <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
+                                                        Catat lembar fisik yang benar-benar kembali ke laci. Total harus pas {formatCurrency(cashChangeAmount)}; sekarang {formatCurrency(changeClaimTotal)}.
+                                                    </p>
+                                                </div>
+                                                <span className={`rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums ${changeClaimTotal === cashChangeAmount ? 'bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300' : 'bg-white text-warning-800 dark:bg-slate-900 dark:text-warning-300'}`}>
+                                                    {changeClaimTotal === cashChangeAmount ? 'Pas' : `Selisih ${formatCurrency(Math.abs(cashChangeAmount - changeClaimTotal))}`}
+                                                </span>
+                                            </div>
+                                            <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                                                {denominationList.map((denomination) => (
+                                                    <label key={`change-${denomination.id}`} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-sm dark:bg-slate-900">
+                                                        <span className="text-sm font-medium tabular-nums text-slate-700 dark:text-slate-200">{formatCurrency(denomination.value)}</span>
+                                                        <input
+                                                            type="number"
+                                                            min="0"
+                                                            value={toInt(changeQuantities[denomination.id]) || ''}
+                                                            placeholder="0"
+                                                            onChange={(event) => setChangeQuantity(denomination.id, event.target.value)}
+                                                            aria-label={`Kembalian supplier ${formatCurrency(denomination.value)}`}
+                                                            className="h-10 w-20 rounded-lg border border-slate-300 bg-white px-2 text-center font-semibold tabular-nums text-slate-900 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                        />
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        </div>
                                     )}
 
                                     {cashSuggestion && !isPay && (

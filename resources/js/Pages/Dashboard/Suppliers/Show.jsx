@@ -48,7 +48,7 @@ export default function Show({ supplier, supplied_parts_count = 0, can_view_mana
                     ...(can_view_managerial ? [{
                         title: 'Utang Belum Lunas',
                         value: debt_total,
-                        subtitle: debts.length ? `${debts.length} pembelian belum lunas` : 'Tidak ada utang terbuka',
+                        subtitle: debts.length ? `${debts.length} utang dari barang diterima belum lunas` : 'Tidak ada utang terbuka',
                         tone: debt_total > 0 ? 'warning' : 'success',
                         format: 'currency',
                     }] : []),
@@ -113,7 +113,7 @@ export default function Show({ supplier, supplied_parts_count = 0, can_view_mana
                                                         </Link>
                                                     </Table.Td>
                                                     <Table.Td>{debt.purchase_date ? toDisplayDate(debt.purchase_date) : '-'}</Table.Td>
-                                                    <Table.Td>{debt.due_date ? toDisplayDate(debt.due_date) : 'Belum tercatat'}</Table.Td>
+                                                    <Table.Td>{debt.due_date ? <span className={debt.is_overdue ? 'font-semibold text-danger-700 dark:text-danger-300' : ''}>{toDisplayDate(debt.due_date)}{debt.is_overdue ? ' · lewat' : ''}</span> : 'Belum tercatat'}</Table.Td>
                                                     <td className={tableNumericCellClass}>{formatCurrency(debt.total_amount)}</td>
                                                     <td className={tableNumericCellClass}>{formatCurrency(debt.paid_amount)}</td>
                                                     <td className={`${tableNumericCellClass} font-semibold text-slate-900 dark:text-slate-50`}>{formatCurrency(debt.remaining_amount)}</td>

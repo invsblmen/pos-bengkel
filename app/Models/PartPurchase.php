@@ -23,13 +23,15 @@ class PartPurchase extends Model
         'discount_type', 'discount_value', 'discount_amount',
         'tax_type', 'tax_value', 'tax_amount', 'rounding_adjustment', 'grand_total',
         'unit_cost', 'margin_type', 'margin_value', 'promo_discount_type', 'promo_discount_value',
-        'updated_by'
+        'updated_by', 'idempotency_key', 'due_date', 'first_received_at'
     ];
 
     protected $casts = [
         'purchase_date' => 'date',
         'expected_delivery_date' => 'date',
         'actual_delivery_date' => 'date',
+        'due_date' => 'date',
+        'first_received_at' => 'datetime',
         'total_amount' => 'integer',
         'discount_amount' => 'integer',
         'tax_amount' => 'integer',
@@ -141,20 +143,60 @@ class PartPurchase extends Model
 
     public static function generatePurchaseNumber()
     {
-        $date = now()->format('Ymd');
-        $prefix = "PUR-{$date}-";
+        return app(\App\Services\TransactionNumberService::class)->next('part-purchase', 'PUR-');
+    }
 
-        $lastPurchase = self::where('purchase_number', 'like', $prefix . '%')
-            ->orderBy('purchase_number', 'desc')
-            ->first();
+    /** Ekspresi SQL utang yang sama untuk antrean, supplier, laporan. */
+    public static function supplierDebtExpression(string $table = 'part_purchases'): string
+    {
+        $grand = "COALESCE(NULLIF({$table}.grand_total, 0), {$table}.total_amount, 0)";
+        $ordered = "(SELECT COALESCE(SUM(COALESCE(final_amount, subtotal, 0)), 0) FROM part_purchase_details WHERE part_purchase_id = {$table}.id)";
+        $received = "(SELECT COALESCE(SUM(COALESCE(final_amount, subtotal, 0) * 1.0 * COALESCE(received_quantity, 0) / CASE WHEN quantity > 0 THEN quantity ELSE 1 END), 0) FROM part_purchase_details WHERE part_purchase_id = {$table}.id)";
+        $receivedAmount = "CASE WHEN {$table}.status = 'cancelled' THEN 0 WHEN {$table}.status = 'received' THEN {$grand} WHEN {$ordered} > 0 THEN {$grand} * {$received} / {$ordered} ELSE 0 END";
+        $debt = "({$receivedAmount}) - COALESCE({$table}.paid_amount, 0)";
+        // remaining_amount lama bisa mencerminkan pembayaran tak
+        // tercatat; utang tidak pernah melebihi sisa tercatat itu.
+        $capped = "CASE WHEN COALESCE({$table}.remaining_amount, 0) > 0 AND ({$debt}) > {$table}.remaining_amount THEN {$table}.remaining_amount ELSE ({$debt}) END";
 
-        if ($lastPurchase) {
-            $lastNumber = intval(substr($lastPurchase->purchase_number, -4));
-            $newNumber = $lastNumber + 1;
-        } else {
-            $newNumber = 1;
+        return "CASE WHEN ({$capped}) > 0 THEN ({$capped}) ELSE 0 END";
+    }
+
+    /** Nilai barang yang benar-benar diterima, termasuk alokasi header. */
+    public function receivedAmount(): int
+    {
+        if ($this->status === 'cancelled') {
+            return 0;
         }
+        $grand = max(0, (int) ($this->grand_total ?: $this->total_amount));
+        if ($this->status === 'received') {
+            return $grand;
+        }
+        $details = $this->relationLoaded('details') ? $this->details : $this->details()->get();
+        $orderedFinal = (int) $details->sum(fn ($d) => (int) ($d->final_amount ?? $d->subtotal ?? 0));
+        if ($orderedFinal <= 0) {
+            return 0;
+        }
+        $receivedFinal = $details->sum(function ($d) {
+            $qty = max(1, (int) $d->quantity);
+            $received = min($qty, max(0, (int) ($d->received_quantity ?? 0)));
+            return (int) ($d->final_amount ?? $d->subtotal ?? 0) * $received / $qty;
+        });
 
-        return $prefix . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+        return (int) round($grand * $receivedFinal / $orderedFinal);
+    }
+
+    /** Satu definisi utang: diterima saja dikurangi pembayaran. */
+    public function supplierDebtAmount(): int
+    {
+        $debt = max(0, $this->receivedAmount() - max(0, (int) $this->paid_amount));
+        return (int) $this->remaining_amount > 0 ? min($debt, (int) $this->remaining_amount) : $debt;
+    }
+
+    public function receivingState(): string
+    {
+        if ($this->status === 'received') return 'received';
+        $details = $this->relationLoaded('details') ? $this->details : $this->details()->get();
+        $received = (int) $details->sum(fn ($d) => (int) ($d->received_quantity ?? 0));
+        return $received > 0 ? 'partially_received' : $this->status;
     }
 }

@@ -67,11 +67,11 @@ class SupplierController extends Controller
             default => $query->orderBy('name'),
         };
         if ($managerial) {
-            // Satu query agregat, tanpa N+1. Definisi sama dengan
-            // penjaga hapus: pembelian belum batal, sisa di atas nol.
-            $query->withSum(['partPurchases as debt_amount' => function ($sub) {
-                $sub->where('status', '!=', 'cancelled')->where('remaining_amount', '>', 0);
-            }], 'remaining_amount');
+            $debt = \App\Models\PartPurchase::supplierDebtExpression('part_purchases');
+            $query->addSelect(['debt_amount' => \App\Models\PartPurchase::query()
+                ->selectRaw("COALESCE(SUM({$debt}), 0)")
+                ->whereColumn('part_purchases.supplier_id', 'suppliers.id')
+                ->where('part_purchases.status', '!=', 'cancelled')]);
         }
 
         $suppliers = $query->paginate($perPage)->withQueryString();
@@ -83,7 +83,7 @@ class SupplierController extends Controller
             'address' => $supplier->address,
             'contact_person' => $supplier->contact_person,
             'is_active' => (bool) $supplier->is_active,
-        ], $managerial ? ['debt_amount' => (int) ($supplier->debt_amount ?? 0)] : []));
+        ], $managerial ? ['debt_amount' => (int) round((float) ($supplier->debt_amount ?? 0))] : []));
 
         return inertia('Dashboard/Suppliers/Index', [
             'suppliers' => $suppliers,
@@ -124,26 +124,32 @@ class SupplierController extends Controller
         ];
 
         if ($managerial) {
-            // Definisi sama persis kolom utang daftar (Paket 3):
-            // pembelian belum batal dengan sisa di atas nol.
+            $debtExpression = \App\Models\PartPurchase::supplierDebtExpression();
             $debts = $supplier->partPurchases()
+                ->with('details')
                 ->where('status', '!=', 'cancelled')
-                ->where('remaining_amount', '>', 0)
-                ->orderByDesc('purchase_date')
-                ->orderByDesc('id')
-                ->get(['id', 'purchase_number', 'purchase_date', 'status', 'grand_total', 'total_amount', 'paid_amount', 'remaining_amount']);
+                ->whereRaw("{$debtExpression} > 0")
+                ->orderByRaw('CASE WHEN due_date IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('due_date')
+                ->orderBy('purchase_date')
+                ->limit(100)
+                ->get();
             $payload['debts'] = $debts->map(fn ($purchase) => [
                 'id' => $purchase->id,
                 'purchase_number' => $purchase->purchase_number,
                 'purchase_date' => optional($purchase->purchase_date)->format('Y-m-d'),
-                // Skema pembelian belum punya jatuh tempo pembayaran.
-                'due_date' => null,
-                'status' => $purchase->status,
+                'due_date' => optional($purchase->due_date)->format('Y-m-d'),
+                'is_overdue' => $purchase->due_date && $purchase->due_date->lt(now('Asia/Jakarta')->startOfDay()),
+                'status' => $purchase->receivingState(),
                 'total_amount' => (int) ($purchase->grand_total ?: $purchase->total_amount),
+                'received_amount' => $purchase->receivedAmount(),
                 'paid_amount' => (int) $purchase->paid_amount,
-                'remaining_amount' => (int) $purchase->remaining_amount,
+                'remaining_amount' => $purchase->supplierDebtAmount(),
             ])->all();
-            $payload['debt_total'] = (int) $debts->sum('remaining_amount');
+            $payload['debt_total'] = (int) round((float) $supplier->partPurchases()
+                ->where('status', '!=', 'cancelled')
+                ->whereRaw("{$debtExpression} > 0")
+                ->sum(\Illuminate\Support\Facades\DB::raw($debtExpression)));
         }
 
         return inertia('Dashboard/Suppliers/Show', $payload);

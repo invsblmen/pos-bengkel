@@ -165,12 +165,13 @@ class PartSaleQueueLockTest extends TestCase
         $this->get(route('part-sales.index'))->assertSuccessful();
         $this->get(route('part-sales.index'))->assertSuccessful();
 
-        // Simulasi pemicu lama/berulang: status kembali menunggu padahal
-        // reservasi dan penanda notifikasi sudah ada.
+        // GET daftar tidak boleh mengubah antrean atau mengirim
+        // notifikasi. Simulasi status kembali menunggu padahal reservasi
+        // dan penanda notifikasi sudah ada; halaman hanya membacanya.
         DB::table('part_sales')->where('id', $sale->id)->update(['status' => 'waiting_stock']);
         $this->get(route('part-sales.index'))->assertSuccessful();
 
-        $this->assertSame(PartSale::STATUS_READY_TO_NOTIFY, $sale->fresh()->status);
+        $this->assertSame(PartSale::STATUS_WAITING_STOCK, $sale->fresh()->status);
         $this->assertSame(2, (int) $sale->details()->first()->reserved_quantity);
         $this->assertSame(0, (int) $this->part->fresh()->stock);
         $this->assertSame(1, PartStockMovement::where('reference_type', PartSale::class)

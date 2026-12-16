@@ -149,8 +149,8 @@ class PartTransactionListTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('queue.ordered', 2)
                 ->where('queue.pending', 1)
-                ->where('queue.unpaid', 4)
-                ->where('queue.unpaid_amount', 110000)
+                ->where('queue.unpaid', 1)
+                ->where('queue.unpaid_amount', 20000)
                 ->where('purchases.data.0.purchase_number', 'PUR-PESAN-LAMA')
                 ->where('purchases.data.1.purchase_number', 'PUR-PESAN-BARU')
                 ->where('purchases.data.2.purchase_number', 'PUR-TUNGGU')
@@ -164,8 +164,8 @@ class PartTransactionListTest extends TestCase
         $this->actingAs($viewer)->get(route('part-purchases.index', ['queue' => 'unpaid']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('purchases.total', 4)
-                ->where('queue.unpaid', 4));
+                ->where('purchases.total', 1)
+                ->where('queue.unpaid', 1));
 
         $editor = $this->userWith('part-purchases-access', 'part-purchases-create', 'part-purchases-update');
         $this->actingAs($editor)->get(route('part-purchases.index'))

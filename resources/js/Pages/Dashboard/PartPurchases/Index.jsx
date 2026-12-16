@@ -9,11 +9,12 @@ import { toDisplayDateShort } from '@/Utils/datetime';
 import { confirmAction } from '@/Utils/confirm';
 import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from '@/Components/Dashboard/Table';
 
-const defaults = { q: '', supplier_id: '', status: '', queue: '', date_from: '', date_to: '' };
+const defaults = { q: '', supplier_id: '', status: '', queue: '', date_from: '', date_to: '', payment_status: '', per_page: '15' };
 const statusMap = {
     pending: ['Menunggu', 'warning'],
     ordered: ['Dipesan', 'primary'],
     received: ['Diterima', 'success'],
+    partially_received: ['Diterima Sebagian', 'warning'],
     cancelled: ['Dibatalkan', 'danger'],
 };
 
@@ -22,7 +23,7 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
     const { values, change, reset, searching, visit } = useDirectFilters('part-purchases.index', filters, defaults);
     const [busyId, setBusyId] = useState(null);
     const rows = purchases?.data || [];
-    const filtered = Boolean(values.q || values.supplier_id || values.status || values.queue || values.date_from || values.date_to);
+    const filtered = Boolean(values.q || values.supplier_id || values.status || values.queue || values.date_from || values.date_to || values.payment_status);
 
     const setStatus = async (purchase, status, label, confirmText) => {
         if (!(await confirmAction(confirmText, { confirmText: label, danger: status === 'cancelled' }))) return;
@@ -38,28 +39,30 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
         const busy = busyId === purchase.id;
         let primary = { label: 'Lihat Detail', href: route('part-purchases.show', purchase.id) };
         if (can.update && purchase.status === 'pending') primary = { label: 'Tandai Dipesan', disabled: busy, onClick: () => setStatus(purchase, 'ordered', 'Tandai Dipesan', `Tandai pembelian ${purchase.purchase_number} sudah dipesan ke supplier?`) };
-        if (can.update && purchase.status === 'ordered') primary = { label: 'Terima Barang', disabled: busy, onClick: () => setStatus(purchase, 'received', 'Terima Barang', `Terima seluruh barang pembelian ${purchase.purchase_number}? Stok dan batch akan masuk sekarang.`) };
-        if (can.update && purchase.status === 'received' && (purchase.remaining_amount || 0) > 0) primary = { label: 'Catat Pembayaran', href: route('part-purchases.show', purchase.id) };
+        if (can.update && purchase.status === 'ordered') primary = { label: purchase.receiving_state === 'partially_received' ? 'Terima Sisa' : 'Terima Barang', href: route('part-purchases.show', purchase.id) };
+        if (can.update && purchase.status === 'received' && (purchase.supplier_debt_amount || 0) > 0) primary = { label: 'Catat Bayar', href: route('part-purchases.show', purchase.id) };
 
         const actions = [];
         if (primary.label !== 'Lihat Detail') actions.push({ label: 'Lihat Detail', href: route('part-purchases.show', purchase.id) });
-        if (can.update && ['pending', 'ordered'].includes(purchase.status)) actions.push({ label: 'Edit Pembelian', href: route('part-purchases.edit', purchase.id) });
-        if (can.update && purchase.status === 'pending') actions.push({ label: 'Terima Barang', disabled: busy, onClick: () => setStatus(purchase, 'received', 'Terima Barang', `Terima seluruh barang pembelian ${purchase.purchase_number}? Stok dan batch akan masuk sekarang.`) });
+        if (can.update && purchase.status !== 'received' && (purchase.supplier_debt_amount || 0) > 0) actions.push({ label: 'Catat Pembayaran', href: route('part-purchases.show', purchase.id) });
+        if (can.update && Number(purchase.received_quantity || 0) === 0 && ['pending', 'ordered'].includes(purchase.status)) actions.push({ label: 'Edit Pembelian', href: route('part-purchases.edit', purchase.id) });
+        if (can.update && purchase.status === 'pending') actions.push({ label: 'Terima Barang', href: route('part-purchases.show', purchase.id) });
         actions.push({ label: 'Cetak', href: route('part-purchases.print', purchase.id) });
-        if (can.update && ['pending', 'ordered'].includes(purchase.status)) actions.push({ label: 'Batalkan Pembelian', danger: true, disabled: busy, onClick: () => setStatus(purchase, 'cancelled', 'Batalkan', `Batalkan pembelian ${purchase.purchase_number}? Pembayaran yang sudah tercatat akan dibalik.`) });
+        if (can.update && Number(purchase.received_quantity || 0) === 0 && ['pending', 'ordered'].includes(purchase.status)) actions.push({ label: 'Batalkan Pembelian', danger: true, disabled: busy, onClick: () => setStatus(purchase, 'cancelled', 'Batalkan', `Batalkan pembelian ${purchase.purchase_number}? Pembayaran yang sudah tercatat akan dibalik.`) });
         return { primary, actions };
     };
 
     const queueItems = [
         { key: 'ordered', label: 'Dipesan, Belum Diterima', hint: 'Menunggu barang datang dari supplier', count: queue.ordered || 0, tone: 'primary' },
         { key: 'pending', label: 'Menunggu Dipesan', hint: 'Pesanan belum diteruskan ke supplier', count: queue.pending || 0, tone: 'warning' },
-        { key: 'unpaid', label: 'Utang Belum Lunas', hint: 'Sisa pembayaran ke supplier', count: queue.unpaid || 0, amount: queue.unpaid_amount || 0, tone: 'danger' },
+        { key: 'unpaid', label: 'Utang Belum Lunas', hint: 'Dari barang yang sudah diterima', count: queue.unpaid || 0, amount: queue.unpaid_amount || 0, tone: 'danger' },
+        { key: 'due', label: 'Jatuh Tempo Dekat', hint: `${queue.overdue || 0} sudah lewat jatuh tempo`, count: queue.due_soon || 0, tone: 'warning' },
     ];
-    const activeQueue = values.queue === 'unpaid' ? 'unpaid' : values.status;
+    const activeQueue = ['unpaid', 'due'].includes(values.queue) ? values.queue : values.status;
     const selectQueue = (item) => {
         const next = { ...values, status: '', queue: '' };
         if (activeQueue !== item.key) {
-            if (item.key === 'unpaid') next.queue = 'unpaid';
+            if (['unpaid', 'due'].includes(item.key)) next.queue = item.key;
             else next.status = item.key;
         }
         visit(next);
@@ -84,8 +87,8 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                 <QueueCards items={queueItems} activeKey={activeQueue} onSelect={selectQueue} />
 
                 <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan pembelian">
-                    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_200px_170px_170px_auto] xl:items-end">
-                        <SearchField id="purchase-search" label="Cari" value={values.q} onChange={(v) => change('q', v)} placeholder="Nomor, supplier, catatan" searching={searching} />
+                    <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(160px,1fr)_160px_130px_130px_160px_140px_auto] xl:items-end">
+                        <SearchField id="purchase-search" label="Cari" value={values.q} onChange={(v) => change('q', v)} placeholder="Nomor, supplier, sparepart" searching={searching} />
                         <FilterSelect id="purchase-status" label="Status" value={values.status} onChange={(v) => { const next = { ...values, status: v, queue: '' }; visit(next); }}>
                             <option value="">Semua Status</option>
                             {Object.entries(statusMap).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}
@@ -98,8 +101,15 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                             <label htmlFor="purchase-to" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Sampai Tanggal</label>
                             <input id="purchase-to" type="date" lang="id-ID" value={values.date_to} onChange={(e) => change('date_to', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
-                        <div className="flex items-center gap-2">
+                        <FilterSelect id="purchase-payment" label="Pembayaran" value={values.payment_status} onChange={(v) => change('payment_status', v, true)}>
+                            <option value="">Semua Pembayaran</option><option value="unpaid">Belum Bayar</option><option value="partial">Sebagian</option><option value="paid">Lunas</option>
+                        </FilterSelect>
+                        <FilterSelect id="purchase-per-page" label="Per halaman" value={values.per_page} onChange={(v) => change('per_page', v, true)}>
+                            {[10, 15, 25, 50].map((n) => <option key={n} value={n}>{n} per halaman</option>)}
+                        </FilterSelect>
+                        <div className="flex flex-wrap items-center justify-end gap-2 md:col-span-3 xl:col-span-1">
                             {filtered && <button type="button" onClick={reset} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang</button>}
+                            <a href={route('part-purchases.export', values)} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Ekspor CSV</a>
                             <ViewToggle viewMode={viewMode} setViewMode={setViewMode} />
                         </div>
                     </div>
@@ -110,11 +120,11 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                 ) : viewMode === 'table' ? (
                     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[1020px] table-fixed">
+                            <table className="w-full min-w-[1280px] table-fixed">
                                 <colgroup>
-                                    <col className="w-[11%]" /><col className="w-[9%]" /><col className="w-[12%]" /><col className="w-[12%]" />
-                                    <col className="w-[8%]" /><col className="w-[8%]" /><col className="w-[8%]" /><col className="w-[7%]" />
-                                    <col className="w-[8%]" /><col className="w-[17%]" />
+                                    <col className="w-[15%]" /><col className="w-[7%]" /><col className="w-[10%]" /><col className="w-[10%]" />
+                                    <col className="w-[7%]" /><col className="w-[7%]" /><col className="w-[7.5%]" /><col className="w-[12%]" />
+                                    <col className="w-[9.5%]" /><col className="w-[15%]" />
                                 </colgroup>
                                 <thead>
                                     <tr className={tableHeadRowClass}>
@@ -125,20 +135,20 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                                 </thead>
                                 <tbody className={tableBodyClass}>
                                     {rows.map((purchase) => {
-                                        const [statusLabel, tone] = statusMap[purchase.status] || [purchase.status, 'slate'];
+                                        const [statusLabel, tone] = statusMap[purchase.receiving_state || purchase.status] || [purchase.receiving_state || purchase.status, 'slate'];
                                         const { primary, actions } = actionsFor(purchase);
                                         return (
                                             <tr key={purchase.id} className={tableRowClass}>
-                                                <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-900 dark:text-slate-50"><Link className="hover:underline" href={route('part-purchases.show', purchase.id)}>{purchase.purchase_number}</Link></td>
+                                                <td className="px-4 py-3 text-sm font-semibold text-slate-900 dark:text-slate-50"><Link className="block truncate hover:underline" title={purchase.purchase_number} href={route('part-purchases.show', purchase.id)}>{purchase.purchase_number}</Link></td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-600 dark:text-slate-300">{toDisplayDateShort(purchase.purchase_date)}</td>
                                                 <td className="max-w-40 px-4 py-3"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50" title={purchase.supplier?.name || ''}>{purchase.supplier?.name || '-'}</span>{purchase.expected_delivery_date && purchase.status !== 'received' && <span className="block text-xs text-slate-500 dark:text-slate-400">Perkiraan tiba {toDisplayDateShort(purchase.expected_delivery_date)}</span>}</td>
-                                                <td className="max-w-48 px-4 py-3"><span className="block truncate text-sm text-slate-700 dark:text-slate-200" title={purchase.items_summary || ''}>{purchase.items_summary || '-'}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{purchase.items_count || 0} item</span></td>
+                                                <td className="max-w-48 px-4 py-3"><span className="block truncate text-sm text-slate-700 dark:text-slate-200" title={purchase.items_summary || ''}>{purchase.items_summary || '-'}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{purchase.items_count || 0} item · diterima {purchase.received_quantity || 0}/{purchase.ordered_quantity || 0}{purchase.due_date ? ` · jatuh tempo ${toDisplayDateShort(purchase.due_date)}` : ''}</span></td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.grand_total ?? purchase.total_amount)}</td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-right text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(purchase.paid_amount || 0)}</td>
-                                                <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.remaining_amount || 0)}</td>
-                                                <td className="px-4 py-3"><StatusBadge label={statusLabel} tone={tone} /></td>
-                                                <td className="px-4 py-3"><PaymentBadge status={purchase.payment_status} /></td>
-                                                <td className="w-[1%] whitespace-nowrap px-4 py-3"><RowActions primary={primary} actions={actions} label={purchase.purchase_number} /></td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.supplier_debt_amount ?? purchase.remaining_amount ?? 0)}</td>
+                                                <td className="px-2 py-3"><StatusBadge label={statusLabel} tone={tone} /></td>
+                                                <td className="px-2 py-3"><PaymentBadge status={purchase.payment_status} /></td>
+                                                <td className="whitespace-nowrap px-2 py-3"><RowActions primary={primary} actions={actions} label={purchase.purchase_number} /></td>
                                             </tr>
                                         );
                                     })}
@@ -149,7 +159,7 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                         {rows.map((purchase) => {
-                            const [statusLabel, tone] = statusMap[purchase.status] || [purchase.status, 'slate'];
+                            const [statusLabel, tone] = statusMap[purchase.receiving_state || purchase.status] || [purchase.receiving_state || purchase.status, 'slate'];
                             const { primary, actions } = actionsFor(purchase);
                             return (
                                 <article key={purchase.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -161,10 +171,11 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                                         <StatusBadge label={statusLabel} tone={tone} />
                                     </div>
                                     <p className="mt-3 truncate text-sm text-slate-700 dark:text-slate-200" title={purchase.items_summary || ''}>{purchase.items_summary || '-'}</p>
+                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{purchase.items_count || 0} item · diterima {purchase.received_quantity || 0}/{purchase.ordered_quantity || 0}{purchase.due_date ? ` · jatuh tempo ${toDisplayDateShort(purchase.due_date)}` : ''}</p>
                                     <dl className="mt-3 grid grid-cols-3 gap-2 text-right">
                                         <div><dt className="text-xs text-slate-500 dark:text-slate-400">Total</dt><dd className="truncate text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.grand_total ?? purchase.total_amount)}</dd></div>
                                         <div><dt className="text-xs text-slate-500 dark:text-slate-400">Dibayar</dt><dd className="truncate text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(purchase.paid_amount || 0)}</dd></div>
-                                        <div><dt className="text-xs text-slate-500 dark:text-slate-400">Sisa Utang</dt><dd className="truncate text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.remaining_amount || 0)}</dd></div>
+                                        <div><dt className="text-xs text-slate-500 dark:text-slate-400">Sisa Utang</dt><dd className="truncate text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.supplier_debt_amount ?? purchase.remaining_amount ?? 0)}</dd></div>
                                     </dl>
                                     <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
                                         <PaymentBadge status={purchase.payment_status} />
