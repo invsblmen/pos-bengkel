@@ -46,3 +46,12 @@ go-*/
 **/go.mod
 **/go.sum
 **/main.go
+
+# Data operasional lokal, jangan masuk repo publik
+*.mdb
+*.accdb
+*.ldb
+*.laccdb
+/data-lokal/
+/database/backups/
+/storage/app/private/imports/

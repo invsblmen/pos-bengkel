@@ -1,0 +1,64 @@
+name: Bug lapangan
+description: Laporkan masalah pos-bengkel dari operasional bengkel
+title: "[Bug] "
+labels: ["bug", "lapangan"]
+body:
+  - type: input
+    id: versi
+    attributes:
+      label: Versi atau commit pos-bengkel
+      placeholder: Contoh 05ce927
+    validations:
+      required: true
+  - type: input
+    id: waktu
+    attributes:
+      label: Tanggal dan jam kejadian
+      placeholder: Contoh 16 Desember 2026, 13.30 WIB
+    validations:
+      required: true
+  - type: dropdown
+    id: dampak
+    attributes:
+      label: Dampak operasional
+      options:
+        - Menghalangi operasional
+        - Mengganggu tetapi ada jalan lain
+        - Kecil / tampilan
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah yang dilakukan
+      description: Tulis berurutan dari halaman atau menu awal.
+    validations:
+      required: true
+  - type: textarea
+    id: diharapkan
+    attributes:
+      label: Hasil yang diharapkan
+    validations:
+      required: true
+  - type: textarea
+    id: nyata
+    attributes:
+      label: Hasil nyata dan pesan error
+    validations:
+      required: true
+  - type: dropdown
+    id: data
+    attributes:
+      label: Keadaan data sesudah kejadian
+      options:
+        - Belum tersimpan
+        - Tersimpan sebagian
+        - Tersimpan tetapi salah
+        - Tidak tahu
+    validations:
+      required: true
+  - type: textarea
+    id: bukti
+    attributes:
+      label: Bukti tambahan
+      description: Screenshot harus memakai data dummy atau disensor. Jangan lampirkan data pelanggan asli, file Access, dump database, password, atau token.

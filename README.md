@@ -339,10 +339,11 @@ php artisan migrate
 
 ## Kontribusi
 
-1. Buat branch baru dari `main`.
-2. Implement perubahan dan test lokal.
-3. Commit dengan pesan jelas.
-4. Buka pull request berisi ringkasan perubahan dan langkah verifikasi.
+Baca [CONTRIBUTING.md](CONTRIBUTING.md) sebelum mengubah kode. Dokumen itu
+mengatur alur branch dan pull request, uji lapangan di bengkel, rilis ke
+komputer bengkel, keamanan data pada repo publik, serta perlakuan data
+Microsoft Access lama. Konvensi kode dan tampilan tetap mengikuti
+[AGENTS.md](AGENTS.md) dan [DESIGN.md](DESIGN.md).
 
 ## Lisensi
 
