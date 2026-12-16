@@ -158,7 +158,7 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                                             <tr key={sale.id} className={tableRowClass}>
                                                 <td className="px-4 py-3 text-sm font-semibold text-slate-900 dark:text-slate-50">{can.show ? <Link className="block truncate hover:underline" title={sale.sale_number} href={route('part-sales.show', sale.id)}>{sale.sale_number}</Link> : <span className="block truncate" title={sale.sale_number}>{sale.sale_number}</span>}</td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-600 dark:text-slate-300">{toDisplayDateShort(sale.sale_date)}</td>
-                                                <td className="max-w-40 px-4 py-3"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50" title={sale.customer?.name || ''}>{sale.customer?.name || '-'}</span>{sale.customer?.phone && <span className="block text-xs tabular-nums text-slate-500 dark:text-slate-400">{sale.customer.phone}</span>}</td>
+                                                <td className="max-w-40 px-4 py-3"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50" title={sale.customer?.name || ''}>{sale.customer?.name || 'Pembeli Umum'}</span>{sale.customer?.phone && <span className="block text-xs tabular-nums text-slate-500 dark:text-slate-400">{sale.customer.phone}</span>}</td>
                                                 <td className="max-w-48 px-4 py-3"><span className="block truncate text-sm text-slate-700 dark:text-slate-200" title={sale.items_summary || ''}>{sale.items_summary || '-'}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{sale.items_count || 0} item{sale.status === 'waiting_stock' ? ` · tereservasi ${sale.reserved_quantity || 0}/${sale.ordered_quantity || 0} · menunggu ${sale.waiting_age_days || 0} hari` : ''}</span></td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(sale.grand_total)}</td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-right text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(sale.paid_amount || 0)}</td>
@@ -183,7 +183,7 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
                                             <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">{sale.sale_number}</h3>
-                                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{toDisplayDateShort(sale.sale_date)} · {sale.customer?.name || '-'}</p>
+                                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{toDisplayDateShort(sale.sale_date)} · {sale.customer?.name || 'Pembeli Umum'}</p>
                                         </div>
                                         <StatusBadge label={statusLabel} tone={tone} />
                                     </div>

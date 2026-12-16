@@ -176,7 +176,7 @@ class PartCategoryImportValidationTest extends TestCase
 
         $this->actingAs($user)->post(route('part-sales.store'), [
             'customer_id' => $customer->id, 'sale_date' => now()->toDateString(),
-            'status' => 'draft', 'applied_amount' => 10000,
+            'status' => 'waiting_stock', 'applied_amount' => 10000,
             'payment_method' => 'credit', 'transfer_destination' => 'qris',
             'payment_meta' => ['non_cash_amount' => 10000, 'non_cash_method' => 'qris', 'total_paid' => 10000],
             'items' => [['part_id' => $part->id, 'quantity' => 1, 'unit_price' => 10000]],
@@ -186,7 +186,7 @@ class PartCategoryImportValidationTest extends TestCase
 
         $resp = $this->actingAs($user)->from(route('part-sales.edit', $sale->id))->put(route('part-sales.update', $sale->id), [
             'customer_id' => $customer->id, 'sale_date' => now()->toDateString(),
-            'status' => 'draft',
+            'status' => 'waiting_stock',
             'items' => [['part_id' => $part->id, 'quantity' => 1, 'unit_price' => 1000]],
         ]);
         $resp->assertSessionHasErrors();

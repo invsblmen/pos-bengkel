@@ -66,6 +66,8 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
     const [correctionErrors, setCorrectionErrors] = useState({});
     const [submittingCorrection, setSubmittingCorrection] = useState(false);
     const [receiveQuantities, setReceiveQuantities] = useState(() => Object.fromEntries((purchase.details || []).map((detail) => [detail.id, Math.max(0, Number(detail.quantity || 0) - Number(detail.received_quantity || 0))])));
+    const [dueDateInput, setDueDateInput] = useState(purchase.due_date ? String(purchase.due_date).slice(0, 10) : '');
+    const [savingDueDate, setSavingDueDate] = useState(false);
 
     useEffect(() => {
         setNewStatus(purchase.status);
@@ -710,7 +712,26 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                     <div className="flex justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Nilai Diterima</span><span className="font-medium tabular-nums">{formatCurrency(receivedAmount)}</span></div>
                                     <div className="flex justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Dibayar ({paymentMethodsLabel})</span><span className="font-medium tabular-nums">{formatCurrency(paidValue)}</span></div>
                                     <div className="flex justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Utang Supplier</span><span className="font-semibold tabular-nums">{formatCurrency(supplierDebtAmount)}</span></div>
-                                    <div className="flex justify-between text-sm"><span className="text-slate-500 dark:text-slate-400">Jatuh Tempo</span><span className="font-medium">{dueDateValue ? toDisplayDate(dueDateValue) : 'Belum tercatat'}</span></div>
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                                        <span className="text-slate-500 dark:text-slate-400">Jatuh Tempo</span>
+                                        {canUpdate && purchase.status !== 'cancelled' ? (
+                                            <span className="flex items-center gap-2">
+                                                <input type="date" lang="id-ID" aria-label="Jatuh tempo utang" value={dueDateInput} onChange={(event) => setDueDateInput(event.target.value)} className="h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                                                <button type="button" disabled={savingDueDate} onClick={() => {
+                                                    setSavingDueDate(true);
+                                                    router.post(route('part-purchases.due-date', purchase.id), { due_date: dueDateInput || null }, {
+                                                        preserveScroll: true,
+                                                        onError: (errors) => toast.error(errors.due_date || 'Jatuh tempo gagal disimpan'),
+                                                        onFinish: () => setSavingDueDate(false),
+                                                    });
+                                                }} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                                    {savingDueDate ? 'Menyimpan...' : 'Simpan Tempo'}
+                                                </button>
+                                            </span>
+                                        ) : (
+                                            <span className="font-medium">{dueDateValue ? toDisplayDate(dueDateValue) : 'Belum tercatat'}</span>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 

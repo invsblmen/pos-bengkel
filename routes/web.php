@@ -302,7 +302,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/parts/stock/out', [\App\Http\Controllers\Apps\PartStockController::class, 'storeOut'])->middleware('permission:parts-stock-out')->name('parts.stock.out.store');
     Route::get('/parts/{id}', [\App\Http\Controllers\Apps\PartController::class, 'show'])->middleware('permission:parts-access')->name('parts.show');
     Route::get('/parts/{id}/edit', [\App\Http\Controllers\Apps\PartController::class, 'edit'])->middleware('permission:parts-update')->name('parts.edit');
-    Route::post('/parts', [\App\Http\Controllers\Apps\PartController::class, 'store'])->middleware('permission:parts-create')->name('parts.store');
+    Route::post('/parts', [\App\Http\Controllers\Apps\PartController::class, 'store'])->middleware('permission:parts-create|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update')->name('parts.store');
     Route::patch('/parts/{id}', [\App\Http\Controllers\Apps\PartController::class, 'update'])->middleware('permission:parts-update')->name('parts.update');
     Route::delete('/parts/{id}', [\App\Http\Controllers\Apps\PartController::class, 'destroy'])->middleware('permission:parts-delete')->name('parts.destroy');
 
@@ -315,6 +315,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/part-purchases/{id}/print', [PartPurchaseController::class, 'print'])->middleware('permission:part-purchases-access')->name('part-purchases.print');
     Route::get('/part-purchases/{id}/edit', [PartPurchaseController::class, 'edit'])->middleware('permission:part-purchases-update')->name('part-purchases.edit');
     Route::put('/part-purchases/{id}', [PartPurchaseController::class, 'update'])->middleware('permission:part-purchases-update')->name('part-purchases.update');
+    Route::post('/part-purchases/{id}/due-date', [PartPurchaseController::class, 'updateDueDate'])->middleware('permission:part-purchases-update')->name('part-purchases.due-date');
     Route::post('/part-purchases/{id}/update-payment', [PartPurchaseController::class, 'updatePayment'])->middleware('permission:part-purchases-update')->name('part-purchases.update-payment');
     Route::post('/part-purchases/{id}/update-status', [PartPurchaseController::class, 'updateStatus'])->middleware('permission:part-purchases-update')->name('part-purchases.update-status');
     // Retur/koreksi pembelian diterima khusus peran super-admin;
@@ -376,7 +377,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/mechanics/performance/export', [\App\Http\Controllers\Apps\MechanicPerformanceController::class, 'export'])->middleware('permission:mechanics-access')->name('mechanics.performance.export');
 
     //route customer store via AJAX (no redirect)
-    Route::post('/customers/store-ajax', [CustomerController::class, 'storeAjax'])->middleware('permission:customers-create')->name('customers.storeAjax');
+    Route::post('/customers/store-ajax', [CustomerController::class, 'storeAjax'])->middleware('permission:customers-create|part-sales-create|part-sales-edit')->name('customers.storeAjax');
 
     // Pencarian katalog server untuk formulir Order Service; hasil
     // terbatas, katalog part tidak pernah dimuat seluruhnya.
@@ -454,7 +455,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middleware('permission:cash-management-manage')
         ->name('cash-management.exchange');
     Route::post('/cash-management/change/suggest', [CashManagementController::class, 'suggestChange'])
-        ->middleware('permission:cash-management-manage')
+        ->middleware('permission:cash-management-manage|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update')
         ->name('cash-management.change.suggest');
     Route::post('/cash-management/sale/settle', [CashManagementController::class, 'settleSaleCash'])
         ->middleware('permission:cash-management-manage')

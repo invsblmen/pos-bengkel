@@ -115,7 +115,8 @@ class PartPurchase extends Model
             $this->discount_type ?? 'none',
             $this->discount_value ?? 0,
             $this->tax_type ?? 'none',
-            $this->tax_value ?? 0
+            $this->tax_value ?? 0,
+            ($this->payment_method ?? 'cash') === 'cash'
         );
 
         $this->total_amount = $subtotal;

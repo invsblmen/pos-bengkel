@@ -24,6 +24,7 @@ export default function PartySearchPicker({
     const [searched, setSearched] = useState(false);
     const [failed, setFailed] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
+    const [openUp, setOpenUp] = useState(false);
     const abortRef = useRef(null);
     const sequenceRef = useRef(0);
 
@@ -115,7 +116,7 @@ export default function PartySearchPicker({
                             setOpen(true);
                             search(event.target.value);
                         }}
-                        onFocus={() => setOpen(true)}
+                        onFocus={(event) => { setOpenUp(event.currentTarget.getBoundingClientRect().bottom > window.innerHeight - 340); setOpen(true); }}
                         onBlur={() => setTimeout(() => setOpen(false), 150)}
                         onKeyDown={(event) => {
                             if (event.key === 'Escape') setOpen(false);
@@ -128,9 +129,9 @@ export default function PartySearchPicker({
                                 event.preventDefault();
                                 setActiveIndex((index) => Math.max(0, index - 1));
                             }
-                            if (event.key === 'Enter' && open && activeIndex >= 0 && results[activeIndex]) {
+                            if (event.key === 'Enter' && open && results.length) {
                                 event.preventDefault();
-                                choose(results[activeIndex]);
+                                choose(results[activeIndex >= 0 ? activeIndex : 0]);
                             }
                         }}
                         placeholder={placeholder}
@@ -142,13 +143,13 @@ export default function PartySearchPicker({
                             onMouseDown={(event) => event.preventDefault()}
                             onClick={clear}
                             aria-label={`Hapus pilihan ${label.toLowerCase()}`}
-                            className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+                            className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
                         >
                             <IconX size={16} />
                         </button>
                     )}
                     {open && (
-                        <div id={listId} role="listbox" aria-label={`Hasil pencarian ${label.toLowerCase()}`} className="absolute left-0 right-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                        <div id={listId} role="listbox" aria-label={`Hasil pencarian ${label.toLowerCase()}`} className={`absolute left-0 right-0 z-30 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900 ${openUp ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
                             {loading ? (
                                 <p className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400" aria-live="polite">Mencari...</p>
                             ) : failed ? (

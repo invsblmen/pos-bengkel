@@ -48,6 +48,53 @@ class PartSaleController extends Controller
         return app(PartSaleWaitingStockService::class);
     }
 
+    private function saleValidationMessages(): array
+    {
+        return [
+            'customer_id.exists' => 'Pelanggan yang dipilih tidak ditemukan.',
+            'sale_date.required' => 'Tanggal penjualan wajib diisi.',
+            'sale_date.date' => 'Tanggal penjualan tidak valid.',
+            'items.required' => 'Tambahkan minimal satu item sparepart.',
+            'items.min' => 'Tambahkan minimal satu item sparepart.',
+            'items.*.part_id.required' => 'Sparepart pada setiap baris wajib dipilih.',
+            'items.*.part_id.exists' => 'Sparepart pada salah satu baris tidak ditemukan.',
+            'items.*.quantity.required' => 'Jumlah setiap item wajib diisi.',
+            'items.*.quantity.integer' => 'Jumlah item harus bilangan bulat.',
+            'items.*.quantity.min' => 'Jumlah item minimal 1.',
+            'items.*.unit_price.required' => 'Harga jual setiap item wajib diisi.',
+            'items.*.unit_price.min' => 'Harga jual tidak boleh negatif.',
+            'items.*.warranty_period_days.max' => 'Garansi maksimal 3650 hari.',
+            'applied_amount.min' => 'Pembayaran tidak boleh negatif.',
+            'status.in' => 'Status penjualan tidak valid.',
+        ];
+    }
+
+    // Draf murni tanpa uang; pembeli umum hanya penjualan langsung
+    // lunas tanpa garansi. Kredit, pemesanan, garansi wajib pelanggan.
+    private function assertDraftAndWalkIn(Request $request, string $status, ?int $grandTotal = null, ?PartSale $sale = null): void
+    {
+        $applied = (int) ($request->applied_amount ?? $request->paid_amount ?? 0);
+        if ($status === PartSale::STATUS_DRAFT && ($applied > 0 || (int) ($sale->paid_amount ?? 0) > 0)) {
+            throw ValidationException::withMessages([
+                'applied_amount' => 'Draf murni tidak menerima DP. Kosongkan pembayaran, atau simpan sebagai Pemesanan.',
+            ]);
+        }
+        if ($request->filled('customer_id')) {
+            return;
+        }
+        $hasWarranty = collect($request->items ?? [])->contains(function ($item) {
+            if ((int) ($item['warranty_period_days'] ?? 0) > 0) return true;
+            $part = Part::find($item['part_id'] ?? null);
+            return $part && $part->has_warranty && (int) ($part->warranty_duration_days ?? 0) > 0;
+        });
+        if ($status === PartSale::STATUS_WAITING_STOCK || $hasWarranty
+            || ($grandTotal !== null && max($applied, (int) ($sale->paid_amount ?? 0)) < $grandTotal)) {
+            throw ValidationException::withMessages([
+                'customer_id' => 'Pembeli umum hanya untuk penjualan langsung yang lunas tanpa garansi. Pilih pelanggan untuk kredit, pemesanan, atau garansi.',
+            ]);
+        }
+    }
+
     /**
      * Antrean lama yang bisa dipenuhi didahulukan sebelum penjualan
      * baru atau perubahan status mengambil stok yang sama.
@@ -508,7 +555,7 @@ class PartSaleController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'customer_id' => 'required|exists:customers,id',
+            'customer_id' => 'nullable|exists:customers,id',
             'sale_date' => 'required|date',
             'payment_method' => 'nullable|in:cash,credit,mixed',
             'payment_meta' => 'nullable|array',
@@ -527,11 +574,11 @@ class PartSaleController extends Controller
             'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
             'idempotency_key' => 'nullable|string|max:100',
-            'status' => 'nullable|in:draft,confirmed,waiting_stock',
+            'status' => 'nullable|in:draft,confirmed,waiting_stock,completed',
             'notes' => 'nullable|string',
             'part_sales_order_id' => 'nullable|exists:part_sales_orders,id',
             'voucher_code' => 'nullable|string|max:50',
-        ]);
+        ], $this->saleValidationMessages());
 
 
         DiscountTaxService::assertPercentWithin100($request->all(), [
@@ -548,6 +595,7 @@ class PartSaleController extends Controller
         $priceAudit = $this->assertPriceAuthority($request);
 
         $status = $request->status ?? 'confirmed';
+        $this->assertDraftAndWalkIn($request, $status);
         if (in_array($status, ['confirmed', 'waiting_stock', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
             $this->fulfillWaitingQueueFirst(collect($request->items)->pluck('part_id')->all());
         }
@@ -557,10 +605,11 @@ class PartSaleController extends Controller
 
             // Check stock availability (for direct-sale style statuses)
             if (in_array($status, ['confirmed', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
-                foreach ($request->items as $item) {
-                    $part = Part::findOrFail($item['part_id']);
-                    if ($part->stock < $item['quantity']) {
-                        throw new \Exception("Stock {$part->name} tidak mencukupi. Tersedia: {$part->stock}, diminta: {$item['quantity']}");
+                foreach (collect($request->items)->groupBy('part_id') as $partId => $rows) {
+                    $part = Part::findOrFail($partId);
+                    $needed = (int) $rows->sum('quantity');
+                    if ($part->stock < $needed) {
+                        throw ValidationException::withMessages(['items' => "Stok {$part->name} tidak mencukupi. Tersedia {$part->stock}, diminta {$needed}. Kurangi jumlah atau simpan sebagai Pemesanan."]);
                     }
                 }
             }
@@ -583,6 +632,7 @@ class PartSaleController extends Controller
                 'payment_meta' => null,
                 'notes' => $request->notes,
                 'status' => $status,
+                'delivered_at' => $status === PartSale::STATUS_COMPLETED ? now() : null,
                 'created_by' => Auth::id(),
                 'idempotency_key' => $idempotencyKey,
                 'price_audit' => $priceAudit ?: null,
@@ -664,6 +714,8 @@ class PartSaleController extends Controller
             }
 
             $this->voucherApplier->applyToPartSale($sale, $request->voucher_code ?? null);
+            $sale->refresh();
+            $this->assertDraftAndWalkIn($request, $status, (int) $sale->grand_total, $sale);
 
             $this->payments()->syncCumulative(
                 $sale,
@@ -810,7 +862,7 @@ class PartSaleController extends Controller
         }
 
         $request->validate([
-            'customer_id' => 'required|exists:customers,id',
+            'customer_id' => 'nullable|exists:customers,id',
             'sale_date' => 'required|date',
             'payment_method' => 'nullable|in:cash,credit,mixed',
             'payment_meta' => 'nullable|array',
@@ -829,10 +881,11 @@ class PartSaleController extends Controller
             'applied_amount' => 'nullable|integer|min:0',
             'paid_amount' => 'nullable|integer|min:0',
             'idempotency_key' => 'nullable|string|max:100',
-            'status' => 'nullable|in:draft,confirmed,waiting_stock',
+            'status' => 'nullable|in:draft,confirmed,waiting_stock,completed',
+            'expected_updated_at' => 'nullable|string|max:50',
             'notes' => 'nullable|string',
             'voucher_code' => 'nullable|string|max:50',
-        ]);
+        ], $this->saleValidationMessages());
 
 
         DiscountTaxService::assertPercentWithin100($request->all(), [
@@ -842,7 +895,12 @@ class PartSaleController extends Controller
         $this->assertPartsSellable($request->items);
         $priceAudit = $this->assertPriceAuthority($request, $partSale);
 
+        if ($request->filled('expected_updated_at')
+            && $request->expected_updated_at !== optional($partSale->updated_at)->toISOString()) {
+            throw ValidationException::withMessages(['error' => 'Penjualan ini sudah diubah di tab atau perangkat lain. Muat ulang halaman agar isian lama tidak menimpa perubahan terbaru.']);
+        }
         $status = $request->status ?? $partSale->status;
+        $this->assertDraftAndWalkIn($request, $status, null, $partSale);
         if (in_array($status, ['confirmed', 'waiting_stock', 'ready_to_notify', 'waiting_pickup', 'completed'], true)) {
             $this->fulfillWaitingQueueFirst(collect($request->items)->pluck('part_id')->all(), (int) $partSale->id);
         }
@@ -882,6 +940,7 @@ class PartSaleController extends Controller
                 'paid_amount' => (int) $partSale->paid_amount,
                 'payment_meta' => $request->payment_meta ?? $partSale->payment_meta ?? null,
                 'status' => $status,
+                'delivered_at' => $status === PartSale::STATUS_COMPLETED ? ($partSale->delivered_at ?: now()) : $partSale->delivered_at,
                 'ready_notified_at' => null,
                 'notes' => $request->notes,
                 'price_audit' => array_merge(is_array($partSale->price_audit) ? $partSale->price_audit : [], $priceAudit) ?: null,
@@ -955,6 +1014,7 @@ class PartSaleController extends Controller
             }
 
             $partSale->refresh();
+            $this->assertDraftAndWalkIn($request, $status, (int) $partSale->grand_total, $partSale);
             if ((int) $partSale->paid_amount > (int) $partSale->grand_total
                 && (int) ($request->applied_amount ?? $request->paid_amount ?? $partSale->paid_amount) >= (int) $partSale->paid_amount) {
                 throw ValidationException::withMessages([
@@ -1345,7 +1405,7 @@ class PartSaleController extends Controller
 
             if ((int) $part->stock < $need) {
                 throw ValidationException::withMessages([
-                    'items' => ["Stock {$part->name} tidak mencukupi. Tersedia: {$part->stock}, dibutuhkan tambahan: {$need}"],
+                    'items' => ["Stok {$part->name} tidak mencukupi. Tersedia {$part->stock}, dibutuhkan tambahan {$need}. Kurangi jumlah atau simpan sebagai Pemesanan."],
                 ]);
             }
 

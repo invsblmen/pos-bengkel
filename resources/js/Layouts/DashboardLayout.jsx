@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { usePage } from "@inertiajs/react";
 import Sidebar from "@/Components/Dashboard/Sidebar";
 import Navbar from "@/Components/Dashboard/Navbar";
 import CommandPalette from "@/Components/Dashboard/CommandPalette";
-import { Toaster } from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 
 const DashboardLayoutContext = createContext(false);
@@ -10,6 +11,15 @@ const DashboardLayoutContext = createContext(false);
 export default function DashboardLayout({ children }) {
     const alreadyInsideDashboardLayout = useContext(DashboardLayoutContext);
     const { darkMode, themeSwitcher } = useTheme();
+    const { flash } = usePage().props;
+    const lastFlashRef = useRef('');
+    useEffect(() => {
+        const key = `${flash?.success || ''}|${flash?.error || ''}`;
+        if (!key.replace('|', '') || key === lastFlashRef.current) return;
+        lastFlashRef.current = key;
+        if (flash?.success) toast.success(flash.success);
+        if (flash?.error) toast.error(flash.error);
+    }, [flash?.success, flash?.error]);
 
     const [sidebarOpen, setSidebarOpen] = useState(
         localStorage.getItem("sidebarOpen") === "true"

@@ -88,7 +88,7 @@ class DiscountTaxService
      * @param float|int $taxValue The tax percentage or fixed amount
      * @return array Array with keys: discount_amount, tax_amount, raw_total, rounding_adjustment, grand_total
      */
-    public static function calculateTotal($subtotal, $discountType = 'none', $discountValue = 0, $taxType = 'none', $taxValue = 0)
+    public static function calculateTotal($subtotal, $discountType = 'none', $discountValue = 0, $taxType = 'none', $taxValue = 0, bool $roundCash = true)
     {
         $subtotal = (int) $subtotal;
 
@@ -96,7 +96,7 @@ class DiscountTaxService
         $amountAfterDiscount = $subtotal - $discountAmount;
         $taxAmount = self::calculateTax($amountAfterDiscount, $taxType, $taxValue);
         $rawTotal = max(0, $amountAfterDiscount + $taxAmount);
-        $rounding = CashRoundingService::roundToCashDenomination($rawTotal);
+        $rounding = $roundCash ? CashRoundingService::roundToCashDenomination($rawTotal) : ['rounding_adjustment' => 0, 'grand_total' => $rawTotal];
 
         return [
             'discount_amount' => $discountAmount,

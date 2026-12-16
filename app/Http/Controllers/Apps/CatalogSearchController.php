@@ -91,6 +91,8 @@ class CatalogSearchController extends Controller
             'rack_location' => $part->rack_location,
             'compatibility' => $this->compatibility($part, $vehicleTypeId),
             'barcode' => $part->barcode,
+            'has_warranty' => (bool) $part->has_warranty,
+            'warranty_duration_days' => $part->has_warranty ? (int) ($part->warranty_duration_days ?? 0) : 0,
             'buy_price' => $showBuyPrice ? (int) $part->buy_price : null,
             // Pembelian bisa memilih supplier utama atau alternatif
             // resmi part ini; harga beli terakhir per supplier tampil

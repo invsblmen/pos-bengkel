@@ -36,6 +36,25 @@ class PartPurchaseController extends Controller
     {
         return app(PaymentRecordingService::class);
     }
+    private function purchaseValidationMessages(): array
+    {
+        return [
+            'supplier_id.required' => 'Supplier wajib dipilih.',
+            'supplier_id.exists' => 'Supplier yang dipilih tidak ditemukan.',
+            'purchase_date.required' => 'Tanggal pembelian wajib diisi.',
+            'purchase_date.date' => 'Tanggal pembelian tidak valid.',
+            'expected_delivery_date.after_or_equal' => 'Perkiraan tiba tidak boleh sebelum tanggal pembelian.',
+            'due_date.after_or_equal' => 'Jatuh tempo tidak boleh sebelum tanggal pembelian.',
+            'items.required' => 'Tambahkan minimal satu item sparepart.',
+            'items.min' => 'Tambahkan minimal satu item sparepart.',
+            'items.*.part_id.required' => 'Sparepart pada setiap baris wajib dipilih.',
+            'items.*.quantity.min' => 'Jumlah item minimal 1.',
+            'items.*.unit_price.required' => 'Harga beli setiap item wajib diisi.',
+            'items.*.unit_price.min' => 'Harga beli harus lebih dari Rp0. Periksa faktur supplier.',
+            'applied_amount.min' => 'Pembayaran tidak boleh negatif.',
+        ];
+    }
+
     public function index(Request $request)
     {
         $query = PartPurchase::query()
@@ -196,8 +215,8 @@ class PartPurchaseController extends Controller
         $validated = $request->validate([
             'supplier_id' => 'required|exists:suppliers,id',
             'purchase_date' => 'required|date',
-            'expected_delivery_date' => 'nullable|date',
-            'due_date' => 'nullable|date',
+            'expected_delivery_date' => 'nullable|date|after_or_equal:purchase_date',
+            'due_date' => 'nullable|date|after_or_equal:purchase_date',
             'idempotency_key' => 'nullable|string|max:100',
             'notes' => 'nullable|string',
             'status' => 'nullable|in:pending,ordered',
@@ -208,7 +227,7 @@ class PartPurchaseController extends Controller
             'items' => 'required|array|min:1',
             'items.*.part_id' => 'required|exists:parts,id',
             'items.*.quantity' => 'required|integer|min:1',
-            'items.*.unit_price' => 'required|integer|min:0',
+            'items.*.unit_price' => 'required|integer|min:1',
             'items.*.discount_type' => 'nullable|in:none,percent,fixed',
             'items.*.discount_value' => 'nullable|numeric|min:0',
             // Margin fields for profit calculation (per supplier per part)
@@ -222,7 +241,7 @@ class PartPurchaseController extends Controller
             'tax_type' => 'nullable|in:none,percent,fixed',
             'tax_value' => 'nullable|numeric|min:0',
             'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
-        ]);
+        ], $this->purchaseValidationMessages());
 
 
         DiscountTaxService::assertPercentWithin100($validated, [
@@ -469,8 +488,8 @@ class PartPurchaseController extends Controller
         $validated = $request->validate([
             'supplier_id' => 'required|exists:suppliers,id',
             'purchase_date' => 'required|date',
-            'expected_delivery_date' => 'nullable|date',
-            'due_date' => 'nullable|date',
+            'expected_delivery_date' => 'nullable|date|after_or_equal:purchase_date',
+            'due_date' => 'nullable|date|after_or_equal:purchase_date',
             'notes' => 'nullable|string',
             'status' => 'nullable|in:pending,ordered',
             'payment_method' => 'nullable|in:cash,credit,mixed',
@@ -478,10 +497,11 @@ class PartPurchaseController extends Controller
             'paid_amount' => 'nullable|integer|min:0',
             'payment_meta' => 'nullable|array',
             'idempotency_key' => 'nullable|string|max:100',
+            'expected_updated_at' => 'nullable|string|max:50',
             'items' => 'required|array|min:1',
             'items.*.part_id' => 'required|exists:parts,id',
             'items.*.quantity' => 'required|integer|min:1',
-            'items.*.unit_price' => 'required|integer|min:0',
+            'items.*.unit_price' => 'required|integer|min:1',
             'items.*.discount_type' => 'nullable|in:none,percent,fixed',
             'items.*.discount_value' => 'nullable|numeric|min:0',
             'items.*.margin_type' => 'required|in:percent,fixed',
@@ -493,7 +513,7 @@ class PartPurchaseController extends Controller
             'tax_type' => 'nullable|in:none,percent,fixed',
             'tax_value' => 'nullable|numeric|min:0',
             'transfer_destination' => 'nullable|in:qris,transfer,edc,bni,bca,bri,edc_bri,transfer_bni,transfer_bca,transfer_bri',
-        ]);
+        ], $this->purchaseValidationMessages());
 
 
         DiscountTaxService::assertPercentWithin100($validated, [
@@ -514,6 +534,13 @@ class PartPurchaseController extends Controller
             if (!in_array($purchase->status, ['pending', 'ordered'], true)
                 || $purchase->details()->lockForUpdate()->sum('received_quantity') > 0) {
                 throw ValidationException::withMessages(['error' => 'Pembelian yang sudah diterima sebagian atau final tidak bisa diedit.']);
+            }
+            if (!empty($validated['expected_updated_at'])
+                && $validated['expected_updated_at'] !== optional($purchase->updated_at)->toISOString()) {
+                throw ValidationException::withMessages(['error' => 'Pembelian ini sudah diubah di tab atau perangkat lain. Muat ulang halaman agar isian lama tidak menimpa perubahan terbaru.']);
+            }
+            if ((int) $purchase->paid_amount > 0 && (int) $validated['supplier_id'] !== (int) $purchase->supplier_id) {
+                throw ValidationException::withMessages(['supplier_id' => 'Supplier tidak bisa diganti sesudah ada pembayaran/DP. Batalkan pembayaran dulu atau buat pembelian baru.']);
             }
             $previousPaymentMeta = is_array($purchase->payment_meta) ? $purchase->payment_meta : [];
             // Update purchase header
@@ -597,6 +624,21 @@ class PartPurchaseController extends Controller
             DB::rollBack();
             return $this->errorResponse('Gagal memperbarui pembelian: ' . $e->getMessage(), ['error' => ['Gagal memperbarui pembelian: ' . $e->getMessage()]], 422);
         }
+    }
+
+    // Jatuh tempo sering baru disepakati saat barang datang, jadi
+    // tetap bisa diubah dari detail sesudah penerimaan sebagian.
+    public function updateDueDate(Request $request, $id)
+    {
+        $purchase = PartPurchase::findOrFail($id);
+        $validated = $request->validate([
+            'due_date' => 'nullable|date|after_or_equal:' . $purchase->purchase_date->toDateString(),
+        ], ['due_date.after_or_equal' => 'Jatuh tempo tidak boleh sebelum tanggal pembelian.']);
+        if ($purchase->status === 'cancelled') {
+            throw ValidationException::withMessages(['due_date' => 'Pembelian batal tidak punya jatuh tempo utang.']);
+        }
+        $purchase->update(['due_date' => $validated['due_date'] ?? null]);
+        return $this->jsonOrRedirect('part-purchases.show', [$purchase->id], 'Jatuh tempo utang diperbarui.', $purchase->toArray());
     }
 
     public function updateStatus(Request $request, $id)

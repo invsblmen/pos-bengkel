@@ -268,7 +268,7 @@ class PartTransactionPackagesTest extends TestCase
         $payload = [
             'supplier_id' => $supplier->id,
             'purchase_date' => '2026-12-16',
-            'due_date' => '2026-12-15',
+            'due_date' => '2026-12-30',
             'status' => 'ordered',
             'payment_method' => 'credit',
             'applied_amount' => 0,
@@ -285,7 +285,7 @@ class PartTransactionPackagesTest extends TestCase
 
         $this->assertSame(1, PartPurchase::count());
         $this->assertSame(1, PartPurchaseDetail::count());
-        $this->assertSame('2026-12-15', PartPurchase::firstOrFail()->due_date->toDateString());
+        $this->assertSame('2026-12-30', PartPurchase::firstOrFail()->due_date->toDateString());
         $this->assertSame(0, (int) $part->fresh()->stock);
     }
 

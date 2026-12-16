@@ -197,7 +197,7 @@ class PartSaleQueueLockTest extends TestCase
                 'quantity' => 2,
                 'unit_price' => 50000,
             ]],
-        ])->assertStatus(500);
+        ])->assertUnprocessable()->assertJsonValidationErrors('items');
 
         $this->assertSame(PartSale::STATUS_READY_TO_NOTIFY, $waiting->fresh()->status);
         $this->assertSame(2, (int) $waiting->details()->first()->reserved_quantity);

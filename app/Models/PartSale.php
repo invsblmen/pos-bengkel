@@ -180,7 +180,10 @@ class PartSale extends Model
         );
 
         $rawTotal = $amountAfterDiscount + $this->tax_amount;
-        $rounding = CashRoundingService::roundToCashDenomination($rawTotal);
+        // Pembulatan Rp100 hanya tunai; non-tunai dan piutang eksak.
+        $rounding = ($this->payment_method ?? 'cash') === 'cash'
+            ? CashRoundingService::roundToCashDenomination($rawTotal)
+            : ['rounding_adjustment' => 0, 'grand_total' => $rawTotal];
         $this->rounding_adjustment = $rounding['rounding_adjustment'];
         $this->grand_total = $rounding['grand_total'];
 

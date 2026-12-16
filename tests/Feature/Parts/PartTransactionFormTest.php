@@ -146,7 +146,7 @@ class PartTransactionFormTest extends TestCase
             ]],
         ];
 
-        foreach (['draft', 'waiting_stock', 'confirmed'] as $status) {
+        foreach (['draft', 'waiting_stock', 'confirmed', 'completed'] as $status) {
             $this->actingAs($user)->postJson(route('part-sales.store'), $payload + ['status' => $status])
                 ->assertSuccessful();
             $sale = PartSale::latest('id')->first();
@@ -154,9 +154,10 @@ class PartTransactionFormTest extends TestCase
             $this->assertSame(30, (int) $sale->details()->first()->warranty_period_days);
             $this->assertEquals(10, $sale->details()->first()->discount_value);
         }
-        $this->assertSame(8, $part->fresh()->stock);
+        $this->assertSame(7, $part->fresh()->stock);
+        $this->assertNotNull(PartSale::where('status', 'completed')->sole()->delivered_at);
 
-        $this->actingAs($user)->postJson(route('part-sales.store'), $payload + ['status' => 'completed'])
+        $this->actingAs($user)->postJson(route('part-sales.store'), $payload + ['status' => 'cancelled'])
             ->assertUnprocessable()->assertJsonValidationErrors('status');
     }
 

@@ -591,7 +591,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                                     <div className="space-y-3 text-sm">
                                         <div className="flex items-center justify-between py-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Pelanggan</span>
-                                            <span className="font-semibold text-slate-900 dark:text-slate-50">{sale.customer?.name || '-'}</span>
+                                            <span className="font-semibold text-slate-900 dark:text-slate-50">{sale.customer?.name || 'Pembeli Umum'}</span>
                                         </div>
                                         <div className="flex items-center justify-between py-3 border-b border-slate-200 dark:border-slate-800">
                                             <span className="text-slate-600 dark:text-slate-400 font-medium">Dibuat oleh</span>
@@ -830,7 +830,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                             <div className="grid grid-cols-2 gap-4 text-sm mb-4">
                                 <div className="border border-slate-300 rounded-md p-3">
                                     <p className="font-semibold mb-1">Pelanggan</p>
-                                    <p>{sale.customer?.name || '-'}</p>
+                                    <p>{sale.customer?.name || 'Pembeli Umum'}</p>
                                 </div>
                                 <div className="border border-slate-300 rounded-md p-3 text-right">
                                     <p className="font-semibold mb-1">Pembayaran</p>
@@ -903,7 +903,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                             </div>
 
                             <div className="mb-2">
-                                <p>Pelanggan: {sale.customer?.name || '-'}</p>
+                                <p>Pelanggan: {sale.customer?.name || 'Pembeli Umum'}</p>
                                 <p>Status: {statusLabel[sale.status] || sale.status}</p>
                             </div>
 

@@ -14,8 +14,10 @@ export default function PartSearchPicker({
     placeholder = 'Kode, nama, alias, atau barcode...',
     errors = null,
     autoFocus = false,
+    inputId: inputIdProp = null,
 }) {
-    const inputId = useId();
+    const generatedId = useId();
+    const inputId = inputIdProp || generatedId;
     const listId = useId();
     const [query, setQuery] = useState('');
     const [results, setResults] = useState([]);
@@ -24,6 +26,7 @@ export default function PartSearchPicker({
     const [searched, setSearched] = useState(false);
     const [failed, setFailed] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
+    const [openUp, setOpenUp] = useState(false);
     const abortRef = useRef(null);
     const sequenceRef = useRef(0);
 
@@ -122,7 +125,7 @@ export default function PartSearchPicker({
                     setOpen(true);
                     search(event.target.value);
                 }}
-                onFocus={() => setOpen(true)}
+                onFocus={(event) => { setOpenUp(event.currentTarget.getBoundingClientRect().bottom > window.innerHeight - 340); setOpen(true); }}
                 onBlur={() => setTimeout(() => setOpen(false), 150)}
                 onKeyDown={(event) => {
                     if (event.key === 'Escape') setOpen(false);
@@ -135,13 +138,13 @@ export default function PartSearchPicker({
                         event.preventDefault();
                         setActiveIndex((index) => Math.max(0, index - 1));
                     }
-                    if (event.key === 'Enter' && open && activeIndex >= 0 && results[activeIndex]) {
+                    if (event.key === 'Enter' && open && results.length) {
                         event.preventDefault();
-                        choose(results[activeIndex]);
+                        choose(results[activeIndex >= 0 ? activeIndex : 0]);
                     }
                 }}
                 placeholder={placeholder}
-                className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-10 text-sm font-medium text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-10 text-sm font-medium text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
             />
             {query && (
                 <button
@@ -149,14 +152,14 @@ export default function PartSearchPicker({
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={clear}
                     aria-label="Hapus pencarian sparepart"
-                    className="absolute right-1 top-[42px] inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+                    className="absolute right-1 top-[42px] inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
                 >
                     <IconX size={16} />
                 </button>
             )}
             {errors && <p className="mt-1 text-sm text-danger-600 dark:text-danger-300">{errors}</p>}
-            {open && (
-                <div id={listId} role="listbox" aria-label="Hasil pencarian sparepart" className="absolute left-0 right-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+            {open && query.trim() && (
+                <div id={listId} role="listbox" aria-label="Hasil pencarian sparepart" className={`absolute left-0 right-0 z-30 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900 ${openUp ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
                     {loading ? (
                         <p className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400" aria-live="polite">Mencari sparepart...</p>
                     ) : failed ? (
