@@ -163,6 +163,7 @@ class PartUiCorrectionTest extends TestCase
         $index = file_get_contents(resource_path('js/Pages/Dashboard/Parts/Index.jsx'));
         $this->assertStringNotContainsString('>Terapkan<', $index);
         $this->assertStringContainsString('setTimeout(() => applyFiltersNow', $index);
-        $this->assertStringContainsString('Cek Harga SDMS (20 Pertama)', $index);
+        $this->assertStringContainsString("'Cek Harga SDMS'", $index);
+        $this->assertStringContainsString('maksimal 20 sparepart pertama', $index);
     }
 }

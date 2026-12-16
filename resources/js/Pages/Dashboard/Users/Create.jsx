@@ -43,7 +43,7 @@ export default function Create() {
         <>
             <Head title="Tambah Pengguna" />
 
-            <div className="mb-6">
+            <div className="mx-auto mb-6 w-full max-w-4xl">
                 <Link
                     href={route("users.index")}
                     className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50"
@@ -59,7 +59,7 @@ export default function Create() {
             </div>
 
             <form onSubmit={submit}>
-                <div className="max-w-2xl space-y-6">
+                <div className="mx-auto w-full max-w-4xl space-y-6">
                     {/* Account Info */}
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <h3 className="mb-4 text-base font-semibold text-slate-900 dark:text-slate-50">

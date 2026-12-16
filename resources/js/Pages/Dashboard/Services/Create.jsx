@@ -105,7 +105,7 @@ function Create({ auth, categories, mechanics, services }) {
         <>
             <Head title="Tambah Layanan" />
 
-            <div className="mx-auto max-w-4xl">
+            <div className="mx-auto w-full max-w-4xl">
                     {/* Header */}
                     <div className="mb-6">
                         <Link
@@ -544,7 +544,7 @@ function Create({ auth, categories, mechanics, services }) {
                             <ServiceCatalogFields data={data} setData={setData} errors={errors} />
 
                             {/* Buttons */}
-                            <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+                            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
                                 <button
                                     type="submit"
                                     disabled={processing}

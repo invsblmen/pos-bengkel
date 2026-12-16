@@ -2,7 +2,6 @@ import {
     IconAlertTriangle,
     IconCheck,
     IconId,
-    IconShieldLock,
     IconSparkles,
 } from '@tabler/icons-react';
 
@@ -20,14 +19,10 @@ export default function SDMSSessionStatus({ sdms = null, compact = false, classN
 
     return (
         <div
-            className={`rounded-3xl border p-4 shadow-sm ${isAuthenticated ? 'border-success-200 bg-gradient-to-r from-success-50 via-white to-cyan-50 dark:border-success-900/40 dark:from-success-950/20 dark:via-slate-950 dark:to-cyan-950/20' : 'border-amber-200 bg-gradient-to-r from-amber-50 via-white to-slate-50 dark:border-amber-900/40 dark:from-amber-950/20 dark:via-slate-950 dark:to-slate-900/70'} ${className}`}
+            className={`rounded-xl border p-4 shadow-sm ${isAuthenticated ? 'border-success-200 bg-success-50 dark:border-success-900/40 dark:bg-success-950/20' : 'border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/20'} ${className}`}
         >
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div className="space-y-3">
-                    <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-slate-600 shadow-sm dark:bg-slate-950/70 dark:text-slate-300">
-                        <IconShieldLock size={14} /> Status Sesi SDMS
-                    </div>
-
                     <div className="space-y-1">
                         <div className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${isAuthenticated ? 'bg-success-100 text-success-800 dark:bg-success-950/40 dark:text-success-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'}`}>
                             {isAuthenticated ? <IconCheck size={14} /> : <IconAlertTriangle size={14} />}
@@ -45,7 +40,7 @@ export default function SDMSSessionStatus({ sdms = null, compact = false, classN
                     </div>
                 </div>
 
-                <div className={`rounded-2xl border px-4 py-3 text-sm ${isAuthenticated ? 'border-success-200 bg-white/80 text-success-900 dark:border-success-900/40 dark:bg-slate-950/70 dark:text-success-200' : 'border-amber-200 bg-white/80 text-amber-900 dark:border-amber-900/40 dark:bg-slate-950/70 dark:text-amber-200'}`}>
+                <div className={`rounded-xl border px-4 py-3 text-sm ${isAuthenticated ? 'border-success-200 bg-white/80 text-success-900 dark:border-success-900/40 dark:bg-slate-950/70 dark:text-success-200' : 'border-amber-200 bg-white/80 text-amber-900 dark:border-amber-900/40 dark:bg-slate-950/70 dark:text-amber-200'}`}>
                     <div className="flex items-center gap-2 font-semibold">
                         <IconSparkles size={16} /> Detail Sesi
                     </div>

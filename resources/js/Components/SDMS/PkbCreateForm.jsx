@@ -1523,7 +1523,7 @@ export function LcrStep({ data, setData, errors }) {
     const availability = data.lcr.customerAvailability;
     return (
         <div className="space-y-5">
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-sm">
                     <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                         <tr>{['No', 'Steps', 'Kode Dealer', 'Tanggal PKB', 'Kesediaan Konsumen', 'Alasan Penolakan Konsumen', 'Hasil Pengecekan', 'Batal PKB?'].map((header) => <th scope="col" key={header} className="px-3 py-3">{header}</th>)}</tr>
@@ -1622,12 +1622,12 @@ export function ServiceHistoryStep({ data }) {
         return () => { cancelled = true; };
     }, [frame]);
 
-    if (histories === null) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Memuat riwayat servis...</div>;
-    if (!histories.length) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">{loadError ? 'Riwayat servis tidak dapat dimuat dari SDMS.' : 'Belum ada riwayat servis untuk kendaraan ini.'}</div>;
+    if (histories === null) return <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Memuat riwayat servis...</div>;
+    if (!histories.length) return <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">{loadError ? 'Riwayat servis tidak dapat dimuat dari SDMS.' : 'Belum ada riwayat servis untuk kendaraan ini.'}</div>;
     return (
         <div className="grid gap-3">
             {histories.map((item, index) => (
-                <article key={item.id || index} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
+                <article key={item.id || index} className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
                     <div className="flex items-center justify-between gap-3">
                         <div><h3 className="font-semibold text-slate-900 dark:text-white">{item.title}</h3><p className="mt-1 text-xs text-slate-500">Lokasi Servis: {item.location || '-'} • {item.km || 0} KM • {item.date || '-'}</p><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Mekanik: {item.mechanic || '-'} • Job Suggest: {item.jobSuggest || '-'}</p></div>
                         <button type="button" onClick={() => setOpenIndex(openIndex === index ? null : index)} className="rounded-xl border border-slate-200 p-2" aria-label="Detail Service & Parts"><IconChevronRight size={18} /></button>
@@ -1695,10 +1695,10 @@ export function SuggestionStep({ data, setData }) {
     const allSelected = suggestions.length > 0 && suggestions.every((item) => item.selected);
     const toggleAll = (checked) => setData((current) => ({ ...current, suggestions: current.suggestions.map((item) => ({ ...item, selected: checked })) }));
     const toggle = (index, checked) => setData((current) => ({ ...current, suggestions: current.suggestions.map((item, itemIndex) => itemIndex === index ? { ...item, selected: checked } : item) }));
-    if (loadingSuggestions && !suggestions.length) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Memuat saran pekerjaan...</div>;
-    if (!suggestions.length) return <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Tidak ada saran pekerjaan.</div>;
+    if (loadingSuggestions && !suggestions.length) return <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Memuat saran pekerjaan...</div>;
+    if (!suggestions.length) return <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">Tidak ada saran pekerjaan.</div>;
     return (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table className="w-full text-sm"><thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-4 py-3"><input type="checkbox" checked={allSelected} onChange={(e) => toggleAll(e.target.checked)} /></th><th scope="col" className="px-4 py-3">Pekerjaan / Parts</th><th scope="col" className="px-4 py-3 text-right">Harga</th></tr></thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">{suggestions.map((item, index) => <tr key={item.id || index}><td className="px-4 py-3"><input type="checkbox" checked={Boolean(item.selected)} onChange={(e) => toggle(index, e.target.checked)} /></td><td className="px-4 py-3 font-medium">{item.name}</td><td className="px-4 py-3 text-right">{formatRupiah(item.price)}</td></tr>)}</tbody>
             </table>
@@ -1768,7 +1768,7 @@ export function CadStep({ data, setData, onSavePrint, saving = false, lovByPart 
     return (
         <div className="space-y-4">
             {cadLoading && <p className="text-sm text-slate-500">Memuat checklist CAD...</p>}
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-4 py-3 text-left">Part</th><th scope="col" className="px-4 py-3 text-left">Condition</th><th scope="col" className="px-4 py-3 text-left">Kode Part</th></tr></thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">{data.cad.map((row, index) => (
                         <tr key={row.part}><td className="px-4 py-3 font-medium">{row.part}</td><td className="px-4 py-3"><div className="flex gap-4">{['OK', 'Warning', 'Not OK'].map((condition) => <label key={condition} className="inline-flex items-center gap-1.5"><input type="radio" name={`cad-${index}`} checked={row.condition === condition} onChange={() => setCad(index, 'condition', condition)} /> {condition}</label>)}</div></td><td className="px-4 py-3"><CadPartCodeInput row={row} options={lovByPart[row.part] || []} loading={lovLoading} disabled={row.condition === 'OK'} onChange={(value) => setCad(index, 'partCode', value)} /></td></tr>
@@ -2051,7 +2051,7 @@ export function JobsStep({ data, setData }) {
                 </div>
             )}
             {(suggestedServices.length > 0 || suggestedParts.length > 0) && (
-                <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 dark:border-sky-900 dark:bg-sky-950/40">
+                <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 dark:border-sky-900 dark:bg-sky-950/40">
                     <p className="text-sm font-semibold text-sky-900 dark:text-sky-200">Saran Pekerjaan</p>
                     {suggestedServices.map((item, itemIndex) => (
                         <div key={itemIndex} className="mt-2 flex items-center justify-between gap-3 text-sm">
@@ -2067,7 +2067,7 @@ export function JobsStep({ data, setData }) {
                 const jobKey = job.id || index;
                 const groupId = effectiveGroupId(job);
                 return (
-                <div key={job.id || index} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
+                <div key={job.id || index} className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
                     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
                         <Field label="Kelompok Jasa"><Select value={groupId} onChange={(e) => { const selected = groups.find((group) => String(group.id) === e.target.value); updateJob(index, 'groupId', selected ? selected.id : ''); updateJob(index, 'group', selected ? selected.name : ''); }}><option value="">{groupsLoading ? 'Memuat kelompok...' : 'Pilih kelompok'}</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</Select></Field>
                         <Field label="Nama Jasa">
@@ -2091,7 +2091,7 @@ export function JobsStep({ data, setData }) {
                 </div>
                 );
             })}
-            {!data.jobs.length && <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">Belum ada pekerjaan yang ditambahkan.</div>}
+            {!data.jobs.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">Belum ada pekerjaan yang ditambahkan.</div>}
         </div>
     );
 }
@@ -2214,15 +2214,15 @@ export function EstimateStep({ data, setData }) {
             </div>
             <section>
                 <h3 className="mb-2 font-semibold">Ringkasan Service</h3>
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800"><table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-3 py-3 text-left">Service</th><th scope="col" className="px-3 py-3 text-right">Harga</th><th scope="col" className="px-3 py-3 text-right">Diskon</th><th scope="col" className="px-3 py-3 text-right">Subtotal</th></tr></thead><tbody className="divide-y divide-slate-200 dark:divide-slate-800">{serviceRows.map((row, index) => <tr key={index}><td className="px-3 py-3">{row.name}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.discount)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price - row.discount)}</td></tr>)}</tbody></table></div>
+                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800"><table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-3 py-3 text-left">Service</th><th scope="col" className="px-3 py-3 text-right">Harga</th><th scope="col" className="px-3 py-3 text-right">Diskon</th><th scope="col" className="px-3 py-3 text-right">Subtotal</th></tr></thead><tbody className="divide-y divide-slate-200 dark:divide-slate-800">{serviceRows.map((row, index) => <tr key={index}><td className="px-3 py-3">{row.name}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.discount)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price - row.discount)}</td></tr>)}</tbody></table></div>
                 <div className="mt-3 grid gap-3 rounded-xl bg-slate-50 p-3 md:grid-cols-3 dark:bg-slate-900"><div className="font-semibold">Subtotal: {formatRupiah(serviceSubtotal)}</div><Field label="Diskon"><Input type="number" min="0" value={estimatedServiceDiscount} onChange={(e) => updateServiceAmount(e.target.value)} /></Field><Field label="Diskon (%)"><Input type="number" min="0" max="100" value={serviceDiscountPercent} onChange={(e) => updateServicePercent(e.target.value)} /></Field></div>
             </section>
             <section>
                 <h3 className="mb-2 font-semibold">Ringkasan Parts</h3>
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800"><table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-3 py-3 text-left">Parts</th><th scope="col" className="px-3 py-3 text-right">Jumlah</th><th scope="col" className="px-3 py-3 text-right">Harga</th><th scope="col" className="px-3 py-3 text-right">Diskon</th><th scope="col" className="px-3 py-3 text-right">Subtotal</th><th scope="col" className="px-3 py-3 text-left">Keterangan</th></tr></thead><tbody className="divide-y divide-slate-200 dark:divide-slate-800">{partRows.map((row, index) => <tr key={index}><td className="px-3 py-3">{row.name}</td><td className="px-3 py-3 text-right">{row.qty}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.discount)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.qty * row.price - row.discount)}</td><td className="px-3 py-3">{row.description || '-'}</td></tr>)}</tbody></table></div>
+                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800"><table className="w-full text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-900"><tr><th scope="col" className="px-3 py-3 text-left">Parts</th><th scope="col" className="px-3 py-3 text-right">Jumlah</th><th scope="col" className="px-3 py-3 text-right">Harga</th><th scope="col" className="px-3 py-3 text-right">Diskon</th><th scope="col" className="px-3 py-3 text-right">Subtotal</th><th scope="col" className="px-3 py-3 text-left">Keterangan</th></tr></thead><tbody className="divide-y divide-slate-200 dark:divide-slate-800">{partRows.map((row, index) => <tr key={index}><td className="px-3 py-3">{row.name}</td><td className="px-3 py-3 text-right">{row.qty}</td><td className="px-3 py-3 text-right">{formatRupiah(row.price)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.discount)}</td><td className="px-3 py-3 text-right">{formatRupiah(row.qty * row.price - row.discount)}</td><td className="px-3 py-3">{row.description || '-'}</td></tr>)}</tbody></table></div>
                 <div className="mt-3 grid gap-3 rounded-xl bg-slate-50 p-3 md:grid-cols-3 dark:bg-slate-900"><div className="font-semibold">Subtotal: {formatRupiah(partSubtotal)}</div><Field label="Diskon"><Input type="number" min="0" value={estimatedPartDiscount} onChange={(e) => updatePartAmount(e.target.value)} /></Field><Field label="Diskon (%)"><Input type="number" min="0" max="100" value={partDiscountPercent} onChange={(e) => updatePartPercent(e.target.value)} /></Field></div>
             </section>
-            <div className="grid gap-4 rounded-2xl border border-success-200 bg-success-50 p-4 md:grid-cols-2 dark:border-success-900/40 dark:bg-success-950/20">
+            <div className="grid gap-4 rounded-xl border border-success-200 bg-success-50 p-4 md:grid-cols-2 dark:border-success-900/40 dark:bg-success-950/20">
                 <div><p className="text-sm text-success-800 dark:text-success-300">Estimasi Total Biaya</p><p className="mt-1 text-2xl font-bold text-success-700">{formatRupiah(total)}</p></div>
                 <div className="grid grid-cols-2 gap-3"><Field label="Saldo Deposit"><Input type="number" min="0" value={data.estimate.depositBalance} onChange={(e) => setEstimate('depositBalance', e.target.value)} /></Field><Field label="Total DP"><Input type="number" min="0" value={data.estimate.totalDownPayment} onChange={(e) => setEstimate('totalDownPayment', e.target.value)} /></Field></div>
             </div>
@@ -2306,10 +2306,10 @@ export function BookingStep({ data, setData }) {
     return (
         <div className="space-y-4">
             {checking && <p className="text-sm text-slate-500">Memeriksa booking di SDMS...</p>}
-            {bookingComplaint && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/40"><p className="font-semibold text-amber-900 dark:text-amber-200">Keluhan saat booking</p><p className="mt-1 whitespace-pre-line">{bookingComplaint}</p></div>}
+            {bookingComplaint && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/40"><p className="font-semibold text-amber-900 dark:text-amber-200">Keluhan saat booking</p><p className="mt-1 whitespace-pre-line">{bookingComplaint}</p></div>}
             {typeof bookingAmount === 'number' && bookingAmount > 0 && <p className="text-sm text-slate-500">Jumlah booking tercatat di SDMS: <b>{formatRupiah(bookingAmount)}</b></p>}
-            {bookingRows.length > 0 && <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"><p className="text-sm font-semibold">Detail estimasi booking dari SDMS</p><ul className="mt-2 space-y-1 text-sm">{bookingRows.map((row, rowIndex) => <li key={rowIndex} className="flex items-center justify-between gap-3"><span>{row.name || row.Name || row.serviceName || row.ServiceName || row.description || row.Description || 'Item booking'}</span><span>{formatRupiah(Number(row.price ?? row.Price ?? row.amount ?? row.Amount ?? 0))}</span></li>)}</ul></div>}
-            {data.booking.found ? <div className="grid gap-4 rounded-2xl border border-slate-200 p-5 md:grid-cols-2 dark:border-slate-800"><Field label="Nomor Booking"><Input value={data.booking.bookingNumber} onChange={(e) => setBooking('bookingNumber', e.target.value)} /></Field><Field label="Tanggal Booking"><Input type="date" value={data.booking.date} onChange={(e) => setBooking('date', e.target.value)} /></Field><Field label="Nama Pelanggan"><Input value={data.booking.customerName} onChange={(e) => setBooking('customerName', e.target.value)} /></Field><Field label="No Handphone"><Input value={data.booking.phone} onChange={(e) => setBooking('phone', e.target.value)} /></Field><Field label="Catatan" className="md:col-span-2"><textarea className={inputClass} value={data.booking.notes} onChange={(e) => setBooking('notes', e.target.value)} /></Field></div> : !checking && <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700"><p className="font-semibold text-slate-700 dark:text-slate-200">Tidak ada informasi booking</p><p className="mt-1 text-sm text-slate-500">PKB tetap dapat diselesaikan tanpa booking.</p></div>}
+            {bookingRows.length > 0 && <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800"><p className="text-sm font-semibold">Detail estimasi booking dari SDMS</p><ul className="mt-2 space-y-1 text-sm">{bookingRows.map((row, rowIndex) => <li key={rowIndex} className="flex items-center justify-between gap-3"><span>{row.name || row.Name || row.serviceName || row.ServiceName || row.description || row.Description || 'Item booking'}</span><span>{formatRupiah(Number(row.price ?? row.Price ?? row.amount ?? row.Amount ?? 0))}</span></li>)}</ul></div>}
+            {data.booking.found ? <div className="grid gap-4 rounded-xl border border-slate-200 p-5 md:grid-cols-2 dark:border-slate-800"><Field label="Nomor Booking"><Input value={data.booking.bookingNumber} onChange={(e) => setBooking('bookingNumber', e.target.value)} /></Field><Field label="Tanggal Booking"><Input type="date" value={data.booking.date} onChange={(e) => setBooking('date', e.target.value)} /></Field><Field label="Nama Pelanggan"><Input value={data.booking.customerName} onChange={(e) => setBooking('customerName', e.target.value)} /></Field><Field label="No Handphone"><Input value={data.booking.phone} onChange={(e) => setBooking('phone', e.target.value)} /></Field><Field label="Catatan" className="md:col-span-2"><textarea className={inputClass} value={data.booking.notes} onChange={(e) => setBooking('notes', e.target.value)} /></Field></div> : !checking && <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700"><p className="font-semibold text-slate-700 dark:text-slate-200">Tidak ada informasi booking</p><p className="mt-1 text-sm text-slate-500">PKB tetap dapat diselesaikan tanpa booking.</p></div>}
         </div>
     );
 }
@@ -2900,7 +2900,7 @@ export default function PkbCreateForm({
 
     return (
         <div className="space-y-5">
-            <nav className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-950" aria-label="Langkah wizard PKB">
+            <nav className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-950" aria-label="Langkah wizard PKB">
                 <ol className="flex min-w-max gap-1">
                     {steps.map((step, index) => (
                         <li key={step.title}>
@@ -2914,7 +2914,7 @@ export default function PkbCreateForm({
                 </ol>
             </nav>
 
-            {finalError && !createdPkb && <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+            {finalError && !createdPkb && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
                 <p className="font-bold">Simpan ke SDMS gagal{finalError.status ? ` (HTTP ${finalError.status})` : ''}</p>
                 <p className="mt-0.5 text-xs opacity-90">{finalError.message}</p>
                 <details className="mt-2">
@@ -2926,7 +2926,7 @@ export default function PkbCreateForm({
                 </details>
             </div>}
 
-            {createdPkb && <div className={`rounded-2xl border p-4 text-sm ${createdPkb.cancelled ? 'border-slate-300 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-900' : 'border-success-200 bg-success-50 text-success-900 dark:border-success-900 dark:bg-success-950/40 dark:text-success-200'}`}>
+            {createdPkb && <div className={`rounded-xl border p-4 text-sm ${createdPkb.cancelled ? 'border-slate-300 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-900' : 'border-success-200 bg-success-50 text-success-900 dark:border-success-900 dark:bg-success-950/40 dark:text-success-200'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <p className="font-bold">{createdPkb.cancelled ? 'PKB sudah dibatalkan di SDMS' : 'PKB terbit di SDMS'}{createdPkb.noPkb ? `: ${createdPkb.noPkb}` : ''}</p>
@@ -2936,7 +2936,7 @@ export default function PkbCreateForm({
                 </div>
             </div>}
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
                 <div className="mb-5 flex items-center justify-between">
                     <div><p className="text-xs font-semibold uppercase tracking-wider text-success-600">Langkah {activeStep + 1}</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{mode === 'edit' ? 'Edit' : 'Buat'} PKB - {steps[activeStep].title}</h2></div>
                     {activeStep === 5 && <button type="button" onClick={saveCadAndPrint} disabled={cadSaving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={16} /> {cadSaving ? 'Menyimpan...' : 'Simpan & Cetak CAD'}</button>}
@@ -2955,7 +2955,7 @@ export default function PkbCreateForm({
                 />
 
                 {activeStep === 8 && (
-                    <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white">Ringkasan sebelum simpan</h3>
                         <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                             {summaryRows.map(([label, value]) => (

@@ -1,19 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
+import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
+import { SearchInput, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
+import { tableBodyClass, tableHeadClass, tableHeadRowClass } from '@/Components/Dashboard/Table';
 import {
     IconPlus,
     IconSearch,
-    IconClock,
     IconTool,
     IconFilter,
     IconX,
-    IconClockHour4,
-    IconCircleCheck,
     IconLayoutKanban,
     IconList,
     IconUser,
-    IconBellRinging,
     IconGripVertical,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
@@ -79,28 +78,6 @@ const DRAG_TRANSITIONS = {
     completed: [],
     cancelled: [],
 };
-
-function StatCard({ title, value, subtitle, icon, tone }) {
-    const iconTones = {
-        warning: 'text-warning-700 dark:text-warning-300',
-        primary: 'text-primary-700 dark:text-primary-300',
-        accent: 'text-accent-700 dark:text-accent-300',
-        success: 'text-success-700 dark:text-success-300',
-    };
-
-    return (
-        <div className="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{title}</p>
-                    <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{value ?? 0}</p>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
-                </div>
-                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 ${iconTones[tone] || iconTones.primary}`}>{icon}</div>
-            </div>
-        </div>
-    );
-}
 
 function EmptyState({ hasFilters, canCreate, onReset }) {
     return (
@@ -218,6 +195,19 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
         date_to: dateTo || undefined,
         mechanic_id: mechanicId !== 'all' ? mechanicId : undefined,
         payment_status: paymentStatus !== 'all' ? paymentStatus : undefined,
+    });
+
+    // Pencarian otomatis memakai filter terapan lain dari server;
+    // panel filter lanjutan tetap diterapkan eksplisit.
+    useDebouncedSearch(search, filters.search || '', (value) => {
+        router.get(route('service-orders.index'), {
+            search: value || undefined,
+            status: filters.status && filters.status !== 'all' ? filters.status : undefined,
+            date_from: filters.date_from || undefined,
+            date_to: filters.date_to || undefined,
+            mechanic_id: filters.mechanic_id && filters.mechanic_id !== 'all' ? filters.mechanic_id : undefined,
+            payment_status: filters.payment_status && filters.payment_status !== 'all' ? filters.payment_status : undefined,
+        }, { preserveState: true, preserveScroll: true, replace: true });
     });
 
     const handleFilter = (e) => {
@@ -506,60 +496,56 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
             <Head title="Order Service" />
 
             <div className="space-y-6">
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:p-6">
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                        <div>
-                            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Order Service</h1>
-                            <p className="text-sm text-slate-600 dark:text-slate-400">Antrean pengerjaan bengkel: kerjakan, tandai siap diambil, lalu kabari pelanggan.</p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <div className="flex items-center rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
-                                <button
-                                    type="button"
-                                    onClick={() => changeViewMode('table')}
-                                    aria-label="Tampilan tabel"
-                                    title="Tampilan tabel"
-                                    aria-pressed={viewMode === 'table'}
-                                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${viewMode === 'table' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
-                                >
-                                    <IconList size={18} aria-hidden="true" /> Tabel
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => changeViewMode('kanban')}
-                                    aria-label="Tampilan kanban"
-                                    title="Tampilan kanban"
-                                    aria-pressed={viewMode === 'kanban'}
-                                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${viewMode === 'kanban' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
-                                >
-                                    <IconLayoutKanban size={18} aria-hidden="true" /> Kanban
-                                </button>
-                            </div>
-                            {canCreate && (
-                                <Link
-                                    href={route('service-orders.create')}
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                                >
-                                    <IconPlus size={18} aria-hidden="true" />
-                                    Order Service Baru
-                                </Link>
-                            )}
-                        </div>
+                <PageHeader
+                    title="Order Service"
+                    description="Antrean pengerjaan bengkel: kerjakan, tandai siap diambil, lalu kabari pelanggan."
+                >
+                    <div className="flex items-center rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+                        <button
+                            type="button"
+                            onClick={() => changeViewMode('table')}
+                            aria-label="Tampilan tabel"
+                            title="Tampilan tabel"
+                            aria-pressed={viewMode === 'table'}
+                            className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${viewMode === 'table' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+                        >
+                            <IconList size={18} aria-hidden="true" /> Tabel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => changeViewMode('kanban')}
+                            aria-label="Tampilan kanban"
+                            title="Tampilan kanban"
+                            aria-pressed={viewMode === 'kanban'}
+                            className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${viewMode === 'kanban' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+                        >
+                            <IconLayoutKanban size={18} aria-hidden="true" /> Kanban
+                        </button>
                     </div>
+                    {canCreate && (
+                        <Link
+                            href={route('service-orders.create')}
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                        >
+                            <IconPlus size={18} aria-hidden="true" />
+                            Order Service Baru
+                        </Link>
+                    )}
+                </PageHeader>
 
-                    <div className="mt-5 grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-4">
-                        <StatCard title="Menunggu" value={stats.pending} subtitle="Belum dikerjakan" icon={<IconClock size={20} aria-hidden="true" />} tone="warning" />
-                        <StatCard title="Dikerjakan" value={stats.in_progress} subtitle="Sedang dalam proses" icon={<IconClockHour4 size={20} aria-hidden="true" />} tone="primary" />
-                        <StatCard title="Siap Diambil" value={stats.ready_to_pickup} subtitle="Menunggu pelanggan" icon={<IconBellRinging size={20} aria-hidden="true" />} tone="accent" />
-                        <StatCard
-                            title={stats.completed_today === undefined || stats.completed_today === null ? 'Selesai' : 'Selesai Hari Ini'}
-                            value={stats.completed_today ?? stats.completed}
-                            subtitle={stats.completed_today === undefined || stats.completed_today === null ? 'Total order selesai' : 'Selesai hari ini'}
-                            icon={<IconCircleCheck size={20} aria-hidden="true" />}
-                            tone="success"
-                        />
-                    </div>
-                </div>
+                <StatStrip
+                    items={[
+                        { title: 'Menunggu', value: stats.pending, subtitle: 'Belum dikerjakan', tone: 'warning' },
+                        { title: 'Dikerjakan', value: stats.in_progress, subtitle: 'Sedang dalam proses', tone: 'primary' },
+                        { title: 'Siap Diambil', value: stats.ready_to_pickup, subtitle: 'Menunggu pelanggan', tone: 'accent' },
+                        {
+                            title: stats.completed_today === undefined || stats.completed_today === null ? 'Selesai' : 'Selesai Hari Ini',
+                            value: stats.completed_today ?? stats.completed,
+                            subtitle: stats.completed_today === undefined || stats.completed_today === null ? 'Total order selesai' : 'Selesai hari ini',
+                            tone: 'success',
+                        },
+                    ]}
+                />
 
                 <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status kerja">
@@ -587,18 +573,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                     </div>
 
                     <div className="flex flex-col gap-3 lg:flex-row">
-                        <div className="relative flex-1">
-                            <IconSearch size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-                            <input
-                                type="text"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleFilter()}
-                                placeholder="Cari nomor order, pelanggan, plat, atau kendaraan"
-                                aria-label="Cari order service"
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-4 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                            />
-                        </div>
+                        <SearchInput id="service-order-search" className="flex-1" value={search} onChange={setSearch} onEnter={() => handleFilter()} placeholder="Cari nomor order, pelanggan, plat, atau kendaraan" ariaLabel="Cari order service" />
 
                         <button
                             type="button"
@@ -617,14 +592,6 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                 </span>
                             )}
                         </button>
-
-                        <button
-                            type="button"
-                            onClick={handleFilter}
-                            className="min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                        >
-                            Terapkan
-                        </button>
                     </div>
 
                     {showFilters && (
@@ -642,11 +609,11 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                             </div>
                             <div>
                                 <label htmlFor="filter-date-from" className={labelClass}>Dari Tanggal</label>
-                                <input id="filter-date-from" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={inputClass} />
+                                <input id="filter-date-from" type="date" lang="id" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={inputClass} />
                             </div>
                             <div>
                                 <label htmlFor="filter-date-to" className={labelClass}>Sampai Tanggal</label>
-                                <input id="filter-date-to" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={inputClass} />
+                                <input id="filter-date-to" type="date" lang="id" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={inputClass} />
                             </div>
                             <div>
                                 <label htmlFor="filter-mechanic" className={labelClass}>Mekanik</label>
@@ -678,7 +645,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                 <button
                                     type="button"
                                     onClick={handleFilter}
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     <IconFilter size={16} aria-hidden="true" /> Terapkan Filter
                                 </button>
@@ -693,18 +660,18 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                             {viewMode === 'table' ? (
                                 <div className="overflow-x-auto">
                                     <table className="min-w-[1120px] w-full divide-y divide-slate-200 dark:divide-slate-700">
-                                        <thead className="bg-slate-50 dark:bg-slate-800/70">
+                                        <thead className={tableHeadRowClass}>
                                             <tr>
-                                                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400">Order</th>
-                                                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400">Pelanggan &amp; Kendaraan</th>
-                                                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400">Mekanik</th>
-                                                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400">Waktu</th>
-                                                <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-slate-500 dark:text-slate-400">Total</th>
-                                                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400">Status</th>
-                                                <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-slate-500 dark:text-slate-400">Tindakan Berikutnya</th>
+                                                <th scope="col" className={tableHeadClass()}>Order</th>
+                                                <th scope="col" className={tableHeadClass()}>Pelanggan &amp; Kendaraan</th>
+                                                <th scope="col" className={tableHeadClass()}>Mekanik</th>
+                                                <th scope="col" className={tableHeadClass()}>Waktu</th>
+                                                <th scope="col" className={tableHeadClass('right')}>Total</th>
+                                                <th scope="col" className={tableHeadClass()}>Status</th>
+                                                <th scope="col" className={tableHeadClass('right')}>Tindakan Berikutnya</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                        <tbody className={tableBodyClass}>
                                             {liveServiceOrders.map((order) => {
                                                 const alert = getMaintenanceAlertStatus(order);
                                                 const { subtotalCost, totalCost } = orderTotal(order);

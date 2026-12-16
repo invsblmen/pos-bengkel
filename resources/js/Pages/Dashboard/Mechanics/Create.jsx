@@ -27,7 +27,7 @@ export default function Create() {
         <>
             <Head title="Tambah Mekanik" />
 
-            <div className="mb-6">
+            <div className="mx-auto mb-6 w-full max-w-4xl">
                 <Link href={route('mechanics.index')} className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50">
                     <IconArrowLeft size={16} />
                     Kembali ke Mekanik
@@ -39,7 +39,7 @@ export default function Create() {
             </div>
 
             <form onSubmit={submit}>
-                <div className="max-w-2xl">
+                <div className="mx-auto w-full max-w-4xl">
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="space-y-4">
                             <Input label="Nama Mekanik" placeholder="Masukkan nama" value={data.name} onChange={(e) => setData('name', e.target.value)} errors={errors.name} />

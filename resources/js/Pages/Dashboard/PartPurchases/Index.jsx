@@ -7,6 +7,7 @@ import { IconCirclePlus } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateShort } from '@/Utils/datetime';
 import { confirmAction } from '@/Utils/confirm';
+import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from '@/Components/Dashboard/Table';
 
 const defaults = { q: '', supplier_id: '', status: '', queue: '', date_from: '', date_to: '' };
 const statusMap = {
@@ -109,30 +110,35 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                 ) : viewMode === 'table' ? (
                     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[1060px]">
+                            <table className="w-full min-w-[1020px] table-fixed">
+                                <colgroup>
+                                    <col className="w-[11%]" /><col className="w-[9%]" /><col className="w-[12%]" /><col className="w-[12%]" />
+                                    <col className="w-[8%]" /><col className="w-[8%]" /><col className="w-[8%]" /><col className="w-[7%]" />
+                                    <col className="w-[8%]" /><col className="w-[17%]" />
+                                </colgroup>
                                 <thead>
-                                    <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60">
+                                    <tr className={tableHeadRowClass}>
                                         {['Nomor', 'Tanggal', 'Supplier', 'Item', 'Total', 'Dibayar', 'Sisa Utang', 'Status', 'Pembayaran', 'Aksi Berikutnya'].map((label, i) => (
-                                            <th key={label} scope="col" className={`px-3 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 ${i >= 4 && i <= 6 ? 'text-right' : i === 9 ? 'text-right' : 'text-left'}`}>{label}</th>
+                                            <th key={label} scope="col" className={tableHeadClass(i >= 4 && i <= 6 ? 'right' : i === 9 ? 'right' : 'left')}>{label}</th>
                                         ))}
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                <tbody className={tableBodyClass}>
                                     {rows.map((purchase) => {
                                         const [statusLabel, tone] = statusMap[purchase.status] || [purchase.status, 'slate'];
                                         const { primary, actions } = actionsFor(purchase);
                                         return (
-                                            <tr key={purchase.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                                <td className="whitespace-nowrap px-3 py-3 text-sm font-semibold text-slate-900 dark:text-slate-50"><Link className="hover:underline" href={route('part-purchases.show', purchase.id)}>{purchase.purchase_number}</Link></td>
-                                                <td className="whitespace-nowrap px-3 py-3 text-sm text-slate-600 dark:text-slate-300">{toDisplayDateShort(purchase.purchase_date)}</td>
-                                                <td className="max-w-44 px-3 py-3"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50" title={purchase.supplier?.name || ''}>{purchase.supplier?.name || '-'}</span>{purchase.expected_delivery_date && purchase.status !== 'received' && <span className="block text-xs text-slate-500 dark:text-slate-400">Perkiraan tiba {toDisplayDateShort(purchase.expected_delivery_date)}</span>}</td>
-                                                <td className="max-w-56 px-3 py-3"><span className="block truncate text-sm text-slate-700 dark:text-slate-200" title={purchase.items_summary || ''}>{purchase.items_summary || '-'}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{purchase.items_count || 0} item</span></td>
-                                                <td className="whitespace-nowrap px-3 py-3 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.grand_total ?? purchase.total_amount)}</td>
-                                                <td className="whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(purchase.paid_amount || 0)}</td>
-                                                <td className="whitespace-nowrap px-3 py-3 text-right text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.remaining_amount || 0)}</td>
-                                                <td className="px-3 py-3"><StatusBadge label={statusLabel} tone={tone} /></td>
-                                                <td className="px-3 py-3"><PaymentBadge status={purchase.payment_status} /></td>
-                                                <td className="px-3 py-3"><RowActions primary={primary} actions={actions} label={purchase.purchase_number} /></td>
+                                            <tr key={purchase.id} className={tableRowClass}>
+                                                <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-900 dark:text-slate-50"><Link className="hover:underline" href={route('part-purchases.show', purchase.id)}>{purchase.purchase_number}</Link></td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-600 dark:text-slate-300">{toDisplayDateShort(purchase.purchase_date)}</td>
+                                                <td className="max-w-40 px-4 py-3"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50" title={purchase.supplier?.name || ''}>{purchase.supplier?.name || '-'}</span>{purchase.expected_delivery_date && purchase.status !== 'received' && <span className="block text-xs text-slate-500 dark:text-slate-400">Perkiraan tiba {toDisplayDateShort(purchase.expected_delivery_date)}</span>}</td>
+                                                <td className="max-w-48 px-4 py-3"><span className="block truncate text-sm text-slate-700 dark:text-slate-200" title={purchase.items_summary || ''}>{purchase.items_summary || '-'}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{purchase.items_count || 0} item</span></td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.grand_total ?? purchase.total_amount)}</td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-right text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(purchase.paid_amount || 0)}</td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.remaining_amount || 0)}</td>
+                                                <td className="px-4 py-3"><StatusBadge label={statusLabel} tone={tone} /></td>
+                                                <td className="px-4 py-3"><PaymentBadge status={purchase.payment_status} /></td>
+                                                <td className="w-[1%] whitespace-nowrap px-4 py-3"><RowActions primary={primary} actions={actions} label={purchase.purchase_number} /></td>
                                             </tr>
                                         );
                                     })}

@@ -5,7 +5,7 @@ import AuthDropdown from "@/Components/Dashboard/AuthDropdown";
 import Menu from "@/Utils/Menu";
 import Notification from "@/Components/Dashboard/Notification";
 
-export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
+export default function Navbar({ toggleSidebar, themeSwitcher, darkMode, onOpenSearch }) {
     const { auth } = usePage().props;
     const menuNavigation = Menu();
 
@@ -77,6 +77,20 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
 
             {/* Right Section */}
             <div className="flex items-center gap-2">
+                {/* Pencarian global Cmd+K */}
+                <button
+                    onClick={onOpenSearch}
+                    className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                    title="Cari nopol, nama, nomor order, kode part, atau menu (Cmd+K)"
+                    aria-label="Buka pencarian global"
+                >
+                    <IconSearch size={18} strokeWidth={1.5} />
+                    <span className="hidden lg:inline">Cari</span>
+                    <kbd className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-500 sm:inline dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                        ⌘K
+                    </kbd>
+                </button>
+
                 {/* Theme Toggle */}
                 <button
                     onClick={themeSwitcher}

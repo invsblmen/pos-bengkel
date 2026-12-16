@@ -14,6 +14,7 @@ import toast from "react-hot-toast";
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { confirmAction } from '@/Utils/confirm';
+import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
 
 
 const transactionLabel = {
@@ -553,71 +554,62 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             <Head title="Akuntansi Kas" />
 
             <div className="space-y-6">
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
-                    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                        <div className="max-w-3xl space-y-3">
-                            <div className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
-                                Akuntansi Kas
-                            </div>
-                            <div>
-                                <h1 className="text-2xl font-semibold tracking-tight">Akuntansi Kas</h1>
-                                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
-                                    Saldo di halaman ini adalah saldo laci fisik: uang tunai yang benar-benar ada di laci, dihitung dari jumlah tiap pecahan.
-                                    Penerimaan non-tunai (QRIS, transfer, EDC) tidak masuk laci dan dicatat terpisah di laporan.
-                                </p>
-                            </div>
-                            <div className="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-300">
-                                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-800 dark:bg-slate-800">Opname per pecahan</span>
-                                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-800 dark:bg-slate-800">Saran kembalian langsung</span>
-                                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-800 dark:bg-slate-800">Kembalian tercatat terpisah</span>
-                            </div>
-                        </div>
+                <PageHeader
+                    title="Akuntansi Kas"
+                    description="Saldo laci fisik dari jumlah tiap pecahan; penerimaan non-tunai dicatat terpisah di laporan."
+                >
+                    <button
+                        type="button"
+                        onClick={() => router.get(route("reports.overall.index"))}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                    >
+                        <IconCash size={16} />
+                        Buka Laporan
+                    </button>
+                    {canManage && (
+                        <button
+                            type="button"
+                            onClick={resetAllForms}
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                            <IconRefresh size={16} />
+                            Reset Form
+                        </button>
+                    )}
+                </PageHeader>
 
-                        <div className="flex flex-wrap gap-2">
-                            <button
-                                type="button"
-                                onClick={() => router.get(route("reports.overall.index"))}
-                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                            >
-                                <IconCash size={16} />
-                                Buka Laporan
-                            </button>
-                            {canManage && (
-                            <button
-                                type="button"
-                                onClick={resetAllForms}
-                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                            >
-                                <IconRefresh size={16} />
-                                Reset Form
-                            </button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Saldo Laci Fisik</p>
-                        <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(summary.total_cash || 0)}</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Uang tunai di laci saat ini, dari jumlah tiap pecahan.</p>
-                    </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Pemasukan Kas ({periodLabel})</p>
-                        <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(summary.month_income || 0)}</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Penerimaan tunai yang masuk laci pada periode ini.</p>
-                    </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Pengeluaran Kas ({periodLabel})</p>
-                        <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(summary.month_expense || 0)}</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Keluar dari laci, termasuk kembalian yang diberikan.</p>
-                    </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Neto Kas ({periodLabel})</p>
-                        <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(summary.month_net || 0)}</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Pemasukan dikurangi pengeluaran pada periode ini.</p>
-                    </div>
-                </div>
+                <StatStrip
+                    items={[
+                        {
+                            title: "Saldo Laci Fisik",
+                            value: summary.total_cash || 0,
+                            subtitle: "Uang tunai di laci saat ini, dari tiap pecahan.",
+                            tone: "slate",
+                            format: "currency",
+                        },
+                        {
+                            title: `Pemasukan Kas (${periodLabel})`,
+                            value: summary.month_income || 0,
+                            subtitle: "Penerimaan tunai masuk laci periode ini.",
+                            tone: "success",
+                            format: "currency",
+                        },
+                        {
+                            title: `Pengeluaran Kas (${periodLabel})`,
+                            value: summary.month_expense || 0,
+                            subtitle: "Keluar dari laci, termasuk kembalian.",
+                            tone: "danger",
+                            format: "currency",
+                        },
+                        {
+                            title: `Neto Kas (${periodLabel})`,
+                            value: summary.month_net || 0,
+                            subtitle: "Pemasukan dikurangi pengeluaran periode ini.",
+                            tone: "primary",
+                            format: "currency",
+                        },
+                    ]}
+                />
 
                 <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.9fr)]">
                     <div className="space-y-6">
@@ -1019,19 +1011,19 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
                             <div className="mt-4 grid grid-cols-2 gap-3">
                                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Pemasukan</p>
+                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Pemasukan</p>
                                     <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.income)}</p>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Pengeluaran</p>
+                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Pengeluaran</p>
                                     <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.expense)}</p>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Kembalian Diberikan</p>
+                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Kembalian Diberikan</p>
                                     <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.changeGiven)}</p>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Penyesuaian</p>
+                                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">Penyesuaian</p>
                                     <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.adjustment)}</p>
                                 </div>
                             </div>

@@ -53,7 +53,7 @@ function Edit({ auth, category, parentCategories = [] }) {
             <Head title="Edit Kategori Sparepart" />
 
             <div className="p-6">
-                <div className="max-w-3xl mx-auto">
+                <div className="mx-auto w-full max-w-4xl">
                     {/* Header halaman */}
                     <div className="mb-8">
                         <Link

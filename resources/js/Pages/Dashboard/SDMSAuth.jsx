@@ -3,6 +3,7 @@ import { Head } from '@inertiajs/react';
 import { Card, CardBody, CardHeader, CardTitle } from '@/Components/Card';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
 import SDMSSessionStatus from '@/Components/Dashboard/SDMSSessionStatus';
+import { PageHeader } from '@/Components/Dashboard/PageHeader';
 
 export default function SDMSAuth({ sdms }) {
     const [showLoginModal, setShowLoginModal] = useState(true);
@@ -13,10 +14,7 @@ export default function SDMSAuth({ sdms }) {
             <Head title="Autentikasi SDMS" />
 
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-3xl font-bold">Autentikasi SDMS</h1>
-                    <p className="text-slate-600">Halaman fallback untuk login SDMS via popup.</p>
-                </div>
+                <PageHeader title="Autentikasi SDMS" description="Halaman fallback untuk login SDMS via popup." />
 
                 <SDMSSessionStatus sdms={sdms} />
 
@@ -32,7 +30,7 @@ export default function SDMSAuth({ sdms }) {
                             <button
                                 type="button"
                                 onClick={() => setShowLoginModal(true)}
-                                className="rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-600/20 transition hover:from-cyan-500 hover:to-blue-500"
+                                className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200"
                             >
                                 Buka popup login SDMS
                             </button>

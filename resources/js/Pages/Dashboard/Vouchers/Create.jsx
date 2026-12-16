@@ -33,7 +33,7 @@ export default function Create({ parts, partCategories, services, serviceCategor
         <>
             <Head title="Tambah Voucher" />
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Tambah Voucher</h1>
@@ -53,7 +53,7 @@ export default function Create({ parts, partCategories, services, serviceCategor
                     submitting={processing}
                 />
 
-                <div className="flex gap-3">
+                <div className="flex justify-end gap-3">
 
                     <Link href={route('vouchers.index')} className="inline-flex min-h-10 items-center rounded-lg px-6 py-2.5 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</Link>
                     <button type="submit" disabled={processing} className="inline-flex min-h-10 items-center rounded-lg px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">

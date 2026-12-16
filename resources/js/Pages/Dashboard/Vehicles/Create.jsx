@@ -74,7 +74,7 @@ export default function Create({ customers }) {
         <>
             <Head title="Tambah Kendaraan" />
 
-            <div className="space-y-6">
+            <div className="mx-auto w-full max-w-4xl space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">

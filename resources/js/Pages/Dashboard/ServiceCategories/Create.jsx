@@ -23,7 +23,7 @@ function Create({ auth, parentCategories = [] }) {
         <>
             <Head title="Tambah Kategori Layanan" />
 
-            <div className="mx-auto max-w-3xl">
+            <div className="mx-auto w-full max-w-4xl">
                     {/* Header */}
                     <div className="mb-6">
                         <Link
@@ -158,7 +158,7 @@ function Create({ auth, parentCategories = [] }) {
                             </div>
 
                             {/* Buttons */}
-                            <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+                            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
                                 <button
                                     type="submit"
                                     disabled={processing}

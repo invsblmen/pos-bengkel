@@ -363,6 +363,10 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/catalog/search/suppliers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'suppliers'])->middleware('permission:part-purchases-create|part-purchases-update')->name('catalog.search.suppliers');
     Route::get('/catalog/search/vehicle-types', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'vehicleTypes'])->middleware('permission:service-orders-create|service-orders-update|vehicles-create|vehicles-edit|parts-create|parts-update|services-create|services-edit|vehicle-types-access')->name('catalog.search.vehicle-types');
 
+    // Pencarian global Cmd+K: rute cukup login, tiap kelompok hasil
+    // digerbang permission modulnya di controller.
+    Route::get('/global-search', \App\Http\Controllers\Apps\GlobalSearchController::class)->name('global-search');
+
     // service orders
     Route::get('/service-orders', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'index'])->middleware('permission:service-orders-access')->name('service-orders.index');
     Route::get('/service-orders/create', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'create'])->middleware('permission:service-orders-create')->name('service-orders.create');
