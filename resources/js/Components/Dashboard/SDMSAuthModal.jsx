@@ -58,7 +58,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
     return (
         <Modal show={show} onClose={closeModal} maxWidth="5xl" scrollable={true}>
             <div className="-m-4 sm:-m-6 grid overflow-hidden bg-white lg:grid-cols-[1.05fr_0.95fr] dark:bg-slate-950">
-                <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-cyan-950 to-blue-900 p-6 text-white sm:p-8">
+                <div className="relative overflow-hidden bg-slate-950 p-6 text-white sm:p-8">
                     <div
                         className="absolute inset-0 opacity-20"
                         style={{
@@ -85,7 +85,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                                 'Tetap di halaman yang sedang dibuka',
                                 'Sesi SDMS langsung dipakai ulang',
                             ].map((item) => (
-                                <div key={item} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.08] p-4 backdrop-blur-sm">
+                                <div key={item} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.08] p-4">
                                     <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 text-cyan-100">
                                         <IconCheck size={16} />
                                     </div>
@@ -94,7 +94,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                             ))}
                         </div>
 
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.08] p-4 backdrop-blur-sm">
+                        <div className="rounded-xl border border-white/10 bg-white/[0.08] p-4">
                             <div className="flex items-center gap-2 text-sm font-semibold text-cyan-50">
                                 <IconBuildingFactory size={16} />
                                 Koneksi SDMS
@@ -105,7 +105,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                         </div>
 
                         {sdms?.authenticated && (
-                            <div className="rounded-2xl border border-success-400/20 bg-success-400/10 p-4 text-sm text-success-50">
+                            <div className="rounded-xl border border-success-400/20 bg-success-400/10 p-4 text-sm text-success-50">
                                 <div className="flex items-center gap-2 font-semibold">
                                     <IconCheck size={16} /> Sesi aktif terdeteksi
                                 </div>
@@ -139,7 +139,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                     </div>
 
                     {errors.global && (
-                        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200">
+                        <div className="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200">
                             <IconAlertCircle size={18} className="mt-0.5 shrink-0" />
                             <p className="leading-6">{errors.global}</p>
                         </div>
@@ -160,7 +160,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                                     required
                                     minLength={2}
                                     placeholder="Masukkan ID internal"
-                                    className={`w-full rounded-2xl border-2 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 focus:ring-cyan-500/15 dark:bg-slate-900 dark:text-white ${errors.idInternal ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-cyan-500 dark:border-slate-800'}`}
+                                    className={`w-full rounded-xl border-2 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 focus:ring-primary-500/15 dark:bg-slate-900 dark:text-white ${errors.idInternal ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary-500 dark:border-slate-800'}`}
                                 />
                             </div>
                             {errors.idInternal && <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.idInternal}</p>}
@@ -180,7 +180,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                                     required
                                     minLength={2}
                                     placeholder="Masukkan username SDMS"
-                                    className={`w-full rounded-2xl border-2 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 focus:ring-cyan-500/15 dark:bg-slate-900 dark:text-white ${errors.username ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-cyan-500 dark:border-slate-800'}`}
+                                    className={`w-full rounded-xl border-2 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 focus:ring-primary-500/15 dark:bg-slate-900 dark:text-white ${errors.username ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary-500 dark:border-slate-800'}`}
                                 />
                             </div>
                             {errors.username && <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.username}</p>}
@@ -200,7 +200,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                                     required
                                     minLength={4}
                                     placeholder="Masukkan password"
-                                    className={`w-full rounded-2xl border-2 bg-white py-3 pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 focus:ring-cyan-500/15 dark:bg-slate-900 dark:text-white ${errors.password ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-cyan-500 dark:border-slate-800'}`}
+                                    className={`w-full rounded-xl border-2 bg-white py-3 pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 focus:ring-primary-500/15 dark:bg-slate-900 dark:text-white ${errors.password ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary-500 dark:border-slate-800'}`}
                                 />
                                 <button
                                     type="button"
@@ -214,7 +214,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                             {errors.password && <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.password}</p>}
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-6 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-6 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
                             <p className="font-semibold text-slate-800 dark:text-slate-200">Validasi login</p>
                             <p className="mt-1">
                                 Semua field wajib diisi. Jika login gagal, pesan error dari server akan tampil di atas form.
@@ -225,7 +225,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-900 dark:hover:text-white"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-900 dark:hover:text-white"
                             >
                                 Batal
                             </button>
@@ -233,7 +233,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-600/20 transition hover:from-cyan-500 hover:to-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {processing ? <IconLoader2 size={18} className="animate-spin" /> : <IconLogin size={18} />}
                                 {processing ? 'Memproses...' : 'Login ke SDMS'}

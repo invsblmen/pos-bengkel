@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Sidebar from "@/Components/Dashboard/Sidebar";
 import Navbar from "@/Components/Dashboard/Navbar";
+import CommandPalette from "@/Components/Dashboard/CommandPalette";
 import { Toaster } from "react-hot-toast";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 
@@ -13,10 +14,30 @@ export default function DashboardLayout({ children }) {
     const [sidebarOpen, setSidebarOpen] = useState(
         localStorage.getItem("sidebarOpen") === "true"
     );
+    const [paletteOpen, setPaletteOpen] = useState(false);
 
     useEffect(() => {
         localStorage.setItem("sidebarOpen", sidebarOpen);
     }, [sidebarOpen]);
+
+    // Cmd+K / Ctrl+K membuka palet pencarian global dari mana saja,
+    // termasuk saat mengetik di formulir; Alt+S diarahkan ke palet
+    // yang sama lewat event dari useKeyboardShortcuts.
+    useEffect(() => {
+        const handleKeyDown = (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+                event.preventDefault();
+                setPaletteOpen((previous) => !previous);
+            }
+        };
+        const openPalette = () => setPaletteOpen(true);
+        window.addEventListener("keydown", handleKeyDown);
+        window.addEventListener("open-command-palette", openPalette);
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+            window.removeEventListener("open-command-palette", openPalette);
+        };
+    }, []);
 
     const toggleSidebar = () => setSidebarOpen((previous) => !previous);
 
@@ -33,6 +54,11 @@ export default function DashboardLayout({ children }) {
                         toggleSidebar={toggleSidebar}
                         themeSwitcher={themeSwitcher}
                         darkMode={darkMode}
+                        onOpenSearch={() => setPaletteOpen(true)}
+                    />
+                    <CommandPalette
+                        open={paletteOpen}
+                        onClose={() => setPaletteOpen(false)}
                     />
                     <main className="flex-1 overflow-y-auto">
                         <div className="w-full py-6 px-4 md:px-6 lg:px-8 pb-20 md:pb-6">

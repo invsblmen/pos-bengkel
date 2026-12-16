@@ -5,6 +5,8 @@ import { IconChartInfographic, IconDownload, IconFilter } from "@tabler/icons-re
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateTime } from '@/Utils/datetime';
+import { PageHeader, SummaryGroup } from "@/Components/Dashboard/PageHeader";
+import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 
 const sourceLabel = {
@@ -95,20 +97,9 @@ const formatDateId = (value) =>
         : "-";
 
 export default function OverallReport({ summary = {}, filters = {}, transactions, statusOptions = [], statusSummary = [] }) {
-    // Tahan props lama/baru: kartu terperinci hanya tampil bila backend
+    // Tahan props lama/baru: baris terperinci hanya tampil bila backend
     // mengirimnya. Saldo berjalan di tabel adalah saldo buku, bukan laci.
     const totalOf = (value) => (value && typeof value === "object" ? value.total : value);
-    const financeCards = [
-        ["Penerimaan Tunai", summary.penerimaan_tunai ?? summary.cash_received, "Porsi tunai diterima per tanggal terima, termasuk DP, neto sesudah kembalian."],
-        ["Penerimaan Non-Tunai", summary.penerimaan_non_tunai ?? summary.non_cash_received, "QRIS, transfer, dan EDC per tanggal terima, termasuk DP."],
-        ["Kembalian", summary.kembalian, "Kembalian cash tercatat terpisah dari penerimaan."],
-        ["Saldo Laci Fisik", summary.saldo_laci_fisik ?? summary.drawer_balance, "Uang tunai di laci saat ini dari jumlah tiap pecahan."],
-        ["Tertunggak", totalOf(summary.tertunggak ?? summary.outstanding), "Sisa order siap/selesai dan penjualan part siap diserahkan/selesai."],
-        ["Uang Muka", totalOf(summary.uang_muka ?? summary.down_payment), "Pembayaran pekerjaan/barang belum diserahkan, terpisah dari pendapatan."],
-        ["Utang Supplier", totalOf(summary.utang_supplier ?? summary.supplier_debt), "Sisa pembelian part diterima yang belum lunas."],
-        ["Penerimaan Lama Tak Terperinci", totalOf(summary.penerimaan_lama_tak_terperinci), "Data lama tanpa rincian metode/tanggal; tidak masuk penerimaan periode."],
-        ["Laba", summary.laba ?? summary.profit ?? summary.total_profit, "Laba FIFO transaksi selesai/diserahkan."],
-    ].filter(([, value]) => value !== undefined && value !== null);
     useRealtimeReportHistoryReload();
     const startDateInputRef = useRef(null);
     const [savedFilterActive, setSavedFilterActive] = useState(false);
@@ -261,27 +252,22 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
             <Head title="Laporan Keseluruhan" />
 
             <div className="space-y-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Laporan Keseluruhan</h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Pendapatan dihitung saat transaksi selesai/diserahkan, bukan saat uang diterima. Penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Saldo berjalan adalah saldo buku, bukan saldo laci fisik. Data lama tanpa rincian metode ditandai tidak terperinci.
-                        </p>
+                <PageHeader
+                    title="Laporan Keseluruhan"
+                    description="Pendapatan saat selesai/diserahkan dan penerimaan per tanggal terima, diringkas dari semua sumber data."
+                >
+                    <button
+                        onClick={handleExport}
+                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                        <IconDownload size={16} />
+                        Ekspor CSV
+                    </button>
+                    <div className="inline-flex min-h-10 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
+                        <IconChartInfographic size={18} />
+                        <span className="text-sm font-semibold">Semua Sumber Data</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={handleExport}
-                            className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                            <IconDownload size={16} />
-                            Ekspor CSV
-                        </button>
-                        <div className="inline-flex min-h-10 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
-                            <IconChartInfographic size={18} />
-                            <span className="text-sm font-semibold">Semua Sumber Data</span>
-                        </div>
-                    </div>
-                </div>
+                </PageHeader>
 
                 <Card>
                     <CardBody>
@@ -304,20 +290,20 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                 <input
                                     ref={startDateInputRef}
                                     id="overall-start-date"
-                                    type="date"
+                                    type="date" lang="id"
                                     value={formData.start_date}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, start_date: e.target.value }))}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
                                 <label htmlFor="overall-end-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Tanggal Akhir</label>
                                 <input
                                     id="overall-end-date"
-                                    type="date"
+                                    type="date" lang="id"
                                     value={formData.end_date}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, end_date: e.target.value }))}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
@@ -326,7 +312,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     id="overall-source"
                                     value={formData.source}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, source: e.target.value }))}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua</option>
                                     <option value="service_order">Order Servis</option>
@@ -340,7 +326,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     id="overall-status"
                                     value={formData.status}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value }))}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Status</option>
                                     {statusOptions.map((status) => (
@@ -356,19 +342,19 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     id="overall-per-page"
                                     value={formData.per_page}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, per_page: Number(e.target.value) }))}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
-                                    <option value={10}>10</option>
-                                    <option value={20}>20</option>
-                                    <option value={50}>50</option>
-                                    <option value={100}>100</option>
+                                    <option value={10}>10 per halaman</option>
+                                    <option value={20}>20 per halaman</option>
+                                    <option value={50}>50 per halaman</option>
+                                    <option value={100}>100 per halaman</option>
                                 </select>
                             </div>
                             <div className="flex items-end">
                                 <div className="w-full grid grid-cols-2 gap-2">
                                     <button
                                         type="submit"
-                                        className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                        className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         <IconFilter size={16} />
                                         Terapkan
@@ -376,7 +362,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     <button
                                         type="button"
                                         onClick={handleResetFilter}
-                                        className="inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Reset
                                     </button>
@@ -479,69 +465,81 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Pendapatan Servis Selesai</p>
-                            <p className="text-xl font-bold">{formatCurrency(summary.service_revenue)}</p>
-                        </CardBody>
-                    </Card>
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Pendapatan Sparepart Diserahkan</p>
-                            <p className="text-xl font-bold">{formatCurrency(summary.part_revenue)}</p>
-                        </CardBody>
-                    </Card>
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Total Pendapatan</p>
-                            <p className="text-xl font-bold text-success-700 dark:text-success-300">{formatCurrency(summary.total_revenue)}</p>
-                        </CardBody>
-                    </Card>
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Jumlah Transaksi</p>
-                            <p className="text-xl font-bold">{summary.transaction_count}</p>
-                        </CardBody>
-                    </Card>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Uang Masuk (Buku)</p>
-                            <p className="text-xl font-bold text-success-700 dark:text-success-300">{formatCurrency(summary.cash_in)}</p>
-                        </CardBody>
-                    </Card>
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Uang Keluar (Buku)</p>
-                            <p className="text-xl font-bold text-danger-600 dark:text-danger-300">{formatCurrency(summary.cash_out)}</p>
-                        </CardBody>
-                    </Card>
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Neto Buku Periode Ini</p>
-                            <p className={`text-xl font-bold ${summary.net_cash_flow >= 0 ? "text-primary-600 dark:text-primary-300" : "text-danger-600 dark:text-danger-300"}`}>
-                                {formatCurrency(summary.net_cash_flow)}
-                            </p>
-                        </CardBody>
-                    </Card>
-                </div>
-
-                {financeCards.length > 0 && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {financeCards.map(([label, value, hint]) => (
-                            <Card key={label}>
-                                <CardBody>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
-                                    <p className="mt-1 text-xl font-bold tabular-nums">{formatCurrency(value)}</p>
-                                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{hint}</p>
-                                </CardBody>
-                            </Card>
-                        ))}
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+                        <SummaryGroup
+                            title="Pendapatan"
+                            rows={[
+                                { label: "Pendapatan Servis Selesai", value: summary.service_revenue ?? 0 },
+                                { label: "Pendapatan Sparepart Diserahkan", value: summary.part_revenue ?? 0 },
+                                { label: "Total Pendapatan", value: summary.total_revenue ?? 0, strong: true },
+                                { label: "Jumlah Transaksi", value: summary.transaction_count ?? 0, format: "number" },
+                                {
+                                    label: "Laba",
+                                    value: summary.laba ?? summary.profit ?? summary.total_profit,
+                                    hint: "Laba FIFO transaksi selesai/diserahkan.",
+                                },
+                            ]}
+                        />
+                        <SummaryGroup
+                            title="Penerimaan & Buku"
+                            rows={[
+                                {
+                                    label: "Penerimaan Tunai",
+                                    value: summary.penerimaan_tunai ?? summary.cash_received,
+                                    hint: "Porsi tunai diterima per tanggal terima, termasuk DP, neto sesudah kembalian.",
+                                },
+                                {
+                                    label: "Penerimaan Non-Tunai",
+                                    value: summary.penerimaan_non_tunai ?? summary.non_cash_received,
+                                    hint: "QRIS, transfer, dan EDC per tanggal terima, termasuk DP.",
+                                },
+                                {
+                                    label: "Kembalian",
+                                    value: summary.kembalian,
+                                    hint: "Kembalian cash tercatat terpisah dari penerimaan.",
+                                },
+                                { label: "Uang Masuk (Buku)", value: summary.cash_in ?? 0 },
+                                { label: "Uang Keluar (Buku)", value: summary.cash_out ?? 0 },
+                                { label: "Neto Buku Periode Ini", value: summary.net_cash_flow ?? 0 },
+                                {
+                                    label: "Penerimaan Lama Tak Terperinci",
+                                    value: totalOf(summary.penerimaan_lama_tak_terperinci),
+                                    hint: "Data lama tanpa rincian metode/tanggal; tidak masuk penerimaan periode.",
+                                },
+                            ]}
+                        />
+                        <SummaryGroup
+                            title="Laci & Kewajiban"
+                            rows={[
+                                {
+                                    label: "Saldo Laci Fisik",
+                                    value: summary.saldo_laci_fisik ?? summary.drawer_balance,
+                                    hint: "Uang tunai di laci saat ini dari jumlah tiap pecahan.",
+                                },
+                                {
+                                    label: "Tertunggak",
+                                    value: totalOf(summary.tertunggak ?? summary.outstanding),
+                                    hint: "Sisa order siap/selesai dan penjualan part siap diserahkan/selesai.",
+                                },
+                                {
+                                    label: "Uang Muka",
+                                    value: totalOf(summary.uang_muka ?? summary.down_payment),
+                                    hint: "Pembayaran pekerjaan/barang belum diserahkan, terpisah dari pendapatan.",
+                                },
+                                {
+                                    label: "Utang Supplier",
+                                    value: totalOf(summary.utang_supplier ?? summary.supplier_debt),
+                                    hint: "Sisa pembelian part diterima yang belum lunas.",
+                                },
+                            ]}
+                        />
                     </div>
-                )}
+                </div>
+
+                <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+                    Pendapatan dihitung saat transaksi selesai/diserahkan, bukan saat uang diterima. Penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Saldo berjalan adalah saldo buku, bukan saldo laci fisik. Data lama tanpa rincian metode ditandai tidak terperinci.
+                </p>
 
                 <Card>
                     <CardHeader>
@@ -550,19 +548,19 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                <thead className={tableHeadRowClass}>
                                     <tr>
-                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Tanggal</th>
-                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Sumber</th>
-                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Referensi</th>
-                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Keterangan</th>
-                                        <th scope="col" className="text-center py-3 px-3 font-semibold">Arus</th>
-                                        <th scope="col" className="text-right py-3 px-3 font-semibold">Nominal</th>
-                                        <th scope="col" className="text-left py-3 px-3 font-semibold">Status</th>
-                                        <th scope="col" className="text-right py-3 px-3 font-semibold">Saldo Buku Berjalan</th>
+                                        <th scope="col" className={tableHeadClass()}>Tanggal</th>
+                                        <th scope="col" className={tableHeadClass()}>Sumber</th>
+                                        <th scope="col" className={tableHeadClass()}>Referensi</th>
+                                        <th scope="col" className={tableHeadClass()}>Keterangan</th>
+                                        <th scope="col" className={tableHeadClass('center')}>Arus</th>
+                                        <th scope="col" className={tableHeadClass('right')}>Nominal</th>
+                                        <th scope="col" className={tableHeadClass()}>Status</th>
+                                        <th scope="col" className={tableHeadClass('right')}>Saldo Buku Berjalan</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                                <tbody className={tableBodyClass}>
                                     {transactionData.length === 0 ? (
                                         <tr>
                                             <td colSpan={8} className="py-8 text-center text-slate-500 dark:text-slate-400">
@@ -571,9 +569,9 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                         </tr>
                                     ) : (
                                         transactionData.map((item) => (
-                                            <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                                <td className="py-3 px-3 whitespace-nowrap">{item.date ? toDisplayDateTime(item.date) : "-"}</td>
-                                                <td className="py-3 px-3">
+                                            <tr key={item.id} className={tableRowClass}>
+                                                <td className="px-4 py-3 whitespace-nowrap">{item.date ? toDisplayDateTime(item.date) : "-"}</td>
+                                                <td className="px-4 py-3">
                                                     <span
                                                         title={sourceLabel[item.source] || item.source}
                                                         className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${sourceBadgeClass[item.source] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
@@ -581,7 +579,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                                         {sourceLabel[item.source] || item.source}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 px-3 font-medium">
+                                                <td className="px-4 py-3 font-medium">
                                                     {item.reference || "-"}
                                                     {(item.is_legacy || item.detailed === false || item.payment_detail_missing) && (
                                                         <span className="ml-2 inline-flex rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
@@ -589,14 +587,14 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                                         </span>
                                                     )}
                                                 </td>
-                                                <td className="py-3 px-3">{item.description || "-"}</td>
-                                                <td className="py-3 px-3 text-center">
+                                                <td className="px-4 py-3">{item.description || "-"}</td>
+                                                <td className="px-4 py-3 text-center">
                                                     <span className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${flowBadgeClass[item.flow] || flowBadgeClass.neutral}`}>
                                                         {flowLabel[item.flow] || item.flow}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 px-3 text-right font-semibold">{formatCurrency(item.amount)}</td>
-                                                <td className="py-3 px-3">
+                                                <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatCurrency(item.amount)}</td>
+                                                <td className="px-4 py-3">
                                                     <span
                                                         title={item.status_label || item.status || "-"}
                                                         className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${statusBadgeClass[item.status] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
@@ -604,7 +602,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                                         {item.status_label || item.status || "-"}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 px-3 text-right font-semibold">{formatCurrency(item.running_balance || 0)}</td>
+                                                <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatCurrency(item.running_balance || 0)}</td>
                                             </tr>
                                         ))
                                     )}

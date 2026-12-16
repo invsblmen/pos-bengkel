@@ -156,14 +156,19 @@ export function CloseMenuOnViewportChange({ open, close }) {
 
 export function RowActions({ primary, actions = [], label }) {
     const visible = actions.filter(Boolean);
+    // primary.variant 'outline' untuk Detail master; aksi berikutnya
+    // transaksi tetap hitam sebagai aksi utama baris.
+    const primaryClass = primary?.variant === 'outline'
+        ? 'inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+        : 'inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
     return (
         <div className="flex items-center justify-end gap-2">
             {primary?.href ? (
-                <Link href={primary.href} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                <Link href={primary.href} className={primaryClass}>
                     {primary.label}
                 </Link>
             ) : primary ? (
-                <button type="button" onClick={primary.onClick} disabled={primary.disabled} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                <button type="button" onClick={primary.onClick} disabled={primary.disabled} className={primaryClass}>
                     {primary.disabled ? 'Memproses...' : primary.label}
                 </button>
             ) : null}

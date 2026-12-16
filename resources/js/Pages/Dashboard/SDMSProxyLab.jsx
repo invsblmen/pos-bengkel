@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import axios from 'axios';
+import { PageHeader } from '@/Components/Dashboard/PageHeader';
 
 // Halaman diagnostik lokal: "Postman mini" untuk API SDMS. Request hanya
 // dikirim ke rute /api/docs-proxy/* yang sudah masuk allowlist, dengan
@@ -158,17 +159,12 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
         <>
             <Head title="SDMS Proxy Lab" />
             <div className="space-y-5">
-                <div>
-                    <h1 className="text-xl font-bold text-slate-900 dark:text-white">SDMS Proxy Lab</h1>
-                    <p className="mt-1 text-sm text-slate-500">
-                        Halaman diagnostik lokal. Request diteruskan lewat proxy aplikasi ke SDMS asli dengan sesi yang
-                        sedang aktif, dan respons mentahnya ditampilkan apa adanya. Hanya endpoint yang sudah masuk
-                        allowlist <code>/api/docs-proxy</code> yang bisa dipanggil, di luar itu hasilnya 404.
-                        Hati-hati: endpoint tulis (POST/PUT/DELETE) benar-benar dijalankan di SDMS.
-                    </p>
-                </div>
+                <PageHeader
+                    title="SDMS Proxy Lab"
+                    description="Halaman diagnostik lokal. Request diteruskan lewat proxy aplikasi ke SDMS asli dengan sesi yang sedang aktif, dan respons mentahnya ditampilkan apa adanya. Hanya endpoint yang sudah masuk allowlist /api/docs-proxy yang bisa dipanggil, di luar itu hasilnya 404. Hati-hati: endpoint tulis (POST/PUT/DELETE) benar-benar dijalankan di SDMS."
+                />
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
                     <label className={labelClass}>Preset</label>
                     <div className="flex flex-wrap gap-2">
                         {presets.map((preset) => (
@@ -229,7 +225,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                 </div>
 
                 {result && (
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
                         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Respons</h2>
                         {result.error ? (
                             <p className="mt-3 text-sm text-red-600">{result.error}</p>

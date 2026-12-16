@@ -6,6 +6,7 @@ import axios from 'axios';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
 import Modal from '@/Components/Dashboard/Modal';
 import SDMSSessionStatus from '@/Components/Dashboard/SDMSSessionStatus';
+import { PageHeader, StatTile } from '@/Components/Dashboard/PageHeader';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { confirmAction } from '@/Utils/confirm';
 import toast from 'react-hot-toast';
@@ -764,20 +765,24 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             <Head title="SPG" />
 
             <div className="space-y-6">
+                <PageHeader
+                    title="Penerimaan Sparepart (SPG)"
+                    description="Ikuti 4 langkah berurutan: muat data pengiriman dari SDMS, bandingkan dengan PS, submit SPG, lalu buat pembelian sparepart."
+                />
+
                 <SDMSSessionStatus sdms={sdms} />
 
                 {!isAuthenticated && (
-                    <div className="rounded-3xl border border-cyan-200 bg-gradient-to-r from-cyan-50 via-white to-blue-50 p-5 shadow-sm dark:border-cyan-900/40 dark:from-cyan-950/30 dark:via-slate-950 dark:to-blue-950/30">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                             <div className="space-y-1">
-                                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-700 dark:text-cyan-300">SDMS Session Required</p>
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Login SDMS untuk memuat detail SPG</h2>
                                 <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">Buka popup login untuk menyimpan sesi tanpa berpindah halaman.</p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setShowLoginModal(true)}
-                                className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-600/20 transition hover:from-cyan-500 hover:to-blue-500"
+                                className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200"
                             >
                                 Login SDMS
                             </button>
@@ -785,38 +790,15 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                     </div>
                 )}
 
-                <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-success-50 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900/70">
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                        <div className="max-w-2xl space-y-2">
-                            <div className="inline-flex items-center gap-2 rounded-full bg-success-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-success-700 dark:bg-success-950/40 dark:text-success-300">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M3 17h13V6H3v11Z" />
-                                    <path d="M16 10h3l2 3v4h-5v-7Z" />
-                                    <circle cx="7" cy="18" r="2" />
-                                    <circle cx="18" cy="18" r="2" />
-                                </svg>
-                                SPG
-                            </div>
-                            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Penerimaan Sparepart (SPG)</h1>
-                            <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">
-                                Ikuti 4 langkah berurutan: muat data pengiriman dari SDMS, bandingkan dengan PS, submit SPG, lalu buat pembelian sparepart.
-                            </p>
-                        </div>
-
-                        <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[420px]">
-                            <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
-                                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">idBilling</p>
-                                <p className="mt-2 break-all text-sm font-semibold text-slate-900 dark:text-white">{idBilling || '-'}</p>
-                            </div>
-                            <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
-                                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Item</p>
-                                <p className="mt-2 text-2xl font-bold text-success-600 dark:text-success-400">{items.length}</p>
-                            </div>
-                            <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
-                                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Surat Jalan</p>
-                                <p className="mt-2 break-all text-sm font-semibold text-slate-900 dark:text-white">{suratJalan || '-'}</p>
-                            </div>
-                        </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <span className="block truncate text-sm font-medium text-slate-500 dark:text-slate-400">idBilling</span>
+                        <span className="mt-2 block break-all text-sm font-semibold text-slate-900 dark:text-white">{idBilling || '-'}</span>
+                    </div>
+                    <StatTile title="Item" value={items.length} tone="success" />
+                    <div className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <span className="block truncate text-sm font-medium text-slate-500 dark:text-slate-400">Surat Jalan</span>
+                        <span className="mt-2 block break-all text-sm font-semibold text-slate-900 dark:text-white">{suratJalan || '-'}</span>
                     </div>
                 </div>
 
@@ -826,7 +808,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                         return (
                             <li
                                 key={step.label}
-                                className={`flex items-start gap-3 rounded-2xl border p-4 ${
+                                className={`flex items-start gap-3 rounded-xl border p-4 ${
                                     step.done
                                         ? 'border-success-200 bg-success-50/70 dark:border-success-900/40 dark:bg-success-950/20'
                                         : isCurrent
@@ -878,7 +860,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                         </div>
                     </CardHeader>
                     <CardBody>
-                        <div className="rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4 dark:border-cyan-900/40 dark:bg-cyan-950/20">
+                        <div className="rounded-xl border border-cyan-200 bg-cyan-50/70 p-4 dark:border-cyan-900/40 dark:bg-cyan-950/20">
                             <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold uppercase tracking-wide text-cyan-800 dark:text-cyan-300">Supplier Pembelian</label>
@@ -936,29 +918,29 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                         {(detailError || itemsError) && (
                             <div className="mt-4 grid gap-3">
                                 {detailError && (
-                                    <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">{detailError}</div>
+                                    <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">{detailError}</div>
                                 )}
                                 {itemsError && (
-                                    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">{itemsError}</div>
+                                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">{itemsError}</div>
                                 )}
                             </div>
                         )}
 
                         {detail && (
                             <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+                                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
                                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Shipment No</p>
                                     <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
                                         {extractShipmentLabel(detail, ['shipmentNumber', 'shipmentNo', 'shipment_no', 'packageNumber', 'packageNo', 'package_no', 'documentNumber', 'document_number']) || '-'}
                                     </p>
                                 </div>
-                                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+                                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
                                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Vendor</p>
                                     <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
                                         {extractShipmentVendorName(detail) || extractShipmentLabel(detail, ['vendorName', 'vendor', 'supplier']) || '-'}
                                     </p>
                                 </div>
-                                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+                                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
                                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal</p>
                                     <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
                                         {extractShipmentLabel(detail, ['dtCreate', 'dtcreate', 'dt_create', 'createdAt', 'created_at', 'date', 'shipmentDate'])
@@ -985,7 +967,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                             </div>
                         </div>
 
-                        <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
                                     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
@@ -1038,7 +1020,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                         </div>
 
                         {filteredItems.length === 0 && !loading && !detailError && !itemsError && (
-                            <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
+                            <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
                                 {items.length === 0
                                     ? 'Belum ada data. Tekan "Muat SPG" untuk mengambil data pengiriman dari SDMS.'
                                     : 'Tidak ada item yang cocok dengan pencarian saat ini.'}
@@ -1065,20 +1047,20 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                     </CardHeader>
                     <CardBody>
                         {!detail && (
-                            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
+                            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
                                 Selesaikan Langkah 1 dulu, tombol Bandingkan aktif setelah data SPG termuat.
                             </div>
                         )}
 
                         {detail && !compareResult && !compareError && (
-                            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
+                            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
                                 Belum ada hasil perbandingan. Tekan "Bandingkan" untuk mencocokkan item yang diterima dengan PS.
                             </div>
                         )}
 
                         {(compareResult || compareError) && (
                             <div className="grid gap-3">
-                                <div className={`rounded-2xl border p-4 ${compareError ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300' : 'border-success-200 bg-success-50 text-success-700 dark:border-success-900/40 dark:bg-success-950/20 dark:text-success-300'}`}>
+                                <div className={`rounded-xl border p-4 ${compareError ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300' : 'border-success-200 bg-success-50 text-success-700 dark:border-success-900/40 dark:bg-success-950/20 dark:text-success-300'}`}>
                                     <div className="flex items-center justify-between">
                                         <div>
                                             <p className="text-sm font-semibold">{compareError ? 'Kesalahan Bandingkan' : 'Hasil Bandingkan'}</p>
@@ -1106,7 +1088,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 {!compareError && compareResult && (
                                     <div className="space-y-4">
                                         {compareItems.partDalamPS.length > 0 && (
-                                            <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+                                            <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
                                                 <div className="bg-slate-50 px-4 py-3 dark:bg-slate-900">
                                                     <p className="text-sm font-semibold text-slate-900 dark:text-white">Part Dalam PS</p>
                                                 </div>
@@ -1168,7 +1150,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                         )}
 
                                         {compareItems.partDiluarPS.length > 0 && (
-                                            <div className="overflow-hidden rounded-2xl border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/20">
+                                            <div className="overflow-hidden rounded-xl border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/20">
                                                 <div className="bg-red-100 px-4 py-3 dark:bg-red-900/40">
                                                     <p className="text-sm font-semibold text-red-900 dark:text-red-300">⚠️ Part Di Luar PS (Unexpected Items)</p>
                                                 </div>
@@ -1243,13 +1225,13 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                     </CardHeader>
                     <CardBody>
                         {!showReceivedList && (
-                            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
+                            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
                                 Daftar sparepart diterima muncul di sini setelah Submit SPG berhasil.
                             </div>
                         )}
 
                         {showReceivedList && receivedParts.length > 0 && (
-                            <div className="space-y-4 rounded-2xl border border-sky-200 bg-sky-50/50 p-4 dark:border-sky-900/40 dark:bg-sky-950/20">
+                            <div className="space-y-4 rounded-xl border border-sky-200 bg-sky-50/50 p-4 dark:border-sky-900/40 dark:bg-sky-950/20">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm font-semibold text-slate-900 dark:text-white">📦 Daftar Sparepart Diterima</p>
@@ -1285,7 +1267,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     </div>
                                 </div>
 
-                                <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+                                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-left text-sm">
                                             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
@@ -1356,7 +1338,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                 </Card>
 
                 {createdPurchase && (
-                    <div className="rounded-3xl border border-success-200 bg-success-50 p-6 dark:border-success-900/40 dark:bg-success-950/20">
+                    <div className="rounded-xl border border-success-200 bg-success-50 p-6 dark:border-success-900/40 dark:bg-success-950/20">
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-success-700 dark:text-success-300">Langkah 4 · Selesai</p>
                         <p className="mt-2 text-lg font-semibold text-success-900 dark:text-success-200">🎉 Purchase Order berhasil dibuat</p>
                         <div className="mt-3 text-sm text-slate-900 dark:text-slate-200">
@@ -1385,18 +1367,18 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
                     {showTechnicalDetails ? (
                         <>
-                            <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                            <details className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
                                 <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">Raw JSON Item</summary>
                                 <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">{JSON.stringify(items, null, 2)}</pre>
                             </details>
 
-                            <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                            <details className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
                                 <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">State Draft</summary>
                                 <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">{JSON.stringify({ suratJalan, draftRows }, null, 2)}</pre>
                             </details>
 
                             {(compareResult || compareError) && (
-                                <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                                <details className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
                                     <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">Raw JSON Hasil Bandingkan</summary>
                                     <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">
                                         {JSON.stringify(compareResult || (compareError?.response?.data || { message: compareError?.message }), null, 2)}
@@ -1405,14 +1387,14 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                             )}
                         </>
                     ) : (
-                        <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-400">
+                        <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-400">
                             Detail teknis disembunyikan. Aktifkan tombol detail teknis bila perlu melihat raw JSON, state draft, atau hasil banding mentah.
                         </div>
                     )}
                 </div>
 
                 <Modal show={showAddModal} onClose={() => setShowAddModal(false)} maxWidth="lg" scrollable={false} panelClassName="bg-transparent shadow-none overflow-visible">
-                        <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-950">
+                        <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-950">
                             <div className="mb-4">
                                 <p className="text-lg font-semibold text-slate-900 dark:text-white">Tambah Data Sparepart</p>
                                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Lengkapi data sparepart yang belum ada di sistem</p>
@@ -1439,7 +1421,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     />
                                 </div>
 
-                                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+                                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50">
                                     <p className="text-xs text-slate-600 dark:text-slate-400">
                                         ℹ️ Data lengkap sparepart akan disimpan. Anda dapat mengisi detail tambahan di halaman master sparepart kemudian.
                                     </p>

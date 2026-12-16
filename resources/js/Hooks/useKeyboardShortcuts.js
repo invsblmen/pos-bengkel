@@ -10,12 +10,10 @@ export function useKeyboardShortcuts(menuItems) {
             if (!e.altKey) return;
 
             if (e.key === 's' || e.key === 'S') {
+                // Alt+S membuka palet Cmd+K yang sama (entitas + menu),
+                // bukan lagi hanya memfokuskan cari menu di sidebar.
                 e.preventDefault();
-                const searchInput = document.querySelector('[data-keyboard-search]');
-                if (searchInput) {
-                    searchInput.focus();
-                    searchInput.select();
-                }
+                window.dispatchEvent(new CustomEvent('open-command-palette'));
             }
 
             if (e.key === 't' || e.key === 'T') {

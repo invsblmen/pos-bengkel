@@ -2,13 +2,16 @@ import React, { Fragment, useState, useEffect, useRef, useMemo } from 'react';
 import { Head, router, Link } from '@inertiajs/react';
 import Button from '@/Components/Dashboard/Button';
 import Pagination from '@/Components/Dashboard/Pagination';
+import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
+import { PerPageSelect, SearchInput, ToolbarOverflow } from '@/Components/Dashboard/Toolbar';
+import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableSortButtonClass } from '@/Components/Dashboard/Table';
 import {
     IconCirclePlus, IconPencilCog, IconTrash,
     IconPackage, IconAlertCircle, IconMapPin,
     IconFilter, IconX, IconArrowUp, IconArrowDown, IconArrowsSort,
     IconCategory, IconTruck, IconBox, IconDownload, IconPrinter,
     IconEye, IconSearch, IconList, IconLayoutGrid,
-    IconShieldCheck, IconAlertTriangle, IconRefresh, IconCloudSearch, IconCheck, IconAlertCircleFilled, IconDotsVertical,
+    IconRefresh, IconCloudSearch, IconCheck, IconAlertCircleFilled, IconDotsVertical,
 } from '@tabler/icons-react';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
 import { Menu, MenuButton, MenuItem, MenuItems, Transition } from '@headlessui/react';
@@ -56,27 +59,6 @@ const sdmsStatusMeta = {
         panel: 'border-danger-200 bg-danger-50 text-danger-800 dark:border-danger-900/50 dark:bg-danger-950/30 dark:text-danger-200',
     },
 };
-
-function StatCard({ title, value, subtitle, icon, tone }) {
-    const tones = {
-        blue: 'text-primary-700 dark:text-primary-300',
-        green: 'text-success-700 dark:text-success-300',
-        amber: 'text-warning-700 dark:text-warning-300',
-        red: 'text-danger-700 dark:text-danger-300',
-    };
-    return (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between gap-3">
-                <div>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{title}</p>
-                    <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{value}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
-                </div>
-                <div className={`flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 ${tones[tone]}`}>{icon}</div>
-            </div>
-        </div>
-    );
-}
 
 function EmptyState({ hasFilters, onReset, canCreate }) {
     return (
@@ -180,10 +162,10 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
     };
 
     const getSortIcon = (col) => {
-        if (filters?.sort_by !== col) return <IconArrowsSort size={14} className="opacity-50" />;
+        if (filters?.sort_by !== col) return <IconArrowsSort size={16} className="opacity-40" aria-hidden="true" />;
         return filters?.sort_direction === 'asc'
-            ? <IconArrowUp size={14} className="text-primary-700 dark:text-primary-300" />
-            : <IconArrowDown size={14} className="text-primary-700 dark:text-primary-300" />;
+            ? <IconArrowUp size={16} className="text-primary-700 dark:text-primary-300" />
+            : <IconArrowDown size={16} className="text-primary-700 dark:text-primary-300" />;
     };
 
     const handleFilter = (e) => {
@@ -322,45 +304,41 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
             <Head title="Sparepart" />
             <div className="space-y-6">
 
-                {/* Header halaman */}
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-5 md:p-6 bg-white dark:bg-slate-900">
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                        <div>
-                            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Sparepart</h1>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Kelola stok, harga, dan informasi seluruh sparepart bengkel.</p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            {/* Pilihan tampilan */}
-                            <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
-                                <button type="button" onClick={() => setViewMode('table')} aria-label="Tampilan tabel" aria-pressed={viewMode === 'table'} title="Tampilan tabel" className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'table' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`}><IconList size={18} /></button>
-                                <button type="button" onClick={() => setViewMode('card')}  aria-label="Tampilan kartu" aria-pressed={viewMode === 'card'} title="Tampilan kartu" className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'card' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`}><IconLayoutGrid size={18} /></button>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={handleCheckSdmsPrices}
-                                disabled={sdmsPriceLoading || (liveItems || []).length === 0}
-                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                            >
-                                {sdmsPriceLoading ? <IconRefresh size={16} className="animate-spin" /> : <IconCloudSearch size={16} />}
-                                {sdmsPriceLoading ? 'Mengecek...' : 'Cek Harga SDMS (20 Pertama)'}
-                            </button>
-                            {can?.categories && <Link href={route('part-categories.index')} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                                <IconCategory size={16} /> Kategori
-                            </Link>}
-                            {can?.create && <Link href={route('parts.create')} className="inline-flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-lg transition-colors shadow-sm text-sm bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
-                                <IconCirclePlus size={18} /> Tambah Sparepart
-                            </Link>}
-                        </div>
+                <PageHeader
+                    title="Sparepart"
+                    description="Kelola stok, harga, dan informasi seluruh sparepart bengkel."
+                >
+                    {/* Pilihan tampilan */}
+                    <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
+                        <button type="button" onClick={() => setViewMode('table')} aria-label="Tampilan tabel" aria-pressed={viewMode === 'table'} title="Tampilan tabel" className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'table' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`}><IconList size={18} /></button>
+                        <button type="button" onClick={() => setViewMode('card')}  aria-label="Tampilan kartu" aria-pressed={viewMode === 'card'} title="Tampilan kartu" className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${viewMode === 'card' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`}><IconLayoutGrid size={18} /></button>
                     </div>
+                    <button
+                        type="button"
+                        onClick={handleCheckSdmsPrices}
+                        disabled={sdmsPriceLoading || (liveItems || []).length === 0}
+                        title="Membandingkan harga maksimal 20 sparepart pertama di halaman ini"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                        {sdmsPriceLoading ? <IconRefresh size={16} className="animate-spin" /> : <IconCloudSearch size={16} />}
+                        {sdmsPriceLoading ? 'Mengecek...' : 'Cek Harga SDMS'}
+                    </button>
+                    {can?.categories && <Link href={route('part-categories.index')} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                        <IconCategory size={16} /> Kategori
+                    </Link>}
+                    {can?.create && <Link href={route('parts.create')} className="inline-flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-lg transition-colors shadow-sm text-sm bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                        <IconCirclePlus size={18} /> Tambah Sparepart
+                    </Link>}
+                </PageHeader>
 
-                    {/* Kartu statistik */}
-                    <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
-                        <StatCard title="Total Sparepart"    value={stats?.total        ?? parts?.total ?? 0} subtitle="Seluruh sparepart"  icon={<IconBox size={20} />}           tone="blue"  />
-                        <StatCard title="Normal"        value={stats?.normal       ?? 0}                 subtitle="Stok aman"          icon={<IconShieldCheck size={20} />}   tone="green" />
-                        <StatCard title="Stok Rendah"   value={stats?.low_stock    ?? 0}                 subtitle="Perlu stok ulang"      icon={<IconAlertTriangle size={20} />} tone="amber" />
-                        <StatCard title="Habis"         value={stats?.out_of_stock ?? 0}                 subtitle="Tidak tersedia"     icon={<IconPackage size={20} />}       tone="red"   />
-                    </div>
-                </div>
+                <StatStrip
+                    items={[
+                        { title: 'Total Sparepart', value: stats?.total ?? parts?.total ?? 0, subtitle: 'Seluruh sparepart', tone: 'slate' },
+                        { title: 'Normal', value: stats?.normal ?? 0, subtitle: 'Stok aman', tone: 'success' },
+                        { title: 'Stok Rendah', value: stats?.low_stock ?? 0, subtitle: 'Perlu stok ulang', tone: 'warning' },
+                        { title: 'Habis', value: stats?.out_of_stock ?? 0, subtitle: 'Tidak tersedia', tone: 'danger' },
+                    ]}
+                />
 
                 {(sdmsPriceLoading || sdmsPriceError || hasSdmsResults) && (
                     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 md:p-5 shadow-sm">
@@ -477,37 +455,18 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
 
                     {/* Pencarian dan kontrol */}
                     <div className="flex flex-col lg:flex-row gap-3">
-                        <div className="flex-1 relative">
-                            <IconSearch size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                            <input
-                                type="text" value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleFilter()}
-                                aria-label="Cari sparepart" placeholder="Cari kode, nama, alias pasaran, barcode, rak..." aria-describedby="parts-search-hint"
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-4 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                            />
-                            <p id="parts-search-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
-                                {searching ? 'Mencari...' : 'Pencarian berjalan otomatis saat mengetik.'}
-                            </p>
-                        </div>
+                        <SearchInput id="parts-search" className="flex-1" value={search} onChange={setSearch} onEnter={() => handleFilter()} placeholder="Cari kode, nama, alias pasaran, barcode, rak..." ariaLabel="Cari sparepart" hint={searching ? 'Mencari...' : 'Pencarian berjalan otomatis saat mengetik.'} />
                         <div className="flex flex-wrap items-center gap-2">
                             {/* Jumlah per halaman */}
-                            <select
-                                value={filters?.per_page || 10}
-                                onChange={(e) => router.get(route('parts.index'), { ...filters, per_page: parseInt(e.target.value) }, { preserveState: true, preserveScroll: true })}
-                                aria-label="Jumlah data per halaman" className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
-                            >
-                                <option value="10">10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                            </select>
+                            <PerPageSelect value={filters?.per_page || 10} options={[10, 25, 50, 100]} onChange={(value) => router.get(route('parts.index'), { ...filters, per_page: value }, { preserveState: true, preserveScroll: true })} ariaLabel="Jumlah sparepart per halaman" />
 
-                            {/* Pilihan kolom */}
+                            {/* Aksi sekunder: kolom, ekspor, cetak masuk menu overflow */}
                             <div className="relative">
-                                <button onClick={() => setShowColumnToggle(!showColumnToggle)} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Pilih kolom yang ditampilkan">
-                                    <IconEye size={16} /> Kolom
-                                </button>
+                                <ToolbarOverflow items={[
+                                    { label: 'Tampilkan Kolom', icon: <IconEye size={16} aria-hidden="true" />, onClick: () => setShowColumnToggle((prev) => !prev) },
+                                    { label: 'Ekspor CSV', icon: <IconDownload size={16} aria-hidden="true" />, onClick: handleExportCSV },
+                                    { label: 'Cetak Daftar', icon: <IconPrinter size={16} aria-hidden="true" />, onClick: () => window.print() },
+                                ]} />
                                 {showColumnToggle && (
                                     <div className="absolute right-0 top-full mt-2 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 shadow-lg z-20 min-w-[11rem]">
                                         <div className="p-3 border-b border-slate-200 dark:border-slate-700">
@@ -524,11 +483,6 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                     </div>
                                 )}
                             </div>
-
-                            {/* Ekspor */}
-                            <button onClick={handleExportCSV} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Ekspor CSV"><IconDownload size={16} /> Ekspor</button>
-                            {/* Cetak */}
-                            <button onClick={() => window.print()} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800" aria-label="Cetak daftar sparepart"><IconPrinter size={16} /> Cetak</button>
 
                             {/* Filter lanjutan */}
                             <button
@@ -583,23 +537,23 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                             {viewMode === 'table' ? (
                                 <div className="overflow-x-auto">
                                     <table className="min-w-[1080px] w-full divide-y divide-slate-200 dark:divide-slate-700">
-                                        <thead className="bg-slate-50 dark:bg-slate-800/70">
+                                        <thead className={tableHeadRowClass}>
                                             <tr>
-                                                <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">No</th>
-                                                {visibleColumns.name && <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400"><button onClick={() => handleSort('name')} className="flex items-center gap-1.5 hover:text-primary-700 dark:hover:text-primary-400">Nama Part {getSortIcon('name')}</button></th>}
-                                                {visibleColumns.part_number && <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400"><button onClick={() => handleSort('part_number')} className="flex items-center gap-1.5 hover:text-primary-700 dark:hover:text-primary-400">Kode Part {getSortIcon('part_number')}</button></th>}
-                                                {visibleColumns.category && <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Kategori</th>}
-                                                {visibleColumns.supplier && <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Supplier</th>}
-                                                {visibleColumns.rack_location && <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400"><button onClick={() => handleSort('rack_location')} className="flex items-center gap-1.5 hover:text-primary-700 dark:hover:text-primary-400">Lokasi Rak {getSortIcon('rack_location')}</button></th>}
-                                                {visibleColumns.stock && <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400"><button onClick={() => handleSort('stock')} className="flex items-center justify-center gap-1.5 w-full hover:text-primary-700 dark:hover:text-primary-400">Stok {getSortIcon('stock')}</button></th>}
-                                                {visibleColumns.minimal_stock && <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Min. Stok</th>}
-                                                {visibleColumns.buy_price && <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400"><button onClick={() => handleSort('buy_price')} className="flex items-center justify-end gap-1.5 w-full hover:text-primary-700 dark:hover:text-primary-400">Harga Beli {getSortIcon('buy_price')}</button></th>}
-                                                {visibleColumns.sell_price && <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400"><button onClick={() => handleSort('sell_price')} className="flex items-center justify-end gap-1.5 w-full hover:text-primary-700 dark:hover:text-primary-400">Harga Jual {getSortIcon('sell_price')}</button></th>}
-                                                {hasSdmsResults && <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">Status SDMS</th>}
-                                                <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Aksi</th>
+                                                <th scope="col" className={tableHeadClass()}>No</th>
+                                                {visibleColumns.name && <th scope="col" className={tableHeadClass()} aria-sort={filters?.sort_by === 'name' ? (filters.sort_direction === 'asc' ? 'ascending' : 'descending') : undefined}><button onClick={() => handleSort('name')} className={tableSortButtonClass()}>Nama Part {getSortIcon('name')}</button></th>}
+                                                {visibleColumns.part_number && <th scope="col" className={tableHeadClass()} aria-sort={filters?.sort_by === 'part_number' ? (filters.sort_direction === 'asc' ? 'ascending' : 'descending') : undefined}><button onClick={() => handleSort('part_number')} className={tableSortButtonClass()}>Kode Part {getSortIcon('part_number')}</button></th>}
+                                                {visibleColumns.category && <th scope="col" className={tableHeadClass()}>Kategori</th>}
+                                                {visibleColumns.supplier && <th scope="col" className={tableHeadClass()}>Supplier</th>}
+                                                {visibleColumns.rack_location && <th scope="col" className={tableHeadClass()} aria-sort={filters?.sort_by === 'rack_location' ? (filters.sort_direction === 'asc' ? 'ascending' : 'descending') : undefined}><button onClick={() => handleSort('rack_location')} className={tableSortButtonClass()}>Lokasi Rak {getSortIcon('rack_location')}</button></th>}
+                                                {visibleColumns.stock && <th scope="col" className={tableHeadClass('center')} aria-sort={filters?.sort_by === 'stock' ? (filters.sort_direction === 'asc' ? 'ascending' : 'descending') : undefined}><button onClick={() => handleSort('stock')} className={tableSortButtonClass('center')}>Stok {getSortIcon('stock')}</button></th>}
+                                                {visibleColumns.minimal_stock && <th scope="col" className={tableHeadClass('center')}>Min. Stok</th>}
+                                                {visibleColumns.buy_price && <th scope="col" className={tableHeadClass('right')} aria-sort={filters?.sort_by === 'buy_price' ? (filters.sort_direction === 'asc' ? 'ascending' : 'descending') : undefined}><button onClick={() => handleSort('buy_price')} className={tableSortButtonClass('right')}>Harga Beli {getSortIcon('buy_price')}</button></th>}
+                                                {visibleColumns.sell_price && <th scope="col" className={tableHeadClass('right')} aria-sort={filters?.sort_by === 'sell_price' ? (filters.sort_direction === 'asc' ? 'ascending' : 'descending') : undefined}><button onClick={() => handleSort('sell_price')} className={tableSortButtonClass('right')}>Harga Jual {getSortIcon('sell_price')}</button></th>}
+                                                {hasSdmsResults && <th scope="col" className={tableHeadClass()}>Status SDMS</th>}
+                                                <th scope="col" className={tableHeadClass('right')}>Aksi</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                        <tbody className={tableBodyClass}>
                                             {liveItems.map((p, idx) => {
                                                 const { cls: stockCls } = getStockBadge(p);
                                                 return (
@@ -646,7 +600,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                                         {visibleColumns.sell_price && <td className="px-4 py-3 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(p.sell_price || 0)}</td>}
                                                         {hasSdmsResults && <td className="px-4 py-3">{renderSdmsBadge(p)}</td>}
                                                         <td className="px-4 py-3">
-                                                            <div className="flex items-center justify-center gap-1">
+                                                            <div className="flex items-center justify-end gap-1">
                                                                 <Link href={route('parts.show', p.id)} className="inline-flex min-h-10 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconEye size={14} /> Detail</Link>
                                                                 {(can?.update || can?.delete) && (
                                                                     <Menu as="div" className="relative">

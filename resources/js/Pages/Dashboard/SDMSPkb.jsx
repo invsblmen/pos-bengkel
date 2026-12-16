@@ -4,6 +4,7 @@ import { IconFileDescription, IconPlus, IconRefresh, IconSearch, IconTruck } fro
 import { Card, CardBody, CardHeader, CardTitle } from '@/Components/Card';
 import axios from 'axios';
 import Modal from '@/Components/Dashboard/Modal';
+import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
 import { toDisplayDate } from '@/Utils/datetime';
 
@@ -126,66 +127,50 @@ export default function SDMSPkb({ sdms }) {
             <Head title="List PKB" />
 
             <div className="space-y-6">
-                <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-success-50 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900/70">
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                        <div className="max-w-2xl space-y-2">
-                            <div className="inline-flex items-center gap-2 rounded-full bg-success-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-success-700 dark:bg-success-950/40 dark:text-success-300">
-                                <IconFileDescription size={14} /> SDMS Reception
-                            </div>
-                            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">List PKB</h1>
-                            <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">
-                                Ringkasan PKB dari SDMS dengan pencarian cepat dan tampilan yang mudah dibaca.
-                            </p>
-                            <div className="flex flex-wrap items-center gap-2 pt-1 text-sm text-slate-600 dark:text-slate-400">
-                                <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${isAuthenticated ? 'bg-success-100 text-success-800 dark:bg-success-950/40 dark:text-success-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'}`}>
-                                    {isAuthenticated ? 'Sesi SDMS aktif' : 'Sesi SDMS belum aktif'}
-                                </span>
-                                {isAuthenticated ? (
-                                    <span>
-                                        Login sebagai <span className="font-semibold text-slate-900 dark:text-white">{sdms?.username || '-'}</span>
-                                        {sdms?.idInternal ? ` • ${sdms.idInternal}` : ''}
-                                    </span>
-                                ) : (
-                                    <span>Login diperlukan untuk memuat daftar PKB.</span>
-                                )}
-                            </div>
-                        </div>
+                <PageHeader
+                    title="List PKB"
+                    description="Ringkasan PKB dari SDMS dengan pencarian cepat dan tampilan yang mudah dibaca."
+                >
+                    {!isAuthenticated && (
+                        <button
+                            type="button"
+                            onClick={() => setShowLoginModal(true)}
+                            className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200"
+                        >
+                            Login SDMS
+                        </button>
+                    )}
+                    {isAuthenticated && (
+                        <Link
+                            href={route('sdms.pkb.create')}
+                            className="inline-flex items-center justify-center rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700"
+                        >
+                            Create PKB
+                        </Link>
+                    )}
+                </PageHeader>
 
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:min-w-[420px] lg:justify-end">
-                            {!isAuthenticated && (
-                                <button
-                                    type="button"
-                                    onClick={() => setShowLoginModal(true)}
-                                    className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-600/20 transition hover:from-cyan-500 hover:to-blue-500"
-                                >
-                                    Login SDMS
-                                </button>
-                            )}
-                            {isAuthenticated && (
-                                <Link
-                                    href={route('sdms.pkb.create')}
-                                    className="inline-flex items-center justify-center rounded-2xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700"
-                                >
-                                    Create PKB
-                                </Link>
-                            )}
-                            <div className="grid gap-3 sm:grid-cols-3">
-                                <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
-                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total PKB</p>
-                                    <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{items.length}</p>
-                                </div>
-                                <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
-                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Open</p>
-                                    <p className="mt-2 text-2xl font-bold text-success-600 dark:text-success-400">{openCount}</p>
-                                </div>
-                                <div className="rounded-2xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/60">
-                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Tercari</p>
-                                    <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{filteredItems.length}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${isAuthenticated ? 'bg-success-100 text-success-800 dark:bg-success-950/40 dark:text-success-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'}`}>
+                        {isAuthenticated ? 'Sesi SDMS aktif' : 'Sesi SDMS belum aktif'}
+                    </span>
+                    {isAuthenticated ? (
+                        <span>
+                            Login sebagai <span className="font-semibold text-slate-900 dark:text-white">{sdms?.username || '-'}</span>
+                            {sdms?.idInternal ? ` • ${sdms.idInternal}` : ''}
+                        </span>
+                    ) : (
+                        <span>Login diperlukan untuk memuat daftar PKB.</span>
+                    )}
                 </div>
+
+                <StatStrip
+                    items={[
+                        { title: 'Total PKB', value: items.length, tone: 'slate' },
+                        { title: 'Open', value: openCount, tone: 'success' },
+                        { title: 'Tercari', value: filteredItems.length, tone: 'slate' },
+                    ]}
+                />
 
                 <Card>
                     <CardHeader>
@@ -230,20 +215,20 @@ export default function SDMSPkb({ sdms }) {
                         {loading ? (
                             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                 {[...Array(6)].map((_, index) => (
-                                    <div key={index} className="h-20 animate-pulse rounded-2xl border border-slate-200 bg-slate-100/80 dark:border-slate-800 dark:bg-slate-900" />
+                                    <div key={index} className="h-20 animate-pulse rounded-xl border border-slate-200 bg-slate-100/80 dark:border-slate-800 dark:bg-slate-900" />
                                 ))}
                             </div>
                         ) : error ? (
-                            <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">
+                            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300">
                                 {error}
                             </div>
                         ) : filteredItems.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
+                            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
                                 <p className="font-semibold text-slate-900 dark:text-white">Tidak ada PKB ditemukan.</p>
                                 <p className="mt-1">Coba ubah kata kunci pencarian atau refresh data dari SDMS.</p>
                             </div>
                         ) : (
-                            <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left text-sm">
                                         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
@@ -309,25 +294,25 @@ export default function SDMSPkb({ sdms }) {
                             <Modal title="PKB Detail" show={showDetail} onClose={() => setShowDetail(false)} maxWidth="3xl">
                                 <div className="space-y-5">
                                     <div className="grid gap-3 sm:grid-cols-2">
-                                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+                                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
                                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">No PKB</p>
                                             <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{extractPkbNo(selected) || '-'}</p>
                                         </div>
-                                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+                                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
                                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Status</p>
                                             <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{extractStatus(selected) || '-'}</p>
                                         </div>
-                                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+                                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
                                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Customer</p>
                                             <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{extractCustomerName(selected) || '-'}</p>
                                         </div>
-                                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+                                        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
                                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Vehicle</p>
                                             <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{extractVehicle(selected) || '-'}</p>
                                         </div>
                                     </div>
 
-                                    <div className="rounded-2xl border border-success-200 bg-success-50/70 p-4 text-sm text-success-900 dark:border-success-900/40 dark:bg-success-950/20 dark:text-success-200">
+                                    <div className="rounded-xl border border-success-200 bg-success-50/70 p-4 text-sm text-success-900 dark:border-success-900/40 dark:bg-success-950/20 dark:text-success-200">
                                         <div className="flex items-center gap-2 font-semibold">
                                             <IconTruck size={16} />
                                             Ringkasan PKB
@@ -338,12 +323,12 @@ export default function SDMSPkb({ sdms }) {
                                     </div>
 
                                     {showTechnicalDetails ? (
-                                        <details className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                                        <details className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
                                             <summary className="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">Raw JSON</summary>
                                             <pre className="mt-3 overflow-auto text-xs leading-6 text-slate-700 dark:text-slate-300">{JSON.stringify(selected, null, 2)}</pre>
                                         </details>
                                     ) : (
-                                        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-400">
+                                        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950/50 dark:text-slate-400">
                                             Detail teknis disembunyikan. Aktifkan tombol detail teknis jika perlu melihat data mentah.
                                         </div>
                                     )}
