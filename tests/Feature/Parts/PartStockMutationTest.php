@@ -21,7 +21,7 @@ class PartStockMutationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['parts-create', 'parts-update', 'parts-stock-in', 'parts-stock-out', 'parts-stock-access'] as $name) {
+        foreach (['parts-create', 'parts-update', 'parts-stock-in', 'parts-stock-out', 'parts-stock-access', 'parts-stock-adjust'] as $name) {
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
     }
@@ -29,7 +29,7 @@ class PartStockMutationTest extends TestCase
     private function user(): User
     {
         $user = User::factory()->create();
-        $user->givePermissionTo(['parts-create', 'parts-update', 'parts-stock-in', 'parts-stock-out', 'parts-stock-access']);
+        $user->givePermissionTo(['parts-create', 'parts-update', 'parts-stock-in', 'parts-stock-out', 'parts-stock-access', 'parts-stock-adjust']);
         return $user;
     }
 
@@ -182,7 +182,7 @@ class PartStockMutationTest extends TestCase
             'part_id' => $part->id,
             'qty' => 4,
             'unit_price' => 150000,
-            'notes' => 'Titipan sales luar',
+            'reason_code' => 'titipan', 'notes' => 'Titipan sales luar',
         ])->assertSessionHasNoErrors();
 
         $this->assertSame(4, $part->fresh()->stock);
@@ -222,7 +222,7 @@ class PartStockMutationTest extends TestCase
         $this->actingAs($user)->post(route('parts.stock.out.store'), [
             'part_id' => $part->id,
             'qty' => 3,
-            'notes' => 'Dipakai motor operasional',
+            'reason_code' => 'pemakaian_internal', 'notes' => 'Dipakai motor operasional',
         ])->assertSessionHasNoErrors();
 
         $this->assertSame(7, $part->fresh()->stock);

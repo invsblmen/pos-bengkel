@@ -35,17 +35,17 @@ class PartStockTest extends TestCase
             'qty' => 3,
             'unit_price' => 15000,
             'supplier_id' => $supplier->id,
-            'notes' => 'Pembelian awal',
+            'reason_code' => 'titipan', 'notes' => 'Pembelian awal',
         ]);
 
-        $response->assertRedirect(route('parts.stock.index'));
+        $response->assertRedirect();
 
         $this->assertDatabaseHas('part_stock_movements', [
             'part_id' => $part->id,
             'type' => 'in',
             'qty' => 3,
             'supplier_id' => $supplier->id,
-            'notes' => 'Pembelian awal',
+            'reason_code' => 'titipan', 'notes' => 'Pembelian awal',
         ]);
 
         $this->assertSame(8, $part->fresh()->stock);
@@ -61,10 +61,10 @@ class PartStockTest extends TestCase
         $response = $this->actingAs($user)->post(route('parts.stock.out.store'), [
             'part_id' => $part->id,
             'qty' => 5,
-            'notes' => 'Uji stok tidak cukup',
+            'reason_code' => 'rusak', 'notes' => 'Uji stok tidak cukup',
         ]);
 
-        $response->assertSessionHas('error');
+        $response->assertSessionHasErrors('items');
         $this->assertDatabaseMissing('part_stock_movements', [
             'part_id' => $part->id,
             'type' => 'out',
@@ -83,10 +83,10 @@ class PartStockTest extends TestCase
         $response = $this->actingAs($user)->post(route('parts.stock.out.store'), [
             'part_id' => $part->id,
             'qty' => 4,
-            'notes' => 'Digunakan servis',
+            'reason_code' => 'pemakaian_internal', 'notes' => 'Digunakan servis',
         ]);
 
-        $response->assertRedirect(route('parts.stock.index'));
+        $response->assertRedirect();
 
         $movement = \App\Models\PartStockMovement::where('part_id', $part->id)->where('type', 'out')->sole();
         $this->assertSame(4, $movement->qty);

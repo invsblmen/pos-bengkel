@@ -191,6 +191,7 @@ class PartPurchaseCorrectionService
             $unitCostBefore = $detail->getUnitCostPrice();
 
             $detail->quantity = $targetQuantity;
+            $detail->received_quantity = $targetQuantity;
             $detail->unit_price = $targetUnitPrice;
             $detail->calculateAllPrices()->save();
 
@@ -216,6 +217,10 @@ class PartPurchaseCorrectionService
                     'supplier_id' => $purchase->supplier_id,
                     'reference_type' => PartPurchase::class,
                     'reference_id' => $purchase->id,
+                    'source' => $action === PartPurchaseCorrection::ACTION_RETURN ? 'purchase_return' : 'purchase_correction',
+                    'cost_price' => $stockDelta < 0 ? $unitCostBefore : $unitCostAfter,
+                    'cost_known' => ($stockDelta < 0 ? $unitCostBefore : $unitCostAfter) > 0,
+                    'rack_location' => $part->rack_location,
                     'notes' => ($action === PartPurchaseCorrection::ACTION_RETURN
                         ? 'Retur pembelian ke supplier: '
                         : 'Koreksi pembelian diterima: ') . $reason,

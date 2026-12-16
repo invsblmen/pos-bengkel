@@ -832,7 +832,8 @@ class WorkshopImportManager
                         $previousStock,
                         'Penyesuaian stok dari impor data',
                         auth()->id(),
-                        (int) $payload['buy_price']
+                        (int) $payload['buy_price'],
+                        ['source' => 'import', 'reason_code' => 'koreksi_hitung']
                     );
                 }
             }
@@ -851,7 +852,8 @@ class WorkshopImportManager
                     'Stok awal dari impor data',
                     auth()->id(),
                     $supplierId,
-                    'adjustment_in'
+                    'adjustment_in',
+                    ['source' => 'import', 'reason_code' => 'stok_awal']
                 );
             }
         }

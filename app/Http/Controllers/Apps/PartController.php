@@ -373,7 +373,8 @@ class PartController extends Controller
                     'Stok awal sparepart baru',
                     Auth::id(),
                     $part->supplier_id,
-                    'adjustment_in'
+                    'adjustment_in',
+                    ['source' => 'initial', 'reason_code' => 'stok_awal']
                 );
                 $part->refresh();
             }
@@ -481,6 +482,11 @@ class PartController extends Controller
         // walau stok sudah bergerak sejak form dibuka.
         $stockChanged = $requestedStock !== null
             && (int) $requestedStock !== (int) ($expectedStock ?? $part->stock);
+        if ($stockChanged && ! $request->user()->canAny(['parts-stock-adjust', 'reports-access']) && ! $request->user()->isSuperAdmin()) {
+            throw ValidationException::withMessages([
+                'stock' => 'Penyesuaian stok hanya untuk manajerial. Minta persetujuan atau gunakan opname.',
+            ]);
+        }
         if ($stockChanged && $stockNotes === '') {
             throw ValidationException::withMessages([
                 'stock_adjustment_notes' => 'Keterangan wajib diisi bila stok diubah, agar riwayat mutasi bisa menjelaskan selisihnya.',
@@ -498,7 +504,9 @@ class PartController extends Controller
                     (int) $requestedStock,
                     $expectedStock !== null ? (int) $expectedStock : (int) $part->stock,
                     $stockNotes,
-                    Auth::id()
+                    Auth::id(),
+                    null,
+                    ['source' => 'adjustment', 'reason_code' => 'koreksi_hitung']
                 );
                 $part->refresh();
             }

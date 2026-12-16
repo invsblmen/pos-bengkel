@@ -160,6 +160,7 @@ class Part extends Model
                     ->join('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
                     ->where('part_purchases.supplier_id', $supplier->id)
                     ->where('part_purchases.status', 'received')
+                    ->where('part_purchases.purchase_number', 'not like', 'STK-%')
                     ->orderByRaw('COALESCE(part_purchases.actual_delivery_date, part_purchases.purchase_date) DESC')
                     ->orderByDesc('part_purchase_details.id')
                     ->select('part_purchase_details.*', 'part_purchases.purchase_date', 'part_purchases.actual_delivery_date')

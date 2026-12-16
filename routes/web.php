@@ -23,6 +23,7 @@ use App\Http\Controllers\PartSaleController;
 use App\Http\Controllers\Apps\PartSalesOrderController;
 use App\Http\Controllers\Apps\PartPurchaseOrderController;
 use App\Http\Controllers\Apps\PartStockHistoryController;
+use App\Http\Controllers\Apps\StockOpnameController;
 use App\Http\Controllers\Apps\LowStockAlertController;
 use App\Http\Controllers\Apps\CashManagementController;
 use App\Http\Controllers\Apps\VoucherController;
@@ -300,6 +301,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/parts/stock/in', [\App\Http\Controllers\Apps\PartStockController::class, 'storeIn'])->middleware('permission:parts-stock-in')->name('parts.stock.in.store');
     Route::get('/parts/stock/out', [\App\Http\Controllers\Apps\PartStockController::class, 'createOut'])->middleware('permission:parts-stock-out')->name('parts.stock.out.create');
     Route::post('/parts/stock/out', [\App\Http\Controllers\Apps\PartStockController::class, 'storeOut'])->middleware('permission:parts-stock-out')->name('parts.stock.out.store');
+    Route::get('/parts/stock/part-info', [\App\Http\Controllers\Apps\PartStockController::class, 'partInfo'])->middleware('permission:parts-stock-in|parts-stock-out|parts-stock-opname|part-stock-history-access|parts-stock-access')->name('parts.stock.part-info');
     Route::get('/parts/{id}', [\App\Http\Controllers\Apps\PartController::class, 'show'])->middleware('permission:parts-access')->name('parts.show');
     Route::get('/parts/{id}/edit', [\App\Http\Controllers\Apps\PartController::class, 'edit'])->middleware('permission:parts-update')->name('parts.edit');
     Route::post('/parts', [\App\Http\Controllers\Apps\PartController::class, 'store'])->middleware('permission:parts-create|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update')->name('parts.store');
@@ -359,6 +361,16 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     // Part Stock History
     Route::get('/part-stock-history', [PartStockHistoryController::class, 'index'])->middleware('permission:part-stock-history-access|parts-stock-access')->name('part-stock-history.index');
     Route::get('/part-stock-history/export', [PartStockHistoryController::class, 'export'])->middleware('permission:part-stock-history-access|parts-stock-access')->name('part-stock-history.export');
+    Route::post('/part-stock-history/{movement}/reverse', [PartStockHistoryController::class, 'reverse'])->middleware('permission:parts-stock-adjust|reports-access')->name('part-stock-history.reverse');
+
+    // Opname stok per rak: hitung, ajukan, persetujuan selisih manajerial.
+    Route::get('/part-stock-opname', [StockOpnameController::class, 'index'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.index');
+    Route::post('/part-stock-opname', [StockOpnameController::class, 'store'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.store');
+    Route::get('/part-stock-opname/{session}', [StockOpnameController::class, 'show'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.show');
+    Route::post('/part-stock-opname/{session}/count', [StockOpnameController::class, 'countItem'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.count');
+    Route::post('/part-stock-opname/{session}/submit', [StockOpnameController::class, 'submit'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.submit');
+    Route::post('/part-stock-opname/{session}/approve', [StockOpnameController::class, 'approve'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.approve');
+    Route::post('/part-stock-opname/{session}/cancel', [StockOpnameController::class, 'cancel'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.cancel');
 
 
     // suppliers create route
@@ -381,10 +393,10 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // Pencarian katalog server untuk formulir Order Service; hasil
     // terbatas, katalog part tidak pernah dimuat seluruhnya.
-    Route::get('/catalog/search/parts', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'parts'])->middleware('permission:service-orders-create|service-orders-update|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update|parts-stock-in|parts-stock-out|parts-stock-access|part-stock-history-access|reports-access')->name('catalog.search.parts');
+    Route::get('/catalog/search/parts', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'parts'])->middleware('permission:service-orders-create|service-orders-update|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update|parts-stock-in|parts-stock-out|parts-stock-access|part-stock-history-access|parts-stock-opname|reports-access')->name('catalog.search.parts');
     Route::get('/catalog/search/services', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'services'])->middleware('permission:service-orders-create|service-orders-update|appointments-create|appointments-update')->name('catalog.search.services');
     Route::get('/catalog/search/customers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'customers'])->middleware('permission:part-sales-create|part-sales-edit|appointments-create|appointments-update')->name('catalog.search.customers');
-    Route::get('/catalog/search/suppliers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'suppliers'])->middleware('permission:part-purchases-create|part-purchases-update|parts-create|parts-update')->name('catalog.search.suppliers');
+    Route::get('/catalog/search/suppliers', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'suppliers'])->middleware('permission:part-purchases-create|part-purchases-update|parts-create|parts-update|parts-stock-in')->name('catalog.search.suppliers');
     Route::get('/catalog/search/vehicle-types', [\App\Http\Controllers\Apps\CatalogSearchController::class, 'vehicleTypes'])->middleware('permission:service-orders-create|service-orders-update|vehicles-create|vehicles-edit|parts-create|parts-update|services-create|services-edit|vehicle-types-access')->name('catalog.search.vehicle-types');
 
     // Pencarian global Cmd+K: rute cukup login, tiap kelompok hasil

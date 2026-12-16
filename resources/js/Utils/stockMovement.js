@@ -24,10 +24,15 @@ export const stockMovementTypes = {
     return: { label: 'Retur', direction: 'in' },
     service_order: { label: 'Dipakai Order Service', direction: 'out' },
     service_order_reversal: { label: 'Pembatalan Order Service', direction: 'in' },
+    manual_in: { label: 'Stok Masuk Manual', direction: 'in' },
+    manual_out: { label: 'Stok Keluar Manual', direction: 'out' },
+    warranty: { label: 'Pengganti Garansi', direction: 'out' },
+    opname: { label: 'Opname', direction: null },
+    reversal: { label: 'Koreksi Pembalik', direction: null },
 };
 
 export function stockMovementMeta(movement) {
-    const type = stockMovementTypes[movement?.type];
+    const type = stockMovementTypes[movement?.source] || stockMovementTypes[movement?.type];
     const before = Number(movement?.before_stock);
     const after = Number(movement?.after_stock);
     let direction = type?.direction ?? null;

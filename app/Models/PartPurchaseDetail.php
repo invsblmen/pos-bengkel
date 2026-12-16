@@ -27,6 +27,10 @@ class PartPurchaseDetail extends Model
         'promo_discount_amount',
         'selling_price',
         'created_by',
+        'batch_source',
+        'cost_known',
+        'supplier_id',
+        'received_at',
     ];
 
     protected $casts = [
@@ -43,11 +47,18 @@ class PartPurchaseDetail extends Model
         'promo_discount_value' => 'float',
         'promo_discount_amount' => 'integer',
         'selling_price' => 'integer',
+        'cost_known' => 'boolean',
+        'received_at' => 'datetime',
     ];
 
     public function partPurchase()
     {
         return $this->belongsTo(PartPurchase::class);
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     public function part()
@@ -154,29 +165,35 @@ class PartPurchaseDetail extends Model
      *
      * @return int quantity remaining from this purchase
      */
+    /**
+     * Satu rumus sisa batch untuk alokasi FIFO dan tampilan: semua jenis
+     * mutasi konsumsi/pengembalian batch dihitung. Retur/koreksi pembelian
+     * sudah mengubah quantity batch di PartPurchaseCorrectionService,
+     * jadi movement-nya tidak dihitung lagi agar tidak dobel. Penerimaan
+     * batch itu sendiri juga tidak menambah dua kali.
+     */
+    public static function remainingExpression(string $detail = 'part_purchase_details', string $purchase = 'part_purchases'): string
+    {
+        $received = "(CASE WHEN {$purchase}.id IS NULL THEN COALESCE({$detail}.received_quantity, {$detail}.quantity)"
+            . " WHEN {$purchase}.status = 'received' THEN {$detail}.quantity"
+            . " ELSE COALESCE({$detail}.received_quantity, 0) END)";
+        $out = "COALESCE((SELECT SUM(qty) FROM part_stock_movements WHERE part_purchase_detail_id = {$detail}.id"
+            . " AND type IN ('out', 'adjustment_out')), 0)";
+        $in = "COALESCE((SELECT SUM(qty) FROM part_stock_movements WHERE part_purchase_detail_id = {$detail}.id"
+            . " AND type IN ('in', 'adjustment_in')"
+            . " AND NOT (type IN ('in', 'adjustment_in') AND reference_type = ? AND reference_id = {$detail}.part_purchase_id)"
+            . " AND NOT (COALESCE(source, '') IN ('manual_in', 'adjustment', 'initial', 'import', 'opname') AND reversal_of_id IS NULL AND type IN ('in', 'adjustment_in'))), 0)";
+        return "{$received} - {$out} + {$in}";
+    }
+
     public function getRemainingQuantity()
     {
-        $outbound = PartStockMovement::where('part_purchase_detail_id', $this->id)
-            ->whereIn('type', ['out', 'adjustment_out'])
-            ->sum('qty');
-
-        // Penerimaan batch itu sendiri (stok masuk manual) bukan retur,
-        // jadi tidak menambah sisa batch dua kali.
-        $returned = PartStockMovement::where('part_purchase_detail_id', $this->id)
-            ->where('type', 'in')
-            ->where(function ($query) {
-                $query->whereNull('reference_type')
-                    ->orWhere('reference_type', '!=', PartPurchase::class)
-                    ->orWhere('reference_id', '!=', $this->part_purchase_id);
-            })
-            ->sum('qty');
-
-        $received = (int) ($this->received_quantity ?? 0);
-        if ($received === 0 && $this->partPurchase()->value('status') === 'received') {
-            $received = (int) $this->quantity;
-        }
-
-        return max(0, $received - (int) $outbound + (int) $returned);
+        $row = static::query()
+            ->leftJoin('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
+            ->where('part_purchase_details.id', $this->id)
+            ->selectRaw('(' . static::remainingExpression() . ') AS remaining', [PartPurchase::class])
+            ->first();
+        return max(0, (int) ($row->remaining ?? 0));
     }
 
     /**

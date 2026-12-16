@@ -87,7 +87,7 @@ class PermissionSeeder extends Seeder
             'part-purchase-orders-access', 'part-purchase-orders-create', 'part-purchase-orders-update', 'part-purchase-orders-delete',
 
             // part stock history
-            'part-stock-history-access', 'parts-stock-access', 'parts-stock-in', 'parts-stock-out',
+            'part-stock-history-access', 'parts-stock-access', 'parts-stock-in', 'parts-stock-out', 'parts-stock-adjust', 'parts-stock-opname',
 
             // suppliers
             'suppliers-access', 'suppliers-create', 'suppliers-update', 'suppliers-delete',

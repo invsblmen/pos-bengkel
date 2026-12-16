@@ -24,7 +24,65 @@ class PartStockMovement extends Model
         'reference_id',
         'notes',
         'created_by',
+        'source',
+        'reason_code',
+        'cost_price',
+        'cost_known',
+        'rack_location',
+        'idempotency_key',
+        'reversal_of_id',
+        'stock_opname_session_id',
     ];
+
+    public const REASONS = [
+        'titipan' => 'Titipan',
+        'rusak' => 'Rusak',
+        'hilang' => 'Hilang',
+        'pemakaian_internal' => 'Pemakaian Internal',
+        'koreksi_hitung' => 'Koreksi Hitung',
+        'stok_awal' => 'Stok Awal',
+        'lain_lain' => 'Lain-lain',
+    ];
+
+    protected $casts = [
+        'qty' => 'integer',
+        'before_stock' => 'integer',
+        'after_stock' => 'integer',
+        'cost_price' => 'integer',
+        'cost_known' => 'boolean',
+    ];
+
+    // Mutasi adalah buku besar: tidak diedit/dihapus, koreksi lewat pembalik.
+    protected static function booted(): void
+    {
+        static::updating(fn () => false);
+        static::deleting(fn () => false);
+    }
+
+    public function direction(): ?string
+    {
+        if ($this->before_stock !== null && $this->after_stock !== null && $this->after_stock !== $this->before_stock) {
+            return $this->after_stock > $this->before_stock ? 'in' : 'out';
+        }
+        return in_array($this->type, ['in', 'adjustment_in', 'purchase', 'purchase_correction_in'], true) ? 'in'
+            : (in_array($this->type, ['out', 'adjustment_out', 'purchase_return', 'purchase_correction_out'], true) ? 'out' : null);
+    }
+
+    public function reversalOf()
+    {
+        return $this->belongsTo(self::class, 'reversal_of_id');
+    }
+
+    public function reversal()
+    {
+        return $this->hasOne(self::class, 'reversal_of_id');
+    }
+
+    public function opnameSession()
+    {
+        return $this->belongsTo(StockOpnameSession::class, 'stock_opname_session_id');
+    }
+
 
     public function part()
     {

@@ -28,12 +28,19 @@ class FIFOCostingService
         $remainingQty = max(0, $quantityNeeded);
 
         $query = PartPurchaseDetail::query()
-            ->join('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
+            ->leftJoin('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
             ->where('part_purchase_details.part_id', $partId)
-            ->where('part_purchases.status', '!=', 'cancelled')
             ->where(function ($q) {
-                $q->where('part_purchases.status', 'received')
-                    ->orWhere('part_purchase_details.received_quantity', '>', 0);
+                // Batch resmi tanpa header pembelian ikut FIFO; batch
+                // pembelian hanya bila diterima (penuh atau sebagian).
+                $q->whereNull('part_purchase_details.part_purchase_id')
+                    ->orWhere(function ($q2) {
+                        $q2->where('part_purchases.status', '!=', 'cancelled')
+                            ->where(function ($q3) {
+                                $q3->where('part_purchases.status', 'received')
+                                    ->orWhere('part_purchase_details.received_quantity', '>', 0);
+                            });
+                    });
             })
             ->select('part_purchase_details.*')
             ->addSelect([
@@ -42,21 +49,11 @@ class FIFOCostingService
                 'part_purchases.tax_amount as header_tax_amount',
             ])
             ->selectRaw(
-                '(CASE WHEN part_purchases.status = \'received\' THEN part_purchase_details.quantity ELSE COALESCE(part_purchase_details.received_quantity, 0) END)'
-                . " - COALESCE((SELECT SUM(qty) FROM part_stock_movements"
-                . " WHERE part_purchase_detail_id = part_purchase_details.id"
-                . " AND type IN ('out', 'adjustment_out')), 0)"
-                . " + COALESCE((SELECT SUM(qty) FROM part_stock_movements"
-                . " WHERE part_purchase_detail_id = part_purchase_details.id"
-                . " AND type = 'in'"
-                . ' AND (reference_type IS NULL OR reference_type != ?'
-                . ' OR reference_id != part_purchase_details.part_purchase_id)), 0)'
-                . ' AS remaining_quantity',
+                '(' . PartPurchaseDetail::remainingExpression() . ') AS remaining_quantity',
                 [\App\Models\PartPurchase::class]
             )
-            ->orderByRaw('CASE WHEN part_purchases.actual_delivery_date IS NULL THEN 1 ELSE 0 END')
-            ->orderBy('part_purchases.actual_delivery_date')
-            ->orderBy('part_purchases.purchase_date')
+            ->orderByRaw('CASE WHEN COALESCE(part_purchase_details.received_at, part_purchases.actual_delivery_date) IS NULL THEN 1 ELSE 0 END')
+            ->orderByRaw('COALESCE(part_purchase_details.received_at, part_purchases.actual_delivery_date)')
             ->orderBy('part_purchase_details.id');
 
         if ($useLock) {
@@ -80,6 +77,7 @@ class FIFOCostingService
                 'quantity' => $allocatedQty,
                 'cost_price' => $detail->getUnitCostPrice(),
                 'selling_price' => (int) ($detail->selling_price ?: $detail->calculateSellingPrice()),
+                'cost_known' => (bool) ($detail->cost_known ?? true) && $detail->getUnitCostPrice() > 0,
             ];
 
             $remainingQty -= $allocatedQty;
@@ -151,9 +149,10 @@ class FIFOCostingService
         ?PartSaleDetail $saleDetail = null,
         ?ServiceOrderDetail $serviceOrderDetail = null,
         ?int $fallbackUnitPrice = null,
-        string $movementType = 'out'
+        string $movementType = 'out',
+        array $meta = []
     ): array {
-        return DB::transaction(function () use ($part, $quantity, $referenceType, $referenceId, $notes, $createdBy, $saleDetail, $serviceOrderDetail, $fallbackUnitPrice, $movementType) {
+        return DB::transaction(function () use ($part, $quantity, $referenceType, $referenceId, $notes, $createdBy, $saleDetail, $serviceOrderDetail, $fallbackUnitPrice, $movementType, $meta) {
             // Lock part row to avoid concurrent oversell
             $lockedPart = Part::where('id', $part->id)->lockForUpdate()->first();
 
@@ -190,7 +189,16 @@ class FIFOCostingService
                     'unit_price' => $fallbackUnitPrice ?? $allocation['selling_price'],
                     'notes' => $notes,
                     'created_by' => $createdBy,
+                    'source' => $meta['source'] ?? self::sourceFor($referenceType, $movementType),
+                    'reason_code' => $meta['reason_code'] ?? null,
+                    'cost_price' => $allocation['cost_price'],
+                    'cost_known' => $allocation['cost_known'],
+                    'rack_location' => $lockedPart->rack_location,
+                    'idempotency_key' => $meta['idempotency_key'] ?? null,
+                    'reversal_of_id' => $meta['reversal_of_id'] ?? null,
+                    'stock_opname_session_id' => $meta['stock_opname_session_id'] ?? null,
                 ]);
+                $meta['idempotency_key'] = null;
 
                 $runningStock = $afterStock;
             }
@@ -212,6 +220,14 @@ class FIFOCostingService
                     'unit_price' => $fallbackUnitPrice ?? (int) ($lockedPart->buy_price ?? 0),
                     'notes' => $notes . ' (stok legacy tanpa batch FIFO)',
                     'created_by' => $createdBy,
+                    'source' => $meta['source'] ?? self::sourceFor($referenceType, $movementType),
+                    'reason_code' => $meta['reason_code'] ?? null,
+                    'cost_price' => 0,
+                    'cost_known' => false,
+                    'rack_location' => $lockedPart->rack_location,
+                    'idempotency_key' => $meta['idempotency_key'] ?? null,
+                    'reversal_of_id' => $meta['reversal_of_id'] ?? null,
+                    'stock_opname_session_id' => $meta['stock_opname_session_id'] ?? null,
                 ]);
 
                 $runningStock = $afterStock;
@@ -231,13 +247,46 @@ class FIFOCostingService
             return [
                 ...$prices,
                 'untracked_qty' => $untrackedQty,
-                'cost_known' => $untrackedQty === 0,
+                'cost_known' => $untrackedQty === 0 && collect($fifoResult['allocations'])->every(fn ($a) => $a['cost_known']),
                 'source_purchase_detail_id' => $fifoResult['allocations'][0]['purchase_detail_id'] ?? null,
                 'allocations' => $fifoResult['allocations'],
                 'before_stock' => $beforeStock,
                 'after_stock' => $runningStock,
             ];
         });
+    }
+
+    public static function sourceFor(string $referenceType, string $movementType): string
+    {
+        return match (true) {
+            $movementType === 'adjustment_out' => 'adjustment',
+            $referenceType === PartSale::class => 'sale',
+            str_ends_with($referenceType, 'ServiceOrder') => 'service_order',
+            $referenceType === Part::class => 'manual_out',
+            default => 'transaction',
+        };
+    }
+
+    /** Rekonsiliasi satu part: fisik vs sisa batch vs tanpa batch. */
+    public static function reconcilePart(Part $part): array
+    {
+        $batchRemaining = (int) PartPurchaseDetail::query()
+            ->leftJoin('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
+            ->where('part_purchase_details.part_id', $part->id)
+            ->where(function ($q) {
+                $q->whereNull('part_purchase_details.part_purchase_id')
+                    ->orWhere('part_purchases.status', 'received')
+                    ->orWhere('part_purchase_details.received_quantity', '>', 0);
+            })
+            ->selectRaw('COALESCE(SUM(CASE WHEN (' . PartPurchaseDetail::remainingExpression() . ') > 0 THEN (' . PartPurchaseDetail::remainingExpression() . ') ELSE 0 END), 0) AS total', [\App\Models\PartPurchase::class, \App\Models\PartPurchase::class])
+            ->value('total');
+        $physical = (int) $part->stock;
+        return [
+            'physical' => $physical,
+            'batch_remaining' => $batchRemaining,
+            'without_batch' => max(0, $physical - $batchRemaining),
+            'difference' => $physical - $batchRemaining,
+        ];
     }
 
     /**
@@ -297,6 +346,10 @@ class FIFOCostingService
                     'unit_price' => $movement->unit_price,
                     'notes' => $notes,
                     'created_by' => $createdBy,
+                    'source' => 'sale_return',
+                    'cost_price' => $movement->cost_price,
+                    'cost_known' => $movement->cost_known ?? true,
+                    'rack_location' => $part->rack_location,
                 ]);
                 $remaining -= $qty;
             }
@@ -317,6 +370,10 @@ class FIFOCostingService
                     'unit_price' => $detail->unit_price,
                     'notes' => $notes,
                     'created_by' => $createdBy,
+                    'source' => 'sale_return',
+                    'cost_price' => $movement->cost_price,
+                    'cost_known' => $movement->cost_known ?? true,
+                    'rack_location' => $part->rack_location,
                 ]);
             }
         });
@@ -407,6 +464,10 @@ class FIFOCostingService
                 'unit_price' => $movement->unit_price,
                 'notes' => $notes,
                 'created_by' => $createdBy,
+                'source' => str_ends_with($referenceType, 'ServiceOrder') ? 'service_order_return' : 'sale_return',
+                'cost_price' => $movement->cost_price,
+                'cost_known' => $movement->cost_known ?? true,
+                'rack_location' => $part->rack_location,
             ]);
         }
         });

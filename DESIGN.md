@@ -283,6 +283,14 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   Sparepart, Pelanggan, Kendaraan, Penjualan, Pembelian, dan tabel
   transaksi Laporan Keseluruhan; tabel cetak dan area SDMS di luar
   pola ini.
+- Mutasi Stok dan Opname mengikuti pola modul yang sama: PageHeader,
+  StatStrip masuk/keluar/bersih atau hitungan sesi, toolbar pencarian
+  otomatis, tabel padat angka kanan, arah mutasi dari panah dan tanda
+  (warna hanya untuk pengecualian seperti selisih dan modal tidak
+  diketahui, nol meredup), ekspor/filter di overflow, tombol mengikuti
+  permission, modal hanya manajerial. Form stok masuk/keluar terpusat
+  `max-w-4xl` dengan panel stok fisik/tereservasi/antrean/rak/batch
+  dan pratinjau sebelum-sesudah; alasan daftar tetap plus catatan.
 - Toolbar daftar satu pola (`Dashboard/Toolbar`): pencarian teks
   ikon di kiri dan otomatis ter-debounce sekitar 400ms tanpa tombol
   Terapkan, Enter menerapkan pencarian yang sama, mengosongkan kata

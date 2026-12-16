@@ -1,320 +1,202 @@
-import React, { useState, useEffect } from 'react';
-import { Head, router, Link } from '@inertiajs/react';
+import React, { useEffect, useState } from 'react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import toast from 'react-hot-toast';
+import { IconArrowDown, IconArrowUp, IconClipboardCheck, IconDatabaseOff, IconDownload, IconFilter } from '@tabler/icons-react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
-import { IconFilter, IconArrowUp, IconArrowDown, IconDatabaseOff, IconDownload } from '@tabler/icons-react';
-import { toDisplayDateTime, dateToLocalDateInput } from '@/Utils/datetime';
-import { stockMovementMeta, stockMovementTypes } from '@/Utils/stockMovement';
+import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
+import { SearchInput, PerPageSelect, ToolbarOverflow, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
+import Table, { tableNumericCellClass } from '@/Components/Dashboard/Table';
+import Modal from '@/Components/Dashboard/Modal';
+import { toDisplayDateTime } from '@/Utils/datetime';
+import { formatCurrency, formatNumber } from '@/Utils/format';
 import { useRealtimeReportHistoryReload } from '@/Hooks/useRealtimeReportHistoryReload';
 
-const defaultFilters = { q: '', part_id: '', type: '', date_from: '', date_to: '' };
+const defaults = { q: '', part_id: '', source: '', direction: '', rack: '', date_from: '', date_to: '', per_page: 25 };
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
+const btnPrimary = 'inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
+const btnOutline = 'inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 
-const directionColors = {
-    in: 'bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800',
-    out: 'bg-danger-100 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800',
-};
-
-export default function Index({ movements, selectedPart = null, types, filters }) {
+export default function Index({ movements, summary, sources, selectedPart = null, filters, can }) {
     const [filterPart, setFilterPart] = useState(selectedPart);
-    const [filterData, setFilterData] = useState({
-        ...defaultFilters,
-        ...(typeof filters !== 'undefined' ? filters : {}),
-    });
+    const [data, setData] = useState({ ...defaults, ...filters });
     const [showFilters, setShowFilters] = useState(false);
-
+    const [reverseTarget, setReverseTarget] = useState(null);
+    const reverseForm = useForm({ reason: '' });
     useRealtimeReportHistoryReload();
 
+    useEffect(() => { setData({ ...defaults, ...filters }); }, [filters]);
 
-    const applyPreset = (days) => {
-        const today = new Date();
-        const from = new Date();
-        from.setDate(today.getDate() - days + 1);
-        const next = {
-            ...filterData,
-            date_from: dateToLocalDateInput(from),
-            date_to: dateToLocalDateInput(today),
-        };
-        setFilterData(next);
-        router.get(route('part-stock-history.index'), next, {
+    const visit = (next) => router.get(route('part-stock-history.index'), next, { preserveScroll: true, preserveState: true, replace: true });
+    useDebouncedSearch(data.q, filters?.q || '', (q) => visit({ ...data, q }));
+    const apply = (patch) => { const next = { ...data, ...patch }; setData(next); visit(next); };
+    const reset = () => { setFilterPart(null); setData(defaults); visit(defaults); };
+    const hasFilters = data.q || data.part_id || data.source || data.direction || data.rack || data.date_from || data.date_to;
+
+    const submitReverse = (e) => {
+        e.preventDefault();
+        reverseForm.post(route('part-stock-history.reverse', reverseTarget.id), {
             preserveScroll: true,
-            preserveState: true,
-            replace: true,
+            onSuccess: () => { toast.success('Mutasi pembalik dicatat'); setReverseTarget(null); reverseForm.reset(); },
+            onError: () => toast.error('Koreksi gagal, periksa alasannya'),
         });
-        setShowFilters(false);
-    };
-
-    useEffect(() => {
-        setFilterData({
-            ...defaultFilters,
-            ...(typeof filters !== 'undefined' ? filters : {}),
-        });
-    }, [filters]);
-
-    const handleChange = (field, value) => {
-        setFilterData((prev) => ({ ...prev, [field]: value }));
-    };
-
-    const applyFilters = (event) => {
-        event.preventDefault();
-        router.get(route('part-stock-history.index'), filterData, {
-            preserveScroll: true,
-            preserveState: true
-        });
-        setShowFilters(false);
-    };
-
-    const resetFilters = () => {
-        setFilterPart(null);
-        setFilterData(defaultFilters);
-        router.get(route('part-stock-history.index'), defaultFilters, {
-            preserveScroll: true,
-            preserveState: true,
-            replace: true
-        });
-    };
-
-
-    const hasActiveFilters = filterData.q || filterData.part_id || filterData.type || filterData.date_from || filterData.date_to;
-
-    const getReferenceLabel = (m) => {
-        if (!m?.reference) return null;
-        if (m.reference.purchase_number) return m.reference.purchase_number;
-        if (m.reference.order_number) return m.reference.order_number;
-        if (m.reference.po_number) return m.reference.po_number;
-        if (m.reference.invoice) return m.reference.invoice;
-        return null;
-    };
-
-    const getReferenceLink = (m) => {
-        switch (m.reference_type) {
-            case 'App\\Models\\PartPurchase':
-                return route('part-purchases.show', m.reference_id);
-            // Part Sales Orders and Part Purchase Orders are disabled
-            // case 'App\\Models\\PartSalesOrder':
-            //     return route('part-sales-orders.show', m.reference_id);
-            // case 'App\\Models\\PartPurchaseOrder':
-            //     return route('part-purchase-orders.show', m.reference_id);
-            default:
-                return null;
-        }
     };
 
     return (
         <>
-            <Head title="Riwayat Transaksi Sparepart" />
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Riwayat Transaksi Sparepart</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">{movements?.total || 0} mutasi & transaksi stok</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Link
-                            href={route('parts.stock.in.create')}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-white text-sm font-medium bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                        >
-                            <IconArrowUp size={16} />
-                            <span>Sparepart Masuk</span>
-                        </Link>
-                        <Link
-                            href={route('parts.stock.out.create')}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-danger-700 transition-colors hover:bg-danger-50 dark:border-slate-700 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/40"
-                        >
-                            <IconArrowDown size={16} />
-                            <span>Sparepart Keluar</span>
-                        </Link>
-                        <a
-                            href={route('part-stock-history.export', filterData)}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                            <IconDownload size={16} />
-                            <span>Ekspor CSV</span>
-                        </a>
-                        <button
-                            onClick={() => setShowFilters(!showFilters)}
-                            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
-                                showFilters || hasActiveFilters
-                                    ? "bg-primary-50 border-primary-200 text-primary-700 dark:bg-primary-950/40 dark:border-primary-800 dark:text-primary-300"
-                                    : "bg-white border-slate-300 text-slate-700 hover:bg-slate-100 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                            }`}
-                        >
-                            <IconFilter size={18} />
-                            <span>Filter</span>
-                            {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-primary-500"></span>}
-                        </button>
-                    </div>
+            <Head title="Riwayat Mutasi Stok" />
+            <div className="space-y-4">
+                <PageHeader title="Riwayat Mutasi Stok" description="Buku besar stok: semua sumber, satu query dengan ekspor.">
+                    {can.stock_in && <Link href={route('parts.stock.in.create')} className={btnPrimary}><IconArrowUp size={16} />Sparepart Masuk</Link>}
+                    {can.stock_out && <Link href={route('parts.stock.out.create')} className={btnOutline}><IconArrowDown size={16} />Sparepart Keluar</Link>}
+                    {can.opname && <Link href={route('part-stock-opname.index')} className={btnOutline}><IconClipboardCheck size={16} />Opname</Link>}
+                    <ToolbarOverflow items={[
+                        { label: 'Ekspor CSV', icon: <IconDownload size={16} />, onClick: () => { window.location.href = route('part-stock-history.export', data); } },
+                        { label: showFilters ? 'Sembunyikan Filter' : 'Filter Lanjutan', icon: <IconFilter size={16} />, onClick: () => setShowFilters(!showFilters) },
+                    ]} />
+                </PageHeader>
+
+                <StatStrip items={[
+                    { title: 'Total Mutasi', value: summary.total },
+                    { title: 'Stok Masuk', value: summary.qty_in, tone: 'success' },
+                    { title: 'Stok Keluar', value: summary.qty_out, tone: 'danger' },
+                    { title: 'Bersih', value: Math.abs(summary.net), subtitle: summary.net >= 0 ? 'lebih banyak masuk' : 'lebih banyak keluar' },
+                ]} />
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <SearchInput id="stock-history-search" className="min-w-64 flex-1" value={data.q}
+                        onChange={(q) => setData((d) => ({ ...d, q }))}
+                        placeholder="Cari part, kode, barcode, alias, rak, referensi, pengguna..."
+                        ariaLabel="Cari mutasi stok" />
+                    <PerPageSelect value={Number(data.per_page) || 25} options={[10, 25, 50, 100]} onChange={(per_page) => apply({ per_page })} />
                 </div>
 
                 {showFilters && (
-                    <form onSubmit={applyFilters} className="mb-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                            <div>
-                                <label htmlFor="stock-filter-1" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Cari</label>
-                                <input id="stock-filter-1"
-                                    type="text"
-                                    placeholder="Catatan atau referensi..."
-                                    value={filterData.q}
-                                    onChange={(e) => handleChange('q', e.target.value)}
-                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 transition-colors"
-                                />
-                            </div>
+                    <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:grid-cols-3 xl:grid-cols-6">
+                        <PartSearchPicker label="Sparepart" selectedPart={filterPart} placeholder="Semua sparepart..."
+                            onSelect={(part) => { setFilterPart(part); apply({ part_id: part?.id || '' }); }} />
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Sumber
+                            <select className={`${inputClass} mt-2`} value={data.source} onChange={(e) => apply({ source: e.target.value })}>
+                                <option value="">Semua sumber</option>
+                                {Object.entries(sources).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                            </select>
+                        </label>
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Arah
+                            <select className={`${inputClass} mt-2`} value={data.direction} onChange={(e) => apply({ direction: e.target.value })}>
+                                <option value="">Masuk dan keluar</option><option value="in">Masuk</option><option value="out">Keluar</option>
+                            </select>
+                        </label>
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Rak
+                            <input className={`${inputClass} mt-2`} value={data.rack} placeholder="Contoh A1"
+                                onChange={(e) => setData((d) => ({ ...d, rack: e.target.value }))}
+                                onBlur={() => visit(data)} />
+                        </label>
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Dari tanggal
+                            <input type="date" lang="id-ID" className={`${inputClass} mt-2`} value={data.date_from} onChange={(e) => apply({ date_from: e.target.value })} />
+                        </label>
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Sampai tanggal
+                            <input type="date" lang="id-ID" className={`${inputClass} mt-2`} value={data.date_to} onChange={(e) => apply({ date_to: e.target.value })} />
+                        </label>
+                        {hasFilters && <button type="button" onClick={reset} className={`${btnOutline} self-end`}>Reset Filter</button>}
+                    </div>
+                )}
 
-                            <PartSearchPicker
-                                label="Sparepart"
-                                selectedPart={filterPart}
-                                placeholder="Semua sparepart, ketik untuk menyaring..."
-                                onSelect={(part) => {
-                                    setFilterPart(part);
-                                    handleChange('part_id', part?.id || '');
-                                }}
-                            />
+                {movements.data.length > 0 ? (
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <Table>
+                            <Table.Thead><tr>
+                                <Table.Th>Tanggal</Table.Th><Table.Th>Sparepart</Table.Th><Table.Th>Sumber</Table.Th>
+                                <Table.Th align="right">Jumlah</Table.Th><Table.Th align="right">Sebelum</Table.Th><Table.Th align="right">Sesudah</Table.Th>
+                                <Table.Th>Referensi</Table.Th><Table.Th>Pengguna</Table.Th>
+                                {can.view_cost && <Table.Th align="right">Modal</Table.Th>}
+                                <Table.Th>Catatan</Table.Th><Table.Th align="right">Aksi</Table.Th>
+                            </tr></Table.Thead>
+                            <Table.Tbody>
+                                {movements.data.map((m) => (
+                                    <TableRow key={m.id} m={m} can={can} onReverse={() => setReverseTarget(m)} />
+                                ))}
+                            </Table.Tbody>
+                        </Table>
+                    </div>
+                ) : (
+                    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <IconDatabaseOff className="mx-auto mb-3 text-slate-400" size={40} />
+                        <p className="font-semibold text-slate-700 dark:text-slate-200">Belum ada mutasi yang cocok</p>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Mutasi dari pembelian, penjualan, order service, manual, dan opname tampil di sini.</p>
+                        {hasFilters && <button type="button" onClick={reset} className={`${btnOutline} mt-4`}>Reset Filter</button>}
+                    </div>
+                )}
+                <Pagination links={movements.links} />
+            </div>
 
-                            <div>
-                                <label htmlFor="stock-filter-3" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Jenis Mutasi</label>
-                                <select id="stock-filter-3"
-                                    value={filterData.type}
-                                    onChange={(e) => handleChange('type', e.target.value)}
-                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 transition-colors"
-                                >
-                                    <option value="">Semua Jenis</option>
-                                    {types.map((t) => (
-                                        <option key={t} value={t}>{stockMovementTypes[t]?.label || 'Mutasi Stok'}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
-                                <label htmlFor="stock-filter-4" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Rentang Tanggal</label>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    <input id="stock-filter-4"
-                                        type="date" lang="id-ID"
-                                        value={filterData.date_from}
-                                        onChange={(e) => handleChange('date_from', e.target.value)}
-                                        className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 transition-colors"
-                                    />
-                                    <input
-                                        type="date" lang="id-ID"
-                                        aria-label="Tanggal akhir" value={filterData.date_to}
-                                        onChange={(e) => handleChange('date_to', e.target.value)}
-                                        className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 transition-colors"
-                                    />
-                                </div>
-                                <div className="flex flex-wrap gap-2 mt-2 text-xs">
-                                    <button type="button" onClick={() => applyPreset(1)} className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Hari Ini</button>
-                                    <button type="button" onClick={() => applyPreset(7)} className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">7 Hari</button>
-                                    <button type="button" onClick={() => applyPreset(30)} className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">30 Hari</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex gap-2">
-                            <button
-                                type="submit"
-                                className="px-4 py-2 rounded-lg text-white transition-colors text-sm font-medium bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                            >
-                                Terapkan Filter
-                            </button>
-                            <button
-                                type="button"
-                                onClick={resetFilters}
-                                className="min-h-10 px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors text-sm font-medium"
-                            >
-                                Reset
-                            </button>
+            <Modal show={Boolean(reverseTarget)} onClose={() => setReverseTarget(null)} title="Koreksi Mutasi Pembalik">
+                {reverseTarget && (
+                    <form onSubmit={submitReverse} className="space-y-4 p-6">
+                        <p className="text-sm text-slate-600 dark:text-slate-300">
+                            Mutasi asal tetap tersimpan. Pembalik akan {reverseTarget.direction === 'in' ? 'mengurangkan' : 'menambah'} stok {reverseTarget.part?.name} sebanyak {formatNumber(reverseTarget.qty)} unit.
+                        </p>
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Alasan koreksi
+                            <textarea required rows={3} className={`${inputClass} mt-2 h-auto py-2`} value={reverseForm.data.reason}
+                                onChange={(e) => reverseForm.setData('reason', e.target.value)} placeholder="Contoh: salah jumlah saat catat" />
+                            {reverseForm.errors.reason && <span className="mt-1 block text-sm text-danger-700 dark:text-danger-300">{reverseForm.errors.reason}</span>}
+                            {reverseForm.errors.movement && <span className="mt-1 block text-sm text-danger-700 dark:text-danger-300">{reverseForm.errors.movement}</span>}
+                        </label>
+                        <div className="flex justify-end gap-2">
+                            <button type="button" className={btnOutline} onClick={() => setReverseTarget(null)}>Batal</button>
+                            <button type="submit" disabled={reverseForm.processing} className={btnPrimary}>Catat Pembalik</button>
                         </div>
                     </form>
                 )}
-
-                {movements?.data?.length > 0 ? (
-                    <>
-                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                            <div className="overflow-x-auto max-h-[600px]">
-                                <table className="min-w-[1320px] w-full">
-                                    <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10">
-                                        <tr>
-                                            <th scope="col" className="text-left py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Tanggal</th>
-                                            <th scope="col" className="text-left py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Sparepart</th>
-                                            <th scope="col" className="text-left py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Jenis</th>
-                                            <th scope="col" className="text-center py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Jumlah</th>
-                                            <th scope="col" className="text-center py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Sebelum</th>
-                                            <th scope="col" className="text-center py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Sesudah</th>
-                                            <th scope="col" className="text-left py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Referensi</th>
-                                            <th scope="col" className="text-left py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Supplier</th>
-                                            <th scope="col" className="text-left py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Pengguna</th>
-                                            <th scope="col" className="text-left py-4 px-6 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800">Catatan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                        {movements.data.map((m) => (
-                                            <tr key={m.id} className="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-                                                <td className="py-4 px-6 text-sm text-slate-700 dark:text-slate-300">{(toDisplayDateTime(m.created_at) || '-')}</td>
-                                                <td className="py-4 px-6 text-sm font-medium text-slate-900 dark:text-slate-50">{m.part?.name}</td>
-                                                <td className="py-4 px-6">
-                                                    {(() => { const meta = stockMovementMeta(m); return (
-                                                    <span className={`inline-flex items-center px-2 py-1 rounded-md border text-xs font-medium ${directionColors[meta.direction] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700'}`}>
-                                                        {meta.label}
-                                                    </span>
-                                                    ); })()}
-                                                </td>
-                                                <td className="py-4 px-6 text-center">
-                                                    <div className="inline-flex items-center gap-1">
-                                                        {stockMovementMeta(m).direction === 'out' ? (
-                                                            <>
-                                                                <IconArrowDown size={16} className="text-danger-600 dark:text-danger-400" />
-                                                                <span className="font-medium tabular-nums text-danger-700 dark:text-danger-300">-{m.qty}</span>
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <IconArrowUp size={16} className="text-success-700 dark:text-success-300" />
-                                                                <span className="font-medium tabular-nums text-success-700 dark:text-success-300">+{m.qty}</span>
-                                                            </>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                                <td className="py-4 px-6 text-center text-sm tabular-nums text-slate-700 dark:text-slate-300">{m.before_stock}</td>
-                                                <td className="py-4 px-6 text-center text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">
-                                                    {m.after_stock <= 0 ? (
-                                                        <span className="inline-flex items-center px-2.5 py-1 rounded-md border border-danger-200 bg-danger-100 text-danger-700 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300 font-semibold">
-                                                            {m.after_stock}
-                                                        </span>
-                                                    ) : m.after_stock <= 5 ? (
-                                                        <span className="inline-flex items-center px-2.5 py-1 rounded-md border border-warning-200 bg-warning-100 text-warning-700 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300 font-semibold">
-                                                            {m.after_stock}
-                                                        </span>
-                                                    ) : (
-                                                        m.after_stock
-                                                    )}
-                                                </td>
-                                                <td className="py-4 px-6 text-sm text-slate-600 dark:text-slate-400">
-                                                    {(() => {
-                                                        const label = getReferenceLabel(m);
-                                                        const href = getReferenceLink(m);
-                                                        if (href && label) {
-                                                            return <Link href={href} className="font-medium text-primary-700 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200">{label}</Link>;
-                                                        }
-                                                        return label || '-';
-                                                    })()}
-                                                </td>
-                                                <td className="py-4 px-6 text-sm text-slate-600 dark:text-slate-400">{m.supplier?.name || '-'}</td>
-                                                <td className="py-4 px-6 text-sm text-slate-600 dark:text-slate-400">{m.user?.name || '-'}</td>
-                                                <td className="py-4 px-6 text-sm text-slate-600 dark:text-slate-400">{m.notes || '-'}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div className="mt-6">
-                            <Pagination links={movements.links} />
-                        </div>
-                    </>
-                ) : (
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-12 text-center">
-                        <IconDatabaseOff className="mx-auto mb-4 text-slate-400 dark:text-slate-500" size={48} />
-                        <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200 mb-2">Belum Ada Mutasi Stok</h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">{hasActiveFilters ? 'Tidak ada mutasi yang cocok dengan saringan ini.' : 'Mutasi stok akan tampil di sini saat ada transaksi sparepart.'}</p>
-                    </div>
-                )}
+            </Modal>
         </>
+    );
+}
+
+function TableRow({ m, can, onReverse }) {
+    const lowStock = m.after_stock > 0 && m.part?.minimal_stock > 0 && m.after_stock <= m.part.minimal_stock;
+    return (
+        <tr className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <Table.Td>{toDisplayDateTime(m.created_at) || '-'}</Table.Td>
+            <Table.Td>
+                <span className="font-medium text-slate-900 dark:text-slate-50">{m.part?.name || '-'}</span>
+                <span className="block text-xs text-slate-500 dark:text-slate-400">{[m.part?.code, m.rack_location ? `Rak ${m.rack_location}` : null].filter(Boolean).join(' · ')}</span>
+            </Table.Td>
+            <Table.Td>
+                <span className="inline-flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-200">
+                    {m.direction === 'in' ? <IconArrowUp size={15} aria-hidden="true" /> : <IconArrowDown size={15} aria-hidden="true" />}
+                    {m.source_label}
+                </span>
+                {m.reason_label && <span className="block text-xs text-slate-500 dark:text-slate-400">{m.reason_label}</span>}
+                {m.reversal_of_id && <span className="block text-xs text-slate-500 dark:text-slate-400">Pembalik #{m.reversal_of_id}</span>}
+                {m.reversed && <span className="block text-xs font-medium text-warning-700 dark:text-warning-300">Sudah dibalik</span>}
+            </Table.Td>
+            <td className={`${tableNumericCellClass} font-semibold ${m.direction === 'in' ? 'text-slate-900 dark:text-slate-50' : 'text-slate-900 dark:text-slate-50'}`}>
+                {m.direction === 'in' ? '+' : '-'}{formatNumber(m.qty)}
+            </td>
+            <td className={tableNumericCellClass}>{formatNumber(m.before_stock ?? 0)}</td>
+            <td className={`${tableNumericCellClass} ${m.after_stock === 0 ? 'text-slate-400 dark:text-slate-500' : lowStock ? 'font-semibold text-warning-700 dark:text-warning-300' : 'font-medium text-slate-900 dark:text-slate-50'}`}>
+                {formatNumber(m.after_stock ?? 0)}
+            </td>
+            <Table.Td>
+                {m.reference_url
+                    ? <Link href={m.reference_url} className="font-medium text-primary-700 hover:underline dark:text-primary-300">{m.reference_label}</Link>
+                    : (m.reference_label || '-')}
+                {m.supplier_name && <span className="block text-xs text-slate-500 dark:text-slate-400">{m.supplier_name}</span>}
+            </Table.Td>
+            <Table.Td>{m.user_name || '-'}</Table.Td>
+            {can.view_cost && (
+                <td className={tableNumericCellClass}>
+                    {m.cost_known && m.cost_price !== null ? formatCurrency(m.cost_price) : <span className="text-warning-700 dark:text-warning-300">Tidak diketahui</span>}
+                </td>
+            )}
+            <Table.Td><span className="line-clamp-2 max-w-56">{m.notes || '-'}</span></Table.Td>
+            <Table.Td align="right">
+                {m.can_reverse && (
+                    <button type="button" onClick={onReverse} className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+                        Koreksi
+                    </button>
+                )}
+            </Table.Td>
+        </tr>
     );
 }

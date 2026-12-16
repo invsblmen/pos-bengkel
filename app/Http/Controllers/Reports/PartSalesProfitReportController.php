@@ -215,7 +215,7 @@ class PartSalesProfitReportController extends Controller
             ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id')
             ->leftJoinSub($this->saleMetricsQuery(), 'metrics', 'metrics.part_sale_id', '=', 'part_sales.id')
             ->where('part_sales.status', 'completed')
-            ->where('part_sale_details.cost_price', '>', 0)
+            ->where('part_sale_details.cost_price', '>', 0)->where('part_sale_details.cost_known', true)
             ->when($startDate, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' >= ?', [$startDate->toDateString()]))
             ->when($endExclusive, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' < ?', [$endExclusive->toDateString()]))
             ->select([
@@ -383,7 +383,7 @@ class PartSalesProfitReportController extends Controller
     {
         $quantity = $this->quantityColumn();
         $gross = $this->detailGrossExpression();
-        $known = 'COALESCE(part_sale_details.cost_price, 0) > 0';
+        $known = 'COALESCE(part_sale_details.cost_price, 0) > 0 AND COALESCE(part_sale_details.cost_known, 1) = 1';
 
         return DB::table('part_sale_details')
             ->select('part_sale_details.part_sale_id')
@@ -455,7 +455,7 @@ class PartSalesProfitReportController extends Controller
             ->leftJoin('parts', 'part_sale_details.part_id', '=', 'parts.id')
             ->leftJoinSub($this->saleMetricsQuery(), 'metrics', 'metrics.part_sale_id', '=', 'part_sales.id')
             ->where('part_sales.status', 'completed')
-            ->where('part_sale_details.cost_price', '>', 0)
+            ->where('part_sale_details.cost_price', '>', 0)->where('part_sale_details.cost_known', true)
             ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%'))
             ->when($startDate, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' >= ?', [$startDate->toDateString()]))
             ->when($endExclusive, fn ($q) => $q->whereRaw($this->partSaleDeliveredAtExpression('part_sales') . ' < ?', [$endExclusive->toDateString()]))

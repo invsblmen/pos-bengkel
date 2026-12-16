@@ -140,6 +140,7 @@ class PartSaleWaitingStockService
                         $need,
                         (int) $pricing['cost_price']
                     ),
+                    'cost_known' => ((int) ($detail->reserved_quantity ?? 0) === 0 || (bool) $detail->cost_known) && $pricing['cost_known'],
                 ]);
             }
 

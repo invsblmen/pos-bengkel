@@ -57,7 +57,7 @@ class PartPurchaseController extends Controller
 
     public function index(Request $request)
     {
-        $query = PartPurchase::query()
+        $query = PartPurchase::query()->where('purchase_number', 'not like', 'STK-%')
             ->select(['id', 'purchase_number', 'supplier_id', 'purchase_date', 'expected_delivery_date', 'actual_delivery_date', 'due_date', 'first_received_at', 'status', 'total_amount', 'discount_amount', 'tax_amount', 'rounding_adjustment', 'grand_total', 'payment_method', 'paid_amount', 'remaining_amount', 'payment_status', 'transfer_destination', 'notes', 'created_at', 'updated_at'])
             ->with(['supplier:id,name', 'details' => fn ($q) => $q->select('id', 'part_purchase_id', 'part_id', 'quantity', 'received_quantity', 'final_amount', 'subtotal')->with('part:id,name')])
             ->withCount('details');
@@ -172,7 +172,7 @@ class PartPurchaseController extends Controller
 
     public function export(Request $request)
     {
-        $query = PartPurchase::query()->with(['supplier:id,name', 'details']);
+        $query = PartPurchase::query()->where('purchase_number', 'not like', 'STK-%')->with(['supplier:id,name', 'details']);
         if ($request->filled('supplier_id')) $query->where('supplier_id', $request->supplier_id);
         if ($request->filled('status')) $this->applyStatusFilter($query, $request->status);
         if (in_array($request->input('queue'), ['unpaid', 'due'], true)) {
@@ -732,7 +732,7 @@ class PartPurchaseController extends Controller
                         $part->sell_price = (int) $detail->selling_price;
                     }
                     $part->save();
-                    $detail->update(['received_quantity' => (int) $detail->received_quantity + $qty]);
+                    $detail->update(['received_quantity' => (int) $detail->received_quantity + $qty, 'received_at' => $detail->received_at ?: now(), 'batch_source' => 'purchase', 'supplier_id' => $purchase->supplier_id]);
 
                     PartStockMovement::create([
                         'part_id' => $part->id,
@@ -745,8 +745,12 @@ class PartPurchaseController extends Controller
                         'supplier_id' => $purchase->supplier_id,
                         'reference_type' => 'App\\Models\\PartPurchase',
                         'reference_id' => $purchase->id,
-                        'notes' => "Purchase from {$purchase->supplier->name} - {$purchase->purchase_number}",
+                        'notes' => "Pembelian diterima dari {$purchase->supplier->name} - {$purchase->purchase_number}",
                         'created_by' => Auth::id(),
+                        'source' => 'purchase',
+                        'cost_price' => $priceAfterDiscount,
+                        'cost_known' => $priceAfterDiscount > 0,
+                        'rack_location' => $part->rack_location,
                     ]);
                 }
                 if (!$receivedAny) {

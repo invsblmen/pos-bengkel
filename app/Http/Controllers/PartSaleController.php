@@ -707,6 +707,7 @@ class PartSaleController extends Controller
                         'reserved_quantity' => (int) $item['quantity'],
                         'source_purchase_detail_id' => $pricing['source_purchase_detail_id'],
                         'cost_price' => $pricing['cost_price'],
+                        'cost_known' => $pricing['cost_known'],
                     ]);
                 }
                 $this->warrantyRegistrationService->registerFromPartSaleDetail($sale, $detail, $part);
@@ -1430,6 +1431,7 @@ class PartSaleController extends Controller
                     $need,
                     (int) $pricing['cost_price']
                 ),
+                'cost_known' => ((int) ($detail->reserved_quantity ?? 0) === 0 || (bool) $detail->cost_known) && $pricing['cost_known'],
             ]);
         }
     }
@@ -1600,7 +1602,8 @@ class PartSaleController extends Controller
                 $lockedDetail,
                 null,
                 0,
-                'out'
+                'out',
+                ['source' => 'warranty']
             );
 
             $claimed += $quantity;
