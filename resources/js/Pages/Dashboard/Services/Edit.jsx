@@ -126,7 +126,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
         <>
             <Head title="Edit Layanan" />
 
-            <div className="mx-auto max-w-4xl">
+            <div className="mx-auto w-full max-w-4xl">
                     {/* Header */}
                     <div className="mb-6">
                         <Link
@@ -565,7 +565,7 @@ function Edit({ auth, service, categories, mechanics, services }) {
                             <ServiceCatalogFields data={data} setData={setData} errors={errors} initialTypes={service.vehicle_types || []} initialPrices={service.vehicle_prices || []} />
 
                             {/* Buttons */}
-                            <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+                            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
                                 <button
                                     type="submit"
                                     disabled={processing}

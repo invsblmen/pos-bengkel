@@ -31,7 +31,7 @@ export default function Create() {
         <>
             <Head title="Tambah Supplier" />
 
-            <div className="space-y-6">
+            <div className="mx-auto w-full max-w-4xl space-y-6">
                 {/* Header */}
                 <div>
                     <div className="flex flex-wrap items-start justify-between gap-4">

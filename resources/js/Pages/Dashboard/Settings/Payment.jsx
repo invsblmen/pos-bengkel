@@ -46,7 +46,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
         <>
             <Head title="Pengaturan Pembayaran" />
 
-            <div className="mb-6">
+            <div className="mx-auto mb-6 w-full max-w-4xl">
                 <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
                     <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconCreditCard size={20} /></span>
                     Pengaturan Gerbang Pembayaran
@@ -56,7 +56,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                 </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
+            <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6">
                 {/* Default Gateway */}
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">

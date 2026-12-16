@@ -53,7 +53,7 @@ function Create({ auth, parentCategories = [] }) {
             <Head title="Tambah Kategori Sparepart" />
 
             <div className="p-6">
-                <div className="max-w-3xl mx-auto">
+                <div className="mx-auto w-full max-w-4xl">
                     {/* Header halaman */}
                     <div className="mb-8">
                         <Link

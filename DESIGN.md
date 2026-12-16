@@ -291,6 +291,22 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   per kelompok dari endpoint `global-search` yang menggerbang tiap
   kelompok dengan permission modulnya. Navigasi panah + Enter + Esc,
   gerak modal Transitions.dev yang sama, tanpa dependency palet.
+- Form tambah/edit data master satu pola wadah, mengikuti formulir
+  sparepart (`Dashboard/PartForm`): satu kolom terpusat
+  `mx-auto w-full max-w-4xl`, header halaman (tautan kembali, judul
+  text-2xl, satu kalimat konteks) sejajar di dalam lebar wadah yang
+  sama, bukan rata kiri sempit atau lebar penuh. Kaki form di kanan
+  dengan urutan Batal (outline) lalu Simpan (hitam/putih netral);
+  form panjang boleh memakai kaki lengket seperti sparepart dan
+  kendaraan. Berlaku untuk Pelanggan, Kendaraan, Sparepart, Jasa,
+  Kategori Jasa, Kategori Sparepart, Supplier, Mekanik, Voucher,
+  dan Pengguna. Form pengaturan satu kolom mengikuti pola yang sama
+  (Profil Bengkel, Pembayaran, Konfigurasi WhatsApp); halaman
+  pengaturan berisi daftar, tabel, atau status koneksi tetap lebar
+  penuh. Form yang memang modal (Tipe Motor, edit Mekanik,
+  Role) tetap modal. Form transaksi kasir dan wizard PKB di luar
+  pola ini karena tata letaknya beda fungsi. Di layar sempit wadah
+  penuh dengan padding halaman, tanpa gulir horizontal.
 - Shimmer hanya untuk skeleton/loading. Marquee, meteors, sparkles,
   dan typewriter tidak dipakai di dashboard operasional.
 - Semua animasi hanya hidup pada `prefers-reduced-motion:

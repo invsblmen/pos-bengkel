@@ -120,6 +120,7 @@ export default function Settings({ setting }) {
         <>
             <Head title="Konfigurasi WhatsApp" />
 
+            <div className="mx-auto mb-6 w-full max-w-4xl">
             <PageHeader
                 title="Konfigurasi WhatsApp"
                 description="Koneksi GOWA dan notifikasi otomatis. Nilai di halaman ini menimpa nilai .env; kolom yang dikosongkan kembali memakai nilai .env."
@@ -143,16 +144,17 @@ export default function Settings({ setting }) {
                     <IconRefresh size={16} aria-hidden="true" className={checkingHealth ? "animate-spin" : ""} />
                 </button>
             </PageHeader>
+            </div>
 
             {health && health.status !== "up" && (
-                <div role="alert" className="mb-6 max-w-3xl rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400">
+                <div role="alert" className="mx-auto mb-6 w-full max-w-4xl rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400">
                     {health.status === "auth_required"
                         ? "Perangkat WhatsApp belum terhubung: layanan GOWA berjalan, tetapi sesi belum login. Buka dashboard GOWA dari halaman Perangkat GOWA dan pindai ulang kode QR."
                         : "Layanan GOWA tidak terhubung. Periksa alamat API di bawah dan pastikan layanan Go berjalan di halaman Perangkat GOWA; notifikasi WhatsApp belum bisa terkirim sampai koneksi pulih."}
                 </div>
             )}
 
-            <form onSubmit={handleSubmit} className="max-w-3xl space-y-6 pb-24">
+            <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6 pb-24">
                 {/* Koneksi GOWA */}
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
