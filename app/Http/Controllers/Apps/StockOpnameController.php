@@ -78,7 +78,7 @@ class StockOpnameController extends Controller
             ->with('part:id,name,part_number,local_code,rack_location,stock,minimal_stock,status')
             ->orderBy('id')->paginate(50)->withQueryString();
         $totals = $session->items()
-            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN counted_stock IS NOT NULL THEN 1 ELSE 0 END) as counted, COALESCE(SUM(difference),0) as net_difference, COALESCE(SUM(ABS(difference)),0) as abs_difference')
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN counted_stock IS NOT NULL THEN 1 ELSE 0 END) as counted, COALESCE(SUM(difference),0) as net_difference, COALESCE(SUM(ABS(difference)),0) as abs_difference, SUM(CASE WHEN difference IS NOT NULL AND difference <> 0 THEN 1 ELSE 0 END) as discrepant')
             ->first();
 
         return Inertia::render('Dashboard/PartStockOpname/Show', [
@@ -89,6 +89,7 @@ class StockOpnameController extends Controller
                 'counted' => (int) $totals->counted,
                 'net_difference' => (int) $totals->net_difference,
                 'abs_difference' => (int) $totals->abs_difference,
+                'discrepant' => (int) $totals->discrepant,
             ],
             'reasons' => PartStockMovement::REASONS,
             'canApprove' => $this->managerial($request),

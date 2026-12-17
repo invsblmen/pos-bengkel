@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { usePage } from "@inertiajs/react";
 import { IconMenu2, IconMoon, IconSun, IconSearch } from "@tabler/icons-react";
+import AppLogo from "@/Components/AppLogo";
 import AuthDropdown from "@/Components/Dashboard/AuthDropdown";
 import Menu from "@/Utils/Menu";
 import Notification from "@/Components/Dashboard/Notification";
@@ -56,13 +57,8 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode, onOpenS
                 </button>
 
                 {/* Mobile Logo */}
-                <div className="md:hidden flex items-center gap-2">
-                    <div className="velora-icon-chip w-7 h-7 rounded-lg flex items-center justify-center">
-                        <span className="font-bold text-xs">K</span>
-                    </div>
-                    <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                        KASIR
-                    </span>
+                <div className="md:hidden">
+                    <AppLogo boxClass="h-7 w-7 rounded-lg" iconSize={16} textClass="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50" />
                 </div>
 
                 {/* Current Page Title */}

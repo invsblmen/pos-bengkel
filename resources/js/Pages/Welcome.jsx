@@ -1,4 +1,5 @@
 import { Head, Link } from "@inertiajs/react";
+import AppLogo from "@/Components/AppLogo";
 import {
     IconArrowRight,
     IconBrandGithub,
@@ -11,7 +12,6 @@ import {
     IconReceipt,
     IconShieldLock,
     IconShoppingCart,
-    IconTools,
     IconWallet,
 } from "@tabler/icons-react";
 
@@ -106,12 +106,7 @@ export default function Welcome() {
                 <nav className="fixed inset-x-0 top-0 z-50 border-b border-slate-200/70 bg-slate-50/80 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-950/80">
                     <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
                         <Link href="/" className="flex items-center gap-2.5">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900">
-                                <IconTools size={19} />
-                            </span>
-                            <span className="text-lg font-semibold tracking-tight">
-                                pos-bengkel
-                            </span>
+                            <AppLogo variant="solid" boxClass="h-9 w-9 rounded-lg" iconSize={19} textClass="text-lg font-semibold tracking-tight" className="gap-2.5" />
                         </Link>
 
                         <div className="hidden items-center gap-8 md:flex">
@@ -481,14 +476,7 @@ npm run build`}
                 {/* Footer */}
                 <footer className="border-t border-slate-200 px-6 py-8 dark:border-slate-800">
                     <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 md:flex-row">
-                        <div className="flex items-center gap-2.5">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900">
-                                <IconTools size={16} />
-                            </span>
-                            <span className="font-semibold tracking-tight">
-                                pos-bengkel
-                            </span>
-                        </div>
+                        <AppLogo variant="solid" iconSize={16} textClass="font-semibold tracking-tight" className="gap-2.5" />
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             © {new Date().getFullYear()} Dany Ardiansyah
                             bersama Arya Dwi Putra

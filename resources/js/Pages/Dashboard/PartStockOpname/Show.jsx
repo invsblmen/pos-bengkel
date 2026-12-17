@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { IconArrowLeft, IconCheck, IconSend, IconX } from '@tabler/icons-react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
-import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
+import { PageHeader } from '@/Components/Dashboard/PageHeader';
 import Table from '@/Components/Dashboard/Table';
 import { confirmAction } from '@/Utils/confirm';
 import { formatNumber } from '@/Utils/format';
@@ -58,12 +58,7 @@ export default function Show({ session, items, totals, reasons, canApprove }) {
                         <button type="button" className={btnOutline} onClick={() => act('cancel', 'Batalkan sesi ini? Stok tidak berubah.')}><IconX size={16} />Batalkan</button>
                     )}
                 </PageHeader>
-                <StatStrip items={[
-                    { title: 'Part dalam Sesi', value: totals.total },
-                    { title: 'Sudah Dihitung', value: totals.counted, tone: 'success' },
-                    { title: 'Selisih Bersih', value: Math.abs(totals.net_difference), subtitle: totals.net_difference >= 0 ? 'fisik lebih banyak' : 'fisik lebih sedikit', tone: 'warning' },
-                    { title: 'Total Selisih Absolut', value: totals.abs_difference, tone: 'danger' },
-                ]} />
+                <OpnameProgress session={session} totals={totals} />
 
                 {counting && (
                     <form onSubmit={submitCount} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:grid-cols-2 xl:grid-cols-5">
@@ -124,5 +119,45 @@ export default function Show({ session, items, totals, reasons, canApprove }) {
                 <Pagination links={items.links} />
             </div>
         </>
+    );
+}
+
+function OpnameProgress({ session, totals }) {
+    const total = totals.total || 0;
+    const counted = totals.counted || 0;
+    const percent = total > 0 ? Math.round((counted / total) * 100) : 0;
+    const remaining = Math.max(0, total - counted);
+    const steps = ['Hitung fisik', 'Ajukan persetujuan', 'Selisih disetujui'];
+    const current = session.status === 'counting' ? 0 : session.status === 'pending_approval' ? 1 : session.status === 'approved' ? 2 : -1;
+    return (
+        <section aria-label="Progres opname" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                    {session.status === 'cancelled'
+                        ? 'Sesi dibatalkan, stok tidak berubah.'
+                        : total === 0
+                            ? 'Belum ada part dalam sesi ini.'
+                            : `${formatNumber(counted)} dari ${formatNumber(total)} part sudah dihitung${remaining > 0 ? `, sisa ${formatNumber(remaining)}` : ', semua terhitung'}. ${formatNumber(totals.discrepant ?? 0)} part berselisih.`}
+                </p>
+                <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{percent}%</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Persentase part terhitung">
+                <div className="h-full rounded-full bg-primary-600" style={{ width: `${percent}%` }} />
+            </div>
+            {total > 0 && session.status !== 'cancelled' && (
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                    Selisih bersih {totals.net_difference > 0 ? '+' : ''}{formatNumber(totals.net_difference)} unit ({totals.net_difference >= 0 ? 'fisik lebih banyak' : 'fisik lebih sedikit'})
+                    {' · '}total selisih absolut {formatNumber(totals.abs_difference)} unit.
+                </p>
+            )}
+            <ol className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                {steps.map((label, i) => (
+                    <li key={label} aria-current={i === current ? 'step' : undefined}
+                        className={i === current ? 'font-semibold text-primary-700 dark:text-primary-300' : i < current ? 'font-medium text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'}>
+                        {i + 1}. {label}{i < current ? ' (selesai)' : i === current ? ' (sekarang)' : ''}
+                    </li>
+                ))}
+            </ol>
+        </section>
     );
 }
