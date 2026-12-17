@@ -382,8 +382,10 @@ class MechanicSupplierVoucherPaket5Test extends TestCase
     }
 
     #[Test]
-    public function performa_mekanik_penghasilan_hanya_manajerial_termasuk_ekspor(): void
+    public function performa_mekanik_papan_beban_tanpa_uang_termasuk_manajerial_dan_ekspor(): void
     {
+        // Keputusan Dany 2026-12-17 menggantikan aturan lama Paket 5:
+        // Performa tanpa angka uang untuk siapa pun.
         $mechanic = Mechanic::create([
             'name' => 'Mekanik Performa P5', 'status' => 'active',
             'hourly_rate' => 35000, 'commission_percentage' => 12.5,
@@ -398,54 +400,31 @@ class MechanicSupplierVoucherPaket5Test extends TestCase
             'total' => 400000, 'grand_total' => 400000, 'labor_cost' => 100000,
         ]);
 
-        $this->actingAs($this->staff)->get(route('mechanics.performance.dashboard'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Dashboard/Mechanics/Dashboard')
-                ->where('can_view_managerial', false)
-                ->where('mechanics.0.total_service_orders', 1)
-                ->missing('mechanics.0.total_earnings')
-                ->missing('mechanics.0.total_labor_cost')
-                ->missing('mechanics.0.average_order_value')
-                ->missing('summary.total_earnings')
-                ->missing('summary.average_earnings_per_mechanic')
-            );
-
-        $this->actingAs($this->staff)->get(route('mechanics.performance.show', $mechanic->id))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Dashboard/Mechanics/Performance')
-                ->where('can_view_managerial', false)
-                ->where('mechanic.source_code', 'MK-PERF-1')
-                ->missing('mechanic.hourly_rate')
-                ->missing('mechanic.commission_percentage')
-                ->missing('stats.total_earnings')
-                ->missing('stats.average_order_value')
-                ->where('monthly_earnings', [])
-                ->missing('service_orders.data.0.total')
-            );
-
-        $export = $this->actingAs($this->staff)
-            ->getJson(route('mechanics.performance.export'))
-            ->assertOk();
-        $this->assertArrayNotHasKey('total_earnings', $export->json('0'));
-        $csv = $this->actingAs($this->staff)
-            ->get(route('mechanics.performance.export', ['format' => 'csv']))
-            ->assertOk()
-            ->streamedContent();
-        $this->assertStringNotContainsString('Total Penghasilan', $csv);
-        $this->assertStringNotContainsString('400000', $csv);
-
-        $this->actingAs($this->manager)->get(route('mechanics.performance.dashboard'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('can_view_managerial', true)
-                ->where('mechanics.0.total_earnings', 400000)
-                ->where('summary.total_earnings', 400000)
-            );
-        $this->actingAs($this->manager)
-            ->getJson(route('mechanics.performance.export'))
-            ->assertOk()
-            ->assertJsonPath('0.total_earnings', 400000);
+        foreach ([$this->staff, $this->manager] as $user) {
+            $this->actingAs($user)->get(route('mechanics.performance.dashboard'))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('Dashboard/Mechanics/Dashboard')
+                    ->where('mechanics.0.completed_orders', 1)
+                    ->missing('can_view_managerial')
+                    ->missing('mechanics.0.total_earnings')
+                    ->missing('summary.total_earnings')
+                );
+            $this->actingAs($user)->get(route('mechanics.performance.show', $mechanic->id))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('Dashboard/Mechanics/Performance')
+                    ->missing('mechanic.hourly_rate')
+                    ->missing('mechanic.commission_percentage')
+                    ->missing('monthly_earnings')
+                    ->where('active_orders.total', 0)
+                );
+            $csv = $this->actingAs($user)
+                ->get(route('mechanics.performance.export'))
+                ->assertOk()
+                ->streamedContent();
+            $this->assertStringNotContainsString('Penghasilan', $csv);
+            $this->assertStringNotContainsString('400000', $csv);
+        }
     }
 }

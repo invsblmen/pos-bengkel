@@ -1,218 +1,194 @@
-import React from "react";
-import { Head } from "@inertiajs/react";
-import {
-    IconUsers,
-    IconFileDescription,
-    IconTrendingUp,
-    IconAward,
-} from "@tabler/icons-react";
+import React, { useState } from "react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
+import { IconDownload } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
+import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
+import {
+    tableBodyClass,
+    tableCellClass,
+    tableHeadClass,
+    tableHeadRowClass,
+    tableNumericCellClass,
+    tableRowClass,
+} from "@/Components/Dashboard/Table";
+import { formatNumber } from "@/Utils/format";
 
-export default function MechanicDashboard({ mechanics, summary, can_view_managerial = false }) {
+const statusMarkers = {
+    inactive: "Nonaktif",
+    on_leave: "Cuti",
+};
+
+const inputClass =
+    "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50";
+
+export default function MechanicDashboard({ mechanics, summary, filters }) {
+    const { errors } = usePage().props;
+    const [form, setForm] = useState({
+        start_date: filters.start_date,
+        end_date: filters.end_date,
+    });
+
+    const submit = (e) => {
+        e.preventDefault();
+        router.get(route("mechanics.performance.dashboard"), form);
+    };
+
+    const countCell = (value, strong = false) => (
+        <td
+            className={`${tableNumericCellClass} ${strong ? "font-semibold text-slate-900 dark:text-slate-50" : ""} ${value === 0 ? "text-slate-400 dark:text-slate-500" : ""}`}
+        >
+            {formatNumber(value)}
+        </td>
+    );
+
     return (
         <>
-            <Head title="Dashboard Performa Mekanik" />
+            <Head title="Performa Mekanik" />
 
-            <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Performa Mekanik</h1>
-                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{can_view_managerial ? 'Bandingkan beban order, penyelesaian, dan penghasilan tiap mekanik.' : 'Bandingkan beban order dan penyelesaian tiap mekanik. Penghasilan hanya untuk manajerial.'}</p>
-                </div>
-                {/* Ringkasan */}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-                    <Card>
-                        <CardBody className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Total Mekanik
-                                </p>
-                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
-                                    {summary.total_mechanics}
-                                </p>
-                            </div>
-                            <IconUsers
-                                size={32}
-                                strokeWidth={1.5}
-                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
-                            />
-                        </CardBody>
-                    </Card>
+            <div className="space-y-4">
+                <PageHeader
+                    title="Performa Mekanik"
+                    description="Papan beban kerja: antrean aktif saat ini, selesai dan batal pada periode terpilih. Angka uang ada di Produktivitas dan Gaji Mekanik."
+                >
+                    <a
+                        href={route("mechanics.performance.export", filters)}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                        <IconDownload size={18} strokeWidth={1.5} aria-hidden="true" />
+                        Ekspor CSV
+                    </a>
+                </PageHeader>
 
-                    <Card>
-                        <CardBody className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Total Order Layanan
-                                </p>
-                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
-                                    {summary.total_service_orders}
-                                </p>
-                            </div>
-                            <IconFileDescription
-                                size={32}
-                                strokeWidth={1.5}
-                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
-                            />
-                        </CardBody>
-                    </Card>
-
-                    {can_view_managerial && (
-                    <Card>
-                        <CardBody className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Total Penghasilan
-                                </p>
-                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
-                                    Rp {summary.total_earnings.toLocaleString('id-ID')}
-                                </p>
-                            </div>
-                            <IconTrendingUp
-                                size={32}
-                                strokeWidth={1.5}
-                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
-                            />
-                        </CardBody>
-                    </Card>
-                    )}
-
-                    {can_view_managerial && (
-                    <Card>
-                        <CardBody className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Rata-rata per Mekanik
-                                </p>
-                                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">
-                                    Rp {summary.average_earnings_per_mechanic.toLocaleString('id-ID')}
-                                </p>
-                            </div>
-                            <IconAward
-                                size={32}
-                                strokeWidth={1.5}
-                                className="text-slate-500 dark:text-slate-400" aria-hidden="true"
-                            />
-                        </CardBody>
-                    </Card>
-                    )}
-                </div>
-
-                {/* Mechanics Table */}
                 <Card>
-                    <CardHeader>
-                        <CardTitle>Performa Mekanik</CardTitle>
-                    </CardHeader>
                     <CardBody>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead className="border-b border-slate-200 dark:border-slate-800">
-                                    <tr>
-                                        <th scope="col" className="text-left px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Nama
-                                        </th>
-                                        <th scope="col" className="text-left px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Spesialisasi
-                                        </th>
-                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Total Order
-                                        </th>
-                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Selesai
-                                        </th>
-                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Menunggu
-                                        </th>
-                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Dikerjakan
-                                        </th>
-                                        {can_view_managerial && (
-                                        <th scope="col" className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Penghasilan
-                                        </th>
-                                        )}
-                                        <th scope="col" className="text-center px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Tingkat Selesai
-                                        </th>
-                                        <th scope="col" className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Aksi
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                                    {mechanics.length > 0 ? (
-                                        mechanics.map((mechanic) => (
-                                            <tr
-                                                key={mechanic.id}
-                                                className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
-                                            >
-                                                <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
-                                                    {mechanic.name}
-                                                </td>
-                                                <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
-                                                    {mechanic.specialty || "-"}
-                                                </td>
-                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
-                                                    {mechanic.total_service_orders}
-                                                </td>
-                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
-                                                    <span className="inline-block px-3 py-1 bg-success-100 border border-success-200 text-success-700 rounded-md text-xs font-medium dark:bg-success-900/30 dark:text-success-300 dark:border-success-800">
-                                                        {mechanic.completed_orders}
-                                                    </span>
-                                                </td>
-                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
-                                                    <span className="inline-block px-3 py-1 bg-warning-100 border border-warning-200 text-warning-700 rounded-md text-xs font-medium dark:bg-warning-900/30 dark:text-warning-300 dark:border-warning-800">
-                                                        {mechanic.pending_orders}
-                                                    </span>
-                                                </td>
-                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
-                                                    <span className="inline-block px-3 py-1 bg-primary-100 border border-primary-200 text-primary-700 rounded-md text-xs font-medium dark:bg-primary-900/30 dark:text-primary-300 dark:border-primary-800">
-                                                        {mechanic.in_progress_orders}
-                                                    </span>
-                                                </td>
-                                                {can_view_managerial && (
-                                                <td className="px-4 py-3 text-right font-medium tabular-nums text-slate-900 dark:text-slate-50">
-                                                    Rp{" "}
-                                                    {mechanic.total_earnings.toLocaleString(
-                                                        "id-ID"
-                                                    )}
-                                                </td>
-                                                )}
-                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
-                                                    <div className="flex items-center justify-center">
-                                                        <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
-                                                            <span className="text-sm font-semibold">
-                                                                {mechanic.completion_rate}%
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-3 text-center tabular-nums text-slate-700 dark:text-slate-300">
-                                                    <a
-                                                        href={route(
-                                                            "mechanics.performance.show",
-                                                            mechanic.id
-                                                        )}
-                                                        className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                                                    >
-                                                        Detail
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        ))
-                                    ) : (
-                                        <tr>
-                                            <td colSpan="9" className="px-4 py-10 text-center">
-                                                <IconUsers size={28} className="mx-auto mb-3 text-slate-400" aria-hidden="true" />
-                                                <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Belum ada data mekanik</p>
-                                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Performa akan tampil setelah mekanik dan order layanan tercatat.</p>
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                        <form onSubmit={submit} className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                            <div>
+                                <label htmlFor="performa-start-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Periode Selesai/Batal Mulai
+                                </label>
+                                <input
+                                    type="date"
+                                    id="performa-start-date"
+                                    value={form.start_date}
+                                    onChange={(e) => setForm({ ...form, start_date: e.target.value })}
+                                    className={inputClass}
+                                />
+                                {errors?.start_date && (
+                                    <p className="mt-1 text-sm text-danger-600 dark:text-danger-400">{errors.start_date}</p>
+                                )}
+                            </div>
+                            <div>
+                                <label htmlFor="performa-end-date" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    Periode Selesai/Batal Akhir
+                                </label>
+                                <input
+                                    type="date"
+                                    id="performa-end-date"
+                                    value={form.end_date}
+                                    onChange={(e) => setForm({ ...form, end_date: e.target.value })}
+                                    className={inputClass}
+                                />
+                                {errors?.end_date && (
+                                    <p className="mt-1 text-sm text-danger-600 dark:text-danger-400">{errors.end_date}</p>
+                                )}
+                            </div>
+                            <div className="flex items-end">
+                                <button
+                                    type="submit"
+                                    className="min-h-10 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                >
+                                    Terapkan
+                                </button>
+                            </div>
+                        </form>
                     </CardBody>
                 </Card>
+
+                <StatStrip
+                    items={[
+                        { title: "Mekanik Aktif", value: summary.active_mechanics, tone: "slate" },
+                        { title: "Menunggu", value: summary.pending_orders, subtitle: "Saat ini", tone: "warning" },
+                        { title: "Dikerjakan", value: summary.in_progress_orders, subtitle: "Saat ini", tone: "primary" },
+                        { title: "Siap Diambil", value: summary.ready_orders, subtitle: "Saat ini", tone: "accent" },
+                        { title: "Selesai", value: summary.completed_orders, subtitle: "Periode terpilih", tone: "success" },
+                        { title: "Batal", value: summary.cancelled_orders, subtitle: "Periode, bukan beban", tone: "danger" },
+                    ]}
+                />
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Beban Kerja per Mekanik</CardTitle>
+                    </CardHeader>
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[880px] text-sm">
+                            <thead>
+                                <tr className={tableHeadRowClass}>
+                                    <th scope="col" className={tableHeadClass()}>Nama</th>
+                                    <th scope="col" className={tableHeadClass()}>Spesialisasi</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Menunggu</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Dikerjakan</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Siap Diambil</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Beban Aktif</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Selesai</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Batal</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody className={tableBodyClass}>
+                                {mechanics.map((mechanic) => (
+                                    <tr key={mechanic.id ?? "tanpa-mekanik"} className={tableRowClass}>
+                                        <td className={`${tableCellClass()} font-medium text-slate-900 dark:text-slate-50`}>
+                                            {mechanic.name}
+                                            {statusMarkers[mechanic.status] && (
+                                                <span className="ml-2 inline-block rounded-md border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                                    {statusMarkers[mechanic.status]}
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className={tableCellClass()}>
+                                            {mechanic.specialization?.length ? mechanic.specialization.join(", ") : "-"}
+                                        </td>
+                                        {countCell(mechanic.pending_orders)}
+                                        {countCell(mechanic.in_progress_orders)}
+                                        {countCell(mechanic.ready_orders)}
+                                        {countCell(mechanic.active_orders, true)}
+                                        {countCell(mechanic.completed_orders)}
+                                        {countCell(mechanic.cancelled_orders)}
+                                        <td className={`${tableCellClass("right")}`}>
+                                            <Link
+                                                href={route("mechanics.performance.show", {
+                                                    id: mechanic.id ?? "tanpa-mekanik",
+                                                    ...filters,
+                                                })}
+                                                className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                            >
+                                                Detail
+                                            </Link>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                            <tfoot>
+                                <tr className="border-t border-slate-200 bg-slate-50 font-semibold dark:border-slate-800 dark:bg-slate-800/60">
+                                    <td className={`${tableCellClass()} font-semibold text-slate-900 dark:text-slate-50`} colSpan="2">
+                                        Total
+                                    </td>
+                                    {countCell(summary.pending_orders, true)}
+                                    {countCell(summary.in_progress_orders, true)}
+                                    {countCell(summary.ready_orders, true)}
+                                    {countCell(summary.active_orders, true)}
+                                    {countCell(summary.completed_orders, true)}
+                                    {countCell(summary.cancelled_orders, true)}
+                                    <td className={tableCellClass()} />
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </Card>
+
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Menunggu, Dikerjakan, dan Siap Diambil adalah beban saat ini tanpa batas tanggal, jadi order lama yang belum beres tetap terlihat. Selesai dihitung dari waktu selesai pada periode terpilih (bawaan hari ini); batal dari waktu terakhir diubah dan tidak menambah beban aktif. Mekanik nonaktif hanya tampil bila masih punya beban atau riwayat pada periode, dan tidak dihitung pada Mekanik Aktif.
+                </p>
             </div>
         </>
     );

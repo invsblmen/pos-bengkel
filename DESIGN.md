@@ -295,10 +295,12 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   Tambah/Edit/Nonaktif/Hapus hanya tampil bila pengguna memegang
   permission-nya. Nonaktif adalah jalan keluar data berriwayat;
   hapus hanya untuk yang belum pernah dipakai. Tarif/komisi
-  mekanik, penghasilan di Performa Mekanik (termasuk ekspor), dan
-  utang per supplier (daftar dan detail) hanya manajerial: kolomnya
-  hanya tampil dan payload server hanya mengirimnya untuk pemegang
-  `reports-access` atau super-admin. Detail supplier satu pola
+  mekanik dan utang per supplier (daftar dan detail) hanya
+  manajerial: kolomnya hanya tampil dan payload server hanya
+  mengirimnya untuk pemegang `reports-access` atau super-admin.
+  Performa Mekanik adalah papan beban kerja tanpa angka uang untuk
+  siapa pun (termasuk ekspor); angka uang hanya di Produktivitas
+  dan Gaji Mekanik. Detail supplier satu pola
   PageHeader + StatStrip dengan utang per pembelian untuk
   manajerial. Nomor plat selalu tampil
   berspasi lewat helper `formatPlate`.
