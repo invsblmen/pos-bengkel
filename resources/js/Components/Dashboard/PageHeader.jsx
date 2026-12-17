@@ -49,6 +49,38 @@ const chipTones = {
     slate: "from-slate-600 to-slate-500 dark:from-slate-500 dark:to-slate-600",
 };
 
+// Bagian bersama StatTile dan tile antrean Dashboard utama:
+// chip ikon gradien per tone dan angka gradien di atas nol,
+// nol meredup. Kelas dipertahankan persis seperti salinan lama.
+export function StatTileChip({ tone = "slate", count = 0, icon: Icon, dimDot = true }) {
+    return (
+        <span
+            aria-hidden="true"
+            className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count > 0 ? "" : "opacity-45 saturate-50"}`}
+        >
+            {Icon ? (
+                <Icon size={17} strokeWidth={1.8} />
+            ) : (
+                <span className={`h-2 w-2 rounded-full bg-white ${dimDot && count <= 0 ? "opacity-70" : ""}`} />
+            )}
+        </span>
+    );
+}
+
+export function StatTileNumber({ count = 0, display, truncate = true }) {
+    return (
+        <span
+            className={`mt-2 block ${truncate ? "truncate " : ""}text-2xl font-semibold tracking-tight tabular-nums ${
+                count > 0
+                    ? "velora-gradient-text"
+                    : "text-slate-500 dark:text-slate-400"
+            }`}
+        >
+            {display}
+        </span>
+    );
+}
+
 export function StatTile({
     title,
     value,
@@ -69,16 +101,7 @@ export function StatTile({
         <>
             <span className="flex items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
-                    <span
-                        aria-hidden="true"
-                        className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count > 0 ? "" : "opacity-45 saturate-50"}`}
-                    >
-                        {Icon ? (
-                            <Icon size={17} strokeWidth={1.8} />
-                        ) : (
-                            <span className={`h-2 w-2 rounded-full bg-white ${count > 0 ? "" : "opacity-70"}`} />
-                        )}
-                    </span>
+                    <StatTileChip tone={tone} count={count} icon={Icon} />
                     <span className="truncate">{title}</span>
                 </span>
                 {interactive && (
@@ -89,15 +112,7 @@ export function StatTile({
                     />
                 )}
             </span>
-            <span
-                className={`mt-2 block truncate text-2xl font-semibold tracking-tight tabular-nums ${
-                    count > 0
-                        ? "velora-gradient-text"
-                        : "text-slate-500 dark:text-slate-400"
-                }`}
-            >
-                {display}
-            </span>
+            <StatTileNumber count={count} display={display} />
             {subtitle && (
                 <span className="mt-1 block truncate text-xs text-slate-600 dark:text-slate-300">
                     {subtitle}

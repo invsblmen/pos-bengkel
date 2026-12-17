@@ -161,7 +161,7 @@ export default function Index({ vouchers, summary = {}, filters = {} }) {
 
             <PageHeader title="Voucher" description="Kelola diskon dan promosi untuk transaksi sparepart dan order servis. Yang nonaktif tidak bisa dipakai transaksi baru, riwayatnya tetap utuh.">
                 {canCreate && (
-                    <Button type="link" href={route('vouchers.create')} icon={<IconCirclePlus size={18} />} label="Tambah Voucher" />
+                    <Button type="link" href={route('vouchers.create')} icon={<IconCirclePlus size={18} />} pressFeedback label="Tambah Voucher" />
                 )}
             </PageHeader>
 

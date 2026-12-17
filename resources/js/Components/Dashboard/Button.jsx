@@ -13,6 +13,7 @@ export default function Button({
     id,
     loading,
     variant,
+    pressFeedback = false,
     confirmText,
     ...props
 }) {
@@ -54,15 +55,13 @@ export default function Button({
         });
     };
 
-    // Paket Gerak Halus: feedback tekan hanya tombol utama
-    // (varian primary atau tombol bawaan tanpa className warna),
-    // scale 0.98 selama 140ms, target klik tidak berubah. Tombol
-    // kecil berulang (edit/hapus/modal) dan varian lain tetap diam.
-    const isPrimaryAction =
-        (variant === "primary" || (!variant && !className)) &&
-        ["link", "button", "submit", "bulk"].includes(type);
+    // Paket Gerak Halus: feedback tekan hanya tombol utama yang
+    // menyatakannya eksplisit lewat pressFeedback, scale 0.98
+    // selama 150ms, target klik tidak berubah. Tombol kecil
+    // berulang (edit/hapus/modal) dan kontrol kasir tetap diam
+    // karena tidak memasang prop ini.
     const baseStyles = `inline-flex items-center justify-center gap-2 font-medium shadow-sm transition-[color,background-color,border-color,transform] duration-150 ease-out disabled:pointer-events-none disabled:opacity-50 ${
-        isPrimaryAction ? "motion-safe:active:scale-[0.98]" : ""
+        pressFeedback ? "motion-safe:active:scale-[0.98]" : ""
     }`;
     const sizeStyles = "min-h-10 px-4 py-2.5 text-sm rounded-lg";
     const smallStyles = "min-h-10 min-w-10 px-3 py-2 text-sm rounded-lg";

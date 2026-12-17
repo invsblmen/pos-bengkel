@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { usePage, Link } from "@inertiajs/react";
-import { Toaster } from "react-hot-toast";
+import MotionToaster from "@/Components/Dashboard/MotionToaster";
+import useCommandPalette from "@/Hooks/useCommandPalette";
 import CommandPalette from "@/Components/Dashboard/CommandPalette";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 import {
@@ -19,26 +20,8 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
     const { darkMode, themeSwitcher } = useTheme();
     const [currentTime, setCurrentTime] = useState(new Date());
     const [showMobileMenu, setShowMobileMenu] = useState(false);
-    const [paletteOpen, setPaletteOpen] = useState(false);
+    const { paletteOpen, closePalette } = useCommandPalette();
 
-    // Cmd+K / Ctrl+K membuka palet pencarian global yang sama dengan
-    // DashboardLayout, termasuk saat mengetik di formulir; Alt+S
-    // diarahkan ke palet yang sama lewat event dari useKeyboardShortcuts.
-    useEffect(() => {
-        const handleKeyDown = (event) => {
-            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-                event.preventDefault();
-                setPaletteOpen((previous) => !previous);
-            }
-        };
-        const openPalette = () => setPaletteOpen(true);
-        window.addEventListener("keydown", handleKeyDown);
-        window.addEventListener("open-command-palette", openPalette);
-        return () => {
-            window.removeEventListener("keydown", handleKeyDown);
-            window.removeEventListener("open-command-palette", openPalette);
-        };
-    }, []);
 
     // Update time every minute
     useEffect(() => {
@@ -261,27 +244,12 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
 
             <CommandPalette
                 open={paletteOpen}
-                onClose={() => setPaletteOpen(false)}
+                onClose={closePalette}
             />
 
             {/* Main Content - Full Height */}
             <main className="flex-1 overflow-hidden">
-                <Toaster
-                    position="top-right"
-                    toastOptions={{
-                        className: "text-sm",
-                        duration: 3000,
-                        success: { duration: 3000, ariaProps: { role: "status", "aria-live": "polite" } },
-                        error: { duration: 8000, ariaProps: { role: "alert", "aria-live": "assertive" } },
-                        style: {
-                            background: darkMode ? "#1e293b" : "#fff",
-                            color: darkMode ? "#f1f5f9" : "#1e293b",
-                            border: `1px solid ${
-                                darkMode ? "#334155" : "#e2e8f0"
-                            }`,
-                        },
-                    }}
-                />
+                <MotionToaster />
                 {children}
             </main>
         </div>

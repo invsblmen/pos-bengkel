@@ -128,6 +128,7 @@ export default function Calendar({
                         <Button
                             type="link"
                             icon={<IconCalendarPlus size={18} aria-hidden="true" />}
+                            pressFeedback
                             label="Buat Booking"
                             href={route("appointments.create", { date: selectedDate })}
                         />

@@ -221,7 +221,8 @@ campur keluarga gray/zinc baru di halaman dashboard.
   layar. Placeholder bukan label dan tidak membawa informasi penting.
 
 ### Sentuhan Velora
-Utilitas CSS murni di `resources/css/app.css`, tanpa dependency
+Utilitas CSS murni di `resources/css/velora.css` (diimpor `app.css`
+sesudah Tailwind dan `motion.css`), tanpa dependency
 Motion: `velora-aurora`, `velora-aurora-header`, `velora-shell-aurora`,
 `velora-aurora-on-dark` (panel yang selalu gelap), `velora-accent-bar`,
 `velora-glass`, `velora-glass-bar`, `velora-active-pill`,
@@ -382,7 +383,8 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
 
 ### Gerak permukaan sesekali
 Modal dan menu titik tiga memakai kelas `motion-modal-enter/leave`
-dan `motion-menu-enter/leave` di `app.css`, diadaptasi dari resep
+dan `motion-menu-enter/leave` di `resources/css/motion.css`,
+diadaptasi dari resep
 Transitions.dev: modal masuk 250ms skala 0.96 dan keluar 150ms,
 menu masuk 200ms skala 0.97 dan keluar 120ms skala 0.99, tumbuh
 dari pemicunya, hanya opacity dan transform, easing `--ease-out`
@@ -410,11 +412,13 @@ dan drift mati, hanya fade pendek yang tersisa.
   pengukuran layout-nya rapuh (dropdown, menu dipin, mode ciut,
   saringan pencarian); permukaan pill baru memudar masuk 200ms
   di belakang teks (`velora-active-pill::before`).
-- Tombol utama (`Dashboard/Button` varian primary atau bawaan):
-  feedback tekan scale 0.98 selama 150ms, target klik tidak
-  berubah. Tombol kecil berulang (edit/hapus/modal), baris tabel,
-  dan kontrol kasir berulang tetap diam.
-- Toast dirender sendiri di `DashboardLayout` (`MotionToast`):
+- Tombol utama yang menyatakan `pressFeedback` eksplisit pada
+  `Dashboard/Button`: feedback tekan scale 0.98 selama 150ms,
+  target klik tidak berubah. Tombol kecil berulang
+  (edit/hapus/modal), baris tabel, dan kontrol kasir berulang
+  tetap diam karena tidak memasang prop itu.
+- Toast dirender sendiri oleh `Dashboard/MotionToaster`
+  bersama untuk `DashboardLayout` dan `ServiceOrderLayout`:
   masuk 220ms fade dan turun 6px, keluar 160ms, isi/durasi/
   urutan/klik tidak berubah. Animasi bawaan react-hot-toast
   (masuk 350ms skala 0.6, keluar 400ms) tidak dipakai. Badge
@@ -528,7 +532,7 @@ Aturan pakai:
 
 | Komponen | Pakai untuk | Props kunci dan catatan |
 |---|---|---|
-| `Dashboard/Button` | Tombol aksi dashboard | `type`: `link`, `button`, `submit`, `delete`, `modal`, `edit`, `bulk`; `label`, `icon`, `href`/`url`, `loading`, `className`. `variant`: `primary` netral, `outline`, `ghost`, `danger`. Tombol utama (primary/bawaan) feedback tekan scale 0.98 150ms; tombol kecil berulang tetap diam. Tanpa variant dan tanpa `className` menjadi primary netral; warna `className` pemanggil lama tidak ditimpa. `type="delete"` sudah berisi konfirmasi, hapus, dan reload sendiri; `confirmText` menyebut akibat hapus spesifik modul, pesan penolakan server ditampilkan apa adanya. |
+| `Dashboard/Button` | Tombol aksi dashboard | `type`: `link`, `button`, `submit`, `delete`, `modal`, `edit`, `bulk`; `label`, `icon`, `href`/`url`, `loading`, `className`. `variant`: `primary` netral, `outline`, `ghost`, `danger`. Feedback tekan scale 0.98 150ms hanya bila pemanggil memasang `pressFeedback` eksplisit (tombol utama); tombol kecil berulang tetap diam. Tanpa variant dan tanpa `className` menjadi primary netral; warna `className` pemanggil lama tidak ditimpa. `type="delete"` sudah berisi konfirmasi, hapus, dan reload sendiri; `confirmText` menyebut akibat hapus spesifik modul, pesan penolakan server ditampilkan apa adanya. |
 | `Dashboard/Input` | Input teks/angka/tanggal satu baris | `label`, `type`, `errors`, `id`, sisanya diteruskan ke elemen input. Tinggi 44px, rounded-lg. |
 | `Dashboard/Select` | Pilihan native satu nilai | `label`, `value`, `onChange`, `errors`, `required`; opsi sebagai `children` elemen `option`. |
 | `Dashboard/TextArea` | Teks multi-baris | `label`, `errors`, `rows`, `id`. |
@@ -550,7 +554,7 @@ Aturan pakai:
 | `Dashboard/PartPurchaseModals` | Modal detail pembelian sparepart | Modal ubah status dan terima barang sebagian per item (tanggal penerimaan aktual, jumlah diterima kini per item, sisa tetap ditunggu; edit/pembatalan tertutup sesudah penerimaan sebagian) serta retur/koreksi item khusus super admin beralasan wajib. State dan logika tetap di halaman detail pembelian; komponen ini hanya tampilan. |
 | `Dashboard/ListBox` | Multi-pilih hak akses | `selected`, `data` (item `{id, name}`), `setSelected`, `label`, `errors`. Khusus pola role/permission, bukan select umum. |
 | `Dashboard/Toolbar` | Toolbar daftar: `SearchInput`, `PerPageSelect`, `ToolbarOverflow`, hook `useDebouncedSearch` | Pencarian ikon kiri otomatis ter-debounce dengan ikon yang berubah warna saat fokus dan ring fokus primary, label jumlah "N per halaman", aksi sekunder di menu titik tiga berpermukaan berlapis dengan item aktif pill gradien lembut. Parameter query tetap milik halaman dan tidak diubah komponen ini. |
-| `Dashboard/CommandPalette` | Palet pencarian global Cmd+K/Ctrl+K (Alt+S sama) | `open`, `onClose`. Hasil entitas dari endpoint `global-search` (kelompok digerbang permission modul di server, maks 5 per kelompok) plus menu dari `Utils/Menu` yang sama dengan sidebar. Debounce 300ms, permintaan basi dibatalkan, panah/Enter/Esc, keadaan kosong mengajari; header palet bertint gradien lembut, fokus input ditandai garis bawah dan ikon primary, item aktif pill gradien lembut berbar aksen kecil, label kelompok kontras AA. Dipasang di `DashboardLayout` (pemicu tombol Cari di `Navbar`) dan di `ServiceOrderLayout` agar Cmd+K/Ctrl+K juga bekerja di formulir Order Service, dengan pola pintasan dan daftar perintah yang sama. |
+| `Dashboard/CommandPalette` | Palet pencarian global Cmd+K/Ctrl+K (Alt+S sama) | `open`, `onClose`. Hasil entitas dari endpoint `global-search` (kelompok digerbang permission modul di server, maks 5 per kelompok) plus menu dari `Utils/Menu` yang sama dengan sidebar. Debounce 300ms, permintaan basi dibatalkan, panah/Enter/Esc, keadaan kosong mengajari; header palet bertint gradien lembut, fokus input ditandai garis bawah dan ikon primary, item aktif pill gradien lembut berbar aksen kecil, label kelompok kontras AA. Dipasang di `DashboardLayout` (pemicu tombol Cari di `Navbar`) dan di `ServiceOrderLayout` agar Cmd+K/Ctrl+K juga bekerja di formulir Order Service, dengan pola pintasan dan daftar perintah yang sama; logika buka/tutup bersama di hook `Hooks/useCommandPalette.js`. |
 | `Dashboard/Search` | Pencarian daftar | `route` atau `url`, `placeholder`, `initialValue`; submit GET dengan query `q`. |
 | `Dashboard/IconPicker` | Memilih ikon Tabler | `label`, `value`, `onChange`, `errors`. Dipakai kategori part. |
 
@@ -564,7 +568,7 @@ Aturan pakai:
 | `Dashboard/Pagination` | Navigasi halaman daftar | `links` dari paginator Laravel; tidak tampil bila halaman tunggal. Pill aktif chip gradien indigo ke cyan teks putih, fokus keyboard eksplisit ring primary. |
 | `Dashboard/EmptyState` | Keadaan kosong satu pola daftar dan kartu | `icon`, `title`, `description`, `action` (satu aksi opsional dari pemanggil), `className`. Ikon dalam lingkaran chip gradien indigo ke cyan; perilaku reset/buat tetap milik halaman. Dipakai `Table.Empty`, `PartTransactionList.EmptyList`, dashboard utama, dan daftar Order Service/Sparepart/Pelanggan/Kendaraan. |
 | `Dashboard/Widget` | Kartu statistik dashboard utama | `title`, `icon`, `subtitle`, `total`, `color`. |
-| `Dashboard/PageHeader` | Panel header halaman modul ringkas beraurora, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, aksi sebagai `children` di kanan; panel header ringkas beraurora bergaris beam gradien, judul solid, dekorasi panel dan aurora shell mati saat cetak), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`, `icon` opsional; chip ikon gradien per tone meredup saat nol, angka di atas nol teks gradien AA di atas kartu solid, nol meredup; tile interaktif terangkat 2px, spotlight pointer dengan padanan fokus, mati pada reduced-motion), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; dashboard utama memakai salinan lokal yang disamakan tampilannya (antrean, keuangan) dan `EmptyState` bersama. |
+| `Dashboard/PageHeader` | Panel header halaman modul ringkas beraurora, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, aksi sebagai `children` di kanan; panel header ringkas beraurora bergaris beam gradien, judul solid, dekorasi panel dan aurora shell mati saat cetak), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`, `icon` opsional; chip ikon gradien per tone meredup saat nol, angka di atas nol teks gradien AA di atas kartu solid, nol meredup; tile interaktif terangkat 2px, spotlight pointer dengan padanan fokus, mati pada reduced-motion), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; tile antrean dashboard utama memakai bagian bersama `StatTileChip`/`StatTileNumber` dari file ini, kartu keuangan dan `EmptyState` bersama tetap seperti sebelumnya. |
 | `Dashboard/Barcode` | Render barcode part | `value` dan opsi jsbarcode. Dipakai halaman Parts. |
 | `Dashboard/Skeleton` | Placeholder loading | Ekspor `Skeleton`, `SkeletonText`, `SkeletonCard`, `SkeletonTable`, `SkeletonProductGrid`, `SkeletonStats`, `SkeletonList`, `SkeletonAvatar`. Belum dipakai halaman mana pun; periksa tampilan terang/gelap sebelum pemakaian pertama. |
 
@@ -635,7 +639,7 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
 
 ### Shell, navigasi, dan utilitas
 
-Jangan membuat ulang: `Layouts/DashboardLayout` (konten masuk `motion-page-enter` 180ms per path, toast `MotionToast` masuk 220ms/keluar 160ms, drift aurora shell hanya di `/dashboard`) dengan
+Jangan membuat ulang: `Layouts/DashboardLayout` (konten masuk `motion-page-enter` 180ms per path, toast bersama `Dashboard/MotionToaster` masuk 220ms/keluar 160ms yang juga dipakai `ServiceOrderLayout`, drift aurora shell hanya di `/dashboard`) dengan
 `Dashboard/Sidebar`, `Dashboard/Navbar`, `Dashboard/AuthDropdown`,
 `Dashboard/Notification`, `Dashboard/LinkItem`,
 `Dashboard/LinkItemDropdown`, `Dashboard/SidebarSearch`; definisi menu

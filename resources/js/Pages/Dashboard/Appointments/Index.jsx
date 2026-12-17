@@ -188,6 +188,7 @@ export default function Index({ appointments, stats = {}, filters = {} }) {
                         <Button
                             type="link"
                             icon={<IconCalendarPlus size={18} aria-hidden="true" />}
+                            pressFeedback
                             label="Buat Booking"
                             href={route("appointments.create")}
                         />

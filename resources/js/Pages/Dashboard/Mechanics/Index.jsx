@@ -117,7 +117,7 @@ export default function Index({ mechanics, summary = {}, filters = {} }) {
             <PageHeader title="Mekanik" description="Kelola mekanik untuk penugasan order servis. Yang nonaktif hilang dari pilihan order baru, riwayatnya tetap utuh.">
                 <Link href={route('mechanics.performance.dashboard')} className={outlineClass}>Performa Mekanik</Link>
                 {canCreate && (
-                    <Button type="link" href={route('mechanics.create')} icon={<IconCirclePlus size={18} />} label="Tambah Mekanik" />
+                    <Button type="link" href={route('mechanics.create')} icon={<IconCirclePlus size={18} />} pressFeedback label="Tambah Mekanik" />
                 )}
             </PageHeader>
 

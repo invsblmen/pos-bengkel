@@ -14,30 +14,19 @@ import {
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import { formatPlate } from "@/Utils/plate";
 import EmptyState from "@/Components/Dashboard/EmptyState";
+import { StatTileChip, StatTileNumber } from "@/Components/Dashboard/PageHeader";
 import { handleSpotlightMove } from "@/Utils/veloraSpotlight";
 import { toDisplayDateLong, toDisplayDateTime, toDisplayTime } from "@/Utils/datetime";
 
 // Strip Perlu Tindakan: padat, titik status hanya bila ada isi,
 // nilai nol meredup agar yang mendesak yang menonjol.
-const queueChips = {
-    warning: "from-warning-600 to-warning-500",
-    primary: "from-primary-600 to-accent-700 dark:from-primary-500 dark:to-accent-600",
-    accent: "from-accent-700 to-primary-600 dark:from-accent-600 dark:to-primary-500",
-    slate: "from-slate-600 to-slate-500 dark:from-slate-500 dark:to-slate-600",
-};
-
 function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
     const count = Number(value) || 0;
     const content = (
         <>
             <span className="flex items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
-                    <span
-                        aria-hidden="true"
-                        className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${queueChips[tone] || queueChips.slate} ${count > 0 ? "" : "opacity-45 saturate-50"}`}
-                    >
-                        <span className="h-2 w-2 rounded-full bg-white" />
-                    </span>
+                    <StatTileChip tone={tone} count={count} dimDot={false} />
                     <span className="truncate">{title}</span>
                 </span>
                 {href && (
@@ -48,15 +37,7 @@ function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
                     />
                 )}
             </span>
-            <span
-                className={`mt-2 block text-2xl font-semibold tracking-tight tabular-nums ${
-                    count > 0
-                        ? "velora-gradient-text"
-                        : "text-slate-500 dark:text-slate-400"
-                }`}
-            >
-                {formatNumber(count)}
-            </span>
+            <StatTileNumber count={count} display={formatNumber(count)} truncate={false} />
             <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">
                 {subtitle}
                 {detail ? ` · ${detail}` : ""}
