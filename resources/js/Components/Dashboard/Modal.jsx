@@ -45,7 +45,7 @@ export default function Modal({
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <div className="absolute inset-0 bg-slate-950/45 backdrop-blur-[3px]" />
+                    <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-[4px]" />
                 </Transition.Child>
 
                 <Transition.Child
@@ -58,10 +58,10 @@ export default function Modal({
                     leaveTo="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-[0.96]"
                 >
                     <Dialog.Panel
-                        className={`relative mb-10 max-h-[calc(100vh-5rem)] w-full sm:mx-auto transition-[opacity,transform] ${maxWidthClass} ${panelClassName ?? 'overflow-hidden border border-slate-200/80 bg-white shadow-[0_24px_64px_-16px_rgba(9,9,11,0.25)] dark:border-slate-800 dark:bg-slate-900 rounded-xl'}`}
+                        className={`relative mb-10 max-h-[calc(100vh-5rem)] w-full sm:mx-auto transition-[opacity,transform] ${maxWidthClass} ${panelClassName ?? 'velora-layered overflow-hidden border border-primary-200/60 bg-white dark:border-primary-800/50 dark:bg-slate-900 rounded-xl'}`}
                     >
                         {title ? (
-                            <Dialog.Title className={'border-b border-slate-200 px-5 py-4 font-semibold tracking-tight text-base flex items-center gap-2 text-slate-900 dark:border-slate-800 dark:text-slate-50'}>
+                            <Dialog.Title className={'border-b border-primary-100 bg-gradient-to-r from-primary-50/70 to-accent-50/50 px-5 py-4 dark:border-slate-800 dark:from-primary-950/40 dark:to-accent-950/25 ' + ' font-semibold tracking-tight text-base flex items-center gap-2 text-slate-900 dark:border-slate-800 dark:text-slate-50'}>
                                 {title}
                             </Dialog.Title>
                         ) : null}

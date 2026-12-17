@@ -10,11 +10,11 @@ const headAlign = {
     right: 'text-right',
 };
 
-export const tableHeadRowClass = 'border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60';
+export const tableHeadRowClass = 'border-b border-primary-100 bg-gradient-to-r from-primary-50/80 via-slate-50 to-accent-50/70 dark:border-slate-800 dark:from-primary-950/40 dark:via-slate-800/60 dark:to-accent-950/30';
 export const tableBodyClass = 'divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900';
-export const tableRowClass = 'transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40';
+export const tableRowClass = 'transition-colors duration-150 hover:bg-primary-50/50 dark:hover:bg-primary-950/25';
 export const tableHeadClass = (align = 'left') =>
-    `px-4 py-3 ${headAlign[align] || headAlign.left} text-xs font-medium text-slate-500 dark:text-slate-400`;
+    `px-4 py-3 ${headAlign[align] || headAlign.left} text-xs font-semibold text-slate-600 dark:text-slate-300`;
 export const tableCellClass = (align = 'left') =>
     `px-4 py-3 ${headAlign[align] || headAlign.left} text-sm text-slate-700 dark:text-slate-300`;
 export const tableNumericCellClass = 'px-4 py-3 text-right text-sm tabular-nums text-slate-700 dark:text-slate-300';
@@ -24,12 +24,12 @@ export const tableSortButtonClass = (align = 'left') =>
 const Card = ({ icon, title, className, children }) => {
     return (
         <>
-            <div className={`p-4 rounded-t-xl border border-slate-200 ${className} bg-white dark:bg-slate-900 dark:border-slate-800 `}>
+            <div className={`velora-layered p-4 rounded-t-xl border border-slate-200 ${className} bg-white dark:bg-slate-900 dark:border-slate-800 `}>
                 <div className='flex items-center gap-2 font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-50'>
                     {title}
                 </div>
             </div>
-            <div className='bg-white dark:bg-slate-900 rounded-b-xl border border-t-0 border-slate-200 dark:border-slate-800'>
+            <div className='velora-layered bg-white dark:bg-slate-900 rounded-b-xl border border-t-0 border-slate-200 dark:border-slate-800'>
                 {children}
             </div>
         </>

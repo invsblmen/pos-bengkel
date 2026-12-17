@@ -54,7 +54,7 @@ export default function LinkItemDropdown({ icon, title, data, access, sidebarOpe
                     {...(LinkComponent === Link ? { prefetch: "hover" } : {})}
                     target={target}
                     rel={rel}
-                    className={`${isItemActive ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-50' : ''} relative min-w-full flex items-center font-medium gap-x-3.5 px-5 py-3 capitalize hover:cursor-pointer text-sm line-clamp-1 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150 group`}
+                    className={`${isItemActive ? 'velora-active-pill font-semibold text-slate-900 dark:text-slate-50' : ''} relative mx-2 flex items-center rounded-lg font-medium gap-x-3.5 px-4 py-3 capitalize hover:cursor-pointer text-sm line-clamp-1 text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150 group`}
                     title={shortcutKey ? `${dataItem.title} (Alt+${shortcutKey})` : dataItem.title}
                     {...props}>
                     {isItemActive && <span aria-hidden="true" className="velora-accent-bar absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full" />}
@@ -82,7 +82,7 @@ export default function LinkItemDropdown({ icon, title, data, access, sidebarOpe
                     {...(LinkComponent === Link ? { prefetch: "hover" } : {})}
                     target={target}
                     rel={rel}
-                    className={`${isItemActive ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-50' : ''} min-w-full flex justify-center py-3 hover:cursor-pointer text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 relative group transition-colors duration-150`}
+                    className={`${isItemActive ? 'velora-active-pill text-slate-900 dark:text-slate-50' : ''} mx-2 flex justify-center rounded-xl py-3 hover:cursor-pointer text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 relative group transition-colors duration-150`}
                     key={i}
                     title={shortcutKey ? `${dataItem.title} (Alt+${shortcutKey})` : dataItem.title}
                     {...props}>
@@ -103,7 +103,7 @@ export default function LinkItemDropdown({ icon, title, data, access, sidebarOpe
                     sidebarOpen ?
                         <>
                             <button
-                                className={`min-w-full flex items-center font-medium gap-x-3.5 px-4 py-3 capitalize hover:cursor-pointer text-sm justify-between text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150`}
+                                className={`min-w-full flex items-center font-medium gap-x-3.5 px-4 py-3 capitalize hover:cursor-pointer text-sm justify-between text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150`}
                                 onClick={() => toggleDropdownState(sidebarKey || title, hasActiveChild)}>
                                 <div className='flex items-center gap-x-3.5'>{icon}{title}</div>
                                 {isOpen ? (
@@ -119,7 +119,7 @@ export default function LinkItemDropdown({ icon, title, data, access, sidebarOpe
                         :
                         <>
                             <button
-                                className='min-w-full flex justify-center py-3 item-navigation hover:cursor-pointer text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150'
+                                className='min-w-full flex justify-center py-3 item-navigation hover:cursor-pointer text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150'
                                 onClick={() => toggleDropdownState(sidebarKey || title, hasActiveChild)}>
                                 {!isOpen ? icon : <IconChevronDown size={20} strokeWidth={1.5} />}
                             </button>
@@ -132,7 +132,7 @@ export default function LinkItemDropdown({ icon, title, data, access, sidebarOpe
                         sidebarOpen ?
                         <>
                             <button
-                                className={`min-w-full flex items-center font-medium gap-x-3.5 px-4 py-3 capitalize hover:cursor-pointer text-sm justify-between text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150`}
+                                className={`min-w-full flex items-center font-medium gap-x-3.5 px-4 py-3 capitalize hover:cursor-pointer text-sm justify-between text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150`}
                                 onClick={() => toggleDropdownState(sidebarKey || title, hasActiveChild)}>
                                 <div className='flex items-center gap-x-3.5'>{icon}{title}</div>
                                 {isOpen ? (
@@ -148,7 +148,7 @@ export default function LinkItemDropdown({ icon, title, data, access, sidebarOpe
                         :
                         <>
                             <button
-                                className='min-w-full flex justify-center py-3 hover:cursor-pointer text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150'
+                                className='min-w-full flex justify-center py-3 hover:cursor-pointer text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-50 transition-colors duration-150'
                                 onClick={() => toggleDropdownState(sidebarKey || title, hasActiveChild)}>
                                 {!isOpen ? icon : <IconChevronDown size={20} strokeWidth={1.5} />}
                             </button>

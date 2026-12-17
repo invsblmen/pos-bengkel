@@ -42,11 +42,8 @@ export default function Login({ status, canResetPassword }) {
                                 href="/"
                                 className="inline-flex items-center gap-3 mb-6"
                             >
-                                <div className="w-12 h-12 rounded-lg bg-slate-900 dark:bg-slate-50 flex items-center justify-center shadow-sm">
-                                    <IconTools
-                                        size={24}
-                                        className="text-white dark:text-slate-900"
-                                    />
+                                <div className="velora-icon-chip w-12 h-12 rounded-xl flex items-center justify-center">
+                                    <IconTools size={24} />
                                 </div>
                                 <span className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                                     pos-bengkel
@@ -55,7 +52,7 @@ export default function Login({ status, canResetPassword }) {
                             <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                                 Selamat Datang Kembali
                             </h1>
-                            <p className="mt-2 text-slate-500 dark:text-slate-400">
+                            <p className="mt-2 text-slate-600 dark:text-slate-300">
                                 Masuk untuk mengakses dashboard bengkel.
                             </p>
                         </div>
@@ -225,7 +222,7 @@ export default function Login({ status, canResetPassword }) {
                 <div className="relative hidden lg:flex flex-1 overflow-hidden bg-slate-950 items-center justify-center p-12">
                     <div aria-hidden="true" className="velora-aurora-on-dark absolute inset-0" />
                     <div className="relative max-w-md text-center text-white">
-                        <div className="w-24 h-24 rounded-xl border border-white/15 bg-white/10 flex items-center justify-center mx-auto mb-8">
+                        <div className="velora-icon-chip w-24 h-24 rounded-2xl flex items-center justify-center mx-auto mb-8">
                             <IconTools size={48} />
                         </div>
                         <h2 className="text-3xl font-semibold tracking-tight mb-4">

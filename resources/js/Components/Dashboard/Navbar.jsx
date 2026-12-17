@@ -38,9 +38,8 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode, onOpenS
 
     return (
         <header
-            className="sticky top-0 z-30 h-16 flex items-center justify-between px-4 md:px-6
-            bg-white/85 dark:bg-slate-950/85 backdrop-blur
-            border-b border-slate-200 dark:border-slate-800
+            className="velora-glass-bar sticky top-0 z-30 h-16 flex items-center justify-between px-4 md:px-6
+            border-b border-slate-200/80 dark:border-slate-800/80
             print:hidden
             transition-colors duration-200"
         >
@@ -58,8 +57,8 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode, onOpenS
 
                 {/* Mobile Logo */}
                 <div className="md:hidden flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-50 flex items-center justify-center shadow-sm">
-                        <span className="text-white dark:text-slate-900 font-bold text-xs">K</span>
+                    <div className="velora-icon-chip w-7 h-7 rounded-lg flex items-center justify-center">
+                        <span className="font-bold text-xs">K</span>
                     </div>
                     <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                         KASIR
@@ -80,7 +79,7 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode, onOpenS
                 {/* Pencarian global Cmd+K */}
                 <button
                     onClick={onOpenSearch}
-                    className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-200/70 bg-white/60 px-3 text-sm text-slate-600 shadow-sm backdrop-blur transition-colors duration-150 hover:bg-white/90 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-800/70 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-slate-50"
+                    className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-primary-200/70 bg-white/70 px-3 text-sm text-slate-600 shadow-sm backdrop-blur transition-[background-color,border-color,box-shadow] duration-200 hover:border-primary-300 hover:bg-primary-50/80 hover:text-slate-900 hover:shadow-[0_8px_20px_-10px_rgba(79,70,229,0.45)] focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-primary-800/60 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:bg-primary-950/50 dark:hover:text-slate-50"
                     title="Cari nopol, nama, nomor order, kode part, atau menu (Cmd+K)"
                     aria-label="Buka pencarian global"
                 >
