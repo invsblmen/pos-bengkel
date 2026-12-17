@@ -370,7 +370,21 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   sukses/bahaya pada angkanya. Definisi angka, saringan,
   ekspor, dan pagination tidak berubah oleh pola tampilan ini;
   angka dan tabel laporan tetap diam tanpa ticker atau
-  animasi masuk.
+  animasi masuk. Paket poles laporan: angka uang panjang
+  (tampilan 13 karakter ke atas) di kartu ringkasan solid
+  slate-900/slate-50 ukuran text-xl, gradien hanya angka
+  pendek di atas nol, nol slate-600/slate-300 agar AA;
+  header laporan satu-dua baris terpotong rapi dengan
+  tooltip utuh, panel rapat, aurora dipertahankan;
+  strip lima kartu 2/3/5 kolom (sm/lg/xl) agar tidak ada
+  kartu yatim, tile tanpa subtitle padding lebih rapat
+  dan strip rata atas mengikuti isi; chip ikon laporan
+  dan Performa Mekanik sama-sama berikon gradien per tone,
+  keadaan nol hanya opacity tanpa desaturasi; header
+  kolom angka Performa Mekanik rata tengah, catatan kaki
+  13px slate-600/slate-300; label submenu sidebar
+  membungkus dua baris dengan tooltip nama penuh, bukan
+  elipsis dan bukan melebarkan sidebar.
 - Toolbar daftar satu pola (`Dashboard/Toolbar`): pencarian teks
   ikon di kiri dan otomatis ter-debounce sekitar 400ms tanpa tombol
   Terapkan, Enter menerapkan pencarian yang sama, mengosongkan kata
@@ -612,7 +626,7 @@ Aturan pakai:
 | `Dashboard/Pagination` | Navigasi halaman daftar | `links` dari paginator Laravel; tidak tampil bila halaman tunggal. Pill aktif chip gradien indigo ke cyan teks putih, fokus keyboard eksplisit ring primary. |
 | `Dashboard/EmptyState` | Keadaan kosong satu pola daftar dan kartu | `icon`, `title`, `description`, `action` (satu aksi opsional dari pemanggil), `className`. Ikon dalam lingkaran chip gradien indigo ke cyan; perilaku reset/buat tetap milik halaman. Dipakai `Table.Empty`, `PartTransactionList.EmptyList`, dashboard utama, dan daftar Order Service/Sparepart/Pelanggan/Kendaraan. |
 | `Dashboard/Widget` | Kartu statistik dashboard utama | `title`, `icon`, `subtitle`, `total`, `color`. |
-| `Dashboard/PageHeader` | Panel header halaman modul ringkas beraurora, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, aksi sebagai `children` di kanan; panel header ringkas beraurora bergaris beam gradien, judul solid, dekorasi panel dan aurora shell mati saat cetak), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`, `icon` opsional; chip ikon gradien per tone meredup saat nol, angka di atas nol teks gradien AA di atas kartu solid, nol meredup, subtitle membungkus dua baris dan tidak terpotong agar rincian angka laporan tidak hilang; tile interaktif terangkat 2px, spotlight pointer dengan padanan fokus, mati pada reduced-motion), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; tile antrean dashboard utama memakai bagian bersama `StatTileChip`/`StatTileNumber` dari file ini, kartu keuangan dan `EmptyState` bersama tetap seperti sebelumnya. |
+| `Dashboard/PageHeader` | Panel header halaman modul ringkas beraurora, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, aksi sebagai `children` di kanan; panel header ringkas beraurora bergaris beam gradien, judul solid, dekorasi panel dan aurora shell mati saat cetak), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`, `icon` opsional; chip ikon gradien per tone meredup saat nol, angka di atas nol teks gradien AA di atas kartu solid, nol meredup, subtitle membungkus dua baris dan tidak terpotong agar rincian angka laporan tidak hilang, angka panjang solid dan nol AA, tile tanpa subtitle lebih rapat; tile interaktif terangkat 2px, spotlight pointer dengan padanan fokus, mati pada reduced-motion), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; tile antrean dashboard utama memakai bagian bersama `StatTileChip`/`StatTileNumber` dari file ini, kartu keuangan dan `EmptyState` bersama tetap seperti sebelumnya. |
 | `Dashboard/MechanicReportBreakdown` | Rincian gaji/produktivitas mekanik yang bisa diperiksa | Ekspor `EstimasiLamaBadge` (penanda order lama tanpa snapshot), `TarifSnapshotList` (tarif snapshot berkelompok per menit, entri estimasi tarif kini berlabel), dan `MechanicOrderBreakdown` (baris rincian per order: menit standar x tarif snapshot = upah menit, insentif per jasa beserta persen dan basisnya). Dipakai Laporan Gaji Mekanik dan Produktivitas Mekanik; angka datang dari server, komponen hanya menampilkan. |
 | `Dashboard/Barcode` | Render barcode part | `value` dan opsi jsbarcode. Dipakai halaman Parts. |
 | `Dashboard/Skeleton` | Placeholder loading | Ekspor `Skeleton`, `SkeletonText`, `SkeletonCard`, `SkeletonTable`, `SkeletonProductGrid`, `SkeletonStats`, `SkeletonList`, `SkeletonAvatar`. Belum dipakai halaman mana pun; periksa tampilan terang/gelap sebelum pemakaian pertama. |

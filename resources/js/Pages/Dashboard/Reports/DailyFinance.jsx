@@ -60,21 +60,21 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
     // backend mengirimnya, tidak dikarang dari saldo buku.
     const totalOf = (value) => (value && typeof value === "object" ? value.total : value);
     const financeCards = [
-        ["Pendapatan", summary.pendapatan ?? summary.revenue, "Service siap diambil dan part diserahkan pada hari ini, dibayar atau belum."],
-        ["Total Penerimaan", summary.penerimaan_total, "Tunai + non-tunai diterima hari ini, termasuk DP."],
-        ["Penerimaan Tunai", summary.penerimaan_tunai ?? summary.cash_received, "Porsi tunai diterima per tanggal terima, termasuk DP, neto sesudah kembalian."],
-        ["Penerimaan Non-Tunai", summary.penerimaan_non_tunai ?? summary.non_cash_received, "QRIS, transfer, dan EDC per tanggal terima, termasuk DP."],
-        ["Kembalian", summary.kembalian, "Kembalian cash tercatat terpisah dari penerimaan."],
-        ["Pembayaran Supplier", summary.pembayaran_supplier, "Keluar untuk pembelian part hari ini."],
-        ["Pembayaran Lain", summary.pembayaran_lain, "Keluar pembayaran selain supplier hari ini."],
-        ["Kas Manual Masuk", summary.kas_manual_masuk, "Kas manual masuk hari ini; ikut persamaan neto buku."],
-        ["Kas Manual Keluar", summary.kas_manual_keluar, "Kas manual keluar hari ini; ikut persamaan neto buku."],
-        ["Potongan Pembulatan", summary.pembulatan_manual, "Potongan pembulatan pembayaran, bukan arus kas; tidak menambah penerimaan dan tidak masuk persamaan neto buku."],
-        ["Saldo Laci Fisik per saat ini", summary.saldo_laci_fisik ?? summary.drawer_balance, "Uang tunai di laci saat ini dari jumlah tiap pecahan."],
-        ["Tertunggak per saat ini", totalOf(summary.tertunggak ?? summary.outstanding), "Sisa order siap/selesai dan penjualan part siap diserahkan/selesai."],
-        ["Uang Muka per saat ini", totalOf(summary.uang_muka ?? summary.down_payment), "Pembayaran pekerjaan/barang belum diserahkan, terpisah dari pendapatan."],
-        ["Utang Supplier per saat ini", totalOf(summary.utang_supplier ?? summary.supplier_debt), "Sisa pembelian part diterima yang belum lunas."],
-        ["Penerimaan Lama Tak Terperinci per saat ini", totalOf(summary.penerimaan_lama_tak_terperinci), "Data lama tanpa rincian metode/tanggal; tidak masuk penerimaan hari ini."],
+        ["Pendapatan", summary.pendapatan ?? summary.revenue, "Service siap diambil dan part diserahkan hari ini."],
+        ["Total Penerimaan", summary.penerimaan_total, "Tunai + non-tunai hari ini, termasuk DP."],
+        ["Penerimaan Tunai", summary.penerimaan_tunai ?? summary.cash_received, "Tunai per tanggal terima, neto kembalian."],
+        ["Penerimaan Non-Tunai", summary.penerimaan_non_tunai ?? summary.non_cash_received, "QRIS, transfer, EDC per tanggal terima."],
+        ["Kembalian", summary.kembalian, "Tercatat terpisah dari penerimaan."],
+        ["Pembayaran Supplier", summary.pembayaran_supplier, "Pembelian part hari ini."],
+        ["Pembayaran Lain", summary.pembayaran_lain, "Selain supplier, hari ini."],
+        ["Kas Manual Masuk", summary.kas_manual_masuk, "Hari ini; ikut neto buku."],
+        ["Kas Manual Keluar", summary.kas_manual_keluar, "Hari ini; ikut neto buku."],
+        ["Potongan Pembulatan", summary.pembulatan_manual, "Bukan arus kas; di luar neto buku."],
+        ["Saldo Laci Fisik per saat ini", summary.saldo_laci_fisik ?? summary.drawer_balance, "Tunai di laci saat ini."],
+        ["Tertunggak per saat ini", totalOf(summary.tertunggak ?? summary.outstanding), "Sisa order dan penjualan part siap/selesai."],
+        ["Uang Muka per saat ini", totalOf(summary.uang_muka ?? summary.down_payment), "Belum diserahkan; bukan pendapatan."],
+        ["Utang Supplier per saat ini", totalOf(summary.utang_supplier ?? summary.supplier_debt), "Pembelian diterima belum lunas."],
+        ["Penerimaan Lama Tak Terperinci per saat ini", totalOf(summary.penerimaan_lama_tak_terperinci), "Tanpa rincian metode; di luar hari ini."],
     ].filter(([, value]) => value !== undefined && value !== null);
 
     const [formData, setFormData] = useState({
@@ -120,7 +120,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
             <div className="space-y-4">
                 <PageHeader
                     title="Monitoring Keuangan Harian"
-                    description="Saldo di halaman ini adalah saldo buku (catatan transaksi), bukan saldo laci fisik. Pendapatan service dihitung saat siap diambil dan part saat diserahkan; penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Data lama tanpa rincian metode ditandai tidak terperinci."
+                    description="Saldo buku, bukan saldo laci fisik. Penerimaan per tanggal terima termasuk DP; kembalian terpisah."
                 >
                     <button type="button" onClick={handleExport} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                         <IconDownload size={16} aria-hidden="true" /> Ekspor CSV
@@ -184,7 +184,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                 {financeCards.length > 0 && (
                     <Card className="velora-layered">
                         <CardBody>
-                            <div className="grid gap-x-8 gap-y-5 lg:grid-cols-2">
+                            <div className="grid gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                                 <SummaryGroup
                                     title="Pendapatan dan Penerimaan"
                                     rows={financeCards.slice(0, Math.ceil(financeCards.length / 2)).map(([label, value, hint]) => ({ label, value, hint }))}

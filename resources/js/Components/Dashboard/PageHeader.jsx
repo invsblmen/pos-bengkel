@@ -9,13 +9,13 @@ import { handleSpotlightMove } from "@/Utils/veloraSpotlight";
 // panel tidak membengkak dibanding header tanpa kotak sebelumnya.
 export function PageHeader({ title, description, children }) {
     return (
-        <div className="velora-header-panel flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 sm:px-5">
+        <div className="velora-header-panel flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5 sm:px-5">
             <div className="relative min-w-0">
                 <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                     {title}
                 </h1>
                 {description && (
-                    <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+                    <p title={description} className="mt-0.5 line-clamp-2 max-w-3xl text-[13px] leading-5 text-slate-600 dark:text-slate-300">
                         {description}
                     </p>
                 )}
@@ -56,7 +56,7 @@ export function StatTileChip({ tone = "slate", count = 0, icon: Icon, dimDot = t
     return (
         <span
             aria-hidden="true"
-            className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count > 0 ? "" : "opacity-45 saturate-50"}`}
+            className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count > 0 ? "" : "opacity-60"}`}
         >
             {Icon ? (
                 <Icon size={17} strokeWidth={1.8} />
@@ -68,12 +68,18 @@ export function StatTileChip({ tone = "slate", count = 0, icon: Icon, dimDot = t
 }
 
 export function StatTileNumber({ count = 0, display, truncate = true }) {
+    // Angka uang panjang solid gelap agar tetap terbaca; gradien
+    // hanya angka pendek di atas nol. Nol slate-600/slate-300 (AA).
+    const longValue = String(display).length >= 13;
     return (
         <span
-            className={`mt-2 block ${truncate ? "truncate " : ""}text-2xl font-semibold tracking-tight tabular-nums ${
-                count > 0
-                    ? "velora-gradient-text"
-                    : "text-slate-500 dark:text-slate-400"
+            title={display}
+            className={`mt-2 block ${truncate ? "truncate " : ""}${longValue ? "text-xl" : "text-2xl"} font-semibold tracking-tight tabular-nums ${
+                count === 0
+                    ? "text-slate-600 dark:text-slate-300"
+                    : longValue || count < 0
+                      ? "text-slate-900 dark:text-slate-50"
+                      : "velora-gradient-text"
             }`}
         >
             {display}
@@ -121,7 +127,7 @@ export function StatTile({
             )}
         </>
     );
-    const className = `velora-layered block w-full rounded-xl border bg-white p-4 text-left dark:bg-slate-900 ${
+    const className = `velora-layered block w-full rounded-xl border bg-white ${subtitle ? "p-4" : "p-3.5"} text-left dark:bg-slate-900 ${
         active
             ? "velora-active-pill border-primary-300 ring-1 ring-primary-500/40 dark:border-primary-700"
             : "border-slate-200 dark:border-slate-800"
@@ -159,12 +165,12 @@ export function StatStrip({ items }) {
         items.length >= 6
             ? "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
             : items.length === 5
-              ? "sm:grid-cols-2 xl:grid-cols-5"
+              ? "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
             : items.length === 3
               ? "sm:grid-cols-3"
               : "sm:grid-cols-2 xl:grid-cols-4";
     return (
-        <div className={`grid gap-3 ${columns}`}>
+        <div className={`grid items-start gap-3 ${columns}`}>
             {items.map((item) => (
                 <StatTile key={item.title} {...item} />
             ))}
@@ -189,15 +195,15 @@ export function SummaryRow({ label, hint, value, format = "currency", href, stro
                     {label}
                 </span>
                 {hint && (
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">
+                    <span className="block max-w-md text-xs leading-4 text-slate-500 dark:text-slate-400">
                         {hint}
                     </span>
                 )}
             </span>
             <span
-                className={`flex flex-none items-center gap-1 tabular-nums ${
+                className={`flex max-w-[55%] flex-none items-center gap-1 whitespace-nowrap tabular-nums ${
                     count === 0
-                        ? "text-sm font-medium text-slate-500 dark:text-slate-400"
+                        ? "text-sm font-medium text-slate-600 dark:text-slate-300"
                         : strong
                           ? "text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50"
                           : "text-sm font-medium text-slate-900 dark:text-slate-50"

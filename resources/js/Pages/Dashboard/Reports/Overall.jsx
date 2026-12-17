@@ -168,7 +168,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
             <div className="space-y-6">
                 <PageHeader
                     title="Laporan Keseluruhan"
-                    description="Pendapatan service saat siap diambil dan part saat diserahkan, penerimaan per tanggal terima, diringkas dari semua sumber data."
+                    description="Pendapatan saat siap diambil/diserahkan; penerimaan per tanggal terima."
                 >
                     <button
                         onClick={handleExport}

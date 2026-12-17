@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
-import { IconDownload } from "@tabler/icons-react";
+import { IconCheck, IconClock, IconDownload, IconPackageExport, IconTool, IconUsers, IconX } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
 import {
@@ -35,7 +35,7 @@ export default function MechanicDashboard({ mechanics, summary, filters }) {
 
     const countCell = (value, strong = false) => (
         <td
-            className={`${tableNumericCellClass} ${strong ? "font-semibold text-slate-900 dark:text-slate-50" : ""} ${value === 0 ? "text-slate-400 dark:text-slate-500" : ""}`}
+            className={`${tableNumericCellClass} ${strong ? "font-semibold text-slate-900 dark:text-slate-50" : ""} ${value === 0 ? "text-slate-500 dark:text-slate-400" : ""}`}
         >
             {formatNumber(value)}
         </td>
@@ -48,7 +48,7 @@ export default function MechanicDashboard({ mechanics, summary, filters }) {
             <div className="space-y-4">
                 <PageHeader
                     title="Performa Mekanik"
-                    description="Papan beban kerja: antrean aktif saat ini, selesai dan batal pada periode terpilih. Angka uang ada di Produktivitas dan Gaji Mekanik."
+                    description="Antrean aktif saat ini; selesai dan batal pada periode terpilih."
                 >
                     <a
                         href={route("mechanics.performance.export", filters)}
@@ -106,12 +106,12 @@ export default function MechanicDashboard({ mechanics, summary, filters }) {
 
                 <StatStrip
                     items={[
-                        { title: "Mekanik Aktif", value: summary.active_mechanics, tone: "slate" },
-                        { title: "Menunggu", value: summary.pending_orders, subtitle: "Saat ini", tone: "warning" },
-                        { title: "Dikerjakan", value: summary.in_progress_orders, subtitle: "Saat ini", tone: "primary" },
-                        { title: "Siap Diambil", value: summary.ready_orders, subtitle: "Saat ini", tone: "accent" },
-                        { title: "Selesai", value: summary.completed_orders, subtitle: "Periode terpilih", tone: "success" },
-                        { title: "Batal", value: summary.cancelled_orders, subtitle: "Periode, bukan beban", tone: "danger" },
+                        { title: "Mekanik Aktif", value: summary.active_mechanics, tone: "slate", icon: IconUsers },
+                        { title: "Menunggu", value: summary.pending_orders, subtitle: "Saat ini", tone: "warning", icon: IconClock },
+                        { title: "Dikerjakan", value: summary.in_progress_orders, subtitle: "Saat ini", tone: "primary", icon: IconTool },
+                        { title: "Siap Diambil", value: summary.ready_orders, subtitle: "Saat ini", tone: "accent", icon: IconPackageExport },
+                        { title: "Selesai", value: summary.completed_orders, subtitle: "Periode terpilih", tone: "success", icon: IconCheck },
+                        { title: "Batal", value: summary.cancelled_orders, subtitle: "Periode, bukan beban", tone: "danger", icon: IconX },
                     ]}
                 />
 
@@ -186,7 +186,7 @@ export default function MechanicDashboard({ mechanics, summary, filters }) {
                     </div>
                 </Card>
 
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="max-w-4xl text-[13px] leading-6 text-slate-600 dark:text-slate-300">
                     Menunggu, Dikerjakan, dan Siap Diambil adalah beban saat ini tanpa batas tanggal, jadi order lama yang belum beres tetap terlihat. Selesai dihitung dari waktu selesai pada periode terpilih (bawaan hari ini); batal dari waktu terakhir diubah dan tidak menambah beban aktif. Mekanik nonaktif hanya tampil bila masih punya beban atau riwayat pada periode, dan tidak dihitung pada Mekanik Aktif.
                 </p>
             </div>
