@@ -149,7 +149,7 @@ class FinancialDefinitionsTest extends TestCase
                 ->where('summary.tertunggak.part', 100000)
                 ->where('summary.uang_muka.total', 100000)
                 ->where('summary.utang_supplier.total', 0)
-                ->where('partSales.0.outstanding_amount', 100000)
+                ->where('partSales.data.0.outstanding_amount', 100000)
             );
     }
 
@@ -169,7 +169,7 @@ class FinancialDefinitionsTest extends TestCase
                 ->where('summary.total_profit', 60000)
                 ->where('summary.profit_margin', 40)
                 ->where('summary.orders_count', 1)
-                ->where('sales.data.0.total_profit', 60000)
+                ->where('transactions.data.0.total_profit', 60000)
             );
     }
 

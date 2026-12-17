@@ -184,7 +184,7 @@ class MechanicSupplierVoucherPaket3Test extends TestCase
         PartPurchase::create([
             'purchase_number' => 'PP-P3-1', 'supplier_id' => $supplier->id,
             'purchase_date' => now()->toDateString(), 'status' => 'received',
-            'total_amount' => 500000, 'remaining_amount' => 300000,
+            'total_amount' => 500000, 'grand_total' => 500000, 'remaining_amount' => 300000,
         ]);
         // Pembelian batal tidak masuk utang.
         PartPurchase::create([

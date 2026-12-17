@@ -6,7 +6,7 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 import { formatCurrency } from "@/Utils/format";
 
-export default function OutstandingPaymentsReport({ orders, summary = {} }) {
+export default function OutstandingPaymentsReport({ orders, partSales = { data: [] }, summary = {} }) {
     useRealtimeReportHistoryReload();
     const paidStatusColors = {
         unpaid: "bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
@@ -32,7 +32,7 @@ export default function OutstandingPaymentsReport({ orders, summary = {} }) {
                             Laporan Tertunggak
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Tertunggak adalah sisa tagihan order siap diambil/selesai yang belum lunas. Uang muka yang sudah diterima tercatat terpisah sebagai penerimaan dan mengurangi sisa ini.
+                            Tertunggak adalah sisa tagihan order servis siap diambil/selesai dan penjualan part siap diserahkan/selesai yang belum lunas. Uang muka yang sudah diterima tercatat terpisah dan mengurangi sisa ini.
                         </p>
                     </div>
                 </div>
@@ -45,9 +45,11 @@ export default function OutstandingPaymentsReport({ orders, summary = {} }) {
                                 <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
                                     Total Tertunggak
                                 </p>
-                                <p className="text-2xl font-bold">
-                                    Rp{" "}
+                                <p className="text-2xl font-bold tabular-nums">
                                     {formatCurrency(summary.total_outstanding)}
+                                </p>
+                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                    Order servis {formatCurrency(summary.tertunggak?.service)} · Penjualan part {formatCurrency(summary.tertunggak?.part)}
                                 </p>
                             </div>
                             <IconAlertCircle
@@ -62,10 +64,13 @@ export default function OutstandingPaymentsReport({ orders, summary = {} }) {
                         <CardBody className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                    Jumlah Order Tertunggak
+                                    Jumlah Tagihan Tertunggak
                                 </p>
-                                <p className="text-2xl font-bold">
+                                <p className="text-2xl font-bold tabular-nums">
                                     {summary.count_outstanding}
+                                </p>
+                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                    {summary.tertunggak?.service_count ?? 0} order servis · {summary.tertunggak?.part_count ?? 0} penjualan part
                                 </p>
                             </div>
                             <IconClock
@@ -99,7 +104,7 @@ export default function OutstandingPaymentsReport({ orders, summary = {} }) {
                 {/* Outstanding Payments Table */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>Tagihan mana yang belum lunas?</CardTitle>
+                        <CardTitle>Order servis mana yang belum lunas?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
@@ -166,8 +171,7 @@ export default function OutstandingPaymentsReport({ orders, summary = {} }) {
                                                     <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                                                         {order.vehicle_plate || "-"}
                                                     </td>
-                                                    <td className="py-3 px-4 text-right font-semibold">
-                                                        Rp{" "}
+                                                    <td className="py-3 px-4 text-right font-semibold tabular-nums">
                                                         {formatCurrency(order.outstanding_amount)}
                                                     </td>
                                                     <td className="py-3 px-4 text-center">
@@ -192,7 +196,7 @@ export default function OutstandingPaymentsReport({ orders, summary = {} }) {
                                                 colSpan="7"
                                                 className="py-6 text-center text-slate-500 dark:text-slate-400"
                                             >
-                                                Semua pembayaran sudah terselesaikan. Tidak ada tagihan tertunda.
+                                                Tidak ada order servis tertunggak.
                                             </td>
                                         </tr>
                                     )}
@@ -215,6 +219,88 @@ export default function OutstandingPaymentsReport({ orders, summary = {} }) {
                                         dangerouslySetInnerHTML={{
                                             __html: link.label,
                                         }}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </CardBody>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Penjualan part mana yang belum lunas?</CardTitle>
+                    </CardHeader>
+                    <CardBody>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                    <tr>
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">No. Penjualan</th>
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">Pelanggan</th>
+                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Sisa Tagihan</th>
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">Status Pembayaran</th>
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">Status Penjualan</th>
+                                        <th scope="col" className="text-center py-3 px-4 font-semibold">Umur Tunggakan</th>
+                                        <th scope="col" className="text-left py-3 px-4 font-semibold">Tanggal</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                                    {partSales.data.length > 0 ? (
+                                        partSales.data.map((sale) => {
+                                            const paymentStatus =
+                                                sale.payment_status === "unpaid" || sale.payment_status === "partial"
+                                                    ? sale.payment_status
+                                                    : "unknown";
+                                            return (
+                                                <tr key={sale.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                                    <td className="py-3 px-4 font-medium">
+                                                        <Link
+                                                            href={route("part-sales.show", sale.id)}
+                                                            className="text-primary-600 dark:text-primary-300 hover:underline"
+                                                        >
+                                                            {sale.sale_number}
+                                                        </Link>
+                                                    </td>
+                                                    <td className="py-3 px-4">{sale.customer_name || "-"}</td>
+                                                    <td className="py-3 px-4 text-right font-semibold tabular-nums">
+                                                        {formatCurrency(sale.outstanding_amount)}
+                                                    </td>
+                                                    <td className="py-3 px-4 text-center">
+                                                        <span className={`inline-block rounded-md px-2.5 py-1 text-xs font-medium ${paidStatusColors[paymentStatus]}`}>
+                                                            {paidStatusLabels[paymentStatus]}
+                                                        </span>
+                                                    </td>
+                                                    <td className="py-3 px-4 text-center">{sale.status_label}</td>
+                                                    <td className="py-3 px-4 text-center font-semibold">{sale.days_outstanding} hari</td>
+                                                    <td className="py-3 px-4 text-sm text-slate-500 dark:text-slate-400">
+                                                        {toDisplayDate(sale.created_at)}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    ) : (
+                                        <tr>
+                                            <td colSpan="7" className="py-6 text-center text-slate-500 dark:text-slate-400">
+                                                Tidak ada penjualan part tertunggak.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {partSales.links && partSales.links.length > 3 && (
+                            <div className="flex justify-center mt-6 gap-2">
+                                {partSales.links.map((link, index) => (
+                                    <Link
+                                        key={index}
+                                        href={link.url || "#"}
+                                        className={`inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium ${
+                                            link.active
+                                                ? "bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-900"
+                                                : "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        }`}
+                                        dangerouslySetInnerHTML={{ __html: link.label }}
                                     />
                                 ))}
                             </div>

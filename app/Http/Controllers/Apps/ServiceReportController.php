@@ -117,16 +117,23 @@ class ServiceReportController extends Controller
                 'net_amount' => (int) ($row->net_amount ?? 0),
             ])->values();
 
-        $filteredRows = clone $sourceFilteredRows;
+        // Saldo buku berjalan adalah saldo buku utuh: bersaldo awal
+        // sebelum periode dan tidak mengikuti filter sumber/status.
+        // Filter hanya memilih baris yang ditampilkan.
+        $saldoBukuAwal = $this->saldoBukuAwal($startDate);
+        $rowsWithBalance = DB::query()->fromSub(clone $rowsBaseQuery, 'book_rows')
+            ->selectRaw('event_at, source, source_id, reference, description, flow, amount, status')
+            ->selectRaw("? + SUM(CASE WHEN flow = 'in' THEN amount WHEN flow = 'out' THEN -amount ELSE 0 END) OVER (ORDER BY event_at ASC, reference ASC, source_id ASC) as running_balance", [$saldoBukuAwal]);
+
+        $displayRows = DB::query()->fromSub($rowsWithBalance, 'rows_with_balance');
+        if ($source !== 'all') {
+            $displayRows->where('source', $source);
+        }
         if ($status !== 'all') {
-            $filteredRows->where('status', $status);
+            $displayRows->where('status', $status);
         }
 
-        $rowsWithBalance = DB::query()->fromSub($filteredRows, 'filtered_rows')
-            ->selectRaw('event_at, source, source_id, reference, description, flow, amount, status')
-            ->selectRaw("SUM(CASE WHEN flow = 'in' THEN amount WHEN flow = 'out' THEN -amount ELSE 0 END) OVER (ORDER BY event_at ASC, reference ASC, source_id ASC) as running_balance");
-
-        $paginatedTransactions = DB::query()->fromSub($rowsWithBalance, 'rows_with_balance')
+        $paginatedTransactions = $displayRows
             ->orderByDesc('event_at')->orderByDesc('reference')
             ->paginate($perPage, ['*'], 'page', $currentPage)
             ->withQueryString();
@@ -183,6 +190,8 @@ class ServiceReportController extends Controller
                 'cash_in' => $moneyIn,
                 'cash_out' => $moneyOut,
                 'net_cash_flow' => $moneyIn - $moneyOut,
+                'saldo_buku_awal' => $saldoBukuAwal,
+                'saldo_buku_akhir' => $saldoBukuAwal + $moneyIn - $moneyOut,
                 'transaction_count' => (int) $paginatedTransactions->total(),
                 'definisi' => $this->definisiKeuangan(),
             ],
@@ -190,21 +199,27 @@ class ServiceReportController extends Controller
         ]);
     }
 
+    /** Saldo buku sebelum periode, dari seluruh baris bertanggal. */
+    private function saldoBukuAwal(Carbon $startDate): int
+    {
+        $historyStartDate = Carbon::create(1970, 1, 1, 0, 0, 0, 'Asia/Jakarta');
+        $openingRows = DB::query()
+            ->fromSub($this->buildOverallRowsQuery($historyStartDate, $startDate), 'rows');
+
+        return (int) ($openingRows
+            ->selectRaw("COALESCE(SUM(CASE WHEN flow = 'in' THEN amount WHEN flow = 'out' THEN -amount ELSE 0 END), 0) as balance")
+            ->value('balance') ?? 0);
+    }
+
     public function dailyFinance(Request $request)
     {
         $selectedDate = $this->parseReportDate($request->get('date'), $this->jakartaToday());
         $startDate = $selectedDate->copy()->startOfDay();
         $endExclusive = $startDate->copy()->addDay();
-        $historyStartDate = Carbon::create(1970, 1, 1, 0, 0, 0, 'Asia/Jakarta');
-
         $perPage = max(10, min((int) $request->get('per_page', 50), 100));
         $currentPage = max(1, (int) $request->get('page', 1));
 
-        $openingRows = DB::query()
-            ->fromSub($this->buildOverallRowsQuery($historyStartDate, $startDate), 'rows');
-        $saldoBukuAwal = (int) ((clone $openingRows)
-            ->selectRaw("COALESCE(SUM(CASE WHEN flow = 'in' THEN amount WHEN flow = 'out' THEN -amount ELSE 0 END), 0) as balance")
-            ->value('balance') ?? 0);
+        $saldoBukuAwal = $this->saldoBukuAwal($startDate);
 
         $dailyRowsBase = DB::query()
             ->fromSub($this->buildOverallRowsQuery($startDate, $endExclusive), 'rows');
@@ -390,8 +405,8 @@ class ServiceReportController extends Controller
     }
 
     /**
-     * Pendapatan Servis: grand_total bersih order completed pada tanggal
-     * selesai. Komponen jasa/part adalah nilai jual, bukan biaya modal.
+     * Pendapatan Servis: grand_total bersih order siap diambil/selesai
+     * pada tanggal siap diambil. Komponen jasa/part nilai jual.
      */
     public function revenue(Request $request)
     {
@@ -401,11 +416,11 @@ class ServiceReportController extends Controller
         $endExclusive = $endDate->copy()->addDay();
         $period = $request->get('period', 'daily');
 
-        $finishedAt = $this->serviceFinishedAtExpression('service_orders');
+        $finishedAt = $this->serviceRevenueAtExpression('service_orders');
         $grandTotal = $this->grandTotalExpression('service_orders', 'total');
 
         $baseQuery = ServiceOrder::query()
-            ->where('status', 'completed')
+            ->whereIn('status', $this->serviceRevenueStatuses())
             ->whereRaw("{$finishedAt} >= ?", [$startDate])
             ->whereRaw("{$finishedAt} < ?", [$endExclusive])
             ->selectRaw("{$finishedAt} as event_at, {$grandTotal} as revenue_amount, COALESCE(labor_cost, 0) as labor_cost, COALESCE(material_cost, 0) as material_cost");
@@ -432,7 +447,7 @@ class ServiceReportController extends Controller
         }
 
         $summaryData = ServiceOrder::query()
-            ->where('status', 'completed')
+            ->whereIn('status', $this->serviceRevenueStatuses())
             ->whereRaw("{$finishedAt} >= ?", [$startDate])
             ->whereRaw("{$finishedAt} < ?", [$endExclusive])
             ->selectRaw("COALESCE(SUM({$grandTotal}), 0) as total_revenue")
@@ -461,7 +476,7 @@ class ServiceReportController extends Controller
                 'total_labor_cost' => (int) ($summaryData->total_labor_cost ?? 0),
                 'total_material_cost' => (int) ($summaryData->total_material_cost ?? 0),
                 'average_order_value' => $totalOrders > 0 ? (int) round($totalRevenue / $totalOrders) : 0,
-                'definisi' => 'Pendapatan adalah grand_total bersih order completed pada tanggal selesai; komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal.',
+                'definisi' => 'Pendapatan adalah grand_total bersih order siap diambil/selesai, diakui pada tanggal siap diambil; komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal.',
             ],
         ]);
     }
@@ -571,11 +586,11 @@ class ServiceReportController extends Controller
 
     private function mechanicDefinition(): string
     {
-        return 'Periode tanggal selesai order completed. Gaji pokok dari menit standar dan tarif yang dikunci saat order selesai (standard_minutes_snapshot dan mechanic_rate_snapshot); order lama tanpa snapshot ditandai estimasi_lama dan dihitung dari master saat ini. Insentif dari detail order. Order lama tanpa mekanik tampil sebagai Tanpa Mekanik agar tidak hilang dari laporan.';
+        return 'Periode tanggal siap diambil order siap diambil/selesai. Gaji pokok dari menit standar dan tarif yang dikunci saat order siap diambil (standard_minutes_snapshot dan mechanic_rate_snapshot); order lama tanpa snapshot ditandai estimasi_lama dan dihitung dari master saat ini. Insentif dari detail order. Order lama tanpa mekanik tampil sebagai Tanpa Mekanik agar tidak hilang dari laporan.';
     }
 
     /**
-     * Agregat mekanik per tanggal selesai. Snapshot menit/tarif per order
+     * Agregat mekanik per tanggal siap diambil. Snapshot per order
      * dipakai bila ada; order tanpa snapshot adalah estimasi lama dari
      * master (est_time_minutes layanan dan hourly_rate mekanik kini).
      */
@@ -583,11 +598,11 @@ class ServiceReportController extends Controller
     {
         $hasSnapshot = Schema::hasColumn('service_orders', 'standard_minutes_snapshot')
             && Schema::hasColumn('service_orders', 'mechanic_rate_snapshot');
-        $finishedAt = $this->serviceFinishedAtExpression('service_orders');
+        $finishedAt = $this->serviceRevenueAtExpression('service_orders');
 
         $orders = DB::table('service_orders')
             ->whereNull('deleted_at')
-            ->where('status', 'completed')
+            ->whereIn('status', $this->serviceRevenueStatuses())
             ->whereRaw("{$finishedAt} >= ?", [$startDate])
             ->whereRaw("{$finishedAt} < ?", [$endExclusive])
             ->select([
@@ -603,10 +618,10 @@ class ServiceReportController extends Controller
             ->join('service_orders as so', 'sod.service_order_id', '=', 'so.id')
             ->leftJoin('services as s', 'sod.service_id', '=', 's.id')
             ->whereNull('so.deleted_at')
-            ->where('so.status', 'completed')
+            ->whereIn('so.status', $this->serviceRevenueStatuses())
             ->whereNotNull('sod.service_id')
-            ->whereRaw($this->serviceFinishedAtExpression('so') . ' >= ?', [$startDate])
-            ->whereRaw($this->serviceFinishedAtExpression('so') . ' < ?', [$endExclusive])
+            ->whereRaw($this->serviceRevenueAtExpression('so') . ' >= ?', [$startDate])
+            ->whereRaw($this->serviceRevenueAtExpression('so') . ' < ?', [$endExclusive])
             ->groupBy('sod.service_order_id')
             ->selectRaw('sod.service_order_id')
             ->selectRaw('COUNT(*) as service_count')
@@ -849,20 +864,23 @@ class ServiceReportController extends Controller
             ->select('part_sales.*')
             ->selectRaw("{$partRemaining} as outstanding_amount")
             ->orderByDesc('created_at')
-            ->limit(50)
-            ->get()
-            ->map(fn ($sale) => [
-                'id' => $sale->id,
-                'source' => 'part_sale',
-                'sale_number' => $sale->sale_number,
-                'customer_name' => $sale->customer?->name,
-                'grand_total' => $sale->grand_total,
-                'paid_amount' => (int) ($sale->paid_amount ?? 0),
-                'outstanding_amount' => (int) $sale->outstanding_amount,
-                'status' => $sale->status,
-                'status_label' => $this->formatReportStatus($sale->status),
-                'created_at' => $sale->created_at,
-            ])->values();
+            ->paginate(20, ['*'], 'part_page')
+            ->withQueryString();
+        $partSales->getCollection()->transform(fn ($sale) => [
+            'id' => $sale->id,
+            'source' => 'part_sale',
+            'sale_number' => $sale->sale_number,
+            'customer_name' => $sale->customer?->name,
+            'grand_total' => $sale->grand_total,
+            'paid_amount' => (int) ($sale->paid_amount ?? 0),
+            'remaining_amount' => (int) $sale->outstanding_amount,
+            'outstanding_amount' => (int) $sale->outstanding_amount,
+            'payment_status' => ((int) ($sale->paid_amount ?? 0) > 0) ? 'partial' : 'unpaid',
+            'status' => $sale->status,
+            'status_label' => $this->formatReportStatus($sale->status),
+            'days_outstanding' => max(0, (int) floor(Carbon::parse($sale->created_at)->diffInDays(now('Asia/Jakarta'), false))),
+            'created_at' => $sale->created_at,
+        ]);
 
         $tertunggak = $this->tertunggakSummary();
 
@@ -898,9 +916,9 @@ class ServiceReportController extends Controller
             $file = fopen('php://output', 'w');
 
             if ($type === 'revenue') {
-                fputcsv($file, ['Tanggal Selesai', 'Jumlah Pesanan', 'Pendapatan (Grand Total)', 'Nilai Jual Jasa', 'Nilai Jual Part']);
-                $finishedAt = $this->serviceFinishedAtExpression('service_orders');
-                $data = ServiceOrder::where('status', 'completed')
+                fputcsv($file, ['Tanggal Siap Diambil', 'Jumlah Pesanan', 'Pendapatan (Grand Total)', 'Nilai Jual Jasa', 'Nilai Jual Part']);
+                $finishedAt = $this->serviceRevenueAtExpression('service_orders');
+                $data = ServiceOrder::whereIn('status', $this->serviceRevenueStatuses())
                     ->whereRaw("{$finishedAt} >= ?", [$startDate])
                     ->whereRaw("{$finishedAt} < ?", [$endExclusive])
                     ->selectRaw("DATE({$finishedAt}) as date, COUNT(*) as count, "
@@ -941,19 +959,23 @@ class ServiceReportController extends Controller
                 }
                 $status = (string) $request->get('status', 'all');
 
-                $filteredRows = DB::query()->fromSub($this->buildOverallRowsQuery($startDate, $endExclusive), 'rows');
+                // Sama dengan layar: saldo buku utuh bersaldo awal,
+                // filter hanya memilih baris yang diekspor.
+                $saldoBukuAwal = $this->saldoBukuAwal($startDate);
+                $bookRows = DB::query()->fromSub($this->buildOverallRowsQuery($startDate, $endExclusive), 'rows');
+                $rowsWithBalance = DB::query()->fromSub($bookRows, 'book_rows')
+                    ->selectRaw('event_at, source, reference, description, flow, amount, status')
+                    ->selectRaw("? + SUM(CASE WHEN flow = 'in' THEN amount WHEN flow = 'out' THEN -amount ELSE 0 END) OVER (ORDER BY event_at ASC, reference ASC, source_id ASC) as running_balance", [$saldoBukuAwal]);
+
+                $finalRows = DB::query()->fromSub($rowsWithBalance, 'final_rows');
                 if ($source !== 'all') {
-                    $filteredRows->where('rows.source', $source);
+                    $finalRows->where('source', $source);
                 }
                 if ($status !== 'all') {
-                    $filteredRows->where('rows.status', $status);
+                    $finalRows->where('status', $status);
                 }
 
-                $rowsWithBalance = DB::query()->fromSub($filteredRows, 'filtered')
-                    ->selectRaw('event_at, source, reference, description, flow, amount, status')
-                    ->selectRaw("SUM(CASE WHEN flow = 'in' THEN amount WHEN flow = 'out' THEN -amount ELSE 0 END) OVER (ORDER BY event_at ASC, reference ASC, source_id ASC) as running_balance");
-
-                $rows = DB::query()->fromSub($rowsWithBalance, 'final_rows')
+                $rows = $finalRows
                     ->orderByDesc('event_at')->orderByDesc('reference')->cursor();
 
                 fputcsv($file, ['Tanggal', 'Sumber', 'Referensi', 'Keterangan', 'Arus', 'Nominal', 'Status', 'Status Label', 'Saldo Buku Penerimaan']);

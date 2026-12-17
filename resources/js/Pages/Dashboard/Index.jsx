@@ -349,7 +349,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
             rows: [
                 {
                     label: "Pendapatan Hari Ini",
-                    hint: "Service selesai + part diserahkan, bukan uang diterima",
+                    hint: "Service siap diambil + part diserahkan, bukan uang diterima",
                     value: workshop.todayRevenue,
                     strong: true,
                     href:

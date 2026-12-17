@@ -13,11 +13,15 @@ import { useRealtimeReportHistoryReload } from '@/Hooks/useRealtimeReportHistory
 import { formatCurrency, formatNumber } from '@/Utils/format';
 import { toDisplayDateShort } from '@/Utils/datetime';
 
-export default function PartSalesProfit({ sales, summary = {}, topParts = [], filters = {}, period = {} }) {
+export default function PartSalesProfit({ transactions = { data: [] }, summary = {}, topParts = [], filters = {}, period = {} }) {
     useRealtimeReportHistoryReload();
     const filterTimer = useRef(null);
     const [supplierPerformance, setSupplierPerformance] = useState([]);
     const [supplierLoading, setSupplierLoading] = useState(true);
+    const [supplierError, setSupplierError] = useState(null);
+    const profitClass = (value) => Number(value) < 0
+        ? 'text-danger-700 dark:text-danger-300'
+        : 'text-success-700 dark:text-success-300';
     const [formFilters, setFormFilters] = useState({
         start_date: filters.start_date || '',
         end_date: filters.end_date || '',
@@ -27,11 +31,13 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
     useEffect(() => {
         let cancelled = false;
         setSupplierLoading(true);
+        setSupplierError(null);
 
         axios.get(route('reports.part-sales-profit.by-supplier'), {
             params: {
                 start_date: filters.start_date || '',
                 end_date: filters.end_date || '',
+                invoice: filters.invoice || '',
             },
         })
             .then(({ data }) => {
@@ -42,6 +48,7 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
             .catch(() => {
                 if (!cancelled) {
                     setSupplierPerformance([]);
+                    setSupplierError('Laba per supplier gagal dimuat. Periksa koneksi lalu muat ulang halaman.');
                 }
             })
             .finally(() => {
@@ -53,7 +60,7 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
         return () => {
             cancelled = true;
         };
-    }, [filters.start_date, filters.end_date]);
+    }, [filters.start_date, filters.end_date, filters.invoice]);
 
     const visitFilters = (next) => {
         router.get(route('reports.part-sales-profit.index'), next, {
@@ -101,7 +108,7 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                             Laba Sparepart
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Laba adalah pendapatan penjualan sparepart yang sudah diserahkan dikurangi modal FIFO yang terpakai. Uang muka dan sisa tagihan tidak dihitung sebagai laba.
+                            Laba adalah pendapatan part penjualan langsung yang sudah diserahkan dan part order servis yang siap diambil, dikurangi modal FIFO neto retur. Belum lunas tetap diakui sebagai pendapatan; uang muka bukan laba.
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -147,14 +154,14 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                             </div>
                             <div>
                                 <label htmlFor="profit-invoice" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                                    Nomor penjualan
+                                    Nomor penjualan / order
                                 </label>
                                 <input
                                     id="profit-invoice"
                                     type="text"
                                     value={formFilters.invoice}
                                     onChange={(e) => handleFilterChange('invoice', e.target.value)}
-                                    placeholder="Cari nomor penjualan"
+                                    placeholder="Cari nomor penjualan atau order"
                                     className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
@@ -179,7 +186,7 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Laba (FIFO)</span>
                             <IconTrendingUp size={24} className="text-success-700 dark:text-success-300" />
                         </div>
-                        <div className="text-2xl font-bold tabular-nums text-success-700 dark:text-success-300">{formatCurrency(summary.laba ?? summary.total_profit)}</div>
+                        <div className={`text-2xl font-bold tabular-nums ${profitClass(summary.laba ?? summary.total_profit)}`}>{formatCurrency(summary.laba ?? summary.total_profit)}</div>
                         <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">Margin: {summary.profit_margin}%</div>
                         {summary.modal_belum_tercatat_detail_count > 0 && (
                             <div className="mt-1 text-xs text-warning-700 dark:text-warning-300">
@@ -190,7 +197,7 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
 
                     <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Pendapatan Penjualan Sparepart</span>
+                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Pendapatan Part (modal tercatat)</span>
                             <IconChartBar size={24} className="text-primary-600 dark:text-primary-300" />
                         </div>
                         <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
@@ -208,7 +215,7 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                             {formatNumber(summary.orders_count)}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            Rata-rata laba: {formatCurrency(summary.average_profit_per_order)}
+                            Rata-rata laba {formatCurrency(summary.average_profit_per_order)} per {formatNumber(summary.profit_orders_count)} transaksi modal tercatat
                         </div>
                     </div>
 
@@ -220,9 +227,24 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                         <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatNumber(summary.items_sold)}
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Total sparepart</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Qty neto retur, {formatNumber(summary.items_cost_known)} di antaranya modal tercatat</div>
                     </div>
                 </div>
+
+
+            {summary.by_source && (
+                <div className="mb-6 grid gap-4 md:grid-cols-2">
+                    {Object.values(summary.by_source).map((source) => (
+                        <div key={source.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <div className="text-sm font-medium text-slate-600 dark:text-slate-400">Laba {source.label}</div>
+                            <div className={`mt-1 text-xl font-bold tabular-nums ${profitClass(source.total_profit)}`}>{formatCurrency(source.total_profit)}</div>
+                            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                Pendapatan {formatCurrency(source.total_revenue)} · Modal {formatCurrency(source.total_cost)} · {formatNumber(source.transactions_count)} transaksi · {formatNumber(source.items_sold)} item neto
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
 
             {/* Top Performing Parts */}
             {topParts && topParts.length > 0 && (
@@ -245,12 +267,12 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                                         <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
                                             <td className="px-4 py-3">
                                                 <div className="font-medium text-slate-900 dark:text-slate-50">{part.part_name}</div>
-                                                <div className="text-xs text-slate-500 dark:text-slate-400">{part.part_number}</div>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400">{part.part_number} · langsung {formatNumber(part.quantity_by_source?.part_sale)} · order servis {formatNumber(part.quantity_by_source?.service_order)}</div>
                                             </td>
                                             <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300">
                                                 {formatNumber(part.total_quantity)}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold text-success-700 dark:text-success-300">
+                                            <td className={`px-4 py-3 text-right font-semibold ${profitClass(part.total_profit)}`}>
                                                 {formatCurrency(part.total_profit)}
                                             </td>
                                             <td className="px-4 py-3 text-right text-primary-600 dark:text-primary-300 font-medium">
@@ -271,27 +293,33 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Nomor penjualan</th>
+                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Nomor transaksi</th>
                                     <th scope="col" className="px-4 py-3 text-left font-semibold">Tanggal</th>
                                     <th scope="col" className="px-4 py-3 text-left font-semibold">Kasir</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Modal</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan Penjualan</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan Part</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Laba</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Margin</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {sales.data && sales.data.length > 0 ? (
-                                    sales.data.map((sale) => (
+                                {transactions.data && transactions.data.length > 0 ? (
+                                    transactions.data.map((sale) => (
                                         <tr key={sale.id} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                             <td className="px-4 py-3">
-                                                <span className="font-medium text-primary-600 dark:text-primary-300">{sale.invoice}</span>
+                                                <span className="font-medium text-primary-600 dark:text-primary-300">{sale.reference}</span>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400">{sale.source_label}</div>
+                                                {sale.modal_belum_tercatat && (
+                                                    <span className="mt-1 inline-block rounded-md border border-warning-200 bg-warning-100 px-2 py-0.5 text-xs font-medium text-warning-700 dark:border-warning-900/50 dark:bg-warning-950/40 dark:text-warning-300">
+                                                        {sale.unknown_cost_detail_count} detail modal belum tercatat, dikecualikan
+                                                    </span>
+                                                )}
                                             </td>
                                             <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
-                                                {toDisplayDateShort(sale.created_at)}
+                                                {toDisplayDateShort(sale.event_at)}
                                             </td>
                                             <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
-                                                {sale.user?.name || '-'}
+                                                {sale.user_name || '-'}
                                             </td>
                                             <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
                                                 {formatCurrency(sale.total_cost)}
@@ -299,7 +327,7 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                                             <td className="px-4 py-3 text-right font-medium text-slate-900 dark:text-slate-50">
                                                 {formatCurrency(sale.total_revenue)}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold text-success-700 dark:text-success-300">
+                                            <td className={`px-4 py-3 text-right font-semibold ${profitClass(sale.total_profit)}`}>
                                                 {formatCurrency(sale.total_profit)}
                                             </td>
                                             <td className="px-4 py-3 text-right">
@@ -318,7 +346,7 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                                 ) : (
                                     <tr>
                                         <td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
-                                            Tidak ada penjualan selesai pada periode {period.label || 'Semua tanggal'}{formFilters.invoice ? ` dengan nomor ${formFilters.invoice}` : ''}.
+                                            Tidak ada transaksi part pada periode {period.label || 'Semua tanggal'}{formFilters.invoice ? ` dengan nomor ${formFilters.invoice}` : ''}.
                                         </td>
                                     </tr>
                                 )}
@@ -327,9 +355,9 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                     </div>
 
                     {/* Pagination */}
-                    {sales.links && sales.links.length > 3 && (
+                    {transactions.links && transactions.links.length > 3 && (
                         <div className="flex justify-center gap-1 mt-6">
-                            {sales.links.map((link, index) => (
+                            {transactions.links.map((link, index) => (
                                 <button
                                     key={index}
                                     onClick={() => link.url && router.get(link.url)}
@@ -370,11 +398,11 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                             <thead>
                                 <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                     <th scope="col" className="px-4 py-3 text-left font-semibold">Supplier</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan Penjualan</th>
+                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan Part</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Total Modal</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Total Laba</th>
                                     <th scope="col" className="px-4 py-3 text-right font-semibold">Margin %</th>
-                                    <th scope="col" className="px-4 py-3 text-center font-semibold">Jumlah Penjualan</th>
+                                    <th scope="col" className="px-4 py-3 text-center font-semibold">Jumlah Transaksi</th>
                                     <th scope="col" className="px-4 py-3 text-center font-semibold">Item Terjual</th>
                                 </tr>
                             </thead>
@@ -385,9 +413,15 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                                             Memuat laba per supplier...
                                         </td>
                                     </tr>
+                                ) : supplierError ? (
+                                    <tr>
+                                        <td colSpan="7" className="px-4 py-8 text-center text-danger-700 dark:text-danger-300" role="alert">
+                                            {supplierError}
+                                        </td>
+                                    </tr>
                                 ) : supplierPerformance.length > 0 ? (
                                     supplierPerformance.map((supplier) => (
-                                        <tr key={supplier.supplier_id} className="border-b border-slate-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
+                                        <tr key={supplier.supplier_id ?? supplier.supplier_name} className="border-b border-slate-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
                                             <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
                                                 {supplier.supplier_name}
                                             </td>
@@ -397,7 +431,7 @@ export default function PartSalesProfit({ sales, summary = {}, topParts = [], fi
                                             <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
                                                 {formatCurrency(supplier.total_cost)}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold text-success-700 dark:text-success-300">
+                                            <td className={`px-4 py-3 text-right font-semibold ${profitClass(supplier.total_profit)}`}>
                                                 {formatCurrency(supplier.total_profit)}
                                             </td>
                                             <td className="px-4 py-3 text-right text-primary-600 dark:text-primary-300 font-medium">

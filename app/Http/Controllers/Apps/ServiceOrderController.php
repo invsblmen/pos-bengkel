@@ -1043,10 +1043,11 @@ class ServiceOrderController extends Controller
                 'mechanic_id' => 'Mekanik wajib dipilih sebelum order mulai dikerjakan.',
             ]);
         }
-        if ($oldStatus === 'completed' && $request->status === 'completed'
+        if (in_array($oldStatus, ['ready_to_pickup', 'completed'], true)
+            && in_array($request->status, ['ready_to_pickup', 'completed'], true)
             && $effectiveMechanicId !== $oldMechanicId) {
             throw ValidationException::withMessages([
-                'mechanic_id' => 'Mekanik order yang sudah selesai tidak bisa diganti karena komisi dan gaji sudah dikunci. Buka ulang order menjadi Dikerjakan dulu bila memang perlu koreksi.',
+                'mechanic_id' => 'Mekanik order yang sudah siap diambil tidak bisa diganti karena komisi dan gaji sudah dikunci. Buka ulang order menjadi Dikerjakan dulu bila memang perlu koreksi.',
             ]);
         }
         $this->assertMechanicSelectable($effectiveMechanicId, $oldMechanicId);
@@ -1080,10 +1081,14 @@ class ServiceOrderController extends Controller
 
         $order->status = $request->status;
         $order->applyWorkStatusTimestamps($oldStatus, $request->status);
-        if ($oldStatus !== 'completed' && $request->status === 'completed') {
+        // Gaji diakui dan dikunci saat siap diambil; order yang langsung
+        // selesai tanpa siap diambil tetap terkunci di momen selesai.
+        if (in_array($request->status, ['ready_to_pickup', 'completed'], true)
+            && ! in_array($oldStatus, ['ready_to_pickup', 'completed'], true)) {
             $order->applyPayrollSnapshot();
         }
-        if ($oldStatus === 'completed' && $request->status === 'in_progress') {
+        if ($request->status === 'in_progress'
+            && in_array($oldStatus, ['ready_to_pickup', 'completed'], true)) {
             $order->clearPayrollSnapshot();
         }
 

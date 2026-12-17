@@ -50,7 +50,7 @@ class PartSalesProfitBySupplierTest extends TestCase
                     'items_sold',
                     'profit_margin',
                 ]],
-                'filters' => ['start_date', 'end_date'],
+                'filters' => ['start_date', 'end_date', 'invoice'],
             ])
             ->assertJsonPath('supplier_performance.0.supplier_id', $supplier->id)
             ->assertJsonPath('supplier_performance.0.supplier_name', 'Supplier A')

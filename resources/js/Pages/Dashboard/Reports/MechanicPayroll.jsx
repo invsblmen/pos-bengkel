@@ -40,7 +40,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">Laporan Gaji Mekanik</h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Gaji dari snapshot tarif dan insentif saat order selesai, bukan tarif yang berubah belakangan. Data lama tanpa snapshot memakai tarif saat ini dan harus dibaca sebagai estimasi.
+                            Gaji diakui saat order siap diambil, dari snapshot tarif dan insentif yang dikunci saat itu, bukan tarif yang berubah belakangan. Data lama tanpa snapshot memakai tarif saat ini dan harus dibaca sebagai estimasi.
                         </p>
                     </div>
                     <button

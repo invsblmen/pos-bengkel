@@ -11,9 +11,10 @@ use Illuminate\Support\Facades\Schema;
  * 2026-12-14). Satu tempat agar kartu, ringkasan, dan baris transaksi
  * tidak memakai definisi berbeda-beda.
  *
- * - Pendapatan: grand_total bersih pekerjaan selesai (service completed
- *   pada tanggal selesai) dan part diserahkan (PartSale completed),
- *   dibayar atau belum. Data lama grand_total 0 memakai total/subtotal.
+ * - Pendapatan: grand_total bersih service siap diambil/selesai (diakui
+ *   saat siap diambil, keputusan pemilik 2026-12-17) dan part diserahkan
+ *   (PartSale completed), dibayar atau belum. grand_total 0 sah (diskon
+ *   100%); fallback ke total/subtotal hanya bila grand_total NULL.
  * - Penerimaan: uang benar diterima per payment_records.paid_at dan
  *   metode; DP termasuk, kembalian dicatat terpisah. paid_amount lama
  *   tanpa payment_records adalah penerimaan lama tak terperinci: tidak
@@ -41,10 +42,16 @@ trait FinancialReportDefinitions
             : $fallback->copy()->startOfDay();
     }
 
-    /** grand_total bersih; data lama 0/null jatuh ke kolom total lama. */
+    /** grand_total bersih; 0 sah, fallback hanya bila NULL. */
     private function grandTotalExpression(string $table, string $fallbackColumn): string
     {
-        return "COALESCE(NULLIF({$table}.grand_total, 0), {$table}.{$fallbackColumn}, 0)";
+        return "COALESCE({$table}.grand_total, {$table}.{$fallbackColumn}, 0)";
+    }
+
+    /** Status service yang pendapatannya sudah diakui (siap diambil). */
+    private function serviceRevenueStatuses(): array
+    {
+        return ['ready_to_pickup', 'completed'];
     }
 
     private function remainingExpression(string $table, string $fallbackColumn): string
@@ -55,9 +62,14 @@ trait FinancialReportDefinitions
         return "CASE WHEN ({$remaining}) > 0 THEN ({$remaining}) ELSE 0 END";
     }
 
-    private function serviceFinishedAtExpression(string $table = 'service_orders'): string
+    /**
+     * Tanggal pengakuan pendapatan/gaji service: siap diambil. Data lama
+     * completed tanpa ready_to_pickup_at memakai actual_finish_at, lalu
+     * updated_at, sebagai cadangan terdokumentasi.
+     */
+    private function serviceRevenueAtExpression(string $table = 'service_orders'): string
     {
-        return "COALESCE({$table}.actual_finish_at, {$table}.updated_at)";
+        return "COALESCE({$table}.ready_to_pickup_at, {$table}.actual_finish_at, {$table}.updated_at)";
     }
 
     private function partSaleDeliveredAtExpression(string $table = 'part_sales'): string
@@ -75,8 +87,9 @@ trait FinancialReportDefinitions
     }
 
     /**
-     * Pendapatan periode [start, endExclusive): service completed pada
-     * tanggal selesai + part completed (diserahkan) pada sale_date.
+     * Pendapatan periode [start, endExclusive): service siap
+     * diambil/selesai pada tanggal siap diambil + part completed
+     * (diserahkan) pada delivered_at.
      *
      * @return array{service:int, part:int, total:int}
      */
@@ -84,9 +97,9 @@ trait FinancialReportDefinitions
     {
         $service = (int) DB::table('service_orders')
             ->whereNull('deleted_at')
-            ->where('status', 'completed')
-            ->whereRaw($this->serviceFinishedAtExpression() . ' >= ?', [$start])
-            ->whereRaw($this->serviceFinishedAtExpression() . ' < ?', [$endExclusive])
+            ->whereIn('status', $this->serviceRevenueStatuses())
+            ->whereRaw($this->serviceRevenueAtExpression() . ' >= ?', [$start])
+            ->whereRaw($this->serviceRevenueAtExpression() . ' < ?', [$endExclusive])
             ->sum(DB::raw($this->grandTotalExpression('service_orders', 'total')));
 
         $part = (int) DB::table('part_sales')
@@ -226,8 +239,9 @@ trait FinancialReportDefinitions
     }
 
     /**
-     * Uang muka: paid_amount pekerjaan/barang yang belum diserahkan
-     * (service pending/dikerjakan; part confirmed/menunggu stok).
+     * Uang muka: paid_amount pekerjaan/barang yang belum diserahkan,
+     * termasuk DP yang sudah siap diambil/diserahkan tetapi belum
+     * diambil pelanggan.
      *
      * @return array{total:int, count:int, service:int, part:int}
      */
@@ -235,12 +249,12 @@ trait FinancialReportDefinitions
     {
         $service = DB::table('service_orders')
             ->whereNull('deleted_at')
-            ->whereIn('status', ['pending', 'in_progress'])
+            ->whereIn('status', ['pending', 'in_progress', 'ready_to_pickup'])
             ->where('paid_amount', '>', 0)
             ->selectRaw('COALESCE(SUM(paid_amount), 0) as total, COUNT(*) as cnt')
             ->first();
         $part = DB::table('part_sales')
-            ->whereIn('status', ['confirmed', 'waiting_stock'])
+            ->whereIn('status', ['confirmed', 'waiting_stock', 'ready_to_notify', 'waiting_pickup'])
             ->where('paid_amount', '>', 0)
             ->selectRaw('COALESCE(SUM(paid_amount), 0) as total, COUNT(*) as cnt')
             ->first();
@@ -288,14 +302,14 @@ trait FinancialReportDefinitions
     private function definisiKeuangan(): array
     {
         return [
-            'pendapatan' => 'Grand total bersih service selesai dan part diserahkan pada periode itu, dibayar atau belum.',
+            'pendapatan' => 'Grand total bersih service siap diambil/selesai (diakui saat siap diambil) dan part diserahkan pada periode itu, dibayar atau belum.',
             'penerimaan_tunai' => 'Porsi tunai payment_records direction in per paid_at (Asia/Jakarta), neto sesudah kembalian; kembalian dicatat terpisah.',
             'penerimaan_non_tunai' => 'Porsi non-tunai payment_records direction in per paid_at, termasuk DP.',
             'penerimaan_lama_tak_terperinci' => 'paid_amount lama tanpa payment_records; tanggal dan metode tidak diketahui, tidak masuk penerimaan periode.',
             'saldo_laci_fisik' => 'Nilai lembar pecahan sebenarnya di laci saat ini.',
             'saldo_buku_penerimaan' => 'Saldo berjalan buku dari baris penerimaan, pembayaran, dan kas manual bertanggal; bukan isi laci fisik.',
             'tertunggak' => 'Sisa service siap diambil/selesai dan penjualan part siap diserahkan/selesai yang belum lunas.',
-            'uang_muka' => 'Pembayaran untuk pekerjaan/barang yang belum diserahkan.',
+            'uang_muka' => 'Pembayaran untuk pekerjaan/barang yang belum diserahkan, termasuk DP siap diambil yang belum diambil pelanggan.',
             'utang_supplier' => 'Sisa pembelian part yang sudah diterima dan belum lunas.',
         ];
     }

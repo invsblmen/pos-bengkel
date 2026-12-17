@@ -70,7 +70,7 @@ class DashboardQueueTest extends TestCase
         ]);
         $this->insertServiceOrder('SO-LEGACY-TODAY', 'completed', [
             'actual_finish_at' => null,
-            'grand_total' => 0,
+            'grand_total' => 70000,
             'labor_cost' => 50000,
             'material_cost' => 20000,
             'total' => 70000,

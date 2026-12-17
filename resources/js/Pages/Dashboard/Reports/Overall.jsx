@@ -254,7 +254,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
             <div className="space-y-6">
                 <PageHeader
                     title="Laporan Keseluruhan"
-                    description="Pendapatan saat selesai/diserahkan dan penerimaan per tanggal terima, diringkas dari semua sumber data."
+                    description="Pendapatan service saat siap diambil dan part saat diserahkan, penerimaan per tanggal terima, diringkas dari semua sumber data."
                 >
                     <button
                         onClick={handleExport}
@@ -503,6 +503,12 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                 { label: "Uang Keluar (Buku)", value: summary.cash_out ?? 0 },
                                 { label: "Neto Buku Periode Ini", value: summary.net_cash_flow ?? 0 },
                                 {
+                                    label: "Saldo Buku Awal Periode",
+                                    value: summary.saldo_buku_awal ?? 0,
+                                    hint: "Saldo buku sebelum periode, tidak mengikuti saringan sumber/status.",
+                                },
+                                { label: "Saldo Buku Akhir Periode", value: summary.saldo_buku_akhir ?? 0 },
+                                {
                                     label: "Penerimaan Lama Tak Terperinci",
                                     value: totalOf(summary.penerimaan_lama_tak_terperinci),
                                     hint: "Data lama tanpa rincian metode/tanggal; tidak masuk penerimaan periode.",
@@ -525,7 +531,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                 {
                                     label: "Uang Muka",
                                     value: totalOf(summary.uang_muka ?? summary.down_payment),
-                                    hint: "Pembayaran pekerjaan/barang belum diserahkan, terpisah dari pendapatan.",
+                                    hint: "Pembayaran pekerjaan/barang belum diserahkan termasuk DP siap diambil, terpisah dari pendapatan.",
                                 },
                                 {
                                     label: "Utang Supplier",
@@ -538,7 +544,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                 </div>
 
                 <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
-                    Pendapatan dihitung saat transaksi selesai/diserahkan, bukan saat uang diterima. Penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Saldo berjalan adalah saldo buku, bukan saldo laci fisik. Data lama tanpa rincian metode ditandai tidak terperinci.
+                    Pendapatan service dihitung saat siap diambil dan part saat diserahkan, bukan saat uang diterima. Saldo buku berjalan bersaldo awal dan tidak mengikuti saringan sumber/status. Penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Saldo berjalan adalah saldo buku, bukan saldo laci fisik. Data lama tanpa rincian metode ditandai tidak terperinci.
                 </p>
 
                 <Card>

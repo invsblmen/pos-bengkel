@@ -61,7 +61,7 @@ export default function ServiceRevenueReport({
                             Laporan Pendapatan Servis
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Pendapatan servis dihitung saat order selesai, bukan saat uang diterima. Uang muka dan tertunggak dicatat terpisah dan tidak mengubah pendapatan. Komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal dan bukan laba FIFO.
+                            Pendapatan servis dihitung saat order siap diambil, bukan saat uang diterima atau motor diambil. Uang muka dan tertunggak dicatat terpisah dan tidak mengubah pendapatan. Komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal dan bukan laba FIFO.
                         </p>
                     </div>
                     <button
@@ -198,7 +198,7 @@ export default function ServiceRevenueReport({
                 <Card>
                     <CardHeader>
                         <CardTitle>
-                            Pendapatan selesai apa per {periodLabels[formData.period].toLowerCase()}?
+                            Pendapatan siap diambil apa per {periodLabels[formData.period].toLowerCase()}?
                         </CardTitle>
                     </CardHeader>
                     <CardBody>

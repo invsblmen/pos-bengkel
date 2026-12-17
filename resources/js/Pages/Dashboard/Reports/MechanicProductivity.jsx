@@ -49,7 +49,7 @@ export default function MechanicProductivityReport({
                             Laporan Produktivitas Mekanik
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Pendapatan per mekanik dari order selesai. Gaji memakai snapshot tarif/insentif saat order selesai; data lama tanpa snapshot memakai tarif saat ini dan berlabel estimasi.
+                            Pendapatan per mekanik dari order siap diambil/selesai. Gaji memakai snapshot tarif/insentif yang dikunci saat siap diambil; data lama tanpa snapshot memakai tarif saat ini dan berlabel estimasi.
                         </p>
                     </div>
                     <button

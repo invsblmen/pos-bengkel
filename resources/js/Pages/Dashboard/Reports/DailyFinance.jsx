@@ -56,7 +56,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
     // backend mengirimnya, tidak dikarang dari saldo buku.
     const totalOf = (value) => (value && typeof value === "object" ? value.total : value);
     const financeCards = [
-        ["Pendapatan", summary.pendapatan ?? summary.revenue, "Transaksi selesai/diserahkan pada periode ini, dibayar atau belum."],
+        ["Pendapatan", summary.pendapatan ?? summary.revenue, "Service siap diambil dan part diserahkan pada periode ini, dibayar atau belum."],
         ["Penerimaan Tunai", summary.penerimaan_tunai ?? summary.cash_received, "Porsi tunai diterima per tanggal terima, termasuk DP, neto sesudah kembalian."],
         ["Penerimaan Non-Tunai", summary.penerimaan_non_tunai ?? summary.non_cash_received, "QRIS, transfer, dan EDC per tanggal terima, termasuk DP."],
         ["Kembalian", summary.kembalian, "Kembalian cash tercatat terpisah dari penerimaan."],
@@ -115,7 +115,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                             <div>
                                 <h1 className="text-2xl font-semibold tracking-tight">Monitoring Keuangan Harian</h1>
                                 <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
-                                    Saldo di halaman ini adalah saldo buku (catatan transaksi), bukan saldo laci fisik. Pendapatan dihitung saat transaksi selesai/diserahkan; penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Data lama tanpa rincian metode ditandai tidak terperinci.
+                                    Saldo di halaman ini adalah saldo buku (catatan transaksi), bukan saldo laci fisik. Pendapatan service dihitung saat siap diambil dan part saat diserahkan; penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Data lama tanpa rincian metode ditandai tidak terperinci.
                                 </p>
                             </div>
                         </div>

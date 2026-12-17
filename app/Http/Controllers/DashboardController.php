@@ -24,11 +24,11 @@ class DashboardController extends Controller
         $tomorrow = $today->copy()->addDay();
         $trendStart = $today->copy()->subDays(13);
 
-        // Satu definisi tanggal selesai untuk kartu dan tren. Data lama yang
-        // belum punya actual_finish_at memakai updated_at sebagai cadangan.
-        $serviceFinishedAt = 'COALESCE(actual_finish_at, updated_at)';
+        // Definisi bersama laporan: pendapatan service diakui saat siap
+        // diambil, part saat diserahkan (delivered_at).
+        $serviceRevenueAt = $this->serviceRevenueAtExpression('service_orders');
         $serviceRevenueAmount = $this->grandTotalExpression('service_orders', 'total');
-        $partSaleDate = 'COALESCE(sale_date, created_at)';
+        $partSaleDate = $this->partSaleDeliveredAtExpression('part_sales');
         $partRevenueAmount = $this->grandTotalExpression('part_sales', 'subtotal');
 
         $pendingOrders = ServiceOrder::where('status', 'pending')->count();
@@ -71,13 +71,15 @@ class DashboardController extends Controller
             ])
             ->values();
 
-        $completedServiceTodayQuery = ServiceOrder::query()
+        $completedOrdersToday = ServiceOrder::query()
             ->where('status', 'completed')
-            ->whereRaw("{$serviceFinishedAt} >= ?", [$today])
-            ->whereRaw("{$serviceFinishedAt} < ?", [$tomorrow]);
-
-        $completedOrdersToday = (clone $completedServiceTodayQuery)->count();
-        $todayServiceRevenue = (int) (clone $completedServiceTodayQuery)
+            ->whereRaw('COALESCE(actual_finish_at, updated_at) >= ?', [$today])
+            ->whereRaw('COALESCE(actual_finish_at, updated_at) < ?', [$tomorrow])
+            ->count();
+        $todayServiceRevenue = (int) ServiceOrder::query()
+            ->whereIn('status', $this->serviceRevenueStatuses())
+            ->whereRaw("{$serviceRevenueAt} >= ?", [$today])
+            ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
             ->sum(DB::raw($serviceRevenueAmount));
 
         $todayPartRevenue = (int) PartSale::query()
@@ -185,10 +187,10 @@ class DashboardController extends Controller
             ->values();
 
         $serviceRevenueByDate = ServiceOrder::query()
-            ->where('status', 'completed')
-            ->whereRaw("{$serviceFinishedAt} >= ?", [$trendStart])
-            ->whereRaw("{$serviceFinishedAt} < ?", [$tomorrow])
-            ->selectRaw("DATE({$serviceFinishedAt}) as date, SUM({$serviceRevenueAmount}) as total")
+            ->whereIn('status', $this->serviceRevenueStatuses())
+            ->whereRaw("{$serviceRevenueAt} >= ?", [$trendStart])
+            ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
+            ->selectRaw("DATE({$serviceRevenueAt}) as date, SUM({$serviceRevenueAmount}) as total")
             ->groupBy('date')
             ->pluck('total', 'date');
 

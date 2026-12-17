@@ -177,10 +177,11 @@ class ServiceOrder extends Model
     }
 
     /**
-     * Kunci dasar gaji saat order selesai: total menit standar jasa
-     * dan tarif per jam mekanik saat itu. Hanya diisi bila kolom ada
-     * dan snapshot belum terisi; membuka ulang order mengosongkannya
-     * lewat clearPayrollSnapshot() agar selesai ulang mengunci ulang.
+     * Kunci dasar gaji saat order siap diambil (atau langsung selesai):
+     * total menit standar jasa dan tarif per jam mekanik saat itu.
+     * Hanya diisi bila kolom ada dan snapshot belum terisi; membuka
+     * ulang ke dikerjakan mengosongkannya lewat clearPayrollSnapshot()
+     * agar siap ulang mengunci ulang.
      */
     public function applyPayrollSnapshot(): void
     {

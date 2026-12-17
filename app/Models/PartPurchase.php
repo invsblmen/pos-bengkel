@@ -150,7 +150,7 @@ class PartPurchase extends Model
     /** Ekspresi SQL utang yang sama untuk antrean, supplier, laporan. */
     public static function supplierDebtExpression(string $table = 'part_purchases'): string
     {
-        $grand = "COALESCE(NULLIF({$table}.grand_total, 0), {$table}.total_amount, 0)";
+        $grand = "COALESCE({$table}.grand_total, {$table}.total_amount, 0)";
         $ordered = "(SELECT COALESCE(SUM(COALESCE(final_amount, subtotal, 0)), 0) FROM part_purchase_details WHERE part_purchase_id = {$table}.id)";
         $received = "(SELECT COALESCE(SUM(COALESCE(final_amount, subtotal, 0) * 1.0 * COALESCE(received_quantity, 0) / CASE WHEN quantity > 0 THEN quantity ELSE 1 END), 0) FROM part_purchase_details WHERE part_purchase_id = {$table}.id)";
         $receivedAmount = "CASE WHEN {$table}.status = 'cancelled' THEN 0 WHEN {$table}.status = 'received' THEN {$grand} WHEN {$ordered} > 0 THEN {$grand} * {$received} / {$ordered} ELSE 0 END";
@@ -168,7 +168,7 @@ class PartPurchase extends Model
         if ($this->status === 'cancelled') {
             return 0;
         }
-        $grand = max(0, (int) ($this->grand_total ?: $this->total_amount));
+        $grand = max(0, (int) ($this->grand_total ?? $this->total_amount ?? 0));
         if ($this->status === 'received') {
             return $grand;
         }

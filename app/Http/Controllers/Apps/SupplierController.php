@@ -141,7 +141,7 @@ class SupplierController extends Controller
                 'due_date' => optional($purchase->due_date)->format('Y-m-d'),
                 'is_overdue' => $purchase->due_date && $purchase->due_date->lt(now('Asia/Jakarta')->startOfDay()),
                 'status' => $purchase->receivingState(),
-                'total_amount' => (int) ($purchase->grand_total ?: $purchase->total_amount),
+                'total_amount' => (int) ($purchase->grand_total ?? $purchase->total_amount ?? 0),
                 'received_amount' => $purchase->receivedAmount(),
                 'paid_amount' => (int) $purchase->paid_amount,
                 'remaining_amount' => $purchase->supplierDebtAmount(),
