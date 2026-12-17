@@ -11,6 +11,7 @@ use App\Models\Appointment;
 use App\Models\BusinessProfile;
 use App\Models\CashDenomination;
 use App\Models\Mechanic;
+use App\Models\PartStockMovement;
 use App\Models\WarrantyRegistration;
 use App\Models\ServiceOrder;
 use App\Models\ServiceOrderDetail;
@@ -534,9 +535,13 @@ class ServiceOrderController extends Controller
             $this->calculateServiceOrderCosts($order, $request->items);
             $this->applyVoucherToServiceOrder($order, $request->voucher_code);
 
-            // If created with completed status, deduct parts from inventory
-            if ($order->status === 'completed') {
+            // Keputusan Dany 2026-12-17: stok part dipotong sejak part
+            // masuk order yang sedang dikerjakan. Order menunggu belum
+            // memotong; status awal selain menunggu langsung memotong.
+            if ($order->status !== 'pending') {
                 $this->deductPartsFromInventory($order);
+            }
+            if ($order->status === 'completed') {
                 $this->syncWarrantyRegistrationsForFinalizedOrder($order);
             }
 
@@ -970,14 +975,18 @@ class ServiceOrderController extends Controller
             $order->tags()->detach();
         }
 
-        // Delete old items and create new ones
+        // Detail dibuat ulang dari nol, jadi stok lama dilepas dulu dan
+        // dipotong ulang dari detail baru di bawah untuk order yang
+        // sedang dikerjakan/siap diambil/selesai. Order menunggu tidak
+        // memotong stok; pelepasan di sana hanya defensif. Semua dalam
+        // satu transaksi: stok kurang membatalkan edit seluruhnya.
+        FIFOCostingService::releaseStockForReference(
+            ServiceOrder::class,
+            (int) $order->id,
+            "Revisi Service Order: {$order->order_number}",
+            Auth::id()
+        );
         if ($order->status === 'completed') {
-            FIFOCostingService::releaseStockForReference(
-                ServiceOrder::class,
-                (int) $order->id,
-                "Revisi Service Order: {$order->order_number}",
-                Auth::id()
-            );
             $this->warrantyRegistrationService->removeByServiceOrder($order->id);
         }
 
@@ -1027,8 +1036,10 @@ class ServiceOrderController extends Controller
         }
         $this->recordMechanicChange($order, $oldMechanicId, $order->mechanic_id ? (int) $order->mechanic_id : null, $order->status);
 
-        if ($order->status === 'completed') {
+        if (in_array($order->status, ['in_progress', 'ready_to_pickup', 'completed'], true)) {
             $this->deductPartsFromInventory($order);
+        }
+        if ($order->status === 'completed') {
             $this->syncWarrantyRegistrationsForFinalizedOrder($order);
         }
 
@@ -1129,9 +1140,12 @@ class ServiceOrderController extends Controller
             $order->clearPayrollSnapshot();
         }
 
-        // When status changes to completed, deduct parts from inventory
-        // Only deduct if previous status was not completed (to avoid double deduction)
-        if ($oldStatus !== 'completed' && $request->status === 'completed') {
+        // Stok part dipotong sejak order dikerjakan (keputusan Dany
+        // 2026-12-17). Pemotongan dijaga per detail agar siap diambil,
+        // selesai, dan buka ulang tidak memotong dobel; order lama yang
+        // belum terpotong ikut terpotong pada transisi berikutnya.
+        // Stok kurang menggagalkan transisi seluruhnya.
+        if (in_array($request->status, ['in_progress', 'ready_to_pickup', 'completed'], true)) {
             $this->deductPartsFromInventory($order);
         }
 
@@ -1156,10 +1170,19 @@ class ServiceOrderController extends Controller
         }
 
         if ($oldStatus === 'completed' && $request->status !== 'completed') {
+            // Buka ulang tidak melepas stok: part masih terpasang atau
+            // terpesan untuk order ini. Garansi saja yang dicabut sampai
+            // order selesai lagi.
+            $this->warrantyRegistrationService->removeByServiceOrder($order->id);
+        }
+
+        if ($request->status === 'cancelled') {
+            // Pembatalan hanya dari menunggu yang belum memotong stok;
+            // pelepasan ini defensif untuk keadaan menyimpang.
             FIFOCostingService::releaseStockForReference(
                 ServiceOrder::class,
                 (int) $order->id,
-                "Pembatalan penyelesaian Service Order: {$order->order_number}",
+                "Pembatalan Service Order: {$order->order_number}",
                 Auth::id()
             );
             $order->details()
@@ -1168,10 +1191,6 @@ class ServiceOrderController extends Controller
                     'source_purchase_detail_id' => null,
                     'cost_price' => 0,
                 ]);
-            $this->warrantyRegistrationService->removeByServiceOrder($order->id);
-        }
-
-        if ($request->status === 'cancelled') {
             // Kuota voucher kembali; aman dipanggil ulang saat batal dua kali.
             $this->voucherService->clearUsageBySource(ServiceOrder::class, (int) $order->id);
         }
@@ -1961,15 +1980,25 @@ class ServiceOrderController extends Controller
     }
 
     /**
-     * Deduct parts from inventory when service order is completed
+     * Potong stok FIFO part order yang sedang dikerjakan. Detail yang
+     * sudah terpotong dilewati: batch sumber terisi, atau movement
+     * keluarnya sudah ada untuk stok legacy tanpa batch.
      */
     private function deductPartsFromInventory($order)
     {
+        $order->unsetRelation('details');
         $order->loadMissing('details.part');
 
         foreach ($order->details as $detail) {
             if ($detail->part_id) {
                 if ((int) ($detail->source_purchase_detail_id ?? 0) > 0) {
+                    continue;
+                }
+                $alreadyDeducted = PartStockMovement::query()
+                    ->where('service_order_detail_id', $detail->id)
+                    ->where('type', 'out')
+                    ->exists();
+                if ($alreadyDeducted) {
                     continue;
                 }
 

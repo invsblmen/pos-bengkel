@@ -33,8 +33,9 @@ class ServiceOrder extends Model
 
     /**
      * Transisi status kerja yang sah. completed hanya bisa kembali ke
-     * in_progress sebagai koreksi (stok part dilepas lagi oleh controller);
-     * cancelled terminal. 'paid' adalah nilai enum lama yang sudah tidak
+     * in_progress sebagai koreksi (stok part tetap terpotong, part masih
+     * terpasang atau terpesan untuk order itu); cancelled terminal.
+     * 'paid' adalah nilai enum lama yang sudah tidak
      * dipakai sebagai status kerja, diberi jalan keluar yang sama.
      */
     public const STATUS_TRANSITIONS = [

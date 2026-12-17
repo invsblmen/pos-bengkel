@@ -394,8 +394,9 @@ class PartSalesProfitReportController extends Controller
                     'revenue' => $totalGross > 0
                         ? (int) round($grossOf($detail) * (float) $detail->grand_total_amount / $totalGross) : 0,
                     'cost' => (int) ($detail->cost_price ?? 0) * $quantity,
-                    // Detail order belum completed modalnya belum terpotong
-                    // FIFO (cost_price 0): jujur belum tercatat.
+                    // Modal FIFO tercatat sejak order dikerjakan;
+                    // cost_price 0 berarti modal memang belum tercatat
+                    // (order lama atau batch modal tidak diketahui).
                     'cost_known' => (int) ($detail->cost_price ?? 0) > 0,
                     'source_purchase_detail_id' => $detail->source_purchase_detail_id
                         ? (int) $detail->source_purchase_detail_id : null,
