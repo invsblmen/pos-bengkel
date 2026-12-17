@@ -9,7 +9,7 @@ export default function EmptyState({
     title,
     description,
     action,
-    className = "py-10",
+    className = "py-6",
 }) {
     return (
         <div
@@ -17,7 +17,7 @@ export default function EmptyState({
         >
             <span
                 aria-hidden="true"
-                className="velora-icon-chip flex h-12 w-12 items-center justify-center rounded-full"
+                className="velora-icon-chip flex h-10 w-10 items-center justify-center rounded-full"
             >
                 <Icon size={24} strokeWidth={1.5} />
             </span>

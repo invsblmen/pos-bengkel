@@ -310,19 +310,14 @@ export default function Calendar({
                                 filteredText="Tidak ada booking yang cocok dengan saringan pada tanggal ini."
                                 emptyText={
                                     selectedState
-                                        ? "Bengkel tutup atau libur pada tanggal ini, jadi tidak ada agenda booking."
-                                        : "Belum ada booking pada tanggal ini. Buat booking untuk mencatat janji kedatangan."
+                                        ? "Tidak ada agenda pada hari tutup atau libur ini."
+                                        : "Agenda tanggal ini masih kosong."
                                 }
                                 onReset={() => {
                                     setQuery("");
                                     setStatusFilter("");
                                 }}
-                                createHref={
-                                    can("appointments-create") && !selectedState
-                                        ? route("appointments.create", { date: selectedDate })
-                                        : null
-                                }
-                                createLabel="Buat Booking Tanggal Ini"
+                                createHref={null}
                             />
                         ) : (
                             <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">

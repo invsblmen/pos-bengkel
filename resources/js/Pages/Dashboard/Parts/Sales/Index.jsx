@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import Pagination from '@/Components/Dashboard/Pagination';
+import { PageHeader } from '@/Components/Dashboard/PageHeader';
 import { EmptyList, FilterSelect, PaymentBadge, QueueCards, RowActions, SearchField, StatusBadge, ViewToggle, useDirectFilters, useStoredView } from '@/Components/Dashboard/PartTransactionList';
 import { IconCirclePlus } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
@@ -85,22 +86,18 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
         <>
             <Head title="Penjualan Sparepart" />
             <div className="space-y-5">
-                <header className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Penjualan Sparepart</h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{sales.total || 0} transaksi, antrean tindakan tertua tampil dulu.</p>
-                    </div>
+                <PageHeader title="Penjualan Sparepart" description={`${sales.total || 0} transaksi, antrean tindakan tertua tampil dulu.`}>
                     {can.create && (
                         <Link href={route('part-sales.create')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                             <IconCirclePlus size={18} aria-hidden="true" /> Penjualan Baru
                         </Link>
                     )}
-                </header>
+                </PageHeader>
 
                 <QueueCards items={queueItems} activeKey={values.status} onSelect={selectQueue} />
 
-                <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan penjualan">
-                    <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(160px,1fr)_150px_160px_130px_130px_140px_auto] xl:items-end">
+                <section className="velora-layered rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan penjualan">
+                    <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(180px,1fr)_170px_170px_150px_150px_150px_auto] xl:items-end">
                         <SearchField id="sale-search" label="Cari" value={values.search} onChange={(v) => change('search', v)} placeholder="Nomor, pelanggan, sparepart, telepon" searching={searching} />
                         <FilterSelect id="sale-status" label="Status" value={values.status} onChange={(v) => change('status', v, true)}>
                             <option value="">Semua Status</option>
@@ -135,7 +132,7 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                 {rows.length === 0 ? (
                     <EmptyList filtered={filtered} title="Belum ada penjualan" filteredText="Tidak ada penjualan yang cocok dengan saringan ini." emptyText="Buat penjualan sparepart pertama untuk memulai." onReset={reset} createHref={can.create ? route('part-sales.create') : null} createLabel="Buat Penjualan Baru" />
                 ) : viewMode === 'table' ? (
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="velora-layered overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[1280px] table-fixed">
                                 <colgroup>

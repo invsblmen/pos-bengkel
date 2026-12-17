@@ -19,6 +19,13 @@ export default function DashboardLayout({ children }) {
     // reload sebagian dan ganti query/filter di halaman yang sama
     // tidak mengulang animasi atau mengutak-atik isian formulir.
     const pagePath = url.split("?")[0];
+    const mainRef = useRef(null);
+    // Kontainer gulir shell persisten antarhalaman; Inertia hanya
+    // me-reset gulir jendela. Reset hanya saat path berubah agar
+    // ganti filter/query di halaman yang sama tidak melompat.
+    useEffect(() => {
+        mainRef.current?.scrollTo({ top: 0 });
+    }, [pagePath]);
     const lastFlashRef = useRef('');
     useEffect(() => {
         const key = `${flash?.success || ''}|${flash?.error || ''}`;
@@ -59,7 +66,7 @@ export default function DashboardLayout({ children }) {
                         open={paletteOpen}
                         onClose={closePalette}
                     />
-                    <main className="relative isolate flex-1 overflow-y-auto">
+                    <main ref={mainRef} className="relative isolate flex-1 overflow-y-auto">
                         <div
                             aria-hidden="true"
                             className={`velora-shell-aurora absolute inset-x-0 top-0 -z-10 h-[430px] ${pagePath === "/dashboard" ? "velora-shell-aurora-drift" : ""}`}

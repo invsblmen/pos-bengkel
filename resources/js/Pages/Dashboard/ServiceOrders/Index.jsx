@@ -657,7 +657,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                         <>
                             {viewMode === 'table' ? (
                                 <div className="overflow-x-auto">
-                                    <table className="min-w-[1120px] w-full divide-y divide-slate-200 dark:divide-slate-700">
+                                    <table className="min-w-[1240px] w-full divide-y divide-slate-200 dark:divide-slate-700">
                                         <thead className={tableHeadRowClass}>
                                             <tr>
                                                 <th scope="col" className={tableHeadClass()}>Order</th>
@@ -718,7 +718,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                             </div>
                                                         </td>
                                                         <td className="px-4 py-3 align-top">
-                                                            <div className="flex max-w-52 flex-wrap gap-1.5">
+                                                            <div className="flex flex-nowrap gap-1.5">
                                                                 <WorkStatusBadge status={order.status} />
                                                                 <PaymentStatusBadge status={order.payment_status} />
                                                                 <PkbStatusBadge order={order} />
@@ -726,14 +726,23 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                         </td>
                                                         <td className="px-4 py-3 align-top">
                                                             <div className="flex items-center justify-end gap-1.5">
-                                                                <NextActionButtons
-                                                                    order={order}
-                                                                    canUpdate={canUpdate}
-                                                                    busy={isBusy(order.id)}
-                                                                    busyKind={busyKind(order.id)}
-                                                                    onStatusChange={handleStatusChange}
-                                                                    onNotify={handleNotify}
-                                                                />
+                                                                {canUpdate && !['completed', 'cancelled'].includes(order.status) ? (
+                                                                    <NextActionButtons
+                                                                        order={order}
+                                                                        canUpdate={canUpdate}
+                                                                        busy={isBusy(order.id)}
+                                                                        busyKind={busyKind(order.id)}
+                                                                        onStatusChange={handleStatusChange}
+                                                                        onNotify={handleNotify}
+                                                                    />
+                                                                ) : (
+                                                                    <Link
+                                                                        href={route('service-orders.show', order.id)}
+                                                                        className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                                    >
+                                                                        Lihat Detail
+                                                                    </Link>
+                                                                )}
                                                                 <SecondaryActionsMenu
                                                                     order={order}
                                                                     canUpdate={canUpdate}
