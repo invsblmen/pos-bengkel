@@ -1,6 +1,7 @@
 import React from "react";
 import { usePage } from "@inertiajs/react";
 import { IconHeartFilled, IconRotate } from "@tabler/icons-react";
+import AppLogo from "@/Components/AppLogo";
 import LinkItem from "@/Components/Dashboard/LinkItem";
 import LinkItemDropdown from "@/Components/Dashboard/LinkItemDropdown";
 import SidebarSearch from "@/Components/Dashboard/SidebarSearch";
@@ -32,22 +33,7 @@ export default function Sidebar({ sidebarOpen }) {
         >
             {/* Logo */}
             <div className="flex items-center justify-center h-16 border-b border-slate-200 dark:border-slate-800">
-                {sidebarOpen ? (
-                    <div className="flex items-center gap-2">
-                        <div className="velora-icon-chip w-8 h-8 rounded-lg flex items-center justify-center">
-                            <span className="font-bold text-sm">
-                                K
-                            </span>
-                        </div>
-                        <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                            KASIR
-                        </span>
-                    </div>
-                ) : (
-                    <div className="velora-icon-chip w-8 h-8 rounded-lg flex items-center justify-center">
-                        <span className="font-bold text-sm">K</span>
-                    </div>
-                )}
+                <AppLogo showText={sidebarOpen} />
             </div>
 
             {/* User Info */}

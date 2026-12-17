@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Head, Link, useForm } from "@inertiajs/react";
+import AppLogo from "@/Components/AppLogo";
 import {
     IconTools,
     IconMail,
@@ -42,12 +43,7 @@ export default function Login({ status, canResetPassword }) {
                                 href="/"
                                 className="inline-flex items-center gap-3 mb-6"
                             >
-                                <div className="velora-icon-chip w-12 h-12 rounded-xl flex items-center justify-center">
-                                    <IconTools size={24} />
-                                </div>
-                                <span className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                                    pos-bengkel
-                                </span>
+                                <AppLogo boxClass="h-12 w-12 rounded-xl" iconSize={24} textClass="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50" className="gap-3" />
                             </Link>
                             <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                                 Selamat Datang Kembali

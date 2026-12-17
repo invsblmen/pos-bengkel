@@ -182,14 +182,21 @@ export default function Menu() {
                     permissions: hasAnyPermission(["part-stock-history-access", "parts-stock-access", "parts-stock-in", "parts-stock-out", "parts-stock-opname"]),
                     subdetails: [
                         {
-                            title: "Sparepart Masuk",
+                            title: "Riwayat Mutasi",
+                            href: route("part-stock-history.index"),
+                            active: url.includes("/dashboard/part-stock-history"),
+                            icon: <IconHistory size={20} strokeWidth={1.5} />,
+                            permissions: hasAnyPermission(["part-stock-history-access", "parts-stock-access"]),
+                        },
+                        {
+                            title: "Stok Masuk",
                             href: route("parts.stock.in.create"),
                             active: url.includes("/dashboard/parts/stock/in"),
                             icon: <IconArrowUp size={20} strokeWidth={1.5} />,
                             permissions: hasAnyPermission(["parts-stock-in"]),
                         },
                         {
-                            title: "Sparepart Keluar",
+                            title: "Stok Keluar",
                             href: route("parts.stock.out.create"),
                             active: url.includes("/dashboard/parts/stock/out"),
                             icon: <IconArrowDown size={20} strokeWidth={1.5} />,
@@ -201,13 +208,6 @@ export default function Menu() {
                             active: url.includes("/dashboard/part-stock-opname"),
                             icon: <IconClipboardCheck size={20} strokeWidth={1.5} />,
                             permissions: hasAnyPermission(["parts-stock-opname"]),
-                        },
-                        {
-                            title: "Riwayat Transaksi",
-                            href: route("part-stock-history.index"),
-                            active: url.includes("/dashboard/part-stock-history"),
-                            icon: <IconHistory size={20} strokeWidth={1.5} />,
-                            permissions: hasAnyPermission(["part-stock-history-access", "parts-stock-access"]),
                         },
                     ],
                 },

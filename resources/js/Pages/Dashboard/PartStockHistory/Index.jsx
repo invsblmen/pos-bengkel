@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { IconArrowDown, IconArrowUp, IconClipboardCheck, IconDatabaseOff, IconDownload, IconFilter } from '@tabler/icons-react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
-import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
+import { PageHeader } from '@/Components/Dashboard/PageHeader';
 import { SearchInput, PerPageSelect, ToolbarOverflow, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
 import Table, { tableNumericCellClass } from '@/Components/Dashboard/Table';
 import Modal from '@/Components/Dashboard/Modal';
@@ -44,24 +44,25 @@ export default function Index({ movements, summary, sources, selectedPart = null
 
     return (
         <>
-            <Head title="Riwayat Mutasi Stok" />
+            <Head title="Riwayat Mutasi" />
             <div className="space-y-4">
-                <PageHeader title="Riwayat Mutasi Stok" description="Buku besar stok: semua sumber, satu query dengan ekspor.">
-                    {can.stock_in && <Link href={route('parts.stock.in.create')} className={btnPrimary}><IconArrowUp size={16} />Sparepart Masuk</Link>}
-                    {can.stock_out && <Link href={route('parts.stock.out.create')} className={btnOutline}><IconArrowDown size={16} />Sparepart Keluar</Link>}
-                    {can.opname && <Link href={route('part-stock-opname.index')} className={btnOutline}><IconClipboardCheck size={16} />Opname</Link>}
+                <PageHeader title="Riwayat Mutasi" description="Semua stok masuk dan keluar tercatat di sini, dari pembelian, penjualan, servis, catat manual, sampai opname.">
+                    {can.stock_in && <Link href={route('parts.stock.in.create')} className={btnPrimary}><IconArrowUp size={16} />Stok Masuk</Link>}
+                    {can.stock_out && <Link href={route('parts.stock.out.create')} className={btnOutline}><IconArrowDown size={16} />Stok Keluar</Link>}
+                    {can.opname && <Link href={route('part-stock-opname.index')} className={btnOutline}><IconClipboardCheck size={16} />Opname Stok</Link>}
                     <ToolbarOverflow items={[
                         { label: 'Ekspor CSV', icon: <IconDownload size={16} />, onClick: () => { window.location.href = route('part-stock-history.export', data); } },
                         { label: showFilters ? 'Sembunyikan Filter' : 'Filter Lanjutan', icon: <IconFilter size={16} />, onClick: () => setShowFilters(!showFilters) },
                     ]} />
                 </PageHeader>
 
-                <StatStrip items={[
-                    { title: 'Total Mutasi', value: summary.total },
-                    { title: 'Stok Masuk', value: summary.qty_in, tone: 'success' },
-                    { title: 'Stok Keluar', value: summary.qty_out, tone: 'danger' },
-                    { title: 'Bersih', value: Math.abs(summary.net), subtitle: summary.net >= 0 ? 'lebih banyak masuk' : 'lebih banyak keluar' },
-                ]} />
+                <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                    Hasil filter: <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatNumber(summary.total)} mutasi</strong>
+                    {' · '}masuk <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatNumber(summary.qty_in)}</span>
+                    {' · '}keluar <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatNumber(summary.qty_out)}</span>
+                    {' · '}bersih <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{summary.net > 0 ? '+' : ''}{formatNumber(summary.net)}</span>
+                    {' '}({summary.net >= 0 ? 'lebih banyak masuk' : 'lebih banyak keluar'})
+                </p>
 
                 <div className="flex flex-wrap items-center gap-2">
                     <SearchInput id="stock-history-search" className="min-w-64 flex-1" value={data.q}
@@ -71,8 +72,24 @@ export default function Index({ movements, summary, sources, selectedPart = null
                     <PerPageSelect value={Number(data.per_page) || 25} options={[10, 25, 50, 100]} onChange={(per_page) => apply({ per_page })} />
                 </div>
 
+                <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Arah mutasi">
+                    {[
+                        { value: '', label: 'Semua', icon: null },
+                        { value: 'in', label: 'Masuk', icon: <IconArrowUp size={15} aria-hidden="true" /> },
+                        { value: 'out', label: 'Keluar', icon: <IconArrowDown size={15} aria-hidden="true" /> },
+                    ].map((chip) => (
+                        <button key={chip.value || 'semua'} type="button" aria-pressed={data.direction === chip.value}
+                            onClick={() => apply({ direction: chip.value })}
+                            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${data.direction === chip.value
+                                ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900'
+                                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'}`}>
+                            {chip.icon}{chip.label}
+                        </button>
+                    ))}
+                </div>
+
                 {showFilters && (
-                    <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:grid-cols-3 xl:grid-cols-6">
+                    <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:grid-cols-2 xl:grid-cols-4">
                         <PartSearchPicker label="Sparepart" selectedPart={filterPart} placeholder="Semua sparepart..."
                             onSelect={(part) => { setFilterPart(part); apply({ part_id: part?.id || '' }); }} />
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Sumber
@@ -80,16 +97,6 @@ export default function Index({ movements, summary, sources, selectedPart = null
                                 <option value="">Semua sumber</option>
                                 {Object.entries(sources).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                             </select>
-                        </label>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Arah
-                            <select className={`${inputClass} mt-2`} value={data.direction} onChange={(e) => apply({ direction: e.target.value })}>
-                                <option value="">Masuk dan keluar</option><option value="in">Masuk</option><option value="out">Keluar</option>
-                            </select>
-                        </label>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Rak
-                            <input className={`${inputClass} mt-2`} value={data.rack} placeholder="Contoh A1"
-                                onChange={(e) => setData((d) => ({ ...d, rack: e.target.value }))}
-                                onBlur={() => visit(data)} />
                         </label>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Dari tanggal
                             <input type="date" lang="id-ID" className={`${inputClass} mt-2`} value={data.date_from} onChange={(e) => apply({ date_from: e.target.value })} />

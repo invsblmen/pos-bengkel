@@ -72,7 +72,7 @@ export default function Create({ type, suppliers = [], reasons = {}, canHistory 
 
     return (
         <>
-            <Head title={isIn ? 'Sparepart Masuk' : 'Sparepart Keluar'} />
+            <Head title={isIn ? 'Stok Masuk' : 'Stok Keluar'} />
             <div className="mx-auto w-full max-w-4xl space-y-4">
                 {canHistory && (
                     <Link href={route('part-stock-history.index')} onClick={leave} className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50">
@@ -80,8 +80,10 @@ export default function Create({ type, suppliers = [], reasons = {}, canHistory 
                     </Link>
                 )}
                 <PageHeader
-                    title={isIn ? 'Sparepart Masuk' : 'Sparepart Keluar'}
-                    description={isIn ? 'Stok tanpa faktur dicatat sebagai batch resmi, bukan pembelian.' : 'Stok keluar mengalokasikan batch FIFO tertua.'}
+                    title={isIn ? 'Stok Masuk' : 'Stok Keluar'}
+                    description={isIn
+                        ? 'Catat stok masuk tanpa faktur, misalnya titipan atau koreksi hitung. Pembelian berfaktur tetap dicatat lewat Pembelian Sparepart.'
+                        : 'Catat stok keluar manual, misalnya dipakai motor operasional. Penjualan dan pemakaian servis tercatat dari transaksinya sendiri.'}
                 />
                 <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="space-y-4">
@@ -170,11 +172,10 @@ export default function Create({ type, suppliers = [], reasons = {}, canHistory 
                         </div>
                         <label className="flex min-h-10 items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                             <input type="checkbox" checked={again} onChange={(e) => setAgain(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
-                            Catat lagi sesudah simpan (barcode beruntun)
+                            Simpan lalu catat part berikutnya
                         </label>
                     </div>
                     <div className="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-                        {canHistory && <Link href={route('part-stock-history.index')} onClick={leave} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</Link>}
                         <button type="submit" disabled={processing} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                             {isIn ? <IconArrowUp size={18} /> : <IconArrowDown size={18} />}
                             {processing ? 'Menyimpan...' : isIn ? 'Catat Stok Masuk' : 'Catat Stok Keluar'}

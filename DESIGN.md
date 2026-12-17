@@ -202,8 +202,13 @@ campur keluarga gray/zinc baru di halaman dashboard.
   tenang, menyentuh bawah navbar dan memudar sebelum mengganggu
   tabel (`velora-shell-aurora` di `DashboardLayout`). Sidebar dan
   navbar permukaan kaca halus bertint brand konsisten terang/gelap
-  (`velora-glass`/`velora-glass-bar`, blur hanya navbar), logo mark
-  chip gradien indigo ke cyan. Keadaan menu aktif pill gradien lembut
+  (`velora-glass`/`velora-glass-bar`, blur hanya navbar). Logo satu
+  komponen bersama `Components/AppLogo` (ikon perkakas Tabler di kotak
+  membulat plus tulisan pos-bengkel) untuk landing, Login/Register,
+  Sidebar, dan Navbar mobile; Sidebar ciut ikon saja. Varian chip
+  gradien Velora untuk Login dan dashboard, varian solid netral untuk
+  landing dan Register. Huruf K dan tulisan KASIR sisa starter tidak
+  dipakai lagi. Keadaan menu aktif pill gradien lembut
   (`velora-active-pill`, teks slate-900 di terang dan slate-50 di
   gelap, terhitung AA) dengan bar aksen gradien kecil di kiri, sama
   di mode terbuka, ciut, dan dropdown; tombol favorit terlihat saat
@@ -320,24 +325,35 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   transaksi Laporan Keseluruhan; tabel cetak dan area SDMS di luar
   pola ini.
 - Mutasi Stok dan Opname mengikuti pola modul yang sama: PageHeader,
-  StatStrip masuk/keluar/bersih atau hitungan sesi, toolbar pencarian
-  otomatis, tabel padat angka kanan, arah mutasi dari panah dan tanda
-  (warna hanya untuk pengecualian seperti selisih dan modal tidak
-  diketahui, nol meredup), ekspor/filter di overflow, tombol mengikuti
-  permission, modal hanya manajerial. Submenu Mutasi Stok berurutan
-  alur kerja: Sparepart Masuk, Sparepart Keluar, Opname Stok, lalu
-  Riwayat Transaksi. Riwayat tujuh kolom (Tanggal, Sparepart, Sumber,
-  Jumlah, Referensi, Modal bila berhak, Aksi): pengguna jadi baris
-  kedua Tanggal, sebelum ke sesudah jadi baris kedua Jumlah, catatan
-  jadi baris kedua Referensi dengan tooltip utuh, sehingga tidak ada
-  data yang hilang dari tampilan. Form stok masuk/keluar terpusat
-  `max-w-4xl` dengan panel empat angka utama (stok fisik,
-  tereservasi, antrean menunggu, sesudah mutasi), rak dan status part
-  satu baris keterangan, detail batch FIFO di lipatan `details`;
-  alasan daftar tetap plus catatan. Sesi Opname menampilkan progres
-  terhitung (jumlah, persen, bar, sisa) dan langkah Hitung fisik,
-  Ajukan persetujuan, Selisih disetujui; status sesi di daftar berupa
-  badge, tidak dibedakan warna saja.
+  toolbar pencarian otomatis, tabel padat angka kanan, arah mutasi
+  dari panah dan tanda (warna hanya untuk pengecualian seperti
+  selisih dan modal tidak diketahui, nol meredup), ekspor/filter di
+  overflow, tombol mengikuti permission, modal hanya manajerial.
+  Submenu Mutasi Stok berurutan Riwayat Mutasi, Stok Masuk, Stok
+  Keluar, Opname Stok, nama selaras judul halaman dan tidak digabung
+  menjadi satu menu. Riwayat tanpa kartu statistik: satu baris
+  ringkas hasil filter (total mutasi, masuk, keluar, bersih), chip
+  arah Semua/Masuk/Keluar yang terlihat, filter lanjutan hanya
+  Sparepart, Sumber, dan rentang tanggal (tanpa filter rak
+  tersendiri), deskripsi bahasa lapangan. Riwayat tujuh kolom
+  (Tanggal, Sparepart, Sumber, Jumlah, Referensi, Modal bila berhak,
+  Aksi): pengguna jadi baris kedua Tanggal, sebelum ke sesudah jadi
+  baris kedua Jumlah, catatan jadi baris kedua Referensi dengan
+  tooltip utuh, sehingga tidak ada data yang hilang dari tampilan.
+  Form Stok Masuk/Keluar terpusat `max-w-4xl` dengan panel empat
+  angka utama (stok fisik, tereservasi, antrean menunggu, sesudah
+  mutasi), rak dan status part satu baris keterangan, detail batch
+  FIFO di lipatan `details`; alasan daftar tetap plus catatan, satu
+  jalan keluar (tautan kembali), checkbox "Simpan lalu catat part
+  berikutnya", dan deskripsi bahasa lapangan yang mengingatkan
+  pembelian berfaktur tetap lewat Pembelian Sparepart. Daftar Opname
+  tanpa kartu statistik: sesi Menunggu Persetujuan ditonjolkan dengan
+  banner dan baris bertint bila ada, mulai opname lewat tombol yang
+  membuka modal Rak dan Catatan. Sesi Opname ringkasan utamanya
+  progres terhitung (jumlah, persen, bar, sisa) dan jumlah part
+  berselisih, selisih bersih/absolut jadi keterangan kecil, plus
+  langkah Hitung fisik, Ajukan persetujuan, Selisih disetujui;
+  status sesi di daftar berupa badge, tidak dibedakan warna saja.
 - Toolbar daftar satu pola (`Dashboard/Toolbar`): pencarian teks
   ikon di kiri dan otomatis ter-debounce sekitar 400ms tanpa tombol
   Terapkan, Enter menerapkan pencarian yang sama, mengosongkan kata
@@ -649,6 +665,10 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   `WhatsApp/HealthBadge`.
 
 ### Shell, navigasi, dan utilitas
+
+Logo bersama: `Components/AppLogo` (`variant` chip/solid, `boxClass`,
+`iconSize`, `textClass`, `showText`); dipakai landing, Login/Register,
+`Dashboard/Sidebar` (ciut ikon saja), dan `Dashboard/Navbar` mobile.
 
 Jangan membuat ulang: `Layouts/DashboardLayout` (konten masuk `motion-page-enter` 180ms per path, toast bersama `Dashboard/MotionToaster` masuk 220ms/keluar 160ms yang juga dipakai `ServiceOrderLayout`, drift aurora shell hanya di `/dashboard`) dengan
 `Dashboard/Sidebar`, `Dashboard/Navbar`, `Dashboard/AuthDropdown`,

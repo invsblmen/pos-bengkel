@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Head, Link, useForm } from "@inertiajs/react";
+import AppLogo from "@/Components/AppLogo";
 import {
     IconTools,
     IconUser,
@@ -80,15 +81,7 @@ export default function Register() {
                                 href="/"
                                 className="inline-flex items-center gap-3 mb-6"
                             >
-                                <div className="w-12 h-12 rounded-lg bg-slate-900 dark:bg-slate-50 flex items-center justify-center shadow-sm">
-                                    <IconTools
-                                        size={24}
-                                        className="text-white dark:text-slate-900"
-                                    />
-                                </div>
-                                <span className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-                                    pos-bengkel
-                                </span>
+                                <AppLogo variant="solid" boxClass="h-12 w-12 rounded-lg shadow-sm" iconSize={24} textClass="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50" className="gap-3" />
                             </Link>
                             <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                                 Buat Akun Baru
