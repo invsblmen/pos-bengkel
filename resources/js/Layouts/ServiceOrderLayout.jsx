@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { usePage, Link } from "@inertiajs/react";
 import { Toaster } from "react-hot-toast";
+import CommandPalette from "@/Components/Dashboard/CommandPalette";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 import {
     IconClipboardList,
@@ -18,6 +19,26 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
     const { darkMode, themeSwitcher } = useTheme();
     const [currentTime, setCurrentTime] = useState(new Date());
     const [showMobileMenu, setShowMobileMenu] = useState(false);
+    const [paletteOpen, setPaletteOpen] = useState(false);
+
+    // Cmd+K / Ctrl+K membuka palet pencarian global yang sama dengan
+    // DashboardLayout, termasuk saat mengetik di formulir; Alt+S
+    // diarahkan ke palet yang sama lewat event dari useKeyboardShortcuts.
+    useEffect(() => {
+        const handleKeyDown = (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+                event.preventDefault();
+                setPaletteOpen((previous) => !previous);
+            }
+        };
+        const openPalette = () => setPaletteOpen(true);
+        window.addEventListener("keydown", handleKeyDown);
+        window.addEventListener("open-command-palette", openPalette);
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+            window.removeEventListener("open-command-palette", openPalette);
+        };
+    }, []);
 
     // Update time every minute
     useEffect(() => {
@@ -237,6 +258,11 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                     </div>
                 </div>
             )}
+
+            <CommandPalette
+                open={paletteOpen}
+                onClose={() => setPaletteOpen(false)}
+            />
 
             {/* Main Content - Full Height */}
             <main className="flex-1 overflow-hidden">
