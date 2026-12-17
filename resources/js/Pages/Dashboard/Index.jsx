@@ -343,8 +343,10 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
     const secondaryButtonClass =
         "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
 
+    // Pendapatan hanya manajerial; server tidak mengirim angkanya ke
+    // kasir, jadi grupnya tidak dirender sama sekali untuk kasir.
     const financeGroups = [
-        {
+        ...(canSeeManagerial ? [{
             title: "Pendapatan",
             rows: [
                 {
@@ -373,7 +375,19 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                     value: financeValue("profitToday", "profit_today", "todayProfit"),
                 },
             ],
-        },
+        }] : [{
+            title: "Operasional Hari Ini",
+            rows: [
+                {
+                    label: "Order Selesai Hari Ini",
+                    value: workshop.completedOrdersToday,
+                    format: "number",
+                    href: can("service-orders-access")
+                        ? route("service-orders.index", { status: "completed" })
+                        : undefined,
+                },
+            ],
+        }]),
         {
             title: "Penerimaan",
             rows: [
@@ -659,10 +673,10 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                     </ListCard>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div className={`grid grid-cols-1 gap-6 ${canSeeManagerial ? "lg:grid-cols-2" : ""}`}>
                     <ListCard
                         title="Keuangan Hari Ini"
-                        subtitle="Pendapatan, penerimaan, dan kewajiban dalam satu ringkasan"
+                        subtitle={canSeeManagerial ? "Pendapatan, penerimaan, dan kewajiban dalam satu ringkasan" : "Penerimaan dan kewajiban dalam satu ringkasan"}
                         icon={IconCoin}
                     >
                         <div className="flex flex-col gap-5">
@@ -671,12 +685,13 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             ))}
                         </div>
                         <p className="mt-5 border-t border-slate-100 px-2 pt-3 text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
-                            Pendapatan memakai transaksi selesai/diserahkan. Penerimaan memakai
-                            tanggal terima per metode, termasuk DP, kembalian tercatat terpisah.
-                            Saldo laci fisik berbeda dari saldo buku.
+                            {canSeeManagerial && "Pendapatan memakai transaksi selesai/diserahkan. "}
+                            Penerimaan memakai tanggal terima per metode, termasuk DP,
+                            kembalian tercatat terpisah. Saldo laci fisik berbeda dari saldo buku.
                         </p>
                     </ListCard>
 
+                    {canSeeManagerial && (
                     <ListCard
                         title="Tren Pendapatan 14 Hari"
                         subtitle="Service selesai + penjualan part selesai, termasuk hari kosong"
@@ -690,6 +705,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             />
                         </div>
                     </ListCard>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

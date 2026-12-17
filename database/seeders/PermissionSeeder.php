@@ -35,14 +35,16 @@ class PermissionSeeder extends Seeder
             // imports (menulis master dan transaksi, bukan sekadar laporan)
             'imports-access', 'imports-create',
 
-            // sdms
-            'sdms-pkb-manage',
+            // sdms: akses integrasi umum (login, token, delivery, SPG)
+            // terpisah dari wizard PKB
+            'sdms-access', 'sdms-pkb-manage',
 
             // payment settings
             'payment-settings-access',
 
-            // whatsapp settings
-            'whatsapp-settings-access',
+            // whatsapp: operasional (log, antrean, retry) terpisah dari
+            // konfigurasi dan kendali proses/broadcast
+            'whatsapp-access', 'whatsapp-settings-access',
 
             // vehicle types
             'vehicle-types-access', 'vehicle-types-create', 'vehicle-types-update', 'vehicle-types-delete',

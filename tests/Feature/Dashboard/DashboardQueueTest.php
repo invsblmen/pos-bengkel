@@ -29,12 +29,12 @@ class DashboardQueueTest extends TestCase
 
         $this->travelTo(Carbon::create(2026, 12, 13, 10, 0, 0));
 
-        foreach (['dashboard-access', 'part-sales-access', 'appointments-access'] as $permission) {
+        foreach (['dashboard-access', 'part-sales-access', 'appointments-access', 'reports-access'] as $permission) {
             Permission::create(['name' => $permission, 'guard_name' => 'web']);
         }
 
         $this->user = User::factory()->create();
-        $this->user->givePermissionTo(['dashboard-access', 'part-sales-access', 'appointments-access']);
+        $this->user->givePermissionTo(['dashboard-access', 'part-sales-access', 'appointments-access', 'reports-access']);
 
         $this->customerId = DB::table('customers')->insertGetId([
             'name' => 'Pelanggan Dummy',

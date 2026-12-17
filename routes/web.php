@@ -78,26 +78,26 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::post('/notifications/mark-read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::post('/notifications/delete', [NotificationController::class, 'destroy'])->name('notifications.destroy');
-    Route::get('/whatsapp/go', WhatsAppGoController::class)->middleware('permission:reports-access')->name('whatsapp.go.index');
+    Route::get('/whatsapp/go', WhatsAppGoController::class)->middleware('permission:whatsapp-access')->name('whatsapp.go.index');
     Route::post('/whatsapp/go/docker/start', [WhatsAppDockerController::class, 'start'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.go.docker.start');
     Route::post('/whatsapp/go/docker/stop', [WhatsAppDockerController::class, 'stop'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.go.docker.stop');
     Route::post('/whatsapp/go/docker/restart', [WhatsAppDockerController::class, 'restart'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.go.docker.restart');
-    Route::get('/whatsapp/go/docker/status', [WhatsAppDockerController::class, 'status'])->middleware('permission:reports-access')->name('whatsapp.go.docker.status');
+    Route::get('/whatsapp/go/docker/status', [WhatsAppDockerController::class, 'status'])->middleware('permission:whatsapp-access')->name('whatsapp.go.docker.status');
     // Local binary control (non-Docker)
     Route::post('/whatsapp/go/local/start', [WhatsAppDockerController::class, 'localStart'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.go.local.start');
     Route::post('/whatsapp/go/local/stop', [WhatsAppDockerController::class, 'localStop'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.go.local.stop');
-    Route::get('/whatsapp/go/local/status', [WhatsAppDockerController::class, 'localStatus'])->middleware('permission:reports-access')->name('whatsapp.go.local.status');
-    Route::get('/whatsapp/overview', [WhatsAppLogController::class, 'overview'])->middleware('permission:reports-access')->name('whatsapp.overview');
-    Route::get('/whatsapp/device', [WhatsAppLogController::class, 'device'])->middleware('permission:reports-access')->name('whatsapp.device');
-    Route::get('/whatsapp/logs', [WhatsAppLogController::class, 'index'])->middleware('permission:reports-access')->name('whatsapp.logs.index');
-    Route::get('/whatsapp/queue-monitor', [WhatsAppLogController::class, 'queueMonitor'])->middleware('permission:reports-access')->name('whatsapp.queue-monitor.index');
+    Route::get('/whatsapp/go/local/status', [WhatsAppDockerController::class, 'localStatus'])->middleware('permission:whatsapp-access')->name('whatsapp.go.local.status');
+    Route::get('/whatsapp/overview', [WhatsAppLogController::class, 'overview'])->middleware('permission:whatsapp-access')->name('whatsapp.overview');
+    Route::get('/whatsapp/device', [WhatsAppLogController::class, 'device'])->middleware('permission:whatsapp-access')->name('whatsapp.device');
+    Route::get('/whatsapp/logs', [WhatsAppLogController::class, 'index'])->middleware('permission:whatsapp-access')->name('whatsapp.logs.index');
+    Route::get('/whatsapp/queue-monitor', [WhatsAppLogController::class, 'queueMonitor'])->middleware('permission:whatsapp-access')->name('whatsapp.queue-monitor.index');
     Route::get('/whatsapp/settings', [WhatsAppSettingController::class, 'edit'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.settings.edit');
     Route::put('/whatsapp/settings', [WhatsAppSettingController::class, 'update'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.settings.update');
-    Route::get('/whatsapp/health/check', [WhatsAppLogController::class, 'healthCheck'])->middleware('permission:reports-access')->name('whatsapp.health.check');
+    Route::get('/whatsapp/health/check', [WhatsAppLogController::class, 'healthCheck'])->middleware('permission:whatsapp-access')->name('whatsapp.health.check');
     Route::post('/whatsapp/worker/run-once', [WhatsAppLogController::class, 'runWorkerOnce'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.worker.run-once');
     Route::post('/whatsapp/worker/restart', [WhatsAppLogController::class, 'restartWorkers'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.worker.restart');
-    Route::post('/whatsapp/logs/outbound/{outbound}/retry', [WhatsAppLogController::class, 'retry'])->middleware('permission:reports-access')->name('whatsapp.logs.retry');
-    Route::get('/whatsapp/messages', [WhatsAppMessageController::class, 'index'])->middleware('permission:reports-access')->name('whatsapp.messages.index');
+    Route::post('/whatsapp/logs/outbound/{outbound}/retry', [WhatsAppLogController::class, 'retry'])->middleware('permission:whatsapp-access')->name('whatsapp.logs.retry');
+    Route::get('/whatsapp/messages', [WhatsAppMessageController::class, 'index'])->middleware('permission:whatsapp-access')->name('whatsapp.messages.index');
     Route::post('/whatsapp/messages/broadcast', [WhatsAppMessageController::class, 'broadcast'])->middleware('permission:whatsapp-settings-access')->name('whatsapp.messages.broadcast');
     Route::post('/whatsapp/messages/appointments/{appointment}/reminder', [WhatsAppMessageController::class, 'sendReminder'])->middleware('permission:appointments-update')->name('whatsapp.messages.reminder');
 
@@ -225,16 +225,16 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // SDMS API authentication page (Inertia)
     Route::get('/sdms-auth', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'index'])
-        ->middleware('permission:reports-access')
+        ->middleware('permission:sdms-access')
         ->name('sdms.auth.index');
 
     Route::post('/sdms-auth', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'login'])
-        ->middleware('permission:reports-access')
+        ->middleware('permission:sdms-access')
         ->name('sdms.auth.login');
 
     // SDMS dashboard (shows token & quick links)
     Route::get('/sdms', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'dashboard'])
-        ->middleware('permission:reports-access')
+        ->middleware('permission:sdms-access')
         ->name('sdms.dashboard');
 
     // SDMS PKB list (Inertia page)
@@ -257,12 +257,12 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // SDMS Delivery Orders (List Pemesanan) - Inertia page
     Route::get('/sdms/delivery-orders', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'deliveryOrders'])
-        ->middleware('permission:reports-access')
+        ->middleware('permission:sdms-access')
         ->name('sdms.delivery.index');
 
     // SDMS SPG detail page
     Route::get('/sdms/spg', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'spg'])
-        ->middleware('permission:reports-access')
+        ->middleware('permission:sdms-access')
         ->name('sdms.spg.index');
 
     Route::post('services/bulk-status', [ServiceController::class, 'bulkStatus'])
@@ -361,7 +361,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     // Part Stock History
     Route::get('/part-stock-history', [PartStockHistoryController::class, 'index'])->middleware('permission:part-stock-history-access|parts-stock-access')->name('part-stock-history.index');
     Route::get('/part-stock-history/export', [PartStockHistoryController::class, 'export'])->middleware('permission:part-stock-history-access|parts-stock-access')->name('part-stock-history.export');
-    Route::post('/part-stock-history/{movement}/reverse', [PartStockHistoryController::class, 'reverse'])->middleware('permission:parts-stock-adjust|reports-access')->name('part-stock-history.reverse');
+    Route::post('/part-stock-history/{movement}/reverse', [PartStockHistoryController::class, 'reverse'])->middleware('permission:parts-stock-adjust')->name('part-stock-history.reverse');
 
     // Opname stok per rak: hitung, ajukan, persetujuan selisih manajerial.
     Route::get('/part-stock-opname', [StockOpnameController::class, 'index'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.index');

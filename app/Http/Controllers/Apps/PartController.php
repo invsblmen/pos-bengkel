@@ -482,7 +482,7 @@ class PartController extends Controller
         // walau stok sudah bergerak sejak form dibuka.
         $stockChanged = $requestedStock !== null
             && (int) $requestedStock !== (int) ($expectedStock ?? $part->stock);
-        if ($stockChanged && ! $request->user()->canAny(['parts-stock-adjust', 'reports-access']) && ! $request->user()->isSuperAdmin()) {
+        if ($stockChanged && ! $request->user()->can('parts-stock-adjust') && ! $request->user()->isSuperAdmin()) {
             throw ValidationException::withMessages([
                 'stock' => 'Penyesuaian stok hanya untuk manajerial. Minta persetujuan atau gunakan opname.',
             ]);

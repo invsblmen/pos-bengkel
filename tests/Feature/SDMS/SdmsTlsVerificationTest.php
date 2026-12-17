@@ -20,7 +20,7 @@ class SdmsTlsVerificationTest extends TestCase
         parent::setUp();
 
         config(['services.sdms.base_url' => 'https://sdms.example.test:22000']);
-        foreach (['sdms-pkb-manage', 'reports-access', 'parts-access'] as $permission) {
+        foreach (['sdms-pkb-manage', 'sdms-access', 'parts-access'] as $permission) {
             Permission::firstOrCreate(['name' => $permission]);
         }
 
@@ -55,7 +55,7 @@ class SdmsTlsVerificationTest extends TestCase
     public function test_sdms_login_does_not_disable_tls_verification()
     {
         $user = User::factory()->create();
-        $user->givePermissionTo('reports-access');
+        $user->givePermissionTo('sdms-access');
 
         $this->actingAs($user)->post('/dashboard/sdms-auth', [
             'idInternal' => 'C0000',

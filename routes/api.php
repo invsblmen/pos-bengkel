@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 // Development-only proxy endpoints for API documentation (forward to external SDMS API)
 // POST /api/authenticate -> forwarded to {SDMS_API_BASE}/authenticate
-Route::post('/authenticate', [ApiProxyController::class, 'proxy'])->middleware(['web', 'auth', 'permission:reports-access']);
+Route::post('/authenticate', [ApiProxyController::class, 'proxy'])->middleware(['web', 'auth', 'permission:sdms-access']);
 
 // Proxy specific PKB endpoint so Swagger UI can call the local /api/reception/Pkb
 Route::get('/reception/Pkb', function (Request $request) {
@@ -19,49 +19,49 @@ Route::get('/reception/Pkb', function (Request $request) {
 Route::get('/part/DeliveryOrder', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/DeliveryOrder');
-})->middleware(['web', 'auth', 'permission:reports-access']);
+})->middleware(['web', 'auth', 'permission:sdms-access']);
 
 // Proxy specific Shipment endpoint so frontend can call local /api/part/Shipment
 Route::get('/part/Shipment', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/Shipment');
-})->middleware(['web', 'auth', 'permission:reports-access']);
+})->middleware(['web', 'auth', 'permission:sdms-access']);
 
 // Proxy specific ShipmentPackageNonMulia endpoint for SPG detail page
 Route::get('/part/ShipmentPackageNonMulia', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/ShipmentPackageNonMulia');
-})->middleware(['web', 'auth', 'permission:reports-access']);
+})->middleware(['web', 'auth', 'permission:sdms-access']);
 
 // Proxy specific OrderItem DO endpoint so frontend can call local /api/part/orderitemdo
 Route::get('/part/orderitemdo', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/orderitemdo');
-})->middleware(['web', 'auth', 'permission:reports-access']);
+})->middleware(['web', 'auth', 'permission:sdms-access']);
 
 // Proxy specific DeliveryOrderItem endpoint so frontend can call local /api/part/deliveryorderitem
 Route::get('/part/deliveryorderitem', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/deliveryorderitem');
-})->middleware(['web', 'auth', 'permission:reports-access']);
+})->middleware(['web', 'auth', 'permission:sdms-access']);
 
 // Proxy SPG item endpoint so frontend can call local /api/part/goodPartDetail/getpartspg
 Route::get('/part/goodPartDetail/getpartspg', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/goodPartDetail/getpartspg');
-})->middleware(['web', 'auth', 'permission:reports-access']);
+})->middleware(['web', 'auth', 'permission:sdms-access']);
 
 // Proxy ComparePartReceive endpoint (PUT) for SPG compare action
 Route::put('/part/ComparePartReceive', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/ComparePartReceive');
-})->middleware(['web', 'auth', 'permission:reports-access']);
+})->middleware(['web', 'auth', 'permission:sdms-access']);
 
 // Proxy ShipmentReceipt endpoint (submit SPG)
 Route::post('/part/ShipmentReceipt', function (Request $request) {
     $controller = app(\App\Http\Controllers\ApiProxyController::class);
     return $controller->proxy($request, 'api/part/ShipmentReceipt');
-})->middleware(['web', 'auth', 'permission:reports-access']);
+})->middleware(['web', 'auth', 'permission:sdms-access']);
 
 // SPG local endpoints (no proxy, direct local processing)
 Route::post('/spg/sparepart', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'storeSparepartFromSPG'])->middleware(['web', 'auth', 'permission:parts-create']);

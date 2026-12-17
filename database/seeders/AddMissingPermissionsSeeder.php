@@ -10,12 +10,15 @@ class AddMissingPermissionsSeeder extends Seeder
 {
     public function run(): void
     {
-        // Assign all permissions to super-admin role
+        // Buat permission yang belum ada dulu (idempotent), lalu sinkronkan
+        // semuanya ke super-admin. Tanpa langkah pertama, permission baru
+        // dari rilis ini tidak akan pernah sampai ke super-admin.
+        $this->call(PermissionSeeder::class);
+
         $superAdmin = Role::where('name', 'super-admin')->first();
         if ($superAdmin) {
-            $allPermissions = Permission::all();
-            $superAdmin->syncPermissions($allPermissions);
-            $this->command->info('✅ All permissions assigned to super-admin role!');
+            $superAdmin->syncPermissions(Permission::all());
+            $this->command?->info('✅ All permissions assigned to super-admin role!');
         }
     }
 }

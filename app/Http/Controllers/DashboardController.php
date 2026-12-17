@@ -76,17 +76,19 @@ class DashboardController extends Controller
             ->whereRaw('COALESCE(actual_finish_at, updated_at) >= ?', [$today])
             ->whereRaw('COALESCE(actual_finish_at, updated_at) < ?', [$tomorrow])
             ->count();
-        $todayServiceRevenue = (int) ServiceOrder::query()
+        // Pendapatan hanya manajerial (keputusan Dany 2026-12-17): untuk
+        // kasir angkanya tidak dihitung dan tidak dikirim ke browser.
+        $todayServiceRevenue = $managerial ? (int) ServiceOrder::query()
             ->whereIn('status', $this->serviceRevenueStatuses())
             ->whereRaw("{$serviceRevenueAt} >= ?", [$today])
             ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
-            ->sum(DB::raw($serviceRevenueAmount));
+            ->sum(DB::raw($serviceRevenueAmount)) : 0;
 
-        $todayPartRevenue = (int) PartSale::query()
+        $todayPartRevenue = $managerial ? (int) PartSale::query()
             ->where('status', 'completed')
             ->whereRaw("{$partSaleDate} >= ?", [$today->toDateString()])
             ->whereRaw("{$partSaleDate} < ?", [$tomorrow->toDateString()])
-            ->sum(DB::raw($partRevenueAmount));
+            ->sum(DB::raw($partRevenueAmount)) : 0;
 
         // Mengikuti ringkasan modul kas: semua transaksi bertipe income pada
         // tanggal kejadiannya, dengan created_at sebagai cadangan data lama.
@@ -186,23 +188,23 @@ class DashboardController extends Controller
             ])
             ->values();
 
-        $serviceRevenueByDate = ServiceOrder::query()
+        $serviceRevenueByDate = $managerial ? ServiceOrder::query()
             ->whereIn('status', $this->serviceRevenueStatuses())
             ->whereRaw("{$serviceRevenueAt} >= ?", [$trendStart])
             ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
             ->selectRaw("DATE({$serviceRevenueAt}) as date, SUM({$serviceRevenueAmount}) as total")
             ->groupBy('date')
-            ->pluck('total', 'date');
+            ->pluck('total', 'date') : collect();
 
-        $partRevenueByDate = PartSale::query()
+        $partRevenueByDate = $managerial ? PartSale::query()
             ->where('status', 'completed')
             ->whereRaw("{$partSaleDate} >= ?", [$trendStart->toDateString()])
             ->whereRaw("{$partSaleDate} < ?", [$tomorrow->toDateString()])
             ->selectRaw("DATE({$partSaleDate}) as date, SUM({$partRevenueAmount}) as total")
             ->groupBy('date')
-            ->pluck('total', 'date');
+            ->pluck('total', 'date') : collect();
 
-        $revenueTrend = collect(range(0, 13))
+        $revenueTrend = $managerial ? collect(range(0, 13))
             ->map(function (int $offset) use ($trendStart, $serviceRevenueByDate, $partRevenueByDate) {
                 $date = $trendStart->copy()->addDays($offset);
                 $dateKey = $date->toDateString();
@@ -217,10 +219,10 @@ class DashboardController extends Controller
                     'total' => $serviceTotal + $partTotal,
                 ];
             })
-            ->values();
+            ->values() : null;
 
         return Inertia::render('Dashboard/Index', [
-            'revenueTrend' => $revenueTrend,
+            ...($managerial ? ['revenueTrend' => $revenueTrend] : []),
             'workshop' => [
                 'date' => $today->toDateString(),
                 'pendingOrders' => $pendingOrders,
@@ -232,9 +234,11 @@ class DashboardController extends Controller
                 'appointmentsToday' => $appointmentsToday,
                 'todayAppointments' => $todayAppointments,
                 'completedOrdersToday' => $completedOrdersToday,
-                'todayServiceRevenue' => $todayServiceRevenue,
-                'todayPartRevenue' => $todayPartRevenue,
-                'todayRevenue' => $todayServiceRevenue + $todayPartRevenue,
+                ...($managerial ? [
+                    'todayServiceRevenue' => $todayServiceRevenue,
+                    'todayPartRevenue' => $todayPartRevenue,
+                    'todayRevenue' => $todayServiceRevenue + $todayPartRevenue,
+                ] : []),
                 'cashInToday' => $cashInToday,
                 'manualCashInToday' => $cashInToday,
                 'paymentRecordsAvailable' => $penerimaanHariIni !== null,

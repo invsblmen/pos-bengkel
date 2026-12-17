@@ -28,7 +28,7 @@ class WhatsAppControlPermissionTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['reports-access', 'whatsapp-settings-access'] as $permission) {
+        foreach (['reports-access', 'whatsapp-access', 'whatsapp-settings-access'] as $permission) {
             Permission::firstOrCreate(['name' => $permission]);
         }
     }
@@ -72,7 +72,7 @@ class WhatsAppControlPermissionTest extends TestCase
             ->assertStatus(422);
     }
 
-    public function test_read_routes_stay_on_reports_access(): void
+    public function test_read_routes_require_whatsapp_access_not_reports(): void
     {
         foreach ([
             'whatsapp.overview',
@@ -86,7 +86,7 @@ class WhatsAppControlPermissionTest extends TestCase
             'whatsapp.logs.retry',
         ] as $name) {
             $this->assertContains(
-                'permission:reports-access',
+                'permission:whatsapp-access',
                 Route::getRoutes()->getByName($name)->gatherMiddleware(),
                 $name
             );

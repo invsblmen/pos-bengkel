@@ -59,7 +59,7 @@ class PartStockHistoryController extends Controller
                 'stock_in' => $request->user()->can('parts-stock-in'),
                 'stock_out' => $request->user()->can('parts-stock-out'),
                 'opname' => $request->user()->can('parts-stock-opname'),
-                'reverse' => $request->user()->can('parts-stock-adjust') || $managerial,
+                'reverse' => $request->user()->can('parts-stock-adjust'),
                 'export' => true,
                 'view_cost' => $managerial,
             ],
@@ -226,7 +226,7 @@ class PartStockHistoryController extends Controller
     {
         $source = $m->source ?: $this->deriveSource($m);
         [$refLabel, $refUrl] = $this->reference($m);
-        $canReverse = $request && ($request->user()->can('parts-stock-adjust') || $managerial)
+        $canReverse = $request && $request->user()->can('parts-stock-adjust')
             && ! $m->reversal_of_id && ! $m->reversal
             && in_array($source, ['manual_in', 'manual_out', 'adjustment', 'opname', 'initial', 'import'], true);
         $data = [
