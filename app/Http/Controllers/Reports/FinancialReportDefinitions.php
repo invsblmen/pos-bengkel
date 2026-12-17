@@ -64,12 +64,15 @@ trait FinancialReportDefinitions
 
     /**
      * Tanggal pengakuan pendapatan/gaji service: siap diambil. Data lama
-     * completed tanpa ready_to_pickup_at memakai actual_finish_at, lalu
-     * updated_at, sebagai cadangan terdokumentasi.
+     * tanpa ready_to_pickup_at memakai actual_finish_at (di-backfill ke
+     * ready_to_pickup_at oleh migrasi 2026_12_17_220100), lalu
+     * created_at sebagai cadangan terakhir yang stabil. updated_at
+     * tidak dipakai: ia bergeser tiap order lama diedit, sehingga
+     * pendapatan/gaji berpindah periode tanpa pekerjaan baru.
      */
     private function serviceRevenueAtExpression(string $table = 'service_orders'): string
     {
-        return "COALESCE({$table}.ready_to_pickup_at, {$table}.actual_finish_at, {$table}.updated_at)";
+        return "COALESCE({$table}.ready_to_pickup_at, {$table}.actual_finish_at, {$table}.created_at)";
     }
 
     private function partSaleDeliveredAtExpression(string $table = 'part_sales'): string

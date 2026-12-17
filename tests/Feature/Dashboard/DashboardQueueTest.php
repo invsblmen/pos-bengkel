@@ -68,6 +68,9 @@ class DashboardQueueTest extends TestCase
             'created_at' => '2026-12-12 08:00:00',
             'updated_at' => '2026-12-12 09:00:00',
         ]);
+        // Order lama tanpa tanggal siap/selesai diakui pada tanggal
+        // dibuat yang stabil, bukan updated_at yang bergeser tiap edit
+        // (Paket 3 audit laporan), jadi 70rb ini masuk 12 Desember.
         $this->insertServiceOrder('SO-LEGACY-TODAY', 'completed', [
             'actual_finish_at' => null,
             'grand_total' => 70000,
@@ -162,9 +165,9 @@ class DashboardQueueTest extends TestCase
                 ->where('workshop.todayAppointments.0.scheduled_at', '2026-12-13 09:00:00')
                 ->where('workshop.todayAppointments.1.status', 'scheduled')
                 ->where('workshop.completedOrdersToday', 2)
-                ->where('workshop.todayServiceRevenue', 270000)
+                ->where('workshop.todayServiceRevenue', 200000)
                 ->where('workshop.todayPartRevenue', 150000)
-                ->where('workshop.todayRevenue', 420000)
+                ->where('workshop.todayRevenue', 350000)
                 ->where('workshop.cashInToday', 100000)
                 ->where('workshop.outstandingAmount', 200000)
                 ->where('workshop.outstandingCount', 1)
@@ -182,9 +185,9 @@ class DashboardQueueTest extends TestCase
                 ->where('revenueTrend.11.date', '2026-12-11')
                 ->where('revenueTrend.11.part_total', 40000)
                 ->where('revenueTrend.12.date', '2026-12-12')
-                ->where('revenueTrend.12.service_total', 300000)
+                ->where('revenueTrend.12.service_total', 370000)
                 ->where('revenueTrend.13.date', '2026-12-13')
-                ->where('revenueTrend.13.total', 420000)
+                ->where('revenueTrend.13.total', 350000)
             );
     }
 

@@ -893,9 +893,10 @@ class ServiceOrderController extends Controller
                 'mechanic_id' => 'Mekanik wajib dipilih untuk order yang sudah dikerjakan.',
             ]);
         }
-        if ($order->status === 'completed' && $newMechanicId !== ($order->mechanic_id ? (int) $order->mechanic_id : null)) {
+        if (in_array($order->status, ['ready_to_pickup', 'completed'], true)
+            && $newMechanicId !== ($order->mechanic_id ? (int) $order->mechanic_id : null)) {
             throw ValidationException::withMessages([
-                'mechanic_id' => 'Mekanik order yang sudah selesai tidak bisa diganti karena komisi dan gaji sudah dikunci. Buka ulang order menjadi Dikerjakan dulu bila memang perlu koreksi.',
+                'mechanic_id' => 'Mekanik order yang sudah siap diambil tidak bisa diganti karena komisi dan gaji sudah dikunci. Buka ulang order menjadi Dikerjakan dulu bila memang perlu koreksi.',
             ]);
         }
         $this->assertMechanicSelectable($newMechanicId, $order->mechanic_id ? (int) $order->mechanic_id : null);
@@ -915,13 +916,19 @@ class ServiceOrderController extends Controller
             'voucher_code' => $order->voucher_code,
             'voucher_discount_amount' => (int) $order->voucher_discount_amount,
         ];
-        // Komisi order selesai terkunci: simpan per jasa untuk dipulihkan
-        // sesudah detail dibuat ulang oleh edit.
-        $lockedIncentives = $order->status === 'completed'
+        // Komisi order siap diambil/selesai terkunci sejak siap diambil:
+        // simpan persen dan basis per jasa untuk dipulihkan sesudah
+        // detail dibuat ulang oleh edit. Nominal dihitung ulang dari
+        // persen terkunci x nilai akhir baru, jadi satu basis yang
+        // jelas; jasa yang baru ditambah sesudah kunci memakai persen
+        // master saat edit dan basisnya tercatat apa adanya.
+        $payrollLocked = in_array($order->status, ['ready_to_pickup', 'completed'], true);
+        $lockedIncentives = $payrollLocked
             ? $order->details()->whereNotNull('service_id')->get()
                 ->mapWithKeys(fn ($detail) => [(int) $detail->service_id => [
                     'incentive_percentage' => $detail->incentive_percentage,
-                    'incentive_amount' => (int) $detail->incentive_amount,
+                    'incentive_basis' => $detail->incentive_basis,
+                    'standard_minutes_snapshot' => $detail->standard_minutes_snapshot,
                 ]])->all()
             : [];
         $this->voucherService->clearUsageBySource(ServiceOrder::class, (int) $order->id);
@@ -977,8 +984,38 @@ class ServiceOrderController extends Controller
         $order->details()->delete();
 
         $this->calculateServiceOrderCosts($order, $request->items);
-        foreach ($lockedIncentives as $serviceId => $locked) {
-            $order->details()->where('service_id', $serviceId)->update($locked);
+        if ($payrollLocked) {
+            // Jasa lama memulihkan persen, basis, dan menit terkunci;
+            // jasa baru memakai persen dan menit standar master saat
+            // edit, tercatat apa adanya pada detailnya.
+            $estMinutes = \App\Models\Service::whereIn('id', $order->details()
+                ->whereNotNull('service_id')->pluck('service_id'))
+                ->pluck('est_time_minutes', 'id');
+            $addedMinutes = 0;
+            $newServiceIds = [];
+            foreach ($order->details()->whereNotNull('service_id')->get() as $detail) {
+                $newServiceIds[] = (int) $detail->service_id;
+                $locked = $lockedIncentives[(int) $detail->service_id] ?? null;
+                if ($locked) {
+                    $detail->update([
+                        'incentive_percentage' => $locked['incentive_percentage'],
+                        'incentive_basis' => $locked['incentive_basis'],
+                        'incentive_amount' => WorkshopPricingService::calculateIncentiveAmount(
+                            (int) $detail->final_amount, (float) $locked['incentive_percentage']
+                        ),
+                        'standard_minutes_snapshot' => $locked['standard_minutes_snapshot'],
+                    ]);
+                } else {
+                    $addedMinutes += (int) ($estMinutes[$detail->service_id] ?? 0);
+                    $detail->update([
+                        'standard_minutes_snapshot' => (int) ($estMinutes[$detail->service_id] ?? 0),
+                    ]);
+                }
+            }
+            $order->refreshPayrollSnapshotMinutes(
+                $addedMinutes,
+                collect(array_keys($lockedIncentives))->diff($newServiceIds)->isNotEmpty(),
+            );
         }
         if ($order->status === 'cancelled') {
             // Order batal tidak memotong kuota lagi; snapshot voucher lama
@@ -1754,9 +1791,10 @@ class ServiceOrderController extends Controller
                 );
                 $serviceDiscountAmount = max(0, $serviceAmount - $serviceFinal);
 
-                $incentivePercentage = $service
-                    ? WorkshopPricingService::resolveIncentivePercentage($service, $mechanic)
-                    : 0;
+                $incentive = $service
+                    ? WorkshopPricingService::resolveIncentivePercentageWithBasis($service, $mechanic)
+                    : ['percentage' => 0, 'basis' => null];
+                $incentivePercentage = $incentive['percentage'];
                 $incentiveAmount = WorkshopPricingService::calculateIncentiveAmount($serviceFinal, $incentivePercentage);
 
                 $detail = ServiceOrderDetail::create([
@@ -1775,6 +1813,7 @@ class ServiceOrderController extends Controller
                     'final_amount' => $serviceFinal,
                     'incentive_percentage' => $incentivePercentage,
                     'incentive_amount' => $incentiveAmount,
+                    'incentive_basis' => $incentive['basis'],
                 ]);
 
                 $detail->calculateFinalAmount()->save();
@@ -2106,10 +2145,11 @@ class ServiceOrderController extends Controller
             if (!$detail->service) {
                 continue;
             }
-            $percentage = WorkshopPricingService::resolveIncentivePercentage($detail->service, $mechanic);
+            $incentive = WorkshopPricingService::resolveIncentivePercentageWithBasis($detail->service, $mechanic);
             $detail->update([
-                'incentive_percentage' => $percentage,
-                'incentive_amount' => WorkshopPricingService::calculateIncentiveAmount((int) $detail->final_amount, $percentage),
+                'incentive_percentage' => $incentive['percentage'],
+                'incentive_amount' => WorkshopPricingService::calculateIncentiveAmount((int) $detail->final_amount, $incentive['percentage']),
+                'incentive_basis' => $incentive['basis'],
             ]);
         }
     }

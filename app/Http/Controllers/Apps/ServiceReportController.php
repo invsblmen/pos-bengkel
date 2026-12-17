@@ -485,37 +485,15 @@ class ServiceReportController extends Controller
     {
         [$startDate, $endDate, $endExclusive] = $this->mechanicPeriod($request);
 
+        // Diurutkan dari nilai jasa: mekanik yang memasang part mahal
+        // tidak otomatis tampak terproduktif.
         $mechanics = $this->getMechanicAggregates($startDate, $endExclusive)
-            ->map(fn ($mechanic) => [
-                'id' => $mechanic->id,
-                'name' => $mechanic->name,
-                'specialty' => is_array($mechanic->specialization)
-                    ? implode(', ', $mechanic->specialization)
-                    : ($mechanic->specialization ?? '-'),
-                'total_orders' => (int) $mechanic->total_orders,
-                'total_revenue' => (int) $mechanic->total_revenue,
-                'service_revenue' => (int) $mechanic->service_revenue,
-                'total_auto_discount' => (int) $mechanic->total_auto_discount,
-                'total_incentive' => (int) $mechanic->total_incentive,
-                'estimated_work_minutes' => (int) $mechanic->estimated_work_minutes,
-                'standard_minutes' => (int) $mechanic->estimated_work_minutes,
-                'standard_minutes_snapshot' => (int) $mechanic->snapshot_minutes,
-                'mechanic_rate_snapshot' => $mechanic->mechanic_rate_snapshot,
-                'hourly_rate' => (int) $mechanic->hourly_rate,
-                'base_salary' => (int) $mechanic->base_salary,
-                'total_salary' => (int) $mechanic->base_salary + (int) $mechanic->total_incentive,
-                'total_labor_cost' => (int) $mechanic->total_labor_cost,
-                'total_material_cost' => (int) $mechanic->total_material_cost,
-                'nilai_jual_jasa' => (int) $mechanic->total_labor_cost,
-                'nilai_jual_part' => (int) $mechanic->total_material_cost,
-                'estimasi_lama' => (bool) $mechanic->estimasi_lama,
-                'snapshot_orders' => (int) $mechanic->snapshot_orders,
-                'legacy_orders' => (int) $mechanic->legacy_orders,
-                'average_order_value' => $mechanic->total_orders > 0
-                    ? (int) round($mechanic->total_revenue / $mechanic->total_orders)
-                    : 0,
-            ])
-            ->sortByDesc('total_revenue')->values();
+            ->map(fn ($mechanic) => $this->mechanicReportRow($mechanic))
+            ->sortBy([
+                ['service_revenue', 'desc'],
+                ['total_revenue', 'desc'],
+                ['name', 'asc'],
+            ])->values();
 
         return inertia('Dashboard/Reports/MechanicProductivity', [
             'mechanics' => $mechanics,
@@ -524,8 +502,10 @@ class ServiceReportController extends Controller
                 'end_date' => $endDate->format('Y-m-d'),
             ],
             'summary' => [
-                'total_mechanics' => $mechanics->count(),
+                'total_mechanics' => $this->countRealMechanicsWithOrders($mechanics),
                 'total_revenue' => $mechanics->sum('total_revenue'),
+                'total_service_revenue' => $mechanics->sum('service_revenue'),
+                'total_part_value' => $mechanics->sum('nilai_jual_part'),
                 'total_orders' => $mechanics->sum('total_orders'),
                 'total_incentive' => $mechanics->sum('total_incentive'),
                 'total_salary' => $mechanics->sum('total_salary'),
@@ -539,25 +519,11 @@ class ServiceReportController extends Controller
         [$startDate, $endDate, $endExclusive] = $this->mechanicPeriod($request);
 
         $mechanics = $this->getMechanicAggregates($startDate, $endExclusive)
-            ->map(fn ($mechanic) => [
-                'id' => $mechanic->id,
-                'name' => $mechanic->name,
-                'employee_number' => $mechanic->employee_number,
-                'total_orders' => (int) $mechanic->total_orders,
-                'service_count' => (int) $mechanic->service_count,
-                'estimated_work_minutes' => (int) $mechanic->estimated_work_minutes,
-                'standard_minutes' => (int) $mechanic->estimated_work_minutes,
-                'standard_minutes_snapshot' => (int) $mechanic->snapshot_minutes,
-                'mechanic_rate_snapshot' => $mechanic->mechanic_rate_snapshot,
-                'hourly_rate' => (int) $mechanic->hourly_rate,
-                'base_salary' => (int) $mechanic->base_salary,
-                'incentive_amount' => (int) $mechanic->total_incentive,
-                'take_home_pay' => (int) $mechanic->base_salary + (int) $mechanic->total_incentive,
-                'estimasi_lama' => (bool) $mechanic->estimasi_lama,
-                'snapshot_orders' => (int) $mechanic->snapshot_orders,
-                'legacy_orders' => (int) $mechanic->legacy_orders,
-            ])
-            ->sortByDesc('take_home_pay')->values();
+            ->map(fn ($mechanic) => $this->mechanicReportRow($mechanic))
+            ->sortBy([
+                ['take_home_pay', 'desc'],
+                ['name', 'asc'],
+            ])->values();
 
         return inertia('Dashboard/Reports/MechanicPayroll', [
             'mechanics' => $mechanics,
@@ -566,13 +532,73 @@ class ServiceReportController extends Controller
                 'end_date' => $endDate->format('Y-m-d'),
             ],
             'summary' => [
-                'total_mechanics' => $mechanics->count(),
+                'total_mechanics' => $this->countRealMechanicsWithOrders($mechanics),
                 'total_base_salary' => $mechanics->sum('base_salary'),
                 'total_incentive' => $mechanics->sum('incentive_amount'),
                 'total_take_home_pay' => $mechanics->sum('take_home_pay'),
                 'definisi' => $this->mechanicDefinition(),
             ],
         ]);
+    }
+
+    /** Baris laporan mekanik bersama Produktivitas dan Gaji. */
+    private function mechanicReportRow($mechanic): array
+    {
+        return [
+            'id' => $mechanic->id,
+            'name' => $mechanic->name,
+            'employee_number' => $mechanic->employee_number,
+            'status' => $mechanic->status,
+            'is_real_mechanic' => (bool) $mechanic->is_real_mechanic,
+            'is_orphan' => (bool) $mechanic->is_orphan,
+            'specialty' => is_array($mechanic->specialization)
+                ? implode(', ', $mechanic->specialization)
+                : ($mechanic->specialization ?? '-'),
+            'total_orders' => (int) $mechanic->total_orders,
+            'service_count' => (int) $mechanic->service_count,
+            'total_revenue' => (int) $mechanic->total_revenue,
+            'service_revenue' => (int) $mechanic->service_revenue,
+            'total_auto_discount' => (int) $mechanic->total_auto_discount,
+            'total_incentive' => (int) $mechanic->total_incentive,
+            'incentive_amount' => (int) $mechanic->total_incentive,
+            'incentive_basis_summary' => $mechanic->incentive_basis_summary,
+            'estimated_work_minutes' => (int) $mechanic->estimated_work_minutes,
+            'standard_minutes' => (int) $mechanic->estimated_work_minutes,
+            'standard_minutes_snapshot' => (int) $mechanic->snapshot_minutes,
+            'legacy_minutes' => (int) $mechanic->legacy_minutes,
+            // Tarif tampil adalah tarif snapshot yang benar-benar dipakai
+            // menghitung, dikelompokkan per tarif; entri estimasi adalah
+            // tarif master kini untuk order lama tanpa snapshot.
+            'rate_snapshots' => $mechanic->rate_snapshots,
+            'mechanic_rate_snapshot' => $mechanic->mechanic_rate_snapshot,
+            'hourly_rate' => (int) $mechanic->hourly_rate,
+            'base_salary' => (int) $mechanic->base_salary,
+            'total_salary' => (int) $mechanic->base_salary + (int) $mechanic->total_incentive,
+            'take_home_pay' => (int) $mechanic->base_salary + (int) $mechanic->total_incentive,
+            'total_labor_cost' => (int) $mechanic->total_labor_cost,
+            'total_material_cost' => (int) $mechanic->total_material_cost,
+            'nilai_jual_jasa' => (int) $mechanic->total_labor_cost,
+            'nilai_jual_part' => (int) $mechanic->total_material_cost,
+            'estimasi_lama' => (bool) $mechanic->estimasi_lama,
+            'snapshot_orders' => (int) $mechanic->snapshot_orders,
+            'legacy_orders' => (int) $mechanic->legacy_orders,
+            'orders' => $mechanic->orders,
+            'average_order_value' => $mechanic->total_orders > 0
+                ? (int) round($mechanic->total_revenue / $mechanic->total_orders)
+                : 0,
+        ];
+    }
+
+    /**
+     * Total Mekanik hanya mekanik nyata di master yang punya order pada
+     * periode; ember Tanpa Mekanik, mekanik yatim, dan mekanik
+     * nonaktif nol-order tidak dihitung sebagai mekanik.
+     */
+    private function countRealMechanicsWithOrders($mechanics): int
+    {
+        return $mechanics->filter(
+            fn ($mechanic) => $mechanic['is_real_mechanic'] && $mechanic['total_orders'] > 0
+        )->count();
     }
 
     private function mechanicPeriod(Request $request): array
@@ -586,18 +612,27 @@ class ServiceReportController extends Controller
 
     private function mechanicDefinition(): string
     {
-        return 'Periode tanggal siap diambil order siap diambil/selesai. Gaji pokok dari menit standar dan tarif yang dikunci saat order siap diambil (standard_minutes_snapshot dan mechanic_rate_snapshot); order lama tanpa snapshot ditandai estimasi_lama dan dihitung dari master saat ini. Insentif dari detail order. Order lama tanpa mekanik tampil sebagai Tanpa Mekanik agar tidak hilang dari laporan.';
+        return 'Periode tanggal siap diambil order siap diambil/selesai (data lama tanpa tanggal siap memakai tanggal selesai, lalu tanggal dibuat yang stabil). '
+            . 'Upah menit standar dari menit standar dan tarif per jam yang dikunci saat order siap diambil, dibulatkan per order; order lama tanpa snapshot berpenanda estimasi dan dihitung dari menit standar serta tarif master saat ini. '
+            . 'Insentif dari detail jasa; basis persennya (bawaan jasa yang boleh mengalahkan komisi mekanik, komisi mekanik, atau khusus mekanik) tampil pada rincian per order. '
+            . 'Nilai jasa adalah nilai akhir jasa sesudah diskon item dan potongan otomatis, nilai part nilai akhir part; pendapatan bersih adalah grand total sesudah diskon/voucher/pajak header, jadi nilai jasa + part tidak selalu sama dengan pendapatan bersih. '
+            . 'Total upah + insentif bukan gaji tetap dan tidak ada potongan di laporan ini. '
+            . 'Order tanpa mekanik tampil sebagai Tanpa Mekanik dan order bermekanik yang tidak ada di master tampil sebagai mekanik tidak ditemukan, agar tidak hilang dari laporan; keduanya tidak dihitung dalam Total Mekanik.';
     }
 
     /**
-     * Agregat mekanik per tanggal siap diambil. Snapshot per order
+     * Agregat mekanik per tanggal siap diambil, lengkap dengan rincian
+     * per order agar setiap angka bisa diperiksa. Snapshot per order
      * dipakai bila ada; order tanpa snapshot adalah estimasi lama dari
      * master (est_time_minutes layanan dan hourly_rate mekanik kini).
+     * Upah menit dibulatkan per order, sama untuk snapshot dan
+     * estimasi, agar rincian menjumlah persis ke total baris.
      */
     private function getMechanicAggregates(Carbon $startDate, Carbon $endExclusive)
     {
         $hasSnapshot = Schema::hasColumn('service_orders', 'standard_minutes_snapshot')
             && Schema::hasColumn('service_orders', 'mechanic_rate_snapshot');
+        $hasBasis = Schema::hasColumn('service_order_details', 'incentive_basis');
         $finishedAt = $this->serviceRevenueAtExpression('service_orders');
 
         $orders = DB::table('service_orders')
@@ -606,12 +641,15 @@ class ServiceReportController extends Controller
             ->whereRaw("{$finishedAt} >= ?", [$startDate])
             ->whereRaw("{$finishedAt} < ?", [$endExclusive])
             ->select([
-                'id', 'mechanic_id', 'labor_cost', 'material_cost',
+                'id', 'order_number', 'mechanic_id', 'status',
+                'labor_cost', 'material_cost',
+                'ready_to_pickup_at', 'actual_finish_at', 'created_at',
             ])
             ->selectRaw($this->grandTotalExpression('service_orders', 'total') . ' as revenue')
             ->selectRaw($hasSnapshot
                 ? 'standard_minutes_snapshot, mechanic_rate_snapshot'
                 : 'NULL as standard_minutes_snapshot, NULL as mechanic_rate_snapshot')
+            ->orderByRaw("{$finishedAt} ASC")->orderBy('id')
             ->get();
 
         $detailsByOrder = DB::table('service_order_details as sod')
@@ -622,92 +660,187 @@ class ServiceReportController extends Controller
             ->whereNotNull('sod.service_id')
             ->whereRaw($this->serviceRevenueAtExpression('so') . ' >= ?', [$startDate])
             ->whereRaw($this->serviceRevenueAtExpression('so') . ' < ?', [$endExclusive])
-            ->groupBy('sod.service_order_id')
-            ->selectRaw('sod.service_order_id')
-            ->selectRaw('COUNT(*) as service_count')
-            ->selectRaw('COALESCE(SUM(s.est_time_minutes), 0) as master_minutes')
-            ->selectRaw('COALESCE(SUM(sod.final_amount), 0) as service_revenue')
-            ->selectRaw('COALESCE(SUM(sod.auto_discount_amount), 0) as total_auto_discount')
-            ->selectRaw('COALESCE(SUM(sod.incentive_amount), 0) as total_incentive')
-            ->get()->keyBy('service_order_id');
+            ->orderBy('sod.id')
+            ->select([
+                'sod.service_order_id', 'sod.final_amount',
+                'sod.auto_discount_amount', 'sod.incentive_percentage',
+                'sod.incentive_amount', 's.title as service_title',
+                's.est_time_minutes',
+            ])
+            ->selectRaw($hasBasis ? 'sod.incentive_basis' : 'NULL as incentive_basis')
+            ->selectRaw(Schema::hasColumn('service_order_details', 'standard_minutes_snapshot')
+                ? 'sod.standard_minutes_snapshot as detail_minutes_snapshot'
+                : 'NULL as detail_minutes_snapshot')
+            ->get()
+            ->groupBy('service_order_id');
 
+        $mechanics = Mechanic::query()->get()->keyBy('id');
         $byMechanic = [];
         foreach ($orders as $order) {
-            // 0 adalah ember Tanpa Mekanik untuk order lama.
+            // 0 adalah ember Tanpa Mekanik; id lain yang tidak ada di
+            // master adalah ember mekanik yatim, bukan dibuang.
             $mechanicId = (int) ($order->mechanic_id ?? 0);
-            $byMechanic[$mechanicId] ??= [
-                'total_orders' => 0, 'total_revenue' => 0,
-                'total_labor_cost' => 0, 'total_material_cost' => 0,
-                'service_count' => 0, 'service_revenue' => 0,
-                'total_auto_discount' => 0, 'total_incentive' => 0,
-                'estimated_work_minutes' => 0, 'snapshot_minutes' => 0,
-                'base_salary' => 0, 'snapshot_orders' => 0, 'legacy_orders' => 0,
-                'mechanic_rate_snapshot' => null,
-            ];
+            $byMechanic[$mechanicId] ??= $this->emptyMechanicAggregate();
             $agg = &$byMechanic[$mechanicId];
-            $detail = $detailsByOrder->get($order->id);
+            $details = $detailsByOrder->get($order->id, collect());
 
+            $serviceRevenue = (int) $details->sum('final_amount');
+            $incentive = (int) $details->sum('incentive_amount');
             $agg['total_orders']++;
             $agg['total_revenue'] += (int) $order->revenue;
             $agg['total_labor_cost'] += (int) ($order->labor_cost ?? 0);
             $agg['total_material_cost'] += (int) ($order->material_cost ?? 0);
-            $agg['service_count'] += (int) ($detail->service_count ?? 0);
-            $agg['service_revenue'] += (int) ($detail->service_revenue ?? 0);
-            $agg['total_auto_discount'] += (int) ($detail->total_auto_discount ?? 0);
-            $agg['total_incentive'] += (int) ($detail->total_incentive ?? 0);
+            $agg['service_count'] += $details->count();
+            $agg['service_revenue'] += $serviceRevenue;
+            $agg['total_auto_discount'] += (int) $details->sum('auto_discount_amount');
+            $agg['total_incentive'] += $incentive;
+
+            $services = $details->map(function ($detail) use (&$agg) {
+                $basis = $detail->incentive_basis ?: null;
+                $agg['basis_counts'][$basis ?? ''] = ($agg['basis_counts'][$basis ?? ''] ?? 0) + 1;
+
+                return [
+                    'title' => $detail->service_title ?? 'Jasa tidak ditemukan',
+                    'standard_minutes' => $detail->detail_minutes_snapshot !== null
+                        ? (int) $detail->detail_minutes_snapshot
+                        : (int) ($detail->est_time_minutes ?? 0),
+                    'final_amount' => (int) $detail->final_amount,
+                    'incentive_percentage' => (float) $detail->incentive_percentage,
+                    'incentive_amount' => (int) $detail->incentive_amount,
+                    'incentive_basis' => $basis,
+                    'incentive_basis_label' => \App\Services\WorkshopPricingService::incentiveBasisLabel($basis),
+                ];
+            })->values()->all();
 
             if ($order->standard_minutes_snapshot !== null) {
                 $minutes = (int) $order->standard_minutes_snapshot;
+                $rate = $order->mechanic_rate_snapshot !== null
+                    ? (int) $order->mechanic_rate_snapshot : null;
                 $agg['snapshot_orders']++;
                 $agg['snapshot_minutes'] += $minutes;
-                $agg['estimated_work_minutes'] += $minutes;
-                if ($order->mechanic_rate_snapshot !== null) {
-                    $agg['base_salary'] += (int) round(($minutes / 60) * (int) $order->mechanic_rate_snapshot);
-                    $agg['mechanic_rate_snapshot'] = max(
-                        $agg['mechanic_rate_snapshot'] ?? 0,
-                        (int) $order->mechanic_rate_snapshot,
-                    );
-                }
+                $estimasi = false;
             } else {
+                $minutes = (int) $details->sum('est_time_minutes');
                 // Tarif master diterapkan sesudah mekanik dimuat.
+                $rate = null;
                 $agg['legacy_orders']++;
-                $agg['estimated_work_minutes'] += (int) ($detail->master_minutes ?? 0);
-                $agg['legacy_minutes'] = ($agg['legacy_minutes'] ?? 0) + (int) ($detail->master_minutes ?? 0);
+                $agg['legacy_minutes'] += $minutes;
+                $estimasi = true;
             }
+            $agg['estimated_work_minutes'] += $minutes;
+
+            $agg['orders'][] = [
+                'id' => (int) $order->id,
+                'order_number' => $order->order_number,
+                'status' => $order->status,
+                'recognized_at' => $order->ready_to_pickup_at
+                    ?? $order->actual_finish_at ?? $order->created_at,
+                'estimasi_lama' => $estimasi,
+                'standard_minutes' => $minutes,
+                'rate_per_hour' => $rate,
+                'base_salary' => 0,
+                'service_revenue' => $serviceRevenue,
+                'part_value' => (int) ($order->material_cost ?? 0),
+                'total_revenue' => (int) $order->revenue,
+                'incentive_amount' => $incentive,
+                'services' => $services,
+            ];
             unset($agg);
         }
 
-        $mechanics = Mechanic::query()->get();
-        if (isset($byMechanic[0])) {
-            $tanpaMekanik = new Mechanic(['name' => 'Tanpa Mekanik']);
-            $tanpaMekanik->id = 0;
-            $tanpaMekanik->employee_number = null;
-            $tanpaMekanik->hourly_rate = 0;
-            $tanpaMekanik->specialization = null;
-            $mechanics->push($tanpaMekanik);
+        // Baris: mekanik master yang berorder atau masih aktif/cuti,
+        // ditambah ember Tanpa Mekanik dan mekanik yatim yang berorder.
+        // Mekanik nonaktif nol-order tidak ditampilkan.
+        $rows = collect();
+        foreach ($mechanics as $mechanic) {
+            $agg = $byMechanic[$mechanic->id] ?? $this->emptyMechanicAggregate();
+            if ($agg['total_orders'] === 0 && $mechanic->status === 'inactive') {
+                continue;
+            }
+            $rows->push($this->finishMechanicAggregate($mechanic, $agg, true, false));
+        }
+        foreach ($byMechanic as $mechanicId => $agg) {
+            if ($mechanicId !== 0 && $mechanics->has($mechanicId)) {
+                continue;
+            }
+            $bucket = new Mechanic([
+                'name' => $mechanicId === 0
+                    ? 'Tanpa Mekanik'
+                    : "Mekanik Tidak Ditemukan (#{$mechanicId})",
+            ]);
+            $bucket->id = $mechanicId;
+            $bucket->employee_number = null;
+            $bucket->status = null;
+            $bucket->hourly_rate = 0;
+            $bucket->specialization = null;
+            $rows->push($this->finishMechanicAggregate($bucket, $agg, false, $mechanicId !== 0));
         }
 
-        return $mechanics->map(function ($mechanic) use ($byMechanic) {
-            $agg = $byMechanic[$mechanic->id] ?? [
-                'total_orders' => 0, 'total_revenue' => 0,
-                'total_labor_cost' => 0, 'total_material_cost' => 0,
-                'service_count' => 0, 'service_revenue' => 0,
-                'total_auto_discount' => 0, 'total_incentive' => 0,
-                'estimated_work_minutes' => 0, 'snapshot_minutes' => 0,
-                'base_salary' => 0, 'snapshot_orders' => 0, 'legacy_orders' => 0,
-                'mechanic_rate_snapshot' => null, 'legacy_minutes' => 0,
-            ];
-            $agg['base_salary'] += (int) round(
-                (($agg['legacy_minutes'] ?? 0) / 60) * (int) ($mechanic->hourly_rate ?? 0)
-            );
+        return $rows;
+    }
 
-            foreach ($agg as $key => $value) {
-                $mechanic->{$key} = $value;
+    private function emptyMechanicAggregate(): array
+    {
+        return [
+            'total_orders' => 0, 'total_revenue' => 0,
+            'total_labor_cost' => 0, 'total_material_cost' => 0,
+            'service_count' => 0, 'service_revenue' => 0,
+            'total_auto_discount' => 0, 'total_incentive' => 0,
+            'estimated_work_minutes' => 0, 'snapshot_minutes' => 0,
+            'legacy_minutes' => 0, 'base_salary' => 0,
+            'snapshot_orders' => 0, 'legacy_orders' => 0,
+            'basis_counts' => [], 'orders' => [],
+        ];
+    }
+
+    /**
+     * Terapkan tarif estimasi master kini pada order lama, hitung upah
+     * menit per order, dan kelompokkan tarif yang benar-benar dipakai
+     * agar menit x tarif tampil bisa memeriksa upah menit standar.
+     */
+    private function finishMechanicAggregate($mechanic, array $agg, bool $isReal, bool $isOrphan)
+    {
+        $rateGroups = [];
+        foreach ($agg['orders'] as &$order) {
+            if ($order['estimasi_lama']) {
+                $order['rate_per_hour'] = (int) ($mechanic->hourly_rate ?? 0);
             }
-            $mechanic->estimasi_lama = $agg['legacy_orders'] > 0;
+            $order['base_salary'] = $order['rate_per_hour'] !== null
+                ? (int) round(($order['standard_minutes'] / 60) * $order['rate_per_hour'])
+                : 0;
+            $agg['base_salary'] += $order['base_salary'];
 
-            return $mechanic;
-        });
+            if ($order['rate_per_hour'] !== null) {
+                $key = $order['rate_per_hour'] . '|' . ($order['estimasi_lama'] ? 'estimasi' : 'snapshot');
+                $rateGroups[$key] ??= [
+                    'rate' => $order['rate_per_hour'], 'minutes' => 0,
+                    'orders' => 0, 'estimasi' => $order['estimasi_lama'],
+                ];
+                $rateGroups[$key]['minutes'] += $order['standard_minutes'];
+                $rateGroups[$key]['orders']++;
+            }
+        }
+        unset($order);
+
+        $agg['rate_snapshots'] = collect($rateGroups)
+            ->sortBy([['estimasi', 'asc'], ['rate', 'asc']])->values()->all();
+        $snapshotRates = collect($agg['rate_snapshots'])
+            ->where('estimasi', false)->pluck('rate')->unique();
+        $agg['mechanic_rate_snapshot'] = $snapshotRates->count() === 1
+            ? (int) $snapshotRates->first() : null;
+        $agg['incentive_basis_summary'] = collect($agg['basis_counts'])
+            ->map(fn ($count, $basis) => \App\Services\WorkshopPricingService::incentiveBasisLabel($basis ?: null) . ": {$count} jasa")
+            ->implode('; ');
+        unset($agg['basis_counts']);
+
+        foreach ($agg as $key => $value) {
+            $mechanic->{$key} = $value;
+        }
+        $mechanic->estimasi_lama = $agg['legacy_orders'] > 0;
+        $mechanic->is_real_mechanic = $isReal;
+        $mechanic->is_orphan = $isOrphan;
+
+        return $mechanic;
     }
 
     private function paymentDescriptionExpression(): string
@@ -934,23 +1067,36 @@ class ServiceReportController extends Controller
             } elseif ($type === 'mechanic_productivity' || $type === 'mechanic_payroll') {
                 $payroll = $type === 'mechanic_payroll';
                 fputcsv($file, $payroll
-                    ? ['Mekanik', 'No Pegawai', 'Total Order', 'Jumlah Layanan', 'Menit Standar', 'Tarif per Jam', 'Gaji Pokok', 'Insentif', 'Take Home Pay', 'Estimasi Lama']
-                    : ['Mekanik', 'Total Order', 'Total Pendapatan', 'Auto Diskon', 'Insentif', 'Menit Standar', 'Tarif per Jam', 'Gaji Pokok', 'Total Gaji', 'Estimasi Lama']);
+                    ? ['Mekanik', 'No Pegawai', 'Total Order', 'Jumlah Layanan', 'Menit Standar', 'Tarif per Jam (Snapshot)', 'Upah Menit Standar', 'Insentif', 'Basis Insentif', 'Total Upah + Insentif', 'Estimasi Lama']
+                    : ['Mekanik', 'Total Order', 'Nilai Jasa', 'Nilai Part', 'Pendapatan Bersih (Grand Total)', 'Insentif', 'Basis Insentif', 'Menit Standar', 'Tarif per Jam (Snapshot)', 'Upah Menit Standar', 'Total Upah + Insentif', 'Estimasi Lama']);
 
-                foreach ($this->getMechanicAggregates($startDate, $endExclusive) as $mechanic) {
-                    $baseSalary = (int) $mechanic->base_salary;
-                    $incentive = (int) $mechanic->total_incentive;
-                    $rate = $mechanic->mechanic_rate_snapshot ?? (int) $mechanic->hourly_rate;
-                    $estimasi = $mechanic->estimasi_lama ? 'Ya' : 'Tidak';
+                // Baris dan urutan sama dengan layar; tarif yang ditulis
+                // adalah tarif snapshot yang dipakai menghitung.
+                $rows = $this->getMechanicAggregates($startDate, $endExclusive)
+                    ->map(fn ($mechanic) => $this->mechanicReportRow($mechanic));
+                $rows = $payroll
+                    ? $rows->sortBy([['take_home_pay', 'desc'], ['name', 'asc']])
+                    : $rows->sortBy([['service_revenue', 'desc'], ['total_revenue', 'desc'], ['name', 'asc']]);
+
+                foreach ($rows as $mechanic) {
+                    $tarif = collect($mechanic['rate_snapshots'])
+                        ->map(fn ($group) => $group['rate'] . ' (' . $group['minutes'] . ' menit'
+                            . ($group['estimasi'] ? ', estimasi tarif kini' : '') . ')')
+                        ->implode('; ');
+                    $estimasi = $mechanic['estimasi_lama']
+                        ? "Ya ({$mechanic['legacy_orders']} dari {$mechanic['total_orders']} order)"
+                        : 'Tidak';
 
                     fputcsv($file, $payroll
-                        ? [$mechanic->name, $mechanic->employee_number, (int) $mechanic->total_orders,
-                            (int) $mechanic->service_count, (int) $mechanic->estimated_work_minutes,
-                            $rate, $baseSalary, $incentive, $baseSalary + $incentive, $estimasi]
-                        : [$mechanic->name, (int) $mechanic->total_orders, (int) $mechanic->total_revenue,
-                            (int) $mechanic->total_auto_discount, $incentive,
-                            (int) $mechanic->estimated_work_minutes, $rate, $baseSalary,
-                            $baseSalary + $incentive, $estimasi]);
+                        ? [$mechanic['name'], $mechanic['employee_number'], $mechanic['total_orders'],
+                            $mechanic['service_count'], $mechanic['estimated_work_minutes'],
+                            $tarif, $mechanic['base_salary'], $mechanic['incentive_amount'],
+                            $mechanic['incentive_basis_summary'], $mechanic['take_home_pay'], $estimasi]
+                        : [$mechanic['name'], $mechanic['total_orders'], $mechanic['service_revenue'],
+                            $mechanic['nilai_jual_part'], $mechanic['total_revenue'],
+                            $mechanic['total_incentive'], $mechanic['incentive_basis_summary'],
+                            $mechanic['estimated_work_minutes'], $tarif, $mechanic['base_salary'],
+                            $mechanic['total_salary'], $estimasi]);
                 }
             } elseif ($type === 'overall') {
                 $source = $request->get('source', 'all');

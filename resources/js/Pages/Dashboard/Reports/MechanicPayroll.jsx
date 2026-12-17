@@ -1,8 +1,13 @@
 import React, { useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
-import { IconDownload } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronRight, IconDownload } from "@tabler/icons-react";
 import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
+import {
+    EstimasiLamaBadge,
+    MechanicOrderBreakdown,
+    TarifSnapshotList,
+} from "@/Components/Dashboard/MechanicReportBreakdown";
 import { formatCurrency } from "@/Utils/format";
 
 export default function MechanicPayroll({ mechanics = [], filters = {}, summary = {} }) {
@@ -12,6 +17,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
         start_date: filters.start_date,
         end_date: filters.end_date,
     });
+    const [expandedId, setExpandedId] = useState(null);
 
     const handleFilterChange = (e) => {
         const { name, value } = e.target;
@@ -23,11 +29,13 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
         router.get(route("reports.mechanic-payroll.index"), formData);
     };
 
+    // Ekspor mengikuti filter yang sedang tampil, bukan isian form
+    // yang belum diterapkan.
     const handleExport = () => {
         router.get(route("reports.export"), {
             type: "mechanic_payroll",
-            start_date: formData.start_date,
-            end_date: formData.end_date,
+            start_date: filters.start_date,
+            end_date: filters.end_date,
         });
     };
 
@@ -39,8 +47,8 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">Laporan Gaji Mekanik</h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Gaji diakui saat order siap diambil, dari snapshot tarif dan insentif yang dikunci saat itu, bukan tarif yang berubah belakangan. Data lama tanpa snapshot memakai tarif saat ini dan harus dibaca sebagai estimasi.
+                        <p className="mt-1 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
+                            {summary.definisi}
                         </p>
                     </div>
                     <button
@@ -87,15 +95,15 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                 </Card>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Mekanik</p><p className="text-2xl font-bold">{summary.total_mechanics}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Gaji Pokok</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_base_salary)}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Mekanik Berorder</p><p className="text-2xl font-bold">{summary.total_mechanics}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Upah Menit Standar</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_base_salary)}</p></CardBody></Card>
                     <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Insentif</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_incentive)}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Gaji Bersih</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_take_home_pay)}</p></CardBody></Card>
+                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Upah + Insentif</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_take_home_pay)}</p></CardBody></Card>
                 </div>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Berapa gaji dan insentif tiap mekanik?</CardTitle>
+                        <CardTitle>Berapa upah menit standar dan insentif tiap mekanik?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
@@ -105,28 +113,52 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                                         <th scope="col" className="text-left py-3 px-4">Nama</th>
                                         <th scope="col" className="text-left py-3 px-4">No. Pegawai</th>
                                         <th scope="col" className="text-center py-3 px-4">Order</th>
-                                        <th scope="col" className="text-center py-3 px-4">Menit Kerja</th>
-                                        <th scope="col" className="text-right py-3 px-4">Tarif/Jam</th>
-                                        <th scope="col" className="text-right py-3 px-4">Gaji Pokok</th>
+                                        <th scope="col" className="text-center py-3 px-4">Menit Standar</th>
+                                        <th scope="col" className="text-right py-3 px-4">Tarif/Jam (Snapshot)</th>
+                                        <th scope="col" className="text-right py-3 px-4">Upah Menit Standar</th>
                                         <th scope="col" className="text-right py-3 px-4">Insentif</th>
-                                        <th scope="col" className="text-right py-3 px-4">Gaji Bersih</th>
+                                        <th scope="col" className="text-right py-3 px-4">Total Upah + Insentif</th>
+                                        <th scope="col" className="text-center py-3 px-4">Rincian</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                     {mechanics.length > 0 ? mechanics.map((mechanic) => (
-                                        <tr key={mechanic.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                            <td className="py-3 px-4 font-medium">{mechanic.name}</td>
-                                            <td className="py-3 px-4">{mechanic.employee_number || "-"}</td>
-                                            <td className="py-3 px-4 text-center">{mechanic.total_orders}</td>
-                                            <td className="py-3 px-4 text-center">{mechanic.estimated_work_minutes}</td>
-                                            <td className="py-3 px-4 text-right">{formatCurrency(mechanic.hourly_rate)}</td>
-                                            <td className="py-3 px-4 text-right">{formatCurrency(mechanic.base_salary)}</td>
-                                            <td className="py-3 px-4 text-right text-success-700 dark:text-success-300 font-semibold">{formatCurrency(mechanic.incentive_amount)}</td>
-                                            <td className="py-3 px-4 text-right font-bold">{formatCurrency(mechanic.take_home_pay)}</td>
-                                        </tr>
+                                        <React.Fragment key={mechanic.id}>
+                                            <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                                <td className="py-3 px-4 font-medium">
+                                                    {mechanic.name}
+                                                    <EstimasiLamaBadge mechanic={mechanic} />
+                                                </td>
+                                                <td className="py-3 px-4">{mechanic.employee_number || "-"}</td>
+                                                <td className="py-3 px-4 text-center">{mechanic.total_orders}</td>
+                                                <td className="py-3 px-4 text-center">{mechanic.estimated_work_minutes}</td>
+                                                <td className="py-3 px-4 text-right">
+                                                    <TarifSnapshotList rateSnapshots={mechanic.rate_snapshots} />
+                                                </td>
+                                                <td className="py-3 px-4 text-right">{formatCurrency(mechanic.base_salary)}</td>
+                                                <td className="py-3 px-4 text-right text-success-700 dark:text-success-300 font-semibold">{formatCurrency(mechanic.incentive_amount)}</td>
+                                                <td className="py-3 px-4 text-right font-bold">{formatCurrency(mechanic.take_home_pay)}</td>
+                                                <td className="py-3 px-4 text-center">
+                                                    <button
+                                                        type="button"
+                                                        aria-expanded={expandedId === mechanic.id}
+                                                        aria-label={`Rincian order ${mechanic.name}`}
+                                                        onClick={() => setExpandedId(expandedId === mechanic.id ? null : mechanic.id)}
+                                                        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                                    >
+                                                        {expandedId === mechanic.id
+                                                            ? <IconChevronDown size={18} aria-hidden="true" />
+                                                            : <IconChevronRight size={18} aria-hidden="true" />}
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {expandedId === mechanic.id && (
+                                                <MechanicOrderBreakdown mechanic={mechanic} colSpan={9} />
+                                            )}
+                                        </React.Fragment>
                                     )) : (
                                         <tr>
-                                            <td colSpan="8" className="py-6 text-center text-slate-500 dark:text-slate-400">Tidak ada data pada rentang {formData.start_date} sampai {formData.end_date}. Coba ubah filter tanggal.</td>
+                                            <td colSpan="9" className="py-6 text-center text-slate-500 dark:text-slate-400">Tidak ada data pada rentang {filters.start_date} sampai {filters.end_date}. Coba ubah filter tanggal.</td>
                                         </tr>
                                     )}
                                 </tbody>

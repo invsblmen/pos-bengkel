@@ -595,7 +595,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                 </div>
                                 <div>
                                     <label htmlFor="default_incentive_percentage" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                                        Persen Insentif Default (%)
+                                        Persen Insentif Bawaan Jasa (%)
                                     </label>
                                     <input
                                         type="number"
@@ -607,7 +607,11 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         onChange={(e) => setData('default_incentive_percentage', e.target.value)}
                                         className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         placeholder="0"
+                                        aria-describedby="default-incentive-help"
                                     />
+                                    <p id="default-incentive-help" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                        Bila diisi lebih dari 0, persen bawaan jasa ini mengalahkan komisi mekanik untuk jasa ini, sebagai pengecualian yang disengaja. Isi 0 agar komisi mekanik yang berlaku. Persen khusus per mekanik di bawah tetap menang bila ada.
+                                    </p>
                                 </div>
                             </div>
 

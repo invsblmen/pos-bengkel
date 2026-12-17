@@ -190,13 +190,55 @@ class ServiceOrder extends Model
             return;
         }
 
-        $this->standard_minutes_snapshot = (int) $this->details()
-            ->whereNotNull('service_order_details.service_id')
-            ->join('services', 'services.id', '=', 'service_order_details.service_id')
-            ->sum('services.est_time_minutes');
+        $estMinutes = Service::whereIn('id', $this->details()
+            ->whereNotNull('service_id')->pluck('service_id'))
+            ->pluck('est_time_minutes', 'id');
+        $total = 0;
+        foreach ($this->details()->whereNotNull('service_id')->get() as $detail) {
+            $minutes = (int) ($estMinutes[$detail->service_id] ?? 0);
+            $total += $minutes;
+            if (\Illuminate\Support\Facades\Schema::hasColumn('service_order_details', 'standard_minutes_snapshot')) {
+                $detail->update(['standard_minutes_snapshot' => $minutes]);
+            }
+        }
+        $this->standard_minutes_snapshot = $total;
         $this->mechanic_rate_snapshot = $this->mechanic_id
             ? (int) (Mechanic::whereKey($this->mechanic_id)->value('hourly_rate') ?? 0)
             : null;
+    }
+
+    /**
+     * Sesudah edit jasa pada order terkunci, total menit snapshot
+     * adalah jumlah menit snapshot per detail jasa: jasa lama
+     * mempertahankan menit terkuncinya, jasa baru memakai menit
+     * standar master saat edit. Tarif snapshot tidak berubah.
+     * Order lama tanpa snapshot dibiarkan kosong (estimasi lama),
+     * tidak dikarang kunci barunya. Bila ada detail lama yang menit
+     * snapshotnya tidak tercatat (terkunci sebelum kolom per detail
+     * ada dan berjasa banyak), total lama dipertahankan apa adanya
+     * daripada ditebak dari master kini.
+     */
+    public function refreshPayrollSnapshotMinutes(int $addedMinutes = 0, bool $hasRemoval = false): void
+    {
+        if ($this->standard_minutes_snapshot === null
+            || !\Illuminate\Support\Facades\Schema::hasColumn('service_order_details', 'standard_minutes_snapshot')) {
+            return;
+        }
+
+        $details = $this->details()->whereNotNull('service_id')->get();
+        if ($details->contains(fn ($detail) => $detail->standard_minutes_snapshot === null)) {
+            // Menit jasa lama tidak terpecah: penambahan jasa saja
+            // tetap bisa ditambahkan persis, penghapusan tidak ditebak.
+            if ($addedMinutes !== 0 && ! $hasRemoval) {
+                $this->standard_minutes_snapshot = max(0, (int) $this->standard_minutes_snapshot + $addedMinutes);
+                $this->save();
+            }
+
+            return;
+        }
+
+        $this->standard_minutes_snapshot = (int) $details->sum('standard_minutes_snapshot');
+        $this->save();
     }
 
     public function clearPayrollSnapshot(): void
@@ -204,6 +246,9 @@ class ServiceOrder extends Model
         if (\Illuminate\Support\Facades\Schema::hasColumn('service_orders', 'standard_minutes_snapshot')) {
             $this->standard_minutes_snapshot = null;
             $this->mechanic_rate_snapshot = null;
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('service_order_details', 'standard_minutes_snapshot')) {
+            $this->details()->update(['standard_minutes_snapshot' => null]);
         }
     }
 

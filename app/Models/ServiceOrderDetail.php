@@ -15,7 +15,8 @@ class ServiceOrderDetail extends Model
         'cost_price', 'selling_price', 'qty', 'price', 'notes', 'amount',
         'base_amount', 'auto_discount_amount', 'auto_discount_notes',
         'discount_type', 'discount_value', 'discount_amount', 'final_amount',
-        'incentive_percentage', 'incentive_amount'
+        'incentive_percentage', 'incentive_amount', 'incentive_basis',
+        'standard_minutes_snapshot'
     ];
 
     protected $casts = [
