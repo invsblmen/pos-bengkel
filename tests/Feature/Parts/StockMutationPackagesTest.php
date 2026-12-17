@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\FIFOCostingService;
 use App\Services\PartStockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -54,7 +55,14 @@ class StockMutationPackagesTest extends TestCase
         $this->movement($part, ['type' => 'adjustment_out', 'reference_type' => Part::class, 'reference_id' => $part->id, 'source' => 'adjustment']);
 
         $cashier = $this->user(['part-stock-history-access']);
+        DB::enableQueryLog();
         $response = $this->actingAs($cashier)->get(route('part-stock-history.index'));
+        $summarySql = collect(DB::getQueryLog())->pluck('query')
+            ->first(fn ($sql) => str_contains($sql, 'as qty_in'));
+        // Regresi MariaDB 1140: agregat ringkasan tidak boleh membawa ORDER BY daftar.
+        $this->assertNotNull($summarySql);
+        $this->assertStringNotContainsStringIgnoringCase('order by', $summarySql);
+        DB::disableQueryLog();
         $response->assertOk();
         $props = $response->viewData('page')['props'];
         $this->assertSame(3, $props['summary']['total']);

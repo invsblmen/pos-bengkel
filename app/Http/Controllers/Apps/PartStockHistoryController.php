@@ -208,7 +208,8 @@ class PartStockHistoryController extends Controller
 
     private function summary($query): array
     {
-        $row = $query->selectRaw(
+        // MariaDB menolak agregat dengan ORDER BY tanpa GROUP BY.
+        $row = $query->reorder()->selectRaw(
             "COUNT(*) as total,"
             . " COALESCE(SUM(CASE WHEN after_stock > before_stock THEN qty ELSE 0 END),0) as qty_in,"
             . " COALESCE(SUM(CASE WHEN after_stock < before_stock THEN qty ELSE 0 END),0) as qty_out"
