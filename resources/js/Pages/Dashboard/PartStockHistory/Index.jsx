@@ -160,6 +160,11 @@ export default function Index({ movements, summary, sources, selectedPart = null
 
 function TableRow({ m, can, onReverse }) {
     const lowStock = m.after_stock > 0 && m.part?.minimal_stock > 0 && m.after_stock <= m.part.minimal_stock;
+    // Catatan lama sering mengulang nomor referensi; tampilkan sisa konteksnya saja.
+    const noteContext = m.notes && m.reference_label && m.notes.includes(m.reference_label)
+        ? m.notes.replace(m.reference_label, '').replace(/^[\s·:,-]+/, '').trim()
+        : m.notes;
+    const referenceContext = m.supplier_name || (noteContext && noteContext !== m.reference_label ? noteContext : null);
     return (
         <tr className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
             <Table.Td>
@@ -190,8 +195,7 @@ function TableRow({ m, can, onReverse }) {
                 {m.reference_url
                     ? <Link href={m.reference_url} className="font-medium text-primary-700 hover:underline dark:text-primary-300">{m.reference_label}</Link>
                     : (m.reference_label || '-')}
-                {m.supplier_name && <span className="block text-xs text-slate-500 dark:text-slate-400">{m.supplier_name}</span>}
-                {m.notes && m.notes !== m.reference_label && <span className="block max-w-56 truncate text-xs text-slate-500 dark:text-slate-400" title={m.notes}>{m.notes}</span>}
+                {referenceContext && <span className="block max-w-56 truncate text-xs text-slate-500 dark:text-slate-400" title={m.notes || referenceContext}>{referenceContext}</span>}
             </Table.Td>
             {can.view_cost && (
                 <td className={tableNumericCellClass}>

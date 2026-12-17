@@ -444,6 +444,21 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   tooltip nama penuh; item dipin tampil sekali di atas dan entri
   seksinya disembunyikan kecuali saat mencari. Keadaan kosong
   ringkas, grafik tren Dashboard tidak lebih tinggi dari kebutuhan.
+  Agenda kosong Kalender Appointment satu pesan dan satu aksi
+  (keadaan kosong di bawah kartu tanggal, tanpa pengulangan pesan
+  dan tombol di kartu tanggal). Kolom Referensi Riwayat Mutasi
+  menampilkan referensi sekali; sub-barisnya hanya pihak lawan
+  atau konteks catatan yang sudah dibersihkan dari pengulangan
+  nomor referensi, tooltip memuat catatan utuh. Panel ringkasan
+  formulir Order Service rapat mengikuti isi (tinggi maksimum,
+  bukan tetap), tombol pembayaran meredup sampai formulir valid
+  tanpa mengubah kapan tombol itu aktif, kaki simpan berpadding
+  bawah, dan tautan Riwayat nonaktif di header terbaca
+  (slate-500/slate-400 tanpa opacity). Select saringan
+  Penjualan/Pembelian berpadding kanan agar chevron tidak
+  menyentuh teks, kolom pencarian saringan cukup lebar dengan
+  placeholder pendek yang tidak terpotong, dan kolom Item
+  Pembelian lebih lebar daripada kolom nomor/aksi.
 - Area bebas dekorasi: kasir/POS, tabel padat, wizard PKB SDMS,
   halaman SDMS, dan struk termal. Di area itu kecepatan dan kejelasan
   adalah desainnya.

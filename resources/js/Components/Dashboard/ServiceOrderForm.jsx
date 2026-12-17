@@ -953,6 +953,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
 
     const currentVehicle = liveVehicles.find((v) => v?.id && v.id === parseInt(data.vehicle_id));
     const itemCount = useMemo(() => data.items.length, [data.items]);
+    const formReady = Boolean(data.customer_id && data.vehicle_id && data.items.some((item) => item.service_id) && !odometerTooLow && !activeOrderBlocking);
 
     return (
         <ServiceOrderLayout
@@ -961,8 +962,8 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         >
             <Head title={isEdit ? `Edit Order Service ${order.order_number}` : 'Buat Order Service'} />
 
-                <div className="flex flex-col gap-3 pb-0">
-                    <div className="flex flex-col lg:grid lg:grid-cols-[380px_minmax(0,1fr)_420px] lg:items-stretch lg:gap-2 lg:pt-4 lg:px-4">
+                <div className="flex flex-col gap-3 pb-6">
+                    <div className="flex flex-col lg:grid lg:grid-cols-[380px_minmax(0,1fr)_420px] lg:items-stretch lg:gap-2 lg:pt-4 lg:px-4 lg:pb-2">
                     {mobileView === 'services' && data.items.length > 0 && (
                         <div className="fixed right-4 bottom-4 z-50 lg:hidden">
                             <button
@@ -1751,7 +1752,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                     </div>
 
                     <div
-                        className={`w-full lg:w-auto self-start flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:h-[calc(100vh-100px)] lg:min-h-0 ${
+                        className={`w-full lg:w-auto self-start flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:max-h-[calc(100vh-100px)] lg:min-h-0 ${
  mobileView !== 'summary' ? 'hidden lg:flex' : 'flex'
  }`}
                     >
@@ -1911,7 +1912,8 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             <button
                                                 type="button"
                                                 onClick={() => setShowPaymentModal(true)}
-                                                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                title={formReady ? undefined : 'Lengkapi pelanggan, kendaraan, dan jasa dulu'}
+                                                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${formReady ? 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800' : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:bg-slate-800'}`}
                                             >
                                                 <IconReceipt size={16} aria-hidden="true" />
                                                 {paidAmount > 0 ? 'Ubah Pembayaran' : 'Terima Pembayaran / DP'}
@@ -1927,7 +1929,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                         </div>
 
                     {/* Summary & Submit - Fixed at bottom */}
-                    <div className="flex-shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-3 space-y-3">
+                    <div className="flex-shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-3 pb-4 space-y-3">
                         {/* Summary Row */}
                         {Object.keys(errors || {}).length > 0 && (
                             <div role="alert" className="rounded-lg border border-danger-200 bg-danger-50 p-3 dark:border-danger-800 dark:bg-danger-950/40">
@@ -1953,7 +1955,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                         {/* Tombol simpan mengikuti alur: menunggu, atau langsung
                             dikerjakan bila mekanik sudah dipilih. */}
                         {(() => {
-                            const ready = data.customer_id && data.vehicle_id && data.items.some((item) => item.service_id) && !odometerTooLow && !activeOrderBlocking;
+                            const ready = formReady;
                             const busy = processing || isSubmitting;
                             const hint = !data.customer_id
                                 ? 'Pilih pelanggan dulu'

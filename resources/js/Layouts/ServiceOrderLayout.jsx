@@ -126,7 +126,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                             className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                                 selectedVehicleId
                                     ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 cursor-pointer'
-                                    : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
+                                    : 'text-slate-500 dark:text-slate-400 cursor-not-allowed'
                             }`}
                             title={!selectedVehicleId ? 'Pilih kendaraan terlebih dahulu' : 'Riwayat Kendaraan'}
                         >
@@ -209,7 +209,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors w-full text-left ${
                                     selectedVehicleId
                                         ? 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                                        : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
+                                        : 'text-slate-500 dark:text-slate-400 cursor-not-allowed'
                                 }`}
                             >
                                 <IconHistory size={20} />

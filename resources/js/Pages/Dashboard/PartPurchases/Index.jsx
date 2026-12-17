@@ -84,8 +84,8 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                 <QueueCards items={queueItems} activeKey={activeQueue} onSelect={selectQueue} />
 
                 <section className="velora-layered rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan pembelian">
-                    <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(180px,1fr)_180px_150px_150px_170px_150px_auto] xl:items-end">
-                        <SearchField id="purchase-search" label="Cari" value={values.q} onChange={(v) => change('q', v)} placeholder="Nomor, supplier, sparepart" searching={searching} />
+                    <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(220px,1fr)_165px_150px_150px_175px_145px_auto] xl:items-end">
+                        <SearchField id="purchase-search" label="Cari" value={values.q} onChange={(v) => change('q', v)} placeholder="Nomor atau supplier" searching={searching} />
                         <FilterSelect id="purchase-status" label="Status" value={values.status} onChange={(v) => { const next = { ...values, status: v, queue: '' }; visit(next); }}>
                             <option value="">Semua Status</option>
                             {Object.entries(statusMap).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}
@@ -119,9 +119,9 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[1280px] table-fixed">
                                 <colgroup>
-                                    <col className="w-[15%]" /><col className="w-[7%]" /><col className="w-[10%]" /><col className="w-[10%]" />
+                                    <col className="w-[13%]" /><col className="w-[7%]" /><col className="w-[10%]" /><col className="w-[14%]" />
                                     <col className="w-[7%]" /><col className="w-[7%]" /><col className="w-[7.5%]" /><col className="w-[12%]" />
-                                    <col className="w-[9.5%]" /><col className="w-[15%]" />
+                                    <col className="w-[9.5%]" /><col className="w-[13%]" />
                                 </colgroup>
                                 <thead>
                                     <tr className={tableHeadRowClass}>
