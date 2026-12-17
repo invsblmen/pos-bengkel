@@ -324,9 +324,20 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   otomatis, tabel padat angka kanan, arah mutasi dari panah dan tanda
   (warna hanya untuk pengecualian seperti selisih dan modal tidak
   diketahui, nol meredup), ekspor/filter di overflow, tombol mengikuti
-  permission, modal hanya manajerial. Form stok masuk/keluar terpusat
-  `max-w-4xl` dengan panel stok fisik/tereservasi/antrean/rak/batch
-  dan pratinjau sebelum-sesudah; alasan daftar tetap plus catatan.
+  permission, modal hanya manajerial. Submenu Mutasi Stok berurutan
+  alur kerja: Sparepart Masuk, Sparepart Keluar, Opname Stok, lalu
+  Riwayat Transaksi. Riwayat tujuh kolom (Tanggal, Sparepart, Sumber,
+  Jumlah, Referensi, Modal bila berhak, Aksi): pengguna jadi baris
+  kedua Tanggal, sebelum ke sesudah jadi baris kedua Jumlah, catatan
+  jadi baris kedua Referensi dengan tooltip utuh, sehingga tidak ada
+  data yang hilang dari tampilan. Form stok masuk/keluar terpusat
+  `max-w-4xl` dengan panel empat angka utama (stok fisik,
+  tereservasi, antrean menunggu, sesudah mutasi), rak dan status part
+  satu baris keterangan, detail batch FIFO di lipatan `details`;
+  alasan daftar tetap plus catatan. Sesi Opname menampilkan progres
+  terhitung (jumlah, persen, bar, sisa) dan langkah Hitung fisik,
+  Ajukan persetujuan, Selisih disetujui; status sesi di daftar berupa
+  badge, tidak dibedakan warna saja.
 - Toolbar daftar satu pola (`Dashboard/Toolbar`): pencarian teks
   ikon di kiri dan otomatis ter-debounce sekitar 400ms tanpa tombol
   Terapkan, Enter menerapkan pencarian yang sama, mengosongkan kata

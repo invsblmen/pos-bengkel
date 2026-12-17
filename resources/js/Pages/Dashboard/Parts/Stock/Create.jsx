@@ -89,15 +89,23 @@ export default function Create({ type, suppliers = [], reasons = {}, canHistory 
                             onSelect={(part) => { setSelectedPart(part); setData('part_id', part?.id || ''); }} />
 
                         {info && (
-                            <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-4 text-sm dark:bg-slate-800/60 sm:grid-cols-4" aria-live="polite">
-                                <Panel label="Stok fisik" value={formatNumber(info.stock)} />
-                                <Panel label="Tereservasi" value={formatNumber(info.reserved)} />
-                                <Panel label="Antrean menunggu" value={formatNumber(info.waiting)} />
-                                <Panel label="Rak" value={info.rack_location || '-'} />
-                                <Panel label="Sisa batch FIFO" value={formatNumber(info.batch_remaining)} />
-                                <Panel label="Tanpa batch" value={formatNumber(info.without_batch)} />
-                                <Panel label="Sesudah mutasi" value={after === null ? '-' : formatNumber(after)} strong />
-                                <Panel label="Status part" value={info.status === 'active' ? 'Aktif' : 'Nonaktif'} />
+                            <div className="rounded-lg bg-slate-50 p-4 text-sm dark:bg-slate-800/60" aria-live="polite">
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                    <Panel label="Stok fisik" value={formatNumber(info.stock)} />
+                                    <Panel label="Tereservasi" value={formatNumber(info.reserved)} />
+                                    <Panel label="Antrean menunggu" value={formatNumber(info.waiting)} />
+                                    <Panel label="Sesudah mutasi" value={after === null ? '-' : formatNumber(after)} strong />
+                                </div>
+                                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                                    Rak {info.rack_location || '-'} · {info.status === 'active' ? 'Part aktif' : 'Part nonaktif'}
+                                </p>
+                                <details className="mt-2">
+                                    <summary className="min-h-10 cursor-pointer py-2 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-50">Detail batch FIFO</summary>
+                                    <div className="grid grid-cols-2 gap-3 pb-1">
+                                        <Panel label="Sisa batch FIFO" value={formatNumber(info.batch_remaining)} />
+                                        <Panel label="Tanpa batch" value={formatNumber(info.without_batch)} />
+                                    </div>
+                                </details>
                             </div>
                         )}
                         {!isIn && info?.waiting > 0 && (

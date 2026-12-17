@@ -106,10 +106,10 @@ export default function Index({ movements, summary, sources, selectedPart = null
                         <Table>
                             <Table.Thead><tr>
                                 <Table.Th>Tanggal</Table.Th><Table.Th>Sparepart</Table.Th><Table.Th>Sumber</Table.Th>
-                                <Table.Th align="right">Jumlah</Table.Th><Table.Th align="right">Sebelum</Table.Th><Table.Th align="right">Sesudah</Table.Th>
-                                <Table.Th>Referensi</Table.Th><Table.Th>Pengguna</Table.Th>
+                                <Table.Th align="right">Jumlah</Table.Th>
+                                <Table.Th>Referensi</Table.Th>
                                 {can.view_cost && <Table.Th align="right">Modal</Table.Th>}
-                                <Table.Th>Catatan</Table.Th><Table.Th align="right">Aksi</Table.Th>
+                                <Table.Th align="right">Aksi</Table.Th>
                             </tr></Table.Thead>
                             <Table.Tbody>
                                 {movements.data.map((m) => (
@@ -156,7 +156,10 @@ function TableRow({ m, can, onReverse }) {
     const lowStock = m.after_stock > 0 && m.part?.minimal_stock > 0 && m.after_stock <= m.part.minimal_stock;
     return (
         <tr className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
-            <Table.Td>{toDisplayDateTime(m.created_at) || '-'}</Table.Td>
+            <Table.Td>
+                {toDisplayDateTime(m.created_at) || '-'}
+                {m.user_name && <span className="block text-xs text-slate-500 dark:text-slate-400">{m.user_name}</span>}
+            </Table.Td>
             <Table.Td>
                 <span className="font-medium text-slate-900 dark:text-slate-50">{m.part?.name || '-'}</span>
                 <span className="block text-xs text-slate-500 dark:text-slate-400">{[m.part?.code, m.rack_location ? `Rak ${m.rack_location}` : null].filter(Boolean).join(' · ')}</span>
@@ -170,26 +173,24 @@ function TableRow({ m, can, onReverse }) {
                 {m.reversal_of_id && <span className="block text-xs text-slate-500 dark:text-slate-400">Pembalik #{m.reversal_of_id}</span>}
                 {m.reversed && <span className="block text-xs font-medium text-warning-700 dark:text-warning-300">Sudah dibalik</span>}
             </Table.Td>
-            <td className={`${tableNumericCellClass} font-semibold ${m.direction === 'in' ? 'text-slate-900 dark:text-slate-50' : 'text-slate-900 dark:text-slate-50'}`}>
+            <td className={`${tableNumericCellClass} font-semibold text-slate-900 dark:text-slate-50`}>
                 {m.direction === 'in' ? '+' : '-'}{formatNumber(m.qty)}
-            </td>
-            <td className={tableNumericCellClass}>{formatNumber(m.before_stock ?? 0)}</td>
-            <td className={`${tableNumericCellClass} ${m.after_stock === 0 ? 'text-slate-400 dark:text-slate-500' : lowStock ? 'font-semibold text-warning-700 dark:text-warning-300' : 'font-medium text-slate-900 dark:text-slate-50'}`}>
-                {formatNumber(m.after_stock ?? 0)}
+                <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
+                    {formatNumber(m.before_stock ?? 0)} → <span className={m.after_stock === 0 ? 'text-slate-400 dark:text-slate-500' : lowStock ? 'font-semibold text-warning-700 dark:text-warning-300' : 'font-medium text-slate-700 dark:text-slate-200'}>{formatNumber(m.after_stock ?? 0)}</span>
+                </span>
             </td>
             <Table.Td>
                 {m.reference_url
                     ? <Link href={m.reference_url} className="font-medium text-primary-700 hover:underline dark:text-primary-300">{m.reference_label}</Link>
                     : (m.reference_label || '-')}
                 {m.supplier_name && <span className="block text-xs text-slate-500 dark:text-slate-400">{m.supplier_name}</span>}
+                {m.notes && <span className="line-clamp-2 block max-w-56 text-xs text-slate-500 dark:text-slate-400" title={m.notes}>{m.notes}</span>}
             </Table.Td>
-            <Table.Td>{m.user_name || '-'}</Table.Td>
             {can.view_cost && (
                 <td className={tableNumericCellClass}>
                     {m.cost_known && m.cost_price !== null ? formatCurrency(m.cost_price) : <span className="text-warning-700 dark:text-warning-300">Tidak diketahui</span>}
                 </td>
             )}
-            <Table.Td><span className="line-clamp-2 max-w-56">{m.notes || '-'}</span></Table.Td>
             <Table.Td align="right">
                 {m.can_reverse && (
                     <button type="button" onClick={onReverse} className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">

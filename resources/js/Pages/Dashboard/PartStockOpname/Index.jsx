@@ -11,6 +11,12 @@ import { formatNumber } from '@/Utils/format';
 
 const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
 const statusLabel = { counting: 'Sedang Dihitung', pending_approval: 'Menunggu Persetujuan', approved: 'Disetujui', cancelled: 'Dibatalkan' };
+const statusClass = {
+    counting: 'border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
+    pending_approval: 'border-warning-200 bg-warning-50 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200',
+    approved: 'border-success-200 bg-success-50 text-success-700 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
+    cancelled: 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300',
+};
 
 export default function Index({ sessions, racks, summary, filters }) {
     const [q, setQ] = useState(filters?.q || '');
@@ -57,7 +63,7 @@ export default function Index({ sessions, racks, summary, filters }) {
                                         <Table.Td><span className="font-medium text-slate-900 dark:text-slate-50">{s.opname_number}</span>
                                             <span className="block text-xs text-slate-500 dark:text-slate-400">{s.creator?.name || '-'}</span></Table.Td>
                                         <Table.Td>{s.rack_location || 'Bebas'}</Table.Td>
-                                        <Table.Td>{statusLabel[s.status] || s.status}</Table.Td>
+                                        <Table.Td><span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${statusClass[s.status] || statusClass.cancelled}`}>{statusLabel[s.status] || s.status}</span></Table.Td>
                                         <Table.Td align="right">{formatNumber(s.items_count)}</Table.Td>
                                         <Table.Td>{toDisplayDateTime(s.created_at) || '-'}</Table.Td>
                                         <Table.Td align="right"><Link href={route('part-stock-opname.show', s.id)} className="inline-flex min-h-10 items-center gap-1 rounded-lg px-3 font-medium text-primary-700 hover:underline dark:text-primary-300"><IconClipboardCheck size={16} />Buka</Link></Table.Td>
