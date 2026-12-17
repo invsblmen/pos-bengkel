@@ -697,7 +697,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                         subtitle="Service selesai + penjualan part selesai, termasuk hari kosong"
                         icon={IconChartBar}
                     >
-                        <div className="h-64">
+                        <div className="h-48">
                             <canvas
                                 ref={chartRef}
                                 role="img"

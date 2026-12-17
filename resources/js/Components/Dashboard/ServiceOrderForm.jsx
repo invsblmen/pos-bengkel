@@ -1027,7 +1027,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                         </button>
                     </div>
 
-                    <div className={`${mobileView === 'identity' ? 'flex' : 'hidden'} lg:flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:max-h-[calc(100vh-100px)] lg:self-start lg:overflow-y-auto`}>
+                    <div className={`${mobileView === 'identity' ? 'flex' : 'hidden'} lg:flex velora-layered flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:max-h-[calc(100vh-100px)] lg:self-start lg:overflow-y-auto`}>
                         <div className="space-y-3">
                             {showIdentityCard ? (
                                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
@@ -1349,7 +1349,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
  : 'flex'
  }`}>
 
-                        <section id="service-order-catalog" aria-label="Katalog jasa dan sparepart" className="w-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <section id="service-order-catalog" aria-label="Katalog jasa dan sparepart" className="velora-layered w-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Jenis katalog">
                                 {[
                                     ['services', 'Jasa', IconTools],
@@ -1490,7 +1490,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                 disabled={disabled}
                                                 aria-label={`${entryName}${isSelected ? (isService ? ', sudah di pesanan, satu jenis jasa hanya satu kali' : `, sudah ${selectedCount} di pesanan`) : ''}${disabled && !isService && data.items.length === 0 ? ', pilih jasa terlebih dahulu' : ''}`}
                                                 onClick={() => (isService ? handleCatalogAddService(entry) : handleCatalogAddPart(entry))}
-                                                className={`min-h-10 rounded-lg border p-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 ${isSelected ? 'border-primary-300 bg-primary-50 hover:border-primary-400 dark:border-primary-700 dark:bg-primary-950/40 dark:hover:border-primary-600' : 'border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700 dark:hover:bg-slate-900'}`}
+                                                className={`min-h-10 rounded-lg border p-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50 ${isSelected ? 'border-primary-300 bg-primary-50 hover:border-primary-400 dark:border-primary-700 dark:bg-primary-950/40 dark:hover:border-primary-600' : 'border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700 dark:hover:bg-slate-900'}`}
                                             >
                                                 <span className="flex items-start justify-between gap-2">
                                                     <span className="min-w-0">
@@ -1559,7 +1559,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                             )}
                         </section>
 
-                        <section aria-label="Item terpilih" className="w-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <section aria-label="Item terpilih" className="velora-layered w-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex items-center justify-between gap-2">
                                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Item Terpilih</h2>
                                 {data.items.length > 0 && (

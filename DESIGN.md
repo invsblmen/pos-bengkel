@@ -435,6 +435,15 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   spotlight dan card-hover serta animasi bawaan Tailwind dekoratif.
   Gerak permukaan 150-220ms hanya transform/opacity/border/shadow.
   Aurora tidak boleh menutupi atau menurunkan kontras konten.
+- Permukaan non-laporan mengikuti pola modul yang sama: Penjualan,
+  Pembelian, dan Pengaturan memakai panel header beraurora
+  `PageHeader` (Pengaturan dengan tombol simpan di header dan kaki
+  lengket), formulir Order Service panel berlapis dengan header kaca
+  dan logo bersama, keadaan nonaktif katalog berborder putus-putus
+  agar beda dari terpilih. Label sidebar membungkus dua baris dengan
+  tooltip nama penuh; item dipin tampil sekali di atas dan entri
+  seksinya disembunyikan kecuali saat mencari. Keadaan kosong
+  ringkas, grafik tren Dashboard tidak lebih tinggi dari kebutuhan.
 - Area bebas dekorasi: kasir/POS, tabel padat, wizard PKB SDMS,
   halaman SDMS, dan struk termal. Di area itu kecepatan dan kejelasan
   adalah desainnya.
@@ -461,6 +470,9 @@ library animasi, JavaScript terus-menerus, atau `will-change`
 menyeluruh. Pada `prefers-reduced-motion: reduce` gerak posisi
 dan drift mati, hanya fade pendek yang tersisa.
 
+- Perpindahan halaman mereset gulir kontainer utama shell ke atas
+  hanya saat path berubah; ganti filter/query di halaman yang sama
+  tidak melompat, fokus dan isian formulir tidak diganggu.
 - Perpindahan halaman: konten shell dashboard masuk fade dan naik
   4px selama 180ms (`motion-page-enter`, dikunci per path di
   `DashboardLayout` agar reload sebagian dan ganti filter tidak

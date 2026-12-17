@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
+import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import Checkbox from "@/Components/Dashboard/Checkbox";
 import {
     IconCreditCard,
@@ -47,18 +48,17 @@ export default function Payment({ setting, supportedGateways = [] }) {
             <Head title="Pengaturan Pembayaran" />
 
             <div className="mx-auto mb-6 w-full max-w-4xl">
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconCreditCard size={20} /></span>
-                    Pengaturan Gerbang Pembayaran
-                </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Konfigurasi metode pembayaran dan gerbang pembayaran.
-                </p>
+                <PageHeader title="Pengaturan Gerbang Pembayaran" description="Konfigurasi metode pembayaran dan gerbang pembayaran.">
+                    <button type="submit" form="payment-settings-form" disabled={processing} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                        <IconDeviceFloppy size={18} aria-hidden="true" />
+                        {processing ? "Menyimpan..." : "Simpan Konfigurasi"}
+                    </button>
+                </PageHeader>
             </div>
 
-            <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6">
+            <form id="payment-settings-form" onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6">
                 {/* Default Gateway */}
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                         <IconCash size={18} />
                         Gerbang Bawaan
@@ -100,7 +100,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                 </div>
 
                 {/* Midtrans */}
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                             <IconBrandStripe size={18} />
@@ -178,7 +178,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                 </div>
 
                 {/* Xendit */}
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                             <IconCreditCard size={18} />
@@ -247,7 +247,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                 </div>
 
                 {/* Submit */}
-                <div className="flex justify-end">
+                <div className="sticky bottom-4 flex justify-end rounded-xl border border-slate-200 bg-white/90 p-3 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
                     <button
                         type="submit"
                         disabled={processing}

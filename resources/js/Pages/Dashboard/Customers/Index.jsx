@@ -209,9 +209,9 @@ export default function Index({ customers }) {
             </PageHeader>
 
             {/* Toolbar */}
-            <div className="mb-6 mt-6 flex flex-col items-stretch justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
+            <div className="velora-layered mb-6 mt-6 flex flex-col items-stretch justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
                 <div className="flex-1 flex items-center gap-3">
-                    <div className="w-full sm:w-96">
+                    <div className="w-full sm:max-w-md sm:flex-1">
                         <SearchInput
                             id="customer-search"
                             value={search}

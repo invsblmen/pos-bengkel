@@ -676,7 +676,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                                 <div className="mt-3 flex items-center justify-between border-t border-slate-200 dark:border-slate-700 pt-3">
                                                     <div>
                                                         <p className="text-[11px] text-slate-500 dark:text-slate-400">Stok</p>
-                                                        <p className="text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-50">{p.stock}</p>
+                                                        <p className={`text-lg font-semibold tabular-nums ${p.stock === 0 ? "text-danger-700 dark:text-danger-300" : "text-slate-900 dark:text-slate-50"}`}>{p.stock}</p>
                                                     </div>
                                                     <div className="text-right">
                                                         <p className="text-[11px] text-slate-500 dark:text-slate-400">Harga Jual</p>

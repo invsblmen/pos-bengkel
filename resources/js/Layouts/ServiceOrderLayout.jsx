@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { usePage, Link } from "@inertiajs/react";
 import MotionToaster from "@/Components/Dashboard/MotionToaster";
+import AppLogo from "@/Components/AppLogo";
 import useCommandPalette from "@/Hooks/useCommandPalette";
 import CommandPalette from "@/Components/Dashboard/CommandPalette";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
@@ -61,7 +62,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
             {/* Top Navigation Bar */}
-            <header className="sticky top-0 z-50 h-16 flex items-center justify-between px-4 lg:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+            <header className="velora-glass-bar sticky top-0 z-50 h-16 flex items-center justify-between px-4 lg:px-6 border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm">
                 {/* Left Section - Logo & Time */}
                 <div className="flex items-center gap-4 lg:gap-6">
                     {/* Mobile Menu Toggle */}
@@ -87,11 +88,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                         href={route("dashboard")}
                         className="flex items-center gap-2"
                     >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 dark:bg-slate-50">
-                            <span className="text-sm font-semibold text-white dark:text-slate-900">
-                                K
-                            </span>
-                        </div>
+                        <AppLogo showText={false} />
                         <span className="hidden sm:block text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             Order Service
                         </span>

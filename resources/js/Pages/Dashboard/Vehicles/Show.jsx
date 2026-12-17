@@ -146,7 +146,7 @@ export default function Show({ vehicle, service_orders }) {
                 {/* Summary Cards */}
                 <div className="grid gap-4 md:grid-cols-4">
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-4">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Servis</p>
                             <IconHistory size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         </div>
@@ -154,7 +154,7 @@ export default function Show({ vehicle, service_orders }) {
                         <p className="text-xs text-slate-500 dark:text-slate-400">Riwayat order yang tercatat</p>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-4">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Pengeluaran</p>
                             <IconCurrencyDollar size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         </div>
@@ -162,7 +162,7 @@ export default function Show({ vehicle, service_orders }) {
                         <p className="text-xs text-slate-500 dark:text-slate-400">Akumulasi biaya jasa dan sparepart</p>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-4">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Servis Terakhir</p>
                             <IconCalendar size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         </div>
@@ -170,7 +170,7 @@ export default function Show({ vehicle, service_orders }) {
                         <p className="text-xs text-slate-500 dark:text-slate-400">Tanggal terakhir tercatat</p>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-4">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Servis Berikutnya</p>
                             <IconClock size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         </div>
@@ -206,21 +206,21 @@ export default function Show({ vehicle, service_orders }) {
                             <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Spesifikasi</h2>
                         </div>
                         <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-4">
                                 <span className="text-slate-500 dark:text-slate-400">Tipe Mesin</span>
-                                <span className="font-medium text-slate-900 dark:text-slate-50">{vehicle.engine_type || '-'}</span>
+                                <span className="text-right font-medium text-slate-900 dark:text-slate-50">{vehicle.engine_type || '-'}</span>
                             </div>
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-4">
                                 <span className="text-slate-500 dark:text-slate-400">Transmisi</span>
-                                <span className="font-medium capitalize text-slate-900 dark:text-slate-50">{vehicle.transmission_type || '-'}</span>
+                                <span className="text-right font-medium capitalize text-slate-900 dark:text-slate-50">{vehicle.transmission_type || '-'}</span>
                             </div>
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-4">
                                 <span className="text-slate-500 dark:text-slate-400">Kapasitas Mesin</span>
-                                <span className="font-medium text-slate-900 dark:text-slate-50">{vehicle.cylinder_volume ? `${vehicle.cylinder_volume} cc` : '-'}</span>
+                                <span className="text-right font-medium tabular-nums text-slate-900 dark:text-slate-50">{vehicle.cylinder_volume ? `${vehicle.cylinder_volume} cc` : '-'}</span>
                             </div>
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-4">
                                 <span className="text-slate-500 dark:text-slate-400">Kilometer</span>
-                                <span className="font-medium text-slate-900 dark:text-slate-50">{vehicle.km ? `${vehicle.km.toLocaleString('id-ID')} km` : '-'}</span>
+                                <span className="text-right font-medium tabular-nums text-slate-900 dark:text-slate-50">{vehicle.km ? `${vehicle.km.toLocaleString('id-ID')} km` : '-'}</span>
                             </div>
                         </div>
                     </div>

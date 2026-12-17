@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
+import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import { IconDeviceFloppy, IconBuildingStore, IconPlus, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { toDisplayDateLong } from "@/Utils/datetime";
@@ -58,17 +59,16 @@ export default function BusinessProfile({ profile }) {
             <Head title="Profil Bisnis" />
 
             <div className="mx-auto mb-6 w-full max-w-4xl">
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconBuildingStore size={20} /></span>
-                    Profil Bisnis
-                </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Informasi bisnis ini akan ditampilkan pada hasil cetak transaksi.
-                </p>
+                <PageHeader title="Profil Bisnis" description="Informasi bisnis ini akan ditampilkan pada hasil cetak transaksi.">
+                    <button type="submit" form="business-profile-form" disabled={processing} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                        <IconDeviceFloppy size={18} aria-hidden="true" />
+                        {processing ? "Menyimpan..." : "Simpan Profil"}
+                    </button>
+                </PageHeader>
             </div>
 
-            <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6">
-                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <form id="business-profile-form" onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6">
+                <div className="velora-layered space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Informasi Usaha</h2>
                     <Input
                         label="Nama Usaha"
@@ -243,7 +243,7 @@ export default function BusinessProfile({ profile }) {
                     </div>
                 </div>
 
-                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div>
                         <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Booking</h2>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -406,7 +406,7 @@ export default function BusinessProfile({ profile }) {
                     </div>
                 </div>
 
-                <div className="flex justify-end">
+                <div className="sticky bottom-4 flex justify-end rounded-xl border border-slate-200 bg-white/90 p-3 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
                     <button
                         type="submit"
                         disabled={processing}

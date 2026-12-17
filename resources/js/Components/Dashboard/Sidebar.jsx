@@ -18,6 +18,9 @@ export default function Sidebar({ sidebarOpen }) {
     const pinnedItems = flattenSidebarItems(menuNavigation).filter((item) =>
         favorites.includes(item.href)
     );
+    // Item dipin tampil sekali di atas; entri seksinya disembunyikan
+    // agar tidak duplikat. Saat mencari, semua entri tetap tampil.
+    const pinnedHrefs = new Set(pinnedItems.map((item) => item.href));
 
     // Initialize keyboard shortcuts
     useKeyboardShortcuts(menuNavigation);
@@ -152,7 +155,7 @@ export default function Sidebar({ sidebarOpen }) {
                                         : "flex flex-col items-center"
                                 }
                             >
-                                {(searchQuery ? filteredDetails : section.details).map((detail, idx) => {
+                                {(searchQuery ? filteredDetails : section.details.filter((detail) => !pinnedHrefs.has(detail.href))).map((detail, idx) => {
                                     if (!detail.permissions) return null;
 
                                     if (detail.hasOwnProperty("subdetails")) {

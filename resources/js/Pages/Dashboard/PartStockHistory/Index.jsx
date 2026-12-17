@@ -191,11 +191,11 @@ function TableRow({ m, can, onReverse }) {
                     ? <Link href={m.reference_url} className="font-medium text-primary-700 hover:underline dark:text-primary-300">{m.reference_label}</Link>
                     : (m.reference_label || '-')}
                 {m.supplier_name && <span className="block text-xs text-slate-500 dark:text-slate-400">{m.supplier_name}</span>}
-                {m.notes && <span className="line-clamp-2 block max-w-56 text-xs text-slate-500 dark:text-slate-400" title={m.notes}>{m.notes}</span>}
+                {m.notes && m.notes !== m.reference_label && <span className="block max-w-56 truncate text-xs text-slate-500 dark:text-slate-400" title={m.notes}>{m.notes}</span>}
             </Table.Td>
             {can.view_cost && (
                 <td className={tableNumericCellClass}>
-                    {m.cost_known && m.cost_price !== null ? formatCurrency(m.cost_price) : <span className="text-warning-700 dark:text-warning-300">Tidak diketahui</span>}
+                    {m.cost_known && m.cost_price !== null ? formatCurrency(m.cost_price) : <span className="whitespace-nowrap text-xs font-medium text-warning-700 dark:text-warning-300">Tidak diketahui</span>}
                 </td>
             )}
             <Table.Td align="right">
