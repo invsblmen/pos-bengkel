@@ -12,7 +12,6 @@ import QuickCreateVehicleModal from '@/Components/Dashboard/QuickCreateVehicleMo
 import QuickCreatePartModal from '@/Components/Dashboard/QuickCreatePartModal';
 import VehicleHistoryModal from '@/Components/ServiceOrder/VehicleHistoryModal';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
-import { useRealtimeEvents } from '@/Hooks/useRealtimeEvents';
 import {
     IconDeviceFloppy,
     IconTrash,
@@ -232,43 +231,6 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         setLiveVehicles(vehicles || []);
     }, [vehicles]);
 
-    useRealtimeEvents({
-        enabled: true,
-        domains: ['customers', 'vehicles'],
-        onEvent: (payload) => {
-            const domain = payload?.domain;
-            const action = payload?.action || '';
-            const incoming = payload?.data || {};
-
-            if (domain === 'customers' && action === 'created' && incoming?.id) {
-                setLiveCustomers((prev) => {
-                    if (prev.some((customer) => customer?.id && Number(customer.id) === Number(incoming.id))) {
-                        return prev;
-                    }
-                    return [...prev, { ...incoming, vehicles: incoming.vehicles || [] }];
-                });
-            }
-
-            if (domain === 'vehicles' && action === 'created' && incoming?.id) {
-                setLiveVehicles((prev) => {
-                    if (prev.some((vehicle) => vehicle?.id && Number(vehicle.id) === Number(incoming.id))) {
-                        return prev;
-                    }
-                    return [...prev.filter((vehicle) => vehicle?.id), normalizeSavedVehicle(incoming)];
-                });
-
-                setCustomerVehicles((prev) => {
-                    if (Number(incoming.customer_id) !== Number(data.customer_id)) {
-                        return prev;
-                    }
-                    if (prev.some((vehicle) => vehicle?.id && Number(vehicle.id) === Number(incoming.id))) {
-                        return prev;
-                    }
-                    return [...prev.filter((vehicle) => vehicle?.id), normalizeSavedVehicle(incoming)];
-                });
-            }
-        },
-    });
 
     // Filter vehicles that are currently in active service orders
     const vehiclesInService = useMemo(() => {

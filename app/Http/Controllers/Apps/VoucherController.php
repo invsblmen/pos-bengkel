@@ -12,6 +12,7 @@ use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Voucher;
 use App\Support\DispatchesBroadcastSafely;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -721,11 +722,12 @@ class VoucherController extends Controller
 
         $callback = function () use ($query) {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['used_at', 'customer_id', 'customer_name', 'source_type', 'source_id', 'discount_amount', 'metadata']);
+            CsvExport::bom($handle);
+            CsvExport::row($handle, ['used_at', 'customer_id', 'customer_name', 'source_type', 'source_id', 'discount_amount', 'metadata']);
 
             $query->chunk(200, function ($rows) use ($handle) {
                 foreach ($rows as $row) {
-                    fputcsv($handle, [
+                    CsvExport::row($handle, [
                         optional($row->used_at)->toDateTimeString(),
                         $row->customer_id,
                         $row->customer?->name ?? '',

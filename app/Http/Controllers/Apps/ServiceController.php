@@ -10,6 +10,7 @@ use App\Models\Mechanic;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Support\DispatchesBroadcastSafely;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -89,7 +90,7 @@ class ServiceController extends Controller
         $filename = 'layanan-'.now()->format('Y-m-d').'.'.$format;
 
         if ($format === 'xls') {
-            $escape = fn ($cell) => htmlspecialchars((string) $cell, ENT_QUOTES, 'UTF-8');
+            $escape = fn ($cell) => htmlspecialchars((string) CsvExport::cell($cell), ENT_QUOTES, 'UTF-8');
             $html = '<table><thead><tr>'
                 .implode('', array_map(fn ($h) => '<th>'.$escape($h).'</th>', $header))
                 .'</tr></thead><tbody>'
@@ -104,14 +105,10 @@ class ServiceController extends Controller
 
         return response()->streamDownload(function () use ($header, $rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, $header);
+            CsvExport::bom($out);
+            CsvExport::row($out, $header);
             foreach ($rows as $row) {
-                // Sel teks berawalan = + - @ dinetralkan agar tidak
-                // dieksekusi sebagai rumus saat dibuka di spreadsheet.
-                fputcsv($out, array_map(
-                    fn ($cell) => is_string($cell) && preg_match('/^[=+\-@]/', $cell) ? "'".$cell : $cell,
-                    $row
-                ));
+                CsvExport::row($out, $row);
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv;charset=utf-8']);

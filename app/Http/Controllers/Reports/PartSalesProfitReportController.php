@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\PartPurchaseDetail;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -70,13 +71,9 @@ class PartSalesProfitReportController extends Controller
 
         $callback = function () use ($lines) {
             $file = fopen('php://output', 'w');
-            $safeCsvText = static function (?string $value): string {
-                $value = $value ?? '';
+            CsvExport::bom($file);
 
-                return preg_match('/^[\t\r\n ]*[=+\-@]/', $value) === 1 ? "'" . $value : $value;
-            };
-
-            fputcsv($file, [
+            CsvExport::row($file, [
                 'Date', 'Source', 'Invoice Number', 'Part Name', 'Part Number', 'Quantity',
                 'Cost Price', 'Selling Price', 'Total Cost', 'Total Revenue',
                 'Profit', 'Margin %', 'Modal Tercatat',
@@ -95,12 +92,12 @@ class PartSalesProfitReportController extends Controller
                     $totalProfit += $line['profit'];
                 }
 
-                fputcsv($file, [
+                CsvExport::row($file, [
                     Carbon::parse($line['event_at'])->format('Y-m-d H:i:s'),
                     self::SOURCE_LABELS[$line['source']],
-                    $safeCsvText($line['reference']),
-                    $safeCsvText($line['part_name']),
-                    $safeCsvText($line['part_number']),
+                    $line['reference'],
+                    $line['part_name'],
+                    $line['part_number'],
                     $this->csvNumber($line['quantity']),
                     $line['cost_known'] ? $this->csvNumber($line['cost_price']) : '',
                     $this->csvNumber($line['selling_price']),
@@ -115,7 +112,7 @@ class PartSalesProfitReportController extends Controller
 
             // Totals adalah jumlah kolom baris yang tampil; baris modal
             // belum tercatat kosong pada kolom uangnya.
-            fputcsv($file, [
+            CsvExport::row($file, [
                 'Totals', '', '', '', '',
                 $this->csvNumber($totalQuantity), '', '',
                 $this->csvNumber($totalCost),
@@ -212,9 +209,12 @@ class PartSalesProfitReportController extends Controller
 
     private function filters(Request $request): array
     {
+        // Validasi di sini agar layar, panel supplier, dan ekspor sama.
+        $this->optionalReportDateRange($request->input('start_date'), $request->input('end_date'));
+
         return [
-            'start_date' => $request->input('start_date'),
-            'end_date' => $request->input('end_date'),
+            'start_date' => $request->input('start_date') ?: null,
+            'end_date' => $request->input('end_date') ?: null,
             'invoice' => $request->input('invoice'),
         ];
     }
@@ -618,8 +618,8 @@ class PartSalesProfitReportController extends Controller
 
     private function periodLabel(array $filters): array
     {
-        $start = ! empty($filters['start_date']) ? Carbon::parse($filters['start_date'], 'Asia/Jakarta') : null;
-        $end = ! empty($filters['end_date']) ? Carbon::parse($filters['end_date'], 'Asia/Jakarta') : null;
+        [$start, $endExclusive] = $this->optionalReportDateRange($filters['start_date'] ?? null, $filters['end_date'] ?? null);
+        $end = $endExclusive?->copy()->subDay();
         $months = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
         $format = fn (?Carbon $date) => $date ? $date->day . ' ' . $months[$date->month] . ' ' . $date->year : null;
 
@@ -637,14 +637,7 @@ class PartSalesProfitReportController extends Controller
 
     private function filterPeriod(array $filters): array
     {
-        $start = ! empty($filters['start_date'])
-            ? Carbon::parse($filters['start_date'], 'Asia/Jakarta')->startOfDay()
-            : null;
-        $endExclusive = ! empty($filters['end_date'])
-            ? Carbon::parse($filters['end_date'], 'Asia/Jakarta')->startOfDay()->addDay()
-            : null;
-
-        return [$start, $endExclusive];
+        return $this->optionalReportDateRange($filters['start_date'] ?? null, $filters['end_date'] ?? null);
     }
 
     private function csvNumber(float|int $value): string

@@ -5,12 +5,12 @@ import {
     IconArrowDownRight,
     IconArrowUpRight,
     IconCalendar,
+    IconDownload,
     IconExternalLink,
     IconFilter,
     IconReportMoney,
     IconWallet,
 } from "@tabler/icons-react";
-import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateTime } from '@/Utils/datetime';
 
@@ -67,7 +67,6 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
         ["Penerimaan Lama Tak Terperinci", totalOf(summary.penerimaan_lama_tak_terperinci), "Data lama tanpa rincian metode/tanggal; tidak masuk penerimaan periode."],
         ["Laba", summary.laba ?? summary.profit ?? summary.total_profit, "Laba FIFO transaksi selesai/diserahkan."],
     ].filter(([, value]) => value !== undefined && value !== null);
-    useRealtimeReportHistoryReload();
 
     const [formData, setFormData] = useState({
         date: filters.date,
@@ -87,6 +86,10 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
         const next = { ...formData, date };
         setFormData(next);
         router.get(route("reports.daily-finance.index"), next);
+    };
+
+    const handleExport = () => {
+        router.get(route("reports.export"), { type: "daily_finance", date: filters.date });
     };
 
     const handlePaginate = (page) => {
@@ -120,6 +123,9 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                             </div>
                         </div>
 
+                        <button type="button" onClick={handleExport} className="inline-flex min-h-10 items-center gap-2 self-start rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                            <IconDownload size={16} aria-hidden="true" /> Ekspor CSV
+                        </button>
                         <form onSubmit={submitFilter} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
                                 <div>

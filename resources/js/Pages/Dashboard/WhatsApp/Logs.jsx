@@ -1,10 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import Pagination from "@/Components/Dashboard/Pagination";
 import PageHeader from "@/Components/WhatsApp/PageHeader";
 import StatCard from "@/Components/WhatsApp/StatCard";
 import { toDisplayDateTime } from "@/Utils/datetime";
-import { useRealtimeEvents } from "@/Hooks/useRealtimeEvents";
 import {
     IconClockHour4,
     IconSend,
@@ -42,7 +41,6 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
     const outboundStatusValue = filters?.outbound_status || "all";
     const webhookEventValue = filters?.webhook_event || "all";
 
-    const debounceRef = useRef(null);
     const fallbackPollingRef = useRef(null);
 
     const outboundCountLabel = useMemo(() => {
@@ -72,35 +70,6 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
         date_to: dateTo,
     }), [outboundQueryText, outboundStatusValue, webhookQueryText, webhookEventValue, dateFrom, dateTo]);
 
-    const scheduleRealtimeReload = useCallback(() => {
-        if (debounceRef.current) {
-            clearTimeout(debounceRef.current);
-        }
-
-        debounceRef.current = setTimeout(() => {
-            router.reload({
-                only: ["summary", "outboundLogs", "webhookLogs", "webhookEvents"],
-                preserveScroll: true,
-                preserveState: true,
-            });
-        }, 500);
-    }, []);
-
-    const { status: realtimeConnectionStatus } = useRealtimeEvents({
-        enabled: true,
-        domains: ["whatsapp"],
-        onEvent: (payload) => {
-            if (payload?.domain !== "whatsapp") return;
-            scheduleRealtimeReload();
-        },
-    });
-
-    const realtimeStatus = realtimeConnectionStatus === "connected"
-        ? "connected"
-        : realtimeConnectionStatus === "connecting"
-            ? "checking"
-            : "disconnected";
-
     useEffect(() => {
         setOutboundQueryText(filters?.outbound_q || "");
         setWebhookQueryText(filters?.webhook_q || "");
@@ -109,21 +78,9 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
     }, [filters]);
 
     useEffect(() => {
-        return () => {
-            if (debounceRef.current) {
-                clearTimeout(debounceRef.current);
-            }
-        };
-    }, []);
-
-    useEffect(() => {
         if (fallbackPollingRef.current) {
             clearInterval(fallbackPollingRef.current);
             fallbackPollingRef.current = null;
-        }
-
-        if (realtimeStatus === "connected") {
-            return undefined;
         }
 
         fallbackPollingRef.current = setInterval(() => {
@@ -140,27 +97,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                 fallbackPollingRef.current = null;
             }
         };
-    }, [realtimeStatus]);
-
-    const realtimeStatusBadge = {
-        connected: {
-            label: "Pembaruan langsung terhubung",
-            className: "border-success-200 bg-success-50 dark:border-success-900 dark:bg-success-950/50 text-success-700 dark:text-success-400",
-            dotClassName: "bg-success-500",
-        },
-        disconnected: {
-            label: "Pembaruan langsung terputus, memeriksa berkala",
-            className: "border-danger-200 bg-danger-50 dark:border-danger-900 dark:bg-danger-950/50 text-danger-700 dark:text-danger-400",
-            dotClassName: "bg-danger-500",
-        },
-        checking: {
-            label: "Memeriksa pembaruan langsung",
-            className: "border-warning-200 bg-warning-50 dark:border-warning-900 dark:bg-warning-950/50 text-warning-700 dark:text-warning-400",
-            dotClassName: "bg-warning-500",
-        },
-    };
-
-    const activeRealtimeBadge = realtimeStatusBadge[realtimeStatus] || realtimeStatusBadge.checking;
+    }, []);
 
     const submitFilterForm = (event) => {
         event.preventDefault();
@@ -220,9 +157,9 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                     <IconSend size={16} aria-hidden="true" />
                     Kirim Pesan
                 </Link>
-                <div className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium ${activeRealtimeBadge.className}`}>
-                    <span className={`h-2 w-2 rounded-full ${activeRealtimeBadge.dotClassName}`}></span>
-                    <span>{activeRealtimeBadge.label}</span>
+                <div className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                    <span className="h-2 w-2 rounded-full bg-slate-400"></span>
+                    <span>Memeriksa berkala tiap 12 detik</span>
                 </div>
             </PageHeader>
 

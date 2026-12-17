@@ -38,7 +38,9 @@ class PartSalesProfitExportTest extends TestCase
         $response->assertOk();
         $response->assertHeader('content-type', 'text/csv; charset=utf-8');
 
-        $rows = $this->csvRows($response->streamedContent());
+        $content = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
+        $rows = $this->csvRows($content);
 
         $this->assertSame([
             'Date',
@@ -175,7 +177,7 @@ class PartSalesProfitExportTest extends TestCase
     {
         return array_map(
             'str_getcsv',
-            array_filter(explode("\n", trim($csv)))
+            array_filter(explode("\n", trim(preg_replace('/^\xEF\xBB\xBF/', '', $csv))))
         );
     }
 }

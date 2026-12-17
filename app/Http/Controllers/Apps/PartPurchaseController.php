@@ -18,6 +18,7 @@ use App\Services\PartPurchaseCorrectionService;
 use App\Services\PaymentRecordingService;
 use App\Services\PartSaleWaitingStockService;
 use App\Support\DispatchesBroadcastSafely;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -163,12 +164,6 @@ class PartPurchaseController extends Controller
         $query->where('status', $status);
     }
 
-    private function csvCell(mixed $value): mixed
-    {
-        if (!is_string($value)) return $value;
-        $trimmed = ltrim($value);
-        return $trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@'], true) ? "'" . $value : $value;
-    }
 
     public function export(Request $request)
     {
@@ -195,12 +190,13 @@ class PartPurchaseController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Nomor', 'Tanggal', 'Supplier', 'Status', 'Jatuh Tempo', 'Total', 'Diterima', 'Dibayar', 'Utang Supplier']);
+            CsvExport::bom($out);
+            CsvExport::row($out, ['Nomor', 'Tanggal', 'Supplier', 'Status', 'Jatuh Tempo', 'Total', 'Diterima', 'Dibayar', 'Utang Supplier']);
             foreach ($query->orderBy('created_at')->cursor() as $purchase) {
-                fputcsv($out, [$purchase->purchase_number, optional($purchase->purchase_date)->format('Y-m-d'), $this->csvCell($purchase->supplier?->name), $purchase->receivingState(), optional($purchase->due_date)->format('Y-m-d'), (int) $purchase->grand_total, $purchase->receivedAmount(), (int) $purchase->paid_amount, $purchase->supplierDebtAmount()]);
+                CsvExport::row($out, [$purchase->purchase_number, optional($purchase->purchase_date)->format('Y-m-d'), $purchase->supplier?->name, $purchase->receivingState(), optional($purchase->due_date)->format('Y-m-d'), (int) $purchase->grand_total, $purchase->receivedAmount(), (int) $purchase->paid_amount, $purchase->supplierDebtAmount()]);
             }
             fclose($out);
-        }, 'pembelian-sparepart.csv', ['Content-Type' => 'text/csv']);
+        }, 'pembelian-sparepart.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
     }
 
     public function create()

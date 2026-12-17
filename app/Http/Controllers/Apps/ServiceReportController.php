@@ -9,6 +9,7 @@ use App\Models\Mechanic;
 use App\Models\Part;
 use App\Models\PartSale;
 use App\Models\ServiceOrder;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -75,11 +76,11 @@ class ServiceReportController extends Controller
     public function overall(Request $request)
     {
         $today = $this->jakartaToday();
-        $startDate = $this->parseReportDate($request->get('start_date'), $today->copy()->firstOfMonth());
-        $endDate = $this->parseReportDate($request->get('end_date'), $today);
-        $endExclusive = $endDate->copy()->addDay();
+        [$startDate, $endDate, $endExclusive] = $this->reportDateRange(
+            $request->get('start_date'), $request->get('end_date'), $today->copy()->firstOfMonth(), $today
+        );
         $source = $request->get('source', 'all');
-        if (! in_array($source, ['all', 'service_order', 'part_sale', 'part_purchase', 'cash_transaction'], true)) {
+        if (! in_array($source, ['all', 'service_order', 'part_sale', 'part_purchase', 'cash_transaction', 'payment_record'], true)) {
             $source = 'all';
         }
         $status = (string) $request->get('status', 'all');
@@ -213,7 +214,7 @@ class ServiceReportController extends Controller
 
     public function dailyFinance(Request $request)
     {
-        $selectedDate = $this->parseReportDate($request->get('date'), $this->jakartaToday());
+        $selectedDate = $this->parseReportDate($request->get('date'), $this->jakartaToday(), 'date', 'Tanggal');
         $startDate = $selectedDate->copy()->startOfDay();
         $endExclusive = $startDate->copy()->addDay();
         $perPage = max(10, min((int) $request->get('per_page', 50), 100));
@@ -411,41 +412,15 @@ class ServiceReportController extends Controller
     public function revenue(Request $request)
     {
         $today = $this->jakartaToday();
-        $startDate = $this->parseReportDate($request->get('start_date'), $today->copy()->firstOfMonth());
-        $endDate = $this->parseReportDate($request->get('end_date'), $today);
-        $endExclusive = $endDate->copy()->addDay();
-        $period = $request->get('period', 'daily');
+        [$startDate, $endDate, $endExclusive] = $this->reportDateRange(
+            $request->get('start_date'), $request->get('end_date'), $today->copy()->firstOfMonth(), $today
+        );
+        $period = in_array($request->get('period'), ['daily', 'weekly', 'monthly'], true)
+            ? $request->get('period') : 'daily';
 
+        $data = $this->serviceRevenueData($startDate, $endExclusive, $period);
         $finishedAt = $this->serviceRevenueAtExpression('service_orders');
         $grandTotal = $this->grandTotalExpression('service_orders', 'total');
-
-        $baseQuery = ServiceOrder::query()
-            ->whereIn('status', $this->serviceRevenueStatuses())
-            ->whereRaw("{$finishedAt} >= ?", [$startDate])
-            ->whereRaw("{$finishedAt} < ?", [$endExclusive])
-            ->selectRaw("{$finishedAt} as event_at, {$grandTotal} as revenue_amount, COALESCE(labor_cost, 0) as labor_cost, COALESCE(material_cost, 0) as material_cost");
-
-        $query = DB::query()->fromSub($baseQuery, 'service_order_rows');
-        $aggregates = 'COUNT(*) as count, COALESCE(SUM(revenue_amount), 0) as revenue, '
-            . 'COALESCE(SUM(labor_cost), 0) as labor_cost, COALESCE(SUM(material_cost), 0) as material_cost, '
-            . 'COALESCE(SUM(labor_cost), 0) as nilai_jual_jasa, COALESCE(SUM(material_cost), 0) as nilai_jual_part';
-
-        if ($period === 'weekly') {
-            $year = $this->datePartExpression('year', 'event_at');
-            $week = $this->datePartExpression('week', 'event_at');
-            $data = $query->selectRaw("{$year} as year, {$week} as week, {$aggregates}")
-                ->groupByRaw("{$year}, {$week}")->orderBy('year')->orderBy('week')->get();
-        } elseif ($period === 'monthly') {
-            $year = $this->datePartExpression('year', 'event_at');
-            $month = $this->datePartExpression('month', 'event_at');
-            $data = $query->selectRaw("{$year} as year, {$month} as month, {$aggregates}")
-                ->groupByRaw("{$year}, {$month}")->orderBy('year')->orderBy('month')->get();
-        } else {
-            $period = 'daily';
-            $data = $query->selectRaw("DATE(event_at) as date, {$aggregates}")
-                ->groupByRaw('DATE(event_at)')->orderBy('date')->get();
-        }
-
         $summaryData = ServiceOrder::query()
             ->whereIn('status', $this->serviceRevenueStatuses())
             ->whereRaw("{$finishedAt} >= ?", [$startDate])
@@ -479,6 +454,57 @@ class ServiceReportController extends Controller
                 'definisi' => 'Pendapatan adalah grand_total bersih order siap diambil/selesai, diakui pada tanggal siap diambil; komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal.',
             ],
         ]);
+    }
+
+    /**
+     * Agregat pendapatan servis per hari lalu dikelompokkan di PHP:
+     * minggu ISO Senin-Minggu tidak pecah di batas tahun dan sama di
+     * MySQL/SQLite, layar, dan ekspor.
+     */
+    private function serviceRevenueData(Carbon $startDate, Carbon $endExclusive, string $period)
+    {
+        $finishedAt = $this->serviceRevenueAtExpression('service_orders');
+        $grandTotal = $this->grandTotalExpression('service_orders', 'total');
+        $daily = ServiceOrder::query()
+            ->whereIn('status', $this->serviceRevenueStatuses())
+            ->whereRaw("{$finishedAt} >= ?", [$startDate])
+            ->whereRaw("{$finishedAt} < ?", [$endExclusive])
+            ->selectRaw("DATE({$finishedAt}) as date, COUNT(*) as count, "
+                . "COALESCE(SUM({$grandTotal}), 0) as revenue, "
+                . 'COALESCE(SUM(labor_cost), 0) as labor_cost, '
+                . 'COALESCE(SUM(material_cost), 0) as material_cost')
+            ->groupByRaw("DATE({$finishedAt})")->orderBy('date')->get();
+
+        $groups = [];
+        foreach ($daily as $row) {
+            $date = Carbon::createFromFormat('!Y-m-d', (string) $row->date, 'Asia/Jakarta');
+            $key = match ($period) {
+                'weekly' => $date->format('o-\WW'),
+                'monthly' => $date->format('Y-m'),
+                default => $date->format('Y-m-d'),
+            };
+            $groups[$key] ??= [
+                'date' => $date->format('Y-m-d'),
+                'year' => (int) ($period === 'weekly' ? $date->format('o') : $date->format('Y')),
+                'week' => (int) $date->format('W'),
+                'week_start' => $date->copy()->startOfWeek(Carbon::MONDAY)->format('Y-m-d'),
+                'week_end' => $date->copy()->endOfWeek(Carbon::SUNDAY)->format('Y-m-d'),
+                'month' => (int) $date->format('n'),
+                'month_key' => $date->format('Y-m'),
+                'count' => 0, 'revenue' => 0, 'labor_cost' => 0, 'material_cost' => 0,
+            ];
+            $groups[$key]['count'] += (int) $row->count;
+            $groups[$key]['revenue'] += (int) $row->revenue;
+            $groups[$key]['labor_cost'] += (int) $row->labor_cost;
+            $groups[$key]['material_cost'] += (int) $row->material_cost;
+        }
+        foreach ($groups as &$group) {
+            $group['nilai_jual_jasa'] = $group['labor_cost'];
+            $group['nilai_jual_part'] = $group['material_cost'];
+        }
+        unset($group);
+
+        return collect(array_values($groups));
     }
 
     public function mechanicProductivity(Request $request)
@@ -604,10 +630,10 @@ class ServiceReportController extends Controller
     private function mechanicPeriod(Request $request): array
     {
         $today = $this->jakartaToday();
-        $startDate = $this->parseReportDate($request->get('start_date'), $today->copy()->firstOfMonth());
-        $endDate = $this->parseReportDate($request->get('end_date'), $today);
 
-        return [$startDate, $endDate, $endDate->copy()->addDay()];
+        return $this->reportDateRange(
+            $request->get('start_date'), $request->get('end_date'), $today->copy()->firstOfMonth(), $today
+        );
     }
 
     private function mechanicDefinition(): string
@@ -874,27 +900,6 @@ class ServiceReportController extends Controller
             : "CONCAT('CASH-', LPAD(cash_transactions.id, 6, '0'))";
     }
 
-    private function datePartExpression(string $part, string $column): string
-    {
-        if ($this->isSqlite()) {
-            $format = match ($part) {
-                'year' => '%Y',
-                'month' => '%m',
-                'week' => '%W',
-                default => '%Y',
-            };
-
-            return "CAST(strftime('{$format}', {$column}) AS INTEGER)";
-        }
-
-        return match ($part) {
-            'year' => "YEAR({$column})",
-            'month' => "MONTH({$column})",
-            'week' => "WEEK({$column})",
-            default => "YEAR({$column})",
-        };
-    }
-
     private function isSqlite(): bool
     {
         return DB::connection()->getDriverName() === 'sqlite';
@@ -1033,11 +1038,24 @@ class ServiceReportController extends Controller
 
     public function exportCsv(Request $request)
     {
-        $type = $request->get('type', 'revenue');
+        $validated = $request->validate([
+            'type' => ['nullable', 'in:revenue,mechanic_productivity,mechanic_payroll,overall,daily_finance'],
+            'period' => ['nullable', 'in:daily,weekly,monthly'],
+        ], [
+            'type.in' => 'Jenis ekspor laporan tidak dikenal.',
+            'period.in' => 'Periode ekspor tidak dikenal.',
+        ]);
+        $type = $validated['type'] ?? 'revenue';
+        $period = $validated['period'] ?? 'daily';
         $today = $this->jakartaToday();
-        $startDate = $this->parseReportDate($request->get('start_date'), $today->copy()->firstOfMonth());
-        $endDate = $this->parseReportDate($request->get('end_date'), $today);
-        $endExclusive = $endDate->copy()->addDay();
+        if ($type === 'daily_finance') {
+            $startDate = $this->parseReportDate($request->get('date'), $today, 'date', 'Tanggal');
+            $endExclusive = $startDate->copy()->addDay();
+        } else {
+            [$startDate, , $endExclusive] = $this->reportDateRange(
+                $request->get('start_date'), $request->get('end_date'), $today->copy()->firstOfMonth(), $today
+            );
+        }
 
         $filename = $type . '_report_' . now('Asia/Jakarta')->format('Y-m-d_His') . '.csv';
         $headers = [
@@ -1045,28 +1063,33 @@ class ServiceReportController extends Controller
             'Content-Disposition' => "attachment; filename=$filename",
         ];
 
-        $callback = function () use ($request, $type, $startDate, $endExclusive) {
+        $callback = function () use ($request, $type, $period, $startDate, $endExclusive) {
             $file = fopen('php://output', 'w');
+            CsvExport::bom($file);
 
             if ($type === 'revenue') {
-                fputcsv($file, ['Tanggal Siap Diambil', 'Jumlah Pesanan', 'Pendapatan (Grand Total)', 'Nilai Jual Jasa', 'Nilai Jual Part']);
-                $finishedAt = $this->serviceRevenueAtExpression('service_orders');
-                $data = ServiceOrder::whereIn('status', $this->serviceRevenueStatuses())
-                    ->whereRaw("{$finishedAt} >= ?", [$startDate])
-                    ->whereRaw("{$finishedAt} < ?", [$endExclusive])
-                    ->selectRaw("DATE({$finishedAt}) as date, COUNT(*) as count, "
-                        . 'SUM(' . $this->grandTotalExpression('service_orders', 'total') . ') as revenue, '
-                        . 'SUM(COALESCE(labor_cost, 0)) as labor_cost, SUM(COALESCE(material_cost, 0)) as material_cost')
-                    ->groupByRaw("DATE({$finishedAt})")
-                    ->orderBy('date')
-                    ->get();
-
-                foreach ($data as $row) {
-                    fputcsv($file, [$row->date, $row->count, $row->revenue, $row->labor_cost, $row->material_cost]);
+                $data = $this->serviceRevenueData($startDate, $endExclusive, $period);
+                if ($period === 'weekly') {
+                    CsvExport::row($file, ['Minggu Mulai', 'Minggu Selesai', 'Minggu ISO', 'Pendapatan (Grand Total)', 'Jumlah Pesanan', 'Nilai Jual Jasa', 'Nilai Jual Part']);
+                    foreach ($data as $row) {
+                        CsvExport::row($file, [$row['week_start'], $row['week_end'],
+                            $row['year'] . '-W' . str_pad((string) $row['week'], 2, '0', STR_PAD_LEFT),
+                            $row['revenue'], $row['count'], $row['labor_cost'], $row['material_cost']]);
+                    }
+                } elseif ($period === 'monthly') {
+                    CsvExport::row($file, ['Bulan', 'Jumlah Pesanan', 'Pendapatan (Grand Total)', 'Nilai Jual Jasa', 'Nilai Jual Part']);
+                    foreach ($data as $row) {
+                        CsvExport::row($file, [$row['month_key'], $row['count'], $row['revenue'], $row['labor_cost'], $row['material_cost']]);
+                    }
+                } else {
+                    CsvExport::row($file, ['Tanggal Siap Diambil', 'Jumlah Pesanan', 'Pendapatan (Grand Total)', 'Nilai Jual Jasa', 'Nilai Jual Part']);
+                    foreach ($data as $row) {
+                        CsvExport::row($file, [$row['date'], $row['count'], $row['revenue'], $row['labor_cost'], $row['material_cost']]);
+                    }
                 }
             } elseif ($type === 'mechanic_productivity' || $type === 'mechanic_payroll') {
                 $payroll = $type === 'mechanic_payroll';
-                fputcsv($file, $payroll
+                CsvExport::row($file, $payroll
                     ? ['Mekanik', 'No Pegawai', 'Total Order', 'Jumlah Layanan', 'Menit Standar', 'Tarif per Jam (Snapshot)', 'Upah Menit Standar', 'Insentif', 'Basis Insentif', 'Total Upah + Insentif', 'Estimasi Lama']
                     : ['Mekanik', 'Total Order', 'Nilai Jasa', 'Nilai Part', 'Pendapatan Bersih (Grand Total)', 'Insentif', 'Basis Insentif', 'Menit Standar', 'Tarif per Jam (Snapshot)', 'Upah Menit Standar', 'Total Upah + Insentif', 'Estimasi Lama']);
 
@@ -1087,7 +1110,7 @@ class ServiceReportController extends Controller
                         ? "Ya ({$mechanic['legacy_orders']} dari {$mechanic['total_orders']} order)"
                         : 'Tidak';
 
-                    fputcsv($file, $payroll
+                    CsvExport::row($file, $payroll
                         ? [$mechanic['name'], $mechanic['employee_number'], $mechanic['total_orders'],
                             $mechanic['service_count'], $mechanic['estimated_work_minutes'],
                             $tarif, $mechanic['base_salary'], $mechanic['incentive_amount'],
@@ -1098,12 +1121,12 @@ class ServiceReportController extends Controller
                             $mechanic['estimated_work_minutes'], $tarif, $mechanic['base_salary'],
                             $mechanic['total_salary'], $estimasi]);
                 }
-            } elseif ($type === 'overall') {
-                $source = $request->get('source', 'all');
-                if (! in_array($source, ['all', 'service_order', 'part_sale', 'part_purchase', 'cash_transaction'], true)) {
+            } elseif ($type === 'overall' || $type === 'daily_finance') {
+                $source = $type === 'daily_finance' ? 'all' : $request->get('source', 'all');
+                if (! in_array($source, ['all', 'service_order', 'part_sale', 'part_purchase', 'cash_transaction', 'payment_record'], true)) {
                     $source = 'all';
                 }
-                $status = (string) $request->get('status', 'all');
+                $status = $type === 'daily_finance' ? 'all' : (string) $request->get('status', 'all');
 
                 // Sama dengan layar: saldo buku utuh bersaldo awal,
                 // filter hanya memilih baris yang diekspor.
@@ -1124,11 +1147,11 @@ class ServiceReportController extends Controller
                 $rows = $finalRows
                     ->orderByDesc('event_at')->orderByDesc('reference')->cursor();
 
-                fputcsv($file, ['Tanggal', 'Sumber', 'Referensi', 'Keterangan', 'Arus', 'Nominal', 'Status', 'Status Label', 'Saldo Buku Penerimaan']);
+                CsvExport::row($file, ['Tanggal', 'Sumber', 'Referensi', 'Keterangan', 'Arus', 'Nominal', 'Status', 'Status Label', 'Saldo Buku Penerimaan']);
                 foreach ($rows as $row) {
-                    fputcsv($file, [
+                    CsvExport::row($file, [
                         $row->event_at ?? '-',
-                        $row->source ?? '-',
+                        self::REPORT_SOURCE_LABELS[$row->source] ?? $row->source ?? '-',
                         $row->reference ?? '-',
                         $row->description ?? '-',
                         $row->flow ?? '-',

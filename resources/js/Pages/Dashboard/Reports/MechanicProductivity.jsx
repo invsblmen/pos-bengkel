@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import { IconChevronDown, IconChevronRight, IconDownload } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
-import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 import {
     EstimasiLamaBadge,
     MechanicOrderBreakdown,
@@ -14,7 +13,6 @@ export default function MechanicProductivityReport({
     filters = {},
     summary = {},
 }) {
-    useRealtimeReportHistoryReload();
 
     const [formData, setFormData] = useState({
         start_date: filters.start_date,

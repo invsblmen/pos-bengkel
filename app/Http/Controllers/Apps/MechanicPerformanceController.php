@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Apps;
 use App\Http\Controllers\Controller;
 use App\Models\Mechanic;
 use App\Models\ServiceOrder;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -241,14 +242,8 @@ class MechanicPerformanceController extends Controller
 
         return response()->streamDownload(function () use ($rows, $summary, $period) {
             $file = fopen('php://output', 'w');
-            fwrite($file, "\xEF\xBB\xBF");
-            $write = function (array $cells) use ($file) {
-                fputcsv($file, array_map(
-                    fn ($cell) => is_string($cell) && preg_match('/^[\t\r\n ]*[=+\-@]/', $cell) === 1
-                        ? "'".$cell : $cell,
-                    $cells
-                ));
-            };
+            CsvExport::bom($file);
+            $write = fn (array $cells) => CsvExport::row($file, $cells);
 
             $write(['Nama Mekanik', 'Status Mekanik', 'Spesialisasi', 'Menunggu', 'Dikerjakan',
                 'Siap Diambil', 'Beban Aktif', 'Selesai pada Periode', 'Batal pada Periode',

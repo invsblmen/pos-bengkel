@@ -9,12 +9,10 @@ import {
     IconDownload,
     IconX
 } from '@tabler/icons-react';
-import { useRealtimeReportHistoryReload } from '@/Hooks/useRealtimeReportHistoryReload';
 import { formatCurrency, formatNumber } from '@/Utils/format';
 import { toDisplayDateShort } from '@/Utils/datetime';
 
 export default function PartSalesProfit({ transactions = { data: [] }, summary = {}, topParts = [], filters = {}, period = {} }) {
-    useRealtimeReportHistoryReload();
     const filterTimer = useRef(null);
     const [supplierPerformance, setSupplierPerformance] = useState([]);
     const [supplierLoading, setSupplierLoading] = useState(true);

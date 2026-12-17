@@ -9,6 +9,7 @@ use App\Models\PartSale;
 use App\Models\PartStockMovement;
 use App\Models\ServiceOrder;
 use App\Services\PartStockService;
+use App\Support\CsvExport;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -74,38 +75,39 @@ class PartStockHistoryController extends Controller
 
         return response()->streamDownload(function () use ($query, $managerial) {
             $out = fopen('php://output', 'w');
+            CsvExport::bom($out);
             $header = ['Tanggal', 'Kode Part', 'Sparepart', 'Rak', 'Sumber', 'Arah', 'Jumlah', 'Sebelum', 'Sesudah', 'Referensi', 'Supplier', 'Pengguna', 'Alasan', 'Catatan'];
             if ($managerial) {
                 $header[] = 'Modal per Satuan';
                 $header[] = 'Modal Diketahui';
             }
-            fputcsv($out, $header);
+            CsvExport::row($out, $header);
             foreach ($query->cursor() as $m) {
                 $row = $this->present($m, $managerial, null);
                 $line = [
                     $m->created_at->format('Y-m-d H:i:s'),
-                    $this->csvCell($row['part']['code'] ?? ''),
-                    $this->csvCell($row['part']['name'] ?? ''),
-                    $this->csvCell($row['rack_location'] ?? ''),
+                    $row['part']['code'] ?? '',
+                    $row['part']['name'] ?? '',
+                    $row['rack_location'] ?? '',
                     $row['source_label'],
-                    $row['direction'] === 'in' ? 'Masuk' : 'Keluar',
-                    $row['direction'] === 'in' ? $m->qty : -$m->qty,
+                    match ($row['direction']) { 'in' => 'Masuk', 'out' => 'Keluar', default => 'Tidak diketahui' },
+                    match ($row['direction']) { 'in' => $m->qty, 'out' => -$m->qty, default => $m->qty },
                     $m->before_stock,
                     $m->after_stock,
-                    $this->csvCell($row['reference_label'] ?? ''),
-                    $this->csvCell($row['supplier_name'] ?? ''),
-                    $this->csvCell($row['user_name'] ?? ''),
-                    $this->csvCell($row['reason_label'] ?? ''),
-                    $this->csvCell($m->notes ?? ''),
+                    $row['reference_label'] ?? '',
+                    $row['supplier_name'] ?? '',
+                    $row['user_name'] ?? '',
+                    $row['reason_label'] ?? '',
+                    $m->notes ?? '',
                 ];
                 if ($managerial) {
                     $line[] = $row['cost_known'] ? $row['cost_price'] : '';
                     $line[] = $row['cost_known'] ? 'Ya' : 'Tidak diketahui';
                 }
-                fputcsv($out, $line);
+                CsvExport::row($out, $line);
             }
             fclose($out);
-        }, 'mutasi-stok-' . now()->format('Y-m-d-His') . '.csv', ['Content-Type' => 'text/csv']);
+        }, 'mutasi-stok-' . now()->format('Y-m-d-His') . '.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
     }
 
     public function reverse(Request $request, PartStockMovement $movement)
@@ -126,10 +128,12 @@ class PartStockHistoryController extends Controller
             'source' => ['nullable', Rule::in(array_keys(self::SOURCES))],
             'direction' => 'nullable|in:in,out',
             'rack' => 'nullable|string|max:50',
-            'date_from' => 'nullable|date',
-            'date_to' => 'nullable|date|after_or_equal:date_from',
+            'date_from' => 'nullable|date_format:Y-m-d',
+            'date_to' => 'nullable|date_format:Y-m-d|after_or_equal:date_from',
             'per_page' => 'nullable|integer|in:10,25,50,100',
         ], [
+            'date_from.date_format' => 'Tanggal awal harus berformat tahun-bulan-tanggal.',
+            'date_to.date_format' => 'Tanggal akhir harus berformat tahun-bulan-tanggal.',
             'date_to.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.',
             'source.in' => 'Sumber mutasi tidak dikenal.',
         ]);
@@ -156,51 +160,38 @@ class PartStockHistoryController extends Controller
         if (! empty($filters['part_id'])) $query->where('part_id', $filters['part_id']);
         if (! empty($filters['type'])) $query->where('type', $filters['type']);
         if (! empty($filters['source'])) {
-            $query->where(function ($q) use ($filters) {
-                $q->where('source', $filters['source']);
-                // Data lama sebelum kolom source: turunkan dari referensi/tipe.
-                if ($filters['source'] === 'service_order') {
-                    $q->orWhere(fn ($q2) => $q2->whereNull('source')->where('reference_type', ServiceOrder::class)->where('type', 'out'));
-                }
-                if ($filters['source'] === 'manual_out') {
-                    $q->orWhere(fn ($q2) => $q2->whereNull('source')->where('reference_type', Part::class)->whereIn('type', ['out']));
-                }
-                if ($filters['source'] === 'adjustment') {
-                    $q->orWhere(fn ($q2) => $q2->whereNull('source')->whereIn('type', ['adjustment_in', 'adjustment_out']));
-                }
-                if ($filters['source'] === 'purchase') {
-                    $q->orWhere(fn ($q2) => $q2->whereNull('source')->where('type', 'purchase'));
-                }
-            });
+            $this->applySourceFilter($query, $filters['source']);
         }
         if (! empty($filters['direction'])) {
-            $query->whereRaw('after_stock ' . ($filters['direction'] === 'in' ? '>' : '<') . ' before_stock');
+            $query->whereRaw('(' . $this->directionExpression() . ') = ?', [$filters['direction']]);
         }
         if (! empty($filters['rack'])) {
-            $query->where(function ($q) use ($filters) {
-                $q->where('rack_location', 'like', '%' . $filters['rack'] . '%')
-                    ->orWhereHas('part', fn ($p) => $p->where('rack_location', 'like', '%' . $filters['rack'] . '%'));
+            $like = $this->likePattern($filters['rack']);
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw("rack_location LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereHas('part', fn ($p) => $p->whereRaw("rack_location LIKE ? ESCAPE '!'", [$like]));
             });
         }
         if (! empty($filters['date_from'])) $query->whereDate('created_at', '>=', $filters['date_from']);
         if (! empty($filters['date_to'])) $query->whereDate('created_at', '<=', $filters['date_to']);
         if (! empty($filters['q'])) {
-            $search = trim($filters['q']);
-            $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $search) . '%';
-            $query->where(function ($q) use ($like) {
-                $q->where('notes', 'like', $like)
-                    ->orWhere('rack_location', 'like', $like)
-                    ->orWhereHas('part', fn ($p) => $p->where('name', 'like', $like)
-                        ->orWhere('part_number', 'like', $like)
-                        ->orWhere('local_code', 'like', $like)
-                        ->orWhere('barcode', 'like', $like)
-                        ->orWhere('rack_location', 'like', $like)
-                        ->orWhereHas('aliases', fn ($a) => $a->where('alias', 'like', $like)))
-                    ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', $like))
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like))
-                    ->orWhereHasMorph('reference', [PartPurchase::class], fn ($r) => $r->where('purchase_number', 'like', $like))
-                    ->orWhereHasMorph('reference', [PartSale::class], fn ($r) => $r->where('sale_number', 'like', $like))
-                    ->orWhereHasMorph('reference', [ServiceOrder::class], fn ($r) => $r->where('order_number', 'like', $like));
+            $like = $this->likePattern(trim($filters['q']));
+            $likeWhere = fn ($query, string $column) => $query->whereRaw("{$column} LIKE ? ESCAPE '!'", [$like]);
+            $query->where(function ($q) use ($like, $likeWhere) {
+                $likeWhere($q, 'notes');
+                $q->orWhere(fn ($sub) => $likeWhere($sub, 'rack_location'))
+                    ->orWhereHas('part', function ($p) use ($like, $likeWhere) {
+                        $likeWhere($p, 'name');
+                        foreach (['part_number', 'local_code', 'barcode', 'rack_location'] as $column) {
+                            $p->orWhere(fn ($sub) => $likeWhere($sub, $column));
+                        }
+                        $p->orWhereHas('aliases', fn ($a) => $a->whereRaw("alias LIKE ? ESCAPE '!'", [$like]));
+                    })
+                    ->orWhereHas('supplier', fn ($s) => $s->whereRaw("name LIKE ? ESCAPE '!'", [$like]))
+                    ->orWhereHas('user', fn ($u) => $u->whereRaw("name LIKE ? ESCAPE '!'", [$like]))
+                    ->orWhereHasMorph('reference', [PartPurchase::class], fn ($r) => $r->whereRaw("purchase_number LIKE ? ESCAPE '!'", [$like]))
+                    ->orWhereHasMorph('reference', [PartSale::class], fn ($r) => $r->whereRaw("sale_number LIKE ? ESCAPE '!'", [$like]))
+                    ->orWhereHasMorph('reference', [ServiceOrder::class], fn ($r) => $r->whereRaw("order_number LIKE ? ESCAPE '!'", [$like]));
             });
         }
         return $query;
@@ -209,22 +200,27 @@ class PartStockHistoryController extends Controller
     private function summary($query): array
     {
         // MariaDB menolak agregat dengan ORDER BY tanpa GROUP BY.
+        // Arah ringkasan memakai ekspresi yang sama dengan baris/filter.
+        $direction = $this->directionExpression();
         $row = $query->reorder()->selectRaw(
             "COUNT(*) as total,"
-            . " COALESCE(SUM(CASE WHEN after_stock > before_stock THEN qty ELSE 0 END),0) as qty_in,"
-            . " COALESCE(SUM(CASE WHEN after_stock < before_stock THEN qty ELSE 0 END),0) as qty_out"
+            . " COALESCE(SUM(CASE WHEN ({$direction}) = 'in' THEN qty ELSE 0 END),0) as qty_in,"
+            . " COALESCE(SUM(CASE WHEN ({$direction}) = 'out' THEN qty ELSE 0 END),0) as qty_out,"
+            . " COALESCE(SUM(CASE WHEN ({$direction}) IS NULL THEN qty ELSE 0 END),0) as qty_unknown"
         )->first();
         return [
             'total' => (int) ($row->total ?? 0),
             'qty_in' => (int) ($row->qty_in ?? 0),
             'qty_out' => (int) ($row->qty_out ?? 0),
+            'qty_unknown' => (int) ($row->qty_unknown ?? 0),
             'net' => (int) ($row->qty_in ?? 0) - (int) ($row->qty_out ?? 0),
         ];
     }
 
     private function present(PartStockMovement $m, bool $managerial, ?Request $request): array
     {
-        $source = $m->source ?: $this->deriveSource($m);
+        $source = $m->source && isset(self::SOURCES[$m->source]) ? $m->source
+            : ($m->source ? 'transaction' : $this->deriveSource($m));
         [$refLabel, $refUrl] = $this->reference($m);
         $canReverse = $request && $request->user()->can('parts-stock-adjust')
             && ! $m->reversal_of_id && ! $m->reversal
@@ -266,19 +262,150 @@ class PartStockHistoryController extends Controller
         return $data;
     }
 
+    /**
+     * Sumber data lama (source kosong) diturunkan dengan urutan yang sama
+     * dengan filter SQL, agar label tampil selalu bisa difilter. Buku
+     * besar tidak ditulis ulang dengan tebakan sumber.
+     */
     private function deriveSource(PartStockMovement $m): string
     {
-        return match (true) {
-            $m->type === 'purchase' => 'purchase',
-            $m->type === 'purchase_return' => 'purchase_return',
-            str_starts_with((string) $m->type, 'purchase_correction') => 'purchase_correction',
-            in_array($m->type, ['adjustment_in', 'adjustment_out'], true) => 'adjustment',
-            $m->reference_type === ServiceOrder::class => $m->direction() === 'in' ? 'service_order_return' : 'service_order',
-            $m->reference_type === PartSale::class => $m->direction() === 'in' ? 'sale_return' : 'sale',
-            $m->reference_type === PartPurchase::class => 'manual_in',
-            $m->reference_type === Part::class => $m->direction() === 'in' ? 'manual_in' : 'manual_out',
+        if ($m->reversal_of_id) return 'reversal';
+        if ($m->stock_opname_session_id) return 'opname';
+        foreach (self::legacyTypeSources() as $source => $types) {
+            if (in_array($m->type, $types, true)) return $source;
+        }
+        if (str_starts_with((string) $m->type, 'purchase_correction')) return 'purchase_correction';
+        if ($m->reason_code === 'stok_awal') return 'initial';
+
+        return match ($m->reference_type) {
+            ServiceOrder::class => $m->direction() === 'in' ? 'service_order_return' : 'service_order',
+            PartSale::class => $m->direction() === 'in' ? 'sale_return' : 'sale',
+            PartPurchase::class => 'manual_in',
+            Part::class => $m->direction() === 'in' ? 'manual_in' : 'manual_out',
             default => 'transaction',
         };
+    }
+
+    /** @return array<string, string[]> tipe warisan per sumber */
+    private static function legacyTypeSources(): array
+    {
+        return [
+            'purchase' => ['purchase', 'purchase_received', 'purchase_order_received'],
+            'purchase_return' => ['purchase_return', 'purchase_reversal', 'purchase_order_reversal'],
+            'sale' => ['sale', 'sales_order'],
+            'sale_return' => ['sale_return', 'sales_order_reversal', 'return'],
+            'warranty' => ['warranty'],
+            'service_order' => ['service_order'],
+            'service_order_return' => ['service_order_return', 'service_order_reversal'],
+            'manual_in' => ['manual_in', 'stock_in'],
+            'manual_out' => ['manual_out', 'stock_out'],
+            'adjustment' => ['adjustment', 'adjustment_in', 'adjustment_out'],
+            'initial' => ['initial'],
+            'import' => ['import'],
+            'transaction' => ['transaction'],
+        ];
+    }
+
+    private function applySourceFilter($query, string $source): void
+    {
+        $query->where(function ($q) use ($source) {
+            if ($source === 'transaction') {
+                // Source tak dikenal tampil sebagai Transaksi.
+                $q->whereNotIn('source', array_keys(self::SOURCES));
+            } else {
+                $q->where('source', $source);
+            }
+            $q->orWhere(fn ($legacy) => $this->legacySourceCondition($legacy, $source));
+        });
+    }
+
+    /** Cermin SQL deriveSource() untuk baris source kosong. */
+    private function legacySourceCondition($q, string $source): void
+    {
+        $q->where(fn ($base) => $base->whereNull('source')->orWhere('source', ''));
+        if ($source === 'reversal') {
+            $q->whereNotNull('reversal_of_id');
+            return;
+        }
+        $q->whereNull('reversal_of_id');
+        if ($source === 'opname') {
+            $q->whereNotNull('stock_opname_session_id');
+            return;
+        }
+        $q->whereNull('stock_opname_session_id');
+
+        $typeSources = self::legacyTypeSources();
+        $typed = function ($typed) use ($source, $typeSources) {
+            if ($source === 'purchase_correction') {
+                $typed->whereRaw("type LIKE ? ESCAPE '!'", ['purchase!_correction%']);
+            } elseif ($source === 'initial') {
+                $typed->where('type', 'initial')
+                    ->orWhere(fn ($reason) => $reason->where('reason_code', 'stok_awal')
+                        ->whereNotIn('type', $this->legacyMappedTypes())
+                        ->whereRaw("type NOT LIKE ? ESCAPE '!'", ['purchase!_correction%']));
+            } else {
+                $typed->whereIn('type', $typeSources[$source]);
+            }
+        };
+        $hasTyped = isset($typeSources[$source]) || $source === 'purchase_correction';
+        // Sumber ini juga bisa diturunkan dari referensi bila tipenya
+        // generik (in/out); kedua jalur harus masuk filter yang sama.
+        $referenceSources = ['sale', 'sale_return', 'service_order', 'service_order_return', 'manual_in', 'manual_out', 'transaction'];
+        if (! in_array($source, $referenceSources, true)) {
+            $q->where($typed);
+            return;
+        }
+
+        $reference = function ($ref) use ($source) {
+            // Tipe warisan dan stok awal mengambil precedence.
+            $ref->whereNotIn('type', $this->legacyMappedTypes())
+                ->whereRaw("type NOT LIKE ? ESCAPE '!'", ['purchase!_correction%'])
+                ->where(fn ($reason) => $reason->whereNull('reason_code')->orWhere('reason_code', '!=', 'stok_awal'));
+            $direction = $this->directionExpression();
+            match ($source) {
+                'service_order' => $ref->where('reference_type', ServiceOrder::class)
+                    ->whereRaw("COALESCE(({$direction}), 'out') = 'out'"),
+                'service_order_return' => $ref->where('reference_type', ServiceOrder::class)
+                    ->whereRaw("({$direction}) = 'in'"),
+                'sale' => $ref->where('reference_type', PartSale::class)
+                    ->whereRaw("COALESCE(({$direction}), 'out') = 'out'"),
+                'sale_return' => $ref->where('reference_type', PartSale::class)
+                    ->whereRaw("({$direction}) = 'in'"),
+                'manual_in' => $ref->where(fn ($r) => $r->where('reference_type', PartPurchase::class)
+                    ->orWhere(fn ($part) => $part->where('reference_type', Part::class)
+                        ->whereRaw("({$direction}) = 'in'"))),
+                'manual_out' => $ref->where('reference_type', Part::class)
+                    ->whereRaw("COALESCE(({$direction}), 'out') = 'out'"),
+                default => $ref->where(fn ($r) => $r->whereNull('reference_type')
+                    ->orWhereNotIn('reference_type', [ServiceOrder::class, PartSale::class, PartPurchase::class, Part::class])),
+            };
+        };
+        if ($hasTyped) {
+            $q->where(fn ($either) => $either->where($typed)->orWhere($reference));
+        } else {
+            $q->where($reference);
+        }
+    }
+
+    private function legacyMappedTypes(): array
+    {
+        return array_merge(...array_values(self::legacyTypeSources()));
+    }
+
+    private function directionExpression(): string
+    {
+        $in = "'" . implode("','", PartStockMovement::IN_TYPES) . "'";
+        $out = "'" . implode("','", PartStockMovement::OUT_TYPES) . "'";
+
+        return "CASE WHEN after_stock > before_stock THEN 'in'"
+            . " WHEN after_stock < before_stock THEN 'out'"
+            . " WHEN type IN ({$in}) THEN 'in'"
+            . " WHEN type IN ({$out}) THEN 'out' ELSE NULL END";
+    }
+
+    private function likePattern(string $value): string
+    {
+        return '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value) . '%';
     }
 
     private function reference(PartStockMovement $m): array
@@ -304,10 +431,4 @@ class PartStockHistoryController extends Controller
         return $request->user() && ($request->user()->can('reports-access') || $request->user()->isSuperAdmin());
     }
 
-    private function csvCell(mixed $value): mixed
-    {
-        if (! is_string($value)) return $value;
-        $trimmed = ltrim($value);
-        return $trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@'], true) ? "'" . $value : $value;
-    }
 }

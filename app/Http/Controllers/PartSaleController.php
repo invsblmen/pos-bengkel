@@ -23,6 +23,7 @@ use App\Services\VoucherApplier;
 use App\Services\WarrantyRegistrationService;
 use App\Services\WhatsAppMessageService;
 use App\Support\DispatchesBroadcastSafely;
+use App\Support\CsvExport;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -224,12 +225,13 @@ class PartSaleController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Nomor', 'Tanggal', 'Pelanggan', 'Status', 'Total', 'Dibayar', 'Sisa']);
+            CsvExport::bom($out);
+            CsvExport::row($out, ['Nomor', 'Tanggal', 'Pelanggan', 'Status', 'Total', 'Dibayar', 'Sisa']);
             foreach ($query->orderBy('created_at')->cursor() as $sale) {
-                fputcsv($out, [$sale->sale_number, optional($sale->sale_date)->format('Y-m-d'), $this->csvCell($sale->customer?->name), $sale->status, (int) $sale->grand_total, (int) $sale->paid_amount, max(0, (int) $sale->grand_total - (int) $sale->paid_amount)]);
+                CsvExport::row($out, [$sale->sale_number, optional($sale->sale_date)->format('Y-m-d'), $sale->customer?->name, $sale->status, (int) $sale->grand_total, (int) $sale->paid_amount, max(0, (int) $sale->grand_total - (int) $sale->paid_amount)]);
             }
             fclose($out);
-        }, 'penjualan-sparepart.csv', ['Content-Type' => 'text/csv']);
+        }, 'penjualan-sparepart.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
     }
 
     public function warranties(Request $request)
@@ -466,8 +468,9 @@ class PartSaleController extends Controller
 
         return response()->streamDownload(function () use ($warranties, $expiringIn, $partSaleMap, $serviceOrderMap) {
             $file = fopen('php://output', 'w');
+            CsvExport::bom($file);
 
-            fputcsv($file, [
+            CsvExport::row($file, [
                 'Sumber',
                 'No Referensi',
                 'Tanggal Referensi',
@@ -512,7 +515,7 @@ class PartSaleController extends Controller
                 $itemName = $registration->metadata['item_name'] ?? $registration->metadata['part_name'] ?? '-';
                 $itemType = $registration->warrantable_type === Service::class ? 'Service' : 'Sparepart';
 
-                fputcsv($file, [
+                CsvExport::row($file, [
                     $sourceLabel,
                     $referenceNumber,
                     $referenceDate,
@@ -532,7 +535,7 @@ class PartSaleController extends Controller
 
             fclose($file);
         }, $filename, [
-            'Content-Type' => 'text/csv',
+            'Content-Type' => 'text/csv; charset=utf-8',
         ]);
     }
 
@@ -1055,12 +1058,6 @@ class PartSaleController extends Controller
         }
     }
 
-    private function csvCell(mixed $value): mixed
-    {
-        if (!is_string($value)) return $value;
-        $trimmed = ltrim($value);
-        return $trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@'], true) ? "'" . $value : $value;
-    }
 
     private function attachWarrantyQuantities(PartSale $sale): void
     {

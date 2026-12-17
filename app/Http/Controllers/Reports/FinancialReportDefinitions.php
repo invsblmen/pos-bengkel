@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Definisi keuangan bersama dashboard dan laporan (disetujui pemilik
@@ -35,11 +36,58 @@ trait FinancialReportDefinitions
         return Carbon::now('Asia/Jakarta')->startOfDay();
     }
 
-    private function parseReportDate(mixed $value, Carbon $fallback): Carbon
+    /**
+     * Tanggal laporan hanya format tahun-bulan-tanggal yang nyata.
+     * String relatif seperti "tomorrow" ditolak, bukan ditebak, agar
+     * periode layar dan ekspor tidak berubah diam-diam.
+     */
+    private function parseReportDate(
+        mixed $value,
+        ?Carbon $fallback,
+        string $field = 'start_date',
+        string $label = 'Tanggal mulai',
+    ): ?Carbon {
+        if ($value === null || $value === '') {
+            return $fallback?->copy()->startOfDay();
+        }
+        $date = is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1
+            ? Carbon::createFromFormat('!Y-m-d', $value, 'Asia/Jakarta')
+            : null;
+        if (! $date || $date->format('Y-m-d') !== $value) {
+            throw ValidationException::withMessages([
+                $field => "{$label} harus berformat tahun-bulan-tanggal.",
+            ]);
+        }
+
+        return $date->startOfDay();
+    }
+
+    /** @return array{0: Carbon, 1: Carbon, 2: Carbon} mulai, akhir, akhir eksklusif */
+    private function reportDateRange(mixed $startValue, mixed $endValue, Carbon $defaultStart, Carbon $defaultEnd): array
     {
-        return $value
-            ? Carbon::parse((string) $value, 'Asia/Jakarta')->startOfDay()
-            : $fallback->copy()->startOfDay();
+        $start = $this->parseReportDate($startValue, $defaultStart, 'start_date', 'Tanggal mulai');
+        $end = $this->parseReportDate($endValue, $defaultEnd, 'end_date', 'Tanggal akhir');
+        if ($end->lt($start)) {
+            throw ValidationException::withMessages([
+                'end_date' => 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
+            ]);
+        }
+
+        return [$start, $end, $end->copy()->addDay()];
+    }
+
+    /** Rentang opsional Laba Sparepart: kosong berarti semua tanggal. */
+    private function optionalReportDateRange(mixed $startValue, mixed $endValue): array
+    {
+        $start = $this->parseReportDate($startValue, null, 'start_date', 'Tanggal mulai');
+        $end = $this->parseReportDate($endValue, null, 'end_date', 'Tanggal akhir');
+        if ($start && $end && $end->lt($start)) {
+            throw ValidationException::withMessages([
+                'end_date' => 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
+            ]);
+        }
+
+        return [$start, $end?->copy()->addDay()];
     }
 
     /** grand_total bersih; 0 sah, fallback hanya bila NULL. */

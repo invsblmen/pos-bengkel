@@ -2,13 +2,11 @@ import React, { useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
-import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 import { formatCurrency } from "@/Utils/format";
 import PartSearchPicker from "@/Components/Dashboard/PartSearchPicker";
 import Pagination from "@/Components/Dashboard/Pagination";
 
 export default function PartsInventoryReport({ parts = {}, selectedPart = null, filters = {}, summary = {} }) {
-    useRealtimeReportHistoryReload();
     const [selectedStatus, setSelectedStatus] = useState(filters.status);
 
     const handleStatusChange = (status) => {

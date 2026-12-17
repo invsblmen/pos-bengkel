@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import toast from 'react-hot-toast';
-import { IconArrowDown, IconArrowUp, IconClipboardCheck, IconDatabaseOff, IconDownload, IconFilter } from '@tabler/icons-react';
+import { IconArrowDown, IconArrowUp, IconMinus, IconClipboardCheck, IconDatabaseOff, IconDownload, IconFilter } from '@tabler/icons-react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
 import { PageHeader } from '@/Components/Dashboard/PageHeader';
@@ -10,7 +10,6 @@ import Table, { tableNumericCellClass } from '@/Components/Dashboard/Table';
 import Modal from '@/Components/Dashboard/Modal';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { formatCurrency, formatNumber } from '@/Utils/format';
-import { useRealtimeReportHistoryReload } from '@/Hooks/useRealtimeReportHistoryReload';
 
 const defaults = { q: '', part_id: '', source: '', direction: '', rack: '', date_from: '', date_to: '', per_page: 25 };
 const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
@@ -23,7 +22,6 @@ export default function Index({ movements, summary, sources, selectedPart = null
     const [showFilters, setShowFilters] = useState(false);
     const [reverseTarget, setReverseTarget] = useState(null);
     const reverseForm = useForm({ reason: '' });
-    useRealtimeReportHistoryReload();
 
     useEffect(() => { setData({ ...defaults, ...filters }); }, [filters]);
 
@@ -51,7 +49,7 @@ export default function Index({ movements, summary, sources, selectedPart = null
                     {can.stock_out && <Link href={route('parts.stock.out.create')} className={btnOutline}><IconArrowDown size={16} />Stok Keluar</Link>}
                     {can.opname && <Link href={route('part-stock-opname.index')} className={btnOutline}><IconClipboardCheck size={16} />Opname Stok</Link>}
                     <ToolbarOverflow items={[
-                        { label: 'Ekspor CSV', icon: <IconDownload size={16} />, onClick: () => { window.location.href = route('part-stock-history.export', data); } },
+                        { label: 'Ekspor CSV', icon: <IconDownload size={16} />, onClick: () => { window.location.href = route('part-stock-history.export', filters); } },
                         { label: showFilters ? 'Sembunyikan Filter' : 'Filter Lanjutan', icon: <IconFilter size={16} />, onClick: () => setShowFilters(!showFilters) },
                     ]} />
                 </PageHeader>
@@ -61,6 +59,7 @@ export default function Index({ movements, summary, sources, selectedPart = null
                     {' · '}masuk <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatNumber(summary.qty_in)}</span>
                     {' · '}keluar <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatNumber(summary.qty_out)}</span>
                     {' · '}bersih <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{summary.net > 0 ? '+' : ''}{formatNumber(summary.net)}</span>
+                    {summary.qty_unknown > 0 && <> {' · '}arah tidak diketahui <span className="font-medium tabular-nums text-warning-700 dark:text-warning-300">{formatNumber(summary.qty_unknown)}</span></>}
                     {' '}({summary.net >= 0 ? 'lebih banyak masuk' : 'lebih banyak keluar'})
                 </p>
 
@@ -173,15 +172,16 @@ function TableRow({ m, can, onReverse }) {
             </Table.Td>
             <Table.Td>
                 <span className="inline-flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-200">
-                    {m.direction === 'in' ? <IconArrowUp size={15} aria-hidden="true" /> : <IconArrowDown size={15} aria-hidden="true" />}
+                    {m.direction === 'in' ? <IconArrowUp size={15} aria-hidden="true" /> : m.direction === 'out' ? <IconArrowDown size={15} aria-hidden="true" /> : <IconMinus size={15} aria-hidden="true" />}
                     {m.source_label}
                 </span>
+                {!m.direction && <span className="block text-xs font-medium text-warning-700 dark:text-warning-300">Arah tidak diketahui</span>}
                 {m.reason_label && <span className="block text-xs text-slate-500 dark:text-slate-400">{m.reason_label}</span>}
                 {m.reversal_of_id && <span className="block text-xs text-slate-500 dark:text-slate-400">Pembalik #{m.reversal_of_id}</span>}
                 {m.reversed && <span className="block text-xs font-medium text-warning-700 dark:text-warning-300">Sudah dibalik</span>}
             </Table.Td>
             <td className={`${tableNumericCellClass} font-semibold text-slate-900 dark:text-slate-50`}>
-                {m.direction === 'in' ? '+' : '-'}{formatNumber(m.qty)}
+                {m.direction === 'in' ? '+' : m.direction === 'out' ? '-' : ''}{formatNumber(m.qty)}
                 <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
                     {formatNumber(m.before_stock ?? 0)} → <span className={m.after_stock === 0 ? 'text-slate-400 dark:text-slate-500' : lowStock ? 'font-semibold text-warning-700 dark:text-warning-300' : 'font-medium text-slate-700 dark:text-slate-200'}>{formatNumber(m.after_stock ?? 0)}</span>
                 </span>

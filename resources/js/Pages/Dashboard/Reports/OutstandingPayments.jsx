@@ -3,11 +3,9 @@ import { Head, Link } from "@inertiajs/react";
 import { IconClock, IconAlertCircle } from "@tabler/icons-react";
 import { toDisplayDate } from "@/Utils/datetime";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
-import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 import { formatCurrency } from "@/Utils/format";
 
 export default function OutstandingPaymentsReport({ orders, partSales = { data: [] }, summary = {} }) {
-    useRealtimeReportHistoryReload();
     const paidStatusColors = {
         unpaid: "bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
         partial: "bg-primary-100 text-primary-700 border border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",

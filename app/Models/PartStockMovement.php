@@ -59,13 +59,29 @@ class PartStockMovement extends Model
         static::deleting(fn () => false);
     }
 
+    /** Tipe warisan yang arahnya pasti walau sebelum/sesudah kosong. */
+    public const IN_TYPES = [
+        'in', 'stock_in', 'adjustment_in', 'purchase', 'purchase_received',
+        'purchase_order_received', 'purchase_correction_in', 'sales_order_reversal',
+        'return', 'sale_return', 'service_order_return', 'service_order_reversal',
+        'manual_in', 'initial',
+    ];
+
+    public const OUT_TYPES = [
+        'out', 'stock_out', 'adjustment_out', 'purchase_return', 'purchase_reversal',
+        'purchase_order_reversal', 'purchase_correction_out', 'sale', 'sales_order',
+        'service_order', 'manual_out', 'warranty',
+    ];
+
     public function direction(): ?string
     {
         if ($this->before_stock !== null && $this->after_stock !== null && $this->after_stock !== $this->before_stock) {
             return $this->after_stock > $this->before_stock ? 'in' : 'out';
         }
-        return in_array($this->type, ['in', 'adjustment_in', 'purchase', 'purchase_correction_in'], true) ? 'in'
-            : (in_array($this->type, ['out', 'adjustment_out', 'purchase_return', 'purchase_correction_out'], true) ? 'out' : null);
+        // Tipe ambigu (adjustment, import, opname, reversal, transaksi
+        // lama) tanpa selisih stok arahnya tidak diketahui, bukan keluar.
+        return in_array($this->type, self::IN_TYPES, true) ? 'in'
+            : (in_array($this->type, self::OUT_TYPES, true) ? 'out' : null);
     }
 
     public function reversalOf()

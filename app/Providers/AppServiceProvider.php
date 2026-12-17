@@ -7,14 +7,9 @@ use App\Models\ServiceOrder;
 use App\Models\WhatsAppSetting;
 use App\Observers\PartSaleObserver;
 use App\Observers\ServiceOrderAppointmentObserver;
-use App\Listeners\FlushReportCaches;
 use App\Listeners\SendServiceOrderWhatsAppNotification;
 use App\Events\ServiceOrderCreated;
 use App\Events\ServiceOrderUpdated;
-use App\Events\ServiceOrderDeleted;
-use App\Events\PartSaleCreated;
-use App\Events\PartSaleUpdated;
-use App\Events\PartSaleDeleted;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
@@ -43,8 +38,8 @@ class AppServiceProvider extends ServiceProvider
         // Status booking mengikuti Order Service sesudah check-in.
         ServiceOrder::observe(ServiceOrderAppointmentObserver::class);
 
-        // Register event listeners for report cache invalidation
-        $this->registerCacheInvalidationListeners();
+        // Laporan dihitung segar saat dibuka; tidak ada cache laporan.
+        $this->registerServiceOrderWhatsAppListener();
 
         // Keep a lightweight heartbeat for queue-worker monitoring.
         $this->registerQueueHeartbeat();
@@ -55,21 +50,9 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Register listeners for cache invalidation on transaction events.
-     * When service orders or part sales are created/updated/deleted,
-     * flush report caches to ensure fresh data is displayed immediately.
-     */
-    private function registerCacheInvalidationListeners(): void
+    private function registerServiceOrderWhatsAppListener(): void
     {
-        $listener = new FlushReportCaches();
         $whatsAppListener = new SendServiceOrderWhatsAppNotification();
-
-        // Service order events
-        $this->app['events']->listen(
-            [ServiceOrderCreated::class, ServiceOrderUpdated::class, ServiceOrderDeleted::class],
-            [$listener, 'handleServiceOrderEvent']
-        );
 
         // Service order WhatsApp notifications (queued)
         $this->app['events']->listen(
@@ -81,12 +64,6 @@ class AppServiceProvider extends ServiceProvider
         // AppointmentController lewat WhatsAppMessageService
         // (created/rescheduled/cancelled) agar tidak dobel dengan
         // listener event broadcast.
-
-        // Part sale events
-        $this->app['events']->listen(
-            [PartSaleCreated::class, PartSaleUpdated::class, PartSaleDeleted::class],
-            [$listener, 'handlePartSaleEvent']
-        );
     }
 
     /**

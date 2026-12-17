@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { IconChartInfographic, IconDownload, IconFilter } from "@tabler/icons-react";
-import { useRealtimeReportHistoryReload } from "@/Hooks/useRealtimeReportHistoryReload";
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { PageHeader, SummaryGroup } from "@/Components/Dashboard/PageHeader";
@@ -100,7 +99,6 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
     // Tahan props lama/baru: baris terperinci hanya tampil bila backend
     // mengirimnya. Saldo berjalan di tabel adalah saldo buku, bukan laci.
     const totalOf = (value) => (value && typeof value === "object" ? value.total : value);
-    useRealtimeReportHistoryReload();
     const startDateInputRef = useRef(null);
     const [savedFilterActive, setSavedFilterActive] = useState(false);
 
