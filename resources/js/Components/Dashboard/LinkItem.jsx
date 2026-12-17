@@ -66,8 +66,14 @@ export default function LinkItem({
     `;
 
     const activeClasses = isActive
-        ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-50 border-l-[3px] border-primary-500"
-        : "hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-50 border-l-[3px] border-transparent";
+        ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-50"
+        : "hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-50";
+    const activeBar = isActive ? (
+        <span
+            aria-hidden="true"
+            className="velora-accent-bar absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full"
+        />
+    ) : null;
 
     if (sidebarOpen) {
         if (isStaticOrExternal) {
@@ -88,11 +94,13 @@ export default function LinkItem({
                     >
                         {icon}
                     </span>
+                    {activeBar}
                     <span className="truncate flex-1">{title}</span>
                     <button
                         onClick={handleFavoriteToggle}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
-                        title={isFav ? "Remove from favorites" : "Add to favorites"}
+                        className="-my-1 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                        aria-label={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
+                        title={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
                     >
                         {isFav ? (
                             <IconHeartFilled size={16} className="text-danger-500" />
@@ -122,11 +130,13 @@ export default function LinkItem({
                 >
                     {icon}
                 </span>
-                <span className="truncate flex-1">{title}</span>
+                {activeBar}
+                    <span className="truncate flex-1">{title}</span>
                 <button
                     onClick={handleFavoriteToggle}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
-                    title={isFav ? "Remove from favorites" : "Add to favorites"}
+                    className="-my-1 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                    aria-label={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
+                        title={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
                 >
                     {isFav ? (
                         <IconHeartFilled size={16} className="text-danger-500" />
@@ -159,6 +169,7 @@ export default function LinkItem({
                 onClick={handleClick}
                 {...props}
             >
+                {activeBar}
                 {icon}
                 {isFav && (
                     <IconHeartFilled size={12} className="absolute top-1 right-1 text-danger-500" />
@@ -187,6 +198,7 @@ export default function LinkItem({
             onClick={handleClick}
             {...props}
         >
+            {activeBar}
             {icon}
             {isFav && (
                 <IconHeartFilled size={12} className="absolute top-1 right-1 text-danger-500" />

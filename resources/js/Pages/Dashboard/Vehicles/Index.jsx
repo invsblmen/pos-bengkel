@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { toDisplayDate } from '@/Utils/datetime';
 import { formatPlate } from '@/Utils/plate';
 import { RowActions, useStoredView } from '@/Components/Dashboard/PartTransactionList';
@@ -16,34 +17,32 @@ import {
     IconDownload, IconPrinter,
 } from '@tabler/icons-react';
 
-function EmptyState({ hasFilters, onReset, canCreate }) {
+function VehiclesEmptyState({ hasFilters, onReset, canCreate }) {
     return (
-        <div className="py-16 text-center">
-            <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-                <IconCar size={28} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{hasFilters ? 'Tidak ada kendaraan yang cocok' : 'Belum ada kendaraan'}</h3>
-            <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
-                {hasFilters
-                    ? 'Tidak ada kendaraan yang sesuai dengan filter yang diterapkan.'
-                    : 'Daftarkan kendaraan pertama untuk mencatat riwayat servisnya.'}
-            </p>
-            {hasFilters ? (
+        <EmptyState
+            icon={IconCar}
+            title={hasFilters ? 'Tidak ada kendaraan yang cocok' : 'Belum ada kendaraan'}
+            description={hasFilters
+                ? 'Tidak ada kendaraan yang sesuai dengan filter yang diterapkan.'
+                : 'Daftarkan kendaraan pertama untuk mencatat riwayat servisnya.'}
+            className="py-16"
+            action={hasFilters ? (
                 <button
+                    type="button"
                     onClick={onReset}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                    <IconX size={18} /> Reset Filter
+                    <IconX size={18} aria-hidden="true" /> Reset Filter
                 </button>
             ) : canCreate ? (
                 <Link
                     href={route('vehicles.create')}
-                    className="inline-flex min-h-10 items-center gap-2 px-5 py-2.5 text-sm bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white font-medium rounded-lg transition-colors shadow-sm"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                 >
-                    <IconPlus size={18} /> Tambah Kendaraan
+                    <IconPlus size={18} aria-hidden="true" /> Tambah Kendaraan
                 </Link>
             ) : null}
-        </div>
+        />
     );
 }
 
@@ -387,7 +386,7 @@ export default function Index({ vehicles, filters, stats }) {
                             </div>
                         </>
                     ) : (
-                        <EmptyState hasFilters={activeFiltersCount > 0} onReset={handleReset} canCreate={can('vehicles-create')} />
+                        <VehiclesEmptyState hasFilters={activeFiltersCount > 0} onReset={handleReset} canCreate={can('vehicles-create')} />
                     )}
                 </div>
 

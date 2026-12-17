@@ -1,4 +1,5 @@
 import React from 'react'
+import EmptyState from '@/Components/Dashboard/EmptyState';
 
 // Pola tabel kanonis daftar utama (DESIGN.md): satu skala header/sel,
 // angka rata kanan tabular, aksi rata kanan. Halaman yang menulis tabel
@@ -18,17 +19,17 @@ export const tableCellClass = (align = 'left') =>
     `px-4 py-3 ${headAlign[align] || headAlign.left} text-sm text-slate-700 dark:text-slate-300`;
 export const tableNumericCellClass = 'px-4 py-3 text-right text-sm tabular-nums text-slate-700 dark:text-slate-300';
 export const tableSortButtonClass = (align = 'left') =>
-    `inline-flex items-center gap-1.5 transition-colors hover:text-slate-900 dark:hover:text-slate-50 ${align === 'center' ? 'w-full justify-center' : align === 'right' ? 'w-full justify-end' : ''}`;
+    `inline-flex items-center gap-1.5 rounded transition-colors duration-150 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:text-slate-50 ${align === 'center' ? 'w-full justify-center' : align === 'right' ? 'w-full justify-end' : ''}`;
 
 const Card = ({ icon, title, className, children }) => {
     return (
         <>
-            <div className={`p-4 rounded-t-lg border border-slate-200 ${className} bg-white dark:bg-slate-900 dark:border-slate-800 `}>
+            <div className={`p-4 rounded-t-xl border border-slate-200 ${className} bg-white dark:bg-slate-900 dark:border-slate-800 `}>
                 <div className='flex items-center gap-2 font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-50'>
                     {title}
                 </div>
             </div>
-            <div className='bg-white dark:bg-slate-900 rounded-b-lg border border-t-0 border-slate-200 dark:border-slate-800'>
+            <div className='bg-white dark:bg-slate-900 rounded-b-xl border border-t-0 border-slate-200 dark:border-slate-800'>
                 {children}
             </div>
         </>
@@ -80,14 +81,11 @@ const Empty = ({ colSpan, message, children }) => {
     return (
         <tr>
             <td colSpan={colSpan}>
-                <div className="flex items-center justify-center h-96">
-                    <div className="text-center text-sm text-slate-500 dark:text-slate-400">
-                        {children}
-                        <div className="mt-5">
-                            {message}
-                        </div>
-                    </div>
-                </div>
+                <EmptyState
+                    title={message || 'Tidak ada data'}
+                    action={children}
+                    className="py-16"
+                />
             </td>
         </tr>
     )

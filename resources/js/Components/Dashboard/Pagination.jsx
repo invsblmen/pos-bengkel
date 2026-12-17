@@ -32,7 +32,7 @@ export default function Pagination({ links }) {
                             <li key={i}>
                                 <Link
                                     href={item.url}
-                                    className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50 transition-colors"
+                                    className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50 transition-colors duration-150"
                                     title="Halaman sebelumnya"
                                     aria-label="Halaman sebelumnya"
                                 >
@@ -48,7 +48,7 @@ export default function Pagination({ links }) {
                             <li key={i}>
                                 <Link
                                     href={item.url}
-                                    className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50 transition-colors"
+                                    className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50 transition-colors duration-150"
                                     title="Halaman berikutnya"
                                     aria-label="Halaman berikutnya"
                                 >
@@ -63,10 +63,10 @@ export default function Pagination({ links }) {
                         <li key={i}>
                             <Link
                                 href={item.url}
-                                className={`inline-flex items-center justify-center min-h-10 min-w-10 px-2.5 rounded-lg text-sm font-medium transition-colors ${
+                                className={`inline-flex items-center justify-center min-h-10 min-w-10 px-2.5 rounded-lg text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${
                                     item.active
                                         ? 'bg-slate-900 text-white shadow-sm font-medium dark:bg-slate-50 dark:text-slate-900'
-                                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800'
+                                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-slate-300 hover:bg-slate-100 dark:hover:border-slate-700 dark:hover:bg-slate-800'
                                 }`}
                                 aria-label={`Halaman ${item.label}`}
                                 aria-current={item.active ? 'page' : undefined}

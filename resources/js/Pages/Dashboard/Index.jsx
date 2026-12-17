@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import { formatPlate } from "@/Utils/plate";
+import EmptyState from "@/Components/Dashboard/EmptyState";
 import { toDisplayDateLong, toDisplayDateTime, toDisplayTime } from "@/Utils/datetime";
 
 // Strip Perlu Tindakan: padat, titik status hanya bila ada isi,
@@ -50,7 +51,7 @@ function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
                 className={`mt-2 block text-2xl font-semibold tracking-tight tabular-nums ${
                     count > 0
                         ? "text-slate-900 dark:text-slate-50"
-                        : "text-slate-400 dark:text-slate-500"
+                        : "text-slate-500 dark:text-slate-400"
                 }`}
             >
                 {formatNumber(count)}
@@ -67,7 +68,7 @@ function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
     return (
         <Link
             href={href}
-            className={`${className} transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:border-slate-700`}
+            className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/25`}
             aria-label={`${title}: ${formatNumber(count)}. ${subtitle}`}
         >
             {content}
@@ -97,20 +98,10 @@ function ListCard({ title, subtitle, icon: Icon, action, children }) {
     );
 }
 
-function EmptyState({ title, description }) {
-    return (
-        <div className="flex min-h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center dark:border-slate-800">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{title}</p>
-            <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-                {description}
-            </p>
-        </div>
-    );
-}
-
 // Satu kartu keuangan berkelompok: label kiri, nilai tabular kanan,
 // baris tetap tautan bila pengguna berhak membuka tujuannya.
 function FinanceRow({ label, hint, value, format = "currency", href, strong = false }) {
+    const count = Number(value) || 0;
     const content = (
         <>
             <span className="min-w-0">
@@ -133,7 +124,9 @@ function FinanceRow({ label, hint, value, format = "currency", href, strong = fa
                 className={`flex flex-none items-center gap-1 tabular-nums ${
                     strong
                         ? "velora-gradient-text text-lg font-semibold tracking-tight"
-                        : "text-sm font-medium text-slate-900 dark:text-slate-50"
+                        : count === 0
+                          ? "text-sm font-medium text-slate-500 dark:text-slate-400"
+                          : "text-sm font-medium text-slate-900 dark:text-slate-50"
                 }`}
             >
                 {format === "currency" ? formatCurrency(value) : formatNumber(value)}
@@ -460,15 +453,16 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                 />
                 <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
+                        <span aria-hidden="true" className="velora-accent-bar mb-2 block h-0.5 w-10 rounded-full" />
                         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             Dashboard Bengkel
                         </h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                             {today
                                 ? `Antrean kerja dan keuangan ${toDisplayDateLong(`${today} 00:00:00`)}.`
                                 : "Antrean kerja dan keuangan hari ini."}
                         </p>
-                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
                             <IconUser size={14} aria-hidden="true" />
                             Mekanik aktif {formatNumber(workshop.activeMechanics)} dari{" "}
                             {formatNumber(workshop.totalMechanics)}
@@ -785,7 +779,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                     <Link
                                         key={routeName}
                                         href={route(routeName)}
-                                        className="min-h-20 rounded-lg border border-slate-200 p-4 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                                        className="velora-card-hover min-h-20 rounded-lg border border-slate-200 p-4 transition-colors duration-150 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:hover:bg-slate-800/60"
                                     >
                                         <span className="block text-sm font-medium text-slate-900 dark:text-slate-50">
                                             {title}

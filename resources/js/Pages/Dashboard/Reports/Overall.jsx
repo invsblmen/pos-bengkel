@@ -276,8 +276,8 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                             <span
                                 className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${
                                     savedFilterActive
-                                        ? "bg-success-100 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50"
-                                        : "bg-slate-100 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800"
+                                        ? "bg-success-50 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50"
+                                        : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
                                 }`}
                             >
                                 {savedFilterActive ? "Filter tersimpan aktif" : "Filter default"}

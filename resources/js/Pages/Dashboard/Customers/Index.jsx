@@ -15,6 +15,7 @@ import {
 } from "@tabler/icons-react";
 import { PerPageSelect, SearchInput, useDebouncedSearch } from "@/Components/Dashboard/Toolbar";
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
+import EmptyState from "@/Components/Dashboard/EmptyState";
 import { RowActions, useStoredView } from "@/Components/Dashboard/PartTransactionList";
 import { formatPlate } from "@/Utils/plate";
 import { confirmAction } from "@/Utils/confirm";
@@ -368,36 +369,32 @@ export default function Index({ customers }) {
                     </Table.Card>
                 )
             ) : (
-                /* Empty State */
-                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-8 py-16 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-                        <IconDatabaseOff size={28} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
-                    </div>
-                    <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
-                        {hasActiveFilter ? "Tidak ada pelanggan yang cocok" : "Belum ada pelanggan"}
-                    </h3>
-                    <p className="mb-5 max-w-md text-sm text-slate-500 dark:text-slate-400">
-                        {hasActiveFilter
+                <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <EmptyState
+                        icon={IconDatabaseOff}
+                        title={hasActiveFilter ? "Tidak ada pelanggan yang cocok" : "Belum ada pelanggan"}
+                        description={hasActiveFilter
                             ? "Tidak ada pelanggan untuk pencarian ini. Reset filter untuk melihat semua pelanggan."
                             : "Tambahkan pelanggan pertama untuk mencatat kendaraan dan riwayat servisnya."}
-                    </p>
-                    {hasActiveFilter ? (
-                        <button
-                            type="button"
-                            onClick={handleClearFilter}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                            <IconX size={18} />
-                            Reset Filter
-                        </button>
-                    ) : can("customers-create") ? (
-                        <Button
-                            type={"link"}
-                            icon={<IconCirclePlus size={18} />}
-                            label={"Tambah Pelanggan Pertama"}
-                            href={route("customers.create")}
-                        />
-                    ) : null}
+                        className="py-16"
+                        action={hasActiveFilter ? (
+                            <button
+                                type="button"
+                                onClick={handleClearFilter}
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            >
+                                <IconX size={18} aria-hidden="true" />
+                                Reset Filter
+                            </button>
+                        ) : can("customers-create") ? (
+                            <Button
+                                type={"link"}
+                                icon={<IconCirclePlus size={18} />}
+                                label={"Tambah Pelanggan Pertama"}
+                                href={route("customers.create")}
+                            />
+                        ) : null}
+                    />
                 </div>
             )}
 
