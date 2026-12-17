@@ -327,6 +327,7 @@ Belum terverifikasi (tidak diklaim):
    sebagai arah local-first, sementara AGENTS.md menekankan
    WhatsApp/GOWA di luar repo. Mana gambaran arsitektur yang berlaku
    sekarang untuk pekerjaan saya?
+
 ## PR dokumen
 
 Catatan ini diajukan sebagai PR dokumen atas persetujuan Dany:
