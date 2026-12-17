@@ -54,8 +54,16 @@ export default function Button({
         });
     };
 
-    const baseStyles =
-        "inline-flex items-center justify-center gap-2 font-medium shadow-sm transition duration-150 motion-safe:hover:-translate-y-px active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
+    // Paket Gerak Halus: feedback tekan hanya tombol utama
+    // (varian primary atau tombol bawaan tanpa className warna),
+    // scale 0.98 selama 140ms, target klik tidak berubah. Tombol
+    // kecil berulang (edit/hapus/modal) dan varian lain tetap diam.
+    const isPrimaryAction =
+        (variant === "primary" || (!variant && !className)) &&
+        ["link", "button", "submit", "bulk"].includes(type);
+    const baseStyles = `inline-flex items-center justify-center gap-2 font-medium shadow-sm transition-[color,background-color,border-color,transform] duration-150 ease-out disabled:pointer-events-none disabled:opacity-50 ${
+        isPrimaryAction ? "motion-safe:active:scale-[0.98]" : ""
+    }`;
     const sizeStyles = "min-h-10 px-4 py-2.5 text-sm rounded-lg";
     const smallStyles = "min-h-10 min-w-10 px-3 py-2 text-sm rounded-lg";
     // Varian netral rasa shadcn. Pemanggil lama yang sudah memberi warna

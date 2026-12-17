@@ -390,6 +390,45 @@ project. Pada `prefers-reduced-motion: reduce` gerak posisi mati
 dan hanya fade 120ms yang tersisa. Resep yang lebih besar (panel
 reveal 400ms, success check 550ms) tidak dipakai di area operasional.
 
+### Gerak umpan balik (Paket Gerak Halus)
+Gerak adalah umpan balik, bukan dekorasi yang terus bergerak dan
+bukan beban PC bengkel. Hanya transform dan opacity yang
+dianimasikan; jangan menganimasikan width/height/margin/padding/
+top/left/blur/filter/bayangan besar/background-position. Semua
+gerak umpan balik di bawah 300ms, ease-out, bisa diinterupsi,
+tidak memblokir; hover hanya perangkat yang bisa hover. Tanpa
+library animasi, JavaScript terus-menerus, atau `will-change`
+menyeluruh. Pada `prefers-reduced-motion: reduce` gerak posisi
+dan drift mati, hanya fade pendek yang tersisa.
+
+- Perpindahan halaman: konten shell dashboard masuk fade dan naik
+  4px selama 180ms (`motion-page-enter`, dikunci per path di
+  `DashboardLayout` agar reload sebagian dan ganti filter tidak
+  mengulang animasi). Sidebar dan Navbar tidak masuk ulang;
+  fokus, scroll, dan isian formulir tidak diganggu.
+- Pill menu aktif Sidebar tidak digeser fisik antar item karena
+  pengukuran layout-nya rapuh (dropdown, menu dipin, mode ciut,
+  saringan pencarian); permukaan pill baru memudar masuk 200ms
+  di belakang teks (`velora-active-pill::before`).
+- Tombol utama (`Dashboard/Button` varian primary atau bawaan):
+  feedback tekan scale 0.98 selama 150ms, target klik tidak
+  berubah. Tombol kecil berulang (edit/hapus/modal), baris tabel,
+  dan kontrol kasir berulang tetap diam.
+- Toast dirender sendiri di `DashboardLayout` (`MotionToast`):
+  masuk 220ms fade dan turun 6px, keluar 160ms, isi/durasi/
+  urutan/klik tidak berubah. Animasi bawaan react-hot-toast
+  (masuk 350ms skala 0.6, keluar 400ms) tidak dipakai. Badge
+  status beralih warna 180ms (`motion-status`) tanpa bergerak.
+- Satu-satunya gerak berulang: drift aurora sangat pelan di
+  Login (28s) dan aurora shell hanya di Dashboard utama (32s,
+  `velora-shell-aurora-drift`), composite-only lewat transform.
+  Teks gradien diam; animasi background-position lama dimatikan
+  karena angka statistik harus tetap diam.
+- Tetap diam: baris tabel, angka statistik, Command Palette dan
+  aksi keyboard, pencarian, formulir kasir, formulir Order
+  Service, SDMS/wizard PKB, cetak, dan struk. Number ticker dan
+  animasi masuk kartu tidak dihidupkan lagi.
+
 ### Domain-Specific Components
 - POS/kasir: target sentuh dan kepadatan dipertahankan; radius mengikuti
   skala baru, tanpa aurora, beam, atau animasi dekoratif.
@@ -489,7 +528,7 @@ Aturan pakai:
 
 | Komponen | Pakai untuk | Props kunci dan catatan |
 |---|---|---|
-| `Dashboard/Button` | Tombol aksi dashboard | `type`: `link`, `button`, `submit`, `delete`, `modal`, `edit`, `bulk`; `label`, `icon`, `href`/`url`, `loading`, `className`. `variant`: `primary` netral, `outline`, `ghost`, `danger`. Tanpa variant dan tanpa `className` menjadi primary netral; warna `className` pemanggil lama tidak ditimpa. `type="delete"` sudah berisi konfirmasi, hapus, dan reload sendiri; `confirmText` menyebut akibat hapus spesifik modul, pesan penolakan server ditampilkan apa adanya. |
+| `Dashboard/Button` | Tombol aksi dashboard | `type`: `link`, `button`, `submit`, `delete`, `modal`, `edit`, `bulk`; `label`, `icon`, `href`/`url`, `loading`, `className`. `variant`: `primary` netral, `outline`, `ghost`, `danger`. Tombol utama (primary/bawaan) feedback tekan scale 0.98 150ms; tombol kecil berulang tetap diam. Tanpa variant dan tanpa `className` menjadi primary netral; warna `className` pemanggil lama tidak ditimpa. `type="delete"` sudah berisi konfirmasi, hapus, dan reload sendiri; `confirmText` menyebut akibat hapus spesifik modul, pesan penolakan server ditampilkan apa adanya. |
 | `Dashboard/Input` | Input teks/angka/tanggal satu baris | `label`, `type`, `errors`, `id`, sisanya diteruskan ke elemen input. Tinggi 44px, rounded-lg. |
 | `Dashboard/Select` | Pilihan native satu nilai | `label`, `value`, `onChange`, `errors`, `required`; opsi sebagai `children` elemen `option`. |
 | `Dashboard/TextArea` | Teks multi-baris | `label`, `errors`, `rows`, `id`. |
@@ -596,7 +635,7 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
 
 ### Shell, navigasi, dan utilitas
 
-Jangan membuat ulang: `Layouts/DashboardLayout` dengan
+Jangan membuat ulang: `Layouts/DashboardLayout` (konten masuk `motion-page-enter` 180ms per path, toast `MotionToast` masuk 220ms/keluar 160ms, drift aurora shell hanya di `/dashboard`) dengan
 `Dashboard/Sidebar`, `Dashboard/Navbar`, `Dashboard/AuthDropdown`,
 `Dashboard/Notification`, `Dashboard/LinkItem`,
 `Dashboard/LinkItemDropdown`, `Dashboard/SidebarSearch`; definisi menu

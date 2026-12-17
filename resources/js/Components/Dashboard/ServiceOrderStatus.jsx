@@ -100,7 +100,7 @@ export const NEXT_WORK_ACTION = {
 function Badge({ meta }) {
     return (
         <span
-            className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-1 text-xs font-semibold ${meta.className}`}
+            className={`motion-status inline-flex items-center whitespace-nowrap rounded-md border px-2 py-1 text-xs font-semibold ${meta.className}`}
         >
             {meta.label}
         </span>
@@ -125,7 +125,7 @@ export function PkbStatusBadge({ order }) {
 
     return (
         <span
-            className={`inline-flex max-w-full items-center truncate whitespace-nowrap rounded-md border px-2 py-1 text-xs font-semibold ${meta.className}`}
+            className={`motion-status inline-flex max-w-full items-center truncate whitespace-nowrap rounded-md border px-2 py-1 text-xs font-semibold ${meta.className}`}
             title={label}
         >
             {label}
