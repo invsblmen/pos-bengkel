@@ -277,6 +277,164 @@ class Paket5DataLamaKonsistensiTest extends TestCase
         $this->assertFileDoesNotExist(resource_path('js/Hooks/useRealtimeEvents.js'));
     }
 
+    #[Test]
+    public function inventory_shows_fifo_cost_unknown_cost_inactive_and_export_matches_filter(): void
+    {
+        $supplierId = DB::table('suppliers')->insertGetId([
+            'name' => '=Supplier Formula', 'created_at' => '2026-12-01 08:00:00', 'updated_at' => '2026-12-01 08:00:00',
+        ]);
+        $part = Part::factory()->create([
+            'name' => 'Kampas Inventaris', 'part_number' => 'INV-001', 'local_code' => 'LOK-1',
+            'rack_location' => 'A1', 'supplier_id' => $supplierId, 'status' => 'active',
+            'stock' => 10, 'minimal_stock' => 12, 'sell_price' => 50000,
+        ]);
+        $inactive = Part::factory()->create([
+            'name' => 'Part Nonaktif', 'part_number' => 'INV-002', 'rack_location' => 'A2',
+            'status' => 'inactive', 'stock' => 1, 'minimal_stock' => 5, 'sell_price' => 100000,
+        ]);
+        // Batch FIFO tercatat 6 unit @20rb, batch modal tak diketahui 2,
+        // sisa fisik 2 tanpa batch: modal FIFO 120rb, tak diketahui 4.
+        $this->insertBatch($part->id, 6, 20000, true, $supplierId);
+        $this->insertBatch($part->id, 2, 0, false, $supplierId);
+        $this->insertBatch($inactive->id, 1, 70000, true, $supplierId);
+
+        $props = $this->props(route('reports.parts-inventory.index'));
+        $this->assertSame(1, $props['summary']['total_parts']);
+        $this->assertSame(500000, $props['summary']['total_stock_value']);
+        $this->assertSame(120000, $props['summary']['total_fifo_cost_value']);
+        $this->assertSame(4, $props['summary']['unknown_cost_qty']);
+        $this->assertSame(200000, $props['summary']['unknown_cost_sell_value']);
+        $this->assertSame(1, $props['summary']['unknown_cost_parts']);
+        $this->assertSame(1, $props['summary']['low_stock_items']);
+        $row = $props['parts']['data'][0];
+        $this->assertSame('INV-001', $row['code']);
+        $this->assertSame('A1', $row['rack_location']);
+        $this->assertSame('=Supplier Formula', $row['supplier_name']);
+        $this->assertSame('active', $row['part_status']);
+        $this->assertSame(120000, $row['fifo_cost_value']);
+        $this->assertSame(4, $row['unknown_cost_qty']);
+
+        $inactiveProps = $this->props(route('reports.parts-inventory.index', ['part_status' => 'inactive']));
+        $this->assertSame(1, $inactiveProps['summary']['total_parts']);
+        $this->assertSame(1, $inactiveProps['summary']['low_stock_items']);
+        $this->assertSame('inactive', $inactiveProps['parts']['data'][0]['part_status']);
+
+        $allProps = $this->props(route('reports.parts-inventory.index', ['part_status' => 'all', 'status' => 'low']));
+        $this->assertSame(2, $allProps['summary']['total_parts']);
+        $this->assertSame(2, $allProps['summary']['low_stock_items']);
+
+        $csv = $this->csvContent(route('reports.export', ['type' => 'parts_inventory']));
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $this->assertStringContainsString('INV-001', $csv);
+        $this->assertStringContainsString("'=Supplier Formula", $csv);
+        $this->assertStringNotContainsString('INV-002', $csv);
+        $inactiveCsv = $this->csvContent(route('reports.export', [
+            'type' => 'parts_inventory', 'part_status' => 'inactive',
+        ]));
+        $this->assertStringContainsString('INV-002', $inactiveCsv);
+        $this->assertStringNotContainsString('INV-001', $inactiveCsv);
+    }
+
+    #[Test]
+    public function outstanding_is_oldest_first_with_age_buckets_contact_search_and_export(): void
+    {
+        // Umur dari siap diambil, bukan created_at: order dibuat lama
+        // tetapi baru siap kemarin harus lebih muda dari yang siap 40 hari.
+        $oldReady = $this->insertOrder('SO-TUA', 'ready_to_pickup', [
+            'ready_to_pickup_at' => '2026-11-07 09:00:00', 'total' => 300000,
+            'grand_total' => 300000, 'paid_amount' => 50000,
+            'created_at' => '2026-12-16 08:00:00', 'updated_at' => '2026-12-16 08:00:00',
+        ]);
+        DB::table('appointments')->insert([
+            'service_order_id' => $oldReady, 'customer_id' => $this->customerId,
+            'deliverer_name' => 'Pengantar Dummy', 'deliverer_phone' => '089999999999',
+            'scheduled_at' => '2026-11-07 08:00:00', 'status' => 'checked_in',
+            'created_at' => '2026-11-07 08:00:00', 'updated_at' => '2026-11-07 08:00:00',
+        ]);
+        $this->insertOrder('SO-BARU-SIAP', 'ready_to_pickup', [
+            'ready_to_pickup_at' => '2026-12-16 09:00:00', 'total' => 100000,
+            'grand_total' => 100000, 'paid_amount' => 0,
+            'created_at' => '2026-10-01 08:00:00', 'updated_at' => '2026-10-01 08:00:00',
+        ]);
+        $this->insertPartSale('PS-TENGAH', 'waiting_pickup', [
+            'ready_notified_at' => '2026-11-27 09:00:00', 'subtotal' => 200000,
+            'grand_total' => 200000, 'paid_amount' => 20000,
+            'created_at' => '2026-12-16 08:00:00', 'updated_at' => '2026-12-16 08:00:00',
+        ]);
+        // Uang muka dan utang supplier untuk kartu jumlah transaksi.
+        $this->insertOrder('SO-DP', 'pending', ['total' => 100000, 'grand_total' => 100000, 'paid_amount' => 40000]);
+        $supplierId = DB::table('suppliers')->insertGetId([
+            'name' => 'Supplier Utang', 'created_at' => '2026-12-01 08:00:00', 'updated_at' => '2026-12-01 08:00:00',
+        ]);
+        DB::table('part_purchases')->insert([
+            'purchase_number' => 'PUR-UTANG', 'supplier_id' => $supplierId, 'purchase_date' => '2026-12-01',
+            'status' => 'received', 'total_amount' => 90000, 'grand_total' => 90000,
+            'paid_amount' => 10000, 'remaining_amount' => 80000,
+            'created_at' => '2026-12-01 08:00:00', 'updated_at' => '2026-12-01 08:00:00',
+        ]);
+
+        $props = $this->props(route('reports.outstanding-payments.index'));
+        $this->assertSame(['SO-TUA', 'SO-BARU-SIAP'], collect($props['orders']['data'])->pluck('order_number')->all());
+        $old = $props['orders']['data'][0];
+        $this->assertSame(40, $old['days_outstanding']);
+        $this->assertSame('over_30', $old['age_group']);
+        $this->assertSame('Pengantar Dummy', $old['contact_name']);
+        $this->assertSame('089999999999', $old['contact_phone']);
+        $this->assertSame('081234567890', $old['customer_phone']);
+        $this->assertSame(300000, $old['grand_total']);
+        $this->assertSame(50000, $old['paid_amount']);
+        $this->assertSame(250000, $old['remaining_amount']);
+        $this->assertSame(20, $props['partSales']['data'][0]['days_outstanding']);
+        $this->assertSame('8_30', $props['partSales']['data'][0]['age_group']);
+        $buckets = collect($props['summary']['age_groups'])->keyBy('value');
+        $this->assertSame(1, $buckets['0_7']['count']);
+        $this->assertSame(100000, $buckets['0_7']['total']);
+        $this->assertSame(1, $buckets['8_30']['count']);
+        $this->assertSame(180000, $buckets['8_30']['total']);
+        $this->assertSame(1, $buckets['over_30']['count']);
+        $this->assertSame(250000, $buckets['over_30']['total']);
+        // Uang muka: DP order menunggu + DP siap diambil + DP penjualan menunggu diambil.
+        $this->assertSame(3, $props['summary']['uang_muka']['count']);
+        $this->assertSame(110000, $props['summary']['uang_muka']['total']);
+        $this->assertSame(1, $props['summary']['utang_supplier']['count']);
+
+        $search = $this->props(route('reports.outstanding-payments.index', ['q' => 'AG1234']));
+        $this->assertCount(2, $search['orders']['data']);
+        $search = $this->props(route('reports.outstanding-payments.index', ['q' => 'PS-TENGAH']));
+        $this->assertCount(0, $search['orders']['data']);
+        $this->assertCount(1, $search['partSales']['data']);
+        $this->assertSame(180000, $search['summary']['total_outstanding']);
+
+        $aged = $this->props(route('reports.outstanding-payments.index', ['age_group' => 'over_30']));
+        $this->assertSame(['SO-TUA'], collect($aged['orders']['data'])->pluck('order_number')->all());
+        $this->assertCount(0, $aged['partSales']['data']);
+
+        $csv = $this->csvContent(route('reports.export', ['type' => 'outstanding_payments', 'age_group' => 'over_30']));
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $this->assertStringContainsString('SO-TUA', $csv);
+        $this->assertStringContainsString('089999999999', $csv);
+        $this->assertStringContainsString("'=Pelanggan Formula", $csv);
+        $this->assertStringNotContainsString('PS-TENGAH', $csv);
+
+        $outsider = User::factory()->create();
+        $this->actingAs($outsider)->getJson(route('reports.export', ['type' => 'outstanding_payments']))
+            ->assertForbidden();
+        $this->actingAs($outsider)->getJson(route('reports.export', ['type' => 'parts_inventory']))
+            ->assertForbidden();
+    }
+
+    private function insertBatch(int $partId, int $qty, int $unitPrice, bool $costKnown, ?int $supplierId = null): int
+    {
+        return DB::table('part_purchase_details')->insertGetId([
+            'part_purchase_id' => null, 'part_id' => $partId, 'quantity' => $qty,
+            'received_quantity' => $qty, 'unit_price' => $unitPrice,
+            'subtotal' => $qty * $unitPrice, 'final_amount' => $qty * $unitPrice,
+            'selling_price' => 50000, 'batch_source' => 'manual', 'cost_known' => $costKnown,
+            'supplier_id' => $supplierId, 'received_at' => '2026-12-01 08:00:00',
+            'created_at' => '2026-12-01 08:00:00', 'updated_at' => '2026-12-01 08:00:00',
+        ]);
+    }
+
     private function insertOrder(string $number, string $status, array $overrides = []): int
     {
         return DB::table('service_orders')->insertGetId(array_merge([

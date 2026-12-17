@@ -7,6 +7,8 @@ use App\Http\Controllers\Reports\FinancialReportDefinitions;
 use App\Models\CashTransaction;
 use App\Models\Mechanic;
 use App\Models\Part;
+use App\Models\PartPurchase;
+use App\Models\PartPurchaseDetail;
 use App\Models\PartSale;
 use App\Models\ServiceOrder;
 use App\Support\CsvExport;
@@ -907,128 +909,198 @@ class ServiceReportController extends Controller
 
     public function partsInventory(Request $request)
     {
-        $validated = $request->validate([
-            'status' => 'nullable|in:all,low',
-            'part_id' => 'nullable|integer|exists:parts,id',
-        ]);
-        $status = $validated['status'] ?? 'all';
-        $partId = $validated['part_id'] ?? null;
-        // Stok rendah mengikuti stok minimal master (0 = tanpa batas),
-        // sama dengan daftar sparepart dan notifikasi stok minimal.
-        $lowStock = fn ($query) => $query->where('minimal_stock', '>', 0)->whereColumn('stock', '<=', 'minimal_stock');
+        [$status, $partStatus, $partId] = $this->inventoryFilters($request);
+        $base = $this->inventoryQuery($status, $partStatus, $partId);
+        $lowStock = fn ($query) => $query->where('minimal_stock', '>', 0)
+            ->whereColumn('stock', '<=', 'minimal_stock');
+        $fifo = $this->inventoryFifoTotals(clone $base);
 
-        $summaryQuery = Part::query();
         $summary = [
-            'total_parts' => (clone $summaryQuery)->count(),
-            'total_stock_value' => (int) (clone $summaryQuery)->sum(DB::raw('stock * sell_price')),
-            'low_stock_items' => $lowStock(clone $summaryQuery)->count(),
+            'total_parts' => (clone $base)->count(),
+            'total_stock_value' => (int) (clone $base)->sum(DB::raw('stock * sell_price')),
+            'total_fifo_cost_value' => $fifo['fifo_cost_value'],
+            'unknown_cost_qty' => $fifo['unknown_cost_qty'],
+            'unknown_cost_sell_value' => $fifo['unknown_cost_sell_value'],
+            'unknown_cost_parts' => $fifo['unknown_cost_parts'],
+            'low_stock_items' => $lowStock(clone $base)->count(),
         ];
 
-        $parts = Part::query()
-            ->with('category:id,name')
-            ->select(['id', 'name', 'part_category_id', 'stock', 'minimal_stock', 'sell_price'])
-            ->when($status === 'low', $lowStock)
-            ->when($partId, fn ($query) => $query->whereKey($partId))
+        $parts = (clone $base)
+            ->with(['category:id,name', 'supplier:id,name', 'suppliers:id,name'])
             ->orderBy('name')
             ->paginate(25)
-            ->withQueryString()
-            ->through(fn ($part) => [
-                'id' => $part->id,
-                'name' => $part->name,
-                'category' => $part->category?->name,
-                'stock' => $part->stock,
-                'minimal_stock' => (int) ($part->minimal_stock ?? 0),
-                'price' => $part->sell_price,
-                'stock_value' => ($part->stock ?? 0) * ($part->sell_price ?? 0),
-                'status' => ($part->minimal_stock ?? 0) > 0 && $part->stock <= $part->minimal_stock ? 'low' : 'good',
-            ]);
+            ->withQueryString();
+        $fifoByPart = $this->inventoryFifoByPart($parts->getCollection());
+        $parts->through(fn ($part) => $this->inventoryRow($part, $fifoByPart[$part->id] ?? null));
 
         return inertia('Dashboard/Reports/PartsInventory', [
             'parts' => $parts,
             'selectedPart' => $partId
                 ? Part::query()->find($partId, ['id', 'name', 'part_number', 'local_code', 'stock'])
                 : null,
-            'filters' => ['status' => $status, 'part_id' => $partId],
+            'filters' => ['status' => $status, 'part_status' => $partStatus, 'part_id' => $partId],
             'summary' => $summary,
         ]);
     }
 
-    /**
-     * Tertunggak definisi baru, dengan uang muka dan utang supplier
-     * terpisah di props.
-     */
-    public function outstandingPayments(Request $request)
+    private function inventoryFilters(Request $request): array
     {
-        $remaining = $this->remainingExpression('service_orders', 'total');
-
-        $orders = ServiceOrder::query()
-            ->whereIn('status', ['ready_to_pickup', 'completed'])
-            ->whereRaw("{$remaining} > 0")
-            ->with('customer', 'vehicle')
-            ->select('service_orders.*')
-            ->selectRaw("{$remaining} as outstanding_amount")
-            ->orderByDesc('created_at')
-            ->paginate(20);
-
-        $orders->getCollection()->transform(function ($order) {
-            $daysOutstanding = Carbon::parse($order->created_at)->diffInDays(now('Asia/Jakarta'), false);
-
-            return [
-                'id' => $order->id,
-                'source' => 'service_order',
-                'order_number' => $order->order_number,
-                'customer_name' => $order->customer?->name,
-                'vehicle_plate' => $order->vehicle?->plate_number,
-                'total' => $order->total,
-                'grand_total' => $order->grand_total,
-                'paid_amount' => (int) ($order->paid_amount ?? 0),
-                'remaining_amount' => (int) $order->outstanding_amount,
-                'outstanding_amount' => (int) $order->outstanding_amount,
-                'payment_status' => ((int) ($order->paid_amount ?? 0) > 0) ? 'partial' : 'unpaid',
-                'labor_cost' => $order->labor_cost ?? 0,
-                'material_cost' => $order->material_cost ?? 0,
-                'status' => $order->status,
-                'status_label' => $this->formatReportStatus($order->status),
-                'days_outstanding' => max(0, (int) floor($daysOutstanding)),
-                'created_at' => $order->created_at,
-            ];
-        });
-
-        $partRemaining = $this->remainingExpression('part_sales', 'subtotal');
-        $partSales = PartSale::query()
-            ->whereIn('status', ['ready_to_notify', 'waiting_pickup', 'completed'])
-            ->whereRaw("{$partRemaining} > 0")
-            ->with('customer')
-            ->select('part_sales.*')
-            ->selectRaw("{$partRemaining} as outstanding_amount")
-            ->orderByDesc('created_at')
-            ->paginate(20, ['*'], 'part_page')
-            ->withQueryString();
-        $partSales->getCollection()->transform(fn ($sale) => [
-            'id' => $sale->id,
-            'source' => 'part_sale',
-            'sale_number' => $sale->sale_number,
-            'customer_name' => $sale->customer?->name,
-            'grand_total' => $sale->grand_total,
-            'paid_amount' => (int) ($sale->paid_amount ?? 0),
-            'remaining_amount' => (int) $sale->outstanding_amount,
-            'outstanding_amount' => (int) $sale->outstanding_amount,
-            'payment_status' => ((int) ($sale->paid_amount ?? 0) > 0) ? 'partial' : 'unpaid',
-            'status' => $sale->status,
-            'status_label' => $this->formatReportStatus($sale->status),
-            'days_outstanding' => max(0, (int) floor(Carbon::parse($sale->created_at)->diffInDays(now('Asia/Jakarta'), false))),
-            'created_at' => $sale->created_at,
+        $validated = $request->validate([
+            'status' => 'nullable|in:all,low',
+            'part_status' => 'nullable|in:all,active,inactive',
+            'part_id' => 'nullable|integer|exists:parts,id',
+        ], [
+            'status.in' => 'Saringan stok inventaris tidak dikenal.',
+            'part_status.in' => 'Saringan status part tidak dikenal.',
+            'part_id.exists' => 'Part yang dipilih tidak ditemukan.',
         ]);
 
-        $tertunggak = $this->tertunggakSummary();
+        // Bawaan hanya part aktif agar part nonaktif tidak mengotori
+        // total dan stok rendah; nonaktif tetap bisa dipilih eksplisit.
+        return [$validated['status'] ?? 'all', $validated['part_status'] ?? 'active', $validated['part_id'] ?? null];
+    }
+
+    private function inventoryQuery(string $status, string $partStatus, $partId)
+    {
+        return Part::query()
+            ->select(['id', 'name', 'part_number', 'local_code', 'rack_location', 'supplier_id',
+                'part_category_id', 'stock', 'minimal_stock', 'sell_price', 'status'])
+            ->when($status === 'low', fn ($q) => $q->where('minimal_stock', '>', 0)
+                ->whereColumn('stock', '<=', 'minimal_stock'))
+            ->when($partStatus === 'active', fn ($q) => $q->where('status', 'active'))
+            ->when($partStatus === 'inactive', fn ($q) => $q->where(fn ($w) => $w
+                ->where('status', '!=', 'active')->orWhereNull('status')))
+            ->when($partId, fn ($q) => $q->whereKey($partId));
+    }
+
+    /**
+     * Modal FIFO tercatat untuk unit fisik: batch sisa tertua dialokasi
+     * sampai stok fisik. Unit tanpa batch bermodal tercatat (batch
+     * cost_known=false, modal nol, atau stok tanpa batch) dihitung
+     * sebagai modal tidak diketahui, bukan dikarang dari harga beli.
+     */
+    private function inventoryFifoByPart($parts): array
+    {
+        $parts = collect($parts);
+        if ($parts->isEmpty()) {
+            return [];
+        }
+        $batches = PartPurchaseDetail::query()
+            ->leftJoin('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
+            ->whereIn('part_purchase_details.part_id', $parts->pluck('id'))
+            ->select('part_purchase_details.*')
+            ->selectRaw('(' . PartPurchaseDetail::remainingExpression() . ') as remaining_qty', [PartPurchase::class])
+            ->with('partPurchase:id,total_amount,discount_amount,tax_amount')
+            ->orderByRaw('COALESCE(part_purchase_details.received_at, part_purchase_details.created_at) asc')
+            ->orderBy('part_purchase_details.id')
+            ->get()
+            ->filter(fn ($batch) => (int) $batch->remaining_qty > 0)
+            ->groupBy('part_id');
+
+        $result = [];
+        foreach ($parts as $part) {
+            $stockLeft = max(0, (int) $part->stock);
+            $fifoValue = 0;
+            $unknownQty = 0;
+            foreach ($batches->get($part->id, collect()) as $batch) {
+                if ($stockLeft <= 0) {
+                    break;
+                }
+                $take = min($stockLeft, (int) $batch->remaining_qty);
+                $unitCost = $batch->cost_known ? $batch->getUnitCostPrice() : 0;
+                if ($unitCost > 0) {
+                    $fifoValue += $take * $unitCost;
+                } else {
+                    $unknownQty += $take;
+                }
+                $stockLeft -= $take;
+            }
+            $unknownQty += $stockLeft;
+            $result[$part->id] = [
+                'fifo_cost_value' => $fifoValue,
+                'unknown_cost_qty' => $unknownQty,
+                'unknown_cost_sell_value' => $unknownQty * (int) $part->sell_price,
+            ];
+        }
+
+        return $result;
+    }
+
+    private function inventoryFifoTotals($baseQuery): array
+    {
+        $totals = ['fifo_cost_value' => 0, 'unknown_cost_qty' => 0,
+            'unknown_cost_sell_value' => 0, 'unknown_cost_parts' => 0];
+        (clone $baseQuery)->orderBy('id')->chunk(500, function ($parts) use (&$totals) {
+            foreach ($this->inventoryFifoByPart($parts) as $row) {
+                $totals['fifo_cost_value'] += $row['fifo_cost_value'];
+                $totals['unknown_cost_qty'] += $row['unknown_cost_qty'];
+                $totals['unknown_cost_sell_value'] += $row['unknown_cost_sell_value'];
+                if ($row['unknown_cost_qty'] > 0) {
+                    $totals['unknown_cost_parts']++;
+                }
+            }
+        });
+
+        return $totals;
+    }
+
+    private function inventoryRow($part, ?array $fifo): array
+    {
+        $fifo ??= ['fifo_cost_value' => 0, 'unknown_cost_qty' => max(0, (int) $part->stock),
+            'unknown_cost_sell_value' => max(0, (int) $part->stock) * (int) $part->sell_price];
+        $supplierNames = collect([$part->supplier?->name])
+            ->merge($part->suppliers?->pluck('name') ?? [])
+            ->filter()->unique()->values()->all();
+        $isActive = $part->status === 'active';
+        $isLow = ($part->minimal_stock ?? 0) > 0 && $part->stock <= $part->minimal_stock;
+
+        return [
+            'id' => $part->id,
+            'name' => $part->name,
+            'code' => $part->part_number ?: $part->local_code,
+            'part_number' => $part->part_number,
+            'local_code' => $part->local_code,
+            'rack_location' => $part->rack_location,
+            'supplier_name' => $supplierNames[0] ?? null,
+            'supplier_names' => $supplierNames,
+            'category' => $part->category?->name,
+            'stock' => (int) $part->stock,
+            'minimal_stock' => (int) ($part->minimal_stock ?? 0),
+            'price' => (int) $part->sell_price,
+            'stock_value' => (int) $part->stock * (int) $part->sell_price,
+            'fifo_cost_value' => $fifo['fifo_cost_value'],
+            'unknown_cost_qty' => $fifo['unknown_cost_qty'],
+            'unknown_cost_sell_value' => $fifo['unknown_cost_sell_value'],
+            'part_status' => $isActive ? 'active' : 'inactive',
+            'part_status_label' => $isActive ? 'Aktif' : 'Nonaktif',
+            'status' => $isLow ? 'low' : 'good',
+            'stock_status' => $isLow ? 'low' : 'good',
+        ];
+    }
+
+    public function outstandingPayments(Request $request)
+    {
+        [$search, $ageGroup] = $this->outstandingFilters($request);
+
+        $orders = $this->outstandingOrderQuery($search, $ageGroup)
+            ->paginate(20)->withQueryString();
+        $orders->setCollection(collect($this->outstandingOrderRows($orders->getCollection())));
+
+        $partSales = $this->outstandingPartSaleQuery($search, $ageGroup)
+            ->paginate(20, ['*'], 'part_page')->withQueryString();
+        $partSales->setCollection(collect($this->outstandingPartSaleRows($partSales->getCollection())));
+
+        $filtered = $this->outstandingTotals($search, $ageGroup);
 
         return inertia('Dashboard/Reports/OutstandingPayments', [
             'orders' => $orders,
             'partSales' => $partSales,
+            'filters' => ['q' => $search, 'age_group' => $ageGroup],
             'summary' => [
-                'total_outstanding' => $tertunggak['total'],
-                'count_outstanding' => $tertunggak['count'],
-                'tertunggak' => $tertunggak,
+                'total_outstanding' => $filtered['total'],
+                'count_outstanding' => $filtered['count'],
+                'tertunggak' => $filtered,
+                'age_groups' => $this->outstandingAgeGroups($search),
                 'uang_muka' => $this->uangMukaSummary(),
                 'utang_supplier' => $this->utangSupplierSummary(),
                 'definisi' => $this->definisiKeuangan(),
@@ -1036,16 +1108,306 @@ class ServiceReportController extends Controller
         ]);
     }
 
+    private function outstandingFilters(Request $request): array
+    {
+        $validated = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'age_group' => 'nullable|in:all,0_7,8_30,over_30',
+        ], [
+            'age_group.in' => 'Kelompok umur tertunggak tidak dikenal.',
+            'q.max' => 'Pencarian tertunggak terlalu panjang.',
+        ]);
+
+        return [trim((string) ($validated['q'] ?? '')), $validated['age_group'] ?? 'all'];
+    }
+
+    private function outstandingAgeGroup(int $days): string
+    {
+        return $days <= 7 ? '0_7' : ($days <= 30 ? '8_30' : 'over_30');
+    }
+
+    private function outstandingAgeLabel(string $group): string
+    {
+        return ['0_7' => '0-7 hari', '8_30' => '8-30 hari', 'over_30' => '>30 hari'][$group] ?? $group;
+    }
+
+    /** Saringan umur berdasarkan tanggal basis (siap diambil/selesai). */
+    private function applyOutstandingAge($query, string $basis, string $ageGroup): void
+    {
+        if ($ageGroup === 'all') {
+            return;
+        }
+        $today = $this->jakartaToday();
+        if ($ageGroup === '0_7') {
+            $query->whereRaw("DATE({$basis}) >= ?", [$today->copy()->subDays(7)->toDateString()]);
+        } elseif ($ageGroup === '8_30') {
+            $query->whereRaw("DATE({$basis}) BETWEEN ? AND ?", [
+                $today->copy()->subDays(30)->toDateString(), $today->copy()->subDays(8)->toDateString(),
+            ]);
+        } else {
+            $query->whereRaw("DATE({$basis}) < ?", [$today->copy()->subDays(30)->toDateString()]);
+        }
+    }
+
+    private function outstandingOrderQuery(string $search, string $ageGroup)
+    {
+        $remaining = $this->remainingExpression('service_orders', 'total');
+        $basis = $this->serviceRevenueAtExpression('service_orders');
+        $query = ServiceOrder::query()
+            ->whereIn('service_orders.status', ['ready_to_pickup', 'completed'])
+            ->whereRaw("{$remaining} > 0")
+            ->leftJoin('customers', 'customers.id', '=', 'service_orders.customer_id')
+            ->leftJoin('vehicles', 'vehicles.id', '=', 'service_orders.vehicle_id')
+            ->with('customer', 'vehicle')
+            ->select('service_orders.*')
+            ->selectRaw("{$remaining} as outstanding_amount")
+            ->selectRaw("{$basis} as outstanding_since")
+            ->orderByRaw("{$basis} asc")
+            ->orderBy('service_orders.id');
+        $this->applyOutstandingAge($query, $basis, $ageGroup);
+        if ($search !== '') {
+            $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%';
+            $plateLike = '%' . str_replace(['!', '%', '_', ' '], ['!!', '!%', '!_', ''], $search) . '%';
+            $query->where(function ($w) use ($like, $plateLike) {
+                foreach (['service_orders.order_number', 'customers.name', 'customers.phone'] as $column) {
+                    $w->orWhereRaw("{$column} LIKE ? ESCAPE '!'", [$like]);
+                }
+                // Plat tampil berspasi; pencarian tanpa spasi tetap ketemu.
+                $w->orWhereRaw("REPLACE(COALESCE(vehicles.plate_number, ''), ' ', '') LIKE ? ESCAPE '!'", [$plateLike]);
+                $w->orWhereExists(function ($exists) use ($like) {
+                    $exists->select(DB::raw(1))->from('appointments')
+                        ->whereColumn('appointments.service_order_id', 'service_orders.id')
+                        ->where(function ($a) use ($like) {
+                            foreach (['deliverer_name', 'deliverer_phone', 'guest_name', 'guest_phone'] as $column) {
+                                $a->orWhereRaw("appointments.{$column} LIKE ? ESCAPE '!'", [$like]);
+                            }
+                        });
+                });
+            });
+        }
+
+        return $query;
+    }
+
+    private function outstandingPartSaleQuery(string $search, string $ageGroup)
+    {
+        $remaining = $this->remainingExpression('part_sales', 'subtotal');
+        $basis = 'COALESCE(part_sales.delivered_at, part_sales.ready_notified_at, part_sales.sale_date, part_sales.created_at)';
+        $query = PartSale::query()
+            ->whereIn('part_sales.status', ['ready_to_notify', 'waiting_pickup', 'completed'])
+            ->whereRaw("{$remaining} > 0")
+            ->leftJoin('customers', 'customers.id', '=', 'part_sales.customer_id')
+            ->with('customer')
+            ->select('part_sales.*')
+            ->selectRaw("{$remaining} as outstanding_amount")
+            ->selectRaw("{$basis} as outstanding_since")
+            ->orderByRaw("{$basis} asc")
+            ->orderBy('part_sales.id');
+        $this->applyOutstandingAge($query, $basis, $ageGroup);
+        if ($search !== '') {
+            $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%';
+            $query->where(function ($w) use ($like) {
+                foreach (['part_sales.sale_number', 'customers.name', 'customers.phone'] as $column) {
+                    $w->orWhereRaw("{$column} LIKE ? ESCAPE '!'", [$like]);
+                }
+            });
+        }
+
+        return $query;
+    }
+
+    private function outstandingDays($since): int
+    {
+        return max(0, (int) Carbon::parse($since, 'Asia/Jakarta')->startOfDay()
+            ->diffInDays($this->jakartaToday(), false));
+    }
+
+    private function outstandingOrderRows($orders): array
+    {
+        $orders = collect($orders);
+        $appointments = $orders->isEmpty() ? collect() : DB::table('appointments')
+            ->whereIn('service_order_id', $orders->pluck('id'))
+            ->orderBy('id')->get()->groupBy('service_order_id')
+            ->map(fn ($rows) => $rows->last());
+
+        return $orders->map(function ($order) use ($appointments) {
+            $appointment = $appointments->get($order->id);
+            $days = $this->outstandingDays($order->outstanding_since);
+            $group = $this->outstandingAgeGroup($days);
+            $paid = (int) ($order->paid_amount ?? 0);
+
+            return [
+                'id' => $order->id,
+                'source' => 'service_order',
+                'source_label' => 'Order Servis',
+                'order_number' => $order->order_number,
+                'number' => $order->order_number,
+                'customer_name' => $order->customer?->name,
+                'customer_phone' => $order->customer?->phone,
+                'contact_name' => $appointment?->deliverer_name ?: ($appointment?->guest_name ?: $order->customer?->name),
+                'contact_phone' => $appointment?->deliverer_phone ?: ($appointment?->guest_phone ?: $order->customer?->phone),
+                'vehicle_plate' => $order->vehicle?->plate_number,
+                'total' => $order->total,
+                'grand_total' => (int) ($order->grand_total ?? $order->total ?? 0),
+                'paid_amount' => $paid,
+                'remaining_amount' => (int) $order->outstanding_amount,
+                'outstanding_amount' => (int) $order->outstanding_amount,
+                'payment_status' => $paid > 0 ? 'partial' : 'unpaid',
+                'payment_status_label' => $paid > 0 ? 'Sebagian' : 'Belum Dibayar',
+                'labor_cost' => $order->labor_cost ?? 0,
+                'material_cost' => $order->material_cost ?? 0,
+                'status' => $order->status,
+                'status_label' => $this->formatReportStatus($order->status),
+                'days_outstanding' => $days,
+                'age_group' => $group,
+                'age_group_label' => $this->outstandingAgeLabel($group),
+                'outstanding_since' => Carbon::parse($order->outstanding_since)->toDateTimeString(),
+                'created_at' => $order->created_at,
+            ];
+        })->all();
+    }
+
+    private function outstandingPartSaleRows($sales): array
+    {
+        return collect($sales)->map(function ($sale) {
+            $days = $this->outstandingDays($sale->outstanding_since);
+            $group = $this->outstandingAgeGroup($days);
+            $paid = (int) ($sale->paid_amount ?? 0);
+
+            return [
+                'id' => $sale->id,
+                'source' => 'part_sale',
+                'source_label' => 'Penjualan Part',
+                'sale_number' => $sale->sale_number,
+                'number' => $sale->sale_number,
+                'customer_name' => $sale->customer?->name,
+                'customer_phone' => $sale->customer?->phone,
+                'contact_name' => $sale->customer?->name,
+                'contact_phone' => $sale->customer?->phone,
+                'vehicle_plate' => null,
+                'grand_total' => (int) ($sale->grand_total ?? $sale->subtotal ?? 0),
+                'paid_amount' => $paid,
+                'remaining_amount' => (int) $sale->outstanding_amount,
+                'outstanding_amount' => (int) $sale->outstanding_amount,
+                'payment_status' => $paid > 0 ? 'partial' : 'unpaid',
+                'payment_status_label' => $paid > 0 ? 'Sebagian' : 'Belum Dibayar',
+                'status' => $sale->status,
+                'status_label' => $this->formatReportStatus($sale->status),
+                'days_outstanding' => $days,
+                'age_group' => $group,
+                'age_group_label' => $this->outstandingAgeLabel($group),
+                'outstanding_since' => Carbon::parse($sale->outstanding_since)->toDateTimeString(),
+                'created_at' => $sale->created_at,
+            ];
+        })->all();
+    }
+
+    private function outstandingTotals(string $search, string $ageGroup): array
+    {
+        $service = $this->outstandingOrderQuery($search, $ageGroup);
+        $part = $this->outstandingPartSaleQuery($search, $ageGroup);
+        $serviceTotal = (int) (clone $service)->sum(DB::raw($this->remainingExpression('service_orders', 'total')));
+        $partTotal = (int) (clone $part)->sum(DB::raw($this->remainingExpression('part_sales', 'subtotal')));
+
+        return [
+            'total' => $serviceTotal + $partTotal,
+            'count' => (clone $service)->count() + (clone $part)->count(),
+            'service' => $serviceTotal,
+            'service_count' => (clone $service)->count(),
+            'part' => $partTotal,
+            'part_count' => (clone $part)->count(),
+        ];
+    }
+
+    /** Kelompok umur mengikuti pencarian, bukan saringan kelompok aktif. */
+    private function outstandingAgeGroups(string $search): array
+    {
+        $groups = [];
+        foreach (['0_7', '8_30', 'over_30'] as $group) {
+            $totals = $this->outstandingTotals($search, $group);
+            $groups[] = [
+                'value' => $group, 'label' => $this->outstandingAgeLabel($group),
+                'count' => $totals['count'], 'total' => $totals['total'],
+            ];
+        }
+
+        return $groups;
+    }
+
+    private function exportPartsInventoryCsv(Request $request)
+    {
+        [$status, $partStatus, $partId] = $this->inventoryFilters($request);
+        $parts = $this->inventoryQuery($status, $partStatus, $partId)
+            ->with(['category:id,name', 'supplier:id,name', 'suppliers:id,name'])
+            ->orderBy('name')->get();
+        $fifoByPart = $this->inventoryFifoByPart($parts);
+
+        return response()->streamDownload(function () use ($parts, $fifoByPart) {
+            $file = fopen('php://output', 'w');
+            CsvExport::bom($file);
+            CsvExport::row($file, ['Kode Part', 'Nama Part', 'Kategori', 'Rak', 'Supplier',
+                'Status Part', 'Stok', 'Stok Minimal', 'Status Stok', 'Harga Jual',
+                'Nilai Harga Jual', 'Nilai Modal FIFO Tercatat', 'Qty Modal Tidak Diketahui',
+                'Nilai Harga Jual Porsi Modal Tidak Diketahui']);
+            foreach ($parts as $part) {
+                $row = $this->inventoryRow($part, $fifoByPart[$part->id] ?? null);
+                CsvExport::row($file, [
+                    $row['code'], $row['name'], $row['category'], $row['rack_location'],
+                    implode(', ', $row['supplier_names']), $row['part_status_label'],
+                    $row['stock'], $row['minimal_stock'],
+                    $row['stock_status'] === 'low' ? 'Stok Rendah' : 'Normal',
+                    $row['price'], $row['stock_value'], $row['fifo_cost_value'],
+                    $row['unknown_cost_qty'], $row['unknown_cost_sell_value'],
+                ]);
+            }
+            fclose($file);
+        }, 'inventaris-sparepart.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
+    }
+
+    private function exportOutstandingCsv(Request $request)
+    {
+        [$search, $ageGroup] = $this->outstandingFilters($request);
+        $rows = collect($this->outstandingOrderRows($this->outstandingOrderQuery($search, $ageGroup)->get()))
+            ->merge($this->outstandingPartSaleRows($this->outstandingPartSaleQuery($search, $ageGroup)->get()))
+            ->sortBy(fn ($row) => [$row['outstanding_since'], $row['source'], $row['id']])
+            ->values();
+
+        return response()->streamDownload(function () use ($rows) {
+            $file = fopen('php://output', 'w');
+            CsvExport::bom($file);
+            CsvExport::row($file, ['Jenis', 'Nomor', 'Pelanggan', 'Telepon Pelanggan',
+                'Kontak yang Dikabari', 'Telepon Kontak', 'Plat', 'Tanggal Siap/Selesai',
+                'Umur (hari)', 'Kelompok Umur', 'Total Tagihan', 'Sudah Dibayar', 'Sisa',
+                'Status Pembayaran', 'Status Transaksi']);
+            foreach ($rows as $row) {
+                CsvExport::row($file, [
+                    $row['source_label'], $row['number'], $row['customer_name'],
+                    $row['customer_phone'], $row['contact_name'], $row['contact_phone'],
+                    $row['vehicle_plate'], $row['outstanding_since'], $row['days_outstanding'],
+                    $row['age_group_label'], $row['grand_total'], $row['paid_amount'],
+                    $row['remaining_amount'], $row['payment_status_label'], $row['status_label'],
+                ]);
+            }
+            fclose($file);
+        }, 'tertunggak.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
+    }
+
     public function exportCsv(Request $request)
     {
         $validated = $request->validate([
-            'type' => ['nullable', 'in:revenue,mechanic_productivity,mechanic_payroll,overall,daily_finance'],
+            'type' => ['nullable', 'in:revenue,mechanic_productivity,mechanic_payroll,overall,daily_finance,parts_inventory,outstanding_payments'],
             'period' => ['nullable', 'in:daily,weekly,monthly'],
         ], [
             'type.in' => 'Jenis ekspor laporan tidak dikenal.',
             'period.in' => 'Periode ekspor tidak dikenal.',
         ]);
         $type = $validated['type'] ?? 'revenue';
+        if ($type === 'parts_inventory') {
+            return $this->exportPartsInventoryCsv($request);
+        }
+        if ($type === 'outstanding_payments') {
+            return $this->exportOutstandingCsv($request);
+        }
         $period = $validated['period'] ?? 'daily';
         $today = $this->jakartaToday();
         if ($type === 'daily_finance') {

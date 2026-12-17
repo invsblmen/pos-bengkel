@@ -202,6 +202,6 @@ class PartSearchServerTest extends TestCase
                 ->has('parts.data', 1)
                 ->where('parts.data.0.id', $target->id)
                 ->where('selectedPart.id', $target->id)
-                ->where('summary.total_parts', 31));
+                ->where('summary.total_parts', 1));
     }
 }
