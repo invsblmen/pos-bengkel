@@ -5,6 +5,8 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { formatCurrency } from "@/Utils/format";
 import PartSearchPicker from "@/Components/Dashboard/PartSearchPicker";
 import Pagination from "@/Components/Dashboard/Pagination";
+import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
+import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 const filterButton = (active, danger = false) =>
     `min-h-10 rounded-lg px-4 py-2 text-sm font-medium transition ${
@@ -34,50 +36,27 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
     return (
         <>
             <Head title="Laporan Inventaris Sparepart" />
-            <div className="space-y-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Laporan Inventaris Sparepart</h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Nilai harga jual dan modal FIFO tercatat ditampilkan terpisah. Unit tanpa modal tercatat dihitung sebagai modal tidak diketahui, bukan dikarang. Kartu ringkasan mengikuti saringan aktif.
-                        </p>
-                    </div>
-                    <a href={exportUrl} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                        <IconDownload size={18} /> Ekspor CSV
+            <div className="space-y-4">
+                <PageHeader
+                    title="Laporan Inventaris Sparepart"
+                    description="Nilai harga jual dan modal FIFO tercatat ditampilkan terpisah. Unit tanpa modal tercatat dihitung sebagai modal tidak diketahui, bukan dikarang. Kartu ringkasan mengikuti saringan aktif."
+                >
+                    <a href={exportUrl} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                        <IconDownload size={18} aria-hidden="true" /> Ekspor CSV
                     </a>
-                </div>
+                </PageHeader>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-                    <Card><CardBody>
-                        <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">Total Sparepart (sesuai saringan)</p>
-                        <p className="text-2xl font-bold tabular-nums">{summary.total_parts}</p>
-                    </CardBody></Card>
-                    <Card><CardBody>
-                        <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">Nilai Stok Harga Jual</p>
-                        <p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_stock_value)}</p>
-                    </CardBody></Card>
-                    <Card><CardBody>
-                        <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">Nilai Modal FIFO Tercatat</p>
-                        <p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_fifo_cost_value)}</p>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Hanya unit fisik dengan batch bermodal tercatat.</p>
-                    </CardBody></Card>
-                    <Card><CardBody>
-                        <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">Modal Tidak Diketahui</p>
-                        <p className="text-2xl font-bold tabular-nums">{summary.unknown_cost_qty ?? 0} unit</p>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                            {summary.unknown_cost_parts ?? 0} part · nilai harga jual porsi ini {formatCurrency(summary.unknown_cost_sell_value)}
-                        </p>
-                    </CardBody></Card>
-                    <Card><CardBody className="flex items-center justify-between">
-                        <div>
-                            <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">Stok Rendah</p>
-                            <p className="text-2xl font-bold tabular-nums">{summary.low_stock_items}</p>
-                        </div>
-                        <IconAlertTriangle size={32} strokeWidth={1.5} className="text-danger-600 dark:text-danger-300" />
-                    </CardBody></Card>
-                </div>
+                <StatStrip
+                    items={[
+                        { title: "Total Sparepart", value: summary.total_parts, subtitle: "Sesuai saringan", tone: "slate" },
+                        { title: "Nilai Stok Harga Jual", value: summary.total_stock_value, tone: "primary", format: "currency" },
+                        { title: "Nilai Modal FIFO Tercatat", value: summary.total_fifo_cost_value, subtitle: "Unit fisik dengan batch bermodal tercatat", tone: "accent", format: "currency" },
+                        { title: "Modal Tidak Diketahui", value: summary.unknown_cost_qty ?? 0, subtitle: `unit · ${summary.unknown_cost_parts ?? 0} part · harga jual ${formatCurrency(summary.unknown_cost_sell_value)}`, tone: "warning" },
+                        { title: "Stok Rendah", value: summary.low_stock_items, tone: "danger", icon: IconAlertTriangle },
+                    ]}
+                />
 
-                <Card><CardBody>
+                <Card className="velora-layered"><CardBody>
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
                         <div className="min-w-64 flex-1">
                             <PartSearchPicker label="Saring Sparepart" selectedPart={selectedPart}
@@ -102,47 +81,47 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                     </div>
                 </CardBody></Card>
 
-                <Card>
+                <Card className="velora-layered">
                     <CardHeader><CardTitle>Sparepart mana yang stoknya perlu diperhatikan?</CardTitle></CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                <thead className={tableHeadRowClass}>
                                     <tr>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Sparepart</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Rak</th>
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Supplier</th>
-                                        <th scope="col" className="px-4 py-3 text-center font-semibold">Stok</th>
-                                        <th scope="col" className="px-4 py-3 text-right font-semibold">Nilai Harga Jual</th>
-                                        <th scope="col" className="px-4 py-3 text-right font-semibold">Modal FIFO Tercatat</th>
-                                        <th scope="col" className="px-4 py-3 text-right font-semibold">Modal Tidak Diketahui</th>
-                                        <th scope="col" className="px-4 py-3 text-center font-semibold">Status</th>
+                                        <th scope="col" className={tableHeadClass()}>Sparepart</th>
+                                        <th scope="col" className={tableHeadClass()}>Rak</th>
+                                        <th scope="col" className={tableHeadClass()}>Supplier</th>
+                                        <th scope="col" className={tableHeadClass("center")}>Stok</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Nilai Harga Jual</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Modal FIFO Tercatat</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Modal Tidak Diketahui</th>
+                                        <th scope="col" className={tableHeadClass("center")}>Status</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                                <tbody className={tableBodyClass}>
                                     {rows.length > 0 ? rows.map((part) => (
                                         <tr key={part.id} className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 ${part.stock_status === "low" ? "bg-danger-50 dark:bg-danger-900/20" : ""}`}>
-                                            <td className="px-4 py-3">
+                                            <td className={tableCellClass()}>
                                                 <p className="font-medium">{part.name}</p>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">{part.code || "Tanpa kode"}{part.category ? ` · ${part.category}` : ""}</p>
                                             </td>
-                                            <td className="px-4 py-3">{part.rack_location || "-"}</td>
-                                            <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{part.supplier_names?.join(", ") || "-"}</td>
-                                            <td className="px-4 py-3 text-center">
+                                            <td className={tableCellClass()}>{part.rack_location || "-"}</td>
+                                            <td className={`${tableCellClass()} text-slate-600 dark:text-slate-400`}>{part.supplier_names?.join(", ") || "-"}</td>
+                                            <td className={tableCellClass("center")}>
                                                 <span className="font-semibold tabular-nums">{part.stock}</span>
                                                 <span className="block text-xs text-slate-500 dark:text-slate-400">minimal {part.minimal_stock > 0 ? part.minimal_stock : "-"}</span>
                                             </td>
-                                            <td className="px-4 py-3 text-right tabular-nums">
+                                            <td className={tableNumericCellClass}>
                                                 {formatCurrency(part.stock_value)}
                                                 <span className="block text-xs text-slate-500 dark:text-slate-400">{formatCurrency(part.price)} / unit</span>
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatCurrency(part.fifo_cost_value)}</td>
-                                            <td className="px-4 py-3 text-right tabular-nums">
+                                            <td className={`${tableNumericCellClass} font-semibold`}>{formatCurrency(part.fifo_cost_value)}</td>
+                                            <td className={tableNumericCellClass}>
                                                 {part.unknown_cost_qty > 0 ? (
                                                     <>{part.unknown_cost_qty} unit<span className="block text-xs text-slate-500 dark:text-slate-400">harga jual {formatCurrency(part.unknown_cost_sell_value)}</span></>
                                                 ) : "-"}
                                             </td>
-                                            <td className="px-4 py-3 text-center">
+                                            <td className={tableCellClass("center")}>
                                                 <span className={`inline-block rounded-md border px-2.5 py-1 text-xs font-medium ${part.stock_status === "low" ? "border-danger-200 bg-danger-100 text-danger-700 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-300" : "border-success-200 bg-success-100 text-success-700 dark:border-success-900/50 dark:bg-success-950/40 dark:text-success-300"}`}>
                                                     {part.stock_status === "low" ? "Rendah" : "Normal"}
                                                 </span>

@@ -11,6 +11,9 @@ import {
 } from '@tabler/icons-react';
 import { formatCurrency, formatNumber } from '@/Utils/format';
 import { toDisplayDateShort } from '@/Utils/datetime';
+import { PageHeader } from "@/Components/Dashboard/PageHeader";
+import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
+
 
 export default function PartSalesProfit({ transactions = { data: [] }, summary = {}, topParts = [], filters = {}, period = {} }) {
     const filterTimer = useRef(null);
@@ -100,32 +103,23 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
         <>
             <Head title="Laba Sparepart" />
 
-            <div className="space-y-6">
+            <div className="space-y-4">
 
-            {/* Header */}
-            <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"><IconTrendingUp size={20} /></span>
-                            Laba Sparepart
-                        </h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Laba adalah pendapatan part penjualan langsung yang sudah diserahkan dan part order servis yang siap diambil, dikurangi modal FIFO neto retur. Belum lunas tetap diakui sebagai pendapatan; uang muka bukan laba.
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={handleExport}
-                            className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                            <IconDownload size={18} />
-                            Ekspor CSV
-                        </button>
-                    </div>
-                </div>
+            <PageHeader
+                title="Laba Sparepart"
+                description="Laba adalah pendapatan part penjualan langsung yang sudah diserahkan dan part order servis yang siap diambil, dikurangi modal FIFO neto retur. Belum lunas tetap diakui sebagai pendapatan; uang muka bukan laba."
+            >
+                <button
+                    onClick={handleExport}
+                    className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                    <IconDownload size={18} aria-hidden="true" />
+                    Ekspor CSV
+                </button>
+            </PageHeader>
 
             {/* Filter Panel */}
-            <section className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <section className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Saringan</h2><p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Periode: {period.label || 'Semua tanggal'}. Tanggal langsung diterapkan.</p>
                         </div>
@@ -182,11 +176,11 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
             </section>
 
             {/* Summary Cards */}
-            <div className="grid gap-4 md:grid-cols-4 mb-6">
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Laba (FIFO)</span>
-                            <IconTrendingUp size={24} className="text-success-700 dark:text-success-300" />
+                            <span className="velora-icon-chip flex h-8 w-8 items-center justify-center rounded-lg"><IconTrendingUp size={17} aria-hidden="true" /></span>
                         </div>
                         <div className={`text-2xl font-bold tabular-nums ${profitClass(summary.laba ?? summary.total_profit)}`}>{formatCurrency(summary.laba ?? summary.total_profit)}</div>
                         <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">Margin: {summary.profit_margin}%</div>
@@ -197,10 +191,10 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                         )}
                     </div>
 
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Pendapatan Part (modal tercatat)</span>
-                            <IconChartBar size={24} className="text-primary-600 dark:text-primary-300" />
+                            <span className="velora-icon-chip flex h-8 w-8 items-center justify-center rounded-lg"><IconChartBar size={17} aria-hidden="true" /></span>
                         </div>
                         <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatCurrency(summary.total_revenue)}
@@ -208,10 +202,10 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                         <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Modal FIFO: {formatCurrency(summary.total_cost)}</div>
                     </div>
 
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Transaksi</span>
-                            <IconShoppingCart size={24} className="text-primary-600 dark:text-primary-300" />
+                            <span className="velora-icon-chip flex h-8 w-8 items-center justify-center rounded-lg"><IconShoppingCart size={17} aria-hidden="true" /></span>
                         </div>
                         <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatNumber(summary.orders_count)}
@@ -221,10 +215,10 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Item Terjual</span>
-                            <IconPackage size={24} className="text-warning-700 dark:text-warning-300" />
+                            <span className="velora-icon-chip flex h-8 w-8 items-center justify-center rounded-lg"><IconPackage size={17} aria-hidden="true" /></span>
                         </div>
                         <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatNumber(summary.items_sold)}
@@ -235,9 +229,9 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
 
 
             {summary.by_source && (
-                <div className="mb-6 grid gap-4 md:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2">
                     {Object.values(summary.by_source).map((source) => (
-                        <div key={source.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div key={source.label} className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                             <div className="text-sm font-medium text-slate-600 dark:text-slate-400">Laba {source.label}</div>
                             <div className={`mt-1 text-xl font-bold tabular-nums ${profitClass(source.total_profit)}`}>{formatCurrency(source.total_profit)}</div>
                             <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -250,34 +244,34 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
 
             {/* Top Performing Parts */}
             {topParts && topParts.length > 0 && (
-                    <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">
                             Sparepart Paling Menguntungkan
                         </h3>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
-                                        <th scope="col" className="px-4 py-3 text-left font-semibold">Sparepart</th>
-                                        <th scope="col" className="px-4 py-3 text-center font-semibold">Jumlah Terjual</th>
-                                        <th scope="col" className="px-4 py-3 text-right font-semibold">Total Laba</th>
-                                        <th scope="col" className="px-4 py-3 text-right font-semibold">Margin Rata-rata</th>
+                                    <tr className={tableHeadRowClass}>
+                                        <th scope="col" className={tableHeadClass()}>Sparepart</th>
+                                        <th scope="col" className={tableHeadClass("center")}>Jumlah Terjual</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Total Laba</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Margin Rata-rata</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className={tableBodyClass}>
                                     {topParts.map((part, idx) => (
                                         <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
-                                            <td className="px-4 py-3">
+                                            <td className={tableCellClass()}>
                                                 <div className="font-medium text-slate-900 dark:text-slate-50">{part.part_name}</div>
                                                 <div className="text-xs text-slate-500 dark:text-slate-400">{part.part_number} · langsung {formatNumber(part.quantity_by_source?.part_sale)} · order servis {formatNumber(part.quantity_by_source?.service_order)}</div>
                                             </td>
-                                            <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300">
+                                            <td className={`${tableCellClass("center")} text-slate-700 dark:text-slate-300`}>
                                                 {formatNumber(part.total_quantity)}
                                             </td>
                                             <td className={`px-4 py-3 text-right font-semibold ${profitClass(part.total_profit)}`}>
                                                 {formatCurrency(part.total_profit)}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-primary-600 dark:text-primary-300 font-medium">
+                                            <td className={`${tableNumericCellClass} text-primary-600 dark:text-primary-300 font-medium`}>
                                                 {part.avg_margin.toFixed(2)}%
                                             </td>
                                         </tr>
@@ -289,26 +283,26 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                 )}
 
             {/* Sales Table */}
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-50">Transaksi Pembentuk Laba</h3>
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Nomor transaksi</th>
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Tanggal</th>
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Kasir</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Modal</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan Part</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Laba</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Margin</th>
+                                <tr className={tableHeadRowClass}>
+                                    <th scope="col" className={tableHeadClass()}>Nomor transaksi</th>
+                                    <th scope="col" className={tableHeadClass()}>Tanggal</th>
+                                    <th scope="col" className={tableHeadClass()}>Kasir</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Modal</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Pendapatan Part</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Laba</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Margin</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className={tableBodyClass}>
                                 {transactions.data && transactions.data.length > 0 ? (
                                     transactions.data.map((sale) => (
                                         <tr key={sale.id} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                            <td className="px-4 py-3">
+                                            <td className={tableCellClass()}>
                                                 <span className="font-medium text-primary-600 dark:text-primary-300">{sale.reference}</span>
                                                 <div className="text-xs text-slate-500 dark:text-slate-400">{sale.source_label}</div>
                                                 {sale.modal_belum_tercatat && (
@@ -317,22 +311,22 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                                            <td className={`${tableCellClass()} text-slate-600 dark:text-slate-400`}>
                                                 {toDisplayDateShort(sale.event_at)}
                                             </td>
-                                            <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                                            <td className={`${tableCellClass()} text-slate-700 dark:text-slate-300`}>
                                                 {sale.user_name || '-'}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
+                                            <td className={`${tableNumericCellClass} text-slate-700 dark:text-slate-300`}>
                                                 {formatCurrency(sale.total_cost)}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-medium text-slate-900 dark:text-slate-50">
+                                            <td className={`${tableNumericCellClass} font-medium text-slate-900 dark:text-slate-50`}>
                                                 {formatCurrency(sale.total_revenue)}
                                             </td>
                                             <td className={`px-4 py-3 text-right font-semibold ${profitClass(sale.total_profit)}`}>
                                                 {formatCurrency(sale.total_profit)}
                                             </td>
-                                            <td className="px-4 py-3 text-right">
+                                            <td className={tableNumericCellClass}>
                                                 <span className={`inline-flex rounded-md px-2 py-1 text-xs font-medium ${
                                                     sale.profit_margin >= 20
                                                         ? 'bg-success-100 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50'
@@ -366,7 +360,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                     disabled={!link.url}
                                     className={`inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                                         link.active
-                                            ? 'bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-900'
+                                            ? 'bg-gradient-to-r from-primary-600 to-accent-600 text-white shadow-sm'
                                             : link.url
                                             ? 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
                                             : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
@@ -390,7 +384,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                 </details>
             </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">
                         <IconChartBar size={20} className="text-slate-600 dark:text-slate-300" />
                         Laba per Supplier
@@ -398,17 +392,17 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
-                                    <th scope="col" className="px-4 py-3 text-left font-semibold">Supplier</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Pendapatan Part</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Total Modal</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Total Laba</th>
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">Margin %</th>
-                                    <th scope="col" className="px-4 py-3 text-center font-semibold">Jumlah Transaksi</th>
-                                    <th scope="col" className="px-4 py-3 text-center font-semibold">Item Terjual</th>
+                                <tr className={tableHeadRowClass}>
+                                    <th scope="col" className={tableHeadClass()}>Supplier</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Pendapatan Part</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Total Modal</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Total Laba</th>
+                                    <th scope="col" className={tableHeadClass("right")}>Margin %</th>
+                                    <th scope="col" className={tableHeadClass("center")}>Jumlah Transaksi</th>
+                                    <th scope="col" className={tableHeadClass("center")}>Item Terjual</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className={tableBodyClass}>
                                 {supplierLoading ? (
                                     <tr>
                                         <td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
@@ -424,25 +418,25 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                 ) : supplierPerformance.length > 0 ? (
                                     supplierPerformance.map((supplier) => (
                                         <tr key={supplier.supplier_id ?? supplier.supplier_name} className="border-b border-slate-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
-                                            <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-50">
+                                            <td className={`${tableCellClass()} font-medium text-slate-900 dark:text-slate-50`}>
                                                 {supplier.supplier_name}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
+                                            <td className={`${tableNumericCellClass} text-slate-700 dark:text-slate-300`}>
                                                 {formatCurrency(supplier.total_revenue)}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
+                                            <td className={`${tableNumericCellClass} text-slate-700 dark:text-slate-300`}>
                                                 {formatCurrency(supplier.total_cost)}
                                             </td>
                                             <td className={`px-4 py-3 text-right font-semibold ${profitClass(supplier.total_profit)}`}>
                                                 {formatCurrency(supplier.total_profit)}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-primary-600 dark:text-primary-300 font-medium">
+                                            <td className={`${tableNumericCellClass} text-primary-600 dark:text-primary-300 font-medium`}>
                                                 {Number(supplier.profit_margin || 0).toFixed(2)}%
                                             </td>
-                                            <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300">
+                                            <td className={`${tableCellClass("center")} text-slate-700 dark:text-slate-300`}>
                                                 {formatNumber(supplier.sales_count)}
                                             </td>
-                                            <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300">
+                                            <td className={`${tableCellClass("center")} text-slate-700 dark:text-slate-300`}>
                                                 {formatNumber(supplier.items_sold)}
                                             </td>
                                         </tr>

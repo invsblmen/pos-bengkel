@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 import { Head, router } from "@inertiajs/react";
-import {
-    IconCalendar,
-    IconDownload,
-    IconTrendingUp,
-} from "@tabler/icons-react";
+import { IconDownload } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { toDisplayDate } from "@/Utils/datetime";
 import { formatCurrency } from "@/Utils/format";
+import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
+import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 export default function ServiceRevenueReport({
     report_data = [],
@@ -54,28 +52,22 @@ export default function ServiceRevenueReport({
         <>
             <Head title="Laporan Pendapatan Servis" />
 
-            <div className="space-y-6">
-                {/* Header */}
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Laporan Pendapatan Servis
-                        </h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Pendapatan servis dihitung saat order siap diambil, bukan saat uang diterima atau motor diambil. Uang muka dan tertunggak dicatat terpisah dan tidak mengubah pendapatan. Komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal dan bukan laba FIFO.
-                        </p>
-                    </div>
+            <div className="space-y-4">
+                <PageHeader
+                    title="Laporan Pendapatan Servis"
+                    description="Pendapatan servis dihitung saat order siap diambil, bukan saat uang diterima atau motor diambil. Uang muka dan tertunggak dicatat terpisah dan tidak mengubah pendapatan. Komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal dan bukan laba FIFO."
+                >
                     <button
                         onClick={handleExport}
-                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
-                        <IconDownload size={18} />
+                        <IconDownload size={18} aria-hidden="true" />
                         Ekspor CSV
                     </button>
-                </div>
+                </PageHeader>
 
                 {/* Filters */}
-                <Card>
+                <Card className="velora-layered">
                     <CardBody>
                         <form onSubmit={handleFilterSubmit} className="space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -137,66 +129,18 @@ export default function ServiceRevenueReport({
                     </CardBody>
                 </Card>
 
-                {/* Summary Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Pendapatan Servis Selesai
-                            </p>
-                            <p className="text-2xl font-bold tabular-nums">
-                                {formatCurrency(summary.total_revenue ?? summary.revenue)}
-                            </p>
-                        </CardBody>
-                    </Card>
-
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Total Pesanan
-                            </p>
-                            <p className="text-2xl font-bold">
-                                {summary.total_orders}
-                            </p>
-                        </CardBody>
-                    </Card>
-
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Nilai Jual Jasa
-                            </p>
-                            <p className="text-2xl font-bold">
-                                {formatCurrency(summary.nilai_jual_jasa ?? summary.total_labor_cost)}
-                            </p>
-                        </CardBody>
-                    </Card>
-
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Nilai Jual Part
-                            </p>
-                            <p className="text-2xl font-bold">
-                                {formatCurrency(summary.nilai_jual_part ?? summary.total_material_cost)}
-                            </p>
-                        </CardBody>
-                    </Card>
-
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Nilai Rata-rata
-                            </p>
-                            <p className="text-2xl font-bold">
-                                {formatCurrency(summary.average_order_value)}
-                            </p>
-                        </CardBody>
-                    </Card>
-                </div>
+                <StatStrip
+                    items={[
+                        { title: "Pendapatan Servis Selesai", value: summary.total_revenue ?? summary.revenue, tone: "primary", format: "currency" },
+                        { title: "Total Pesanan", value: summary.total_orders, tone: "slate" },
+                        { title: "Nilai Jual Jasa", value: summary.nilai_jual_jasa ?? summary.total_labor_cost, tone: "accent", format: "currency" },
+                        { title: "Nilai Jual Part", value: summary.nilai_jual_part ?? summary.total_material_cost, tone: "warning", format: "currency" },
+                        { title: "Nilai Rata-rata", value: summary.average_order_value, tone: "success", format: "currency" },
+                    ]}
+                />
 
                 {/* Revenue Chart / Table */}
-                <Card>
+                <Card className="velora-layered">
                     <CardHeader>
                         <CardTitle>
                             Pendapatan siap diambil apa per {periodLabels[filters.period].toLowerCase()}?
@@ -205,33 +149,33 @@ export default function ServiceRevenueReport({
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                <thead className={tableHeadRowClass}>
                                     <tr>
-                                        <th scope="col" className="text-left py-3 px-4 font-semibold">
+                                        <th scope="col" className={tableHeadClass()}>
                                             {filters.period === "daily"
                                                 ? "Tanggal"
                                                 : filters.period === "weekly"
                                                 ? "Minggu"
                                                 : "Bulan"}
                                         </th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">
+                                        <th scope="col" className={tableHeadClass("center")}>
                                             Jumlah Pesanan
                                         </th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className={tableHeadClass("right")}>
                                             Total Pendapatan
                                         </th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className={tableHeadClass("right")}>
                                             Nilai Jual Jasa
                                         </th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className={tableHeadClass("right")}>
                                             Nilai Jual Part
                                         </th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">
+                                        <th scope="col" className={tableHeadClass("right")}>
                                             Selisih Diskon/Pajak Header
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                                <tbody className={tableBodyClass}>
                                     {report_data.length > 0 ? (
                                         report_data.map((row, index) => {
                                             const profit =
@@ -267,22 +211,22 @@ export default function ServiceRevenueReport({
                                                     key={index}
                                                     className="hover:bg-slate-50 dark:hover:bg-slate-800/50"
                                                 >
-                                                    <td className="py-3 px-4 font-medium">
+                                                    <td className={`${tableCellClass()} font-medium`}>
                                                         {dateLabel}
                                                     </td>
-                                                    <td className="py-3 px-4 text-center">
+                                                    <td className={tableCellClass("center")}>
                                                         {row.count}
                                                     </td>
-                                                    <td className="py-3 px-4 text-right font-semibold">
+                                                    <td className={`${tableNumericCellClass} font-semibold`}>
                                                         {formatCurrency(row.revenue)}
                                                     </td>
-                                                    <td className="py-3 px-4 text-right">
+                                                    <td className={tableNumericCellClass}>
                                                         {formatCurrency(row.labor_cost)}
                                                     </td>
-                                                    <td className="py-3 px-4 text-right">
+                                                    <td className={tableNumericCellClass}>
                                                         {formatCurrency(row.material_cost)}
                                                     </td>
-                                                    <td className="py-3 px-4 text-right font-semibold text-success-700 dark:text-success-300">
+                                                    <td className={`${tableNumericCellClass} font-semibold text-success-700 dark:text-success-300`}>
                                                         {formatCurrency(profit)}
                                                     </td>
                                                 </tr>

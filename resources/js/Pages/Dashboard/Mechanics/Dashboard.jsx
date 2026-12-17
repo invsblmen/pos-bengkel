@@ -59,7 +59,7 @@ export default function MechanicDashboard({ mechanics, summary, filters }) {
                     </a>
                 </PageHeader>
 
-                <Card>
+                <Card className="velora-layered">
                     <CardBody>
                         <form onSubmit={submit} className="grid grid-cols-1 gap-4 md:grid-cols-3">
                             <div>
@@ -115,7 +115,7 @@ export default function MechanicDashboard({ mechanics, summary, filters }) {
                     ]}
                 />
 
-                <Card>
+                <Card className="velora-layered">
                     <CardHeader>
                         <CardTitle>Beban Kerja per Mekanik</CardTitle>
                     </CardHeader>

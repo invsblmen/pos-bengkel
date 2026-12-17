@@ -7,6 +7,8 @@ import {
     MechanicOrderBreakdown,
 } from "@/Components/Dashboard/MechanicReportBreakdown";
 import { formatCurrency } from "@/Utils/format";
+import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
+import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 export default function MechanicProductivityReport({
     mechanics = [],
@@ -47,26 +49,21 @@ export default function MechanicProductivityReport({
         <>
             <Head title="Laporan Produktivitas Mekanik" />
 
-            <div className="space-y-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Laporan Produktivitas Mekanik
-                        </h1>
-                        <p className="mt-1 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
-                            Diurutkan dari nilai jasa, bukan pendapatan termasuk part. {summary.definisi}
-                        </p>
-                    </div>
+            <div className="space-y-4">
+                <PageHeader
+                    title="Laporan Produktivitas Mekanik"
+                    description={`Diurutkan dari nilai jasa, bukan pendapatan termasuk part. ${summary.definisi || ""}`}
+                >
                     <button
                         onClick={handleExport}
-                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
-                        <IconDownload size={18} />
+                        <IconDownload size={18} aria-hidden="true" />
                         Ekspor CSV
                     </button>
-                </div>
+                </PageHeader>
 
-                <Card>
+                <Card className="velora-layered">
                     <CardBody>
                         <form onSubmit={handleFilterSubmit} className="space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -111,111 +108,54 @@ export default function MechanicProductivityReport({
                     </CardBody>
                 </Card>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Mekanik Berorder
-                            </p>
-                            <p className="text-2xl font-bold">
-                                {summary.total_mechanics}
-                            </p>
-                        </CardBody>
-                    </Card>
+                <StatStrip
+                    items={[
+                        { title: "Mekanik Berorder", value: summary.total_mechanics, tone: "slate" },
+                        { title: "Nilai Jasa", value: summary.total_service_revenue, tone: "primary", format: "currency" },
+                        { title: "Pendapatan Bersih Order", value: summary.total_revenue, tone: "accent", format: "currency" },
+                        { title: "Total Order Servis", value: summary.total_orders, tone: "slate" },
+                        { title: "Total Insentif", value: summary.total_incentive, tone: "success", format: "currency" },
+                        { title: "Total Upah + Insentif", value: summary.total_salary, tone: "warning", format: "currency" },
+                    ]}
+                />
 
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Nilai Jasa
-                            </p>
-                            <p className="text-2xl font-bold tabular-nums">
-                                {formatCurrency(summary.total_service_revenue)}
-                            </p>
-                        </CardBody>
-                    </Card>
-
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Pendapatan Bersih Order
-                            </p>
-                            <p className="text-2xl font-bold tabular-nums">
-                                {formatCurrency(summary.total_revenue)}
-                            </p>
-                        </CardBody>
-                    </Card>
-
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Total Order Servis
-                            </p>
-                            <p className="text-2xl font-bold">
-                                {summary.total_orders}
-                            </p>
-                        </CardBody>
-                    </Card>
-
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Total Insentif
-                            </p>
-                            <p className="text-2xl font-bold tabular-nums">
-                                {formatCurrency(summary.total_incentive)}
-                            </p>
-                        </CardBody>
-                    </Card>
-
-                    <Card>
-                        <CardBody>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                                Total Upah + Insentif
-                            </p>
-                            <p className="text-2xl font-bold tabular-nums">
-                                {formatCurrency(summary.total_salary)}
-                            </p>
-                        </CardBody>
-                    </Card>
-                </div>
-
-                <Card>
+                <Card className="velora-layered">
                     <CardHeader>
                         <CardTitle>Mekanik mana yang paling produktif dari nilai jasanya?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                <thead className={tableHeadRowClass}>
                                     <tr>
-                                        <th scope="col" className="text-left py-3 px-4 font-semibold">Nama</th>
-                                        <th scope="col" className="text-left py-3 px-4 font-semibold">Spesialisasi</th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">Order</th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Nilai Jasa</th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Nilai Part</th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Pendapatan Bersih</th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Insentif</th>
-                                        <th scope="col" className="text-right py-3 px-4 font-semibold">Total Upah + Insentif</th>
-                                        <th scope="col" className="text-center py-3 px-4 font-semibold">Rincian</th>
+                                        <th scope="col" className={tableHeadClass()}>Nama</th>
+                                        <th scope="col" className={tableHeadClass()}>Spesialisasi</th>
+                                        <th scope="col" className={tableHeadClass("center")}>Order</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Nilai Jasa</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Nilai Part</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Pendapatan Bersih</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Insentif</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Total Upah + Insentif</th>
+                                        <th scope="col" className={tableHeadClass("center")}>Rincian</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                                <tbody className={tableBodyClass}>
                                     {mechanics.length > 0 ? (
                                         mechanics.map((mechanic) => (
                                             <React.Fragment key={mechanic.id}>
-                                                <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                                    <td className="py-3 px-4 font-medium">
+                                                <tr className={tableRowClass}>
+                                                    <td className={`${tableCellClass()} font-medium`}>
                                                         {mechanic.name}
                                                         <EstimasiLamaBadge mechanic={mechanic} />
                                                     </td>
-                                                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{mechanic.specialty || "-"}</td>
-                                                    <td className="py-3 px-4 text-center">{mechanic.total_orders}</td>
-                                                    <td className="py-3 px-4 text-right font-semibold">{formatCurrency(mechanic.service_revenue)}</td>
-                                                    <td className="py-3 px-4 text-right">{formatCurrency(mechanic.nilai_jual_part)}</td>
-                                                    <td className="py-3 px-4 text-right">{formatCurrency(mechanic.total_revenue)}</td>
-                                                    <td className="py-3 px-4 text-right text-success-700 dark:text-success-300 font-semibold">{formatCurrency(mechanic.total_incentive)}</td>
-                                                    <td className="py-3 px-4 text-right font-bold">{formatCurrency(mechanic.total_salary)}</td>
-                                                    <td className="py-3 px-4 text-center">
+                                                    <td className={`${tableCellClass()} text-slate-600 dark:text-slate-400`}>{mechanic.specialty || "-"}</td>
+                                                    <td className={tableCellClass("center")}>{mechanic.total_orders}</td>
+                                                    <td className={`${tableNumericCellClass} font-semibold`}>{formatCurrency(mechanic.service_revenue)}</td>
+                                                    <td className={tableNumericCellClass}>{formatCurrency(mechanic.nilai_jual_part)}</td>
+                                                    <td className={tableNumericCellClass}>{formatCurrency(mechanic.total_revenue)}</td>
+                                                    <td className={`${tableNumericCellClass} text-success-700 dark:text-success-300 font-semibold`}>{formatCurrency(mechanic.total_incentive)}</td>
+                                                    <td className={`${tableNumericCellClass} font-bold`}>{formatCurrency(mechanic.total_salary)}</td>
+                                                    <td className={tableCellClass("center")}>
                                                         <button
                                                             type="button"
                                                             aria-expanded={expandedId === mechanic.id}

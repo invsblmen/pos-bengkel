@@ -5,7 +5,7 @@ import { IconChartInfographic, IconDownload, IconFilter } from "@tabler/icons-re
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { PageHeader, SummaryGroup } from "@/Components/Dashboard/PageHeader";
-import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from "@/Components/Dashboard/Table";
+import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 
 const sourceLabel = {
@@ -183,7 +183,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                     </div>
                 </PageHeader>
 
-                <Card>
+                <Card className="velora-layered">
                     <CardBody>
                         <div className="mb-3 flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Filter laporan keseluruhan</p>
@@ -350,7 +350,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                 {statusSummary.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {statusSummary.map((item) => (
-                            <Card key={item.value}>
+                            <Card key={item.value} className="velora-layered">
                                 <CardBody>
                                     <span
                                         title={item.label}
@@ -368,7 +368,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                     </div>
                 )}
 
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
                         <SummaryGroup
                             title="Pendapatan"
@@ -467,7 +467,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                     Pendapatan service dihitung saat siap diambil dan part saat diserahkan, bukan saat uang diterima. Ringkasan uang dan saldo buku berjalan mencakup seluruh sumber pada periode dan tidak mengikuti saringan sumber/status; jumlah transaksi tampil dan tabel mengikuti saringan, ringkasan per status mengikuti saringan sumber. Penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Saldo berjalan adalah saldo buku, bukan saldo laci fisik. Data lama tanpa rincian metode ditandai tidak terperinci.
                 </p>
 
-                <Card>
+                <Card className="velora-layered">
                     <CardHeader>
                         <CardTitle>Transaksi apa saja pada rentang ini?</CardTitle>
                     </CardHeader>
@@ -496,8 +496,8 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     ) : (
                                         transactionData.map((item) => (
                                             <tr key={item.id} className={tableRowClass}>
-                                                <td className="px-4 py-3 whitespace-nowrap">{item.date ? toDisplayDateTime(item.date) : "-"}</td>
-                                                <td className="px-4 py-3">
+                                                <td className={`${tableCellClass()} whitespace-nowrap`}>{item.date ? toDisplayDateTime(item.date) : "-"}</td>
+                                                <td className={tableCellClass()}>
                                                     <span
                                                         title={sourceLabel[item.source] || item.source}
                                                         className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${sourceBadgeClass[item.source] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
@@ -505,7 +505,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                                         {sourceLabel[item.source] || item.source}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-3 font-medium">
+                                                <td className={`${tableCellClass()} font-medium`}>
                                                     {item.reference || "-"}
                                                     {(item.is_legacy || item.detailed === false || item.payment_detail_missing) && (
                                                         <span className="ml-2 inline-flex rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
@@ -513,14 +513,14 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                                         </span>
                                                     )}
                                                 </td>
-                                                <td className="px-4 py-3">{item.description || "-"}</td>
-                                                <td className="px-4 py-3 text-center">
+                                                <td className={tableCellClass()}>{item.description || "-"}</td>
+                                                <td className={tableCellClass("center")}>
                                                     <span className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${flowBadgeClass[item.flow] || flowBadgeClass.neutral}`}>
                                                         {flowLabel[item.flow] || item.flow}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatCurrency(item.amount)}</td>
-                                                <td className="px-4 py-3">
+                                                <td className={`${tableNumericCellClass} font-semibold`}>{formatCurrency(item.amount)}</td>
+                                                <td className={tableCellClass()}>
                                                     <span
                                                         title={item.status_label || item.status || "-"}
                                                         className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${statusBadgeClass[item.status] || "bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"}`}
@@ -528,7 +528,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                                         {item.status_label || item.status || "-"}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatCurrency(item.running_balance || 0)}</td>
+                                                <td className={`${tableNumericCellClass} font-semibold`}>{formatCurrency(item.running_balance || 0)}</td>
                                             </tr>
                                         ))
                                     )}

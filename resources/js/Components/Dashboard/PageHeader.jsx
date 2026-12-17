@@ -114,7 +114,7 @@ export function StatTile({
             </span>
             <StatTileNumber count={count} display={display} />
             {subtitle && (
-                <span className="mt-1 block truncate text-xs text-slate-600 dark:text-slate-300">
+                <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300">
                     {subtitle}
                     {detail ? ` · ${detail}` : ""}
                 </span>
