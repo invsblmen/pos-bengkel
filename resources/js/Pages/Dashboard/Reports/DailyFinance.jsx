@@ -19,6 +19,7 @@ const sourceBadgeClass = {
     service_order: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
     part_sale: "bg-accent-100 text-accent-700 border-accent-200 dark:bg-accent-950/40 dark:text-accent-300 dark:border-accent-900/50",
     part_purchase: "bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
+    payment_record: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
     cash_transaction: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
 };
 
@@ -56,16 +57,21 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
     // backend mengirimnya, tidak dikarang dari saldo buku.
     const totalOf = (value) => (value && typeof value === "object" ? value.total : value);
     const financeCards = [
-        ["Pendapatan", summary.pendapatan ?? summary.revenue, "Service siap diambil dan part diserahkan pada periode ini, dibayar atau belum."],
+        ["Pendapatan", summary.pendapatan ?? summary.revenue, "Service siap diambil dan part diserahkan pada hari ini, dibayar atau belum."],
+        ["Total Penerimaan", summary.penerimaan_total, "Tunai + non-tunai diterima hari ini, termasuk DP."],
         ["Penerimaan Tunai", summary.penerimaan_tunai ?? summary.cash_received, "Porsi tunai diterima per tanggal terima, termasuk DP, neto sesudah kembalian."],
         ["Penerimaan Non-Tunai", summary.penerimaan_non_tunai ?? summary.non_cash_received, "QRIS, transfer, dan EDC per tanggal terima, termasuk DP."],
         ["Kembalian", summary.kembalian, "Kembalian cash tercatat terpisah dari penerimaan."],
-        ["Saldo Laci Fisik", summary.saldo_laci_fisik ?? summary.drawer_balance, "Uang tunai di laci saat ini dari jumlah tiap pecahan."],
-        ["Tertunggak", totalOf(summary.tertunggak ?? summary.outstanding), "Sisa order siap/selesai dan penjualan part siap diserahkan/selesai."],
-        ["Uang Muka", totalOf(summary.uang_muka ?? summary.down_payment), "Pembayaran pekerjaan/barang belum diserahkan, terpisah dari pendapatan."],
-        ["Utang Supplier", totalOf(summary.utang_supplier ?? summary.supplier_debt), "Sisa pembelian part diterima yang belum lunas."],
-        ["Penerimaan Lama Tak Terperinci", totalOf(summary.penerimaan_lama_tak_terperinci), "Data lama tanpa rincian metode/tanggal; tidak masuk penerimaan periode."],
-        ["Laba", summary.laba ?? summary.profit ?? summary.total_profit, "Laba FIFO transaksi selesai/diserahkan."],
+        ["Pembayaran Supplier", summary.pembayaran_supplier, "Keluar untuk pembelian part hari ini."],
+        ["Pembayaran Lain", summary.pembayaran_lain, "Keluar pembayaran selain supplier hari ini."],
+        ["Kas Manual Masuk", summary.kas_manual_masuk, "Kas manual masuk hari ini; ikut persamaan neto buku."],
+        ["Kas Manual Keluar", summary.kas_manual_keluar, "Kas manual keluar hari ini; ikut persamaan neto buku."],
+        ["Potongan Pembulatan", summary.pembulatan_manual, "Potongan pembulatan pembayaran, bukan arus kas; tidak menambah penerimaan dan tidak masuk persamaan neto buku."],
+        ["Saldo Laci Fisik per saat ini", summary.saldo_laci_fisik ?? summary.drawer_balance, "Uang tunai di laci saat ini dari jumlah tiap pecahan."],
+        ["Tertunggak per saat ini", totalOf(summary.tertunggak ?? summary.outstanding), "Sisa order siap/selesai dan penjualan part siap diserahkan/selesai."],
+        ["Uang Muka per saat ini", totalOf(summary.uang_muka ?? summary.down_payment), "Pembayaran pekerjaan/barang belum diserahkan, terpisah dari pendapatan."],
+        ["Utang Supplier per saat ini", totalOf(summary.utang_supplier ?? summary.supplier_debt), "Sisa pembelian part diterima yang belum lunas."],
+        ["Penerimaan Lama Tak Terperinci per saat ini", totalOf(summary.penerimaan_lama_tak_terperinci), "Data lama tanpa rincian metode/tanggal; tidak masuk penerimaan hari ini."],
     ].filter(([, value]) => value !== undefined && value !== null);
 
     const [formData, setFormData] = useState({
@@ -94,7 +100,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
 
     const handlePaginate = (page) => {
         router.get(route("reports.daily-finance.index"), {
-            ...formData,
+            ...filters,
             page,
         });
     };
@@ -260,7 +266,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
                             {sourceSummary.length === 0 ? (
                                 <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-sm text-slate-500 dark:text-slate-400 lg:col-span-4">
-                                    Belum ada arus uang pada tanggal {formData.date}. Coba pilih tanggal lain.
+                                    Belum ada arus uang pada tanggal {filters.date}. Coba pilih tanggal lain.
                                 </div>
                             ) : (
                                 sourceSummary.map((item) => (
@@ -316,7 +322,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                                     {transactionData.length === 0 ? (
                                         <tr>
                                             <td colSpan={9} className="py-8 text-center text-slate-500 dark:text-slate-400">
-                                                Tidak ada transaksi pada tanggal {formData.date}.
+                                                Tidak ada transaksi pada tanggal {filters.date}.
                                             </td>
                                         </tr>
                                     ) : (

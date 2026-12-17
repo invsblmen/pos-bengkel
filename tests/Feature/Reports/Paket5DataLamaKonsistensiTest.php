@@ -423,6 +423,49 @@ class Paket5DataLamaKonsistensiTest extends TestCase
             ->assertForbidden();
     }
 
+    #[Test]
+    public function daily_summary_reconciles_and_menu_labels_are_consistent(): void
+    {
+        DB::table('cash_transactions')->insert([
+            ['transaction_type' => 'income', 'amount' => 50000, 'description' => 'Kas masuk dummy',
+                'source' => 'manual-entry', 'happened_at' => '2026-12-17 09:00:00',
+                'created_at' => '2026-12-17 09:00:00', 'updated_at' => '2026-12-17 09:00:00'],
+            ['transaction_type' => 'expense', 'amount' => 20000, 'description' => 'Kas keluar dummy',
+                'source' => 'manual-entry', 'happened_at' => '2026-12-17 10:00:00',
+                'created_at' => '2026-12-17 10:00:00', 'updated_at' => '2026-12-17 10:00:00'],
+        ]);
+        foreach (['reports.overall.index', 'reports.daily-finance.index'] as $route) {
+            $props = $this->props(route($route, $route === 'reports.daily-finance.index'
+                ? ['date' => '2026-12-17']
+                : ['start_date' => '2026-12-17', 'end_date' => '2026-12-17']));
+            $summary = $props['summary'];
+            foreach (['penerimaan_total', 'pembayaran_supplier', 'pembayaran_lain',
+                'kas_manual_masuk', 'kas_manual_keluar', 'pembulatan_manual',
+                'tertunggak', 'uang_muka', 'utang_supplier', 'saldo_laci_fisik'] as $key) {
+                $this->assertArrayHasKey($key, $summary, "{$route} {$key}");
+            }
+            $net = $summary['penerimaan_total'] - $summary['pembayaran_supplier']
+                - $summary['pembayaran_lain'] + $summary['kas_manual_masuk']
+                - $summary['kas_manual_keluar'];
+            $this->assertSame($summary['money_in'] - $summary['money_out'], $net, $route);
+            $this->assertSame(30000, $net, $route);
+        }
+
+        $menu = file_get_contents(resource_path('js/Utils/Menu.jsx'));
+        $this->assertStringNotContainsString('Laporan Lanjutan', $menu);
+        foreach (['Laporan Keseluruhan', 'Monitoring Keuangan Harian', 'Laporan Pendapatan Servis',
+            'Laporan Produktivitas Mekanik', 'Laporan Gaji Mekanik', 'Laba Sparepart',
+            'Laporan Inventaris Sparepart', 'Laporan Tertunggak'] as $title) {
+            $this->assertStringContainsString('title: "' . $title . '"', $menu);
+        }
+        $overall = file_get_contents(resource_path('js/Pages/Dashboard/Reports/Overall.jsx'));
+        $this->assertStringNotContainsString('localStorage', $overall);
+        $this->assertStringNotContainsString('summary.laba', $overall);
+        foreach (glob(resource_path('js/Pages/Dashboard/Reports/*.jsx')) as $file) {
+            $this->assertStringNotContainsString('Rp{" "}', file_get_contents($file), basename($file));
+        }
+    }
+
     private function insertBatch(int $partId, int $qty, int $unitPrice, bool $costKnown, ?int $supplierId = null): int
     {
         return DB::table('part_purchase_details')->insertGetId([

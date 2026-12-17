@@ -278,10 +278,14 @@ class ServiceReportController extends Controller
                 'tunai_diterima' => $penerimaan['cash_received'] ?? null,
                 'pembayaran_supplier' => $penerimaan['pembayaran_supplier'] ?? null,
                 'pembayaran_lain' => $penerimaan['pembayaran_lain'] ?? null,
+                'pembulatan_manual' => $penerimaan['pembulatan_manual'] ?? null,
                 'kas_manual_masuk' => $kasManual['masuk'],
                 'kas_manual_keluar' => $kasManual['keluar'],
                 'penerimaan_lama_tak_terperinci' => $this->penerimaanLamaTakTerperinci(),
                 'saldo_laci_fisik' => $this->saldoLaciFisik(),
+                'tertunggak' => $this->tertunggakSummary(),
+                'uang_muka' => $this->uangMukaSummary(),
+                'utang_supplier' => $this->utangSupplierSummary(),
                 // Saldo buku penerimaan, bukan isi laci dan bukan
                 // "saldo akhir" tanpa penjelasan.
                 'saldo_buku_penerimaan_awal' => $saldoBukuAwal,

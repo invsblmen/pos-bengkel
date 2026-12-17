@@ -88,7 +88,11 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
     };
 
     const handleExport = () => {
-        window.location.href = route('reports.part-sales-profit.export', formFilters);
+        window.location.href = route('reports.part-sales-profit.export', {
+            start_date: filters.start_date || '',
+            end_date: filters.end_date || '',
+            invoice: filters.invoice || '',
+        });
     };
 
 
@@ -344,7 +348,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                 ) : (
                                     <tr>
                                         <td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
-                                            Tidak ada transaksi part pada periode {period.label || 'Semua tanggal'}{formFilters.invoice ? ` dengan nomor ${formFilters.invoice}` : ''}.
+                                            Tidak ada transaksi part pada periode {period.label || 'Semua tanggal'}{filters.invoice ? ` dengan nomor ${filters.invoice}` : ''}.
                                         </td>
                                     </tr>
                                 )}

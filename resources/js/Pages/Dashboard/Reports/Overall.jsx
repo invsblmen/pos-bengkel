@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { IconChartInfographic, IconDownload, IconFilter } from "@tabler/icons-react";
@@ -11,12 +11,16 @@ import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from
 const sourceLabel = {
     service_order: "Order Servis",
     part_sale: "Penjualan Part",
-    cash_transaction: "Transaksi Kas",
+    part_purchase: "Pembelian Part",
+    payment_record: "Pembayaran",
+    cash_transaction: "Transaksi Kas Manual",
 };
 
 const sourceBadgeClass = {
     service_order: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
     part_sale: "bg-accent-100 text-accent-700 border-accent-200 dark:bg-accent-950/40 dark:text-accent-300 dark:border-accent-900/50",
+    part_purchase: "bg-warning-100 text-warning-700 border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-900/50",
+    payment_record: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
     cash_transaction: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
 };
 
@@ -47,8 +51,6 @@ const statusBadgeClass = {
     adjustment: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-900/50",
 };
 
-const FILTER_STORAGE_KEY = "overall-report-filters-v1";
-
 const toDateInput = (date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -69,27 +71,6 @@ const getDefaultFilterValues = () => {
     };
 };
 
-const normalizeFilterValues = (values) => ({
-    start_date: values?.start_date || "",
-    end_date: values?.end_date || "",
-    source: values?.source || "all",
-    status: values?.status || "all",
-    per_page: Number(values?.per_page || 20),
-});
-
-const isSameFilters = (left, right) => {
-    const a = normalizeFilterValues(left);
-    const b = normalizeFilterValues(right);
-
-    return (
-        a.start_date === b.start_date &&
-        a.end_date === b.end_date &&
-        a.source === b.source &&
-        a.status === b.status &&
-        a.per_page === b.per_page
-    );
-};
-
 const formatDateId = (value) =>
     value
         ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T00:00:00`))
@@ -100,69 +81,21 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
     // mengirimnya. Saldo berjalan di tabel adalah saldo buku, bukan laci.
     const totalOf = (value) => (value && typeof value === "object" ? value.total : value);
     const startDateInputRef = useRef(null);
-    const [savedFilterActive, setSavedFilterActive] = useState(false);
 
     const transactionData = Array.isArray(transactions)
         ? transactions
         : transactions?.data || [];
 
-    const [formData, setFormData] = useState(() => {
-        if (typeof window === "undefined") {
-            return {
-                start_date: filters.start_date,
-                end_date: filters.end_date,
-                source: filters.source || "all",
-                status: filters.status || "all",
-                per_page: Number(filters.per_page || 20),
-            };
-        }
-
-        try {
-            const raw = window.localStorage.getItem(FILTER_STORAGE_KEY);
-            if (!raw) {
-                return {
-                    start_date: filters.start_date,
-                    end_date: filters.end_date,
-                    source: filters.source || "all",
-                    status: filters.status || "all",
-                    per_page: Number(filters.per_page || 20),
-                };
-            }
-
-            const parsed = JSON.parse(raw);
-            return {
-                start_date: parsed.start_date || filters.start_date,
-                end_date: parsed.end_date || filters.end_date,
-                source: parsed.source || filters.source || "all",
-                status: parsed.status || filters.status || "all",
-                per_page: Number(parsed.per_page || filters.per_page || 20),
-            };
-        } catch {
-            return {
-                start_date: filters.start_date,
-                end_date: filters.end_date,
-                source: filters.source || "all",
-                status: filters.status || "all",
-                per_page: Number(filters.per_page || 20),
-            };
-        }
+    // Satu sumber kebenaran: form mulai dari saringan yang sedang
+    // tampil (props server). Tidak ada filter tersimpan terpisah yang
+    // membuat form, data, dan ekspor tidak sinkron.
+    const [formData, setFormData] = useState({
+        start_date: filters.start_date,
+        end_date: filters.end_date,
+        source: filters.source || "all",
+        status: filters.status || "all",
+        per_page: Number(filters.per_page || 20),
     });
-
-    useEffect(() => {
-        if (typeof window === "undefined") {
-            return;
-        }
-
-        const defaultFilters = getDefaultFilterValues();
-        if (isSameFilters(formData, defaultFilters)) {
-            window.localStorage.removeItem(FILTER_STORAGE_KEY);
-            setSavedFilterActive(false);
-            return;
-        }
-
-        window.localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(formData));
-        setSavedFilterActive(true);
-    }, [formData]);
 
     const handleFilterSubmit = (e) => {
         e.preventDefault();
@@ -170,23 +103,6 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
     };
 
     const handleResetFilter = () => {
-        const reset = {
-            start_date: filters.start_date,
-            end_date: filters.end_date,
-            source: "all",
-            status: "all",
-            per_page: Number(filters.per_page || 20),
-        };
-
-        setFormData(reset);
-        router.get(route("reports.overall.index"), reset);
-    };
-
-    const handleClearSavedFilter = () => {
-        if (typeof window !== "undefined") {
-            window.localStorage.removeItem(FILTER_STORAGE_KEY);
-        }
-
         const reset = getDefaultFilterValues();
         setFormData(reset);
         router.get(route("reports.overall.index"), reset);
@@ -195,16 +111,16 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
     const handleExport = () => {
         router.get(route("reports.export"), {
             type: "overall",
-            start_date: formData.start_date,
-            end_date: formData.end_date,
-            source: formData.source,
-            status: formData.status,
+            start_date: filters.start_date,
+            end_date: filters.end_date,
+            source: filters.source,
+            status: filters.status,
         });
     };
 
     const handlePaginate = (page) => {
         router.get(route("reports.overall.index"), {
-            ...formData,
+            ...filters,
             page,
         });
     };
@@ -236,7 +152,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
         }
 
         const next = {
-            ...formData,
+            ...filters,
             start_date: startDate,
             end_date: endDate,
         };
@@ -271,14 +187,8 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                     <CardBody>
                         <div className="mb-3 flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Filter laporan keseluruhan</p>
-                            <span
-                                className={`inline-flex rounded-md px-2 py-1 text-xs font-medium border ${
-                                    savedFilterActive
-                                        ? "bg-success-50 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-900/50"
-                                        : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
-                                }`}
-                            >
-                                {savedFilterActive ? "Filter tersimpan aktif" : "Filter default"}
+                            <span className="inline-flex rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                Data tampil: {formatDateId(filters.start_date)} - {formatDateId(filters.end_date)}
                             </span>
                         </div>
 
@@ -315,7 +225,9 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     <option value="all">Semua</option>
                                     <option value="service_order">Order Servis</option>
                                     <option value="part_sale">Penjualan Part</option>
-                                    <option value="cash_transaction">Transaksi Kas</option>
+                                    <option value="part_purchase">Pembelian Part</option>
+                                    <option value="payment_record">Pembayaran</option>
+                                    <option value="cash_transaction">Transaksi Kas Manual</option>
                                 </select>
                             </div>
                             <div>
@@ -397,13 +309,6 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                             >
                                 Rentang Bebas
                             </button>
-                            <button
-                                type="button"
-                                onClick={handleClearSavedFilter}
-                                className="inline-flex min-h-10 items-center rounded-lg border border-danger-300 bg-white px-3 py-1.5 text-xs font-medium text-danger-700 shadow-sm transition hover:bg-danger-50 dark:border-danger-900/50 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/30"
-                            >
-                                Hapus Filter Tersimpan
-                            </button>
                         </div>
 
                         <div className={`mt-4 grid grid-cols-1 gap-3 ${statusOptions.length > 0 ? "lg:grid-cols-2" : ""}`}>
@@ -471,12 +376,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                 { label: "Pendapatan Servis Selesai", value: summary.service_revenue ?? 0 },
                                 { label: "Pendapatan Sparepart Diserahkan", value: summary.part_revenue ?? 0 },
                                 { label: "Total Pendapatan", value: summary.total_revenue ?? 0, strong: true },
-                                { label: "Jumlah Transaksi", value: summary.transaction_count ?? 0, format: "number" },
-                                {
-                                    label: "Laba",
-                                    value: summary.laba ?? summary.profit ?? summary.total_profit,
-                                    hint: "Laba FIFO transaksi selesai/diserahkan.",
-                                },
+                                { label: "Jumlah Transaksi Tampil (sesuai saringan)", value: summary.transaction_count ?? 0, format: "number" },
                             ]}
                         />
                         <SummaryGroup
@@ -493,9 +393,31 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     hint: "QRIS, transfer, dan EDC per tanggal terima, termasuk DP.",
                                 },
                                 {
+                                    label: "Total Penerimaan",
+                                    value: summary.penerimaan_total,
+                                    hint: "Tunai + non-tunai diterima periode ini, termasuk DP.",
+                                },
+                                {
                                     label: "Kembalian",
                                     value: summary.kembalian,
                                     hint: "Kembalian cash tercatat terpisah dari penerimaan.",
+                                },
+                                {
+                                    label: "Pembayaran Supplier",
+                                    value: summary.pembayaran_supplier,
+                                    hint: "Keluar untuk pembelian part periode ini.",
+                                },
+                                {
+                                    label: "Pembayaran Lain",
+                                    value: summary.pembayaran_lain,
+                                    hint: "Keluar pembayaran selain supplier periode ini.",
+                                },
+                                { label: "Kas Manual Masuk", value: summary.kas_manual_masuk ?? 0 },
+                                { label: "Kas Manual Keluar", value: summary.kas_manual_keluar ?? 0 },
+                                {
+                                    label: "Potongan Pembulatan",
+                                    value: summary.pembulatan_manual,
+                                    hint: "Potongan pembulatan pembayaran, bukan arus kas; tidak menambah penerimaan dan tidak masuk persamaan neto buku.",
                                 },
                                 { label: "Uang Masuk (Buku)", value: summary.cash_in ?? 0 },
                                 { label: "Uang Keluar (Buku)", value: summary.cash_out ?? 0 },
@@ -507,7 +429,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                 },
                                 { label: "Saldo Buku Akhir Periode", value: summary.saldo_buku_akhir ?? 0 },
                                 {
-                                    label: "Penerimaan Lama Tak Terperinci",
+                                    label: "Penerimaan Lama Tak Terperinci per saat ini",
                                     value: totalOf(summary.penerimaan_lama_tak_terperinci),
                                     hint: "Data lama tanpa rincian metode/tanggal; tidak masuk penerimaan periode.",
                                 },
@@ -517,22 +439,22 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                             title="Laci & Kewajiban"
                             rows={[
                                 {
-                                    label: "Saldo Laci Fisik",
+                                    label: "Saldo Laci Fisik per saat ini",
                                     value: summary.saldo_laci_fisik ?? summary.drawer_balance,
                                     hint: "Uang tunai di laci saat ini dari jumlah tiap pecahan.",
                                 },
                                 {
-                                    label: "Tertunggak",
+                                    label: "Tertunggak per saat ini",
                                     value: totalOf(summary.tertunggak ?? summary.outstanding),
                                     hint: "Sisa order siap/selesai dan penjualan part siap diserahkan/selesai.",
                                 },
                                 {
-                                    label: "Uang Muka",
+                                    label: "Uang Muka per saat ini",
                                     value: totalOf(summary.uang_muka ?? summary.down_payment),
                                     hint: "Pembayaran pekerjaan/barang belum diserahkan termasuk DP siap diambil, terpisah dari pendapatan.",
                                 },
                                 {
-                                    label: "Utang Supplier",
+                                    label: "Utang Supplier per saat ini",
                                     value: totalOf(summary.utang_supplier ?? summary.supplier_debt),
                                     hint: "Sisa pembelian part diterima yang belum lunas.",
                                 },
@@ -542,7 +464,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                 </div>
 
                 <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
-                    Pendapatan service dihitung saat siap diambil dan part saat diserahkan, bukan saat uang diterima. Saldo buku berjalan bersaldo awal dan tidak mengikuti saringan sumber/status. Penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Saldo berjalan adalah saldo buku, bukan saldo laci fisik. Data lama tanpa rincian metode ditandai tidak terperinci.
+                    Pendapatan service dihitung saat siap diambil dan part saat diserahkan, bukan saat uang diterima. Ringkasan uang dan saldo buku berjalan mencakup seluruh sumber pada periode dan tidak mengikuti saringan sumber/status; jumlah transaksi tampil dan tabel mengikuti saringan, ringkasan per status mengikuti saringan sumber. Penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Saldo berjalan adalah saldo buku, bukan saldo laci fisik. Data lama tanpa rincian metode ditandai tidak terperinci.
                 </p>
 
                 <Card>
@@ -568,7 +490,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     {transactionData.length === 0 ? (
                                         <tr>
                                             <td colSpan={8} className="py-8 text-center text-slate-500 dark:text-slate-400">
-                                                Tidak ada data transaksi pada rentang {formatDateId(formData.start_date)} sampai {formatDateId(formData.end_date)}. Coba ubah filter atau reset.
+                                                Tidak ada data transaksi pada rentang {formatDateId(filters.start_date)} sampai {formatDateId(filters.end_date)}. Coba ubah filter atau reset.
                                             </td>
                                         </tr>
                                     ) : (

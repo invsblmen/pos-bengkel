@@ -34,10 +34,13 @@ export default function ServiceRevenueReport({
     };
 
     const handleExport = () => {
+        // Ekspor mengikuti data yang sedang tampil, bukan form yang
+        // belum diterapkan.
         router.get(route("reports.export"), {
             type: "revenue",
-            start_date: formData.start_date,
-            end_date: formData.end_date,
+            start_date: filters.start_date,
+            end_date: filters.end_date,
+            period: filters.period,
         });
     };
 
@@ -196,7 +199,7 @@ export default function ServiceRevenueReport({
                 <Card>
                     <CardHeader>
                         <CardTitle>
-                            Pendapatan siap diambil apa per {periodLabels[formData.period].toLowerCase()}?
+                            Pendapatan siap diambil apa per {periodLabels[filters.period].toLowerCase()}?
                         </CardTitle>
                     </CardHeader>
                     <CardBody>
@@ -205,9 +208,9 @@ export default function ServiceRevenueReport({
                                 <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                                     <tr>
                                         <th scope="col" className="text-left py-3 px-4 font-semibold">
-                                            {formData.period === "daily"
+                                            {filters.period === "daily"
                                                 ? "Tanggal"
-                                                : formData.period === "weekly"
+                                                : filters.period === "weekly"
                                                 ? "Minggu"
                                                 : "Bulan"}
                                         </th>
@@ -237,10 +240,10 @@ export default function ServiceRevenueReport({
                                                 (row.material_cost || 0);
 
                                             let dateLabel = "";
-                                            if (formData.period === "daily") {
+                                            if (filters.period === "daily") {
                                                 dateLabel = toDisplayDate(row.date);
-                                            } else if (formData.period === "weekly") {
-                                                dateLabel = `Minggu ${row.week}, ${row.year}`;
+                                            } else if (filters.period === "weekly") {
+                                                dateLabel = `${toDisplayDate(row.week_start)} - ${toDisplayDate(row.week_end)} (${row.year}-W${String(row.week).padStart(2, "0")})`;
                                             } else {
                                                 const months = [
                                                     "Jan",
@@ -271,19 +274,15 @@ export default function ServiceRevenueReport({
                                                         {row.count}
                                                     </td>
                                                     <td className="py-3 px-4 text-right font-semibold">
-                                                        Rp{" "}
                                                         {formatCurrency(row.revenue)}
                                                     </td>
                                                     <td className="py-3 px-4 text-right">
-                                                        Rp{" "}
                                                         {formatCurrency(row.labor_cost)}
                                                     </td>
                                                     <td className="py-3 px-4 text-right">
-                                                        Rp{" "}
                                                         {formatCurrency(row.material_cost)}
                                                     </td>
                                                     <td className="py-3 px-4 text-right font-semibold text-success-700 dark:text-success-300">
-                                                        Rp{" "}
                                                         {formatCurrency(profit)}
                                                     </td>
                                                 </tr>
@@ -295,7 +294,7 @@ export default function ServiceRevenueReport({
                                                 colSpan="6"
                                                 className="py-6 text-center text-slate-500 dark:text-slate-400"
                                             >
-                                                Tidak ada data pada rentang {formData.start_date} sampai {formData.end_date}. Coba ubah filter tanggal.
+                                                Tidak ada data pada rentang {filters.start_date} sampai {filters.end_date}. Coba ubah filter tanggal.
                                             </td>
                                         </tr>
                                     )}
