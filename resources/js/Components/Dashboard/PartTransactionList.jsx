@@ -123,7 +123,7 @@ export function QueueCards({ items, activeKey, onSelect }) {
 }
 
 export function StatusBadge({ label, tone = 'slate' }) {
-    return <span title={label} className={`inline-block max-w-full truncate align-middle whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-semibold ${toneClasses[tone] || toneClasses.slate}`}>{label}</span>;
+    return <span title={label} className={`motion-status inline-block max-w-full truncate align-middle whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-semibold ${toneClasses[tone] || toneClasses.slate}`}>{label}</span>;
 }
 
 export function PaymentBadge({ status }) {
