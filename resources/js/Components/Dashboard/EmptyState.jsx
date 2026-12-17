@@ -17,7 +17,7 @@ export default function EmptyState({
         >
             <span
                 aria-hidden="true"
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-gradient-to-br from-primary-50 to-accent-50 text-slate-500 dark:border-slate-800 dark:from-primary-950/40 dark:to-accent-950/30 dark:text-slate-400"
+                className="velora-icon-chip flex h-12 w-12 items-center justify-center rounded-full"
             >
                 <Icon size={24} strokeWidth={1.5} />
             </span>

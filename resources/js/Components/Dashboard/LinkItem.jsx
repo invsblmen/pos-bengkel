@@ -66,8 +66,8 @@ export default function LinkItem({
     `;
 
     const activeClasses = isActive
-        ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-50"
-        : "hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-50";
+        ? "velora-active-pill font-semibold text-slate-900 dark:text-slate-50"
+        : "hover:bg-white/70 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-50";
     const activeBar = isActive ? (
         <span
             aria-hidden="true"
@@ -82,7 +82,7 @@ export default function LinkItem({
                     href={href}
                     target={target}
                     rel={rel}
-                    className={`${baseClasses} ${activeClasses} px-4 py-2.5 text-sm font-medium`}
+                    className={`${baseClasses} ${activeClasses} mx-2 rounded-lg px-3 py-2.5 text-sm font-medium`}
                     onClick={handleClick}
                     title={shortcutIndex ? `${title} (Alt+${shortcutIndex})` : title}
                     {...props}
@@ -118,7 +118,7 @@ export default function LinkItem({
                 prefetch="hover"
                 target={target}
                 rel={rel}
-                className={`${baseClasses} ${activeClasses} px-4 py-2.5 text-sm font-medium`}
+                className={`${baseClasses} ${activeClasses} mx-2 rounded-lg px-3 py-2.5 text-sm font-medium`}
                 onClick={handleClick}
                 title={shortcutIndex ? `${title} (Alt+${shortcutIndex})` : title}
                 {...props}
@@ -156,12 +156,12 @@ export default function LinkItem({
                 target={target}
                 rel={rel}
                 className={`
-                w-full flex justify-center py-3
+                mx-2 flex justify-center rounded-xl py-3
                 transition-colors duration-200
                 ${
                     isActive
-                        ? "text-slate-900 dark:text-slate-50 bg-slate-100 dark:bg-slate-800"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        ? "velora-active-pill text-slate-900 dark:text-slate-50"
+                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white/70 dark:hover:bg-slate-800/70"
                 }
                 relative group
             `}
@@ -185,12 +185,12 @@ export default function LinkItem({
             target={target}
             rel={rel}
             className={`
-                w-full flex justify-center py-3
+                mx-2 flex justify-center rounded-xl py-3
                 transition-colors duration-200
                 ${
                     isActive
-                        ? "text-slate-900 dark:text-slate-50 bg-slate-100 dark:bg-slate-800"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        ? "velora-active-pill text-slate-900 dark:text-slate-50"
+                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white/70 dark:hover:bg-slate-800/70"
                 }
                 relative group
             `}

@@ -26,8 +26,7 @@ export default function Sidebar({ sidebarOpen }) {
             className={`
             ${sidebarOpen ? "w-[260px]" : "w-[80px]"}
             hidden md:flex flex-col h-screen print:hidden
-            border-r border-slate-200 dark:border-slate-800
-            bg-slate-50 dark:bg-slate-950
+            velora-glass border-r border-slate-200/80 dark:border-slate-800/80
             transition-[width] duration-200 ease-out
         `}
         >
@@ -35,8 +34,8 @@ export default function Sidebar({ sidebarOpen }) {
             <div className="flex items-center justify-center h-16 border-b border-slate-200 dark:border-slate-800">
                 {sidebarOpen ? (
                     <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-50 flex items-center justify-center shadow-sm">
-                            <span className="text-white dark:text-slate-900 font-bold text-sm">
+                        <div className="velora-icon-chip w-8 h-8 rounded-lg flex items-center justify-center">
+                            <span className="font-bold text-sm">
                                 K
                             </span>
                         </div>
@@ -45,8 +44,8 @@ export default function Sidebar({ sidebarOpen }) {
                         </span>
                     </div>
                 ) : (
-                    <div className="w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-50 flex items-center justify-center shadow-sm">
-                        <span className="text-white dark:text-slate-900 font-bold text-sm">K</span>
+                    <div className="velora-icon-chip w-8 h-8 rounded-lg flex items-center justify-center">
+                        <span className="font-bold text-sm">K</span>
                     </div>
                 )}
             </div>

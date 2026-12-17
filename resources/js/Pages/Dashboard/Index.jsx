@@ -14,15 +14,16 @@ import {
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import { formatPlate } from "@/Utils/plate";
 import EmptyState from "@/Components/Dashboard/EmptyState";
+import { handleSpotlightMove } from "@/Utils/veloraSpotlight";
 import { toDisplayDateLong, toDisplayDateTime, toDisplayTime } from "@/Utils/datetime";
 
 // Strip Perlu Tindakan: padat, titik status hanya bila ada isi,
 // nilai nol meredup agar yang mendesak yang menonjol.
-const queueTones = {
-    warning: "bg-warning-500",
-    primary: "bg-primary-500",
-    accent: "bg-accent-500",
-    slate: "bg-slate-400 dark:bg-slate-500",
+const queueChips = {
+    warning: "from-warning-600 to-warning-500",
+    primary: "from-primary-600 to-accent-700 dark:from-primary-500 dark:to-accent-600",
+    accent: "from-accent-700 to-primary-600 dark:from-accent-600 dark:to-primary-500",
+    slate: "from-slate-600 to-slate-500 dark:from-slate-500 dark:to-slate-600",
 };
 
 function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
@@ -30,13 +31,13 @@ function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
     const content = (
         <>
             <span className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400">
-                    {count > 0 && (
-                        <span
-                            aria-hidden="true"
-                            className={`h-2 w-2 flex-none rounded-full ${queueTones[tone]}`}
-                        />
-                    )}
+                <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <span
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${queueChips[tone] || queueChips.slate} ${count > 0 ? "" : "opacity-45 saturate-50"}`}
+                    >
+                        <span className="h-2 w-2 rounded-full bg-white" />
+                    </span>
                     <span className="truncate">{title}</span>
                 </span>
                 {href && (
@@ -50,25 +51,26 @@ function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
             <span
                 className={`mt-2 block text-2xl font-semibold tracking-tight tabular-nums ${
                     count > 0
-                        ? "text-slate-900 dark:text-slate-50"
+                        ? "velora-gradient-text"
                         : "text-slate-500 dark:text-slate-400"
                 }`}
             >
                 {formatNumber(count)}
             </span>
-            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+            <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">
                 {subtitle}
                 {detail ? ` · ${detail}` : ""}
             </span>
         </>
     );
     const className =
-        "block rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900";
+        "velora-layered block rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900";
     if (!href) return <div className={className}>{content}</div>;
     return (
         <Link
             href={href}
-            className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/25`}
+            onPointerMove={handleSpotlightMove}
+            className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/40`}
             aria-label={`${title}: ${formatNumber(count)}. ${subtitle}`}
         >
             {content}
@@ -78,17 +80,17 @@ function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
 
 function ListCard({ title, subtitle, icon: Icon, action, children }) {
     return (
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <section className="velora-layered overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-5 dark:border-slate-800">
                 <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                    <span className="velora-icon-chip flex h-9 w-9 flex-none items-center justify-center rounded-lg">
                         <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
                         <h2 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             {title}
                         </h2>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">{subtitle}</p>
                     </div>
                 </div>
                 {action}
@@ -447,22 +449,17 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
         <>
             <Head title="Dashboard" />
             <div className="relative isolate flex flex-col gap-6">
-                <div
-                    aria-hidden="true"
-                    className="velora-aurora-header absolute -inset-x-4 -top-6 -z-10 h-80 md:-inset-x-6 lg:-inset-x-8"
-                />
-                <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <span aria-hidden="true" className="velora-accent-bar mb-2 block h-0.5 w-10 rounded-full" />
+                <header className="velora-header-panel flex flex-col gap-4 rounded-xl px-4 py-3 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="relative">
                         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             Dashboard Bengkel
                         </h1>
-                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                        <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
                             {today
                                 ? `Antrean kerja dan keuangan ${toDisplayDateLong(`${today} 00:00:00`)}.`
                                 : "Antrean kerja dan keuangan hari ini."}
                         </p>
-                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+                        <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                             <IconUser size={14} aria-hidden="true" />
                             Mekanik aktif {formatNumber(workshop.activeMechanics)} dari{" "}
                             {formatNumber(workshop.totalMechanics)}
@@ -470,7 +467,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                 ` · ${formatNumber(workshop.waitingStockSales)} penjualan menunggu stok`}
                         </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative flex flex-wrap items-center gap-2">
                         {can("service-orders-create") && (
                             <Link href={route("service-orders.create")} className={primaryButtonClass}>
                                 <IconTool size={18} aria-hidden="true" />

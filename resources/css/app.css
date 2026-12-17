@@ -215,8 +215,8 @@ input:disabled {
 .velora-aurora-header {
     pointer-events: none;
     background:
-        radial-gradient(520px 300px at 84% 0px, rgb(var(--velora-brand-via) / 0.16), transparent 72%),
-        radial-gradient(460px 280px at 100% 0px, rgb(var(--velora-brand-to) / 0.12), transparent 72%),
+        radial-gradient(520px 300px at 84% 0px, rgb(var(--velora-brand-via) / 0.24), transparent 72%),
+        radial-gradient(460px 280px at 100% 0px, rgb(var(--velora-brand-to) / 0.18), transparent 72%),
         linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px);
     background-size: auto, auto, 34px 34px, 34px 34px;
@@ -226,8 +226,8 @@ input:disabled {
 
 .dark .velora-aurora-header {
     background:
-        radial-gradient(520px 300px at 84% 0px, rgb(var(--velora-brand-via) / 0.13), transparent 72%),
-        radial-gradient(460px 280px at 100% 0px, rgb(var(--velora-brand-to) / 0.10), transparent 72%),
+        radial-gradient(520px 300px at 84% 0px, rgb(var(--velora-brand-via) / 0.19), transparent 72%),
+        radial-gradient(460px 280px at 100% 0px, rgb(var(--velora-brand-to) / 0.14), transparent 72%),
         linear-gradient(to right, rgba(250, 250, 250, 0.05) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(250, 250, 250, 0.05) 1px, transparent 1px);
     background-size: auto, auto, 34px 34px, 34px 34px;
@@ -244,8 +244,8 @@ input:disabled {
 .velora-aurora-on-dark {
     pointer-events: none;
     background:
-        radial-gradient(38rem 18rem at 82% 0%, rgb(var(--velora-brand-via) / 0.34), transparent 62%),
-        radial-gradient(30rem 16rem at 100% 18%, rgb(var(--velora-brand-to) / 0.24), transparent 62%);
+        radial-gradient(38rem 18rem at 82% 0%, rgb(var(--velora-brand-via) / 0.42), transparent 62%),
+        radial-gradient(30rem 16rem at 100% 18%, rgb(var(--velora-brand-to) / 0.30), transparent 62%);
 }
 
 .dark .velora-aurora-on-dark {
@@ -330,22 +330,28 @@ input:disabled {
 /* Hover kartu tautan dan tile padat: border dan bayangan tipis saja,
    tanpa geser posisi agar daftar padat tidak terasa melompat. */
 .velora-card-hover {
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .velora-card-hover:hover {
-        border-color: #d4d4d8;
-        box-shadow: 0 8px 24px rgba(9, 9, 11, 0.07);
+        border-color: rgb(var(--velora-brand-via) / 0.45);
+        box-shadow: 0 14px 34px -12px rgb(var(--velora-brand-from) / 0.28), 0 4px 14px rgba(9, 9, 11, 0.08);
     }
 
     .dark .velora-card-hover:hover {
-        border-color: #3f3f46;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        border-color: rgb(var(--velora-brand-via) / 0.5);
+        box-shadow: 0 14px 34px -12px rgb(var(--velora-brand-from) / 0.45), 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 }
 
-/* Sorot sangat tipis hanya untuk tile interaktif. Tanpa pelacakan
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .velora-card-hover:hover {
+        transform: translateY(-2px);
+    }
+}
+
+/* Sorot hanya untuk tile interaktif. Tanpa pelacakan
    pointer: sorot diam di tengah, muncul saat hover dan saat fokus
    keyboard, dan selalu di belakang isi tile. */
 .velora-spotlight {
@@ -359,18 +365,18 @@ input:disabled {
     inset: 0;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 200ms ease;
+    transition: opacity 180ms ease;
     background: radial-gradient(
-        240px circle at 50% 50%,
-        rgb(var(--velora-brand-via) / 0.05),
+        280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgb(var(--velora-brand-via) / 0.10),
         transparent 65%
     );
 }
 
 .dark .velora-spotlight::before {
     background: radial-gradient(
-        240px circle at 50% 50%,
-        rgb(var(--velora-brand-via) / 0.06),
+        280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgb(var(--velora-brand-via) / 0.12),
         transparent 65%
     );
 }
@@ -444,6 +450,125 @@ input:disabled {
     to { opacity: 1; transform: none; }
 }
 
+
+/* --- Paket 1B: dosis satu tingkat lebih terlihat (keputusan Dany) --- */
+
+/* Aurora shell: menyentuh bawah navbar, memudar sebelum tabel.
+   Dipasang DashboardLayout di atas area konten, di belakang isi. */
+.velora-shell-aurora {
+    pointer-events: none;
+    background:
+        radial-gradient(640px 340px at 78% -60px, rgb(var(--velora-brand-via) / 0.26), transparent 70%),
+        radial-gradient(560px 320px at 102% -20px, rgb(var(--velora-brand-to) / 0.20), transparent 70%),
+        radial-gradient(420px 260px at 8% -80px, rgb(var(--velora-brand-from) / 0.14), transparent 70%),
+        linear-gradient(to right, rgba(24, 24, 27, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 24, 27, 0.04) 1px, transparent 1px);
+    background-size: auto, auto, auto, 34px 34px, 34px 34px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 100%);
+}
+
+.dark .velora-shell-aurora {
+    background:
+        radial-gradient(640px 340px at 78% -60px, rgb(var(--velora-brand-via) / 0.20), transparent 70%),
+        radial-gradient(560px 320px at 102% -20px, rgb(var(--velora-brand-to) / 0.15), transparent 70%),
+        radial-gradient(420px 260px at 8% -80px, rgb(var(--velora-brand-from) / 0.16), transparent 70%),
+        linear-gradient(to right, rgba(250, 250, 250, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(250, 250, 250, 0.045) 1px, transparent 1px);
+    background-size: auto, auto, auto, 34px 34px, 34px 34px;
+}
+
+/* Permukaan kaca halus sidebar dan navbar: tint brand tipis di atas
+   permukaan netral, blur hanya navbar (sidebar tidak melayang). */
+.velora-glass {
+    background:
+        linear-gradient(180deg, rgb(var(--velora-brand-via) / 0.07), rgb(var(--velora-brand-to) / 0.04) 240px, transparent 420px),
+        rgba(250, 250, 250, 0.92);
+}
+
+.dark .velora-glass {
+    background:
+        linear-gradient(180deg, rgb(var(--velora-brand-via) / 0.10), rgb(var(--velora-brand-to) / 0.05) 240px, transparent 420px),
+        rgba(9, 9, 11, 0.92);
+}
+
+.velora-glass-bar {
+    background:
+        linear-gradient(90deg, rgb(var(--velora-brand-via) / 0.10), rgb(var(--velora-brand-to) / 0.07)),
+        rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(12px) saturate(1.4);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+
+.dark .velora-glass-bar {
+    background:
+        linear-gradient(90deg, rgb(var(--velora-brand-via) / 0.14), rgb(var(--velora-brand-to) / 0.08)),
+        rgba(9, 9, 11, 0.82);
+}
+
+/* Pill aktif lembut: gradien level-50/alpha rendah, teks tetap
+   slate-900 di terang dan slate-50 di gelap (terhitung AA jauh). */
+.velora-active-pill {
+    background: linear-gradient(90deg, rgb(var(--velora-brand-from) / 0.14), rgb(var(--velora-brand-to) / 0.12));
+    box-shadow: inset 0 0 0 1px rgb(var(--velora-brand-via) / 0.28), 0 4px 14px -6px rgb(var(--velora-brand-from) / 0.35);
+}
+
+.dark .velora-active-pill {
+    background: linear-gradient(90deg, rgb(var(--velora-brand-from) / 0.28), rgb(var(--velora-brand-to) / 0.16));
+    box-shadow: inset 0 0 0 1px rgb(var(--velora-brand-via) / 0.38), 0 4px 14px -6px rgb(var(--velora-brand-from) / 0.55);
+}
+
+/* Panel header halaman ringkas: aurora di dalam panel, garis beam
+   gradien di tepi atas, tanpa menambah tinggi berarti. */
+.velora-header-panel {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgb(var(--velora-brand-via) / 0.22);
+    background:
+        radial-gradient(480px 200px at 88% -60px, rgb(var(--velora-brand-via) / 0.20), transparent 70%),
+        radial-gradient(400px 180px at 104% -30px, rgb(var(--velora-brand-to) / 0.16), transparent 70%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78));
+    box-shadow: 0 10px 30px -18px rgb(var(--velora-brand-from) / 0.35), 0 1px 3px rgba(9, 9, 11, 0.06);
+}
+
+.velora-header-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgb(var(--velora-brand-from)), rgb(var(--velora-brand-via)), rgb(var(--velora-brand-to)));
+}
+
+.dark .velora-header-panel {
+    border-color: rgb(var(--velora-brand-via) / 0.30);
+    background:
+        radial-gradient(480px 200px at 88% -60px, rgb(var(--velora-brand-via) / 0.22), transparent 70%),
+        radial-gradient(400px 180px at 104% -30px, rgb(var(--velora-brand-to) / 0.14), transparent 70%),
+        linear-gradient(180deg, rgba(24, 24, 27, 0.94), rgba(24, 24, 27, 0.82));
+    box-shadow: 0 10px 30px -18px rgb(var(--velora-brand-from) / 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* Chip ikon gradien: stop cukup gelap agar ikon putih lolos 3:1. */
+.velora-icon-chip {
+    background: linear-gradient(135deg, #4f46e5, #0e7490);
+    color: #ffffff;
+    box-shadow: 0 6px 16px -6px rgb(var(--velora-brand-from) / 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.dark .velora-icon-chip {
+    background: linear-gradient(135deg, #6366f1, #0891b2);
+}
+
+/* Permukaan berlapis kartu/modal/palet: bayangan bertint brand dan
+   garis atas gradien sangat tipis lewat bayangan inset. */
+.velora-layered {
+    box-shadow: inset 0 1px 0 rgb(var(--velora-brand-via) / 0.18), 0 16px 40px -24px rgb(var(--velora-brand-from) / 0.35), 0 1px 3px rgba(9, 9, 11, 0.06);
+}
+
+.dark .velora-layered {
+    box-shadow: inset 0 1px 0 rgb(var(--velora-brand-via) / 0.25), 0 16px 40px -24px rgb(var(--velora-brand-from) / 0.6), 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
 /* Hormati preferensi gerak pengguna: animasi dekoratif dan transisi
    dekoratif spotlight/card-hover mati; transisi warna yang membantu
    pemahaman tetap hidup (bukan pembunuh global). */
@@ -464,6 +589,16 @@ input:disabled {
     .velora-card-hover,
     .velora-spotlight::before {
         transition: none;
+    }
+
+    .velora-card-hover:hover {
+        transform: none;
+    }
+
+    .animate-slide-up,
+    .animate-pulse-subtle,
+    .animate-bounce-subtle {
+        animation: none !important;
     }
 
     *,
@@ -499,4 +634,54 @@ summary[class]:focus-visible,
 
 @keyframes velora-marquee-slide {
     to { transform: translateX(-50%); }
+}
+
+/* Cetak bersih (review Paket 1B): aurora shell, gradien panel
+   header, dan bayangan dekoratif mati saat cetak, misalnya Cetak
+   Daftar Sparepart dari DashboardLayout. Judul dan isi panel tetap
+   terbaca di kertas, termasuk bila dicetak dari mode gelap. Teks
+   gradien menjadi warna solid agar angka tidak hilang saat latar
+   tidak ikut tercetak. */
+@media print {
+    .velora-shell-aurora,
+    .velora-aurora,
+    .velora-aurora-header {
+        display: none !important;
+    }
+
+    .velora-header-panel,
+    .dark .velora-header-panel {
+        background: #ffffff;
+        border-color: #e4e4e7;
+        box-shadow: none;
+    }
+
+    .velora-header-panel::before {
+        display: none;
+    }
+
+    .velora-header-panel h1 {
+        color: #18181b;
+    }
+
+    .velora-header-panel p {
+        color: #52525b;
+    }
+
+    .velora-layered,
+    .dark .velora-layered,
+    .velora-active-pill,
+    .dark .velora-active-pill,
+    .velora-icon-chip {
+        box-shadow: none;
+    }
+
+    .velora-gradient-text,
+    .dark .velora-gradient-text,
+    .velora-gradient-text-on-dark {
+        background: none;
+        -webkit-background-clip: initial;
+        background-clip: initial;
+        color: #18181b;
+    }
 }

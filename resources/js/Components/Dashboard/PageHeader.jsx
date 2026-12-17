@@ -1,25 +1,27 @@
 import { Link } from "@inertiajs/react";
 import { IconArrowRight } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
+import { handleSpotlightMove } from "@/Utils/veloraSpotlight";
 
-// Header halaman modul: judul dan satu kalimat konteks di kiri,
-// aksi halaman di kanan, tanpa kotak kartu besar.
+// Header halaman modul (Paket 1B): panel ringkas beraurora dengan
+// garis beam gradien di tepi atas, judul solid dan satu kalimat
+// konteks di kiri, aksi halaman di kanan. Padding rapat agar tinggi
+// panel tidak membengkak dibanding header tanpa kotak sebelumnya.
 export function PageHeader({ title, description, children }) {
     return (
-        <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-                <span aria-hidden="true" className="velora-accent-bar mb-2 block h-0.5 w-10 rounded-full" />
+        <div className="velora-header-panel flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 sm:px-5">
+            <div className="relative min-w-0">
                 <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                     {title}
                 </h1>
                 {description && (
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
                         {description}
                     </p>
                 )}
             </div>
             {children && (
-                <div className="flex flex-wrap items-center gap-2">{children}</div>
+                <div className="relative flex flex-wrap items-center gap-2">{children}</div>
             )}
         </div>
     );
@@ -37,6 +39,16 @@ const tones = {
     slate: "bg-slate-400 dark:bg-slate-500",
 };
 
+// Chip ikon gradien per tone; stop cukup gelap untuk ikon putih.
+const chipTones = {
+    warning: "from-warning-600 to-warning-500",
+    primary: "from-primary-600 to-accent-700 dark:from-primary-500 dark:to-accent-600",
+    accent: "from-accent-700 to-primary-600 dark:from-accent-600 dark:to-primary-500",
+    success: "from-success-700 to-accent-700 dark:from-success-600 dark:to-accent-600",
+    danger: "from-danger-600 to-warning-600 dark:from-danger-500 dark:to-warning-500",
+    slate: "from-slate-600 to-slate-500 dark:from-slate-500 dark:to-slate-600",
+};
+
 export function StatTile({
     title,
     value,
@@ -47,6 +59,7 @@ export function StatTile({
     href,
     onClick,
     active = false,
+    icon: Icon,
 }) {
     const count = Number(value) || 0;
     const display =
@@ -55,13 +68,17 @@ export function StatTile({
     const content = (
         <>
             <span className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400">
-                    {count > 0 && (
-                        <span
-                            aria-hidden="true"
-                            className={`h-2 w-2 flex-none rounded-full ${tones[tone] || tones.slate}`}
-                        />
-                    )}
+                <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <span
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count > 0 ? "" : "opacity-45 saturate-50"}`}
+                    >
+                        {Icon ? (
+                            <Icon size={17} strokeWidth={1.8} />
+                        ) : (
+                            <span className={`h-2 w-2 rounded-full bg-white ${count > 0 ? "" : "opacity-70"}`} />
+                        )}
+                    </span>
                     <span className="truncate">{title}</span>
                 </span>
                 {interactive && (
@@ -75,30 +92,31 @@ export function StatTile({
             <span
                 className={`mt-2 block truncate text-2xl font-semibold tracking-tight tabular-nums ${
                     count > 0
-                        ? "text-slate-900 dark:text-slate-50"
+                        ? "velora-gradient-text"
                         : "text-slate-500 dark:text-slate-400"
                 }`}
             >
                 {display}
             </span>
             {subtitle && (
-                <span className="mt-1 block truncate text-xs text-slate-500 dark:text-slate-400">
+                <span className="mt-1 block truncate text-xs text-slate-600 dark:text-slate-300">
                     {subtitle}
                     {detail ? ` · ${detail}` : ""}
                 </span>
             )}
         </>
     );
-    const className = `block w-full rounded-xl border bg-white p-4 text-left shadow-sm dark:bg-slate-900 ${
+    const className = `velora-layered block w-full rounded-xl border bg-white p-4 text-left dark:bg-slate-900 ${
         active
-            ? "border-slate-900 ring-1 ring-slate-900 dark:border-slate-50 dark:ring-slate-50"
+            ? "velora-active-pill border-primary-300 ring-1 ring-primary-500/40 dark:border-primary-700"
             : "border-slate-200 dark:border-slate-800"
     }`;
     if (href) {
         return (
             <Link
                 href={href}
-                className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/25`}
+                onPointerMove={handleSpotlightMove}
+                className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/40`}
                 aria-label={`${title}: ${display}${subtitle ? `. ${subtitle}` : ""}`}
             >
                 {content}
@@ -110,8 +128,9 @@ export function StatTile({
             <button
                 type="button"
                 onClick={onClick}
+                onPointerMove={handleSpotlightMove}
                 aria-pressed={active}
-                className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/25`}
+                className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/40`}
             >
                 {content}
             </button>

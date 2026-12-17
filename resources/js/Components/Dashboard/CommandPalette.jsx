@@ -158,7 +158,7 @@ export default function CommandPalette({ open, onClose }) {
 
     return (
         <Modal show={open} onClose={onClose} maxWidth="2xl" scrollable={false}>
-            <div className="group flex items-center gap-3 border-b border-slate-200 px-4 transition-colors duration-150 focus-within:border-primary-300 dark:border-slate-800 dark:focus-within:border-primary-800">
+            <div className="group flex items-center gap-3 border-b border-primary-100 bg-gradient-to-r from-primary-50/80 to-accent-50/60 px-4 transition-colors duration-200 focus-within:border-primary-300 dark:border-slate-800 dark:from-primary-950/50 dark:to-accent-950/30 dark:focus-within:border-primary-700">
                 <IconSearch size={20} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-slate-500 transition-colors duration-150 group-focus-within:text-primary-600 dark:text-slate-400 dark:group-focus-within:text-primary-400" />
                 <input
                     ref={inputRef}
@@ -229,8 +229,8 @@ export default function CommandPalette({ open, onClose }) {
                                         onClick={() => go(item)}
                                         className={`relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-150 ${
                                             active
-                                                ? "bg-slate-100 dark:bg-slate-800"
-                                                : "bg-transparent"
+                                                ? "velora-active-pill"
+                                                : "bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50"
                                         }`}
                                     >
                                         {active && (

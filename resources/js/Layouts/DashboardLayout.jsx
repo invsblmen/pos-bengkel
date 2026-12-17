@@ -70,8 +70,9 @@ export default function DashboardLayout({ children }) {
                         open={paletteOpen}
                         onClose={() => setPaletteOpen(false)}
                     />
-                    <main className="flex-1 overflow-y-auto">
-                        <div className="w-full py-6 px-4 md:px-6 lg:px-8 pb-20 md:pb-6">
+                    <main className="relative isolate flex-1 overflow-y-auto">
+                        <div aria-hidden="true" className="velora-shell-aurora absolute inset-x-0 top-0 -z-10 h-[430px]" />
+                        <div className="relative w-full py-6 px-4 md:px-6 lg:px-8 pb-20 md:pb-6">
                             <Toaster
                                 position="top-right"
                                 toastOptions={{
