@@ -268,7 +268,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
         }
         if (newStatus === 'completed') {
             const ok = await confirmAction(
-                `Selesaikan order service ${order.order_number}? Stok part dan garansi akan dicatat dari penyelesaian ini.`,
+                `Selesaikan order service ${order.order_number}? Garansi akan dicatat dari penyelesaian ini.`,
                 { title: 'Selesaikan Order Service', confirmText: 'Ya, Selesaikan' }
             );
             if (!ok) return;

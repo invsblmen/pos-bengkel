@@ -8,6 +8,8 @@ import {
     TarifSnapshotList,
 } from "@/Components/Dashboard/MechanicReportBreakdown";
 import { formatCurrency } from "@/Utils/format";
+import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
+import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 export default function MechanicPayroll({ mechanics = [], filters = {}, summary = {} }) {
 
@@ -41,24 +43,18 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
         <>
             <Head title="Laporan Gaji Mekanik" />
 
-            <div className="space-y-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Laporan Gaji Mekanik</h1>
-                        <p className="mt-1 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
-                            {summary.definisi}
-                        </p>
-                    </div>
+            <div className="space-y-4">
+                <PageHeader title="Laporan Gaji Mekanik" description={summary.definisi}>
                     <button
                         onClick={handleExport}
-                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
-                        <IconDownload size={18} />
+                        <IconDownload size={18} aria-hidden="true" />
                         Ekspor CSV
                     </button>
-                </div>
+                </PageHeader>
 
-                <Card>
+                <Card className="velora-layered">
                     <CardBody>
                         <form onSubmit={handleFilterSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
@@ -92,51 +88,53 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                     </CardBody>
                 </Card>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Mekanik Berorder</p><p className="text-2xl font-bold">{summary.total_mechanics}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Upah Menit Standar</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_base_salary)}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Insentif</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_incentive)}</p></CardBody></Card>
-                    <Card><CardBody><p className="text-sm text-slate-500 dark:text-slate-400">Total Upah + Insentif</p><p className="text-2xl font-bold tabular-nums">{formatCurrency(summary.total_take_home_pay)}</p></CardBody></Card>
-                </div>
+                <StatStrip
+                    items={[
+                        { title: "Mekanik Berorder", value: summary.total_mechanics, tone: "slate" },
+                        { title: "Total Upah Menit Standar", value: summary.total_base_salary, tone: "primary", format: "currency" },
+                        { title: "Total Insentif", value: summary.total_incentive, tone: "success", format: "currency" },
+                        { title: "Total Upah + Insentif", value: summary.total_take_home_pay, tone: "accent", format: "currency" },
+                    ]}
+                />
 
-                <Card>
+                <Card className="velora-layered">
                     <CardHeader>
                         <CardTitle>Berapa upah menit standar dan insentif tiap mekanik?</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                                <thead className={tableHeadRowClass}>
                                     <tr>
-                                        <th scope="col" className="text-left py-3 px-4">Nama</th>
-                                        <th scope="col" className="text-left py-3 px-4">No. Pegawai</th>
-                                        <th scope="col" className="text-center py-3 px-4">Order</th>
-                                        <th scope="col" className="text-center py-3 px-4">Menit Standar</th>
-                                        <th scope="col" className="text-right py-3 px-4">Tarif/Jam (Snapshot)</th>
-                                        <th scope="col" className="text-right py-3 px-4">Upah Menit Standar</th>
-                                        <th scope="col" className="text-right py-3 px-4">Insentif</th>
-                                        <th scope="col" className="text-right py-3 px-4">Total Upah + Insentif</th>
-                                        <th scope="col" className="text-center py-3 px-4">Rincian</th>
+                                        <th scope="col" className={tableHeadClass()}>Nama</th>
+                                        <th scope="col" className={tableHeadClass()}>No. Pegawai</th>
+                                        <th scope="col" className={tableHeadClass("center")}>Order</th>
+                                        <th scope="col" className={tableHeadClass("center")}>Menit Standar</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Tarif/Jam (Snapshot)</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Upah Menit Standar</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Insentif</th>
+                                        <th scope="col" className={tableHeadClass("right")}>Total Upah + Insentif</th>
+                                        <th scope="col" className={tableHeadClass("center")}>Rincian</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                                <tbody className={tableBodyClass}>
                                     {mechanics.length > 0 ? mechanics.map((mechanic) => (
                                         <React.Fragment key={mechanic.id}>
-                                            <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                                <td className="py-3 px-4 font-medium">
+                                            <tr className={tableRowClass}>
+                                                <td className={`${tableCellClass()} font-medium`}>
                                                     {mechanic.name}
                                                     <EstimasiLamaBadge mechanic={mechanic} />
                                                 </td>
-                                                <td className="py-3 px-4">{mechanic.employee_number || "-"}</td>
-                                                <td className="py-3 px-4 text-center">{mechanic.total_orders}</td>
-                                                <td className="py-3 px-4 text-center">{mechanic.estimated_work_minutes}</td>
-                                                <td className="py-3 px-4 text-right">
+                                                <td className={tableCellClass()}>{mechanic.employee_number || "-"}</td>
+                                                <td className={tableCellClass("center")}>{mechanic.total_orders}</td>
+                                                <td className={tableCellClass("center")}>{mechanic.estimated_work_minutes}</td>
+                                                <td className={tableNumericCellClass}>
                                                     <TarifSnapshotList rateSnapshots={mechanic.rate_snapshots} />
                                                 </td>
-                                                <td className="py-3 px-4 text-right">{formatCurrency(mechanic.base_salary)}</td>
-                                                <td className="py-3 px-4 text-right text-success-700 dark:text-success-300 font-semibold">{formatCurrency(mechanic.incentive_amount)}</td>
-                                                <td className="py-3 px-4 text-right font-bold">{formatCurrency(mechanic.take_home_pay)}</td>
-                                                <td className="py-3 px-4 text-center">
+                                                <td className={tableNumericCellClass}>{formatCurrency(mechanic.base_salary)}</td>
+                                                <td className={`${tableNumericCellClass} text-success-700 dark:text-success-300 font-semibold`}>{formatCurrency(mechanic.incentive_amount)}</td>
+                                                <td className={`${tableNumericCellClass} font-bold`}>{formatCurrency(mechanic.take_home_pay)}</td>
+                                                <td className={tableCellClass("center")}>
                                                     <button
                                                         type="button"
                                                         aria-expanded={expandedId === mechanic.id}
