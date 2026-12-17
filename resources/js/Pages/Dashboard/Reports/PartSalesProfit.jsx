@@ -107,7 +107,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
 
             <PageHeader
                 title="Laba Sparepart"
-                description="Laba adalah pendapatan part penjualan langsung yang sudah diserahkan dan part order servis yang siap diambil, dikurangi modal FIFO neto retur. Belum lunas tetap diakui sebagai pendapatan; uang muka bukan laba."
+                description="Pendapatan part diserahkan/siap diambil dikurangi modal FIFO neto retur; uang muka bukan laba."
             >
                 <button
                     onClick={handleExport}

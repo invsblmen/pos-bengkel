@@ -55,7 +55,7 @@ export default function ServiceRevenueReport({
             <div className="space-y-4">
                 <PageHeader
                     title="Laporan Pendapatan Servis"
-                    description="Pendapatan servis dihitung saat order siap diambil, bukan saat uang diterima atau motor diambil. Uang muka dan tertunggak dicatat terpisah dan tidak mengubah pendapatan. Komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal dan bukan laba FIFO."
+                    description="Pendapatan saat order siap diambil; uang muka dan tertunggak terpisah."
                 >
                     <button
                         onClick={handleExport}
