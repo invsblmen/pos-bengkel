@@ -635,3 +635,53 @@ summary[class]:focus-visible,
 @keyframes velora-marquee-slide {
     to { transform: translateX(-50%); }
 }
+
+/* Cetak bersih (review Paket 1B): aurora shell, gradien panel
+   header, dan bayangan dekoratif mati saat cetak, misalnya Cetak
+   Daftar Sparepart dari DashboardLayout. Judul dan isi panel tetap
+   terbaca di kertas, termasuk bila dicetak dari mode gelap. Teks
+   gradien menjadi warna solid agar angka tidak hilang saat latar
+   tidak ikut tercetak. */
+@media print {
+    .velora-shell-aurora,
+    .velora-aurora,
+    .velora-aurora-header {
+        display: none !important;
+    }
+
+    .velora-header-panel,
+    .dark .velora-header-panel {
+        background: #ffffff;
+        border-color: #e4e4e7;
+        box-shadow: none;
+    }
+
+    .velora-header-panel::before {
+        display: none;
+    }
+
+    .velora-header-panel h1 {
+        color: #18181b;
+    }
+
+    .velora-header-panel p {
+        color: #52525b;
+    }
+
+    .velora-layered,
+    .dark .velora-layered,
+    .velora-active-pill,
+    .dark .velora-active-pill,
+    .velora-icon-chip {
+        box-shadow: none;
+    }
+
+    .velora-gradient-text,
+    .dark .velora-gradient-text,
+    .velora-gradient-text-on-dark {
+        background: none;
+        -webkit-background-clip: initial;
+        background-clip: initial;
+        color: #18181b;
+    }
+}

@@ -52,9 +52,7 @@ function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
                 className={`mt-2 block text-2xl font-semibold tracking-tight tabular-nums ${
                     count > 0
                         ? "velora-gradient-text"
-                        : count > 0
-                          ? "text-slate-900 dark:text-slate-50"
-                          : "text-slate-500 dark:text-slate-400"
+                        : "text-slate-500 dark:text-slate-400"
                 }`}
             >
                 {formatNumber(count)}

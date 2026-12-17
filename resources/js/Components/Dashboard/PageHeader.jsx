@@ -93,9 +93,7 @@ export function StatTile({
                 className={`mt-2 block truncate text-2xl font-semibold tracking-tight tabular-nums ${
                     count > 0
                         ? "velora-gradient-text"
-                        : count > 0
-                          ? "text-slate-900 dark:text-slate-50"
-                          : "text-slate-500 dark:text-slate-400"
+                        : "text-slate-500 dark:text-slate-400"
                 }`}
             >
                 {display}
