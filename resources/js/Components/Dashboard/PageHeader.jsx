@@ -8,6 +8,7 @@ export function PageHeader({ title, description, children }) {
     return (
         <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
+                <span aria-hidden="true" className="velora-accent-bar mb-2 block h-0.5 w-10 rounded-full" />
                 <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                     {title}
                 </h1>
@@ -75,7 +76,7 @@ export function StatTile({
                 className={`mt-2 block truncate text-2xl font-semibold tracking-tight tabular-nums ${
                     count > 0
                         ? "text-slate-900 dark:text-slate-50"
-                        : "text-slate-400 dark:text-slate-500"
+                        : "text-slate-500 dark:text-slate-400"
                 }`}
             >
                 {display}
@@ -90,14 +91,14 @@ export function StatTile({
     );
     const className = `block w-full rounded-xl border bg-white p-4 text-left shadow-sm dark:bg-slate-900 ${
         active
-            ? "border-slate-900 dark:border-slate-50"
+            ? "border-slate-900 ring-1 ring-slate-900 dark:border-slate-50 dark:ring-slate-50"
             : "border-slate-200 dark:border-slate-800"
     }`;
     if (href) {
         return (
             <Link
                 href={href}
-                className={`${className} transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:border-slate-700`}
+                className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/25`}
                 aria-label={`${title}: ${display}${subtitle ? `. ${subtitle}` : ""}`}
             >
                 {content}
@@ -110,7 +111,7 @@ export function StatTile({
                 type="button"
                 onClick={onClick}
                 aria-pressed={active}
-                className={`${className} transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:border-slate-700`}
+                className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/25`}
             >
                 {content}
             </button>
@@ -162,7 +163,7 @@ export function SummaryRow({ label, hint, value, format = "currency", href, stro
             <span
                 className={`flex flex-none items-center gap-1 tabular-nums ${
                     count === 0
-                        ? "text-sm font-medium text-slate-400 dark:text-slate-500"
+                        ? "text-sm font-medium text-slate-500 dark:text-slate-400"
                         : strong
                           ? "text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50"
                           : "text-sm font-medium text-slate-900 dark:text-slate-50"
@@ -180,7 +181,7 @@ export function SummaryRow({ label, hint, value, format = "currency", href, stro
     return (
         <Link
             href={href}
-            className={`${className} rounded-lg transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60`}
+            className={`${className} rounded-lg transition-colors duration-150 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60`}
         >
             {content}
         </Link>

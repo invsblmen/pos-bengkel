@@ -196,7 +196,7 @@ export default function Calendar({
                                         aria-label={`${toDisplayDateLong(day.date)}${state ? `, bengkel ${state.toLowerCase()}` : ""}, ${appointments.length} booking`}
                                         className={`min-h-16 rounded-lg border p-1.5 text-left align-top transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 sm:min-h-20 lg:min-h-24 ${
                                             isSelected
-                                                ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900 dark:border-slate-50 dark:bg-slate-800/70 dark:ring-slate-50"
+                                                ? "border-primary-500 bg-primary-50 ring-1 ring-primary-500 dark:border-primary-400 dark:bg-primary-950/40 dark:ring-primary-400"
                                                 : "border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:hover:border-slate-700 dark:hover:bg-slate-800/50"
                                         } ${state ? "bg-slate-50 dark:bg-slate-800/40" : ""} ${inMonth ? "" : "opacity-45"}`}
                                     >
@@ -211,7 +211,7 @@ export default function Calendar({
                                                 {day.day_num ?? Number(day.date.slice(8, 10))}
                                             </span>
                                             {state && (
-                                                <span className="hidden text-xs font-medium text-slate-400 dark:text-slate-500 sm:inline">
+                                                <span className="hidden text-xs font-medium text-slate-500 dark:text-slate-400 sm:inline">
                                                     {state}
                                                 </span>
                                             )}

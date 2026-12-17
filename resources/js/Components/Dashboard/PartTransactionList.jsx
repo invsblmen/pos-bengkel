@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/react';
 import { Menu, Transition } from '@headlessui/react';
 import { IconDatabaseOff, IconDotsVertical, IconLayoutGrid, IconList, IconSearch } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 
 export function useStoredView(key) {
     const [viewMode, setViewModeState] = useState(() => {
@@ -83,12 +84,12 @@ export function ViewToggle({ viewMode, setViewMode }) {
 }
 
 const toneClasses = {
-    warning: 'border-warning-200 bg-warning-100 text-warning-700 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300',
-    primary: 'border-primary-200 bg-primary-100 text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
-    accent: 'border-accent-200 bg-accent-100 text-accent-700 dark:border-accent-800 dark:bg-accent-950/40 dark:text-accent-300',
-    success: 'border-success-200 bg-success-100 text-success-700 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
-    danger: 'border-danger-200 bg-danger-100 text-danger-700 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300',
-    slate: 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
+    warning: 'border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-300',
+    primary: 'border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
+    accent: 'border-accent-200 bg-accent-50 text-accent-700 dark:border-accent-800 dark:bg-accent-950/40 dark:text-accent-300',
+    success: 'border-success-200 bg-success-50 text-success-700 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300',
+    danger: 'border-danger-200 bg-danger-50 text-danger-700 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300',
+    slate: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
 };
 
 export function QueueCards({ items, activeKey, onSelect }) {
@@ -102,7 +103,7 @@ export function QueueCards({ items, activeKey, onSelect }) {
                         type="button"
                         onClick={() => onSelect(item)}
                         aria-pressed={activeKey === item.key}
-                        className={`min-h-10 rounded-xl border bg-white p-4 text-left shadow-sm transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:hover:border-slate-700 ${activeKey === item.key ? 'border-slate-900 ring-1 ring-slate-900 dark:border-slate-50 dark:ring-slate-50' : 'border-slate-200 dark:border-slate-800'}`}
+                        className={`velora-card-hover velora-spotlight min-h-10 rounded-xl border bg-white p-4 text-left shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 ${activeKey === item.key ? 'border-slate-900 ring-1 ring-slate-900 dark:border-slate-50 dark:ring-slate-50' : 'border-slate-200 dark:border-slate-800'}`}
                     >
                         <span className="flex items-center justify-between gap-3">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{item.label}</span>
@@ -205,9 +206,9 @@ export function SearchField({ id, label, value, onChange, placeholder, searching
     return (
         <div>
             <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{label}</label>
-            <div className="relative">
-                <IconSearch size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-                <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+            <div className="group relative">
+                <IconSearch size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 transition-colors duration-150 group-focus-within:text-primary-600 dark:text-slate-400 dark:group-focus-within:text-primary-400" />
+                <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 shadow-sm transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400" />
             </div>
             {searching && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">Mencari...</p>}
         </div>
@@ -227,15 +228,20 @@ export function FilterSelect({ id, label, value, onChange, children }) {
 
 export function EmptyList({ filtered, title, filteredText, emptyText, onReset, createHref, createLabel }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <IconDatabaseOff size={36} aria-hidden="true" className="mx-auto mb-3 text-slate-400" />
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">{filtered ? 'Tidak ada yang cocok' : title}</h3>
-            <p className="mx-auto mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">{filtered ? filteredText : emptyText}</p>
-            {filtered ? (
-                <button type="button" onClick={onReset} className="mt-5 inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang Saringan</button>
-            ) : createHref ? (
-                <Link href={createHref} className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900">{createLabel}</Link>
-            ) : null}
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <EmptyState
+                icon={IconDatabaseOff}
+                title={filtered ? 'Tidak ada yang cocok' : title}
+                description={filtered ? filteredText : emptyText}
+                className="py-12"
+                action={
+                    filtered ? (
+                        <button type="button" onClick={onReset} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang Saringan</button>
+                    ) : createHref ? (
+                        <Link href={createHref} className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">{createLabel}</Link>
+                    ) : null
+                }
+            />
         </div>
     );
 }

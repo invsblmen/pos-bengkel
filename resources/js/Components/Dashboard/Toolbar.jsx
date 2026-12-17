@@ -26,8 +26,8 @@ export function useDebouncedSearch(value, appliedValue, onSearch, delay = 400) {
 export function SearchInput({ id, value, onChange, onEnter, placeholder, ariaLabel, hint, className = '' }) {
     return (
         <div className={className}>
-            <div className="relative">
-                <IconSearch size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+            <div className="group relative">
+                <IconSearch size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 transition-colors duration-150 group-focus-within:text-primary-600 dark:text-slate-400 dark:group-focus-within:text-primary-400" />
                 <input
                     id={id}
                     type="search"
@@ -42,7 +42,7 @@ export function SearchInput({ id, value, onChange, onEnter, placeholder, ariaLab
                     placeholder={placeholder}
                     aria-label={ariaLabel || placeholder}
                     aria-describedby={hint ? `${id}-hint` : undefined}
-                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 shadow-sm transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                 />
             </div>
             {hint && (
@@ -60,7 +60,7 @@ export function PerPageSelect({ value, options, onChange, ariaLabel = 'Jumlah da
             value={value}
             onChange={(e) => onChange(parseInt(e.target.value, 10))}
             aria-label={ariaLabel}
-            className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+            className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 shadow-sm transition-[border-color,box-shadow] duration-150 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
         >
             {options.map((option) => (
                 <option key={option} value={option}>

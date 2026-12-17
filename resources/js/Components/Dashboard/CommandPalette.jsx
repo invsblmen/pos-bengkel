@@ -158,8 +158,8 @@ export default function CommandPalette({ open, onClose }) {
 
     return (
         <Modal show={open} onClose={onClose} maxWidth="2xl" scrollable={false}>
-            <div className="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-slate-800">
-                <IconSearch size={20} strokeWidth={1.5} className="shrink-0 text-slate-400" />
+            <div className="group flex items-center gap-3 border-b border-slate-200 px-4 transition-colors duration-150 focus-within:border-primary-300 dark:border-slate-800 dark:focus-within:border-primary-800">
+                <IconSearch size={20} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-slate-500 transition-colors duration-150 group-focus-within:text-primary-600 dark:text-slate-400 dark:group-focus-within:text-primary-400" />
                 <input
                     ref={inputRef}
                     type="text"
@@ -174,12 +174,12 @@ export default function CommandPalette({ open, onClose }) {
                     aria-activedescendant={
                         flatItems[activeIndex] ? `command-palette-item-${activeIndex}` : undefined
                     }
-                    className="h-14 w-full border-0 bg-transparent text-base text-slate-900 shadow-none outline-none ring-0 placeholder:text-slate-400 focus:border-0 focus:outline-none focus:ring-0 dark:text-slate-50"
+                    className="h-14 w-full border-0 bg-transparent text-base text-slate-900 shadow-none outline-none ring-0 placeholder:text-slate-500 focus:border-0 focus:outline-none focus:ring-0 dark:text-slate-50 dark:placeholder:text-slate-400"
                 />
                 {loading ? (
                     <IconLoader2 size={18} className="shrink-0 animate-spin text-slate-400" />
                 ) : (
-                    <kbd className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                    <kbd className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         Esc
                     </kbd>
                 )}
@@ -211,7 +211,7 @@ export default function CommandPalette({ open, onClose }) {
                     const GroupIcon = GROUP_ICONS[group.key] || IconSearch;
                     return (
                         <div key={group.key} className="py-1">
-                            <p className="px-3 pb-1 pt-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+                            <p className="px-3 pb-1 pt-2 text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400">
                                 {group.label}
                             </p>
                             {group.items.map((item) => {
@@ -227,16 +227,23 @@ export default function CommandPalette({ open, onClose }) {
                                         aria-selected={active}
                                         onMouseEnter={() => setActiveIndex(index)}
                                         onClick={() => go(item)}
-                                        className={`flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
+                                        className={`relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-150 ${
                                             active
                                                 ? "bg-slate-100 dark:bg-slate-800"
                                                 : "bg-transparent"
                                         }`}
                                     >
+                                        {active && (
+                                            <span
+                                                aria-hidden="true"
+                                                className="velora-accent-bar absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full"
+                                            />
+                                        )}
                                         <GroupIcon
                                             size={18}
                                             strokeWidth={1.5}
-                                            className="shrink-0 text-slate-400"
+                                            aria-hidden="true"
+                                            className={`shrink-0 ${active ? "text-primary-600 dark:text-primary-400" : "text-slate-500 dark:text-slate-400"}`}
                                         />
                                         <span className="min-w-0">
                                             <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
@@ -256,7 +263,7 @@ export default function CommandPalette({ open, onClose }) {
                 })}
             </div>
 
-            <div className="flex items-center gap-4 border-t border-slate-200 px-4 py-2.5 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
+            <div className="flex items-center gap-4 border-t border-slate-200 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 <span>Panah atas/bawah untuk memilih</span>
                 <span>Enter untuk membuka</span>
                 <span>Esc untuk menutup</span>

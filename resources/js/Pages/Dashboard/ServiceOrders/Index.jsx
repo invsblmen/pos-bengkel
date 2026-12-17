@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { SearchInput, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
 import { tableBodyClass, tableHeadClass, tableHeadRowClass } from '@/Components/Dashboard/Table';
 import {
@@ -79,23 +80,20 @@ const DRAG_TRANSITIONS = {
     cancelled: [],
 };
 
-function EmptyState({ hasFilters, canCreate, onReset }) {
+function OrderEmptyState({ hasFilters, canCreate, onReset }) {
     return (
-        <div className="py-16 text-center">
-            <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-                <IconTool size={28} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{hasFilters ? 'Tidak ada order yang cocok' : 'Belum ada order service'}</h3>
-            <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
-                {hasFilters
-                    ? 'Tidak ada order service yang sesuai dengan pencarian atau filter ini. Coba longgarkan filter.'
-                    : 'Order service yang masuk akan tampil di antrean ini.'}
-            </p>
-            {hasFilters ? (
+        <EmptyState
+            icon={IconTool}
+            title={hasFilters ? 'Tidak ada order yang cocok' : 'Belum ada order service'}
+            description={hasFilters
+                ? 'Tidak ada order service yang sesuai dengan pencarian atau filter ini. Coba longgarkan filter.'
+                : 'Order service yang masuk akan tampil di antrean ini.'}
+            className="py-16"
+            action={hasFilters ? (
                 <button
                     type="button"
                     onClick={onReset}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconX size={18} aria-hidden="true" />
                     Reset Filter
@@ -103,13 +101,13 @@ function EmptyState({ hasFilters, canCreate, onReset }) {
             ) : canCreate ? (
                 <Link
                     href={route('service-orders.create')}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                 >
                     <IconPlus size={18} aria-hidden="true" />
                     Buat Order Service Pertama
                 </Link>
             ) : null}
-        </div>
+        />
     );
 }
 
@@ -999,7 +997,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                             />
                         </>
                     ) : (
-                        <EmptyState hasFilters={activeFiltersCount > 0} canCreate={canCreate} onReset={handleReset} />
+                        <OrderEmptyState hasFilters={activeFiltersCount > 0} canCreate={canCreate} onReset={handleReset} />
                     )}
                 </div>
             </div>

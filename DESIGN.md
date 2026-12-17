@@ -199,7 +199,10 @@ campur keluarga gray/zinc baru di halaman dashboard.
 - Shell: sidebar slate-50/slate-950 dengan border slate-200/slate-800,
   navbar putih/slate-950 tembus pandang dengan blur tipis, logo mark
   netral slate-900/slate-50. Keadaan menu aktif netral slate-100/
-  slate-800 dengan penanda indigo kecil.
+  slate-800 dengan bar aksen gradien indigo ke cyan kecil di kiri
+  (sama di mode terbuka, ciut, dan dropdown); tombol favorit terlihat
+  saat hover dan focus-visible dengan target minimal 24px. Tombol
+  Cari navbar berpermukaan kaca halus dengan kbd rapi.
 - Ikon: Tabler Icons, satu keluarga ikon, jangan campur emoji/ikon lain.
 - Umpan balik: toast react-hot-toast kanan-atas radius lg mengikuti
   tema; SweetAlert2 untuk konfirmasi penting.
@@ -213,14 +216,27 @@ campur keluarga gray/zinc baru di halaman dashboard.
 
 ### Sentuhan Velora
 Utilitas CSS murni di `resources/css/app.css`, tanpa dependency
-Motion: `velora-aurora`, `velora-border-beam`,
-`velora-gradient-text`, `velora-shimmer`, `velora-notify-in`,
-`velora-rise`, `velora-card-hover`, dan `velora-spotlight`. Alasan
+Motion: `velora-aurora`, `velora-aurora-header`,
+`velora-aurora-on-dark` (panel yang selalu gelap), `velora-accent-bar`,
+`velora-border-beam`, `velora-gradient-text`,
+`velora-gradient-text-on-dark`, `velora-shimmer`, `velora-notify-in`,
+`velora-rise`, `velora-card-hover`, `velora-spotlight`, dan
+`velora-marquee` (hanya landing). Warna dekorasi membaca variabel
+brand sempit `--velora-brand-from/via/to` (indigo primary ke cyan
+accent dari token yang ada); ungu tidak dipakai di permukaan kerja
+dan intensitas mode gelap diturunkan, bukan dinaikkan. Alasan
 pemakaiannya adalah polesan momen, bukan dekorasi merata:
 
 - Aurora berdrift pelan hanya di login/GuestLayout dan area header
-  dashboard utama. Angka gradien hanya pada nilai Pendapatan Hari Ini
-  di kartu ringkasan keuangan dashboard utama.
+  dashboard utama; panel kanan Login memakai `velora-aurora-on-dark`.
+  Teks gradien satu titik per halaman kerja: angka Pendapatan Hari
+  Ini di dashboard utama dan satu titik di panel Login, dengan stop
+  yang dihitung lolos WCAG AA per mode. Judul halaman tetap solid
+  dengan bar aksen 2px indigo ke cyan di atasnya (`PageHeader`).
+  `velora-card-hover` hanya border dan bayangan tipis tanpa geser
+  posisi untuk kartu tautan dan tile padat; `velora-spotlight`
+  sangat tipis hanya tile interaktif, diam di tengah tanpa
+  pelacakan pointer, muncul saat hover dan fokus keyboard.
 - Dashboard utama adalah antrean kerja, bukan kisi kartu statistik:
   strip Perlu Tindakan padat dengan titik status hanya bila ada isi
   (nilai nol meredup), lalu Antrean Prioritas dan Appointment,
@@ -331,11 +347,15 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   part/jasa tidak pernah dimuat seluruhnya ke form. Form transaksi kasir dan wizard PKB di luar
   pola ini karena tata letaknya beda fungsi. Di layar sempit wadah
   penuh dengan padding halaman, tanpa gulir horizontal.
-- Shimmer hanya untuk skeleton/loading. Marquee, meteors, sparkles,
-  dan typewriter tidak dipakai di dashboard operasional.
+- Shimmer hanya untuk skeleton/loading. Marquee hanya landing;
+  meteors, sparkles, dan typewriter tidak dipakai di dashboard
+  operasional. Badge status satu pola latar `bg-*-50` di terang dan
+  `dark:bg-*-950/40` di gelap; keadaan kosong satu pola
+  `Dashboard/EmptyState`.
 - Semua animasi hanya hidup pada `prefers-reduced-motion:
-  no-preference` dan mati pada reduce. Aurora tidak boleh menutupi
-  atau menurunkan kontras konten.
+  no-preference` dan mati pada reduce, termasuk transisi dekoratif
+  spotlight dan card-hover. Aurora tidak boleh menutupi atau
+  menurunkan kontras konten.
 - Area bebas dekorasi: kasir/POS, tabel padat, wizard PKB SDMS,
   halaman SDMS, dan struk termal. Di area itu kecepatan dan kejelasan
   adalah desainnya.
@@ -457,7 +477,7 @@ Aturan pakai:
 | `Dashboard/PartSearchPicker` | Pencarian sparepart server terbatas 20 hasil | `label`, `selectedPart`, `onSelect`, `context` (`purchase` untuk harga beli berpermission pembelian), `placeholder`, `errors`. Satu kolom kode/nama resmi/alias pasaran/kode lokal/barcode, debounce dan pembatalan basi, keadaan belum mencari/mencari/tanpa hasil/gagal, keyboard panah dan Enter. Dipakai penjualan, pembelian, stok masuk/keluar, saringan riwayat dan laporan inventaris; katalog tidak pernah dimuat seluruhnya. |
 | `Dashboard/PartySearchPicker` | Pencarian pelanggan/supplier server terbatas 20 hasil | `label`, `routeName`, `selected`, `onSelect`, `placeholder`, `error`, `onAddNew` + `addLabel` untuk tambah cepat. Snapshot edit datang sebagai pilihan awal; master tidak dimuat seluruhnya. Debounce, pembatalan basi, keyboard panah dan Enter. |
 | `Dashboard/PartTransactionForm` | Formulir bersama buat/edit penjualan dan pembelian sparepart | `kind` (`sale`/`purchase`), `transaction`, `selectedParty`, `salesOrder`, `availableVouchers`, `cashDenominations`. Identitas ringkas, pencarian part server berkode konteks penjualan/pembelian (part nonaktif dan harga modal tidak tampil di penjualan), item terpilih, penyesuaian item/transaksi dilipat, jatuh tempo pembelian opsional, kunci idempoten stabil per formulir, pecahan kembalian supplier diteruskan apa adanya, ringkasan pembayaran lengket, tombol utama penjualan langsung serahkan menjadi Selesai dengan sisa piutang, pemesanan/draf murni sekunder, pembeli umum tanpa data hanya lunas langsung tanpa garansi, stok terlihat di baris, pembayaran basi ditandai dan bisa dikosongkan, entri cepat fokus/Enter/barcode/part cepat, pembulatan Rp100 hanya tunai, header tanpa kartu pola PageHeader, ringkasan pembayaran datar berbaris hairline tanpa kartu bersarang dan angka berulang, nol meredup, baris item grid ringkas, di bawah xl item sebelum identitas dua kolom ringkas, aside lengket berbatas tinggi dengan tombol utama dan sekunder utuh terlihat pada 1440x900. Halaman Create/Edit hanya pembungkus tipis. |
-| `Dashboard/PartTransactionList` | Daftar transaksi penjualan dan pembelian sparepart | Ekspor `QueueCards`, `ViewToggle`, `RowActions`, `CloseMenuOnViewportChange`, `StatusBadge`, `PaymentBadge`, `SearchField`, `FilterSelect`, `EmptyList`, hook `useStoredView` dan `useDirectFilters`. Tabel padat bawaan dengan pilihan kartu tersimpan lokal, kartu antrean status bisa diklik ke saringan yang sama, pencarian langsung debounce, satu aksi utama berikutnya (hitam; `primary.variant: 'outline'` untuk Detail master) dan aksi sekunder menu titik tiga; badge status/pembayaran terpotong rapi di dalam sel dengan `title` utuh. Menu titik tiga anchored portal Headless UI agar tidak terpotong overflow tabel/kartu, membuka ke atas bila ruang bawah kurang, dan tertutup saat klik luar, Escape, gulir halaman, atau ubah ukuran jendela. |
+| `Dashboard/PartTransactionList` | Daftar transaksi penjualan dan pembelian sparepart | Ekspor `QueueCards`, `ViewToggle`, `RowActions`, `CloseMenuOnViewportChange`, `StatusBadge`, `PaymentBadge`, `SearchField`, `FilterSelect`, `EmptyList`, hook `useStoredView` dan `useDirectFilters`. Tabel padat bawaan dengan pilihan kartu tersimpan lokal, kartu antrean status bisa diklik ke saringan yang sama, pencarian langsung debounce, satu aksi utama berikutnya (hitam; `primary.variant: 'outline'` untuk Detail master) dan aksi sekunder menu titik tiga; badge status/pembayaran satu pola latar `bg-*-50`/`dark:bg-*-950/40`, terpotong rapi di dalam sel dengan `title` utuh; `EmptyList` memakai `Dashboard/EmptyState`; `QueueCards` hover border/bayangan tipis dan spotlight sangat tipis. Menu titik tiga anchored portal Headless UI agar tidak terpotong overflow tabel/kartu, membuka ke atas bila ruang bawah kurang, dan tertutup saat klik luar, Escape, gulir halaman, atau ubah ukuran jendela. |
 | `Dashboard/PartForm` | Formulir bersama tambah dan edit sparepart | `mode` (`create`/`edit`), `part` untuk edit, `suppliers`, `categories`. Satu kolom terpusat `max-w-4xl`, seksi Identitas Part, Harga dan Harga SDMS, Stok dan Rak, Kesesuaian Katalog, lalu Garansi dan Deskripsi terlipat. Supplier utama dan alternatif resmi dipilih lewat pencarian server terbatas berchip, pilihan lama tampil utuh termasuk yang nonaktif, harga beli terakhir per supplier dari pembelian diterima tampil apa adanya atau dinyatakan belum pernah dibeli. Kategori chip checkbox, harga SDMS menyatu di seksi harga, penyesuaian stok edit berketerangan wajib, kaki lengket menyebut perubahan belum disimpan dan tombol simpan berlabel akibat. Halaman Create/Edit hanya pembungkus tipis. |
 | `Dashboard/ServiceForm` | Formulir bersama tambah dan edit jasa | `mode` (`create`/`edit`), `service` untuk edit, `categories`, `mechanics`. Satu kolom terpusat `max-w-4xl`, seksi Identitas Layanan (kategori wajib, kode manual SDMS atau otomatis, alias nama pasaran), Harga dan Durasi, Status dan Alat, garansi/insentif/potongan, lalu Kesesuaian Katalog dan harga khusus per tipe. Nama sama persis diperingatkan dan hanya tersimpan sesudah konfirmasi sadar; pemicu potongan dicari dari server terbatas hasil. Halaman Create/Edit hanya pembungkus tipis. |
 | `Dashboard/MechanicForm` | Formulir bersama tambah dan edit mekanik | `mode` (`create`/`edit`), `mechanic` untuk edit, `canViewManagerial`. Satu kolom terpusat `max-w-4xl`, seksi Identitas Mekanik, Tarif dan Komisi (hanya manajerial, server tidak mengirim nilainya ke non-manajerial), lalu Catatan. Kode sumber historis opsional dan unik untuk migrasi Access. Nama atau telepon sama diperingatkan dan hanya tersimpan sesudah konfirmasi sadar. Halaman Create/Edit hanya pembungkus tipis. |
@@ -469,8 +489,8 @@ Aturan pakai:
 | `Dashboard/PartSaleModals` | Modal detail penjualan sparepart | Modal ubah status (mengikuti matriks transisi server, pengingat DP pemesanan, Selesai berarti barang diserahkan boleh belum lunas, alasan pembatalan) dan pilihan cetak invoice/POS. State dan logika tetap di halaman detail penjualan; komponen ini hanya tampilan. |
 | `Dashboard/PartPurchaseModals` | Modal detail pembelian sparepart | Modal ubah status dan terima barang sebagian per item (tanggal penerimaan aktual, jumlah diterima kini per item, sisa tetap ditunggu; edit/pembatalan tertutup sesudah penerimaan sebagian) serta retur/koreksi item khusus super admin beralasan wajib. State dan logika tetap di halaman detail pembelian; komponen ini hanya tampilan. |
 | `Dashboard/ListBox` | Multi-pilih hak akses | `selected`, `data` (item `{id, name}`), `setSelected`, `label`, `errors`. Khusus pola role/permission, bukan select umum. |
-| `Dashboard/Toolbar` | Toolbar daftar: `SearchInput`, `PerPageSelect`, `ToolbarOverflow`, hook `useDebouncedSearch` | Pencarian ikon kiri otomatis ter-debounce, label jumlah "N per halaman", aksi sekunder di menu titik tiga. Parameter query tetap milik halaman dan tidak diubah komponen ini. |
-| `Dashboard/CommandPalette` | Palet pencarian global Cmd+K/Ctrl+K (Alt+S sama) | `open`, `onClose`. Hasil entitas dari endpoint `global-search` (kelompok digerbang permission modul di server, maks 5 per kelompok) plus menu dari `Utils/Menu` yang sama dengan sidebar. Debounce 300ms, permintaan basi dibatalkan, panah/Enter/Esc, keadaan kosong mengajari. Dipasang di `DashboardLayout` (pemicu tombol Cari di `Navbar`) dan di `ServiceOrderLayout` agar Cmd+K/Ctrl+K juga bekerja di formulir Order Service, dengan pola pintasan dan daftar perintah yang sama. |
+| `Dashboard/Toolbar` | Toolbar daftar: `SearchInput`, `PerPageSelect`, `ToolbarOverflow`, hook `useDebouncedSearch` | Pencarian ikon kiri otomatis ter-debounce dengan ikon yang berubah warna saat fokus, label jumlah "N per halaman", aksi sekunder di menu titik tiga. Parameter query tetap milik halaman dan tidak diubah komponen ini. |
+| `Dashboard/CommandPalette` | Palet pencarian global Cmd+K/Ctrl+K (Alt+S sama) | `open`, `onClose`. Hasil entitas dari endpoint `global-search` (kelompok digerbang permission modul di server, maks 5 per kelompok) plus menu dari `Utils/Menu` yang sama dengan sidebar. Debounce 300ms, permintaan basi dibatalkan, panah/Enter/Esc, keadaan kosong mengajari; fokus input ditandai garis bawah dan ikon primary, item aktif berbar aksen gradien kecil, label kelompok kontras AA. Dipasang di `DashboardLayout` (pemicu tombol Cari di `Navbar`) dan di `ServiceOrderLayout` agar Cmd+K/Ctrl+K juga bekerja di formulir Order Service, dengan pola pintasan dan daftar perintah yang sama. |
 | `Dashboard/Search` | Pencarian daftar | `route` atau `url`, `placeholder`, `initialValue`; submit GET dengan query `q`. |
 | `Dashboard/IconPicker` | Memilih ikon Tabler | `label`, `value`, `onChange`, `errors`. Dipakai kategori part. |
 
@@ -480,10 +500,11 @@ Aturan pakai:
 |---|---|---|
 | `Card` (root) | Kartu umum, kanonis | `children`, `className`; subkomponen `CardHeader`, `CardTitle`, `CardBody`. Paling banyak dipakai di dashboard. |
 | `Dashboard/Card` | Kartu form berheader ikon dan footer | `icon`, `title`, `footer`, `form` (bila diisi, kartu menjadi elemen form). Baru satu pemakai; jangan mencampur dua jenis Card dalam satu halaman. |
-| `Dashboard/Table` | Tabel daftar pola kanonis | Subkomponen `Table.Card`, `Table.Thead`, `Table.Tbody`, `Table.Th` (`align`, `ariaSort`, sudah `scope="col"`), `Table.Td` (`align`), `Table.Empty` (`colSpan`, `message`); konstanta kelas `tableHeadClass(align)`, `tableCellClass(align)`, `tableNumericCellClass`, `tableHeadRowClass`, `tableBodyClass`, `tableRowClass`, `tableSortButtonClass(align)` untuk tabel manual daftar utama. |
-| `Dashboard/Pagination` | Navigasi halaman daftar | `links` dari paginator Laravel; tidak tampil bila halaman tunggal. |
+| `Dashboard/Table` | Tabel daftar pola kanonis | Subkomponen `Table.Card` (radius xl), `Table.Thead`, `Table.Tbody`, `Table.Th` (`align`, `ariaSort`, sudah `scope="col"`), `Table.Td` (`align`), `Table.Empty` (`colSpan`, `message`, aksi opsional sebagai `children`, memakai `Dashboard/EmptyState`); konstanta kelas `tableHeadClass(align)`, `tableCellClass(align)`, `tableNumericCellClass`, `tableHeadRowClass`, `tableBodyClass`, `tableRowClass`, `tableSortButtonClass(align)` untuk tabel manual daftar utama. |
+| `Dashboard/Pagination` | Navigasi halaman daftar | `links` dari paginator Laravel; tidak tampil bila halaman tunggal. Pill aktif netral, fokus keyboard eksplisit ring primary. |
+| `Dashboard/EmptyState` | Keadaan kosong satu pola daftar dan kartu | `icon`, `title`, `description`, `action` (satu aksi opsional dari pemanggil), `className`. Ikon dalam lingkaran netral beraksen sangat tipis; perilaku reset/buat tetap milik halaman. Dipakai `Table.Empty`, `PartTransactionList.EmptyList`, dashboard utama, dan daftar Order Service/Sparepart/Pelanggan/Kendaraan. |
 | `Dashboard/Widget` | Kartu statistik dashboard utama | `title`, `icon`, `subtitle`, `total`, `color`. |
-| `Dashboard/PageHeader` | Header halaman modul tanpa kotak, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, aksi sebagai `children` di kanan), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`; titik status hanya bila nilai >0, nol meredup), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; dashboard utama sendiri masih memakai salinan lokalnya. |
+| `Dashboard/PageHeader` | Header halaman modul tanpa kotak, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, aksi sebagai `children` di kanan; bar aksen gradien 2px di atas judul solid), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`; titik status hanya bila nilai >0, nol meredup; tile interaktif hover border/bayangan tipis dan spotlight sangat tipis dengan padanan fokus), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; dashboard utama memakai salinan lokal yang disamakan tampilannya (antrean, keuangan) dan `EmptyState` bersama. |
 | `Dashboard/Barcode` | Render barcode part | `value` dan opsi jsbarcode. Dipakai halaman Parts. |
 | `Dashboard/Skeleton` | Placeholder loading | Ekspor `Skeleton`, `SkeletonText`, `SkeletonCard`, `SkeletonTable`, `SkeletonProductGrid`, `SkeletonStats`, `SkeletonList`, `SkeletonAvatar`. Belum dipakai halaman mana pun; periksa tampilan terang/gelap sebelum pemakaian pertama. |
 
@@ -491,7 +512,7 @@ Aturan pakai:
 
 | Komponen | Pakai untuk | Props kunci dan catatan |
 |---|---|---|
-| `Dashboard/Modal` | Wadah modal, kanonis | `show`, `onClose`, `title`, `maxWidth` (`sm` sampai `5xl`), `closeable`, `scrollable`, `panelClassName`. Panel selalu `relative` agar di atas backdrop; isi modal tidak perlu mengulang `relative` untuk menerima klik. |
+| `Dashboard/Modal` | Wadah modal, kanonis | `show`, `onClose`, `title`, `maxWidth` (`sm` sampai `5xl`), `closeable`, `scrollable`, `panelClassName`. Panel selalu `relative` agar di atas backdrop; border, bayangan, dan backdrop blur dihaluskan; isi modal tidak perlu mengulang `relative` untuk menerima klik. |
 | `Dashboard/AddSupplierModal`, `Dashboard/AddPartCategoryModal` | Tambah cepat supplier/kategori part | `isOpen`, `onClose`, `onSuccess`. |
 | `Dashboard/QuickCreatePartModal`, `Dashboard/QuickCreateVehicleModal` | Buat cepat part/kendaraan dari form lain; kendaraan bisa memilih tipe motor dari master lintas merek, merek/model manual tetap bisa | `isOpen`, `onClose`, `initialName`/`initialPlateNumber`, `onSuccess`. |
 | `POS/AddCustomerModal` | Tambah pelanggan di kasir | `isOpen`, `onClose`, `onSuccess`. |

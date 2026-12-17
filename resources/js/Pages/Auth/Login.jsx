@@ -35,7 +35,7 @@ export default function Login({ status, canResetPassword }) {
                 <div aria-hidden="true" className="velora-aurora absolute inset-0 -z-10" />
                 {/* Left - Form */}
                 <div className="flex-1 flex items-center justify-center p-8">
-                    <div className="w-full max-w-md">
+                    <div className="velora-rise w-full max-w-md">
                         {/* Logo */}
                         <div className="mb-8">
                             <Link
@@ -223,13 +223,14 @@ export default function Login({ status, canResetPassword }) {
 
                 {/* Right - Image/Decoration */}
                 <div className="relative hidden lg:flex flex-1 overflow-hidden bg-slate-950 items-center justify-center p-12">
-                    <div aria-hidden="true" className="velora-aurora absolute inset-0 opacity-90" />
+                    <div aria-hidden="true" className="velora-aurora-on-dark absolute inset-0" />
                     <div className="relative max-w-md text-center text-white">
                         <div className="w-24 h-24 rounded-xl border border-white/15 bg-white/10 flex items-center justify-center mx-auto mb-8">
                             <IconTools size={48} />
                         </div>
                         <h2 className="text-3xl font-semibold tracking-tight mb-4">
-                            Operasional bengkel dalam satu sistem
+                            Operasional bengkel dalam{" "}
+                            <span className="velora-gradient-text-on-dark">satu sistem</span>
                         </h2>
                         <p className="text-lg text-slate-300">
                             Service order dan PKB, sparepart dan stok, penjualan,

@@ -3,6 +3,7 @@ import { Head, router, Link } from '@inertiajs/react';
 import Button from '@/Components/Dashboard/Button';
 import Pagination from '@/Components/Dashboard/Pagination';
 import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { PerPageSelect, SearchInput, ToolbarOverflow } from '@/Components/Dashboard/Toolbar';
 import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableSortButtonClass } from '@/Components/Dashboard/Table';
 import {
@@ -22,25 +23,25 @@ import { toDisplayDateTime } from '@/Utils/datetime';
 
 const stockMeta = {
     all:    { label: 'Semua',       chip: 'bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' },
-    normal: { label: 'Normal',      chip: 'bg-success-100 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800' },
-    low:    { label: 'Stok Rendah', chip: 'bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800' },
-    out:    { label: 'Habis',       chip: 'bg-danger-100 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800' },
+    normal: { label: 'Normal',      chip: 'bg-success-50 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800' },
+    low:    { label: 'Stok Rendah', chip: 'bg-warning-50 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800' },
+    out:    { label: 'Habis',       chip: 'bg-danger-50 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800' },
 };
 
 const sdmsStatusMeta = {
     match: {
         label: 'Sesuai',
-        chip: 'bg-success-100 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800',
+        chip: 'bg-success-50 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800',
         panel: 'border-success-200 bg-success-50 text-success-800 dark:border-success-900/50 dark:bg-success-950/30 dark:text-success-200',
     },
     local_lower: {
         label: 'Lokal Lebih Rendah',
-        chip: 'bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800',
+        chip: 'bg-warning-50 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800',
         panel: 'border-warning-200 bg-warning-50 text-warning-800 dark:border-warning-900/50 dark:bg-warning-950/30 dark:text-warning-200',
     },
     local_higher: {
         label: 'Lokal Lebih Tinggi',
-        chip: 'bg-primary-100 text-primary-700 border border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-800',
+        chip: 'bg-primary-50 text-primary-700 border border-primary-200 dark:bg-primary-950/40 dark:text-primary-300 dark:border-primary-800',
         panel: 'border-primary-200 bg-primary-50 text-primary-800 dark:border-primary-900/50 dark:bg-primary-950/30 dark:text-primary-200',
     },
     not_found: {
@@ -50,44 +51,42 @@ const sdmsStatusMeta = {
     },
     missing_code: {
         label: 'Kode Kosong',
-        chip: 'bg-danger-100 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800',
+        chip: 'bg-danger-50 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800',
         panel: 'border-danger-200 bg-danger-50 text-danger-800 dark:border-danger-900/50 dark:bg-danger-950/30 dark:text-danger-200',
     },
     error: {
         label: 'Gagal Cek',
-        chip: 'bg-danger-100 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800',
+        chip: 'bg-danger-50 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800',
         panel: 'border-danger-200 bg-danger-50 text-danger-800 dark:border-danger-900/50 dark:bg-danger-950/30 dark:text-danger-200',
     },
 };
 
-function EmptyState({ hasFilters, onReset, canCreate }) {
+function PartsEmptyState({ hasFilters, onReset, canCreate }) {
     return (
-        <div className="py-16 text-center">
-            <div className="inline-flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 mb-4">
-                <IconBox size={40} className="text-slate-500 dark:text-slate-400" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{hasFilters ? 'Tidak ada hasil untuk filter ini' : 'Belum ada sparepart'}</h3>
-            <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
-                {hasFilters
-                    ? 'Tidak ada sparepart yang sesuai dengan filter. Atur ulang filter untuk melihat semua data.'
-                    : 'Mulai dengan menambahkan sparepart pertama Anda.'}
-            </p>
-            {hasFilters ? (
+        <EmptyState
+            icon={IconBox}
+            title={hasFilters ? 'Tidak ada hasil untuk filter ini' : 'Belum ada sparepart'}
+            description={hasFilters
+                ? 'Tidak ada sparepart yang sesuai dengan filter. Atur ulang filter untuk melihat semua data.'
+                : 'Mulai dengan menambahkan sparepart pertama Anda.'}
+            className="py-16"
+            action={hasFilters ? (
                 <button
+                    type="button"
                     onClick={onReset}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg px-6 py-2.5 font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-2.5 font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                    <IconX size={18} /> Atur Ulang Filter
+                    <IconX size={18} aria-hidden="true" /> Atur Ulang Filter
                 </button>
             ) : canCreate ? (
                 <Link
                     href={route('parts.create')}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 text-white font-medium rounded-lg transition-colors shadow-sm bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 font-medium text-white shadow-sm transition-colors duration-150 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                 >
-                    <IconCirclePlus size={18} /> Tambah Sparepart Pertama
+                    <IconCirclePlus size={18} aria-hidden="true" /> Tambah Sparepart Pertama
                 </Link>
             ) : null}
-        </div>
+        />
     );
 }
 
@@ -266,7 +265,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
         const s = p.stock === 0 ? 'out' : (p.minimal_stock > 0 && p.stock <= p.minimal_stock ? 'low' : 'normal');
         return {
             key: s,
-            cls: { out: 'bg-danger-100 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800', low: 'bg-warning-100 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800', normal: 'bg-success-100 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800' }[s],
+            cls: { out: 'bg-danger-50 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800', low: 'bg-warning-50 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800', normal: 'bg-success-50 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800' }[s],
             label: { out: 'Habis', low: 'Stok Rendah', normal: 'Normal' }[s],
         };
     };
@@ -357,17 +356,17 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                 </div>
                                 <div className="mt-3">
                                     {sdmsSessionState === 'active' && (
-                                        <span className="inline-flex items-center gap-2 rounded-md border border-success-200 bg-success-100 px-3 py-1 text-xs font-semibold text-success-800 dark:border-success-800 dark:bg-success-950/40 dark:text-success-200">
+                                        <span className="inline-flex items-center gap-2 rounded-md border border-success-200 bg-success-50 px-3 py-1 text-xs font-semibold text-success-800 dark:border-success-800 dark:bg-success-950/40 dark:text-success-200">
                                             <IconCheck size={14} /> Sesi SDMS aktif
                                         </span>
                                     )}
                                     {sdmsSessionState === 'inactive' && (
-                                        <span className="inline-flex items-center gap-2 rounded-md border border-danger-200 bg-danger-100 px-3 py-1 text-xs font-semibold text-danger-800 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-200">
+                                        <span className="inline-flex items-center gap-2 rounded-md border border-danger-200 bg-danger-50 px-3 py-1 text-xs font-semibold text-danger-800 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-200">
                                             <IconAlertCircleFilled size={14} /> Sesi SDMS belum aktif
                                         </span>
                                     )}
                                     {sdmsSessionState === 'checking' && (
-                                        <span className="inline-flex items-center gap-2 rounded-md border border-warning-200 bg-warning-100 px-3 py-1 text-xs font-semibold text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                                        <span className="inline-flex items-center gap-2 rounded-md border border-warning-200 bg-warning-50 px-3 py-1 text-xs font-semibold text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
                                             <IconRefresh size={14} className="animate-spin" /> Mengecek sesi SDMS...
                                         </span>
                                     )}
@@ -446,7 +445,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                             <button
                                 key={key} type="button"
                                 onClick={() => handleQuickStockFilter(key)}
-                                aria-pressed={stockStatus === key} className={`min-h-10 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${stockStatus === key ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900' : stockMeta[key].chip}`}
+                                aria-pressed={stockStatus === key} className={`min-h-10 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${stockStatus === key ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900' : stockMeta[key].chip}`}
                             >
                                 {stockMeta[key].label}
                             </button>
@@ -708,7 +707,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                             </div>
                         </>
                     ) : (
-                        <EmptyState hasFilters={activeFiltersCount > 0} onReset={handleReset} canCreate={can?.create} />
+                        <PartsEmptyState hasFilters={activeFiltersCount > 0} onReset={handleReset} canCreate={can?.create} />
                     )}
                 </div>
 
