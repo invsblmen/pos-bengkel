@@ -201,6 +201,7 @@ export default function Index({ customers }) {
                     <Button
                         type={"link"}
                         icon={<IconCirclePlus size={18} />}
+                        pressFeedback
                         label={"Tambah Pelanggan"}
                         href={route("customers.create")}
                     />
@@ -390,6 +391,7 @@ export default function Index({ customers }) {
                             <Button
                                 type={"link"}
                                 icon={<IconCirclePlus size={18} />}
+                                pressFeedback
                                 label={"Tambah Pelanggan Pertama"}
                                 href={route("customers.create")}
                             />

@@ -120,7 +120,7 @@ export default function Index({ suppliers, summary = {}, filters = {} }) {
 
             <PageHeader title="Supplier" description="Kelola supplier sparepart untuk pembelian dan purchase order. Yang nonaktif hilang dari pilihan transaksi baru, riwayatnya tetap utuh.">
                 {canCreate && (
-                    <Button type="link" href={route('suppliers.create')} icon={<IconCirclePlus size={18} />} label="Tambah Supplier" />
+                    <Button type="link" href={route('suppliers.create')} icon={<IconCirclePlus size={18} />} pressFeedback label="Tambah Supplier" />
                 )}
             </PageHeader>
 

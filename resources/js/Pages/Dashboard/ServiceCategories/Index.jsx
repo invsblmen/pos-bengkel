@@ -83,7 +83,7 @@ export default function Index({ categories, summary = {}, filters = {} }) {
                     <Link href={route('services.index')} className={outlineClass}>Kembali ke Layanan</Link>
                 )}
                 {canCreate && (
-                    <Button type="link" href={route('service-categories.create')} icon={<IconCirclePlus size={18} />} label="Tambah Kategori" />
+                    <Button type="link" href={route('service-categories.create')} icon={<IconCirclePlus size={18} />} pressFeedback label="Tambah Kategori" />
                 )}
             </PageHeader>
 
@@ -197,7 +197,7 @@ export default function Index({ categories, summary = {}, filters = {} }) {
                     {hasFilter ? (
                         <button type="button" onClick={clearFilters} className={outlineClass}>Reset Filter</button>
                     ) : canCreate ? (
-                        <Button type="link" href={route('service-categories.create')} icon={<IconCirclePlus size={18} />} label="Tambah Kategori Pertama" />
+                        <Button type="link" href={route('service-categories.create')} icon={<IconCirclePlus size={18} />} pressFeedback label="Tambah Kategori Pertama" />
                     ) : null}
                 </div>
             )}

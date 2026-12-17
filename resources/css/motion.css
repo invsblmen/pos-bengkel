@@ -1,0 +1,104 @@
+/* Gerak bersama: modal, menu, halaman, toast, status, dan
+   reduced-motion-nya. Diimpor app.css sesudah Tailwind;
+   urutan cascade tidak berubah dari file tunggal sebelumnya. */
+
+/*
+ * Gerak permukaan sesekali (modal dan menu), diadaptasi dari resep
+ * modal-open-close dan menu-dropdown Transitions.dev (Jakub Antalik,
+ * lisensi: boleh dipakai/dimodifikasi di proyek komersial, koleksinya
+ * tidak boleh didistribusikan ulang sebagai library). Nilai aslinya
+ * modal 250/150ms skala 0.96 dan menu 250/150ms skala 0.97 ke 0.99;
+ * menu di sini dipersingkat karena dibuka jauh lebih sering di kasir.
+ * Easing memakai --ease-out project agar tidak ada sistem gerak kedua.
+ * Hanya opacity dan transform yang bergerak.
+ */
+.motion-modal-enter {
+    transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+}
+
+.motion-modal-leave {
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+.motion-menu-enter {
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.motion-menu-leave {
+    transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* Gerak posisi mati, fade pendek yang membantu pemahaman tetap ada. */
+    .motion-modal-enter,
+    .motion-modal-leave,
+    .motion-menu-enter,
+    .motion-menu-leave {
+        transition: opacity 120ms ease;
+    }
+}
+
+/*
+ * Paket Gerak Halus: gerak sebagai umpan balik, bukan dekorasi.
+ * Hanya transform dan opacity yang dianimasikan, semua di bawah
+ * 300ms ease-out, bisa diinterupsi, tidak memblokir. Baris tabel,
+ * angka statistik, palet keyboard, pencarian, dan formulir kasir
+ * tetap diam. Pada reduced-motion gerak posisi mati dan hanya
+ * fade pendek yang tersisa.
+ */
+
+/* Perpindahan halaman shell dashboard: konten masuk fade dan naik
+   sangat tipis. Sidebar/Navbar tidak ikut masuk ulang karena kelas
+   ini hanya di pembungkus konten, dikunci per path di layout. */
+@keyframes motion-page-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+.motion-page-enter {
+    animation: motion-page-in 180ms var(--ease-out) both;
+}
+
+/* Toast: masuk 220ms, keluar lebih cepat 160ms. Menggantikan
+   animasi bawaan react-hot-toast (masuk 350ms skala 0.6, keluar
+   400ms) yang terlalu besar dan lambat untuk kasir. */
+@keyframes motion-toast-in {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes motion-toast-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+
+.motion-toast-enter {
+    animation: motion-toast-in 220ms var(--ease-out) both;
+}
+
+.motion-toast-exit {
+    animation: motion-toast-out 160ms var(--ease-out) both;
+}
+
+/* Perubahan status (badge): warna beralih halus, teks dan bentuk
+   tidak bergerak agar tabel padat tetap diam. */
+.motion-status {
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-page-enter,
+    .motion-toast-enter,
+    .motion-toast-exit {
+        animation: motion-fade-in 120ms ease both;
+    }
+
+    .motion-status {
+        transition: none;
+    }
+}
+
+@keyframes motion-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
