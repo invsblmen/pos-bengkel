@@ -45,6 +45,13 @@ class Vehicle extends Model
         return $this->hasMany(Appointment::class);
     }
 
+    public function ownershipHistories()
+    {
+        return $this->hasMany(VehicleOwnershipHistory::class)
+            ->orderByDesc('transferred_on')
+            ->orderByDesc('id');
+    }
+
     public function getDisplayAttribute()
     {
         return "{$this->getFormattedPlateNumberAttribute()} - {$this->brand} {$this->model}";

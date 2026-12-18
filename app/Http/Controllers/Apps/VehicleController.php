@@ -193,7 +193,7 @@ class VehicleController extends Controller
 
     public function show($id)
     {
-        $vehicle = Vehicle::with(['customer', 'serviceOrders' => function ($q) {
+        $vehicle = Vehicle::with(['customer', 'ownershipHistories.previousCustomer:id,name,phone', 'ownershipHistories.newCustomer:id,name,phone', 'ownershipHistories.recordedBy:id,name', 'serviceOrders' => function ($q) {
             $q->with(['mechanic:id,name', 'details.service:id,title,price', 'details.part:id,name,sell_price'])
               ->orderByDesc('created_at');
         }])->findOrFail($id);
@@ -260,6 +260,26 @@ class VehicleController extends Controller
                 ] : null,
             ],
             'service_orders' => $serviceOrders,
+            'ownership_histories' => $vehicle->ownershipHistories->map(fn ($history) => [
+                'id' => $history->id,
+                'transferred_on' => $history->transferred_on?->toDateString(),
+                'previous_customer' => $history->previousCustomer ? [
+                    'id' => $history->previousCustomer->id,
+                    'name' => $history->previousCustomer->name,
+                    'phone' => $history->previousCustomer->phone,
+                ] : null,
+                'new_customer' => $history->newCustomer ? [
+                    'id' => $history->newCustomer->id,
+                    'name' => $history->newCustomer->name,
+                    'phone' => $history->newCustomer->phone,
+                ] : null,
+                'recorded_by' => $history->recordedBy ? [
+                    'id' => $history->recordedBy->id,
+                    'name' => $history->recordedBy->name,
+                ] : null,
+                'notes' => $history->notes,
+                'created_at' => optional($history->created_at)->toDateTimeString(),
+            ]),
         ]);
     }
 
@@ -291,6 +311,12 @@ class VehicleController extends Controller
         ], [
             'plate_number.regex' => 'Nomor plat hanya boleh berisi huruf dan angka (tanpa spasi).',
         ]);
+
+        if ((int) $request->customer_id !== (int) $vehicle->customer_id) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'customer_id' => 'Pemilik kendaraan diganti lewat aksi Pindah Pemilik agar tanggal pindah dan riwayatnya tercatat.',
+            ]);
+        }
 
         // Normalize plate number: remove all spaces and convert to uppercase
         $platNumber = preg_replace('/\s+/', '', strtoupper($request->plate_number));
@@ -336,6 +362,102 @@ class VehicleController extends Controller
         );
 
         return $this->jsonOrRedirect('vehicles.index', [], 'Kendaraan berhasil diperbarui!', $vehicle);
+    }
+
+    // Motor pindah tangan (keputusan Dany 2026-12-18): garansi aktif dan
+    // appointment terjadwal/terkonfirmasi ikut pemilik baru, tanggal pindah
+    // dicatat. Order lama tetap atas nama pemilik saat itu.
+    public function transferOwnership(Request $request, Vehicle $vehicle)
+    {
+        $validated = $request->validate([
+            'new_customer_id' => 'required|integer|exists:customers,id',
+            'transferred_on' => 'required|date|before_or_equal:today',
+            'notes' => 'nullable|string|max:1000',
+        ], [
+            'new_customer_id.required' => 'Pemilik baru wajib dipilih.',
+            'new_customer_id.exists' => 'Pemilik baru tidak ditemukan.',
+            'transferred_on.required' => 'Tanggal pindah wajib diisi.',
+            'transferred_on.before_or_equal' => 'Tanggal pindah tidak boleh di masa depan.',
+        ]);
+
+        $result = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $vehicle, $validated) {
+            $vehicle = Vehicle::whereKey($vehicle->id)->lockForUpdate()->firstOrFail();
+            $previousCustomerId = $vehicle->customer_id ? (int) $vehicle->customer_id : null;
+            $newCustomerId = (int) $validated['new_customer_id'];
+
+            if ($previousCustomerId === $newCustomerId) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'new_customer_id' => 'Pemilik baru sama dengan pemilik sekarang.',
+                ]);
+            }
+
+            $previousCustomer = $previousCustomerId ? Customer::find($previousCustomerId) : null;
+
+            $history = $vehicle->ownershipHistories()->create([
+                'previous_customer_id' => $previousCustomerId,
+                'new_customer_id' => $newCustomerId,
+                'transferred_on' => $validated['transferred_on'],
+                'recorded_by' => $request->user()?->id,
+                'notes' => $validated['notes'] ?? null,
+            ]);
+
+            $vehicle->update([
+                'customer_id' => $newCustomerId,
+                'previous_owner' => $previousCustomer?->name ?? $vehicle->previous_owner,
+            ]);
+
+            // Garansi yang masih berlaku ikut pemilik baru; yang sudah
+            // diklaim/kedaluwarsa adalah riwayat pemilik lama.
+            $warrantiesMoved = \App\Models\WarrantyRegistration::where('vehicle_id', $vehicle->id)
+                ->where('status', 'active')
+                ->whereDate('warranty_end_date', '>=', now()->toDateString())
+                ->update(['customer_id' => $newCustomerId]);
+
+            // Booking yang masih akan datang ikut pemilik baru; pengantar
+            // dan riwayat booking lama tidak diubah.
+            $appointmentsMoved = \App\Models\Appointment::where('vehicle_id', $vehicle->id)
+                ->whereIn('status', \App\Models\Appointment::EDITABLE_STATUSES)
+                ->update(['customer_id' => $newCustomerId]);
+
+            return [$vehicle->fresh('customer'), $history, $warrantiesMoved, $appointmentsMoved];
+        });
+
+        [$vehicle, $history, $warrantiesMoved, $appointmentsMoved] = $result;
+
+        $this->dispatchBroadcastSafely(
+            fn () => event(new VehicleUpdated([
+                'id' => $vehicle->id,
+                'customer_id' => $vehicle->customer_id,
+                'plate_number' => $vehicle->plate_number,
+                'brand' => $vehicle->brand,
+                'model' => $vehicle->model,
+                'year' => $vehicle->year,
+                'color' => $vehicle->color,
+            ])),
+            'VehicleUpdated'
+        );
+
+        return $this->jsonOrRedirect('vehicles.show', [$vehicle->id], 'Pemilik kendaraan berhasil dipindahkan.', [
+            'vehicle' => [
+                'id' => $vehicle->id,
+                'plate_number' => $vehicle->plate_number,
+                'customer' => $vehicle->customer ? [
+                    'id' => $vehicle->customer->id,
+                    'name' => $vehicle->customer->name,
+                    'phone' => $vehicle->customer->phone,
+                ] : null,
+            ],
+            'ownership_history' => [
+                'id' => $history->id,
+                'previous_customer_id' => $history->previous_customer_id,
+                'new_customer_id' => $history->new_customer_id,
+                'transferred_on' => $history->transferred_on?->toDateString(),
+                'recorded_by' => $history->recorded_by,
+                'notes' => $history->notes,
+            ],
+            'warranties_moved' => $warrantiesMoved,
+            'appointments_moved' => $appointmentsMoved,
+        ]);
     }
 
     public function destroy($id)
