@@ -49,6 +49,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
+        // Sesudah sesi diganti: halaman berikutnya membersihkan
+        // history browser agar data pelanggan tidak terlihat lagi.
+        Inertia::clearHistory();
+
         return $this->jsonOrRedirect('/', [], 'Berhasil logout');
     }
 }

@@ -37,13 +37,15 @@ class HandleInertiaRequests extends Middleware
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
             ],
-            'auth' => [
+            // Closure: partial reload yang tidak meminta prop ini
+            // tidak ikut membayar query-nya. Bentuk props tidak berubah.
+            'auth' => fn () => [
                 'user' => $request->user(),
                 'permissions' => $request->user() ? $request->user()->getPermissions() : [],
                 'super' => $request->user() ? $request->user()->isSuperAdmin() : false,
             ],
             // Alert stok global hanya dibagikan ke pemegang parts-access.
-            'lowStockAlerts' => $request->user()?->can('parts-access')
+            'lowStockAlerts' => fn () => $request->user()?->can('parts-access')
                 ? [
                     'count' => LowStockAlert::where('is_read', false)->count(),
                     'total_count' => LowStockAlert::count(),
@@ -74,7 +76,7 @@ class HandleInertiaRequests extends Middleware
                     'total_count' => 0,
                     'items' => [],
                 ],
-            'notifications' => $request->user() && Schema::hasTable('notifications')
+            'notifications' => fn () => $request->user() && Schema::hasTable('notifications')
                 ? [
                     'count' => $request->user()->unreadNotifications()->count(),
                     'items' => $request->user()->notifications()
