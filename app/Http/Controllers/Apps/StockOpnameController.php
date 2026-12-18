@@ -46,28 +46,26 @@ class StockOpnameController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'rack_location' => 'nullable|string|max:50',
+            'rack_location' => 'required|string|max:50',
             'notes' => 'nullable|string|max:500',
-        ]);
+        ], ['rack_location.required' => 'Pilih rak dulu. Opname dikerjakan per rak, hitung bebas tanpa rak ditutup.']);
         $session = StockOpnameSession::create([
             'opname_number' => 'OPN-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(4)),
-            'rack_location' => $data['rack_location'] ?? null,
+            'rack_location' => $data['rack_location'],
             'status' => 'counting',
             'notes' => $data['notes'] ?? null,
             'created_by' => $request->user()->id,
         ]);
-        // Rak terisi: daftar part rak itu langsung siap dihitung (terbatas).
-        if (! empty($data['rack_location'])) {
-            Part::query()->where('rack_location', $data['rack_location'])
-                ->orderBy('name')->limit(500)->get(['id', 'stock', 'buy_price'])
-                ->each(fn ($part) => StockOpnameItem::create([
-                    'stock_opname_session_id' => $session->id,
-                    'part_id' => $part->id,
-                    'system_stock' => (int) $part->stock,
-                    'unit_cost' => (int) ($part->buy_price ?? 0),
-                    'cost_known' => (int) ($part->buy_price ?? 0) > 0,
-                ]));
-        }
+        // Per rak: daftar part rak itu langsung siap dihitung (terbatas).
+        Part::query()->where('rack_location', $data['rack_location'])
+            ->orderBy('name')->limit(500)->get(['id', 'stock', 'buy_price'])
+            ->each(fn ($part) => StockOpnameItem::create([
+                'stock_opname_session_id' => $session->id,
+                'part_id' => $part->id,
+                'system_stock' => (int) $part->stock,
+                'unit_cost' => (int) ($part->buy_price ?? 0),
+                'cost_known' => (int) ($part->buy_price ?? 0) > 0,
+            ]));
         return redirect()->route('part-stock-opname.show', $session)->with('success', 'Sesi opname dibuat. Mulai hitung fisik per part.');
     }
 

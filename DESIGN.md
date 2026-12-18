@@ -331,9 +331,12 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   dari panah dan tanda (warna hanya untuk pengecualian seperti
   selisih dan modal tidak diketahui, nol meredup), ekspor/filter di
   overflow, tombol mengikuti permission, modal hanya manajerial.
-  Submenu Mutasi Stok berurutan Riwayat Mutasi, Stok Masuk, Stok
-  Keluar, Opname Stok, nama selaras judul halaman dan tidak digabung
-  menjadi satu menu. Riwayat tanpa kartu statistik: satu baris
+  Sidebar Mutasi Stok satu menu saja tanpa submenu, masuk ke Riwayat
+  dengan aksi Stok Masuk, Stok Keluar, dan Opname Stok yang jelas di
+  header halaman mengikuti permission masing-masing (route lama tetap
+  diakses lewat tombol itu, permission tidak digabung). Opname wajib
+  per rak: sesi tidak bisa dimulai tanpa rak dan hitung bebas tanpa
+  rak ditutup. Riwayat tanpa kartu statistik: satu baris
   ringkas hasil filter (total mutasi, masuk, keluar, bersih), chip
   arah Semua/Masuk/Keluar yang terlihat, filter lanjutan hanya
   Sparepart, Sumber, dan rentang tanggal (tanpa filter rak
