@@ -53,5 +53,9 @@ class UserSeeder extends Seeder
         ])->get();
 
         $cashier->syncPermissions($cashierPermissions);
+
+        // assign the cashier role so role-based checks work after seeding
+        $cashierRole = Role::firstOrCreate(['name' => 'cashier']);
+        $cashier->assignRole($cashierRole);
     }
 }
