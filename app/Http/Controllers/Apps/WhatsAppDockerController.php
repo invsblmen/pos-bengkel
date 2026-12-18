@@ -61,7 +61,7 @@ class WhatsAppDockerController extends Controller
 
     private function composeFileArg(): string
     {
-        $path = (string) config('whatsapp.docker.compose_file', 'go-whatsapp-web-multidevice/docker-compose.yml');
+        $path = (string) config('whatsapp.docker.compose_file', '../Go_Migration/go-whatsapp-web-multidevice/docker-compose.yml');
         if (! str_starts_with($path, '/') && ! preg_match('/^[A-Za-z]:\\\\/', $path)) {
             $path = base_path($path);
         }
@@ -407,7 +407,7 @@ class WhatsAppDockerController extends Controller
 
     private function localBinaryPath(): string
     {
-        $path = (string) config('whatsapp.local.binary_path', base_path('go-whatsapp-web-multidevice/src/whatsapp'));
+        $path = (string) config('whatsapp.local.binary_path', base_path('../Go_Migration/go-whatsapp-web-multidevice/src/whatsapp'));
         if (str_starts_with(PHP_OS_FAMILY, 'Windows') && ! str_ends_with($path, '.exe')) {
             $path .= '.exe';
         }

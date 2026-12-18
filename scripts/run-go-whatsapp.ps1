@@ -6,7 +6,7 @@ Param(
 )
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$Src = Join-Path $RepoRoot 'go-whatsapp-web-multidevice/src'
+$Src = Join-Path (Split-Path -Parent $RepoRoot) 'Go_Migration/go-whatsapp-web-multidevice/src'
 
 Write-Host "Go WhatsApp helper (no Docker) - action:$Action"
 

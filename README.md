@@ -180,7 +180,7 @@ Service WhatsApp Go berjalan di port `3000`, backend Go di port `8081` (sesuai p
 
 ## Integrasi WhatsApp Go
 
-Dashboard Laravel terintegrasi dengan service WhatsApp Go eksternal (`go-whatsapp-web-multidevice`, berjalan dari folder lokal terpisah, port `3000`).
+Dashboard Laravel terintegrasi dengan service WhatsApp Go eksternal (`go-whatsapp-web-multidevice`, berjalan dari folder sibling `..\Go_Migration\go-whatsapp-web-multidevice`, port `3000`; lokasi bisa ditimpa `WHATSAPP_GO_DOCKER_COMPOSE` / `WHATSAPP_LOCAL_BINARY`).
 
 ### 1) Konfigurasi Environment Laravel
 
@@ -231,7 +231,7 @@ scripts\restart-whatsapp-go.ps1
 
 Perilaku script:
 
-- `start`: cek port 3000, hindari double start, lalu jalankan service dari folder `go-whatsapp-web-multidevice\src`.
+- `start`: cek port 3000, hindari double start, lalu jalankan service dari folder sibling `..\Go_Migration\go-whatsapp-web-multidevice\src`.
 - `status`: tampilkan status RUNNING/STOPPED + PID + command line.
 - `stop`: hentikan proses berdasarkan PID file atau listener port 3000.
 - `restart`: stop lalu start dalam satu perintah.
