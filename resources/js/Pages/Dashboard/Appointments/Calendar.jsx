@@ -255,15 +255,15 @@ export default function Calendar({
                                     <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                                         {toDisplayDateLong(selectedDate)}
                                     </h2>
-                                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-                                        {selectedState
-                                            ? `Bengkel ${selectedState.toLowerCase()} pada tanggal ini.`
-                                            : agenda.length
-                                              ? `${agenda.length} booking pada tanggal ini.`
-                                              : "Belum ada booking pada tanggal ini."}
-                                    </p>
+                                    {(selectedState || agenda.length > 0) && (
+                                        <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+                                            {selectedState
+                                                ? `Bengkel ${selectedState.toLowerCase()} pada tanggal ini.`
+                                                : `${agenda.length} booking pada tanggal ini.`}
+                                        </p>
+                                    )}
                                 </div>
-                                {can("appointments-create") && !selectedState && (
+                                {can("appointments-create") && !selectedState && agenda.length > 0 && (
                                     <Link
                                         href={route("appointments.create", { date: selectedDate })}
                                         className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
@@ -317,7 +317,12 @@ export default function Calendar({
                                     setQuery("");
                                     setStatusFilter("");
                                 }}
-                                createHref={null}
+                                createHref={
+                                    can("appointments-create") && !selectedState
+                                        ? route("appointments.create", { date: selectedDate })
+                                        : null
+                                }
+                                createLabel="Buat Booking"
                             />
                         ) : (
                             <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
