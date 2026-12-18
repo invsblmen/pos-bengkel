@@ -41,8 +41,8 @@ return [
     ],
     'docker' => [
         // Path to docker-compose file relative to repository root or absolute path.
-        // Default assumes local copy at `go-whatsapp-web-multidevice/docker-compose.yml`.
-        'compose_file' => env('WHATSAPP_GO_DOCKER_COMPOSE', 'go-whatsapp-web-multidevice/docker-compose.yml'),
+        // Default assumes sibling copy at `../Go_Migration/go-whatsapp-web-multidevice/docker-compose.yml`.
+        'compose_file' => env('WHATSAPP_GO_DOCKER_COMPOSE', '../Go_Migration/go-whatsapp-web-multidevice/docker-compose.yml'),
         // Optional service name (leave empty to manage all services defined in compose file)
         'service_name' => env('WHATSAPP_GO_DOCKER_SERVICE', ''),
         // Docker Engine API host (tcp) e.g. tcp://127.0.0.1:2375 or http://127.0.0.1:2375
@@ -51,7 +51,7 @@ return [
     ],
     'local' => [
         // Path to local built binary (absolute or repo-relative). Default assumes
-        // `go-whatsapp-web-multidevice/src/whatsapp`.
-        'binary_path' => env('WHATSAPP_LOCAL_BINARY', base_path('go-whatsapp-web-multidevice/src/whatsapp')),
+        // `../Go_Migration/go-whatsapp-web-multidevice/src/whatsapp`.
+        'binary_path' => env('WHATSAPP_LOCAL_BINARY', base_path('../Go_Migration/go-whatsapp-web-multidevice/src/whatsapp')),
     ],
 ];

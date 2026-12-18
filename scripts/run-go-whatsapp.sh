@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-SRC_DIR="$ROOT_DIR/go-whatsapp-web-multidevice/src"
+SRC_DIR="$ROOT_DIR/../Go_Migration/go-whatsapp-web-multidevice/src"
 
 echo "Run / Build Go WhatsApp (no Docker)"
 

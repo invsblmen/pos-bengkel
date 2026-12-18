@@ -20,7 +20,7 @@ Quick start (Unix)
 # build once
 ./scripts/run-go-whatsapp.sh build
 # run built binary
-cd go-whatsapp-web-multidevice/src && ./whatsapp rest
+cd ../Go_Migration/go-whatsapp-web-multidevice/src && ./whatsapp rest
 ```
 
 Quick start (Windows PowerShell)
@@ -36,7 +36,7 @@ Quick start (Windows PowerShell)
 \scripts\run-go-whatsapp.ps1 build
 
 # run built exe
-cd go-whatsapp-web-multidevice/src
+cd ..\Go_Migration\go-whatsapp-web-multidevice\src
 .\whatsapp.exe rest
 ```
 
@@ -60,4 +60,4 @@ Troubleshooting
 - If you see media/sticker errors, ensure `ffmpeg` and `webp` tools are installed and available on PATH.
 - On Windows, using WSL2 usually provides a smoother environment for Go and native tools.
 
-For more options and flags, see `go-whatsapp-web-multidevice/src --help` or the project's README in `go-whatsapp-web-multidevice/readme.md`.
+For more options and flags, see `../Go_Migration/go-whatsapp-web-multidevice/src --help` or the project's README in `../Go_Migration/go-whatsapp-web-multidevice/readme.md`.
