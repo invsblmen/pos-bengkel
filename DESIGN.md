@@ -300,7 +300,15 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   mengirimnya untuk pemegang `reports-access` atau super-admin.
   Performa Mekanik adalah papan beban kerja tanpa angka uang untuk
   siapa pun (termasuk ekspor); angka uang hanya di Produktivitas
-  dan Gaji Mekanik. Detail supplier satu pola
+  dan Gaji Mekanik. Detail kendaraan menampilkan pemilik saat
+  ini, aksi Pindah Pemilik (modal pemilik baru lewat pencarian
+  pelanggan server, tanggal pindah, catatan opsional, akibat
+  garansi aktif dan booking mendatang ikut pemilik baru
+  dinyatakan sebelum simpan, hanya pemegang `vehicles-edit`),
+  dan Riwayat Pemilik terbaru dulu dari prop
+  `ownership_histories` dengan keadaan kosong menyebut pemilik
+  saat ini. Label pemilik garansi dan booking membaca relasi
+  customer hasil pindahan dari backend. Detail supplier satu pola
   PageHeader + StatStrip dengan utang per pembelian untuk
   manajerial. Nomor plat selalu tampil
   berspasi lewat helper `formatPlate`.
