@@ -722,6 +722,10 @@ class AppointmentPackagesTest extends TestCase
             'plate_number' => 'AG4000DD', 'scheduled_at' => '2026-12-19 09:00:00',
             'status' => Appointment::STATUS_CANCELLED,
         ]);
+        $overdue = $this->directAppointment([
+            'plate_number' => 'AG5000EE', 'scheduled_at' => '2026-12-14 09:00:00',
+            'status' => Appointment::STATUS_SCHEDULED,
+        ]);
 
         $this->actingAs($this->user)->get(route('appointments.index'))
             ->assertOk()
@@ -732,11 +736,13 @@ class AppointmentPackagesTest extends TestCase
                 ->where('appointments.data.1.id', $tomorrow->id)
                 ->where('appointments.data.2.id', $cancelledFuture->id)
                 ->where('appointments.data.3.id', $past->id)
+                ->where('appointments.data.4.id', $overdue->id)
                 ->where('stats.today', 1)
                 ->where('stats.upcoming', 1)
                 ->where('stats.checked_in', 1)
                 ->where('stats.cancelled', 1)
                 ->where('stats.completed', 1)
+                ->where('stats.overdue', 1)
                 ->where('filters.per_page', 20)
                 ->missing('mechanics'));
 

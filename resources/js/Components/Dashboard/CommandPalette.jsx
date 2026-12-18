@@ -194,7 +194,7 @@ export default function CommandPalette({ open, onClose }) {
             >
                 {showHint && (
                     <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-                        Ketik nopol, nama, nomor order, atau kode part.
+                        Ketik nopol, nama, nomor order, kode part, atau menu.
                     </p>
                 )}
                 {failed && (

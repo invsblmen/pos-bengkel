@@ -197,6 +197,17 @@ export default function Index({ appointments, stats = {}, filters = {} }) {
 
                 <StatStrip items={statItems} />
 
+                {(stats.overdue ?? 0) > 0 && (
+                    <button
+                        type="button"
+                        onClick={() => applyStat({ date_to: new Date(Date.now() - 86400000).toLocaleDateString("en-CA") })}
+                        className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-left text-sm text-warning-900 transition-colors hover:bg-warning-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-100 dark:hover:bg-warning-950/60"
+                    >
+                        <span className="font-semibold">Lewat Jadwal: {stats.overdue} booking</span>
+                        <span>terjadwal atau dikonfirmasi yang tanggalnya sudah lewat dan belum ditindaklanjuti. Klik untuk melihatnya.</span>
+                    </button>
+                )}
+
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_200px_170px_170px_auto] xl:items-end">
                         <div>

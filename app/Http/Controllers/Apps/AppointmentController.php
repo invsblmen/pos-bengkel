@@ -471,6 +471,12 @@ class AppointmentController extends Controller
                 ->whereIn('status', Appointment::EDITABLE_STATUSES)
                 ->where('scheduled_at', '>', Appointment::nowLocal())
                 ->count(),
+            // Penanda Lewat Jadwal: booking aktif bertanggal lampau agar
+            // tidak hilang dari statistik Hari Ini/Mendatang.
+            'overdue' => Appointment::query()
+                ->whereIn('status', Appointment::EDITABLE_STATUSES)
+                ->whereDate('scheduled_at', '<', Appointment::nowLocal()->toDateString())
+                ->count(),
             'checked_in' => Appointment::where('status', Appointment::STATUS_CHECKED_IN)->count(),
             'no_show' => Appointment::where('status', Appointment::STATUS_NO_SHOW)->count(),
             'cancelled' => Appointment::where('status', Appointment::STATUS_CANCELLED)->count(),

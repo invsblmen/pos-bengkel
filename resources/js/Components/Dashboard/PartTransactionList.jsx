@@ -171,8 +171,8 @@ export function RowActions({ primary, actions = [], label }) {
                     {primary.label}
                 </Link>
             ) : primary ? (
-                <button type="button" onClick={primary.onClick} disabled={primary.disabled} className={primaryClass}>
-                    {primary.disabled ? 'Memproses...' : primary.label}
+                <button type="button" onClick={primary.onClick} disabled={primary.disabled} title={primary.title} className={primaryClass}>
+                    {primary.disabled ? (primary.disabledLabel || 'Memproses...') : primary.label}
                 </button>
             ) : null}
             {visible.length > 0 && (
