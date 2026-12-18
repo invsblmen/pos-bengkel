@@ -8,6 +8,9 @@ import Notification from "@/Components/Dashboard/Notification";
 
 export default function Navbar({ toggleSidebar, themeSwitcher, darkMode, onOpenSearch }) {
     const { auth } = usePage().props;
+    // PC bengkel Windows: label Ctrl+K, bukan simbol Command macOS.
+    const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
+    const shortcutLabel = isMac ? "⌘K" : "Ctrl+K";
     const menuNavigation = Menu();
 
     // Get current page title
@@ -76,13 +79,13 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode, onOpenS
                 <button
                     onClick={onOpenSearch}
                     className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-primary-200/70 bg-white/70 px-3 text-sm text-slate-600 shadow-sm backdrop-blur transition-[background-color,border-color,box-shadow] duration-200 hover:border-primary-300 hover:bg-primary-50/80 hover:text-slate-900 hover:shadow-[0_8px_20px_-10px_rgba(79,70,229,0.45)] focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-primary-800/60 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:bg-primary-950/50 dark:hover:text-slate-50"
-                    title="Cari nopol, nama, nomor order, kode part, atau menu (Cmd+K)"
+                    title={`Cari nopol, nama, nomor order, kode part, atau menu (${shortcutLabel})`}
                     aria-label="Buka pencarian global"
                 >
                     <IconSearch size={18} strokeWidth={1.5} />
                     <span className="hidden lg:inline">Cari</span>
                     <kbd className="hidden rounded border border-slate-200 bg-white/70 px-1.5 py-0.5 text-xs text-slate-600 sm:inline dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
-                        ⌘K
+                        {shortcutLabel}
                     </kbd>
                 </button>
 

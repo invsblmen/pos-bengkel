@@ -7,7 +7,7 @@ import { handleSpotlightMove } from "@/Utils/veloraSpotlight";
 // garis beam gradien di tepi atas, judul solid dan satu kalimat
 // konteks di kiri, aksi halaman di kanan. Padding rapat agar tinggi
 // panel tidak membengkak dibanding header tanpa kotak sebelumnya.
-export function PageHeader({ title, description, children }) {
+export function PageHeader({ title, description, wrapDescription = false, children }) {
     return (
         <div className="velora-header-panel flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5 sm:px-5">
             <div className="relative min-w-0">
@@ -15,7 +15,7 @@ export function PageHeader({ title, description, children }) {
                     {title}
                 </h1>
                 {description && (
-                    <p title={description} className="mt-0.5 line-clamp-2 max-w-3xl text-[13px] leading-5 text-slate-600 dark:text-slate-300">
+                    <p title={description} className={`mt-0.5 max-w-3xl text-[13px] leading-5 text-slate-600 dark:text-slate-300 ${wrapDescription ? "break-words" : "line-clamp-2"}`}>
                         {description}
                     </p>
                 )}

@@ -315,7 +315,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                                 {toDisplayDateShort(sale.event_at)}
                                             </td>
                                             <td className={`${tableCellClass()} text-slate-700 dark:text-slate-300`}>
-                                                {sale.user_name || '-'}
+                                                {sale.user_name || <span className="text-slate-500 dark:text-slate-400">belum tercatat</span>}
                                             </td>
                                             <td className={`${tableNumericCellClass} text-slate-700 dark:text-slate-300`}>
                                                 {formatCurrency(sale.total_cost)}

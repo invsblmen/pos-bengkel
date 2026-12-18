@@ -125,9 +125,13 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
                                             </td>
                                             <td className={tableCellClass()}>
                                                 {order.customer_name || "-"}
-                                                <span className="block text-xs text-slate-500 dark:text-slate-400">
-                                                    Kontak: {order.contact_name || "-"}{order.contact_phone ? ` · ${order.contact_phone}` : ""}
-                                                </span>
+                                                {(order.contact_phone || (order.contact_name && order.contact_name !== order.customer_name)) && (
+                                                    <span className="block text-xs text-slate-500 dark:text-slate-400">
+                                                        {order.contact_name && order.contact_name !== order.customer_name
+                                                            ? `Kontak: ${order.contact_name}${order.contact_phone ? ` · ${order.contact_phone}` : ""}`
+                                                            : order.contact_phone}
+                                                    </span>
+                                                )}
                                             </td>
                                             <td className={`${tableCellClass()} text-slate-600 dark:text-slate-400`}>{order.vehicle_plate || "-"}</td>
                                             <MoneyCells row={order} />

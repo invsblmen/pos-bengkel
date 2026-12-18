@@ -60,7 +60,7 @@ export function PerPageSelect({ value, options, onChange, ariaLabel = 'Jumlah da
             value={value}
             onChange={(e) => onChange(parseInt(e.target.value, 10))}
             aria-label={ariaLabel}
-            className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-primary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:border-primary-700"
+            className="h-11 min-w-[9.75rem] flex-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-700 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-primary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:border-primary-700"
         >
             {options.map((option) => (
                 <option key={option} value={option}>
