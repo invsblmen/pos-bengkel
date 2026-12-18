@@ -119,9 +119,9 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[1280px] table-fixed">
                                 <colgroup>
-                                    <col className="w-[15%]" /><col className="w-[7%]" /><col className="w-[8.5%]" /><col className="w-[14%]" />
-                                    <col className="w-[7%]" /><col className="w-[7%]" /><col className="w-[7.5%]" /><col className="w-[12%]" />
-                                    <col className="w-[9%]" /><col className="w-[13%]" />
+                                    <col className="w-[15%]" /><col className="w-[7%]" /><col className="w-[11%]" /><col className="w-[14%]" />
+                                    <col className="w-[7%]" /><col className="w-[7%]" /><col className="w-[7.5%]" /><col className="w-[10.5%]" />
+                                    <col className="w-[9%]" /><col className="w-[12%]" />
                                 </colgroup>
                                 <thead>
                                     <tr className={tableHeadRowClass}>
@@ -138,7 +138,7 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                                             <tr key={purchase.id} className={tableRowClass}>
                                                 <td className="px-4 py-3 text-sm font-semibold text-slate-900 dark:text-slate-50"><Link className="block truncate hover:underline" title={purchase.purchase_number} href={route('part-purchases.show', purchase.id)}>{purchase.purchase_number}</Link></td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-600 dark:text-slate-300">{toDisplayDateShort(purchase.purchase_date)}</td>
-                                                <td className="max-w-40 px-4 py-3"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50" title={purchase.supplier?.name || ''}>{purchase.supplier?.name || '-'}</span>{purchase.expected_delivery_date && purchase.status !== 'received' && <span className="block text-xs text-slate-500 dark:text-slate-400">Perkiraan tiba {toDisplayDateShort(purchase.expected_delivery_date)}</span>}</td>
+                                                <td className="px-4 py-3"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50" title={purchase.supplier?.name || ''}>{purchase.supplier?.name || '-'}</span>{purchase.expected_delivery_date && purchase.status !== 'received' && <span className="block text-xs text-slate-500 dark:text-slate-400">Perkiraan tiba {toDisplayDateShort(purchase.expected_delivery_date)}</span>}</td>
                                                 <td className="max-w-48 px-4 py-3"><span className="block truncate text-sm text-slate-700 dark:text-slate-200" title={purchase.items_summary || ''}>{purchase.items_summary || '-'}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{purchase.items_count || 0} item · diterima {purchase.received_quantity || 0}/{purchase.ordered_quantity || 0}{purchase.due_date ? ` · jatuh tempo ${toDisplayDateShort(purchase.due_date)}` : ''}</span></td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(purchase.grand_total ?? purchase.total_amount)}</td>
                                                 <td className="whitespace-nowrap px-4 py-3 text-right text-sm tabular-nums text-slate-600 dark:text-slate-300">{formatCurrency(purchase.paid_amount || 0)}</td>

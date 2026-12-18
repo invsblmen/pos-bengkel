@@ -461,9 +461,12 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   kolom pencarian saringan cukup lebar dengan placeholder pendek
   yang tidak terpotong (termasuk pencarian Kalender Booking),
   kolom Nomor Pembelian cukup lebar untuk nomor transaksi penuh
-  tanpa mengorbankan lebar kolom Item, dan sub-baris Referensi
-  Riwayat Mutasi bersih dari tanda baca menggantung bekas nomor
-  yang tidak diulang.
+  tanpa mengorbankan lebar kolom Item, kolom Supplier Pembelian
+  cukup lebar untuk nama supplier panjang, dan sub-baris
+  Referensi Riwayat Mutasi bersih dari tanda baca menggantung
+  bekas nomor yang tidak diulang (termasuk titik dua sebelum
+  catatan kurung legacy) serta membungkus tanpa elipsis dengan
+  tooltip catatan utuh.
 - Area bebas dekorasi: kasir/POS, tabel padat, wizard PKB SDMS,
   halaman SDMS, dan struk termal. Di area itu kecepatan dan kejelasan
   adalah desainnya.
