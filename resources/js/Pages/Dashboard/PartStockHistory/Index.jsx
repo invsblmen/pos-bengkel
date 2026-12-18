@@ -160,9 +160,19 @@ export default function Index({ movements, summary, sources, selectedPart = null
 
 function TableRow({ m, can, onReverse }) {
     const lowStock = m.after_stock > 0 && m.part?.minimal_stock > 0 && m.after_stock <= m.part.minimal_stock;
-    // Catatan lama sering mengulang nomor referensi; tampilkan sisa konteksnya saja.
+    // Catatan lama sering mengulang nomor referensi; tampilkan sisa konteksnya
+    // saja, tanpa tanda baca menggantung bekas nomor itu (mis. "Penjualan #:"
+    // atau label berakhir titik dua). Catatan tanpa pengulangan tidak disentuh,
+    // dan tanda yang melekat pada nomor yang ditampilkan tidak dikupas.
     const noteContext = m.notes && m.reference_label && m.notes.includes(m.reference_label)
-        ? m.notes.replace(m.reference_label, '').replace(/^[\s·:,-]+/, '').trim()
+        ? m.notes
+            .split(m.reference_label).join('')
+            .replace(/\s#(?=[\s·:,-]|$)/g, '')
+            .replace(/([·:,-])\s*(?=[·:,-])/g, '')
+            .replace(/^[\s·:,-]+/, '')
+            .replace(/[\s·:,-]+$/, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim()
         : m.notes;
     const referenceContext = m.supplier_name || (noteContext && noteContext !== m.reference_label ? noteContext : null);
     return (

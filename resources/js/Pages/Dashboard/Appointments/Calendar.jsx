@@ -274,7 +274,7 @@ export default function Calendar({
                                 )}
                             </div>
 
-                            <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_170px]">
+                            <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_155px]">
                                 <div>
                                     <label htmlFor="calendar-booking-search" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                         Cari dalam Bulan Ini
@@ -283,7 +283,7 @@ export default function Calendar({
                                         id="calendar-booking-search"
                                         value={query}
                                         onChange={setQuery}
-                                        placeholder="Nama, telepon, atau plat"
+                                        placeholder="Nama, telepon, plat"
                                         ariaLabel="Cari booking dalam bulan ini"
                                     />
                                 </div>

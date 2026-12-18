@@ -97,8 +97,8 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                 <QueueCards items={queueItems} activeKey={values.status} onSelect={selectQueue} />
 
                 <section className="velora-layered rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan penjualan">
-                    <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(235px,1fr)_155px_175px_150px_150px_145px_auto] xl:items-end">
-                        <SearchField id="sale-search" label="Cari" value={values.search} onChange={(v) => change('search', v)} placeholder="Nomor, pelanggan, telepon" searching={searching} />
+                    <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(235px,1fr)_150px_190px_138px_138px_160px_auto] xl:items-end">
+                        <SearchField id="sale-search" label="Cari" value={values.search} onChange={(v) => change('search', v)} placeholder="Nomor, nama, telepon" searching={searching} />
                         <FilterSelect id="sale-status" label="Status" value={values.status} onChange={(v) => change('status', v, true)}>
                             <option value="">Semua Status</option>
                             {Object.entries(statusMap).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}

@@ -456,9 +456,14 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   bawah, dan tautan Riwayat nonaktif di header terbaca
   (slate-500/slate-400 tanpa opacity). Select saringan
   Penjualan/Pembelian berpadding kanan agar chevron tidak
-  menyentuh teks, kolom pencarian saringan cukup lebar dengan
-  placeholder pendek yang tidak terpotong, dan kolom Item
-  Pembelian lebih lebar daripada kolom nomor/aksi.
+  menyentuh teks dan cukup lebar untuk label terpanjangnya
+  ("Semua Pembayaran", "15 per halaman") tanpa kehilangan huruf,
+  kolom pencarian saringan cukup lebar dengan placeholder pendek
+  yang tidak terpotong (termasuk pencarian Kalender Booking),
+  kolom Nomor Pembelian cukup lebar untuk nomor transaksi penuh
+  tanpa mengorbankan lebar kolom Item, dan sub-baris Referensi
+  Riwayat Mutasi bersih dari tanda baca menggantung bekas nomor
+  yang tidak diulang.
 - Area bebas dekorasi: kasir/POS, tabel padat, wizard PKB SDMS,
   halaman SDMS, dan struk termal. Di area itu kecepatan dan kejelasan
   adalah desainnya.
