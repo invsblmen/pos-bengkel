@@ -68,4 +68,30 @@ class HistoryEncryptionSharedPropsTest extends TestCase
         $this->assertStringNotContainsString('low_stock_alerts', $queries);
         $this->assertStringNotContainsString('"notifications"', $queries);
     }
+
+    public function test_full_load_shared_props_query_budget(): void
+    {
+        Permission::firstOrCreate(['name' => 'parts-access']);
+        $user = User::factory()->create();
+        $user->givePermissionTo('parts-access');
+        $part = Part::create(['name' => 'Oli Uji', 'stock' => 10, 'minimal_stock' => 0]);
+        LowStockAlert::create(['part_id' => $part->id, 'current_stock' => 1, 'minimal_stock' => 5, 'is_read' => false]);
+        $part2 = Part::create(['name' => 'Busi Uji', 'stock' => 10, 'minimal_stock' => 0]);
+        LowStockAlert::create(['part_id' => $part2->id, 'current_stock' => 2, 'minimal_stock' => 5, 'is_read' => true]);
+
+        DB::enableQueryLog();
+        $this->actingAs($user)->get(route('profile.edit'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('lowStockAlerts.count', 1)
+                ->where('lowStockAlerts.total_count', 2)
+                ->has('lowStockAlerts.items', 2)
+                ->where('notifications.count', 0));
+        $queries = collect(DB::getQueryLog())->pluck('query');
+        DB::disableQueryLog();
+
+        // Agregat hitungan + daftar item, tanpa count terpisah dan tanpa cek skema.
+        $this->assertSame(2, $queries->filter(fn ($q) => str_contains($q, 'low_stock_alerts'))->count());
+        $this->assertSame(0, $queries->filter(fn ($q) => str_contains($q, 'sqlite_master') || str_contains($q, 'information_schema'))->count());
+    }
 }

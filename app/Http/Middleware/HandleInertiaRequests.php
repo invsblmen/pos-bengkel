@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use App\Models\LowStockAlert;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -39,16 +38,31 @@ class HandleInertiaRequests extends Middleware
             ],
             // Closure: partial reload yang tidak meminta prop ini
             // tidak ikut membayar query-nya. Bentuk props tidak berubah.
-            'auth' => fn () => [
-                'user' => $request->user(),
-                'permissions' => $request->user() ? $request->user()->getPermissions() : [],
-                'super' => $request->user() ? $request->user()->isSuperAdmin() : false,
-            ],
+            'auth' => function () use ($request) {
+                $user = $request->user();
+
+                return [
+                    'user' => $user,
+                    // getPermissions memuat relasi roles, isSuperAdmin sesudahnya tanpa query baru.
+                    'permissions' => $user ? $user->getPermissions() : [],
+                    'super' => $user ? $user->isSuperAdmin() : false,
+                ];
+            },
             // Alert stok global hanya dibagikan ke pemegang parts-access.
-            'lowStockAlerts' => fn () => $request->user()?->can('parts-access')
-                ? [
-                    'count' => LowStockAlert::where('is_read', false)->count(),
-                    'total_count' => LowStockAlert::count(),
+            // Hitungan total dan belum dibaca satu query agregat, bukan dua count terpisah.
+            'lowStockAlerts' => function () use ($request) {
+                if (! $request->user()?->can('parts-access')) {
+                    return ['count' => 0, 'total_count' => 0, 'items' => []];
+                }
+
+                $totals = LowStockAlert::query()
+                    ->selectRaw('COUNT(*) as total_count')
+                    ->selectRaw('SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) as unread_count')
+                    ->first();
+
+                return [
+                    'count' => (int) ($totals->unread_count ?? 0),
+                    'total_count' => (int) ($totals->total_count ?? 0),
                     'items' => LowStockAlert::with('part:id,name,part_number,rack_location')
                         ->latest()
                         ->take(5)
@@ -70,13 +84,10 @@ class HandleInertiaRequests extends Middleware
                                     : null,
                             ];
                         }),
-                ]
-                : [
-                    'count' => 0,
-                    'total_count' => 0,
-                    'items' => [],
-                ],
-            'notifications' => fn () => $request->user() && Schema::hasTable('notifications')
+                ];
+            },
+            // Tabel notifications dari migration repo, tidak perlu cek skema tiap halaman.
+            'notifications' => fn () => $request->user()
                 ? [
                     'count' => $request->user()->unreadNotifications()->count(),
                     'items' => $request->user()->notifications()
