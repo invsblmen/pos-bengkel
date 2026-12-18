@@ -41,6 +41,24 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | History
+    |--------------------------------------------------------------------------
+    |
+    | Data halaman (pelanggan/order) di history.state browser dienkripsi
+    | agar tidak terbaca lagi lewat tombol Back sesudah logout di PC
+    | bersama. Butuh secure context; Herd HTTPS memenuhinya, dan klien
+    | Inertia jatuh ke perilaku lama dengan peringatan bila SSL absen.
+    |
+    */
+
+    'history' => [
+
+        'encrypt' => true,
+
+    ],
+
     'testing' => [
 
         'ensure_pages_exist' => true,
