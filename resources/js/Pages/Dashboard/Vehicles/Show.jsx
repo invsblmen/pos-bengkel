@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     IconArrowLeft,
     IconPencil,
@@ -15,11 +15,30 @@ import {
     IconAlertCircle,
     IconFileText,
     IconX,
+    IconArrowsExchange,
+    IconArrowRight,
 } from '@tabler/icons-react';
 import { toDisplayDate, toDisplayDateTime } from '@/Utils/datetime';
 import { formatPrice } from '@/Utils/format';
+import Modal from '@/Components/Dashboard/Modal';
+import PartySearchPicker from '@/Components/Dashboard/PartySearchPicker';
 
-export default function Show({ vehicle, service_orders }) {
+export default function Show({ vehicle, service_orders, ownership_histories = [] }) {
+    const { auth } = usePage().props;
+    const canTransfer = Boolean(auth?.super || auth?.permissions?.['vehicles-edit']);
+    const [showTransfer, setShowTransfer] = useState(false);
+    const [newOwner, setNewOwner] = useState(null);
+    const transferForm = useForm({ new_customer_id: '', transferred_on: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(), notes: '' });
+    const sameOwner = newOwner && vehicle.customer && newOwner.id === vehicle.customer.id;
+    const submitTransfer = (e) => {
+        e.preventDefault();
+        if (!newOwner || sameOwner) return;
+        transferForm.transform((data) => ({ ...data, new_customer_id: newOwner.id, notes: data.notes || undefined }));
+        transferForm.post(route('vehicles.transfer-ownership', vehicle.id), {
+            preserveScroll: true,
+            onSuccess: () => { setShowTransfer(false); setNewOwner(null); transferForm.reset(); },
+        });
+    };
     const [liveVehicle, setLiveVehicle] = useState(vehicle);
     const [statusFilter, setStatusFilter] = useState('all');
     const [dateFrom, setDateFrom] = useState('');
@@ -197,6 +216,12 @@ export default function Show({ vehicle, service_orders }) {
                                 <p className="font-medium text-slate-900 dark:text-slate-50">{vehicle.customer?.phone || '-'}</p>
                             </div>
                         </div>
+                        {canTransfer && (
+                            <button type="button" onClick={() => setShowTransfer(true)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                <IconArrowsExchange size={16} aria-hidden="true" />
+                                Pindah Pemilik
+                            </button>
+                        )}
                     </div>
 
                     {/* Specs */}
@@ -254,6 +279,70 @@ export default function Show({ vehicle, service_orders }) {
                         </div>
                     </div>
                 </div>
+
+
+                {/* Ownership History */}
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="mb-4 flex items-center gap-2">
+                        <IconArrowsExchange size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                        <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Riwayat Pemilik</h2>
+                    </div>
+                    {ownership_histories?.length ? (
+                        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                            {ownership_histories.map((history) => (
+                                <li key={history.id} className="py-3 text-sm">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="font-medium text-slate-900 dark:text-slate-50">{history.previous_customer?.name || '-'}</span>
+                                        <IconArrowRight size={14} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                                        <span className="font-medium text-slate-900 dark:text-slate-50">{history.new_customer?.name || '-'}</span>
+                                        <span className="text-slate-600 dark:text-slate-300">pindah {formatDate(history.transferred_on)}</span>
+                                    </div>
+                                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                                        Dicatat {history.recorded_by?.name || '-'} pada {formatDateTime(history.created_at)}
+                                        {history.notes ? ` · ${history.notes}` : ''}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-slate-600 dark:text-slate-300">Belum ada perpindahan pemilik tercatat. Pemilik saat ini {vehicle.customer?.name || '-'}.</p>
+                    )}
+                </div>
+
+                <Modal show={showTransfer} onClose={() => setShowTransfer(false)} title="Pindah Pemilik Kendaraan" maxWidth="lg">
+                    <form onSubmit={submitTransfer} className="space-y-4">
+                        <p className="text-sm text-slate-600 dark:text-slate-300">
+                            Pemilik saat ini <span className="font-medium text-slate-900 dark:text-slate-50">{vehicle.customer?.name || '-'}</span>.
+                            Garansi aktif dan booking mendatang kendaraan ini ikut berpindah ke pemilik baru.
+                        </p>
+                        <PartySearchPicker
+                            label="Pemilik baru"
+                            routeName="customers.search"
+                            selected={newOwner}
+                            onSelect={setNewOwner}
+                            placeholder="Cari nama atau telepon pelanggan"
+                            error={sameOwner ? 'Pemilik baru sama dengan pemilik saat ini.' : transferForm.errors.new_customer_id}
+                        />
+                        {newOwner?.phone && <p className="text-xs text-slate-600 dark:text-slate-300">Telepon pemilik baru: {newOwner.phone}</p>}
+                        <div>
+                            <label htmlFor="transferred-on" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Tanggal pindah</label>
+                            <input id="transferred-on" type="date" lang="id" required value={transferForm.data.transferred_on} onChange={(e) => transferForm.setData('transferred_on', e.target.value)} className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            {transferForm.errors.transferred_on && <p className="mt-1 text-xs text-danger-700 dark:text-danger-300">{transferForm.errors.transferred_on}</p>}
+                        </div>
+                        <div>
+                            <label htmlFor="transfer-notes" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Catatan (opsional)</label>
+                            <textarea id="transfer-notes" rows={2} value={transferForm.data.notes} onChange={(e) => transferForm.setData('notes', e.target.value)} className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            {transferForm.errors.notes && <p className="mt-1 text-xs text-danger-700 dark:text-danger-300">{transferForm.errors.notes}</p>}
+                        </div>
+                        <div className="flex flex-wrap justify-end gap-3 pt-2">
+                            <button type="button" onClick={() => setShowTransfer(false)} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</button>
+                            <button type="submit" disabled={!newOwner || sameOwner || transferForm.processing} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                                <IconArrowsExchange size={16} aria-hidden="true" />
+                                {transferForm.processing ? 'Memindahkan...' : 'Pindahkan Pemilik'}
+                            </button>
+                        </div>
+                    </form>
+                </Modal>
 
                 {/* Service History */}
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
