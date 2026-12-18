@@ -27,18 +27,31 @@ class WhatsAppClient
                 ->throw();
 
             $json = $response->json();
-            $devices = $json['results'] ?? [];
+            $results = is_array($json['results'] ?? null) ? $json['results'] : [];
+            // GOWA v10 membungkus daftar device di results.data;
+            // versi sebelumnya mengembalikan daftar langsung di results.
+            $devices = is_array($results['data'] ?? null) ? $results['data'] : $results;
 
             // Try to find first connected/logged_in device
             foreach ($devices as $device) {
-                if (in_array($device['state'] ?? null, ['connected', 'logged_in'])) {
-                    return $device['id'] ?? $device['jid'];
+                if (!is_array($device)) {
+                    continue;
+                }
+                $id = $device['id'] ?? $device['jid'] ?? null;
+                if ($id && in_array($device['state'] ?? null, ['connected', 'logged_in'])) {
+                    return (string) $id;
                 }
             }
 
             // Fallback: use first device if any exists
-            if (!empty($devices)) {
-                return $devices[0]['id'] ?? $devices[0]['jid'];
+            foreach ($devices as $device) {
+                if (!is_array($device)) {
+                    continue;
+                }
+                $id = $device['id'] ?? $device['jid'] ?? null;
+                if ($id) {
+                    return (string) $id;
+                }
             }
 
             throw new RuntimeException('No WhatsApp devices available. Please register a device in go-whatsapp.');
