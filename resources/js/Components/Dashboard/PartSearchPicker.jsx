@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import axios from 'axios';
+import { useHttp } from '@inertiajs/react';
 import { IconSearch, IconX } from '@tabler/icons-react';
 import { formatCurrency, formatNumber } from '@/Utils/format';
 
@@ -27,7 +27,8 @@ export default function PartSearchPicker({
     const [failed, setFailed] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
     const [openUp, setOpenUp] = useState(false);
-    const abortRef = useRef(null);
+    const http = useHttp({});
+    const timerRef = useRef(null);
     const sequenceRef = useRef(0);
 
     useEffect(() => {
@@ -40,11 +41,12 @@ export default function PartSearchPicker({
         }
     }, [selectedPart?.id]);
 
-    useEffect(() => () => abortRef.current?.abort(), []);
+    useEffect(() => () => { clearTimeout(timerRef.current); http.cancel(); }, []);
 
     const search = (value) => {
         const term = value.trim();
-        abortRef.current?.abort();
+        clearTimeout(timerRef.current);
+        http.cancel();
         if (!term) {
             setResults([]);
             setLoading(false);
@@ -52,22 +54,18 @@ export default function PartSearchPicker({
             setFailed(false);
             return;
         }
-        const controller = new AbortController();
-        abortRef.current = controller;
         const sequence = ++sequenceRef.current;
         setLoading(true);
         setFailed(false);
-        const timer = setTimeout(() => {
-            axios.get(route('catalog.search.parts'), {
-                params: { q: term, limit: 20, ...(context ? { context } : {}) },
-                signal: controller.signal,
-            }).then((response) => {
+        timerRef.current = setTimeout(() => {
+            const params = new URLSearchParams({ q: term, limit: '20', ...(context ? { context } : {}) });
+            http.get(`${route('catalog.search.parts')}?${params}`).then((response) => {
                 if (sequence !== sequenceRef.current) return;
-                setResults(response.data?.data || []);
+                setResults(response?.data || []);
                 setSearched(true);
                 setActiveIndex(-1);
             }).catch((error) => {
-                if (axios.isCancel(error) || sequence !== sequenceRef.current) return;
+                if (sequence !== sequenceRef.current) return;
                 setResults([]);
                 setSearched(true);
                 setFailed(true);
@@ -75,7 +73,6 @@ export default function PartSearchPicker({
                 if (sequence === sequenceRef.current) setLoading(false);
             });
         }, 300);
-        controller.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
     };
 
     const choose = (part) => {
@@ -86,7 +83,8 @@ export default function PartSearchPicker({
     };
 
     const clear = () => {
-        abortRef.current?.abort();
+        clearTimeout(timerRef.current);
+        http.cancel();
         sequenceRef.current += 1;
         setQuery('');
         setResults([]);

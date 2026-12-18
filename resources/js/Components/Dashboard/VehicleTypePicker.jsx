@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import axios from 'axios';
+import { useHttp } from '@inertiajs/react';
 import { IconMotorbike, IconSearch, IconX } from '@tabler/icons-react';
 
 // Pemilih tipe motor pencarian server terbatas hasil. Mode banyak untuk
@@ -18,6 +18,7 @@ export default function VehicleTypePicker({
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [failed, setFailed] = useState(false);
+    const http = useHttp({});
     const requestRef = useRef(0);
     const selectedIds = new Set(selected.map((type) => Number(type.id)));
 
@@ -27,10 +28,11 @@ export default function VehicleTypePicker({
         setLoading(true);
         setFailed(false);
         const timer = setTimeout(() => {
-            axios.get(route('catalog.search.vehicle-types'), { params: { q: query.trim(), limit: 20 } })
+            const params = new URLSearchParams({ q: query.trim(), limit: '20' });
+            http.get(`${route('catalog.search.vehicle-types')}?${params}`)
                 .then((response) => {
                     if (requestRef.current !== requestId) return;
-                    setResults(response.data?.data || []);
+                    setResults(response?.data || []);
                 })
                 .catch(() => {
                     if (requestRef.current !== requestId) return;
