@@ -57,7 +57,7 @@ export default function Index({ sessions, racks, summary, filters }) {
                                         : 'transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40'}>
                                         <Table.Td><span className="font-medium text-slate-900 dark:text-slate-50">{s.opname_number}</span>
                                             <span className="block text-xs text-slate-500 dark:text-slate-400">{s.creator?.name || '-'}</span></Table.Td>
-                                        <Table.Td>{s.rack_location || 'Bebas'}</Table.Td>
+                                        <Table.Td>{s.rack_location || 'Tanpa rak (sesi lama)'}</Table.Td>
                                         <Table.Td><span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${statusClass[s.status] || statusClass.cancelled}`}>{statusLabel[s.status] || s.status}</span></Table.Td>
                                         <Table.Td align="right">{formatNumber(s.items_count)}</Table.Td>
                                         <Table.Td>{toDisplayDateTime(s.created_at) || '-'}</Table.Td>
@@ -78,8 +78,8 @@ export default function Index({ sessions, racks, summary, filters }) {
 
             <Modal show={showStart} onClose={() => setShowStart(false)} title="Mulai Opname">
                 <form onSubmit={submit} className="space-y-4 p-6">
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Rak
-                        <input list="opname-racks" autoFocus className={`${inputClass} mt-2`} placeholder="Kosongkan untuk hitung bebas per part"
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Rak (wajib)
+                        <input list="opname-racks" autoFocus className={`${inputClass} mt-2`} placeholder="Pilih atau ketik rak, contoh C1" required
                             value={form.data.rack_location} onChange={(e) => form.setData('rack_location', e.target.value)} />
                         <datalist id="opname-racks">{racks.map((rack) => <option key={rack} value={rack} />)}</datalist>
                         {form.errors.rack_location && <span className="mt-1 block text-sm text-danger-700 dark:text-danger-300">{form.errors.rack_location}</span>}

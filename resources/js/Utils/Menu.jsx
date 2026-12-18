@@ -178,38 +178,16 @@ export default function Menu() {
             details: [
                 {
                     title: "Mutasi Stok",
+                    href: hasAnyPermission(["part-stock-history-access", "parts-stock-access"])
+                        ? route("part-stock-history.index")
+                        : hasAnyPermission(["parts-stock-in"])
+                          ? route("parts.stock.in.create")
+                          : hasAnyPermission(["parts-stock-out"])
+                            ? route("parts.stock.out.create")
+                            : route("part-stock-opname.index"),
+                    active: url.includes("/dashboard/part-stock-history") || url.includes("/dashboard/parts/stock") || url.includes("/dashboard/part-stock-opname"),
                     icon: <IconHistory size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["part-stock-history-access", "parts-stock-access", "parts-stock-in", "parts-stock-out", "parts-stock-opname"]),
-                    subdetails: [
-                        {
-                            title: "Riwayat Mutasi",
-                            href: route("part-stock-history.index"),
-                            active: url.includes("/dashboard/part-stock-history"),
-                            icon: <IconHistory size={20} strokeWidth={1.5} />,
-                            permissions: hasAnyPermission(["part-stock-history-access", "parts-stock-access"]),
-                        },
-                        {
-                            title: "Stok Masuk",
-                            href: route("parts.stock.in.create"),
-                            active: url.includes("/dashboard/parts/stock/in"),
-                            icon: <IconArrowUp size={20} strokeWidth={1.5} />,
-                            permissions: hasAnyPermission(["parts-stock-in"]),
-                        },
-                        {
-                            title: "Stok Keluar",
-                            href: route("parts.stock.out.create"),
-                            active: url.includes("/dashboard/parts/stock/out"),
-                            icon: <IconArrowDown size={20} strokeWidth={1.5} />,
-                            permissions: hasAnyPermission(["parts-stock-out"]),
-                        },
-                        {
-                            title: "Opname Stok",
-                            href: route("part-stock-opname.index"),
-                            active: url.includes("/dashboard/part-stock-opname"),
-                            icon: <IconClipboardCheck size={20} strokeWidth={1.5} />,
-                            permissions: hasAnyPermission(["parts-stock-opname"]),
-                        },
-                    ],
                 },
                 {
                     title: "Performa Mekanik",

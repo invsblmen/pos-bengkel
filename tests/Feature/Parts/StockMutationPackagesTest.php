@@ -196,6 +196,17 @@ class StockMutationPackagesTest extends TestCase
         ]);
     }
 
+    // Paket A: opname wajib per rak, hitung bebas tanpa rak ditutup.
+    public function test_opname_cannot_start_without_rack(): void
+    {
+        $counter = $this->user(['parts-stock-opname']);
+        $this->actingAs($counter)->post(route('part-stock-opname.store'), [])
+            ->assertSessionHasErrors('rack_location');
+        $this->actingAs($counter)->post(route('part-stock-opname.store'), ['rack_location' => ''])
+            ->assertSessionHasErrors('rack_location');
+        $this->assertSame(0, \App\Models\StockOpnameSession::count());
+    }
+
     public function test_part_info_panel_and_menu_permissions(): void
     {
         $user = $this->user(['parts-stock-out']);
