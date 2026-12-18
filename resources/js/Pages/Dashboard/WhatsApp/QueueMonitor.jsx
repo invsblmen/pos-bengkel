@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Head, Link, router } from "@inertiajs/react";
+import { Head, Link, router, usePoll } from "@inertiajs/react";
 import PageHeader from "@/Components/WhatsApp/PageHeader";
 import StatCard from "@/Components/WhatsApp/StatCard";
 import HealthBadge from "@/Components/WhatsApp/HealthBadge";
@@ -80,16 +80,23 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
         }, 2500);
     };
 
-    useEffect(() => {
-        const intervalId = setInterval(reloadPage, Math.max(5, refreshIntervalSeconds) * 1000);
-        return () => {
-            clearInterval(intervalId);
+    // Polling status antrean lewat usePoll Inertia; tombol manual tetap reloadPage.
+    usePoll(Math.max(5, refreshIntervalSeconds) * 1000, {
+        only: ["summary", "monitoring", "recentOutbound", "refreshIntervalSeconds"],
+        preserveScroll: true,
+        preserveState: true,
+        onStart: () => setRefreshing(true),
+        onFinish: () => {
+            setRefreshing(false);
+            setLastRefreshAt(new Date());
+        },
+    });
 
-            if (refreshTimeoutRef.current) {
-                clearTimeout(refreshTimeoutRef.current);
-            }
-        };
-    }, [refreshIntervalSeconds]);
+    useEffect(() => () => {
+        if (refreshTimeoutRef.current) {
+            clearTimeout(refreshTimeoutRef.current);
+        }
+    }, []);
 
     // Visual notification when worker becomes inactive
     useEffect(() => {

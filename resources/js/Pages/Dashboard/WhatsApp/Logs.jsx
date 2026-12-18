@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Head, Link, router, usePage } from "@inertiajs/react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Head, Link, router, usePage, usePoll } from "@inertiajs/react";
 import Pagination from "@/Components/Dashboard/Pagination";
 import PageHeader from "@/Components/WhatsApp/PageHeader";
 import StatCard from "@/Components/WhatsApp/StatCard";
@@ -41,8 +41,6 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
     const outboundStatusValue = filters?.outbound_status || "all";
     const webhookEventValue = filters?.webhook_event || "all";
 
-    const fallbackPollingRef = useRef(null);
-
     const outboundCountLabel = useMemo(() => {
         if (!outboundLogs?.total) return "0 data";
         return `${outboundLogs.total} data`;
@@ -77,27 +75,12 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
         setDateTo(filters?.date_to || "");
     }, [filters]);
 
-    useEffect(() => {
-        if (fallbackPollingRef.current) {
-            clearInterval(fallbackPollingRef.current);
-            fallbackPollingRef.current = null;
-        }
-
-        fallbackPollingRef.current = setInterval(() => {
-            router.reload({
-                only: ["summary", "outboundLogs", "webhookLogs", "webhookEvents"],
-                preserveScroll: true,
-                preserveState: true,
-            });
-        }, 12000);
-
-        return () => {
-            if (fallbackPollingRef.current) {
-                clearInterval(fallbackPollingRef.current);
-                fallbackPollingRef.current = null;
-            }
-        };
-    }, []);
+    // Polling catatan pesan lewat usePoll Inertia, interval sama seperti sebelumnya.
+    usePoll(12000, {
+        only: ["summary", "outboundLogs", "webhookLogs", "webhookEvents"],
+        preserveScroll: true,
+        preserveState: true,
+    });
 
     const submitFilterForm = (event) => {
         event.preventDefault();
