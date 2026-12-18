@@ -174,7 +174,10 @@ function TableRow({ m, can, onReverse }) {
             .replace(/\s{2,}/g, ' ')
             .trim()
         : m.notes;
-    const referenceContext = m.supplier_name || (noteContext && noteContext !== m.reference_label ? noteContext : null);
+    // Catatan lama berbentuk "Service Order: <nomor> (stok legacy ...)"
+    // menyisakan titik dua menggantung sebelum kurung sesudah nomor dibuang.
+    const cleanNoteContext = noteContext?.replace(/:\s*(?=\()/g, ' ');
+    const referenceContext = m.supplier_name || (cleanNoteContext && cleanNoteContext !== m.reference_label ? cleanNoteContext : null);
     return (
         <tr className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
             <Table.Td>
@@ -205,7 +208,7 @@ function TableRow({ m, can, onReverse }) {
                 {m.reference_url
                     ? <Link href={m.reference_url} className="font-medium text-primary-700 hover:underline dark:text-primary-300">{m.reference_label}</Link>
                     : (m.reference_label || '-')}
-                {referenceContext && <span className="block max-w-56 truncate text-xs text-slate-500 dark:text-slate-400" title={m.notes || referenceContext}>{referenceContext}</span>}
+                {referenceContext && <span className="block max-w-56 break-words text-xs text-slate-500 dark:text-slate-400" title={m.notes || referenceContext}>{referenceContext}</span>}
             </Table.Td>
             {can.view_cost && (
                 <td className={tableNumericCellClass}>
