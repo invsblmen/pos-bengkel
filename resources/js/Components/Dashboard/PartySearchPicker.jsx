@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import axios from 'axios';
+import { useHttp } from '@inertiajs/react';
 import { IconPlus, IconSearch, IconX } from '@tabler/icons-react';
 
 // Pencarian pelanggan/supplier server terbatas 20 hasil untuk formulir
@@ -25,7 +25,8 @@ export default function PartySearchPicker({
     const [failed, setFailed] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
     const [openUp, setOpenUp] = useState(false);
-    const abortRef = useRef(null);
+    const http = useHttp({});
+    const timerRef = useRef(null);
     const sequenceRef = useRef(0);
 
     useEffect(() => {
@@ -33,11 +34,12 @@ export default function PartySearchPicker({
         if (selected) setOpen(false);
     }, [selected?.id]);
 
-    useEffect(() => () => abortRef.current?.abort(), []);
+    useEffect(() => () => { clearTimeout(timerRef.current); http.cancel(); }, []);
 
     const search = (value) => {
         const term = value.trim();
-        abortRef.current?.abort();
+        clearTimeout(timerRef.current);
+        http.cancel();
         if (!term) {
             setResults([]);
             setLoading(false);
@@ -45,22 +47,18 @@ export default function PartySearchPicker({
             setFailed(false);
             return;
         }
-        const controller = new AbortController();
-        abortRef.current = controller;
         const sequence = ++sequenceRef.current;
         setLoading(true);
         setFailed(false);
-        const timer = setTimeout(() => {
-            axios.get(route(routeName), {
-                params: { q: term, limit: 20 },
-                signal: controller.signal,
-            }).then((response) => {
+        timerRef.current = setTimeout(() => {
+            const params = new URLSearchParams({ q: term, limit: '20' });
+            http.get(`${route(routeName)}?${params}`).then((response) => {
                 if (sequence !== sequenceRef.current) return;
-                setResults(response.data?.data || []);
+                setResults(response?.data || []);
                 setSearched(true);
                 setActiveIndex(-1);
             }).catch((requestError) => {
-                if (axios.isCancel(requestError) || sequence !== sequenceRef.current) return;
+                if (sequence !== sequenceRef.current) return;
                 setResults([]);
                 setSearched(true);
                 setFailed(true);
@@ -68,7 +66,6 @@ export default function PartySearchPicker({
                 if (sequence === sequenceRef.current) setLoading(false);
             });
         }, 300);
-        controller.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
     };
 
     const choose = (party) => {
@@ -80,7 +77,8 @@ export default function PartySearchPicker({
     };
 
     const clear = () => {
-        abortRef.current?.abort();
+        clearTimeout(timerRef.current);
+        http.cancel();
         sequenceRef.current += 1;
         setQuery('');
         setResults([]);

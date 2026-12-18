@@ -118,8 +118,9 @@ integrasi SDMS (sistem dealer Honda) lewat proxy.
   `prefers-reduced-motion`. Token tunggal di `tailwind.config.js`;
   jangan hidupkan lagi `design-tokens.css`. Tombol ikon aksi utama
   kasir minimal 40px.
-- Form halaman memakai `useForm` Inertia; panggilan JSON memakai
-  `axios`. Jangan memakai `fetch` mentah untuk kode baru.
+- Form halaman memakai `useForm` Inertia; panggilan JSON baru memakai
+  `useHttp` Inertia (Paket C bertahap; sisa `axios` lama, termasuk
+  SDMS/WhatsApp, dimigrasi per tahap). Jangan memakai `fetch` mentah.
 - URL selalu lewat `route('nama.route')` (Ziggy), jangan hardcode
   string `/dashboard/...`.
 - Umpan balik: toast untuk notifikasi, konfirmasi lewat helper
