@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Head, Link, useForm, usePage, router } from '@inertiajs/react';
-import axios from 'axios';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Head, Link, useForm, useHttp, usePage, router } from '@inertiajs/react';
 import QuickIntakeSearch from '@/Components/Dashboard/QuickIntakeSearch';
 import ServiceOrderLayout from '@/Layouts/ServiceOrderLayout';
 import DiscountModeToggle from '@/Components/ServiceOrder/DiscountModeToggle';
@@ -152,6 +151,9 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     const [catalogSearched, setCatalogSearched] = useState(false);
     const [catalogError, setCatalogError] = useState('');
     const [showAllCatalog, setShowAllCatalog] = useState(false);
+    const identityHttp = useHttp({});
+    const catalogHttp = useHttp({});
+    const catalogSeq = useRef(0);
     // Draf identitas dari hasil SDMS: bisa dikoreksi, lalu disimpan
     // sebagai data lokal lewat jalur pelanggan/kendaraan yang sudah ada.
     const [identityDraft, setIdentityDraft] = useState(null);
@@ -635,7 +637,8 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             const wilayah = await resolveSdmsWilayah(extraCustomer);
             const editedFields = ['name', 'phone', 'brand', 'model']
                 .filter((field) => identityDraft[field].trim() !== (identityDraft.original?.[field] || '').trim());
-            const response = await axios.post(route('service-orders.save-identity'), {
+            let serverError = '';
+            identityHttp.transform(() => ({
                 customer: {
                     name: identityDraft.name.trim(),
                     phone: identityDraft.phone.trim(),
@@ -656,9 +659,15 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                     type_label: identityDraft.vehicle?.type_label || identityDraft.model.trim(),
                 },
                 edited_fields: editedFields,
-            });
-            const customer = normalizeSavedCustomer(response.data.data?.customer);
-            const vehicle = normalizeSavedVehicle(response.data.data?.vehicle, customer);
+            }));
+            const responseData = await identityHttp.post(route('service-orders.save-identity'), {
+                onError: (errors) => { serverError = Object.values(errors || {}).flat()[0] || ''; },
+                onHttpException: (response) => {
+                    try { serverError = JSON.parse(response.data)?.message || serverError; } catch { /* pesan bawaan di bawah */ }
+                },
+            }).catch((error) => { throw Object.assign(error || new Error(), { serverError }); });
+            const customer = normalizeSavedCustomer(responseData?.data?.customer);
+            const vehicle = normalizeSavedVehicle(responseData?.data?.vehicle, customer);
             if (!customer || !vehicle) throw new Error('Respons simpan data lokal tidak lengkap.');
             setLiveVehicles((prev) => {
                 const clean = prev.filter((v) => v?.id);
@@ -689,8 +698,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             setManualOpen(false);
             toast.success('Data pelanggan dan kendaraan tersimpan lokal');
         } catch (error) {
-            const first = Object.values(error.response?.data?.errors || {}).flat()[0];
-            setIdentityError(first || error.response?.data?.message || 'Gagal menyimpan data lokal. Periksa isian lalu coba lagi.');
+            setIdentityError(error?.serverError || 'Gagal menyimpan data lokal. Periksa isian lalu coba lagi.');
         } finally {
             setSavingIdentity(false);
         }
@@ -717,38 +725,36 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             setCatalogError('');
             return undefined;
         }
-        const controller = new AbortController();
+        const seq = ++catalogSeq.current;
         const timer = window.setTimeout(async () => {
             setCatalogLoading(true);
             setCatalogError('');
             try {
-                const response = await axios.get(
-                    route(catalogTab === 'services' ? 'catalog.search.services' : 'catalog.search.parts'),
-                    {
-                        params: {
-                            q: keyword || undefined,
-                            vehicle_type_id: selectedVehicleTypeId || undefined,
-                            compatible_only: showAllCatalog ? 0 : 1,
-                            limit: 20,
-                        },
-                        signal: controller.signal,
-                    },
+                const params = new URLSearchParams({
+                    ...(keyword ? { q: keyword } : {}),
+                    ...(selectedVehicleTypeId ? { vehicle_type_id: String(selectedVehicleTypeId) } : {}),
+                    compatible_only: showAllCatalog ? '0' : '1',
+                    limit: '20',
+                });
+                const data = await catalogHttp.get(
+                    `${route(catalogTab === 'services' ? 'catalog.search.services' : 'catalog.search.parts')}?${params}`,
                 );
-                setCatalogResults(response.data.data || []);
+                if (seq !== catalogSeq.current) return;
+                setCatalogResults(data?.data || []);
                 setCatalogSearched(true);
-            } catch (error) {
-                if (error.code !== 'ERR_CANCELED' && error.name !== 'CanceledError') {
-                    setCatalogResults([]);
-                    setCatalogSearched(true);
-                    setCatalogError('Pencarian katalog gagal. Coba lagi.');
-                }
+            } catch {
+                if (seq !== catalogSeq.current) return;
+                setCatalogResults([]);
+                setCatalogSearched(true);
+                setCatalogError('Pencarian katalog gagal. Coba lagi.');
             } finally {
-                if (!controller.signal.aborted) setCatalogLoading(false);
+                if (seq === catalogSeq.current) setCatalogLoading(false);
             }
         }, 300);
         return () => {
             window.clearTimeout(timer);
-            controller.abort();
+            catalogSeq.current += 1;
+            catalogHttp.cancel();
         };
     }, [catalogTab, catalogSearch, selectedVehicleTypeId, showAllCatalog]);
     const showIdentityCard = hasIdentity && !manualOpen && !identityDraft;
