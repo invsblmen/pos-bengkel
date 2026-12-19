@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import { useHttp } from '@inertiajs/react';
 import { IconX, IconDeviceFloppy, IconBox } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import Modal from '@/Components/Dashboard/Modal';
+
+const serverMessage = (err) => {
+    try { return JSON.parse(err.response?.data || '{}').message; } catch { return null; }
+};
 
 const emptyData = (initialName = '') => ({
     name: initialName,
@@ -23,6 +27,7 @@ export default function QuickCreatePartModal({
     const [data, setData] = useState(() => emptyData(initialName));
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState({});
+    const http = useHttp({});
 
     useEffect(() => {
         if (isOpen) {
@@ -43,7 +48,7 @@ export default function QuickCreatePartModal({
         setErrors({});
 
         try {
-            const response = await axios.post(route('parts.store'), {
+            http.transform(() => ({
                 name: data.name.trim(),
                 // Kosong berarti part generik; server memberi kode lokal.
                 part_number: data.part_number.trim() || null,
@@ -51,31 +56,30 @@ export default function QuickCreatePartModal({
                 sell_price: data.sell_price === '' ? null : Number(data.sell_price),
                 part_category_id: data.part_category_id || null,
                 rack_location: data.rack_location.trim() || null,
+            }));
+            let validationErrors = null;
+            const responseData = await http.post(route('parts.store'), {
+                onError: (errors) => { validationErrors = errors; },
             });
-            const newPart = response.data.data?.part || response.data.part;
+            if (validationErrors) {
+                setErrors(validationErrors);
+                toast.error('Periksa kembali isian sparepart.');
+                return;
+            }
+            const newPart = responseData.data?.part || responseData.part;
 
             setData(emptyData());
             if (onSuccess && newPart) {
                 onSuccess(newPart);
             } else {
-                toast.success(response.data.message || 'Sparepart berhasil ditambahkan');
+                toast.success(responseData.message || 'Sparepart berhasil ditambahkan');
                 onClose();
             }
         } catch (error) {
-            const responseData = error.response?.data;
             if (error.response?.status === 419) {
                 toast.error('Sesi kedaluwarsa. Refresh halaman dan coba lagi.');
-            } else if (responseData?.errors) {
-                const normalized = Object.fromEntries(
-                    Object.entries(responseData.errors).map(([field, messages]) => [
-                        field,
-                        Array.isArray(messages) ? messages[0] : messages,
-                    ]),
-                );
-                setErrors(normalized);
-                toast.error('Periksa kembali isian sparepart.');
             } else {
-                toast.error(responseData?.message || 'Gagal menambahkan sparepart.');
+                toast.error(serverMessage(error) || 'Gagal menambahkan sparepart.');
             }
         } finally {
             setProcessing(false);

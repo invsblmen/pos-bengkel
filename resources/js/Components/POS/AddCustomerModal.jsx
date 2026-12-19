@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { useHttp } from "@inertiajs/react";
 import {
     IconUserPlus,
     IconX,
@@ -23,6 +23,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
     });
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const http = useHttp({});
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -54,49 +55,41 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
         setIsSubmitting(true);
 
         try {
-            const response = await axios.post(
-                route("customers.storeAjax"),
-                form
-            );
+            http.transform(() => form);
+            let validationErrors = null;
+            const data = await http.post(route("customers.storeAjax"), {
+                onError: (errors) => { validationErrors = errors; },
+            });
+            if (validationErrors) {
+                setErrors(validationErrors);
+                toast.error("Data tidak valid");
+                setIsSubmitting(false);
+                return;
+            }
 
-            if (response.data.success) {
+            if (data.success) {
                 toast.success("Pelanggan berhasil ditambahkan");
                 setForm({ name: "", phone: "", identity_type: "", identity_number: "", email: "", address: "" });
                 setErrors({});
                 setIsSubmitting(false);
-                onSuccess?.(response.data.customer);
+                onSuccess?.(data.customer);
                 onClose();
             } else {
-                setErrors(response.data.errors || {});
+                setErrors(data.errors || {});
                 toast.error(
-                    response.data.message || "Gagal menambahkan pelanggan"
+                    data.message || "Gagal menambahkan pelanggan"
                 );
                 setIsSubmitting(false);
             }
         } catch (err) {
-            console.error("Add customer error:", {
-                status: err.response?.status,
-                data: err.response?.data,
-                message: err.message
-            });
-
-            const errorMessage = err.response?.data?.message || err.message || "Gagal menambahkan pelanggan";
-
-            // Handle validation errors from server
-            if (err.response?.data?.errors) {
-                const serverErrors = err.response.data.errors;
-                setErrors(serverErrors);
-            } else if (err.response?.status === 422) {
-                // Unprocessable entity - validation error
-                toast.error("Data tidak valid: " + errorMessage);
-            } else if (err.response?.status === 401) {
+            console.error("Add customer error:", err);
+            if (err.response?.status === 401) {
                 toast.error("Anda harus login terlebih dahulu");
             } else if (err.response?.status === 403) {
                 toast.error("Anda tidak memiliki izin untuk membuat pelanggan");
             } else {
-                toast.error(errorMessage);
+                toast.error("Gagal menambahkan pelanggan");
             }
-
             setIsSubmitting(false);
         }
     };
