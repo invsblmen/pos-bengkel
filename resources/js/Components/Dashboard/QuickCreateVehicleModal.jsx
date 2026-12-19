@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useForm } from '@inertiajs/react';
-import axios from 'axios';
+import { useForm, useHttp } from '@inertiajs/react';
 import {
     IconX,
     IconCar,
@@ -10,7 +9,14 @@ import {
 import toast from 'react-hot-toast';
 import Modal from '@/Components/Dashboard/Modal';
 
+const serverMessage = (err) => {
+    try { return JSON.parse(err.response?.data || '{}').message; } catch { return null; }
+};
+
 export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateNumber = '', initialCustomerId = null, customers = [], onSuccess }) {
+    const searchHttp = useHttp({});
+    const vehicleHttp = useHttp({});
+    const customerHttp = useHttp({});
     const { data, setData, processing, errors, reset } = useForm({
         plate_number: initialPlateNumber,
         vehicle_type_id: '',
@@ -55,21 +61,20 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
             setTypeResults([]);
             return undefined;
         }
-        const controller = new AbortController();
+        let cancelled = false;
         const timer = window.setTimeout(async () => {
             try {
-                const response = await axios.get(route('catalog.search.vehicle-types'), {
-                    params: { q: keyword, limit: 20 },
-                    signal: controller.signal,
-                });
-                setTypeResults(response.data.data || []);
+                const params = new URLSearchParams({ q: keyword, limit: '20' });
+                const response = await searchHttp.get(`${route('catalog.search.vehicle-types')}?${params}`);
+                if (!cancelled) setTypeResults(response?.data || []);
             } catch {
-                if (!controller.signal.aborted) setTypeResults([]);
+                if (!cancelled) setTypeResults([]);
             }
         }, 300);
         return () => {
+            cancelled = true;
             window.clearTimeout(timer);
-            controller.abort();
+            searchHttp.cancel();
         };
     }, [typeSearch, selectedType]);
 
@@ -101,13 +106,18 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
         e.preventDefault();
 
         try {
-            const response = await axios.post(route('vehicles.store'), data, {
-                headers: {
-                    'Accept': 'application/json',
-                }
+            vehicleHttp.transform(() => data);
+            let validationErrors = null;
+            const result = await vehicleHttp.post(route('vehicles.store'), {
+                onError: (errors) => { validationErrors = errors; },
             });
-
-            const result = response.data;
+            if (validationErrors) {
+                Object.entries(validationErrors).forEach(([field, messages]) => {
+                    const message = Array.isArray(messages) ? messages[0] : messages;
+                    toast.error(`${field}: ${message}`);
+                });
+                return;
+            }
 
             // Success. Endpoint membalas { success, message, data }.
             const vehicle = result.data ?? result.vehicle;
@@ -120,15 +130,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
         } catch (error) {
             console.error('Error:', error);
 
-            // Handle validation errors
-            if (error.response?.data?.errors) {
-                Object.entries(error.response.data.errors).forEach(([field, messages]) => {
-                    const message = Array.isArray(messages) ? messages[0] : messages;
-                    toast.error(`${field}: ${message}`);
-                });
-            } else {
-                toast.error(error.response?.data?.message || error.message || 'Gagal menambahkan kendaraan!');
-            }
+            toast.error(serverMessage(error) || 'Gagal menambahkan kendaraan!');
         }
     };
 
@@ -146,8 +148,16 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
         setCreatingCustomer(true);
 
         try {
-            const response = await axios.post(route('customers.storeAjax'), newCustomerData);
-            const result = response.data;
+            customerHttp.transform(() => newCustomerData);
+            let validationErrors = null;
+            const result = await customerHttp.post(route('customers.storeAjax'), {
+                onError: (errors) => { validationErrors = errors; },
+            });
+            if (validationErrors) {
+                setCustomerErrors(validationErrors);
+                toast.error('Gagal membuat pelanggan');
+                return;
+            }
 
             toast.success(result.message || 'Pelanggan berhasil dibuat');
 
@@ -168,16 +178,9 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
         } catch (error) {
             console.error('Error creating customer:', error);
 
-            // Handle validation errors
-            if (error.response?.data?.errors) {
-                setCustomerErrors(error.response.data.errors);
-                const message = error.response.data.message || 'Gagal membuat pelanggan';
-                toast.error(message);
-            } else {
-                const message = error.response?.data?.message || error.message || 'Gagal membuat pelanggan';
-                toast.error(message);
-                setCustomerErrors({ general: message });
-            }
+            const message = serverMessage(error) || 'Gagal membuat pelanggan';
+            toast.error(message);
+            setCustomerErrors({ general: message });
         } finally {
             setCreatingCustomer(false);
         }
