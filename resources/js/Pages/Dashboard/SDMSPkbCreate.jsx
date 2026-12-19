@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Head } from '@inertiajs/react';
-import axios from 'axios';
+import { Head, useHttp } from '@inertiajs/react';
 import PkbCreateForm from '@/Components/SDMS/PkbCreateForm';
 import toast from 'react-hot-toast';
 
 export default function SDMSPkbCreate({ sdms, pkb = null, localContext = {}, qrAgent = {} }) {
     const [saving, setSaving] = useState(false);
+    const saveHttp = useHttp({});
 
     const initialValue = {
         ...localContext,
@@ -45,12 +45,23 @@ export default function SDMSPkbCreate({ sdms, pkb = null, localContext = {}, qrA
         // formulir edit hanya menerima ['id' => $id], data PKB lama tidak
         // dimuat, jadi formulir edit mulai dari kosong.
         setSaving(true);
+        let serverMessage = '';
         try {
-            const response = await axios.post('/api/docs-proxy/reception/Pkb', payload);
-            toast.success(response.data?.message || 'PKB berhasil disimpan');
+            saveHttp.transform(() => payload);
+            const data = await saveHttp.post('/api/docs-proxy/reception/Pkb', {
+                onError: (errors) => { serverMessage = Object.values(errors || {}).flat()[0] || ''; },
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || serverMessage; } catch { /* pesan bawaan di bawah */ }
+                },
+            });
+            if (serverMessage) {
+                toast.error(serverMessage);
+                return false;
+            }
+            toast.success(data?.message || 'PKB berhasil disimpan');
             return true;
-        } catch (error) {
-            toast.error(error.response?.data?.message || 'Gagal menyimpan PKB');
+        } catch {
+            toast.error(serverMessage || 'Gagal menyimpan PKB');
             return false;
         } finally {
             setSaving(false);
