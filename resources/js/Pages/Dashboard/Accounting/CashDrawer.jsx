@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Head, router, usePage } from "@inertiajs/react";
+import { Head, router, useHttp, usePage } from "@inertiajs/react";
 import {
     IconCash,
     IconCalculator,
@@ -125,6 +125,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const [changeMessage, setChangeMessage] = useState("");
     const [loadingSuggest, setLoadingSuggest] = useState(false);
     const [loadingSettle, setLoadingSettle] = useState(false);
+    const suggestionHttp = useHttp({});
+    const settleHttp = useHttp({});
     const [pendingAction, setPendingAction] = useState(null);
 
     // Input opname selalu mengikuti props terakhir agar tidak basi:
@@ -466,20 +468,26 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         setLoadingSuggest(true);
         setChangeMessage("");
 
+        let serverMessage = "";
         try {
-            const response = await window.axios.post(route("cash-management.change.suggest"), {
+            suggestionHttp.transform(() => ({
                 total_due: Number(dueAmount || 0),
                 received: buildDenominationPayload(receivedDenoms),
+            }));
+            const data = await suggestionHttp.post(route("cash-management.change.suggest"), {
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ""; } catch { serverMessage = ""; }
+                },
             });
 
-            setChangeSuggestion(response.data?.suggestion || null);
+            setChangeSuggestion(data?.suggestion || null);
 
-            if (!response.data?.suggestion?.exact) {
+            if (!data?.suggestion?.exact) {
                 setChangeMessage("Kembalian pas tidak bisa dipenuhi penuh oleh stok saat ini.");
             }
-        } catch (error) {
+        } catch {
             setChangeSuggestion(null);
-            setChangeMessage(error?.response?.data?.message || "Gagal menghitung saran kembalian.");
+            setChangeMessage(serverMessage || "Gagal menghitung saran kembalian.");
         } finally {
             setLoadingSuggest(false);
         }
@@ -498,21 +506,27 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         setLoadingSettle(true);
         setChangeMessage("");
 
+        let serverMessage = "";
         try {
-            const response = await window.axios.post(route("cash-management.sale.settle"), {
+            settleHttp.transform(() => ({
                 total_due: Number(dueAmount || 0),
                 description: "Pencatatan transaksi cash pelanggan",
                 received: buildDenominationPayload(receivedDenoms),
+            }));
+            const data = await settleHttp.post(route("cash-management.sale.settle"), {
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ""; } catch { serverMessage = ""; }
+                },
             });
 
-            setChangeMessage(response.data?.message || "Transaksi cash berhasil disimpan.");
+            setChangeMessage(data?.message || "Transaksi cash berhasil disimpan.");
             setChangeSuggestion(null);
             setDueAmount(0);
             setReceivedAmount(0);
             setReceivedDenoms(resetMap(0));
             router.reload({ only: ["denominations", "summary", "recentTransactions"] });
-        } catch (error) {
-            setChangeMessage(error?.response?.data?.message || "Gagal menyimpan transaksi cash.");
+        } catch {
+            setChangeMessage(serverMessage || "Gagal menyimpan transaksi cash.");
         } finally {
             setLoadingSettle(false);
         }
