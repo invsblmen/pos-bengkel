@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { useHttp } from "@inertiajs/react";
 import {
     IconBox,
     IconTruck,
@@ -38,6 +38,10 @@ const AVAILABLE_ICONS = [
     { name: "Settings", icon: IconSettings },
 ];
 
+const serverMessage = (err) => {
+    try { return JSON.parse(err.response?.data || '{}').message; } catch { return null; }
+};
+
 /**
  * AddPartCategoryModal - Modal to add new part category from part creation page
  */
@@ -50,6 +54,7 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showIconPicker, setShowIconPicker] = useState(false);
+    const http = useHttp({});
 
     const selectedIconDef = AVAILABLE_ICONS.find((i) => i.name === form.icon);
     const SelectedIcon = selectedIconDef?.icon || IconBox;
@@ -83,33 +88,35 @@ export default function AddPartCategoryModal({ isOpen, onClose, onSuccess }) {
         setIsSubmitting(true);
 
         try {
-            const response = await axios.post(
-                route("part-categories.storeAjax"),
-                form
-            );
+            http.transform(() => form);
+            let validationErrors = null;
+            const data = await http.post(route("part-categories.storeAjax"), {
+                onError: (errors) => { validationErrors = errors; },
+            });
+            if (validationErrors) {
+                setErrors(validationErrors);
+                toast.error("Gagal menambahkan kategori");
+                setIsSubmitting(false);
+                return;
+            }
 
-            if (response.data.success) {
+            if (data.success) {
                 toast.success("Kategori sparepart berhasil ditambahkan");
                 setForm({ name: "", description: "", icon: "Box" });
                 setErrors({});
                 setIsSubmitting(false);
-                onSuccess?.(response.data.category);
+                onSuccess?.(data.category);
                 onClose();
             } else {
-                setErrors(response.data.errors || {});
+                setErrors(data.errors || {});
                 toast.error(
-                    response.data.message || "Gagal menambahkan kategori"
+                    data.message || "Gagal menambahkan kategori"
                 );
                 setIsSubmitting(false);
             }
         } catch (err) {
             console.error("Add category error:", err);
-            if (err.response?.data?.errors) {
-                setErrors(err.response.data.errors);
-            }
-            toast.error(
-                err.response?.data?.message || "Gagal menambahkan kategori"
-            );
+            toast.error(serverMessage(err) || "Gagal menambahkan kategori");
             setIsSubmitting(false);
         }
     };

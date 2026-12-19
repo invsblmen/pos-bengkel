@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { useHttp } from "@inertiajs/react";
 import {
     IconTruck,
     IconX,
@@ -9,6 +9,10 @@ import {
 import toast from "react-hot-toast";
 import Modal from '@/Components/Dashboard/Modal';
 import { confirmAction } from '@/Utils/confirm';
+
+const serverMessage = (err) => {
+    try { return JSON.parse(err.response?.data || '{}').message; } catch { return null; }
+};
 
 /**
  * AddSupplierModal - Modal to add new supplier from part creation page
@@ -23,6 +27,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
     });
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const http = useHttp({});
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -36,12 +41,28 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
     const submitSupplier = async (confirmDuplicate = false) => {
         setIsSubmitting(true);
         try {
-            const response = await axios.post(
-                route("suppliers.storeAjax"),
-                { ...form, confirm_duplicate: confirmDuplicate }
-            );
+            http.transform(() => ({ ...form, confirm_duplicate: confirmDuplicate }));
+            let validationErrors = null;
+            const data = await http.post(route("suppliers.storeAjax"), {
+                onError: (errors) => { validationErrors = errors; },
+            });
+            if (validationErrors) {
+                const duplicateMessage = validationErrors.duplicate_name;
+                if (duplicateMessage && !confirmDuplicate) {
+                    setIsSubmitting(false);
+                    const ok = await confirmAction(duplicateMessage, {
+                        title: 'Nama supplier sudah ada',
+                        confirmText: 'Tetap Simpan',
+                    });
+                    if (ok) await submitSupplier(true);
+                    return;
+                }
+                setErrors(validationErrors);
+                toast.error("Gagal menambahkan supplier");
+                return;
+            }
 
-            if (response.data.success) {
+            if (data.success) {
                 toast.success("Supplier berhasil ditambahkan");
                 setForm({
                     name: "",
@@ -51,36 +72,16 @@ export default function AddSupplierModal({ isOpen, onClose, onSuccess }) {
                     address: "",
                 });
                 setErrors({});
-                onSuccess?.(response.data.data?.supplier || response.data.supplier);
+                onSuccess?.(data.data?.supplier || data.supplier);
                 onClose();
             } else {
-                setErrors(response.data.errors || {});
+                setErrors(data.errors || {});
                 toast.error(
-                    response.data.message || "Gagal menambahkan supplier"
+                    data.message || "Gagal menambahkan supplier"
                 );
             }
         } catch (err) {
-            const serverErrors = err.response?.data?.errors || {};
-            const duplicateMessage = serverErrors.duplicate_name?.[0] || serverErrors.duplicate_name;
-            // Nama sama diperingatkan server seperti jasa; simpan
-            // ulang hanya sesudah pengguna mengonfirmasi sadar.
-            if (duplicateMessage && !confirmDuplicate) {
-                setIsSubmitting(false);
-                const ok = await confirmAction(duplicateMessage, {
-                    title: 'Nama supplier sudah ada',
-                    confirmText: 'Tetap Simpan',
-                });
-                if (ok) await submitSupplier(true);
-                return;
-            }
-            if (Object.keys(serverErrors).length > 0) {
-                setErrors(Object.fromEntries(
-                    Object.entries(serverErrors).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value])
-                ));
-            }
-            toast.error(
-                err.response?.data?.message || "Gagal menambahkan supplier"
-            );
+            toast.error(serverMessage(err) || "Gagal menambahkan supplier");
         } finally {
             setIsSubmitting(false);
         }
