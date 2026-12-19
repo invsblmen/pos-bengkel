@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { router, useForm } from "@inertiajs/react";
-import axios from "axios";
+import { router, useForm, useHttp } from "@inertiajs/react";
 import { IconCalendarPlus, IconDeviceFloppy, IconSearch, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import Input from "@/Components/Dashboard/Input";
@@ -38,6 +37,10 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
     const [serviceResults, setServiceResults] = useState([]);
     const [serviceState, setServiceState] = useState({ loading: false, searched: false, error: "" });
     const serviceAbort = useRef(null);
+    const slotHttp = useHttp({});
+    const serviceHttp = useHttp({});
+    const slotSeq = useRef(0);
+    const serviceSeq = useRef(0);
 
     const form = useForm({
         customer_id: appointment?.customer?.id || "",
@@ -67,15 +70,13 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
             setSlotState({ loading: false, error: "", closed: false, reason: "", slots: [] });
             return undefined;
         }
-        const controller = new AbortController();
+        const seq = ++slotSeq.current;
         setSlotState((prev) => ({ ...prev, loading: true, error: "" }));
-        axios
-            .get(route("appointments.available-slots"), {
-                params: { date, exclude_id: appointment?.id || undefined },
-                signal: controller.signal,
-            })
-            .then((response) => {
-                const payload = response.data?.data || {};
+        const params = new URLSearchParams({ date, ...(appointment?.id ? { exclude_id: String(appointment.id) } : {}) });
+        slotHttp.get(`${route("appointments.available-slots")}?${params}`)
+            .then((data) => {
+                if (seq !== slotSeq.current) return;
+                const payload = data?.data || {};
                 setSlotState({
                     loading: false,
                     error: "",
@@ -84,8 +85,8 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
                     slots: payload.slots || [],
                 });
             })
-            .catch((error) => {
-                if (axios.isCancel(error)) return;
+            .catch(() => {
+                if (seq !== slotSeq.current) return;
                 setSlotState({
                     loading: false,
                     error: "Slot gagal dimuat. Periksa koneksi lalu coba lagi.",
@@ -94,7 +95,7 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
                     slots: [],
                 });
             });
-        return () => controller.abort();
+        return () => { slotSeq.current += 1; slotHttp.cancel(); };
     }, [date, appointment?.id]);
 
     // Slot lama edit tetap terlihat dan bisa dipilih kembali walau
@@ -128,6 +129,8 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
     const searchServices = (value) => {
         setServiceQuery(value);
         serviceAbort.current?.abort();
+        serviceSeq.current += 1;
+        serviceHttp.cancel();
         const term = value.trim();
         if (!term) {
             setServiceResults([]);
@@ -138,18 +141,17 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
         serviceAbort.current = controller;
         setServiceState({ loading: true, searched: false, error: "" });
         const vehicle = vehicles.find((item) => String(item.id) === String(data.vehicle_id));
+        const seq = ++serviceSeq.current;
         const timer = setTimeout(() => {
-            axios
-                .get(route("catalog.search.services"), {
-                    params: { q: term, limit: 20, vehicle_type_id: vehicle?.vehicle_type_id || undefined },
-                    signal: controller.signal,
-                })
-                .then((response) => {
-                    setServiceResults(response.data?.data || []);
+            const params = new URLSearchParams({ q: term, limit: "20", ...(vehicle?.vehicle_type_id ? { vehicle_type_id: String(vehicle.vehicle_type_id) } : {}) });
+            serviceHttp.get(`${route("catalog.search.services")}?${params}`)
+                .then((data) => {
+                    if (seq !== serviceSeq.current) return;
+                    setServiceResults(data?.data || []);
                     setServiceState({ loading: false, searched: true, error: "" });
                 })
-                .catch((error) => {
-                    if (axios.isCancel(error)) return;
+                .catch(() => {
+                    if (seq !== serviceSeq.current) return;
                     setServiceResults([]);
                     setServiceState({ loading: false, searched: true, error: "Pencarian jasa gagal. Coba ketik lagi." });
                 });
