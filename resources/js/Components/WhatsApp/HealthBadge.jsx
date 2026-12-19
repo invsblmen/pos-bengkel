@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useHttp } from "@inertiajs/react";
 import { IconAlertTriangle, IconRefresh } from "@tabler/icons-react";
 
 const serviceHealthBadge = {
@@ -41,13 +42,18 @@ export default function HealthBadge({ monitoring = null, showWorker = false, det
     });
     const [isCheckingHealth, setIsCheckingHealth] = useState(false);
     const [lastHealthCheckedAt, setLastHealthCheckedAt] = useState(null);
+    const healthHttp = useHttp({});
 
     const checkHealth = useCallback(async () => {
         setIsCheckingHealth(true);
 
+        let serverMessage = "";
         try {
-            const response = await window.axios.get(route("whatsapp.health.check"));
-            const data = response?.data || {};
+            const data = await healthHttp.get(route("whatsapp.health.check"), {
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ""; } catch { serverMessage = ""; }
+                },
+            }) || {};
 
             setServiceHealth({
                 status: data.status || "unknown",
@@ -59,7 +65,7 @@ export default function HealthBadge({ monitoring = null, showWorker = false, det
         } catch (error) {
             setServiceHealth({
                 status: "down",
-                message: error?.response?.data?.message || error?.message || "Gagal cek status service WhatsApp Go.",
+                message: serverMessage || error?.message || "Gagal cek status service WhatsApp Go.",
                 http_status: null,
                 latency_ms: null,
             });

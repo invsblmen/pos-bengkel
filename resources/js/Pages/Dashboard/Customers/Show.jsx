@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Head, Link } from "@inertiajs/react";
+import { Head, Link, useHttp } from "@inertiajs/react";
 import {
     IconArrowLeft,
     IconPencilCog,
@@ -22,6 +22,7 @@ export default function Show({ customer }) {
     const [liveCustomer, setLiveCustomer] = useState(customer);
     const [whatsappCheck, setWhatsappCheck] = useState(null);
     const [checkingWhatsApp, setCheckingWhatsApp] = useState(false);
+    const whatsappHttp = useHttp({});
 
     useEffect(() => setLiveCustomer(customer), [customer]);
     const currentData = liveCustomer || customer;
@@ -33,9 +34,13 @@ export default function Show({ customer }) {
 
         setCheckingWhatsApp(true);
 
+        let serverMessage = "";
         try {
-            const response = await window.axios.post(route("customers.whatsapp.check", currentData.id));
-            const data = response?.data || {};
+            const data = await whatsappHttp.post(route("customers.whatsapp.check", currentData.id), {
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ""; } catch { serverMessage = ""; }
+                },
+            }) || {};
 
             setWhatsappCheck({
                 success: data.success ?? true,
@@ -46,7 +51,7 @@ export default function Show({ customer }) {
 
             toast.success(data.message || "Pengecekan WhatsApp selesai.");
         } catch (error) {
-            const message = error?.response?.data?.message || error?.message || "Gagal mengecek nomor WhatsApp.";
+            const message = serverMessage || error?.message || "Gagal mengecek nomor WhatsApp.";
             setWhatsappCheck({
                 success: false,
                 is_on_whatsapp: false,
