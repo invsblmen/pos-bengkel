@@ -81,6 +81,7 @@ export default function Device() {
     }, []);
 
     const healthHttp = useHttp({});
+    const serviceHttp = useHttp({});
 
     const checkWhatsAppGoHealth = useCallback(async () => {
         setIsCheckingHealth(true);
@@ -115,12 +116,21 @@ export default function Device() {
 
     const manageGoService = useCallback(async (action) => {
         setIsManagingService(true);
+        let serverError = "";
+        const captureServerError = {
+            onHttpException: (response) => {
+                try {
+                    const parsed = JSON.parse(response.data);
+                    serverError = parsed?.error || parsed?.message || "";
+                } catch { serverError = ""; }
+            },
+        };
         try {
             // Prefer local binary endpoints if available
             let useLocal = false;
             try {
-                const s = await window.axios.get(route('whatsapp.go.local.status'));
-                if (s?.status === 200) useLocal = true;
+                await serviceHttp.get(route('whatsapp.go.local.status'));
+                useLocal = true;
             } catch (e) {
                 // 404 or not found -> fallback to docker
                 useLocal = false;
@@ -128,27 +138,27 @@ export default function Device() {
 
             let response;
             if (useLocal) {
-                if (action === 'status') response = await window.axios.get(route('whatsapp.go.local.status'));
-                if (action === 'start') response = await window.axios.post(route('whatsapp.go.local.start'));
-                if (action === 'stop') response = await window.axios.post(route('whatsapp.go.local.stop'));
+                if (action === 'status') response = await serviceHttp.get(route('whatsapp.go.local.status'), captureServerError);
+                if (action === 'start') response = await serviceHttp.post(route('whatsapp.go.local.start'), captureServerError);
+                if (action === 'stop') response = await serviceHttp.post(route('whatsapp.go.local.stop'), captureServerError);
                 if (action === 'restart') {
-                    await window.axios.post(route('whatsapp.go.local.stop'));
-                    response = await window.axios.post(route('whatsapp.go.local.start'));
+                    await serviceHttp.post(route('whatsapp.go.local.stop'), captureServerError);
+                    response = await serviceHttp.post(route('whatsapp.go.local.start'), captureServerError);
                 }
             } else {
-                if (action === 'status') response = await window.axios.get(route('whatsapp.go.docker.status'));
-                if (action === 'start') response = await window.axios.post(route('whatsapp.go.docker.start'));
-                if (action === 'stop') response = await window.axios.post(route('whatsapp.go.docker.stop'));
-                if (action === 'restart') response = await window.axios.post(route('whatsapp.go.docker.restart'));
+                if (action === 'status') response = await serviceHttp.get(route('whatsapp.go.docker.status'), captureServerError);
+                if (action === 'start') response = await serviceHttp.post(route('whatsapp.go.docker.start'), captureServerError);
+                if (action === 'stop') response = await serviceHttp.post(route('whatsapp.go.docker.stop'), captureServerError);
+                if (action === 'restart') response = await serviceHttp.post(route('whatsapp.go.docker.restart'), captureServerError);
             }
 
             setHealthToast({ tone: 'success', message: `Perintah ${action} dikirim.` });
             setTimeout(() => setHealthToast(null), 4000);
             // refresh health after action
             setTimeout(() => checkWhatsAppGoHealth(), 1500);
-            return response?.data;
+            return response;
         } catch (error) {
-            setHealthToast({ tone: 'danger', message: `Gagal menjalankan ${action}: ${error?.response?.data?.error || error?.message}` });
+            setHealthToast({ tone: 'danger', message: `Gagal menjalankan ${action}: ${serverError || error?.message}` });
             setTimeout(() => setHealthToast(null), 6000);
             throw error;
         } finally {
