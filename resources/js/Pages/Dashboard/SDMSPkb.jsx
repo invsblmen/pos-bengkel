@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useHttp } from '@inertiajs/react';
 import { IconFileDescription, IconPlus, IconRefresh, IconSearch, IconTruck } from '@tabler/icons-react';
 import { Card, CardBody, CardHeader, CardTitle } from '@/Components/Card';
-import axios from 'axios';
 import Modal from '@/Components/Dashboard/Modal';
 import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
@@ -49,6 +48,7 @@ export default function SDMSPkb({ sdms }) {
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [showTechnicalDetails, setShowTechnicalDetails] = useState(false);
     const isAuthenticated = Boolean(sdms?.authenticated);
+    const sdmsHttp = useHttp({});
 
     const fetchPkb = async () => {
         if (!isAuthenticated) {
@@ -57,9 +57,13 @@ export default function SDMSPkb({ sdms }) {
         }
 
         setLoading(true);
+        let serverMessage = '';
         try {
-            const res = await axios.get('/api/reception/Pkb');
-            const d = res.data;
+            const d = await sdmsHttp.get('/api/reception/Pkb', {
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ''; } catch { serverMessage = ''; }
+                },
+            });
             let list = [];
             if (Array.isArray(d)) {
                 list = d;
@@ -78,7 +82,7 @@ export default function SDMSPkb({ sdms }) {
             setItems(list || []);
             setError(null);
         } catch (err) {
-            setError(err.response?.data?.message || err.message || 'Failed to fetch');
+            setError(serverMessage || err.message || 'Failed to fetch');
         } finally {
             setLoading(false);
         }
