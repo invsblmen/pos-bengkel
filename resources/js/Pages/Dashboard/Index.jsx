@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from "@inertiajs/react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     IconAlertTriangle,
     IconArrowRight,
@@ -18,16 +18,16 @@ import { StatTileChip, StatTileNumber } from "@/Components/Dashboard/PageHeader"
 import { handleSpotlightMove } from "@/Utils/veloraSpotlight";
 import { toDisplayDateLong, toDisplayDateTime, toDisplayTime } from "@/Utils/datetime";
 
-// Strip Perlu Tindakan: padat, titik status hanya bila ada isi,
-// nilai nol meredup agar yang mendesak yang menonjol.
-function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
+// Strip KPI per tab perspektif: padat, titik status hanya bila ada isi,
+// nilai nol meredup agar yang mendesak yang menonjol. Angka selalu diam.
+function QueueTile({ title, value, display, subtitle, detail, tone = "slate", href }) {
     const count = Number(value) || 0;
     const content = (
         <>
             <span className="flex items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
                     <StatTileChip tone={tone} count={count} dimDot={false} />
-                    <span className="truncate">{title}</span>
+                    <span className="leading-tight">{title}</span>
                 </span>
                 {href && (
                     <IconArrowRight
@@ -37,7 +37,7 @@ function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
                     />
                 )}
             </span>
-            <StatTileNumber count={count} display={formatNumber(count)} truncate={false} />
+            <StatTileNumber count={count} display={display ?? formatNumber(count)} truncate={false} />
             <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">
                 {subtitle}
                 {detail ? ` · ${detail}` : ""}
@@ -52,7 +52,7 @@ function QueueTile({ title, value, subtitle, detail, tone = "slate", href }) {
             href={href}
             onPointerMove={handleSpotlightMove}
             className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/40`}
-            aria-label={`${title}: ${formatNumber(count)}. ${subtitle}`}
+            aria-label={`${title}: ${display ?? formatNumber(count)}. ${subtitle}`}
         >
             {content}
         </Link>
@@ -219,7 +219,16 @@ function waitingAge(since, status) {
     return { label: days === 1 ? "sejak kemarin" : `${days} hari`, urgent };
 }
 
+const dashboardTabs = [
+    { id: "hari-ini", label: "Hari Ini" },
+    { id: "keuangan", label: "Keuangan" },
+    { id: "operasional", label: "Operasional" },
+    { id: "mekanik", label: "Mekanik" },
+];
+
 export default function Dashboard({ revenueTrend, workshop = {}, finance: financeProp }) {
+    const [activeTab, setActiveTab] = useState("hari-ini");
+    const tabRefs = useRef({});
     const { auth } = usePage().props;
     const can = (permission) => Boolean(auth?.super || auth?.permissions?.[permission]);
     const canSeeManagerial = can("reports-access");
@@ -243,7 +252,9 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
     const today = workshop?.date;
 
     useEffect(() => {
-        if (!chartRef.current || !chartData.length) return undefined;
+        // Canvas berada di panel Keuangan yang tersembunyi di tab lain;
+        // grafik hanya dibuat saat panelnya terlihat agar ukurannya benar.
+        if (activeTab !== "keuangan" || !chartRef.current || !chartData.length) return undefined;
         if (chartInstance.current) {
             chartInstance.current.destroy();
             chartInstance.current = null;
@@ -336,7 +347,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
             chartInstance.current?.destroy();
             chartInstance.current = null;
         };
-    }, [chartData]);
+    }, [chartData, activeTab]);
 
     const primaryButtonClass =
         "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white";
@@ -440,6 +451,489 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
         },
     ];
 
+    // Lima KPI per perspektif, semuanya dari props yang sudah dikirim
+    // server. Urutan mengikuti penilaian lapangan Mek: di Keuangan
+    // kasir Kembalian terakhir, di Mekanik aktif/total satu tile.
+    const activeMechanics = Number(workshop.activeMechanics) || 0;
+    const totalMechanics = Number(workshop.totalMechanics) || 0;
+    const activeOrders = (Number(workshop.pendingOrders) || 0) + (Number(workshop.inProgressOrders) || 0);
+    const ordersPerActiveMechanic = activeMechanics > 0 ? activeOrders / activeMechanics : 0;
+    const currencyTile = (title, value, subtitle, tone, href) => ({
+        title,
+        value: value ?? 0,
+        display: value === undefined || value === null ? "Belum tercatat" : formatCurrency(value),
+        subtitle,
+        tone,
+        href,
+    });
+    const kpiByTab = {
+        "hari-ini": [
+            {
+                title: "Order Menunggu",
+                value: workshop.pendingOrders,
+                subtitle: "Belum mulai dikerjakan",
+                tone: "warning",
+                href: can("service-orders-access") ? route("service-orders.index", { status: "pending" }) : undefined,
+            },
+            {
+                title: "Sedang Dikerjakan",
+                value: workshop.inProgressOrders,
+                subtitle: "Order Service sedang dikerjakan",
+                tone: "primary",
+                href: can("service-orders-access") ? route("service-orders.index", { status: "in_progress" }) : undefined,
+            },
+            {
+                title: "Siap Diambil / Diingatkan",
+                value: workshop.readyPickupTotal ?? workshop.readyPickupSales,
+                subtitle: "Menunggu diambil pelanggan",
+                detail:
+                    workshop.readyPickupOrders !== undefined
+                        ? `Order ${formatNumber(workshop.readyPickupOrders)} · Part ${formatNumber(workshop.readyPickupSales)}`
+                        : undefined,
+                tone: "accent",
+                href: can("service-orders-access")
+                    ? route("service-orders.index", { status: "ready_to_pickup" })
+                    : can("part-sales-access")
+                      ? route("part-sales.index", { status: "ready_or_waiting_pickup" })
+                      : undefined,
+            },
+            {
+                title: "Booking Hari Ini",
+                value: workshop.appointmentsToday,
+                subtitle: "Booking terjadwal atau terkonfirmasi",
+                tone: "slate",
+                href: can("appointments-access") && today ? route("appointments.calendar", { date: today }) : undefined,
+            },
+            {
+                title: "Order Selesai Hari Ini",
+                value: workshop.completedOrdersToday,
+                subtitle: "Selesai pada hari ini",
+                tone: "success",
+                href: can("service-orders-access") ? route("service-orders.index", { status: "completed" }) : undefined,
+            },
+        ],
+        keuangan: canSeeManagerial
+            ? [
+                  currencyTile(
+                      "Pendapatan Hari Ini",
+                      workshop.todayRevenue,
+                      "Service siap diambil + part diserahkan",
+                      "primary",
+                      today ? route("reports.overall.index", { start_date: today, end_date: today }) : undefined,
+                  ),
+                  currencyTile(
+                      "Penerimaan Hari Ini",
+                      financeValue("penerimaanHariIni"),
+                      "Uang diterima hari ini, termasuk DP",
+                      "success",
+                      can("cash-management-access") ? route("cash-management.index") : undefined,
+                  ),
+                  currencyTile(
+                      "Saldo Laci Fisik",
+                      financeValue("saldoLaciFisik", "drawerBalance", "cashDrawerBalance"),
+                      "Tunai di laci dari jumlah tiap pecahan",
+                      "slate",
+                      can("cash-management-access") ? route("cash-management.index") : undefined,
+                  ),
+                  currencyTile(
+                      "Tertunggak",
+                      workshop.outstandingAmount,
+                      `${formatNumber(workshop.outstandingCount)} order belum lunas, di luar uang muka`,
+                      "warning",
+                      route("reports.outstanding-payments.index"),
+                  ),
+                  currencyTile(
+                      "Utang Supplier",
+                      financeValue("utangSupplierAmount", "supplierDebt", "supplier_debt"),
+                      "Barang diterima yang belum lunas",
+                      "danger",
+                  ),
+              ]
+            : [
+                  currencyTile(
+                      "Penerimaan Tunai",
+                      financeValue("penerimaanTunaiHariIni", "cashReceivedToday", "cash_received_today") ?? workshop.cashInToday,
+                      "Cash masuk laci hari ini, termasuk DP",
+                      "success",
+                      can("cash-management-access") ? route("cash-management.index") : undefined,
+                  ),
+                  currencyTile(
+                      "Penerimaan Non-Tunai",
+                      financeValue("penerimaanNonTunaiHariIni", "nonCashReceivedToday", "non_cash_received_today"),
+                      "QRIS, transfer, EDC termasuk DP",
+                      "primary",
+                  ),
+                  currencyTile(
+                      "Tertunggak",
+                      workshop.outstandingAmount,
+                      `${formatNumber(workshop.outstandingCount)} order belum lunas, di luar uang muka`,
+                      "warning",
+                  ),
+                  currencyTile(
+                      "Uang Muka",
+                      financeValue("uangMukaAmount", "downPayments", "down_payment"),
+                      "DP tercatat terpisah dari pendapatan",
+                      "accent",
+                  ),
+                  currencyTile("Kembalian", financeValue("kembalianHariIni"), "Tercatat terpisah dari penerimaan", "slate"),
+              ],
+        operasional: [
+            {
+                title: "Order Menunggu",
+                value: workshop.pendingOrders,
+                subtitle: "Belum mulai dikerjakan",
+                tone: "warning",
+                href: can("service-orders-access") ? route("service-orders.index", { status: "pending" }) : undefined,
+            },
+            {
+                title: "Sedang Dikerjakan",
+                value: workshop.inProgressOrders,
+                subtitle: "Order Service sedang dikerjakan",
+                tone: "primary",
+                href: can("service-orders-access") ? route("service-orders.index", { status: "in_progress" }) : undefined,
+            },
+            {
+                title: "Booking Hari Ini",
+                value: workshop.appointmentsToday,
+                subtitle: "Booking terjadwal atau terkonfirmasi",
+                tone: "slate",
+                href: can("appointments-access") && today ? route("appointments.calendar", { date: today }) : undefined,
+            },
+            {
+                title: "Penjualan Menunggu Stok",
+                value: workshop.waitingStockSales,
+                subtitle: "Penjualan part menunggu stok tersedia",
+                tone: "danger",
+                href: can("part-sales-access") ? route("part-sales.index", { status: "waiting_stock" }) : undefined,
+            },
+            {
+                title: "Stok Mendesak",
+                value: urgentLowStockParts.length,
+                subtitle: "Dari daftar lima stok paling mendesak",
+                tone: "warning",
+                href: can("parts-access") ? route("parts.index", { filter: "low_stock" }) : undefined,
+            },
+        ],
+        mekanik: [
+            {
+                title: "Aktif dari Total",
+                value: activeMechanics,
+                display: `${formatNumber(activeMechanics)} dari ${formatNumber(totalMechanics)}`,
+                subtitle: "Mekanik berstatus aktif dari seluruh tercatat",
+                tone: "success",
+                href: can("mechanics-access") ? route("mechanics.index") : undefined,
+            },
+            {
+                title: "Order Aktif per Mekanik",
+                value: ordersPerActiveMechanic,
+                display:
+                    activeMechanics > 0
+                        ? ordersPerActiveMechanic.toLocaleString("id-ID", { maximumFractionDigits: 1 })
+                        : "-",
+                subtitle:
+                    activeMechanics > 0
+                        ? "Rata-rata order menunggu + dikerjakan per mekanik aktif"
+                        : "Belum ada mekanik aktif",
+                tone: "slate",
+                href: can("service-orders-access") ? route("service-orders.index") : undefined,
+            },
+            {
+                title: "Sedang Dikerjakan",
+                value: workshop.inProgressOrders,
+                subtitle: "Order yang sedang dikerjakan bengkel",
+                tone: "primary",
+                href: can("service-orders-access") ? route("service-orders.index", { status: "in_progress" }) : undefined,
+            },
+            {
+                title: "Order Menunggu",
+                value: workshop.pendingOrders,
+                subtitle: "Belum mulai dikerjakan",
+                tone: "warning",
+                href: can("service-orders-access") ? route("service-orders.index", { status: "pending" }) : undefined,
+            },
+            {
+                title: "Order Selesai Hari Ini",
+                value: workshop.completedOrdersToday,
+                subtitle: "Selesai pada hari ini",
+                tone: "accent",
+                href: can("service-orders-access") ? route("service-orders.index", { status: "completed" }) : undefined,
+            },
+        ],
+    };
+
+    const onTabKeyDown = (event) => {
+        const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+        if (!keys.includes(event.key)) return;
+        event.preventDefault();
+        const index = dashboardTabs.findIndex((tab) => tab.id === activeTab);
+        const next =
+            event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? dashboardTabs.length - 1
+                  : (index + (event.key === "ArrowRight" ? 1 : -1) + dashboardTabs.length) % dashboardTabs.length;
+        setActiveTab(dashboardTabs[next].id);
+        tabRefs.current[dashboardTabs[next].id]?.focus();
+    };
+
+    // Panel lama disusun ulang per tab perspektif; isinya tidak berubah.
+    const priorityPanel = (
+        <ListCard
+            title="Antrean Prioritas"
+            subtitle="Siap diberitahu, menunggu diambil, lalu order tertua"
+            icon={IconClock}
+        >
+            {priorityQueue.length ? (
+                <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+                    {priorityQueue.map((item, index) => {
+                        const href =
+                            item.kind === "service_order" && can("service-orders-access")
+                                ? route("service-orders.show", item.id)
+                                : item.kind === "part_sale" && can("part-sales-show")
+                                  ? route("part-sales.show", item.id)
+                                  : null;
+                        const age = waitingAge(item.since, item.status);
+                        const row = (
+                            <>
+                                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-slate-100 text-xs font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                    {index + 1}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="flex flex-wrap items-center gap-2">
+                                        <span className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+                                            {item.reference}
+                                        </span>
+                                        <StatusBadge status={item.status} />
+                                    </span>
+                                    <span className="mt-1 block truncate text-sm text-slate-600 dark:text-slate-300">
+                                        {item.customer} · {item.context}
+                                    </span>
+                                    <span
+                                        className={`mt-1 block text-xs ${
+                                            age.urgent
+                                                ? "font-semibold text-warning-700 dark:text-warning-300"
+                                                : "text-slate-500 dark:text-slate-400"
+                                        }`}
+                                        title={`Sejak ${toDisplayDateTime(item.since)}`}
+                                    >
+                                        {item.action_label}
+                                        {age.label ? ` · ${age.label}` : ""}
+                                    </span>
+                                </span>
+                                {href && (
+                                    <IconArrowRight size={18} className="flex-none text-slate-400" aria-hidden="true" />
+                                )}
+                            </>
+                        );
+                        return (
+                            <li key={item.key}>
+                                {href ? (
+                                    <Link
+                                        href={href}
+                                        className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
+                                    >
+                                        {row}
+                                    </Link>
+                                ) : (
+                                    <div className="flex min-h-16 items-center gap-3 px-2 py-3">{row}</div>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+            ) : (
+                <EmptyState
+                    title="Antrean prioritas kosong"
+                    description="Belum ada penjualan siap diserahkan atau Order Service yang menunggu tindakan."
+                />
+            )}
+        </ListCard>
+    );
+
+    const bookingPanel = (
+        <ListCard
+            title="Booking Hari Ini"
+            subtitle="Booking terjadwal dan terkonfirmasi menurut jam"
+            icon={IconCalendarEvent}
+            action={
+                can("appointments-access") && today ? (
+                    <Link
+                        href={route("appointments.calendar", { date: today })}
+                        className="inline-flex min-h-10 flex-none items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
+                    >
+                        Kalender
+                        <IconArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                ) : null
+            }
+        >
+            {todayAppointments.length ? (
+                <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+                    {todayAppointments.map((appointment) => {
+                        const href =
+                            can("appointments-access") && today
+                                ? route("appointments.calendar", { date: today })
+                                : null;
+                        const row = (
+                            <>
+                                <span className="w-14 flex-none text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                    {toDisplayTime(appointment.scheduled_at)}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+                                        {appointment.customer?.name || appointment.customer || appointment.guest_name || "Tanpa nama"}
+                                    </span>
+                                    <span className="mt-1 block truncate text-sm text-slate-500 dark:text-slate-400">
+                                        {[formatPlate(appointment.vehicle?.plate_number || appointment.vehicle || appointment.plate_number || ""), appointment.service?.title].filter(Boolean).join(" · ")}
+                                    </span>
+                                </span>
+                                <StatusBadge status={appointment.status} />
+                                {href && (
+                                    <IconArrowRight size={18} className="flex-none text-slate-400" aria-hidden="true" />
+                                )}
+                            </>
+                        );
+                        return (
+                            <li key={appointment.id}>
+                                {href ? (
+                                    <Link
+                                        href={href}
+                                        className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
+                                    >
+                                        {row}
+                                    </Link>
+                                ) : (
+                                    <div className="flex min-h-16 items-center gap-3 px-2 py-3">{row}</div>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+            ) : (
+                <EmptyState
+                    title="Tidak ada booking hari ini"
+                    description="Belum ada booking terjadwal atau terkonfirmasi untuk hari ini."
+                />
+            )}
+        </ListCard>
+    );
+
+    const financePanel = (
+        <ListCard
+            title="Keuangan Hari Ini"
+            subtitle={canSeeManagerial ? "Pendapatan, penerimaan, dan kewajiban dalam satu ringkasan" : "Penerimaan dan kewajiban dalam satu ringkasan"}
+            icon={IconCoin}
+        >
+            <div className="flex flex-col gap-5">
+                {financeGroups.map((group) => (
+                    <FinanceGroup key={group.title} {...group} />
+                ))}
+            </div>
+            <p className="mt-5 border-t border-slate-100 px-2 pt-3 text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
+                {canSeeManagerial && "Pendapatan memakai transaksi selesai/diserahkan. "}
+                Penerimaan memakai tanggal terima per metode, termasuk DP,
+                kembalian tercatat terpisah. Saldo laci fisik berbeda dari saldo buku.
+            </p>
+        </ListCard>
+    );
+
+    const trendPanel = (
+        <ListCard
+            title="Tren Pendapatan 14 Hari"
+            subtitle="Service selesai + penjualan part selesai, termasuk hari kosong"
+            icon={IconChartBar}
+        >
+            <div className="h-48">
+                <canvas
+                    ref={chartRef}
+                    role="img"
+                    aria-label="Grafik tren pendapatan service dan sparepart selama 14 hari kalender terakhir"
+                />
+            </div>
+        </ListCard>
+    );
+
+    const restockPanel = (
+        <ListCard
+            title="Sparepart Perlu Restock"
+            subtitle="Lima stok paling mendesak"
+            icon={IconAlertTriangle}
+        >
+            {urgentLowStockParts.length ? (
+                <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+                    {urgentLowStockParts.map((part) => {
+                        const row = (
+                            <>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
+                                        {part.name}
+                                    </span>
+                                    <span className="mt-0.5 block text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                                        Stok {formatNumber(part.stock)} · batas restock{" "}
+                                        {formatNumber(part.reorder_level)}
+                                    </span>
+                                </span>
+                                {can("parts-access") && (
+                                    <IconArrowRight size={18} className="flex-none text-slate-400" aria-hidden="true" />
+                                )}
+                            </>
+                        );
+                        return (
+                            <li key={part.id}>
+                                {can("parts-access") ? (
+                                    <Link
+                                        href={route("parts.index", { filter: "low_stock", q: part.name })}
+                                        className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
+                                    >
+                                        {row}
+                                    </Link>
+                                ) : (
+                                    <div className="flex min-h-14 items-center gap-3 px-2 py-3">{row}</div>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+            ) : (
+                <EmptyState
+                    title="Stok sparepart aman"
+                    description="Tidak ada sparepart aktif yang mencapai batas restock."
+                />
+            )}
+        </ListCard>
+    );
+
+    const monitoringPanel = (
+            <ListCard
+                title="Monitoring Laporan Bengkel"
+                subtitle="Akses cepat laporan yang relevan"
+                icon={IconChartBar}
+            >
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {[
+                        ["reports.service-revenue.index", "Pendapatan Service", "Analisis pendapatan layanan"],
+                        ["reports.mechanic-productivity.index", "Produktivitas Mekanik", "Order dan performa mekanik"],
+                        ["reports.mechanic-payroll.index", "Gaji Mekanik", "Estimasi gaji yang dibawa pulang"],
+                        ["reports.outstanding-payments.index", "Tertunggak", "Pantau tagihan service belum lunas"],
+                    ].map(([routeName, title, description]) => (
+                        <Link
+                            key={routeName}
+                            href={route(routeName)}
+                            className="velora-card-hover min-h-20 rounded-lg border border-slate-200 p-4 transition-colors duration-150 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                        >
+                            <span className="block text-sm font-medium text-slate-900 dark:text-slate-50">
+                                {title}
+                            </span>
+                            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                                {description}
+                            </span>
+                        </Link>
+                    ))}
+                </div>
+            </ListCard>
+    );
+
+
     return (
         <>
             <Head title="Dashboard" />
@@ -453,6 +947,20 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             {today
                                 ? `Antrean kerja dan keuangan ${toDisplayDateLong(`${today} 00:00:00`)}.`
                                 : "Antrean kerja dan keuangan hari ini."}
+                        </p>
+                        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                            <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                {formatNumber(workshop.readyPickupTotal ?? workshop.readyPickupSales)}
+                            </span>{" "}
+                            siap diambil/diingatkan,{" "}
+                            <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                {formatNumber(workshop.pendingOrders)}
+                            </span>{" "}
+                            order menunggu,{" "}
+                            <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                {formatNumber(workshop.appointmentsToday)}
+                            </span>{" "}
+                            booking hari ini.
                         </p>
                         <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                             <IconUser size={14} aria-hidden="true" />
@@ -484,309 +992,142 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                     </div>
                 </header>
 
-                <section aria-labelledby="dashboard-queue-title">
-                    <h2
-                        id="dashboard-queue-title"
-                        className="mb-3 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+                <div>
+                    <div
+                        role="tablist"
+                        aria-label="Perspektif dashboard"
+                        onKeyDown={onTabKeyDown}
+                        className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
                     >
-                        Perlu Tindakan
-                    </h2>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <QueueTile
-                            title="Order Menunggu"
-                            value={workshop.pendingOrders}
-                            subtitle="Belum mulai dikerjakan"
-                            tone="warning"
-                            href={can("service-orders-access") ? route("service-orders.index", { status: "pending" }) : undefined}
-                        />
-                        <QueueTile
-                            title="Sedang Dikerjakan"
-                            value={workshop.inProgressOrders}
-                            subtitle="Order Service sedang dikerjakan"
-                            tone="primary"
-                            href={can("service-orders-access") ? route("service-orders.index", { status: "in_progress" }) : undefined}
-                        />
-                        <QueueTile
-                            title="Siap Diambil / Diingatkan"
-                            value={workshop.readyPickupTotal ?? workshop.readyPickupSales}
-                            subtitle="Menunggu diambil pelanggan"
-                            detail={
-                                workshop.readyPickupOrders !== undefined
-                                    ? `Order ${formatNumber(workshop.readyPickupOrders)} · Part ${formatNumber(workshop.readyPickupSales)}`
-                                    : undefined
-                            }
-                            tone="accent"
-                            href={
-                                can("service-orders-access")
-                                    ? route("service-orders.index", { status: "ready_to_pickup" })
-                                    : can("part-sales-access")
-                                      ? route("part-sales.index", { status: "ready_or_waiting_pickup" })
-                                      : undefined
-                            }
-                        />
-                        <QueueTile
-                            title="Booking Hari Ini"
-                            value={workshop.appointmentsToday}
-                            subtitle="Booking terjadwal atau terkonfirmasi"
-                            tone="slate"
-                            href={can("appointments-access") && today ? route("appointments.calendar", { date: today }) : undefined}
-                        />
+                        {dashboardTabs.map((tab) => (
+                            <button
+                                key={tab.id}
+                                ref={(node) => {
+                                    tabRefs.current[tab.id] = node;
+                                }}
+                                type="button"
+                                role="tab"
+                                id={`dashboard-tab-${tab.id}`}
+                                aria-selected={activeTab === tab.id}
+                                aria-controls={`dashboard-panel-${tab.id}`}
+                                tabIndex={activeTab === tab.id ? 0 : -1}
+                                onClick={() => setActiveTab(tab.id)}
+                                className={`min-h-11 min-w-0 flex-1 whitespace-nowrap rounded-lg px-2 text-[13px] font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/40 sm:px-4 sm:text-sm ${
+                                    activeTab === tab.id
+                                        ? "velora-active-pill text-slate-900 dark:text-slate-50"
+                                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50"
+                                }`}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+                    <section
+                        aria-label={`KPI ${dashboardTabs.find((tab) => tab.id === activeTab)?.label}`}
+                        className="mt-3 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+                    >
+                        {kpiByTab[activeTab].map((tile) => (
+                            <QueueTile key={tile.title} {...tile} />
+                        ))}
+                    </section>
+                </div>
+
+                <section
+                    role="tabpanel"
+                    id="dashboard-panel-hari-ini"
+                    aria-labelledby="dashboard-tab-hari-ini"
+                    hidden={activeTab !== "hari-ini"}
+                >
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        {priorityPanel}
+                        {bookingPanel}
                     </div>
                 </section>
 
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <ListCard
-                        title="Antrean Prioritas"
-                        subtitle="Siap diberitahu, menunggu diambil, lalu order tertua"
-                        icon={IconClock}
-                    >
-                        {priorityQueue.length ? (
-                            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-                                {priorityQueue.map((item, index) => {
-                                    const href =
-                                        item.kind === "service_order" && can("service-orders-access")
-                                            ? route("service-orders.show", item.id)
-                                            : item.kind === "part_sale" && can("part-sales-show")
-                                              ? route("part-sales.show", item.id)
-                                              : null;
-                                    const age = waitingAge(item.since, item.status);
-                                    const row = (
-                                        <>
-                                            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-slate-100 text-xs font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                                {index + 1}
-                                            </span>
-                                            <span className="min-w-0 flex-1">
-                                                <span className="flex flex-wrap items-center gap-2">
-                                                    <span className="truncate text-sm font-medium text-slate-900 dark:text-slate-50">
-                                                        {item.reference}
-                                                    </span>
-                                                    <StatusBadge status={item.status} />
-                                                </span>
-                                                <span className="mt-1 block truncate text-sm text-slate-600 dark:text-slate-300">
-                                                    {item.customer} · {item.context}
-                                                </span>
-                                                <span
-                                                    className={`mt-1 block text-xs ${
-                                                        age.urgent
-                                                            ? "font-semibold text-warning-700 dark:text-warning-300"
-                                                            : "text-slate-500 dark:text-slate-400"
-                                                    }`}
-                                                    title={`Sejak ${toDisplayDateTime(item.since)}`}
-                                                >
-                                                    {item.action_label}
-                                                    {age.label ? ` · ${age.label}` : ""}
-                                                </span>
-                                            </span>
-                                            {href && (
-                                                <IconArrowRight size={18} className="flex-none text-slate-400" aria-hidden="true" />
-                                            )}
-                                        </>
-                                    );
-                                    return (
-                                        <li key={item.key}>
-                                            {href ? (
-                                                <Link
-                                                    href={href}
-                                                    className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
-                                                >
-                                                    {row}
-                                                </Link>
-                                            ) : (
-                                                <div className="flex min-h-16 items-center gap-3 px-2 py-3">{row}</div>
-                                            )}
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        ) : (
-                            <EmptyState
-                                title="Antrean prioritas kosong"
-                                description="Belum ada penjualan siap diserahkan atau Order Service yang menunggu tindakan."
-                            />
-                        )}
-                    </ListCard>
+                <section
+                    role="tabpanel"
+                    id="dashboard-panel-keuangan"
+                    aria-labelledby="dashboard-tab-keuangan"
+                    hidden={activeTab !== "keuangan"}
+                >
+                    <div className="flex flex-col gap-6">
+                        <div className={`grid grid-cols-1 gap-6 ${canSeeManagerial ? "lg:grid-cols-2" : ""}`}>
+                            {financePanel}
+                            {canSeeManagerial && trendPanel}
+                        </div>
+                        {canSeeManagerial && monitoringPanel}
+                    </div>
+                </section>
 
-                    <ListCard
-                        title="Booking Hari Ini"
-                        subtitle="Booking terjadwal dan terkonfirmasi menurut jam"
-                        icon={IconCalendarEvent}
-                        action={
-                            can("appointments-access") && today ? (
+                <section
+                    role="tabpanel"
+                    id="dashboard-panel-operasional"
+                    aria-labelledby="dashboard-tab-operasional"
+                    hidden={activeTab !== "operasional"}
+                >
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        {priorityPanel}
+                        {restockPanel}
+                    </div>
+                </section>
+
+                <section
+                    role="tabpanel"
+                    id="dashboard-panel-mekanik"
+                    aria-labelledby="dashboard-tab-mekanik"
+                    hidden={activeTab !== "mekanik"}
+                >
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        <ListCard
+                            title="Mekanik Hari Ini"
+                            subtitle="Mekanik aktif dan beban order bengkel saat ini"
+                            icon={IconUser}
+                        >
+                            <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                                <FinanceRow
+                                    label="Mekanik Aktif"
+                                    hint="Berstatus aktif dari seluruh mekanik tercatat"
+                                    value={workshop.activeMechanics}
+                                    format="number"
+                                    href={can("mechanics-access") ? route("mechanics.index") : undefined}
+                                />
+                                <FinanceRow
+                                    label="Total Mekanik"
+                                    value={workshop.totalMechanics}
+                                    format="number"
+                                    href={can("mechanics-access") ? route("mechanics.index") : undefined}
+                                />
+                                <FinanceRow
+                                    label="Sedang Dikerjakan"
+                                    hint="Order Service yang sedang dikerjakan bengkel"
+                                    value={workshop.inProgressOrders}
+                                    format="number"
+                                    href={can("service-orders-access") ? route("service-orders.index", { status: "in_progress" }) : undefined}
+                                />
+                                <FinanceRow
+                                    label="Order Selesai Hari Ini"
+                                    value={workshop.completedOrdersToday}
+                                    format="number"
+                                    href={can("service-orders-access") ? route("service-orders.index", { status: "completed" }) : undefined}
+                                />
+                            </div>
+                            {can("mechanics-access") && (
                                 <Link
-                                    href={route("appointments.calendar", { date: today })}
-                                    className="inline-flex min-h-10 flex-none items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
+                                    href={route("mechanics.performance.dashboard")}
+                                    className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
                                 >
-                                    Kalender
+                                    Papan Performa Mekanik
                                     <IconArrowRight size={16} aria-hidden="true" />
                                 </Link>
-                            ) : null
-                        }
-                    >
-                        {todayAppointments.length ? (
-                            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-                                {todayAppointments.map((appointment) => {
-                                    const href =
-                                        can("appointments-access") && today
-                                            ? route("appointments.calendar", { date: today })
-                                            : null;
-                                    const row = (
-                                        <>
-                                            <span className="w-14 flex-none text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
-                                                {toDisplayTime(appointment.scheduled_at)}
-                                            </span>
-                                            <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
-                                                    {appointment.customer?.name || appointment.customer || appointment.guest_name || "Tanpa nama"}
-                                                </span>
-                                                <span className="mt-1 block truncate text-sm text-slate-500 dark:text-slate-400">
-                                                    {[formatPlate(appointment.vehicle?.plate_number || appointment.vehicle || appointment.plate_number || ""), appointment.service?.title].filter(Boolean).join(" · ")}
-                                                </span>
-                                            </span>
-                                            <StatusBadge status={appointment.status} />
-                                            {href && (
-                                                <IconArrowRight size={18} className="flex-none text-slate-400" aria-hidden="true" />
-                                            )}
-                                        </>
-                                    );
-                                    return (
-                                        <li key={appointment.id}>
-                                            {href ? (
-                                                <Link
-                                                    href={href}
-                                                    className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
-                                                >
-                                                    {row}
-                                                </Link>
-                                            ) : (
-                                                <div className="flex min-h-16 items-center gap-3 px-2 py-3">{row}</div>
-                                            )}
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        ) : (
-                            <EmptyState
-                                title="Tidak ada booking hari ini"
-                                description="Belum ada booking terjadwal atau terkonfirmasi untuk hari ini."
-                            />
-                        )}
-                    </ListCard>
-                </div>
-
-                <div className={`grid grid-cols-1 gap-6 ${canSeeManagerial ? "lg:grid-cols-2" : ""}`}>
-                    <ListCard
-                        title="Keuangan Hari Ini"
-                        subtitle={canSeeManagerial ? "Pendapatan, penerimaan, dan kewajiban dalam satu ringkasan" : "Penerimaan dan kewajiban dalam satu ringkasan"}
-                        icon={IconCoin}
-                    >
-                        <div className="flex flex-col gap-5">
-                            {financeGroups.map((group) => (
-                                <FinanceGroup key={group.title} {...group} />
-                            ))}
-                        </div>
-                        <p className="mt-5 border-t border-slate-100 px-2 pt-3 text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
-                            {canSeeManagerial && "Pendapatan memakai transaksi selesai/diserahkan. "}
-                            Penerimaan memakai tanggal terima per metode, termasuk DP,
-                            kembalian tercatat terpisah. Saldo laci fisik berbeda dari saldo buku.
-                        </p>
-                    </ListCard>
-
-                    {canSeeManagerial && (
-                    <ListCard
-                        title="Tren Pendapatan 14 Hari"
-                        subtitle="Service selesai + penjualan part selesai, termasuk hari kosong"
-                        icon={IconChartBar}
-                    >
-                        <div className="h-48">
-                            <canvas
-                                ref={chartRef}
-                                role="img"
-                                aria-label="Grafik tren pendapatan service dan sparepart selama 14 hari kalender terakhir"
-                            />
-                        </div>
-                    </ListCard>
-                    )}
-                </div>
-
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <ListCard
-                        title="Sparepart Perlu Restock"
-                        subtitle="Lima stok paling mendesak"
-                        icon={IconAlertTriangle}
-                    >
-                        {urgentLowStockParts.length ? (
-                            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-                                {urgentLowStockParts.map((part) => {
-                                    const row = (
-                                        <>
-                                            <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-50">
-                                                    {part.name}
-                                                </span>
-                                                <span className="mt-0.5 block text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                                                    Stok {formatNumber(part.stock)} · batas restock{" "}
-                                                    {formatNumber(part.reorder_level)}
-                                                </span>
-                                            </span>
-                                            {can("parts-access") && (
-                                                <IconArrowRight size={18} className="flex-none text-slate-400" aria-hidden="true" />
-                                            )}
-                                        </>
-                                    );
-                                    return (
-                                        <li key={part.id}>
-                                            {can("parts-access") ? (
-                                                <Link
-                                                    href={route("parts.index", { filter: "low_stock", q: part.name })}
-                                                    className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
-                                                >
-                                                    {row}
-                                                </Link>
-                                            ) : (
-                                                <div className="flex min-h-14 items-center gap-3 px-2 py-3">{row}</div>
-                                            )}
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        ) : (
-                            <EmptyState
-                                title="Stok sparepart aman"
-                                description="Tidak ada sparepart aktif yang mencapai batas restock."
-                            />
-                        )}
-                    </ListCard>
-
-                    {canSeeManagerial && (
-                        <ListCard
-                            title="Monitoring Laporan Bengkel"
-                            subtitle="Akses cepat laporan yang relevan"
-                            icon={IconChartBar}
-                        >
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                {[
-                                    ["reports.service-revenue.index", "Pendapatan Service", "Analisis pendapatan layanan"],
-                                    ["reports.mechanic-productivity.index", "Produktivitas Mekanik", "Order dan performa mekanik"],
-                                    ["reports.mechanic-payroll.index", "Gaji Mekanik", "Estimasi gaji yang dibawa pulang"],
-                                    ["reports.outstanding-payments.index", "Tertunggak", "Pantau tagihan service belum lunas"],
-                                ].map(([routeName, title, description]) => (
-                                    <Link
-                                        key={routeName}
-                                        href={route(routeName)}
-                                        className="velora-card-hover min-h-20 rounded-lg border border-slate-200 p-4 transition-colors duration-150 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:hover:bg-slate-800/60"
-                                    >
-                                        <span className="block text-sm font-medium text-slate-900 dark:text-slate-50">
-                                            {title}
-                                        </span>
-                                        <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
-                                            {description}
-                                        </span>
-                                    </Link>
-                                ))}
-                            </div>
+                            )}
+                            <p className="mt-2 px-2 text-xs text-slate-500 dark:text-slate-400">
+                                Beban per mekanik dilihat di papan Performa Mekanik; dashboard ini
+                                hanya menampilkan jumlah aktif dan total dari data yang sudah ada.
+                            </p>
                         </ListCard>
-                    )}
-                </div>
+                        {priorityPanel}
+                    </div>
+                </section>
             </div>
         </>
     );

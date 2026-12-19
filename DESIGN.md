@@ -258,16 +258,33 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   mati pada reduced-motion. Teks pendukung di area aurora minimum
   slate-600 di terang dan slate-300 di gelap; teks ber-opacity
   tidak untuk informasi.
-- Dashboard utama adalah antrean kerja, bukan kisi kartu statistik:
-  strip Perlu Tindakan padat dengan titik status hanya bila ada isi
-  (nilai nol meredup), lalu Antrean Prioritas dan Appointment,
-  kemudian satu kartu Keuangan Hari Ini berkelompok
-  Pendapatan/Penerimaan/Laci & Kewajiban dengan baris label kiri dan
-  nilai tabular kanan yang tetap bisa diklik bila berhak. Umur tunggu
-  antrean tampil relatif (mis. "2 jam 15 mnt") dan memerah kuning
-  bila menunggu lebih dari 2 jam atau lewat sehari. Angka dashboard
-  tampil langsung final tanpa number ticker atau animasi masuk,
-  karena halaman ini dibuka berkali-kali sehari.
+- Dashboard utama adalah antrean kerja, bukan kisi kartu statistik,
+  disusun sebagai banner ringkasan hari ini (judul, tanggal, hitungan
+  siap diambil/order menunggu/booking, mekanik aktif, aksi cepat),
+  lalu tab perspektif Hari Ini / Keuangan / Operasional / Mekanik
+  (tablist keyboard panah/Home/End, pill aktif Velora) yang mengganti
+  strip lima KPI padat dan panel di bawahnya. KPI memakai titik
+  status hanya bila ada isi (nilai nol meredup, angka uang panjang
+  solid) dan tetap tautan ke daftar terkait bila berhak. Panel lama
+  tidak hilang: Hari Ini berisi Antrean Prioritas dan Booking,
+  Keuangan berisi kartu Keuangan Hari Ini berkelompok
+  Pendapatan/Penerimaan/Laci & Kewajiban (baris label kiri, nilai
+  tabular kanan, tetap bisa diklik bila berhak), tren pendapatan
+  manajerial, dan Monitoring Laporan; Operasional berisi Antrean
+  Prioritas dan stok mendesak; Mekanik hanya mekanik aktif/total
+  plus beban order dan tautan papan Performa Mekanik, tanpa angka
+  uang per mekanik. Urutan KPI mengikuti penilaian lapangan Mek:
+  Keuangan kasir Penerimaan Tunai, Penerimaan Non-Tunai, Tertunggak,
+  Uang Muka, lalu Kembalian terakhir; Mekanik menggabungkan aktif dan
+  total dalam satu tile "Aktif dari Total" dan slot berikutnya
+  "Order Aktif per Mekanik" (rata-rata order menunggu + dikerjakan
+  per mekanik aktif, dari props yang ada). Semua angka dari props
+  server yang sudah ada;
+  pendapatan tetap hanya manajerial dan tidak dikirim ke kasir.
+  Umur tunggu antrean tampil relatif (mis. "2 jam 15 mnt") dan
+  memerah kuning bila menunggu lebih dari 2 jam atau lewat sehari.
+  Angka dashboard tampil langsung final tanpa number ticker atau
+  animasi masuk, karena halaman ini dibuka berkali-kali sehari.
 - Halaman modul mengikuti pola yang sama (Paket A): panel header
   ringkas (`Dashboard/PageHeader`: judul text-2xl solid, satu
   kalimat konteks, aksi halaman di kanan), lalu strip statistik
