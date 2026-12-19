@@ -5,6 +5,7 @@ namespace Tests\Feature\WhatsApp;
 use App\Models\Customer;
 use App\Models\ServiceOrder;
 use App\Models\Vehicle;
+use App\Models\WhatsAppSetting;
 use App\Models\WhatsAppOutboundMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -53,7 +54,7 @@ class ServiceFollowUpWhatsAppTest extends TestCase
 
         $hPlus5 = $this->completedOrder('2026-12-14 10:00:00');
         $oneWeek = $this->completedOrder('2026-12-12 10:00:00');
-        $threeMonths = $this->completedOrder('2026-09-19 10:00:00');
+        $threeMonths = $this->completedOrder('2026-09-20 10:00:00');
         $this->completedOrder('2026-12-13 10:00:00'); // bukan tahap mana pun
         $this->completedOrder('2026-12-14 11:00:00', [
             'status' => ServiceOrder::STATUS_IN_PROGRESS,
@@ -78,8 +79,8 @@ class ServiceFollowUpWhatsAppTest extends TestCase
         }
         $this->assertStringContainsString('AG1001XX', $messages[0]->message);
         $this->assertStringContainsString('5 hari', $messages[0]->message);
-        $this->assertStringContainsString('seminggu', $messages[1]->message);
-        $this->assertStringContainsString('3 bulan', $messages[2]->message);
+        $this->assertStringContainsString('7 hari', $messages[1]->message);
+        $this->assertStringContainsString('90 hari', $messages[2]->message);
     }
 
     #[Test]
@@ -122,22 +123,26 @@ class ServiceFollowUpWhatsAppTest extends TestCase
     }
 
     #[Test]
-    public function three_months_from_month_end_falls_due_on_shorter_month_end(): void
+    public function configured_days_and_disabled_stage_are_honoured(): void
     {
         config(['whatsapp.enabled' => true]);
         Queue::fake();
-        $this->completedOrder('2027-01-31 10:00:00');
+        WhatsAppSetting::create([
+            'service_follow_up_1_enabled' => true, 'service_follow_up_1_days' => 3,
+            'service_follow_up_2_enabled' => false, 'service_follow_up_2_days' => 7,
+            'service_follow_up_3_enabled' => true, 'service_follow_up_3_days' => 30,
+        ]);
+        $this->travelTo(Carbon::create(2026, 12, 19, 8, 0, 0, 'Asia/Jakarta'));
+        $this->completedOrder('2026-12-16 10:00:00'); // tahap 1 diubah jadi 3 hari
+        $this->completedOrder('2026-12-12 10:00:00'); // tahap 2 mati
+        $this->completedOrder('2026-11-19 10:00:00'); // tahap 3 diubah jadi 30 hari
 
-        $this->travelTo(Carbon::create(2027, 4, 29, 8, 0, 0, 'Asia/Jakarta'));
         $this->artisan('whatsapp:send-service-follow-ups')->assertSuccessful();
-        $this->assertSame(0, WhatsAppOutboundMessage::count());
+        $this->artisan('whatsapp:send-service-follow-ups')->assertSuccessful();
 
-        $this->travelTo(Carbon::create(2027, 4, 30, 8, 0, 0, 'Asia/Jakarta'));
-        $this->artisan('whatsapp:send-service-follow-ups')->assertSuccessful();
-        $this->assertSame(1, WhatsAppOutboundMessage::count());
-        $this->assertSame(
-            'service_order.follow_up.three_months',
-            WhatsAppOutboundMessage::firstOrFail()->event_type
-        );
+        $messages = WhatsAppOutboundMessage::query()->orderBy('id')->get();
+        $this->assertCount(2, $messages);
+        $this->assertStringContainsString('3 hari', $messages[0]->message);
+        $this->assertStringContainsString('30 hari', $messages[1]->message);
     }
 }

@@ -31,6 +31,12 @@ class WhatsAppSettingController extends Controller
                 'notify_service_order_updated' => $setting?->notify_service_order_updated ?? (bool) config('whatsapp.notifications.service_order_updated', false),
                 'notify_part_sale_order_ready' => $setting?->notify_part_sale_order_ready ?? (bool) config('whatsapp.notifications.part_sale_order_ready', true),
                 'part_sale_auto_waiting_pickup' => $setting?->part_sale_auto_waiting_pickup ?? (bool) config('whatsapp.notifications.part_sale_auto_waiting_pickup', true),
+                'service_follow_up_1_enabled' => $setting?->service_follow_up_1_enabled ?? true,
+                'service_follow_up_1_days' => $setting?->service_follow_up_1_days ?? 5,
+                'service_follow_up_2_enabled' => $setting?->service_follow_up_2_enabled ?? true,
+                'service_follow_up_2_days' => $setting?->service_follow_up_2_days ?? 7,
+                'service_follow_up_3_enabled' => $setting?->service_follow_up_3_enabled ?? true,
+                'service_follow_up_3_days' => $setting?->service_follow_up_3_days ?? 90,
             ],
         ]);
     }
@@ -48,6 +54,16 @@ class WhatsAppSettingController extends Controller
             'notify_service_order_updated' => ['boolean'],
             'notify_part_sale_order_ready' => ['boolean'],
             'part_sale_auto_waiting_pickup' => ['boolean'],
+            'service_follow_up_1_enabled' => ['boolean'],
+            'service_follow_up_1_days' => ['required', 'integer', 'min:1', 'max:365'],
+            'service_follow_up_2_enabled' => ['boolean'],
+            'service_follow_up_2_days' => ['required', 'integer', 'min:1', 'max:365'],
+            'service_follow_up_3_enabled' => ['boolean'],
+            'service_follow_up_3_days' => ['required', 'integer', 'min:1', 'max:365'],
+        ], [
+            'service_follow_up_1_days.*' => 'Jarak hari follow-up tahap 1 wajib angka 1 sampai 365.',
+            'service_follow_up_2_days.*' => 'Jarak hari follow-up tahap 2 wajib angka 1 sampai 365.',
+            'service_follow_up_3_days.*' => 'Jarak hari follow-up tahap 3 wajib angka 1 sampai 365.',
         ]);
 
         $setting = WhatsAppSetting::firstOrCreate([]);
@@ -64,6 +80,12 @@ class WhatsAppSettingController extends Controller
             'notify_service_order_updated' => (bool) ($data['notify_service_order_updated'] ?? false),
             'notify_part_sale_order_ready' => (bool) ($data['notify_part_sale_order_ready'] ?? false),
             'part_sale_auto_waiting_pickup' => (bool) ($data['part_sale_auto_waiting_pickup'] ?? false),
+            'service_follow_up_1_enabled' => (bool) ($data['service_follow_up_1_enabled'] ?? false),
+            'service_follow_up_1_days' => (int) $data['service_follow_up_1_days'],
+            'service_follow_up_2_enabled' => (bool) ($data['service_follow_up_2_enabled'] ?? false),
+            'service_follow_up_2_days' => (int) $data['service_follow_up_2_days'],
+            'service_follow_up_3_enabled' => (bool) ($data['service_follow_up_3_enabled'] ?? false),
+            'service_follow_up_3_days' => (int) $data['service_follow_up_3_days'],
         ];
 
         // Password hanya ditimpa bila diisi; kosong = pertahankan yang lama.

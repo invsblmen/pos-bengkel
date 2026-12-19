@@ -175,7 +175,7 @@ class WhatsAppMessageService
      * kendaraannya; dedupe per order + tahap + tanggal selesai.
      * WhatsApp nonaktif dicatat failed dan tidak diantrekan ke job.
      */
-    public function queueServiceFollowUp(ServiceOrder $order, string $milestone): ?WhatsAppOutboundMessage
+    public function queueServiceFollowUp(ServiceOrder $order, string $milestone, ?int $days = null): ?WhatsAppOutboundMessage
     {
         $order->loadMissing(['customer', 'vehicle']);
         $phone = trim((string) $order->customer?->phone);
@@ -199,7 +199,7 @@ class WhatsAppMessageService
                 'customer_id' => $order->customer_id,
                 'device_id' => config('whatsapp.api.device_id'),
                 'phone' => $phone,
-                'message' => $this->buildServiceFollowUpMessage($order, $milestone),
+                'message' => $this->buildServiceFollowUpMessage($order, $milestone, $days),
                 'status' => $enabled ? 'queued' : 'failed',
                 'error_message' => $enabled ? null : 'WhatsApp belum aktif, follow-up servis tidak terkirim.',
                 'failed_at' => $enabled ? null : now(),
@@ -234,7 +234,7 @@ class WhatsAppMessageService
         return $outbound->fresh();
     }
 
-    public function buildServiceFollowUpMessage(ServiceOrder $order, string $milestone): string
+    public function buildServiceFollowUpMessage(ServiceOrder $order, string $milestone, ?int $days = null): string
     {
         $order->loadMissing(['customer', 'vehicle']);
         $name = $order->customer?->name ?: 'Pelanggan';
@@ -248,11 +248,10 @@ class WhatsAppMessageService
             ? $order->actual_finish_at->copy()->locale('id')->translatedFormat('d F Y')
             : '-';
 
-        $opening = match ($milestone) {
-            'h_plus_5' => 'Sudah 5 hari sejak servis kendaraan Anda selesai. Bagaimana kondisi motornya?',
-            'one_week' => 'Sudah seminggu sejak servis kendaraan Anda selesai. Bagaimana kondisi motornya?',
-            default => 'Sudah 3 bulan sejak servis kendaraan Anda selesai. Saatnya mempertimbangkan servis berkala berikutnya.',
-        };
+        $days ??= ['h_plus_5' => 5, 'one_week' => 7, 'three_months' => 90][$milestone] ?? 5;
+        $opening = $milestone === 'three_months'
+            ? "Sudah {$days} hari sejak servis kendaraan Anda selesai. Saatnya mempertimbangkan servis berkala berikutnya."
+            : "Sudah {$days} hari sejak servis kendaraan Anda selesai. Bagaimana kondisi motornya?";
 
         $lines = [
             "Halo {$name},",
