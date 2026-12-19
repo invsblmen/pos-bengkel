@@ -28,6 +28,12 @@ class WhatsAppSetting extends Model
         'notify_service_order_updated',
         'notify_part_sale_order_ready',
         'part_sale_auto_waiting_pickup',
+        'service_follow_up_1_enabled',
+        'service_follow_up_1_days',
+        'service_follow_up_2_enabled',
+        'service_follow_up_2_days',
+        'service_follow_up_3_enabled',
+        'service_follow_up_3_days',
     ];
 
     protected $casts = [
@@ -37,7 +43,28 @@ class WhatsAppSetting extends Model
         'notify_service_order_updated' => 'boolean',
         'notify_part_sale_order_ready' => 'boolean',
         'part_sale_auto_waiting_pickup' => 'boolean',
+        'service_follow_up_1_enabled' => 'boolean',
+        'service_follow_up_1_days' => 'integer',
+        'service_follow_up_2_enabled' => 'boolean',
+        'service_follow_up_2_days' => 'integer',
+        'service_follow_up_3_enabled' => 'boolean',
+        'service_follow_up_3_days' => 'integer',
     ];
+
+    /** Tahap follow-up servis aktif: kunci tahap => jarak hari. */
+    public static function serviceFollowUpStages(): array
+    {
+        $setting = static::current();
+        $defaults = ['h_plus_5' => [1, 5], 'one_week' => [2, 7], 'three_months' => [3, 90]];
+        $stages = [];
+        foreach ($defaults as $key => [$stage, $days]) {
+            if ($setting?->{"service_follow_up_{$stage}_enabled"} ?? true) {
+                $stages[$key] = max(1, (int) ($setting?->{"service_follow_up_{$stage}_days"} ?? $days));
+            }
+        }
+
+        return $stages;
+    }
 
     /**
      * Baris pengaturan tunggal (di-cache). Mengembalikan null bila tabel

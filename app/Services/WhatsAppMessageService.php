@@ -169,6 +169,102 @@ class WhatsAppMessageService
         return $outbound->fresh();
     }
 
+    /**
+     * Antrekan follow-up sesudah servis selesai ke nomor pelanggan
+     * tercatat. Pesan dibuat per penerima dari data pelanggan dan
+     * kendaraannya; dedupe per order + tahap + tanggal selesai.
+     * WhatsApp nonaktif dicatat failed dan tidak diantrekan ke job.
+     */
+    public function queueServiceFollowUp(ServiceOrder $order, string $milestone, ?int $days = null): ?WhatsAppOutboundMessage
+    {
+        $order->loadMissing(['customer', 'vehicle']);
+        $phone = trim((string) $order->customer?->phone);
+        if ($phone === '' || ! $order->actual_finish_at) {
+            return null;
+        }
+
+        $dedupeKey = "service_order:{$order->id}:follow_up:{$milestone}:"
+            .$order->actual_finish_at->format('Ymd');
+        $existing = WhatsAppOutboundMessage::query()->where('dedupe_key', $dedupeKey)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $enabled = (bool) config('whatsapp.enabled');
+        try {
+            $outbound = WhatsAppOutboundMessage::create([
+                'event_type' => 'service_order.follow_up.'.$milestone,
+                'related_type' => 'service_order',
+                'related_id' => $order->id,
+                'customer_id' => $order->customer_id,
+                'device_id' => config('whatsapp.api.device_id'),
+                'phone' => $phone,
+                'message' => $this->buildServiceFollowUpMessage($order, $milestone, $days),
+                'status' => $enabled ? 'queued' : 'failed',
+                'error_message' => $enabled ? null : 'WhatsApp belum aktif, follow-up servis tidak terkirim.',
+                'failed_at' => $enabled ? null : now(),
+                'dedupe_key' => $dedupeKey,
+            ]);
+        } catch (QueryException $e) {
+            $winner = WhatsAppOutboundMessage::query()->where('dedupe_key', $dedupeKey)->first();
+            if ($winner) {
+                return $winner;
+            }
+            Log::warning('WhatsApp follow-up servis gagal dicatat', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $this->announceOutbound($outbound);
+
+        if ($enabled) {
+            try {
+                SendWhatsAppMessageJob::dispatch($outbound->id)
+                    ->onQueue((string) config('whatsapp.notifications.queue', 'default'));
+            } catch (\Throwable $e) {
+                $outbound->forceFill([
+                    'status' => 'failed',
+                    'error_message' => $e->getMessage(),
+                    'failed_at' => now(),
+                ])->save();
+                $this->announceOutbound($outbound->fresh());
+            }
+        }
+
+        return $outbound->fresh();
+    }
+
+    public function buildServiceFollowUpMessage(ServiceOrder $order, string $milestone, ?int $days = null): string
+    {
+        $order->loadMissing(['customer', 'vehicle']);
+        $name = $order->customer?->name ?: 'Pelanggan';
+        $plate = $order->vehicle?->plate_number ?: '-';
+        $vehicle = trim(implode(' ', array_filter([
+            $order->vehicle?->brand,
+            $order->vehicle?->model,
+        ])));
+        $workshopName = BusinessProfile::query()->value('business_name') ?: (string) config('app.name');
+        $finishedOn = $order->actual_finish_at
+            ? $order->actual_finish_at->copy()->locale('id')->translatedFormat('d F Y')
+            : '-';
+
+        $days ??= ['h_plus_5' => 5, 'one_week' => 7, 'three_months' => 90][$milestone] ?? 5;
+        $opening = $milestone === 'three_months'
+            ? "Sudah {$days} hari sejak servis kendaraan Anda selesai. Saatnya mempertimbangkan servis berkala berikutnya."
+            : "Sudah {$days} hari sejak servis kendaraan Anda selesai. Bagaimana kondisi motornya?";
+
+        $lines = [
+            "Halo {$name},",
+            $opening,
+            "Kendaraan: {$plate}".($vehicle !== '' ? " / {$vehicle}" : ''),
+            "Servis selesai: {$finishedOn}",
+            'Silakan hubungi kami bila ada keluhan atau ingin membuat jadwal servis.',
+            "Bengkel: {$workshopName}",
+        ];
+
+        return implode("\n", $lines);
+    }
+
     private function announceOutbound(?WhatsAppOutboundMessage $outbound): void
     {
         if (! $outbound) {

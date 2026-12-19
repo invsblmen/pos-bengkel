@@ -9,6 +9,7 @@ import {
     IconDeviceFloppy,
     IconPlugConnected,
     IconRefresh,
+    IconCalendarRepeat,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
@@ -50,6 +51,23 @@ function ToggleRow({ title, description, checked, onChange, disabled = false, in
     );
 }
 
+function FollowUpRow({ title, description, enabled, days, onEnabled, onDays, errors }) {
+    return (
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 py-4 last:border-0 last:pb-0 first:pt-0 dark:border-slate-800">
+            <div className="min-w-56 flex-1">
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{title}</p>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+            </div>
+            <div className="flex items-start gap-3">
+                <div className="w-36">
+                    <Input label="Jarak (hari)" type="number" min="1" max="365" value={days} disabled={!enabled} onChange={(e) => onDays(e.target.value)} errors={errors} />
+                </div>
+                <div className="pt-7"><TogglePill label={title} checked={enabled} onChange={onEnabled} /></div>
+            </div>
+        </div>
+    );
+}
+
 export default function Settings({ setting }) {
     const { flash } = usePage().props;
     const [health, setHealth] = useState(null);
@@ -66,6 +84,12 @@ export default function Settings({ setting }) {
         notify_service_order_updated: setting?.notify_service_order_updated ?? false,
         notify_part_sale_order_ready: setting?.notify_part_sale_order_ready ?? true,
         part_sale_auto_waiting_pickup: setting?.part_sale_auto_waiting_pickup ?? true,
+        service_follow_up_1_enabled: setting?.service_follow_up_1_enabled ?? true,
+        service_follow_up_1_days: setting?.service_follow_up_1_days ?? 5,
+        service_follow_up_2_enabled: setting?.service_follow_up_2_enabled ?? true,
+        service_follow_up_2_days: setting?.service_follow_up_2_days ?? 7,
+        service_follow_up_3_enabled: setting?.service_follow_up_3_enabled ?? true,
+        service_follow_up_3_days: setting?.service_follow_up_3_days ?? 90,
     });
 
     useEffect(() => {
@@ -250,6 +274,26 @@ export default function Settings({ setting }) {
                         disabled={!data.notify_part_sale_order_ready}
                         indented
                     />
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h2 className="mb-2 flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                        <IconCalendarRepeat size={18} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
+                        Follow-up Sesudah Servis
+                    </h2>
+                    <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">Pesan dikirim pukul 08.00 Asia/Jakarta tepat pada jarak hari sesudah servis selesai. Tahap yang dimatikan tidak dikirim.</p>
+                    {[1, 2, 3].map((stage) => (
+                        <FollowUpRow
+                            key={stage}
+                            title={`Tahap ${stage}`}
+                            description={stage === 3 ? "Pengingat servis berkala berikutnya." : "Menanyakan kondisi motor sesudah servis."}
+                            enabled={data[`service_follow_up_${stage}_enabled`]}
+                            days={data[`service_follow_up_${stage}_days`]}
+                            onEnabled={(value) => setData(`service_follow_up_${stage}_enabled`, value)}
+                            onDays={(value) => setData(`service_follow_up_${stage}_days`, value)}
+                            errors={errors?.[`service_follow_up_${stage}_days`]}
+                        />
+                    ))}
                 </div>
 
                 {/* Bilah simpan lengket */}
