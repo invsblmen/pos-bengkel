@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useHttp } from '@inertiajs/react';
 import { IconFileDescription, IconRefresh, IconSearch, IconTruck } from '@tabler/icons-react';
 import { Card, CardBody, CardHeader, CardTitle } from '@/Components/Card';
-import axios from 'axios';
 import Modal from '@/Components/Dashboard/Modal';
 import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
 import SDMSAuthModal from '@/Components/Dashboard/SDMSAuthModal';
@@ -50,6 +49,20 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
     const [appliedQuery, setAppliedQuery] = useState('');
     const [showLoginModal, setShowLoginModal] = useState(false);
     const isAuthenticated = Boolean(sdms?.authenticated);
+    const sdmsHttp = useHttp({});
+
+    const getSdms = async (path, params = {}) => {
+        let serverMessage = '';
+        try {
+            return await sdmsHttp.get(`${path}?${new URLSearchParams(params)}`, {
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ''; } catch { serverMessage = ''; }
+                },
+            });
+        } catch (err) {
+            throw new Error(serverMessage || err.message);
+        }
+    };
 
 
     const [showDetail, setShowDetail] = useState(false);
@@ -85,8 +98,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
 
         setLoading(true);
         try {
-            const res = await axios.get('/api/part/DeliveryOrder', { params: { page: 1, size: 100, sort: ',asc' } });
-            const d = res.data;
+            const d = await getSdms('/api/part/DeliveryOrder', { page: 1, size: 100, sort: ',asc' });
             let list = [];
             if (Array.isArray(d)) list = d;
             else if (d && Array.isArray(d.Items)) list = d.Items;
@@ -99,7 +111,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
             setItems(list || []);
             setError(null);
         } catch (err) {
-            setError(err.response?.data?.message || err.message || 'Failed to fetch');
+            setError(err.message || 'Failed to fetch');
         } finally {
             setLoading(false);
         }
@@ -111,15 +123,11 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
         setLoading(true);
         try {
             const filter = { jurnal: String(searchTerm).trim() };
-            const res = await axios.get('/api/part/Shipment', {
-                params: {
-                    size: 20,
-                    filterData: JSON.stringify(filter),
-                    page: 0,
-                },
+            let d = await getSdms('/api/part/Shipment', {
+                size: 20,
+                filterData: JSON.stringify(filter),
+                page: 0,
             });
-
-            let d = res.data;
             // some proxy wrappers may exist
             if (d && d.body && d.target) {
                 let inner = d.body;
@@ -144,7 +152,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                 setError('Tidak ada hasil dari pencarian Shipment');
             }
         } catch (err) {
-            setError(err.response?.data?.message || err.message || 'Gagal mencari Shipment');
+            setError(err.message || 'Gagal mencari Shipment');
         } finally {
             setLoading(false);
         }
@@ -284,8 +292,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
         setDebugData(null);
         try {
             // Token SDMS disuntikkan ApiProxyController dari session server; browser tidak lagi mengirim header Authorization.
-            const res = await axios.get('/api/part/orderitemdo', { params: { fill } });
-            let d = res.data;
+            let d = await getSdms('/api/part/orderitemdo', { fill });
 
             // unwrap proxy debug wrapper if present
             if (d && d.target && Object.prototype.hasOwnProperty.call(d, 'body')) {
@@ -322,7 +329,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                 setOrderItemsError('Tidak ada item DO untuk fill yang diberikan, respons upstream berisi data tetapi tidak ditemukan array item. Cek Proxy Debug.');
             }
         } catch (err) {
-            setOrderItemsError(err.response?.data?.message || err.message || 'Gagal memuat item DO');
+            setOrderItemsError(err.message || 'Gagal memuat item DO');
         } finally {
             setOrderItemsLoading(false);
         }
@@ -342,10 +349,9 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
 
         setDebugLoading(true);
         try {
-            const res = await axios.get('/api/part/orderitemdo', { params: { fill, _proxy_debug: 1 } });
-            setDebugData(res.data);
+            setDebugData(await getSdms('/api/part/orderitemdo', { fill, _proxy_debug: 1 }));
         } catch (err) {
-            setDebugError(err.response?.data?.message || err.message || 'Gagal memanggil _proxy_debug');
+            setDebugError(err.message || 'Gagal memanggil _proxy_debug');
         } finally {
             setDebugLoading(false);
         }
