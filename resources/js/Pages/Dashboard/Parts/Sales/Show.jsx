@@ -1,11 +1,10 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, useHttp, usePage } from '@inertiajs/react';
 import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
 import PartSaleModals from '@/Components/Dashboard/PartSaleModals';
 import Modal from '@/Components/Dashboard/Modal';
 import { IconArrowLeft, IconPrinter, IconPencil, IconEdit, IconCash, IconShoppingCart, IconReceipt, IconUser, IconDiscount, IconShieldCheck } from '@tabler/icons-react';
-import axios from 'axios';
 import toast from 'react-hot-toast';
 import { formatBusinessSocials } from '@/Utils/socialMediaFormatter';
 import { formatCurrency } from '@/Utils/format';
@@ -50,6 +49,7 @@ const paymentColors = {
 
 export default function Show({ sale, businessProfile, cashDenominations = [], can = {} }) {
     const { auth } = usePage().props;
+    const suggestionHttp = useHttp({});
     const canNotifyWhatsApp = Boolean(auth?.super || auth?.permissions?.['part-sales-edit']);
     const canClaimWarranty = Boolean(can.claim_warranty ?? (auth?.super || auth?.permissions?.['part-sales-warranty-claim']));
     const canEdit = Boolean(can.edit ?? (auth?.super || auth?.permissions?.['part-sales-edit']));
@@ -335,8 +335,9 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
         }
 
         setSuggestingChange(true);
+        let serverMessage = '';
         try {
-            const response = await axios.post(route('cash-management.change.suggest'), {
+            suggestionHttp.transform(() => ({
                 total_due: Number(remainingAmount || 0),
                 received: Object.entries(receivedDenominations)
                     .map(([denominationId, quantity]) => ({
@@ -344,17 +345,21 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                         quantity: Number(quantity || 0),
                     }))
                     .filter((row) => row.quantity > 0),
+            }));
+            const data = await suggestionHttp.post(route('cash-management.change.suggest'), {
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ''; } catch { serverMessage = ''; }
+                },
             });
 
-            setChangeSuggestion(response.data || null);
-            if (response.data?.exact) {
+            setChangeSuggestion(data || null);
+            if (data?.exact) {
                 toast.success('Saran kembalian siap digunakan');
             } else {
                 toast.error('Kembalian pas tidak tersedia dengan stok kas saat ini');
             }
-        } catch (error) {
-            const message = error?.response?.data?.message || 'Gagal menghitung saran kembalian';
-            toast.error(message);
+        } catch {
+            toast.error(serverMessage || 'Gagal menghitung saran kembalian');
         } finally {
             setSuggestingChange(false);
         }

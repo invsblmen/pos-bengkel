@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
-import axios from 'axios';
+import { Head, Link, useForm, useHttp } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { IconAlertTriangle, IconArrowLeft, IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
@@ -22,6 +21,7 @@ export default function Create({ type, suppliers = [], reasons = {}, canHistory 
     const [info, setInfo] = useState(null);
     const [again, setAgain] = useState(false);
     const keyRef = useRef(newKey());
+    const infoHttp = useHttp({});
     const { data, setData, post, processing, errors, reset, isDirty } = useForm({
         part_id: '', qty: 1, unit_price: '', supplier_id: '', reason_code: '', notes: '',
         expected_stock: '', idempotency_key: keyRef.current,
@@ -30,14 +30,14 @@ export default function Create({ type, suppliers = [], reasons = {}, canHistory 
     useEffect(() => {
         if (!selectedPart?.id) { setInfo(null); return; }
         let alive = true;
-        axios.get(route('parts.stock.part-info'), { params: { part_id: selectedPart.id } })
-            .then((r) => {
+        infoHttp.get(`${route('parts.stock.part-info')}?${new URLSearchParams({ part_id: selectedPart.id })}`)
+            .then((response) => {
                 if (!alive) return;
-                setInfo(r.data.data);
-                setData('expected_stock', r.data.data.stock);
+                setInfo(response.data);
+                setData('expected_stock', response.data.stock);
             })
             .catch(() => { if (alive) setInfo(null); });
-        return () => { alive = false; };
+        return () => { alive = false; infoHttp.cancel(); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedPart?.id]);
 
