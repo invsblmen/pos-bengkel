@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Head, router } from '@inertiajs/react';
-import axios from 'axios';
+import { Head, router, useHttp } from '@inertiajs/react';
 import {
     IconChartBar,
     IconTrendingUp,
@@ -17,6 +16,7 @@ import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tabl
 
 export default function PartSalesProfit({ transactions = { data: [] }, summary = {}, topParts = [], filters = {}, period = {} }) {
     const filterTimer = useRef(null);
+    const supplierHttp = useHttp({});
     const [supplierPerformance, setSupplierPerformance] = useState([]);
     const [supplierLoading, setSupplierLoading] = useState(true);
     const [supplierError, setSupplierError] = useState(null);
@@ -34,14 +34,13 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
         setSupplierLoading(true);
         setSupplierError(null);
 
-        axios.get(route('reports.part-sales-profit.by-supplier'), {
-            params: {
-                start_date: filters.start_date || '',
-                end_date: filters.end_date || '',
-                invoice: filters.invoice || '',
-            },
-        })
-            .then(({ data }) => {
+        const params = new URLSearchParams({
+            start_date: filters.start_date || '',
+            end_date: filters.end_date || '',
+            invoice: filters.invoice || '',
+        });
+        supplierHttp.get(`${route('reports.part-sales-profit.by-supplier')}?${params}`)
+            .then((data) => {
                 if (!cancelled) {
                     setSupplierPerformance(data.supplier_performance || []);
                 }
@@ -60,6 +59,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
 
         return () => {
             cancelled = true;
+            supplierHttp.cancel();
         };
     }, [filters.start_date, filters.end_date, filters.invoice]);
 

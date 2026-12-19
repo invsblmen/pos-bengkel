@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { IconAdjustmentsHorizontal, IconCash, IconCheck, IconCreditCard, IconMinus, IconPlus, IconReceipt, IconRefresh, IconX } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
+import { useHttp } from '@inertiajs/react';
 import Modal from '@/Components/Dashboard/Modal';
 import { formatCurrency } from '@/Utils/format';
 
@@ -63,6 +64,7 @@ export default function PaymentReceiptModal({
     const idempotencyKeyRef = useRef('');
     const wasShownRef = useRef(false);
     const suggestionTokenRef = useRef(0);
+    const suggestionHttp = useHttp({});
 
     const denominationList = useMemo(() => {
         return [...(cashDenominations || [])].sort((left, right) => Number(right.value) - Number(left.value));
@@ -252,21 +254,25 @@ export default function PaymentReceiptModal({
                 return;
             }
 
-            if (!window.axios) return;
-
             const token = ++suggestionTokenRef.current;
             setLoadingSuggestion(true);
+            let serverMessage = '';
             try {
-                const response = await window.axios.post(route('cash-management.change.suggest'), {
+                suggestionHttp.transform(() => ({
                     total_due: cashDueAmount,
                     received: cashBreakdown.map((row) => ({
                         denomination_id: row.denomination_id,
                         quantity: row.quantity,
                     })),
+                }));
+                const data = await suggestionHttp.post(route('cash-management.change.suggest'), {
+                    onHttpException: (response) => {
+                        try { serverMessage = JSON.parse(response.data)?.message || ''; } catch { serverMessage = ''; }
+                    },
                 });
 
                 if (token !== suggestionTokenRef.current) return;
-                const suggestion = response.data?.suggestion || null;
+                const suggestion = data?.suggestion || null;
                 setCashSuggestion(suggestion);
                 setSuggestionAccepted(false);
                 setCashNote(suggestion?.exact
@@ -276,7 +282,7 @@ export default function PaymentReceiptModal({
                 if (token !== suggestionTokenRef.current) return;
                 setCashSuggestion(null);
                 setSuggestionAccepted(false);
-                setCashNote(error?.response?.data?.message || 'Gagal menghitung saran kembalian.');
+                setCashNote(serverMessage || 'Gagal menghitung saran kembalian.');
             } finally {
                 if (token === suggestionTokenRef.current) setLoadingSuggestion(false);
             }
