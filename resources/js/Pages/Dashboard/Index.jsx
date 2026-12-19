@@ -452,7 +452,12 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
     ];
 
     // Lima KPI per perspektif, semuanya dari props yang sudah dikirim
-    // server. Urutan ini asumsi Gan menunggu penilaian lapangan Mek.
+    // server. Urutan mengikuti penilaian lapangan Mek: di Keuangan
+    // kasir Kembalian terakhir, di Mekanik aktif/total satu tile.
+    const activeMechanics = Number(workshop.activeMechanics) || 0;
+    const totalMechanics = Number(workshop.totalMechanics) || 0;
+    const activeOrders = (Number(workshop.pendingOrders) || 0) + (Number(workshop.inProgressOrders) || 0);
+    const ordersPerActiveMechanic = activeMechanics > 0 ? activeOrders / activeMechanics : 0;
     const currencyTile = (title, value, subtitle, tone, href) => ({
         title,
         value: value ?? 0,
@@ -558,7 +563,6 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                       "QRIS, transfer, EDC termasuk DP",
                       "primary",
                   ),
-                  currencyTile("Kembalian", financeValue("kembalianHariIni"), "Tercatat terpisah dari penerimaan", "slate"),
                   currencyTile(
                       "Tertunggak",
                       workshop.outstandingAmount,
@@ -571,6 +575,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                       "DP tercatat terpisah dari pendapatan",
                       "accent",
                   ),
+                  currencyTile("Kembalian", financeValue("kembalianHariIni"), "Tercatat terpisah dari penerimaan", "slate"),
               ],
         operasional: [
             {
@@ -611,18 +616,26 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
         ],
         mekanik: [
             {
-                title: "Mekanik Aktif",
-                value: workshop.activeMechanics,
-                subtitle: "Mekanik berstatus aktif",
+                title: "Aktif dari Total",
+                value: activeMechanics,
+                display: `${formatNumber(activeMechanics)} dari ${formatNumber(totalMechanics)}`,
+                subtitle: "Mekanik berstatus aktif dari seluruh tercatat",
                 tone: "success",
                 href: can("mechanics-access") ? route("mechanics.index") : undefined,
             },
             {
-                title: "Total Mekanik",
-                value: workshop.totalMechanics,
-                subtitle: "Seluruh mekanik tercatat",
+                title: "Order Aktif per Mekanik",
+                value: ordersPerActiveMechanic,
+                display:
+                    activeMechanics > 0
+                        ? ordersPerActiveMechanic.toLocaleString("id-ID", { maximumFractionDigits: 1 })
+                        : "-",
+                subtitle:
+                    activeMechanics > 0
+                        ? "Rata-rata order menunggu + dikerjakan per mekanik aktif"
+                        : "Belum ada mekanik aktif",
                 tone: "slate",
-                href: can("mechanics-access") ? route("mechanics.index") : undefined,
+                href: can("service-orders-access") ? route("service-orders.index") : undefined,
             },
             {
                 title: "Sedang Dikerjakan",

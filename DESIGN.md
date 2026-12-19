@@ -273,7 +273,13 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   manajerial, dan Monitoring Laporan; Operasional berisi Antrean
   Prioritas dan stok mendesak; Mekanik hanya mekanik aktif/total
   plus beban order dan tautan papan Performa Mekanik, tanpa angka
-  uang per mekanik. Semua angka dari props server yang sudah ada;
+  uang per mekanik. Urutan KPI mengikuti penilaian lapangan Mek:
+  Keuangan kasir Penerimaan Tunai, Penerimaan Non-Tunai, Tertunggak,
+  Uang Muka, lalu Kembalian terakhir; Mekanik menggabungkan aktif dan
+  total dalam satu tile "Aktif dari Total" dan slot berikutnya
+  "Order Aktif per Mekanik" (rata-rata order menunggu + dikerjakan
+  per mekanik aktif, dari props yang ada). Semua angka dari props
+  server yang sudah ada;
   pendapatan tetap hanya manajerial dan tidak dikirim ke kasir.
   Umur tunggu antrean tampil relatif (mis. "2 jam 15 mnt") dan
   memerah kuning bila menunggu lebih dari 2 jam atau lewat sehari.
