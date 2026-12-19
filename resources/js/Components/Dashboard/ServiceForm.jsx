@@ -1,6 +1,5 @@
 import React from 'react';
-import { Head, useForm, Link } from '@inertiajs/react';
-import axios from 'axios';
+import { Head, useForm, useHttp, Link } from '@inertiajs/react';
 import { IconArrowLeft, IconDeviceFloppy, IconPlus, IconTrash, IconX } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import { confirmAction } from '@/Utils/confirm';
@@ -13,15 +12,15 @@ function TriggerServicePicker({ rule, onPick, excludeId }) {
     const [query, setQuery] = React.useState('');
     const [options, setOptions] = React.useState([]);
     const [open, setOpen] = React.useState(false);
+    const http = useHttp({});
 
     React.useEffect(() => {
         if (!open) return undefined;
         const timer = setTimeout(async () => {
             try {
-                const { data } = await axios.get(route('services.trigger-search'), {
-                    params: { q: query, exclude_id: excludeId || undefined },
-                });
-                setOptions(data.data || []);
+                const params = new URLSearchParams({ q: query, ...(excludeId ? { exclude_id: String(excludeId) } : {}) });
+                const data = await http.get(`${route('services.trigger-search')}?${params}`);
+                setOptions(data?.data || []);
             } catch {
                 setOptions([]);
             }

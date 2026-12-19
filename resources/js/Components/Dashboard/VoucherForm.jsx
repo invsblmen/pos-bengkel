@@ -1,6 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
-import axios from 'axios';
+import { Head, Link, useForm, useHttp } from '@inertiajs/react';
 import { IconArrowLeft, IconCheck, IconDeviceFloppy, IconSearch, IconX } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import Input from '@/Components/Dashboard/Input';
@@ -47,10 +46,11 @@ function EligibilityPicker({ label, type, selected, onChange, error, placeholder
     const [searched, setSearched] = useState(false);
     const [failed, setFailed] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
-    const abortRef = useRef(null);
+    const http = useHttp({});
+    const timerRef = useRef(null);
     const sequenceRef = useRef(0);
 
-    useEffect(() => () => abortRef.current?.abort(), []);
+    useEffect(() => () => { clearTimeout(timerRef.current); http.cancel(); }, []);
 
     const visibleResults = results.filter(
         (item) => !selected.some((picked) => Number(picked.id) === Number(item.id)),
@@ -58,7 +58,9 @@ function EligibilityPicker({ label, type, selected, onChange, error, placeholder
 
     const search = (value) => {
         const term = value.trim();
-        abortRef.current?.abort();
+        clearTimeout(timerRef.current);
+        http.cancel();
+        const sequence = ++sequenceRef.current;
         if (!term) {
             setResults([]);
             setLoading(false);
@@ -66,22 +68,17 @@ function EligibilityPicker({ label, type, selected, onChange, error, placeholder
             setFailed(false);
             return;
         }
-        const controller = new AbortController();
-        abortRef.current = controller;
-        const sequence = ++sequenceRef.current;
         setLoading(true);
         setFailed(false);
-        const timer = setTimeout(() => {
-            axios.get(route('vouchers.eligibility-search'), {
-                params: { type, q: term, limit: 20 },
-                signal: controller.signal,
-            }).then((response) => {
+        timerRef.current = setTimeout(() => {
+            const params = new URLSearchParams({ type, q: term, limit: '20' });
+            http.get(`${route('vouchers.eligibility-search')}?${params}`).then((response) => {
                 if (sequence !== sequenceRef.current) return;
-                setResults(response.data?.data || []);
+                setResults(response?.data || []);
                 setSearched(true);
                 setActiveIndex(-1);
-            }).catch((requestError) => {
-                if (axios.isCancel(requestError) || sequence !== sequenceRef.current) return;
+            }).catch(() => {
+                if (sequence !== sequenceRef.current) return;
                 setResults([]);
                 setSearched(true);
                 setFailed(true);
@@ -89,7 +86,6 @@ function EligibilityPicker({ label, type, selected, onChange, error, placeholder
                 if (sequence === sequenceRef.current) setLoading(false);
             });
         }, 300);
-        controller.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
     };
 
     const choose = (item) => {
