@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import axios from "axios";
-import { router } from "@inertiajs/react";
+import { router, useHttp } from "@inertiajs/react";
 import {
     IconCar,
     IconFileDescription,
@@ -35,6 +34,7 @@ export default function CommandPalette({ open, onClose }) {
     const inputRef = useRef(null);
     const listRef = useRef(null);
     const sequenceRef = useRef(0);
+    const http = useHttp({});
 
     const menuGroup = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -96,30 +96,32 @@ export default function CommandPalette({ open, onClose }) {
             setLoading(false);
             return;
         }
-        const controller = new AbortController();
+        let cancelled = false;
         const sequence = ++sequenceRef.current;
         setLoading(true);
         const timer = setTimeout(() => {
-            axios
-                .get(route("global-search"), { params: { q }, signal: controller.signal })
+            const params = new URLSearchParams({ q });
+            http
+                .get(`${route("global-search")}?${params}`)
                 .then((response) => {
-                    if (sequence !== sequenceRef.current) return;
-                    setGroups(response.data?.data?.groups || []);
+                    if (cancelled || sequence !== sequenceRef.current) return;
+                    setGroups(response?.data?.groups || []);
                     setFailed(false);
                     setActiveIndex(0);
                 })
-                .catch((error) => {
-                    if (axios.isCancel(error) || sequence !== sequenceRef.current) return;
+                .catch(() => {
+                    if (cancelled || sequence !== sequenceRef.current) return;
                     setGroups([]);
                     setFailed(true);
                 })
                 .finally(() => {
-                    if (sequence === sequenceRef.current) setLoading(false);
+                    if (!cancelled && sequence === sequenceRef.current) setLoading(false);
                 });
         }, 300);
         return () => {
+            cancelled = true;
             clearTimeout(timer);
-            controller.abort();
+            http.cancel();
         };
     }, [open, query]);
 
