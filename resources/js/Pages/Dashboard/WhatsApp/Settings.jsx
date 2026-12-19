@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Head, useForm, usePage } from "@inertiajs/react";
+import { Head, useForm, useHttp, usePage } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
 import Checkbox from "@/Components/Dashboard/Checkbox";
 import PageHeader from "@/Components/WhatsApp/PageHeader";
@@ -97,11 +97,17 @@ export default function Settings({ setting }) {
         if (flash?.error) toast.error(flash.error);
     }, [flash]);
 
+    const healthHttp = useHttp({});
+
     const checkHealth = useCallback(async () => {
         setCheckingHealth(true);
+        let serverMessage = "";
         try {
-            const response = await window.axios.get(route("whatsapp.health.check"));
-            const result = response?.data || {};
+            const result = await healthHttp.get(route("whatsapp.health.check"), {
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ""; } catch { serverMessage = ""; }
+                },
+            }) || {};
             setHealth({
                 status: result.status || "unknown",
                 message: result.message || "Tidak ada respons dari endpoint health-check.",
@@ -110,7 +116,7 @@ export default function Settings({ setting }) {
         } catch (error) {
             setHealth({
                 status: "down",
-                message: error?.response?.data?.message || error?.message || "Gagal cek status service WhatsApp Go.",
+                message: serverMessage || error?.message || "Gagal cek status service WhatsApp Go.",
                 latency_ms: null,
             });
         } finally {
