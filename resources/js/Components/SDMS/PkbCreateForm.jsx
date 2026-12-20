@@ -2603,6 +2603,17 @@ export default function PkbCreateForm({
         };
     };
 
+    // Pengecualian Axios tertulis (Paket C): tulis CAD/PKB di bawah
+    // (insertNewCustomer, insertCadPrint, pkb/create) dan cancel tetap
+    // axios karena paritas useHttp tidak lengkap. Toast dan panel error
+    // final menampilkan message/Message, status, dan body error server
+    // untuk semua non-2xx, sedangkan respons 422 useHttp hanya
+    // meneruskan errors lewat onError dan membuang message tingkat
+    // atas, status, serta body-nya; proxy meneruskan status/body SDMS
+    // apa adanya sehingga 422 dari SDMS tidak bisa dikesampingkan.
+    // insertCadPrint juga bisa membalas GUID sebagai string mentah,
+    // sedangkan useHttp selalu JSON.parse body respons sehingga string
+    // mentah gagal parse dan CAD yang tersimpan dilaporkan gagal.
     const saveCadAndPrint = async () => {
         if (cadSaving) return;
         if (!cadRawRows.length) {
@@ -2812,6 +2823,8 @@ export default function PkbCreateForm({
         }
     };
 
+    // Tetap axios: pengecualian tertulis yang sama dengan tulis
+    // CAD/PKB di atas (message server pada 422 hilang di useHttp).
     const cancelFinalPkb = async () => {
         if (!createdPkb || createdPkb.cancelled || cancellingPkb) return;
         setCancellingPkb(true);
