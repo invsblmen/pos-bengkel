@@ -292,16 +292,34 @@ const parseLovColors = (payload) => {
 // bisa memakai ulang parseLovColors.
 const parseLovList = parseLovColors;
 
+// GET JSON lewat useHttp untuk baca identitas (LOV wilayah/tipe,
+// pencarian konsumen/kendaraan, warna, karyawan, NIK auto-load) dan
+// langkah riwayat/saran/pekerjaan serta muat ulang kelompok jasa.
+// useHttp dan axios sama-sama meminta JSON lebih dulu lewat header
+// Accept (diteruskan proxy ke SDMS), jadi negosiasi JSON-nya sama dan
+// cabang JSON parser di atas yang dipakai. Respons 422 useHttp
+// resolve undefined (lewat onError), jadi diubah kembali menjadi
+// penolakan agar catch lama tetap menjalankan fallback-nya, sama
+// seperti axios yang menolak pada non-2xx. Panggilan yang hasilnya
+// string/XML mentah atau toast errornya memakai message server dari
+// body error tetap axios; pengecualiannya tertulis di tempatnya.
+const getJson = async (http, url) => {
+    const data = await http.get(url);
+    if (data === undefined) throw new Error('Gagal memuat data SDMS.');
+    return data;
+};
+
 // Cache respons LOV per sesi halaman: daftar wilayah/tipe bersifat
 // statis dan sering diminta berulang (pemilik + pembawa, masuk ulang
 // langkah, rantai yang sama), tanpa cache tiap permintaan adalah
 // perjalanan baru browser -> proxy -> SDMS yang terasa sebagai delay.
 const lovCache = new Map();
-const fetchLov = (level, idparent = '') => {
+const fetchLov = (level, idparent = '', http) => {
     const cacheKey = `${level}|${idparent}`;
     if (lovCache.has(cacheKey)) return lovCache.get(cacheKey);
-    const promise = axios.get(`/api/docs-proxy/LOV/${level}`, idparent ? { params: { idparent } } : undefined)
-        .then((response) => parseLovList(response.data))
+    const query = idparent ? `?${new URLSearchParams({ idparent })}` : '';
+    const promise = getJson(http, `/api/docs-proxy/LOV/${level}${query}`)
+        .then((payload) => parseLovList(payload))
         .catch((error) => {
             lovCache.delete(cacheKey);
             throw error;
@@ -484,6 +502,7 @@ function useCustomerSearch() {
     const [open, setOpen] = useState(false);
     const timer = useRef(null);
     const seq = useRef(0);
+    const customerHttp = useHttp({});
 
     const search = (value) => {
         const query = (value || '').trim();
@@ -498,11 +517,9 @@ function useCustomerSearch() {
         timer.current = window.setTimeout(async () => {
             const currentSeq = ++seq.current;
             try {
-                const response = await axios.get('/api/docs-proxy/LOV/customername', {
-                    params: { name: query },
-                });
+                const payload = await getJson(customerHttp, `/api/docs-proxy/LOV/customername?${new URLSearchParams({ name: query })}`);
                 if (currentSeq !== seq.current) return;
-                setResults(parseCustomerNameResults(response.data));
+                setResults(parseCustomerNameResults(payload));
                 setOpen(true);
             } catch {
                 if (currentSeq !== seq.current) return;
@@ -527,10 +544,11 @@ function useCustomerSearch() {
 // disimpan di form adalah Key (GUID), sama seperti payload Create PKB SDMS.
 function useRegionChain() {
     const [lists, setLists] = useState({ province: [], city: [], district: [], village: [] });
+    const regionHttp = useHttp({});
 
     const load = async (level, idparent = '') => {
         try {
-            const items = await fetchLov(level, idparent);
+            const items = await fetchLov(level, idparent, regionHttp);
             setLists((current) => ({ ...current, [level]: items }));
             return items;
         } catch {
@@ -560,6 +578,7 @@ function useVehicleSearch(buildFilter) {
     const [open, setOpen] = useState(false);
     const timer = useRef(null);
     const seq = useRef(0);
+    const vehicleHttp = useHttp({});
 
     const search = (value) => {
         const query = (value || '').trim();
@@ -574,15 +593,13 @@ function useVehicleSearch(buildFilter) {
         timer.current = window.setTimeout(async () => {
             const currentSeq = ++seq.current;
             try {
-                const response = await axios.get('/api/docs-proxy/reception/vehicleidentification', {
-                    params: {
-                        page: 1,
-                        size: 10,
-                        filterData: JSON.stringify(buildFilter(query)),
-                    },
-                });
+                const payload = await getJson(vehicleHttp, `/api/docs-proxy/reception/vehicleidentification?${new URLSearchParams({
+                    page: 1,
+                    size: 10,
+                    filterData: JSON.stringify(buildFilter(query)),
+                })}`);
                 if (currentSeq !== seq.current) return;
-                setResults(parseVehicleFilterResults(response.data));
+                setResults(parseVehicleFilterResults(payload));
                 setOpen(true);
             } catch {
                 if (currentSeq !== seq.current) return;
@@ -632,6 +649,7 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
     const [fakturLoading, setFakturLoading] = useState(false);
     const [vehicleLocked, setVehicleLocked] = useState(false);
     const [colorOptions, setColorOptions] = useState([]);
+    const vehicleHttp = useHttp({});
     const setVehicle = (key, value) => setData((current) => ({ ...current, vehicle: { ...current.vehicle, [key]: value } }));
 
     const plateSearch = useVehicleSearch((q) => ({ vehiclenumber: q, SearchType: 'Old', IdTypePkb: 1 }));
@@ -648,9 +666,9 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
             return;
         }
         let cancelled = false;
-        axios.get('/api/docs-proxy/lov/color', { params: { idVehicleType } })
-            .then((response) => {
-                if (!cancelled) setColorOptions(parseLovColors(response.data));
+        getJson(vehicleHttp, `/api/docs-proxy/lov/color?${new URLSearchParams({ idVehicleType })}`)
+            .then((payload) => {
+                if (!cancelled) setColorOptions(parseLovColors(payload));
             })
             .catch(() => {
                 if (!cancelled) setColorOptions([]);
@@ -660,6 +678,10 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
 
     // Sama seperti SDMS: setelah kendaraan dipilih, tanggal faktur dicek
     // ke main dealer (GetDateBuy) dan Tanggal Pembelian disamakan.
+    // Tetap axios (pengecualian tertulis): hasilnya dipakai sebagai
+    // string tanggal mentah dan toast error menampilkan message server
+    // dari body error; useHttp selalu JSON.parse body respons sehingga
+    // string tanggal gagal parse dan message pada 422 hilang.
     const checkFakturDate = async (engineNumber, chassisNumber, { silent = false, knownPurchaseDate = null } = {}) => {
         if (!engineNumber || !chassisNumber) {
             if (!silent) toast.error('Nomor Mesin dan Nomor Rangka harus terisi dulu untuk mengambil Tanggal Faktur');
@@ -763,6 +785,9 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
     // dari vehicleidentification seperti yang dilakukan SDMS sendiri.
     // Body mengikuti koleksi Postman project; kode dealer + koordinat
     // berasal dari konfigurasi server (prop qrAgent), bukan ditebak.
+    // Tetap axios (pengecualian tertulis): POST-nya form-urlencoded
+    // (useHttp selalu mengirim JSON untuk non-GET) dan toast error
+    // menampilkan message/detail dari body respons SDMS.
     const lookupQrCode = async () => {
         const code = (data.vehicle.qrCode || '').trim();
         if (!code) return;
@@ -797,14 +822,12 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
             // Langkah kedua ala SDMS: ambil data kendaraan lengkap dari
             // vehicleidentification berdasarkan nomor mesin hasil QR.
             try {
-                const searchResponse = await axios.get('/api/docs-proxy/reception/vehicleidentification', {
-                    params: {
-                        page: 1,
-                        size: 10,
-                        filterData: JSON.stringify({ 'vehicle.idmachine': qr.engine, SearchType: 'SSU', IdTypePkb: 1 }),
-                    },
-                });
-                const results = parseVehicleFilterResults(searchResponse.data);
+                const searchPayload = await getJson(vehicleHttp, `/api/docs-proxy/reception/vehicleidentification?${new URLSearchParams({
+                    page: 1,
+                    size: 10,
+                    filterData: JSON.stringify({ 'vehicle.idmachine': qr.engine, SearchType: 'SSU', IdTypePkb: 1 }),
+                })}`);
+                const results = parseVehicleFilterResults(searchPayload);
                 if (results.length > 0) {
                     fillVehicle(results[0]);
                     return;
@@ -822,6 +845,9 @@ export function VehicleStep({ data, setData, errors, qrAgent = {} }) {
         }
     };
 
+    // Tetap axios (pengecualian tertulis): toast error menampilkan
+    // message server dari body error untuk semua non-2xx, sedangkan
+    // respons 422 useHttp membuang message tingkat atasnya.
     const lookupVehicle = async () => {
         if (!data.vehicle.plateNumber && !data.vehicle.engineNumber && !data.vehicle.chassisNumber && !data.vehicle.qrCode) return;
         setLookupLoading(true);
@@ -1015,6 +1041,7 @@ export function ConsumerStep({ data, setData, errors }) {
     const nameSearch = useCustomerSearch();
     const ownerRegions = useRegionChain();
     const carrierRegions = useRegionChain();
+    const consumerHttp = useHttp({});
     // Nilai awal = hasil tangkapan LOV SDMS (Des 2026); daftar asli tetap
     // dimuat ulang dari SDMS saat langkah ini dibuka.
     const [custTypes, setCustTypes] = useState([
@@ -1050,9 +1077,9 @@ export function ConsumerStep({ data, setData, errors }) {
     useEffect(() => {
         ownerRegions.load('province');
         carrierRegions.load('province');
-        fetchLov('custtype').then((items) => { if (items.length) setCustTypes(items); }).catch(() => {});
-        fetchLov('relation').then((items) => { if (items.length) setRelations(items); }).catch(() => {});
-        fetchLov('reason').then((items) => { if (items.length) setReasons(items); }).catch(() => {});
+        fetchLov('custtype', '', consumerHttp).then((items) => { if (items.length) setCustTypes(items); }).catch(() => {});
+        fetchLov('relation', '', consumerHttp).then((items) => { if (items.length) setRelations(items); }).catch(() => {});
+        fetchLov('reason', '', consumerHttp).then((items) => { if (items.length) setReasons(items); }).catch(() => {});
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -1110,8 +1137,8 @@ export function ConsumerStep({ data, setData, errors }) {
         const engineNumber = data.vehicle.engineNumber;
         if (!nik || !engineNumber) return;
         try {
-            const response = await axios.get(`/api/docs-proxy/lov/MasterKaryawan/check-is-employee/${encodeURIComponent(engineNumber)}/${encodeURIComponent(nik)}`);
-            setIsEmployee(parseBooleanResponse(response.data) === true);
+            const payload = await getJson(consumerHttp, `/api/docs-proxy/lov/MasterKaryawan/check-is-employee/${encodeURIComponent(engineNumber)}/${encodeURIComponent(nik)}`);
+            setIsEmployee(parseBooleanResponse(payload) === true);
         } catch {
             setIsEmployee(false);
         }
@@ -1182,6 +1209,9 @@ export function ConsumerStep({ data, setData, errors }) {
         checkEmployee(record.personalidnumber);
     };
 
+    // Tetap axios (pengecualian tertulis): toast error menampilkan
+    // message server dari body error untuk semua non-2xx, sedangkan
+    // respons 422 useHttp membuang message tingkat atasnya.
     const fetchCustomer = async (idCustomer) => {
         if (!idCustomer) return;
         setCustomerLoading(true);
@@ -1202,7 +1232,11 @@ export function ConsumerStep({ data, setData, errors }) {
 
     // Tombol Cek NIK: bila konsumen sudah dipilih, validasi NIK terhadap
     // konsumen itu (validateNik); bila belum, cari pemilik NIK (LOV/nik)
-    // lalu muat datanya.
+    // lalu muat datanya. Tetap axios (pengecualian tertulis): toast
+    // error menampilkan message server dari body error untuk semua
+    // non-2xx, sedangkan respons 422 useHttp membuang message tingkat
+    // atasnya. LOV/nik pada auto-load senyap di bawah sudah useHttp
+    // karena catch-nya generik tanpa message server.
     const checkNik = async () => {
         const nik = (data.owner.nik || '').trim();
         if (!nik) {
@@ -1253,8 +1287,8 @@ export function ConsumerStep({ data, setData, errors }) {
             autoLoadStarted.current = true;
             (async () => {
                 try {
-                    const response = await axios.get('/api/docs-proxy/LOV/nik', { params: { nik } });
-                    const found = parseLovList(response.data);
+                    const payload = await getJson(consumerHttp, `/api/docs-proxy/LOV/nik?${new URLSearchParams({ nik })}`);
+                    const found = parseLovList(payload);
                     if (found.length) await fetchCustomer(found[0].id);
                 } catch {
                     // Diam saja: pencarian manual tetap tersedia.
@@ -1606,17 +1640,6 @@ const formatServiceDate = (value) => {
     if (Number.isNaN(date.getTime())) return String(value).slice(0, 10);
     const pad = (n) => String(n).padStart(2, '0');
     return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()}`;
-};
-
-// GET JSON lewat useHttp untuk langkah riwayat/saran/pekerjaan dan
-// muat ulang kelompok jasa pada payload final.
-// Respons 422 useHttp resolve undefined (lewat onError), jadi diubah
-// kembali menjadi penolakan agar catch lama tetap menjalankan
-// fallback-nya, sama seperti axios yang menolak pada non-2xx.
-const getJson = async (http, url) => {
-    const data = await http.get(url);
-    if (data === undefined) throw new Error('Gagal memuat data SDMS.');
-    return data;
 };
 
 export function ServiceHistoryStep({ data }) {
