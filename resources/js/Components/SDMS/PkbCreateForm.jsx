@@ -1601,17 +1601,29 @@ const formatServiceDate = (value) => {
     return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()}`;
 };
 
+// GET JSON lewat useHttp untuk langkah riwayat/saran/pekerjaan.
+// Respons 422 useHttp resolve undefined (lewat onError), jadi diubah
+// kembali menjadi penolakan agar catch lama tetap menjalankan
+// fallback-nya, sama seperti axios yang menolak pada non-2xx.
+const getJson = async (http, url) => {
+    const data = await http.get(url);
+    if (data === undefined) throw new Error('Gagal memuat data SDMS.');
+    return data;
+};
+
 export function ServiceHistoryStep({ data }) {
     const [histories, setHistories] = useState(null);
     const [loadError, setLoadError] = useState(false);
     const [openIndex, setOpenIndex] = useState(null);
     const frame = String(data.vehicle?.chassisNumber || '').replace(/^MH1/i, '');
+    const historyHttp = useHttp({});
 
     // Riwayat dimuat dari GET VehicleServiceHistory dengan filter
     // NoRangka (nomor rangka tanpa awalan MH1), persis panggilan tab
     // Riwayat Service SDMS. Perhatian: endpoint ini hanya menjawab
-    // benar lewat panggilan JSON (axios) - jalur XML-nya rusak di
-    // server SDMS.
+    // benar lewat panggilan JSON - jalur XML-nya rusak di server
+    // SDMS. useHttp mengirim Accept: application/json (diteruskan
+    // proxy ke SDMS), jadi negosiasi JSON-nya sama seperti axios.
     useEffect(() => {
         if (!frame) {
             setHistories([]);
@@ -1620,10 +1632,8 @@ export function ServiceHistoryStep({ data }) {
         let cancelled = false;
         (async () => {
             try {
-                const response = await axios.get('/api/docs-proxy/reception/VehicleServiceHistory', {
-                    params: { page: 1, size: 1000, filterData: JSON.stringify({ NoRangka: frame }) },
-                });
-                const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+                const result = await getJson(historyHttp, `/api/docs-proxy/reception/VehicleServiceHistory?${new URLSearchParams({ page: 1, size: 1000, filterData: JSON.stringify({ NoRangka: frame }) })}`);
+                const payload = typeof result === 'string' ? JSON.parse(result) : result;
                 const rows = Array.isArray(payload?.Result) ? payload.Result : [];
                 if (!cancelled) setHistories(rows.map(mapServiceHistoryRow));
             } catch {
@@ -1679,6 +1689,7 @@ export function SuggestionStep({ data, setData }) {
     const suggestKeyRef = useRef('');
     const typeCode = data.vehicle?.vehicleTypeId || '';
     const odometer = data.vehicle?.odometer || '';
+    const suggestHttp = useHttp({});
 
     // Saran pekerjaan dimuat dari JobSuggestService berdasarkan kode
     // tipe kendaraan + kilometer berjalan, persis tab Suggest
@@ -1691,10 +1702,8 @@ export function SuggestionStep({ data, setData }) {
         (async () => {
             setLoadingSuggestions(true);
             try {
-                const response = await axios.get('/api/docs-proxy/reception/service/JobSuggestService', {
-                    params: { idVehicle: typeCode, kilometer: Number(odometer) || 0 },
-                });
-                const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+                const result = await getJson(suggestHttp, `/api/docs-proxy/reception/service/JobSuggestService?${new URLSearchParams({ idVehicle: typeCode, kilometer: Number(odometer) || 0 })}`);
+                const payload = typeof result === 'string' ? JSON.parse(result) : result;
                 const rows = Array.isArray(payload) ? payload : (Array.isArray(payload?.Result) ? payload.Result : []);
                 if (!cancelled) setData((current) => ({ ...current, suggestions: rows.map(mapSuggestionRow) }));
             } catch {
@@ -1818,6 +1827,7 @@ export function JobsStep({ data, setData }) {
     const partSearchTokens = useRef({});
     const serviceTimers = useRef({});
     const partTimers = useRef({});
+    const jobsHttp = useHttp({});
 
     // Muat kelompok jasa, saran pekerjaan SDMS, keluhan konsumen & layanan KPB Digital
     // dari SDMS saat langkah ini dibuka. SDMS bisa lambat, jadi status memuat
@@ -1828,19 +1838,19 @@ export function JobsStep({ data, setData }) {
         if (odometer) {
             setGroupsLoading(true);
             const purchase = purchaseDate ? new Date(`${purchaseDate}T00:00:00`).toString() : '';
-            initialLoads.push(axios.get(`/api/docs-proxy/reception/GroupService?km=${encodeURIComponent(odometer)}$dtpurchase=${encodeURIComponent(purchase)}&typepkb=1`)
-                .then((response) => { if (!cancelled) setGroups(response.data?.Result || response.data?.result || []); })
+            initialLoads.push(getJson(jobsHttp, `/api/docs-proxy/reception/GroupService?km=${encodeURIComponent(odometer)}$dtpurchase=${encodeURIComponent(purchase)}&typepkb=1`)
+                .then((result) => { if (!cancelled) setGroups(result?.Result || result?.result || []); })
                 .catch(() => { if (!cancelled) setGroups([]); })
                 .finally(() => { if (!cancelled) setGroupsLoading(false); }));
         }
         if (engineNumber) {
-            initialLoads.push(axios.get(`/api/docs-proxy/reception/pkb/jobsuggest/${encodeURIComponent(engineNumber)}`, { params: { kmSekarang: odometer } })
-                .then((response) => { if (!cancelled) setSdmsSuggestions(response.data || null); })
+            initialLoads.push(getJson(jobsHttp, `/api/docs-proxy/reception/pkb/jobsuggest/${encodeURIComponent(engineNumber)}?${new URLSearchParams({ kmSekarang: odometer })}`)
+                .then((result) => { if (!cancelled) setSdmsSuggestions(result || null); })
                 .catch(() => {}));
-            initialLoads.push(axios.get('/api/docs-proxy/reception/keluhanai/pull', { params: { noengine: engineNumber } })
-                .then((response) => {
+            initialLoads.push(getJson(jobsHttp, `/api/docs-proxy/reception/keluhanai/pull?${new URLSearchParams({ noengine: engineNumber })}`)
+                .then((result) => {
                     if (cancelled) return;
-                    const payload = response.data;
+                    const payload = result;
                     const list = Array.isArray(payload) ? payload : (payload?.Result || payload?.result || []);
                     setComplaintIdeas(list.map((item) => (typeof item === 'string' ? item : item?.keluhan || item?.complaint || item?.Keluhan || item?.name || '')).filter(Boolean));
                 })
