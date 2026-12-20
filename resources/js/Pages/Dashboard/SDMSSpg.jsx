@@ -280,6 +280,8 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
     const isAuthenticated = Boolean(sdms?.authenticated);
     const sdmsHttp = useHttp({});
     const existingPartsHttp = useHttp({});
+    const sparepartHttp = useHttp({});
+    const purchaseHttp = useHttp({});
 
     // Panggilan baca SPG lewat useHttp; pesan error server diteruskan apa
     // adanya agar teks error yang tampil sama seperti jalur Axios lama.
@@ -297,6 +299,30 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             });
             if (data === undefined) {
                 throw new Error(validationMessage || 'Gagal memuat data SDMS.');
+            }
+            return data;
+        } catch (err) {
+            throw new Error(serverMessage || err.message);
+        }
+    };
+
+    // Tulis lokal SPG lewat useHttp. ComparePartReceive dan ShipmentReceipt
+    // tetap Axios: body respons 422 proxy SDMS dipakai untuk hasil banding
+    // dan deteksi invoice duplikat, sedangkan onError useHttp hanya
+    // meneruskan errors sehingga body itu hilang.
+    const postLocal = async (http, path, payload) => {
+        let validationMessage = '';
+        let serverMessage = '';
+        http.transform(() => payload);
+        try {
+            const data = await http.post(path, {
+                onError: (errors) => { validationMessage = Object.values(errors || {}).flat()[0] || ''; },
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ''; } catch { serverMessage = ''; }
+                },
+            });
+            if (data === undefined) {
+                throw new Error(validationMessage || 'Unknown');
             }
             return data;
         } catch (err) {
@@ -502,7 +528,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             }
 
             // Create sparepart via API
-            await axios.post('/api/spg/sparepart', {
+            await postLocal(sparepartHttp, '/api/spg/sparepart', {
                 part_number: modalPart.numberPart,
                 name: modalPart.name,
                 supplier_id: vendorId,
@@ -613,7 +639,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             ].filter(Boolean).join(' | ');
 
             // Call create purchase endpoint
-            const response = await axios.post('/api/spg/part-purchase', {
+            const data = await postLocal(purchaseHttp, '/api/spg/part-purchase', {
                 supplier_id: vendorId,
                 items: items,
                 discount_type: orderDiscountValue > 0 ? 'fixed' : getComparePurchaseDiscountType(sourceForTransactionDiscount),
@@ -621,8 +647,8 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                 notes: purchaseNotes,
             });
 
-            if (response.data && response.data.success) {
-                const purchase = response.data.purchase || null;
+            if (data && data.success) {
+                const purchase = data.purchase || null;
                 setCreatedPurchase(purchase);
                 // Optionally redirect atau navigate ke purchase page
                 // Untuk sekarang, reset state except keep createdPurchase for display
