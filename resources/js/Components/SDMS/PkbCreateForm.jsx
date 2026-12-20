@@ -1266,6 +1266,13 @@ export function ConsumerStep({ data, setData, errors }) {
 
     // Tombol Cek Loyalitas di Data Pembawa: cek tier Brompit/Hepigo
     // dari nomor HP 1 pembawa, sama seperti SDMS (panel INFO LOYALTY).
+    // Tetap axios (pengecualian tertulis): toast error menampilkan
+    // message server dari body error untuk semua non-2xx. Pesan
+    // non-422 memang bisa dipertahankan lewat onHttpException, tapi
+    // respons 422 useHttp hanya meneruskan errors lewat onError dan
+    // membuang message tingkat atas, jadi pesan server pada 422 akan
+    // hilang; proxy meneruskan status/body SDMS apa adanya sehingga
+    // 422 dari SDMS tidak bisa dikesampingkan.
     const checkLoyalty = async () => {
         const phone = (data.carrier.phone1 || '').trim();
         if (!phone) {
@@ -1601,7 +1608,8 @@ const formatServiceDate = (value) => {
     return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()}`;
 };
 
-// GET JSON lewat useHttp untuk langkah riwayat/saran/pekerjaan.
+// GET JSON lewat useHttp untuk langkah riwayat/saran/pekerjaan dan
+// muat ulang kelompok jasa pada payload final.
 // Respons 422 useHttp resolve undefined (lewat onError), jadi diubah
 // kembali menjadi penolakan agar catch lama tetap menjalankan
 // fallback-nya, sama seperti axios yang menolak pada non-2xx.
@@ -2404,6 +2412,7 @@ export default function PkbCreateForm({
     const cadLoadKeyRef = useRef('');
     const cadTypeCode = data.vehicle?.vehicleTypeId || '';
     const cadHttp = useHttp({});
+    const finalHttp = useHttp({});
 
     // Baca CAD lewat useHttp. Respons 422 useHttp resolve lewat
     // onError, jadi diubah kembali menjadi penolakan agar catch lama
@@ -2641,8 +2650,12 @@ export default function PkbCreateForm({
         const draft = buildCadDraft();
         let groups = [];
         try {
-            const response = await axios.get(`/api/docs-proxy/reception/GroupService?km=${data.vehicle.odometer || ''}$dtpurchase=${data.vehicle.purchaseDate ? new Date(data.vehicle.purchaseDate).toString() : ''}&typepkb=1`);
-            groups = Array.isArray(response.data?.Result) ? response.data.Result : [];
+            // Muat ulang kelompok jasa lewat useHttp, endpoint yang sama
+            // dengan muatan awal langkah Pekerjaan. Semua kegagalan
+            // (422, non-422, body non-JSON, jaringan) masuk catch diam
+            // yang sama seperti axios, jadi fallback-nya identik.
+            const result = await getJson(finalHttp, `/api/docs-proxy/reception/GroupService?km=${data.vehicle.odometer || ''}$dtpurchase=${data.vehicle.purchaseDate ? new Date(data.vehicle.purchaseDate).toString() : ''}&typepkb=1`);
+            groups = Array.isArray(result?.Result) ? result.Result : [];
         } catch (error) { /* kelompok jasa gagal dimuat: groupId dari job dipakai apa adanya */ }
         const groupIdOf = (job) => {
             if (job.groupId) return Number(job.groupId);
