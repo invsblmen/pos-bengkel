@@ -2393,6 +2393,20 @@ export default function PkbCreateForm({
     const [cancellingPkb, setCancellingPkb] = useState(false);
     const cadLoadKeyRef = useRef('');
     const cadTypeCode = data.vehicle?.vehicleTypeId || '';
+    const cadHttp = useHttp({});
+
+    // Baca CAD lewat useHttp. Respons 422 useHttp resolve lewat
+    // onError, jadi diubah kembali menjadi penolakan agar catch lama
+    // tetap mempertahankan baris bawaan/opsi kosong. Cabang string
+    // JSON di bawah dipertahankan: useHttp mem-parse body sekali,
+    // jadi body JSON ter-encode ganda tiba sebagai string persis
+    // seperti jalur Axios lama; body XML/non-JSON gagal parse di
+    // useHttp dan masuk catch yang sama.
+    const getCad = async (url) => {
+        const data = await cadHttp.get(url);
+        if (data === undefined) throw new Error('Gagal memuat data CAD SDMS.');
+        return data;
+    };
 
     useEffect(() => {
         if (!cadTypeCode || cadLoadKeyRef.current === cadTypeCode) return;
@@ -2404,10 +2418,8 @@ export default function PkbCreateForm({
             setCadRawRows([]);
             setCadMpmId('');
             try {
-                const response = await axios.get('/api/docs-proxy/reception/Cad/getdatatemplate', {
-                    params: { idvehicle: cadTypeCode },
-                });
-                const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+                const responseData = await getCad(`/api/docs-proxy/reception/Cad/getdatatemplate?${new URLSearchParams({ idvehicle: cadTypeCode })}`);
+                const payload = typeof responseData === 'string' ? JSON.parse(responseData) : responseData;
                 const rows = Array.isArray(payload) ? payload : (Array.isArray(payload?.Result) ? payload.Result : []);
                 if (!cancelled && rows.length) {
                     setCadRawRows(rows);
@@ -2419,10 +2431,8 @@ export default function PkbCreateForm({
                     const entries = await Promise.all(rows.filter((row) => row.category).map(async (row) => {
                         const partName = row.partdescription || row.idpart || row.idcadproduct || '';
                         try {
-                            const res = await axios.get('/api/docs-proxy/lov/RemPartAvailable', {
-                                params: { param: '', vehicleType: cadTypeCode, idcategory: row.category },
-                            });
-                            const payloadLov = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+                            const resData = await getCad(`/api/docs-proxy/lov/RemPartAvailable?${new URLSearchParams({ param: '', vehicleType: cadTypeCode, idcategory: row.category })}`);
+                            const payloadLov = typeof resData === 'string' ? JSON.parse(resData) : resData;
                             const list = Array.isArray(payloadLov) ? payloadLov : (Array.isArray(payloadLov?.Result) ? payloadLov.Result : []);
                             return [partName, list.map((item) => {
                                 const label = String(item?.Value ?? '').trim();
