@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
+import { useHttp } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { IconArrowLeft, IconArrowRight, IconCalendarEvent, IconCheck, IconChevronRight, IconDeviceFloppy, IconPlus, IconPrinter, IconTrash } from '@tabler/icons-react';
 import { formatRupiah } from '@/Utils/format';
@@ -2109,23 +2110,33 @@ export function EstimateStep({ data, setData }) {
     const [queueTypes, setQueueTypes] = useState([]);
     const [queueLoading, setQueueLoading] = useState(true);
     const [promotions, setPromotions] = useState([]);
+    const estimateHttp = useHttp({});
+
+    // Muatan awal estimasi lewat useHttp. Respons 422 useHttp resolve
+    // lewat onError, jadi diubah kembali menjadi penolakan agar catch
+    // lama tetap mempertahankan fallback antrean/promo/deposit.
+    const getEstimate = async (url) => {
+        const data = await estimateHttp.get(url);
+        if (data === undefined) throw new Error('Gagal memuat data estimasi SDMS.');
+        return data;
+    };
 
     // Jenis antrian asli SDMS + saldo deposit konsumen (bila dealer memakai deposit).
     useEffect(() => {
         let cancelled = false;
-        axios.get('/api/docs-proxy/lov/queueType')
-            .then((response) => { if (!cancelled && Array.isArray(response.data)) setQueueTypes(response.data); })
+        getEstimate('/api/docs-proxy/lov/queueType')
+            .then((data) => { if (!cancelled && Array.isArray(data)) setQueueTypes(data); })
             .catch(() => {})
             .finally(() => { if (!cancelled) setQueueLoading(false); });
         // Activity Promotion: daftar asli SDMS + default dealer untuk PKB.
         // SPA SDMS selalu mengirim promo default ini di TabEstimasi;
         // tanpanya reception/pkb/create membalas HTTP 400.
-        axios.get('/api/docs-proxy/master/ActPromotion/getActProm')
-            .then((response) => { if (!cancelled && Array.isArray(response.data)) setPromotions(response.data); })
+        getEstimate('/api/docs-proxy/master/ActPromotion/getActProm')
+            .then((data) => { if (!cancelled && Array.isArray(data)) setPromotions(data); })
             .catch(() => {});
-        axios.get('/api/docs-proxy/master/ActPromotion/getActPromDefault', { params: { setting1: 'activity_promotion', setting2: 'PKB' } })
-            .then((response) => {
-                const row = Array.isArray(response.data?.data) ? response.data.data[0] : null;
+        getEstimate(`/api/docs-proxy/master/ActPromotion/getActPromDefault?${new URLSearchParams({ setting1: 'activity_promotion', setting2: 'PKB' })}`)
+            .then((data) => {
+                const row = Array.isArray(data?.data) ? data.data[0] : null;
                 if (cancelled || !row?.value1code) return;
                 setEstimate('actProCode', row.value1code);
                 setEstimate('actProDesc', row.value1desc || '');
@@ -2134,14 +2145,14 @@ export function EstimateStep({ data, setData }) {
             .catch(() => {});
         const idCustomer = data.vehicle?.idCustomer || '';
         if (idCustomer) {
-            axios.get('/api/docs-proxy/part/deposit/GetIsDeposit')
-                .then((response) => {
-                    if (cancelled || response.data !== true) return null;
-                    return axios.get('/api/docs-proxy/part/deposit', { params: { idcustomer: idCustomer } });
+            getEstimate('/api/docs-proxy/part/deposit/GetIsDeposit')
+                .then((data) => {
+                    if (cancelled || data !== true) return null;
+                    return getEstimate(`/api/docs-proxy/part/deposit?${new URLSearchParams({ idcustomer: idCustomer })}`);
                 })
-                .then((response) => {
-                    if (!response || cancelled) return;
-                    const rows = Array.isArray(response.data) ? response.data : [];
+                .then((data) => {
+                    if (!data || cancelled) return;
+                    const rows = Array.isArray(data) ? data : [];
                     const balance = rows.reduce((sum, row) => sum + Number(row.balance ?? row.saldo ?? row.amount ?? row.deposit ?? 0), 0);
                     if (balance > 0) setEstimate('depositBalance', balance);
                 })
