@@ -1876,13 +1876,15 @@ export function JobsStep({ data, setData }) {
 
     // Isi harga/flat rate/charge to sebuah pekerjaan dari Services/Detail SDMS,
     // lalu muat part bawaan jasa itu (reception/part) lengkap dengan harga & stoknya.
+    // Baca katalog jasa/part lewat useHttp (getJson): body suksesnya JSON
+    // objek/array dan catch-nya generik, jadi paritasnya penuh. Parameter
+    // bernilai undefined dulu dihilangkan axios, jadi tidak ikut dikirim.
     const enrichJobFromDetail = async (index, groupId, idproduct, jobId) => {
         if (jobId) setDetailLoadingJobs((current) => ({ ...current, [jobId]: true }));
         try {
-            const response = await axios.get('/api/docs-proxy/reception/ProductCategory/Services/Detail', {
-                params: { idGroupService: groupId, idproduct, nopol: plateNumber, nosin: engineNumber, stsbrompit: true },
-            });
-            const detail = response.data || {};
+            const detail = await getJson(jobsHttp, `/api/docs-proxy/reception/ProductCategory/Services/Detail?${new URLSearchParams({
+                idGroupService: groupId, idproduct, nopol: plateNumber, nosin: engineNumber, stsbrompit: true,
+            })}`) || {};
             setData((current) => ({
                 ...current,
                 jobs: current.jobs.map((job, jobIndex) => jobIndex === index ? {
@@ -1895,10 +1897,8 @@ export function JobsStep({ data, setData }) {
                     recommended: Boolean(detail.isSuggestedByMechanic),
                 } : job),
             }));
-            const partsResponse = await axios.get('/api/docs-proxy/reception/part/', {
-                params: { idService: idproduct, idFacility: undefined, nosin: engineNumber },
-            });
-            const defaults = partsResponse.data?.data || [];
+            const partsResult = await getJson(jobsHttp, `/api/docs-proxy/reception/part/?${new URLSearchParams({ idService: idproduct, nosin: engineNumber })}`);
+            const defaults = partsResult?.data || [];
             for (const item of defaults) {
                 const partCode = String(item.idproduct || item.IdProduct || item.partNumber || item.Key || '').trim();
                 if (!partCode) continue;
@@ -1932,8 +1932,8 @@ export function JobsStep({ data, setData }) {
         serviceTimers.current[jobKey] = window.setTimeout(() => {
             setServiceSearching((current) => ({ ...current, [jobKey]: true }));
             const filterData = JSON.stringify({ 'product.name': term.trim(), vehicleType: vehicleTypeId });
-            axios.get(`/api/docs-proxy/reception/ProductCategory/Services/Lov/${groupId}?filterData=${encodeURIComponent(filterData)}&idtypepkb=1`)
-                .then((response) => { const results = Array.isArray(response.data) ? response.data : []; setServiceOptions((current) => ({ ...current, [jobKey]: results })); if (results.length) setServiceListOpen((current) => ({ ...current, [jobKey]: true })); })
+            getJson(jobsHttp, `/api/docs-proxy/reception/ProductCategory/Services/Lov/${groupId}?filterData=${encodeURIComponent(filterData)}&idtypepkb=1`)
+                .then((data) => { const results = Array.isArray(data) ? data : []; setServiceOptions((current) => ({ ...current, [jobKey]: results })); if (results.length) setServiceListOpen((current) => ({ ...current, [jobKey]: true })); })
                 .catch(() => setServiceOptions((current) => ({ ...current, [jobKey]: [] })))
                 .finally(() => setServiceSearching((current) => ({ ...current, [jobKey]: false })));
         }, 350);
@@ -1956,10 +1956,7 @@ export function JobsStep({ data, setData }) {
 
     const fetchPartDetail = async (partCode) => {
         const code = String(partCode || '').trim();
-        const response = await axios.get('/api/docs-proxy/reception/part/detail', {
-            params: { idproduct: code, idFacilityType: undefined, idFacility: undefined, nosin: engineNumber, stsbrompitpart: true },
-        });
-        const detail = response.data || {};
+        const detail = await getJson(jobsHttp, `/api/docs-proxy/reception/part/detail?${new URLSearchParams({ idproduct: code, nosin: engineNumber, stsbrompitpart: true })}`) || {};
         return {
             name: detail.nameProduct || detail.name || code,
             het: Number(detail.price || 0),
@@ -1982,8 +1979,8 @@ export function JobsStep({ data, setData }) {
             const token = Date.now();
             partSearchTokens.current[partKey] = token;
             try {
-                const response = await axios.get('/api/docs-proxy/lov/rempart', { params: { param: term.trim() } });
-                const results = (Array.isArray(response.data) ? response.data : []).slice(0, 10).map((option) => ({ ...option, detailLoading: true }));
+                const data = await getJson(jobsHttp, `/api/docs-proxy/lov/rempart?${new URLSearchParams({ param: term.trim() })}`);
+                const results = (Array.isArray(data) ? data : []).slice(0, 10).map((option) => ({ ...option, detailLoading: true }));
                 if (partSearchTokens.current[partKey] !== token) return;
                 setPartOptions((current) => ({ ...current, [partKey]: results }));
                 setPartListOpen((current) => ({ ...current, [partKey]: true }));
@@ -2033,8 +2030,8 @@ export function JobsStep({ data, setData }) {
             if (detail.blackList) {
                 toast.error(`Part ${partCode} masuk daftar blacklist SDMS`);
             } else {
-                const blacklist = await axios.get('/api/docs-proxy/reception/part/checkItemBlacklist', { params: { idproduct: partCode } });
-                const flagged = (blacklist.data?.data || []).find((item) => item.blackList);
+                const blacklist = await getJson(jobsHttp, `/api/docs-proxy/reception/part/checkItemBlacklist?${new URLSearchParams({ idproduct: partCode })}`);
+                const flagged = (blacklist?.data || []).find((item) => item.blackList);
                 if (flagged) toast.error(`Part ${match.Key} masuk daftar blacklist SDMS`);
             }
         } catch (error) {
