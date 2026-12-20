@@ -1456,6 +1456,16 @@ export function LcrStep({ data, setData, errors }) {
     const [slotLoading, setSlotLoading] = useState(false);
     const [slotInfo, setSlotInfo] = useState(null);
     const lcrInitRef = useRef(false);
+    const lcrHttp = useHttp({});
+
+    // Baca LCR lewat useHttp. Respons 422 useHttp resolve lewat
+    // onError, jadi diubah kembali menjadi penolakan agar catch lama
+    // tetap mempertahankan fallback opsi tertangkap/pemberitahuan.
+    const getLcr = async (url) => {
+        const payload = await lcrHttp.get(url);
+        if (payload === undefined) throw new Error('Gagal memuat data LCR SDMS.');
+        return payload;
+    };
 
     // Muat opsi langkah LCR dan cek apakah kendaraan sudah punya PKB
     // (LCR/reguler) hari ini - pemberitahuan saja, tidak memblokir.
@@ -1464,8 +1474,8 @@ export function LcrStep({ data, setData, errors }) {
         lcrInitRef.current = true;
         (async () => {
             try {
-                const response = await axios.get('/api/docs-proxy/lov/stepslcr');
-                const options = parseLcrSteps(response.data);
+                const payload = await getLcr('/api/docs-proxy/lov/stepslcr');
+                const options = parseLcrSteps(payload);
                 if (options.length) setStepOptions(options);
             } catch {
                 // Nilai tertangkap tetap dipakai.
@@ -1473,8 +1483,8 @@ export function LcrStep({ data, setData, errors }) {
             const frame = String(data.vehicle?.chassisNumber || '').replace(/^MH1/i, '');
             if (frame) {
                 try {
-                    const response = await axios.get('/api/docs-proxy/reception/pkb/checkLCR', { params: { norangka: frame } });
-                    const result = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+                    const payload = await getLcr(`/api/docs-proxy/reception/pkb/checkLCR?${new URLSearchParams({ norangka: frame })}`);
+                    const result = typeof payload === 'string' ? JSON.parse(payload) : payload;
                     if (result?.pkblcrtoday) setLcrNotice('Kendaraan ini sudah memiliki PKB LCR hari ini.');
                     else if (result?.pkbregulartoday) setLcrNotice('Kendaraan ini sudah memiliki PKB reguler hari ini.');
                 } catch {
@@ -1505,6 +1515,9 @@ export function LcrStep({ data, setData, errors }) {
 
     // Tombol Cek Alokasi: baca slot booking pada Tanggal Booking lewat
     // master/BookingSlot/ReadSlots dan tampilkan ringkasannya per jam.
+    // Tetap axios: responsnya XML string, sedangkan useHttp selalu
+    // JSON.parse body respons sehingga XML gagal parse sebelum sampai
+    // ke parseBookingSlots.
     const checkAllocation = async () => {
         if (!data.lcr.bookingDate) {
             toast.error('Pilih Tanggal Booking dulu untuk cek alokasi');
