@@ -306,10 +306,12 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
         }
     };
 
-    // Tulis lokal SPG lewat useHttp. ComparePartReceive dan ShipmentReceipt
-    // tetap Axios: body respons 422 proxy SDMS dipakai untuk hasil banding
-    // dan deteksi invoice duplikat, sedangkan onError useHttp hanya
-    // meneruskan errors sehingga body itu hilang.
+    // Tulis lokal SPG lewat useHttp; backend menyertakan pesan 422 kustom
+    // di errors agar pesan asli tetap tampil. Pengecualian Axios tertulis:
+    // ComparePartReceive dan ShipmentReceipt tetap Axios karena body
+    // respons 422 proxy SDMS dipakai untuk hasil banding dan deteksi
+    // invoice duplikat, sedangkan onError useHttp hanya meneruskan errors
+    // sehingga body itu hilang.
     const postLocal = async (http, path, payload) => {
         let validationMessage = '';
         let serverMessage = '';

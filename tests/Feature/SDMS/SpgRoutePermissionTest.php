@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\SDMS;
 
+use App\Models\Part;
+use App\Models\PartPurchase;
+use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -75,5 +78,48 @@ class SpgRoutePermissionTest extends TestCase
             ->postJson('/api/spg/part-purchase', [])->assertStatus(422);
         $this->actingAs($this->userWith('parts-access'))
             ->postJson('/api/spg/existing-parts', ['part_numbers' => ['ABC-123']])->assertOk();
+    }
+
+    public function test_local_spg_422_custom_message_reaches_use_http_errors(): void
+    {
+        // useHttp hanya meneruskan errors pada 422; pesan asli backend harus
+        // ada di sana agar toast menampilkan pesan itu, bukan Unknown.
+        $supplier = Supplier::factory()->create();
+
+        $response = $this->actingAs($this->userWith('part-purchases-create'))
+            ->postJson('/api/spg/part-purchase', [
+                'supplier_id' => $supplier->id,
+                'items' => [['part_id' => 'DUMMY-TIDAK-ADA', 'quantity' => 1, 'unit_price' => 1000]],
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Part tidak ditemukan: DUMMY-TIDAK-ADA');
+
+        $this->assertSame(
+            'Part tidak ditemukan: DUMMY-TIDAK-ADA',
+            $response->json('errors')['items.0.part_id'][0],
+        );
+
+        $part = Part::factory()->create(['part_number' => 'DUMMY-ADA']);
+        PartPurchase::creating(fn () => throw new \RuntimeException('dummy gagal purchase'));
+
+        $this->actingAs($this->userWith('part-purchases-create'))
+            ->postJson('/api/spg/part-purchase', [
+                'supplier_id' => $supplier->id,
+                'items' => [['part_id' => $part->part_number, 'quantity' => 1, 'unit_price' => 1000]],
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Gagal membuat purchase order: dummy gagal purchase')
+            ->assertJsonPath('errors.message.0', 'Gagal membuat purchase order: dummy gagal purchase');
+
+        Part::creating(fn () => throw new \RuntimeException('dummy gagal simpan'));
+
+        $this->actingAs($this->userWith('parts-create'))
+            ->postJson('/api/spg/sparepart', [
+                'part_number' => 'DUMMY-422',
+                'name' => 'Part Dummy',
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Gagal menambah sparepart: dummy gagal simpan')
+            ->assertJsonPath('errors.message.0', 'Gagal menambah sparepart: dummy gagal simpan');
     }
 }

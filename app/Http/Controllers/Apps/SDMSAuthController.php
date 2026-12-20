@@ -316,9 +316,14 @@ class SDMSAuthController extends Controller
             ], 201);
         } catch (\Exception $e) {
             Log::error('Error creating sparepart:', ['error' => $e->getMessage()]);
+            $message = 'Gagal menambah sparepart: ' . $e->getMessage();
+
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menambah sparepart: ' . $e->getMessage(),
+                'message' => $message,
+                // useHttp hanya meneruskan errors pada 422, jadi pesan asli
+                // ikut di sana agar toast tidak berubah menjadi Unknown.
+                'errors' => ['message' => [$message]],
             ], 422);
         }
     }
@@ -366,11 +371,13 @@ class SDMSAuthController extends Controller
                 if (!$part) {
                     \Illuminate\Support\Facades\DB::rollBack();
 
+                    $message = 'Part tidak ditemukan: ' . $identifier;
+
                     return response()->json([
                         'success' => false,
-                        'message' => 'Part tidak ditemukan: ' . $identifier,
+                        'message' => $message,
                         'errors' => [
-                            "items.$index.part_id" => ['Part tidak ditemukan'],
+                            "items.$index.part_id" => [$message],
                         ],
                     ], 422);
                 }
@@ -453,9 +460,12 @@ class SDMSAuthController extends Controller
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\DB::rollBack();
             Log::error('Error creating purchase from SPG:', ['error' => $e->getMessage()]);
+            $message = 'Gagal membuat purchase order: ' . $e->getMessage();
+
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal membuat purchase order: ' . $e->getMessage(),
+                'message' => $message,
+                'errors' => ['message' => [$message]],
             ], 422);
         }
     }
