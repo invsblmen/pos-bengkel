@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useHttp } from '@inertiajs/react';
 import { IconArrowLeft, IconRefresh, IconSearch, IconPlus, IconCheck, IconSend } from '@tabler/icons-react';
 import { Card, CardBody, CardHeader, CardTitle } from '@/Components/Card';
 import axios from 'axios';
@@ -278,6 +278,31 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
     const [createdPurchase, setCreatedPurchase] = useState(null);
     const [existingParts, setExistingParts] = useState({});
     const isAuthenticated = Boolean(sdms?.authenticated);
+    const sdmsHttp = useHttp({});
+    const existingPartsHttp = useHttp({});
+
+    // Panggilan baca SPG lewat useHttp; pesan error server diteruskan apa
+    // adanya agar teks error yang tampil sama seperti jalur Axios lama.
+    // Respons 422 useHttp resolve lewat onError, jadi diubah kembali
+    // menjadi penolakan agar Promise.allSettled di loadSpg tetap bekerja.
+    const getSdms = async (path, params) => {
+        let serverMessage = '';
+        let validationMessage = '';
+        try {
+            const data = await sdmsHttp.get(`${path}?${new URLSearchParams(params)}`, {
+                onError: (errors) => { validationMessage = Object.values(errors || {}).flat()[0] || ''; },
+                onHttpException: (response) => {
+                    try { serverMessage = JSON.parse(response.data)?.message || ''; } catch { serverMessage = ''; }
+                },
+            });
+            if (data === undefined) {
+                throw new Error(validationMessage || 'Gagal memuat data SDMS.');
+            }
+            return data;
+        } catch (err) {
+            throw new Error(serverMessage || err.message);
+        }
+    };
 
     const normalizeIdBilling = (value) => (value ?? '').toString().trim();
 
@@ -307,14 +332,14 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
 
         try {
             const [detailResult, itemsResult, orderResult, deliveryResult] = await Promise.allSettled([
-                axios.get('/api/part/ShipmentPackageNonMulia', { params: { idbilling: billingId } }),
-                axios.get('/api/part/goodPartDetail/getpartspg', { params: { idbilling: billingId } }),
-                axios.get('/api/part/orderitemdo', { params: { fill: billingId } }),
-                axios.get('/api/part/deliveryorderitem', { params: { page: 1, size: 1000, filterData: JSON.stringify({ idbilling: billingId }) } }),
+                getSdms('/api/part/ShipmentPackageNonMulia', { idbilling: billingId }),
+                getSdms('/api/part/goodPartDetail/getpartspg', { idbilling: billingId }),
+                getSdms('/api/part/orderitemdo', { fill: billingId }),
+                getSdms('/api/part/deliveryorderitem', { page: 1, size: 1000, filterData: JSON.stringify({ idbilling: billingId }) }),
             ]);
 
             if (detailResult.status === 'fulfilled') {
-                const detailPayload = extractShipmentHeader(detailResult.value.data);
+                const detailPayload = extractShipmentHeader(detailResult.value);
                 setDetail(detailPayload);
                 const sjFromDetail = extractShipmentLabel(detailPayload, ['suratJalan', 'surat_jalan', 'noSuratJalan', 'no_surat_jalan', 'deliveryNote', 'delivery_note']);
                 if (sjFromDetail) {
@@ -333,7 +358,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             }
 
             if (itemsResult.status === 'fulfilled') {
-                const itemPayload = itemsResult.value.data;
+                const itemPayload = itemsResult.value;
                 const list = unwrapList(itemPayload);
                 setItems(list);
                 setDraftRows(deriveInitialRows(list));
@@ -347,7 +372,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             }
 
             if (orderResult.status === 'fulfilled') {
-                const orderPayload = orderResult.value.data;
+                const orderPayload = orderResult.value;
                 const list = unwrapList(orderPayload);
                 setPurchaseItems(list);
                 setPurchaseResponse(orderPayload || null);
@@ -357,7 +382,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
             }
 
             if (deliveryResult.status === 'fulfilled') {
-                setPurchaseReference(extractDeliveryReference(deliveryResult.value.data));
+                setPurchaseReference(extractDeliveryReference(deliveryResult.value));
             } else {
                 setPurchaseReference({ billingNumber: '', psNumber: '' });
             }
@@ -441,8 +466,15 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
         }
 
         try {
-            const response = await axios.post('/api/spg/existing-parts', { part_numbers: partNumbers });
-            const matchedPartNumbers = Array.isArray(response.data?.part_numbers) ? response.data.part_numbers : [];
+            existingPartsHttp.transform(() => ({ part_numbers: partNumbers }));
+            let validationFailed = false;
+            const data = await existingPartsHttp.post('/api/spg/existing-parts', {
+                onError: () => { validationFailed = true; },
+            });
+            if (validationFailed || data === undefined) {
+                throw new Error('Gagal memeriksa sparepart yang sudah ada.');
+            }
+            const matchedPartNumbers = Array.isArray(data?.part_numbers) ? data.part_numbers : [];
 
             setExistingParts(
                 matchedPartNumbers.reduce((accumulator, partNumber) => {
