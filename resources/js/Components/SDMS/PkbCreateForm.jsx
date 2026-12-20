@@ -2276,6 +2276,21 @@ export function BookingStep({ data, setData }) {
     const [bookingRows, setBookingRows] = useState([]);
     const [bookingComplaint, setBookingComplaint] = useState('');
     const [bookingAmount, setBookingAmount] = useState(null);
+    const bookingHttp = useHttp({});
+
+    // Baca booking JSON lewat useHttp. Respons 422 useHttp resolve
+    // lewat onError, jadi diubah kembali menjadi penolakan agar catch
+    // senyap lama tetap menjalankan fallback-nya. Hanya panggilan
+    // berbody JSON yang dimigrasi di bawah; InfoFromBook dan
+    // GetReason tetap axios karena hasilnya dipakai sebagai string
+    // mentah (GUID booking dan catatan alasan) yang bisa berupa body
+    // teks/XML, sedangkan useHttp selalu JSON.parse body respons
+    // sehingga string mentah gagal parse dan booking/catatan hilang.
+    const getBooking = async (url) => {
+        const payload = await bookingHttp.get(url);
+        if (payload === undefined) throw new Error('Gagal memuat data booking SDMS.');
+        return payload;
+    };
 
     // Cek booking yang menempel pada kendaraan ini di SDMS (Info Booking):
     // InfoFromBook mencari booking dari nomor polisi, sisanya melengkapi
@@ -2297,8 +2312,8 @@ export function BookingStep({ data, setData }) {
                     if (!bookingId || bookingId === '00000000-0000-0000-0000-000000000000') return;
                     setData((current) => ({ ...current, booking: { ...current.booking, found: true, bookingNumber: bookingId } }));
                     try {
-                        const detail = await axios.get('/api/docs-proxy/booking/BookingSlot/InfoBookEst', { params: { idbooking: bookingId } });
-                        if (!cancelled && Array.isArray(detail.data)) setBookingRows(detail.data);
+                        const detail = await getBooking(`/api/docs-proxy/booking/BookingSlot/InfoBookEst?${new URLSearchParams({ idbooking: bookingId })}`);
+                        if (!cancelled && Array.isArray(detail)) setBookingRows(detail);
                     } catch (error) { /* detail booking gagal dimuat, nomor booking tetap tampil */ }
                 })
                 .catch(() => {}));
@@ -2312,19 +2327,19 @@ export function BookingStep({ data, setData }) {
                 .catch(() => {}));
         }
         if (engineNumber) {
-            jobs.push(axios.get('/api/docs-proxy/booking/brompit/lamentation', { params: { idmachine: engineNumber } })
-                .then((response) => {
+            jobs.push(getBooking(`/api/docs-proxy/booking/brompit/lamentation?${new URLSearchParams({ idmachine: engineNumber })}`)
+                .then((result) => {
                     if (cancelled) return;
-                    const payload = response.data?.Data ?? response.data?.data ?? null;
+                    const payload = result?.Data ?? result?.data ?? null;
                     if (!payload) return;
                     const text = typeof payload === 'string' ? payload : (payload.Lamentation || payload.lamentation || payload.complaint || payload.Keluhan || '');
                     if (text) setBookingComplaint(text);
                 })
                 .catch(() => {}));
-            jobs.push(axios.get(`/api/docs-proxy/booking/brompit/GetDataBookingAmount/${encodeURIComponent(engineNumber)}`)
-                .then((response) => {
+            jobs.push(getBooking(`/api/docs-proxy/booking/brompit/GetDataBookingAmount/${encodeURIComponent(engineNumber)}`)
+                .then((result) => {
                     if (cancelled) return;
-                    const amount = response.data?.Data ?? response.data?.data ?? response.data;
+                    const amount = result?.Data ?? result?.data ?? result;
                     if (typeof amount === 'number') setBookingAmount(amount);
                 })
                 .catch(() => {}));
