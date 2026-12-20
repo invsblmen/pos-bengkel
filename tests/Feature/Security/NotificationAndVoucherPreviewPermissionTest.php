@@ -83,6 +83,9 @@ class NotificationAndVoucherPreviewPermissionTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('summary.total', 1)
+                ->where('notificationList.total', 1)
+                // Shared props badge tidak tertimpa paginator halaman.
+                ->where('notifications.count', 0)
                 ->where('lowStockAlerts.count', 1));
 
         $this->actingAs($user)->postJson(route('notifications.read'), ['id' => $alert->id, 'source' => 'low_stock'])

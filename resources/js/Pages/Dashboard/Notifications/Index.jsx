@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { IconBell, IconCheck, IconTrash, IconInbox } from '@tabler/icons-react';
+import toast from 'react-hot-toast';
 import Pagination from '@/Components/Dashboard/Pagination';
+import { optimisticDelete, optimisticMarkAllRead, optimisticMarkRead } from '@/Utils/optimisticNotifications';
 
-export default function NotificationsIndex({ notifications, summary, filters }) {
-    const list = notifications?.data || [];
+export default function NotificationsIndex({ notificationList, summary, filters }) {
+    const list = notificationList?.data || [];
     const activeStatus = filters?.status || 'all';
     const activeSource = filters?.source || 'all';
     const [pendingActions, setPendingActions] = useState(() => new Set());
@@ -46,37 +48,58 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
         });
     };
 
+    // Optimistic: daftar, ringkasan, dan badge berubah seketika; Inertia
+    // mengembalikan props semula bila permintaan gagal, lalu toast di sini
+    // memberi tahu pengguna. Sukses tetap reload agar pagination dan
+    // hitungan server menjadi penentu akhir.
+    const optimisticPost = (url, data, transform, key, errorMessage) => {
+        addPending(key);
+        router
+            .optimistic((props) => transform(props))
+            .post(url, data, {
+                preserveScroll: true,
+                onSuccess: () => router.reload(),
+                onError: () => toast.error(errorMessage),
+                onHttpException: () => toast.error(errorMessage),
+                onNetworkError: () => toast.error(errorMessage),
+                onFinish: () => clearPending(key),
+            });
+    };
+
     const markRead = (id, source) => {
         const key = `${source}:${id}:read`;
         if (pendingActions.has('all:read-all') || [...pendingActions].some((k) => k.startsWith(`${source}:${id}:`))) return;
-        addPending(key);
-        router.post(route('notifications.read'), { id, source }, {
-            preserveScroll: true,
-            onSuccess: () => router.reload(),
-            onFinish: () => clearPending(key),
-        });
+        optimisticPost(
+            route('notifications.read'),
+            { id, source },
+            (props) => optimisticMarkRead(props, id, source),
+            key,
+            'Gagal menandai notifikasi dibaca. Coba lagi.'
+        );
     };
 
     const markAllRead = () => {
         const key = 'all:read-all';
         if (pendingActions.size) return;
-        addPending(key);
-        router.post(route('notifications.read-all'), { source: activeSource }, {
-            preserveScroll: true,
-            onSuccess: () => router.reload(),
-            onFinish: () => clearPending(key),
-        });
+        optimisticPost(
+            route('notifications.read-all'),
+            { source: activeSource },
+            (props) => optimisticMarkAllRead(props, activeSource),
+            key,
+            'Gagal menandai semua notifikasi dibaca. Coba lagi.'
+        );
     };
 
     const deleteNotification = (id, source) => {
         const key = `${source}:${id}:delete`;
         if (pendingActions.has('all:read-all') || [...pendingActions].some((k) => k.startsWith(`${source}:${id}:`))) return;
-        addPending(key);
-        router.post(route('notifications.destroy'), { id, source }, {
-            preserveScroll: true,
-            onSuccess: () => router.reload(),
-            onFinish: () => clearPending(key),
-        });
+        optimisticPost(
+            route('notifications.destroy'),
+            { id, source },
+            (props) => optimisticDelete(props, id, source),
+            key,
+            'Gagal menghapus notifikasi. Coba lagi.'
+        );
     };
 
     const applySource = (source) => {
@@ -271,8 +294,8 @@ export default function NotificationsIndex({ notifications, summary, filters }) 
                     )}
                 </div>
 
-                {notifications?.links?.length > 3 && (
-                    <Pagination links={notifications.links} />
+                {notificationList?.links?.length > 3 && (
+                    <Pagination links={notificationList.links} />
                 )}
             </div>
         </>
