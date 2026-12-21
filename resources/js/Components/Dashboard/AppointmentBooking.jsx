@@ -18,11 +18,13 @@ export const BOOKING_STATUS = {
     completed: { label: "Selesai", dot: "bg-success-500" },
 };
 
+// Kontak booking mengikuti contactName()/contactPhone() di backend:
+// pengantar didahulukan, lalu tamu, lalu pelanggan tercatat.
 export const bookingName = (appointment) =>
-    appointment?.customer?.name || appointment?.guest_name || "Tanpa nama";
+    appointment?.deliverer_name || appointment?.guest_name || appointment?.customer?.name || "Tanpa nama";
 
 export const bookingPhone = (appointment) =>
-    appointment?.customer?.phone || appointment?.guest_phone || "";
+    appointment?.deliverer_phone || appointment?.guest_phone || appointment?.customer?.phone || "";
 
 export const bookingPlate = (appointment) =>
     formatPlate(appointment?.vehicle?.plate_number || appointment?.plate_number || "");
