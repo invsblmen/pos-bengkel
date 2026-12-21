@@ -2,6 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { IconAlertTriangle, IconLoader2, IconSearch, IconX } from "@tabler/icons-react";
 import { compactPlate, formatPlate } from "@/Utils/plate";
+import {
+    intakeStatusText,
+    mergeEnrichedCandidate,
+    readSdmsCache,
+    sdmsCacheKey,
+    writeSdmsCache,
+} from "@/Utils/quickIntakeSearch";
 
 // Pencarian penerimaan hibrida: satu kolom untuk nomor polisi, telepon,
 // atau nama. Data lokal dicari lewat endpoint pencarian lokal, SDMS hanya
@@ -272,6 +279,7 @@ const sdmsVehicleCandidate = (vehicle, owner, index) => {
     return {
         key: `sdms-vehicle-${compactPlate(vehicle.plate)}-${index}`,
         source: "sdms",
+        enriching: false,
         name: owner?.name || "",
         phone: owner?.phone || "",
         plate: vehicle.plate,
@@ -300,6 +308,7 @@ const sdmsVehicleCandidate = (vehicle, owner, index) => {
 const sdmsCustomerCandidate = (customer, owner, index) => ({
     key: `sdms-customer-${customer.idCustomer}-${index}`,
     source: "sdms",
+    enriching: false,
     name: owner?.name || customer.name,
     phone: owner?.phone || "",
     plate: "",
@@ -377,9 +386,11 @@ function CandidateCard({ candidate, onSelect, cardRef, onArrowKey, disabled = fa
                 aria-disabled={disabled}
                 onClick={() => onSelect(candidate)}
                 onKeyDown={onArrowKey}
-                className={`block min-h-11 w-full rounded-lg border px-3.5 py-3 text-left shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${disabled
-                    ? "cursor-not-allowed border-warning-200 bg-warning-50 opacity-80 dark:border-warning-800 dark:bg-warning-950/30"
-                    : "border-slate-200 bg-white hover:border-primary-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-500/50 dark:hover:bg-slate-800"}`}
+                className={`block min-h-11 w-full rounded-lg border px-3.5 py-3 text-left shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${candidate.enriching
+                    ? "cursor-wait border-slate-200 bg-slate-50 opacity-80 dark:border-slate-800 dark:bg-slate-800/60"
+                    : disabled
+                        ? "cursor-not-allowed border-warning-200 bg-warning-50 opacity-80 dark:border-warning-800 dark:bg-warning-950/30"
+                        : "border-slate-200 bg-white hover:border-primary-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-500/50 dark:hover:bg-slate-800"}`}
             >
                 <span className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</span>
@@ -401,6 +412,12 @@ function CandidateCard({ candidate, onSelect, cardRef, onArrowKey, disabled = fa
                 <span className="mt-1 block text-sm text-slate-600 dark:text-slate-300">
                     {[candidate.phone, vehicleLine].filter(Boolean).join(" · ") || "Detail belum lengkap, lengkapi di formulir"}
                 </span>
+                {candidate.enriching && (
+                    <span className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <IconLoader2 size={14} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" />
+                        Memuat pemilik dari SDMS...
+                    </span>
+                )}
                 {candidate.active_order_number && (
                     <span className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-warning-700 dark:text-warning-400">
                         <IconAlertTriangle size={14} className="mt-px shrink-0" aria-hidden="true" />
@@ -426,7 +443,9 @@ function CandidateCard({ candidate, onSelect, cardRef, onArrowKey, disabled = fa
 export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, compact = false, onOutcome, excludeOrderId = null }) {
     const [query, setQuery] = useState("");
     const [results, setResults] = useState({ local: [], sdms: [] });
-    const [searching, setSearching] = useState(false);
+    const [localSearching, setLocalSearching] = useState(false);
+    const [sdmsSearching, setSdmsSearching] = useState(false);
+    const searching = localSearching || sdmsSearching;
     const [searched, setSearched] = useState(false);
     const [open, setOpen] = useState(false);
     const [localError, setLocalError] = useState("");
@@ -436,6 +455,9 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
     const abortRef = useRef(null);
     const timerRef = useRef(null);
     const seqRef = useRef(0);
+    // Cache hasil SDMS yang sudah diperkaya, hidup selama komponen
+    // terpasang; hasil lokal tidak pernah masuk cache.
+    const sdmsCacheRef = useRef(new Map());
 
     useEffect(() => () => {
         window.clearTimeout(timerRef.current);
@@ -450,12 +472,27 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
         abortRef.current = controller;
         const { signal } = controller;
         const kind = classifyQuery(trimmed);
+        const cacheKey = canSearchSdms ? sdmsCacheKey(kind, trimmed) : null;
+        const cachedSdms = readSdmsCache(sdmsCacheRef.current, cacheKey);
 
-        setSearching(true);
+        setLocalSearching(true);
+        setSdmsSearching(canSearchSdms && kind !== "phone" && !cachedSdms);
         setSearched(false);
         setLocalError("");
-        setSdmsNote("");
+        setSdmsNote(cachedSdms?.note || "");
         setOpen(true);
+        // Hasil query sebelumnya tidak ditampilkan lagi; cache SDMS yang
+        // masih segar langsung tampil sementara lokal diambil ulang.
+        setResults({ local: [], sdms: cachedSdms ? cachedSdms.results : [] });
+
+        const publishSdms = (sdmsResults) => {
+            if (seq !== seqRef.current) return;
+            setResults((prev) => withDifferences(prev.local, sdmsResults));
+        };
+        const publishEnriched = (index, candidate) => {
+            if (seq !== seqRef.current) return;
+            setResults((prev) => withDifferences(prev.local, mergeEnrichedCandidate(prev.sdms, index, candidate)));
+        };
 
         const searchLocal = async () => {
             const url = localSearchUrl();
@@ -473,6 +510,29 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
 
         const sdmsDeadline = Date.now() + SDMS_SEARCH_TIMEOUT_MS;
         const remainingSdms = () => Math.max(1, sdmsDeadline - Date.now());
+        // Kandidat diterbitkan begitu respons pencarian pertama tiba,
+        // lalu kartu yang sama diperkaya pemiliknya begitu lookup-nya
+        // selesai. Selama diperkaya kartu belum bisa dipilih, supaya
+        // formulir tidak terisi pemilik kosong dan data pelengkap SDMS
+        // tidak hilang; kegagalan lookup tetap menyisakan kandidat.
+        const enrichCandidates = async (items, buildCandidate, canEnrich, fetchOwner) => {
+            publishSdms(items.map((item, index) => ({
+                ...buildCandidate(item, null, index),
+                enriching: canEnrich(item, index),
+            })));
+            return Promise.all(items.map(async (item, index) => {
+                if (!canEnrich(item, index)) return buildCandidate(item, null, index);
+                let owner = null;
+                try {
+                    owner = await fetchOwner(item);
+                } catch {
+                    owner = null;
+                }
+                const candidate = { ...buildCandidate(item, owner, index), enriching: false };
+                publishEnriched(index, candidate);
+                return candidate;
+            }));
+        };
         const searchSdms = async () => {
             if (kind === "phone") {
                 return { results: [], note: "Pencarian SDMS untuk nomor telepon belum tersedia, hasil di atas hanya dari data lokal." };
@@ -492,12 +552,13 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                     timeout: remainingSdms(),
                 });
                 const vehicles = parseSdmsVehicles(response.data).slice(0, MAX_RESULTS_PER_SOURCE);
-                const owners = await Promise.allSettled(
-                    vehicles.slice(0, MAX_OWNER_LOOKUPS).map((vehicle) => fetchSdmsOwner(vehicle, signal, sdmsDeadline)),
-                );
                 return {
-                    results: vehicles.map((vehicle, index) =>
-                        sdmsVehicleCandidate(vehicle, owners[index]?.status === "fulfilled" ? owners[index].value : null, index)),
+                    results: await enrichCandidates(
+                        vehicles,
+                        sdmsVehicleCandidate,
+                        (vehicle, index) => index < MAX_OWNER_LOOKUPS && Boolean(vehicle.idCustomer || vehicle.nik),
+                        (vehicle) => fetchSdmsOwner(vehicle, signal, sdmsDeadline),
+                    ),
                     note: "",
                 };
             }
@@ -507,12 +568,13 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                 timeout: remainingSdms(),
             });
             const customers = parseSdmsCustomerNames(response.data).slice(0, MAX_RESULTS_PER_SOURCE);
-            const owners = await Promise.allSettled(
-                customers.slice(0, MAX_OWNER_LOOKUPS).map((customer) => fetchSdmsOwner({ idCustomer: customer.idCustomer }, signal, sdmsDeadline)),
-            );
             return {
-                results: customers.map((customer, index) =>
-                    sdmsCustomerCandidate(customer, owners[index]?.status === "fulfilled" ? owners[index].value : null, index)),
+                results: await enrichCandidates(
+                    customers,
+                    sdmsCustomerCandidate,
+                    (customer, index) => index < MAX_OWNER_LOOKUPS,
+                    (customer) => fetchSdmsOwner({ idCustomer: customer.idCustomer }, signal, sdmsDeadline),
+                ),
                 note: "",
             };
         };
@@ -521,14 +583,40 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
         const localPromise = searchLocal();
         localPromise.then((localResults) => {
             if (seq !== seqRef.current) return;
+            setLocalSearching(false);
             setResults((prev) => withDifferences(localResults, prev.sdms));
             setSearched(true);
-        }, () => {});
+        }, (error) => {
+            if (seq !== seqRef.current) return;
+            setLocalSearching(false);
+            if (!axios.isCancel(error)) {
+                setLocalError("Pencarian data lokal belum bisa dipakai, lanjut isi manual di bawah.");
+            }
+        });
 
-        const [localOutcome, sdmsOutcome] = await Promise.allSettled([
-            localPromise,
-            canSearchSdms ? searchSdms() : Promise.resolve({ results: [], note: "" }),
-        ]);
+        const sdmsPromise = !canSearchSdms
+            ? Promise.resolve({ results: [], note: "" })
+            : cachedSdms
+                ? Promise.resolve(cachedSdms)
+                : searchSdms().then((outcome) => {
+                    // Hanya hasil akhir yang sudah diperkaya yang di-cache;
+                    // kegagalan SDMS tidak di-cache agar bisa dicoba lagi.
+                    if (seq === seqRef.current && !signal.aborted) {
+                        writeSdmsCache(sdmsCacheRef.current, cacheKey, outcome);
+                    }
+                    return outcome;
+                });
+        sdmsPromise.then(() => {
+            if (seq === seqRef.current) setSdmsSearching(false);
+        }, (error) => {
+            if (seq !== seqRef.current) return;
+            setSdmsSearching(false);
+            if (!axios.isCancel(error)) {
+                setSdmsNote("SDMS tidak terjangkau atau terlalu lambat, lanjut dengan data lokal atau isi manual.");
+            }
+        });
+
+        const [localOutcome, sdmsOutcome] = await Promise.allSettled([localPromise, sdmsPromise]);
         if (seq !== seqRef.current) return;
 
         const localResults = localOutcome.status === "fulfilled" ? localOutcome.value : [];
@@ -544,7 +632,8 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
         }
 
         setResults(withDifferences(localResults, sdmsResults));
-        setSearching(false);
+        setLocalSearching(false);
+        setSdmsSearching(false);
         setSearched(true);
         onOutcome?.({
             count: localResults.length + sdmsResults.length,
@@ -565,7 +654,8 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
         if (value.trim().length < 3) {
             seqRef.current += 1;
             abortRef.current?.abort();
-            setSearching(false);
+            setLocalSearching(false);
+            setSdmsSearching(false);
             setSearched(false);
             setOpen(false);
             setResults({ local: [], sdms: [] });
@@ -588,22 +678,25 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
 
     const allCandidates = [...results.local, ...results.sdms];
     const showResults = open && (searching || searched);
-    const statusText = searching
-        ? "Mencari data lokal dan SDMS..."
-        : searched
-            ? allCandidates.length
-                ? `${allCandidates.length} hasil ditemukan. Pilih satu untuk mengisi formulir, atau isi manual di bawah.`
-                : localError || sdmsNote
-                    ? "Pencarian belum membuahkan hasil. Isi manual di bawah, data baru akan tersimpan sebagai data lokal."
-                    : "Tidak ditemukan. Isi manual di bawah, data baru akan tersimpan sebagai data lokal."
-            : "";
+    const statusText = intakeStatusText({
+        localSearching,
+        sdmsSearching,
+        searched,
+        totalCount: allCandidates.length,
+        localCount: results.local.length,
+        localFailed: Boolean(localError),
+        hasError: Boolean(localError || sdmsNote),
+    });
 
     const isBlocked = (candidate) => Boolean(
         candidate.active_order_number && Number(candidate.active_order_id) !== Number(excludeOrderId),
     );
+    // Kartu yang pemiliknya masih dimuat belum bisa dipilih dan dilewati
+    // navigasi panah, sama seperti kartu order aktif.
+    const isUnavailable = (candidate) => isBlocked(candidate) || Boolean(candidate.enriching);
     const focusCard = (index, direction = 1) => {
         let next = index;
-        while (next >= 0 && next < allCandidates.length && isBlocked(allCandidates[next])) {
+        while (next >= 0 && next < allCandidates.length && isUnavailable(allCandidates[next])) {
             next += direction;
         }
         if (next < 0) inputRef.current?.focus();
@@ -725,7 +818,7 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                         <CandidateCard
                             key={candidate.key}
                             candidate={candidate}
-                            disabled={isBlocked(candidate)}
+                            disabled={isUnavailable(candidate)}
                             onSelect={handleSelect}
                             cardRef={(element) => {
                                 cardRefs.current[index] = element;
