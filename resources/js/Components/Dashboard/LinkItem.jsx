@@ -4,6 +4,7 @@ import { useSidebar } from "@/Context/SidebarContext";
 import { IconHeart, IconHeartFilled } from "@tabler/icons-react";
 import Menu from "@/Utils/Menu";
 import {
+    getActiveSidebarHref,
     getComparableSidebarHref,
     getSidebarShortcutMap,
     isExternalSidebarHref,
@@ -26,12 +27,12 @@ export default function LinkItem({
 
     const comparableHref = getComparableSidebarHref(href);
     const currentPath = url.split('?')[0];
-    const isActive = comparableHref
-        ? comparableHref === '/dashboard'
-            ? currentPath === '/dashboard'
-            : currentPath === comparableHref ||
-              currentPath.startsWith(`${comparableHref}/`)
-        : false;
+    // Aktif hanya bila href ini yang terpanjang cocok; menu bersarang
+    // (mis. Garansi di bawah Penjualan) tidak menyalakan induknya.
+    const menuItems = Menu();
+    const isActive =
+        comparableHref.split(/[?#]/)[0] ===
+        getActiveSidebarHref(menuItems, currentPath);
     const canAccess = auth.super === true || access === true;
     const isFav = isFavorite(href);
 
@@ -48,7 +49,6 @@ export default function LinkItem({
     };
 
     // Get keyboard shortcut index
-    const menuItems = Menu();
     const shortcutIndex = useMemo(() => {
         return getSidebarShortcutMap(menuItems)[href] || null;
     }, [menuItems]);
@@ -76,67 +76,42 @@ export default function LinkItem({
     ) : null;
 
     if (sidebarOpen) {
-        if (isStaticOrExternal) {
-            return (
-                <a
-                    href={href}
+        const LinkComponent = isStaticOrExternal ? "a" : Link;
+        // Tombol favorit saudara tautan, bukan bersarang di dalam <a>
+        // (nesting interaktif tidak valid). Label membungkus dua baris,
+        // hati sejajar tengah vertikal di kanan tanpa menimpa teks.
+        return (
+            <div
+                className={`${baseClasses} ${activeClasses} mx-2 rounded-lg`}
+            >
+                {activeBar}
+                <LinkComponent
+                    href={linkHref}
+                    {...(LinkComponent === Link ? { prefetch: "hover" } : {})}
                     target={target}
                     rel={rel}
-                    className={`${baseClasses} ${activeClasses} mx-2 rounded-lg px-3 py-2.5 text-sm font-medium`}
+                    aria-current={isActive ? "page" : undefined}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2.5 pl-3 pr-1 text-sm font-medium focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
                     onClick={handleClick}
                     title={shortcutIndex ? `${title} (Alt+${shortcutIndex})` : title}
                     {...props}
                 >
                     <span
-                        className={
+                        className={`shrink-0 ${
                             isActive ? "text-primary-600 dark:text-primary-400" : ""
-                        }
+                        }`}
                     >
                         {icon}
                     </span>
-                    {activeBar}
-                    <span className="flex-1 leading-snug">{title}</span>
-                    <button
-                        onClick={handleFavoriteToggle}
-                        className="-my-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40"
-                        aria-label={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
-                        title={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
-                    >
-                        {isFav ? (
-                            <IconHeartFilled size={16} className="text-danger-500" />
-                        ) : (
-                            <IconHeart size={16} className="text-slate-400" />
-                        )}
-                    </button>
-                </a>
-            );
-        }
-
-        return (
-            <Link
-                href={linkHref}
-                prefetch="hover"
-                target={target}
-                rel={rel}
-                className={`${baseClasses} ${activeClasses} mx-2 rounded-lg px-3 py-2.5 text-sm font-medium`}
-                onClick={handleClick}
-                title={shortcutIndex ? `${title} (Alt+${shortcutIndex})` : title}
-                {...props}
-            >
-                <span
-                    className={
-                        isActive ? "text-primary-600 dark:text-primary-400" : ""
-                    }
-                >
-                    {icon}
-                </span>
-                {activeBar}
-                    <span className="flex-1 leading-snug">{title}</span>
+                    <span className="min-w-0 flex-1 leading-snug">{title}</span>
+                </LinkComponent>
                 <button
+                    type="button"
                     onClick={handleFavoriteToggle}
-                    className="-my-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40"
-                    aria-label={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
-                        title={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
+                    className="mr-2 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40"
+                    aria-label={isFav ? `Hapus ${title} dari favorit` : `Tambah ${title} ke favorit`}
+                    aria-pressed={isFav}
+                    title={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
                 >
                     {isFav ? (
                         <IconHeartFilled size={16} className="text-danger-500" />
@@ -144,7 +119,7 @@ export default function LinkItem({
                         <IconHeart size={16} className="text-slate-400" />
                     )}
                 </button>
-            </Link>
+            </div>
         );
     }
 
@@ -166,6 +141,8 @@ export default function LinkItem({
                 relative group
             `}
                 title={shortcutIndex ? `${title} (Alt+${shortcutIndex})` : title}
+                aria-label={title}
+                aria-current={isActive ? "page" : undefined}
                 onClick={handleClick}
                 {...props}
             >
@@ -195,6 +172,8 @@ export default function LinkItem({
                 relative group
             `}
             title={shortcutIndex ? `${title} (Alt+${shortcutIndex})` : title}
+            aria-label={title}
+            aria-current={isActive ? "page" : undefined}
             onClick={handleClick}
             {...props}
         >

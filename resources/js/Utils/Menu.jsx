@@ -145,7 +145,9 @@ export default function Menu() {
                 {
                     title: "Penjualan Sparepart",
                     href: route("part-sales.index"),
-                    active: url.includes("/dashboard/part-sales"),
+                    // Garansi bersarang di bawah part-sales; tanpa pengecualian
+                    // ini keduanya aktif dan judul topbar salah ambil Penjualan.
+                    active: url.includes("/dashboard/part-sales") && !url.startsWith("/dashboard/part-sales/warranties"),
                     icon: <IconArrowUp size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["part-sales-access"]),
                 },
