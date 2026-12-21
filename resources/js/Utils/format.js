@@ -24,6 +24,14 @@ export function formatCurrency(value) {
 export const formatPrice = formatCurrency;
 export const formatRupiah = formatCurrency;
 
+// Kapasitas mesin tampil satu satuan: data lama/seeder/impor bisa
+// menyimpan "110cc", data baru "110"; keduanya tampil "110 cc".
+// Nilai kosong dikembalikan kosong agar pemanggil menjaga tampilannya.
+export function formatCylinderVolume(value) {
+    const base = String(value ?? '').trim().replace(/\s*cc$/i, '').trim();
+    return base ? `${base} cc` : '';
+}
+
 // "1.500.000" tanpa simbol mata uang (stok, jumlah, kilometer, dll.).
 export function formatNumber(value) {
     return numberFormatter.format(Number(value) || 0);

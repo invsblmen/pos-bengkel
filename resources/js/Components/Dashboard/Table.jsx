@@ -84,7 +84,7 @@ const Empty = ({ colSpan, message, children }) => {
                 <EmptyState
                     title={message || 'Tidak ada data'}
                     action={children}
-                    className="py-16"
+                    className="py-10"
                 />
             </td>
         </tr>

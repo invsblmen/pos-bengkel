@@ -6,6 +6,7 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { formatCurrency } from "@/Utils/format";
 import Pagination from "@/Components/Dashboard/Pagination";
 import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
+import EmptyState from "@/Components/Dashboard/EmptyState";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 const paymentBadge = (status) =>
@@ -137,7 +138,7 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
                                             <MoneyCells row={order} />
                                         </tr>
                                     )) : (
-                                        <tr><td colSpan="9" className="px-4 py-6 text-center text-slate-500 dark:text-slate-400">Tidak ada order servis tertunggak yang cocok dengan saringan ini.</td></tr>
+                                        <tr><td colSpan="9"><EmptyState title="Tidak ada order servis tertunggak" description="Tidak ada yang cocok dengan saringan ini. Coba ubah saringan." className="py-10" /></td></tr>
                                     )}
                                 </tbody>
                             </table>
@@ -174,7 +175,7 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
                                             <MoneyCells row={sale} />
                                         </tr>
                                     )) : (
-                                        <tr><td colSpan="8" className="px-4 py-6 text-center text-slate-500 dark:text-slate-400">Tidak ada penjualan part tertunggak yang cocok dengan saringan ini.</td></tr>
+                                        <tr><td colSpan="8"><EmptyState title="Tidak ada penjualan part tertunggak" description="Tidak ada yang cocok dengan saringan ini. Coba ubah saringan." className="py-10" /></td></tr>
                                     )}
                                 </tbody>
                             </table>

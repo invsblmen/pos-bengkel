@@ -235,7 +235,7 @@ export function EmptyList({ filtered, title, filteredText, emptyText, onReset, c
                 icon={IconDatabaseOff}
                 title={filtered ? 'Tidak ada yang cocok' : title}
                 description={filtered ? filteredText : emptyText}
-                className="py-12"
+                className="py-10"
                 action={
                     filtered ? (
                         <button type="button" onClick={onReset} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang Saringan</button>

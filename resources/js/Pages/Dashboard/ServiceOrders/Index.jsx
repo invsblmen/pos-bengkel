@@ -88,7 +88,7 @@ function OrderEmptyState({ hasFilters, canCreate, onReset }) {
             description={hasFilters
                 ? 'Tidak ada order service yang sesuai dengan pencarian atau filter ini. Coba longgarkan filter.'
                 : 'Order service yang masuk akan tampil di antrean ini.'}
-            className="py-16"
+            className="py-10"
             action={hasFilters ? (
                 <button
                     type="button"

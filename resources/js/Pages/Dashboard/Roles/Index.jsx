@@ -1,4 +1,5 @@
 import React from "react";
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, useForm, usePage } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
 import Input from "@/Components/Dashboard/Input";
@@ -7,7 +8,6 @@ import Modal from "@/Components/Dashboard/Modal";
 import Search from "@/Components/Dashboard/Search";
 import Pagination from "@/Components/Dashboard/Pagination";
 import {
-    IconDatabaseOff,
     IconCirclePlus,
     IconTrash,
     IconUserShield,
@@ -261,20 +261,8 @@ export default function Index() {
                     ))}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
-                        <IconDatabaseOff
-                            size={24}
-                            strokeWidth={1.5}
-                        />
-                    </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum ada grup akses
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Tambahkan grup akses pertama, atau ubah kata kunci pencarian.
-                    </p>
-                    <Button
+                <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <EmptyState title="Belum ada grup akses" description="Tambahkan grup akses pertama, atau ubah kata kunci pencarian." className="py-10" action={<Button
                         type={"button"}
                         icon={<IconCirclePlus size={18} />}
                         className={
@@ -282,7 +270,7 @@ export default function Index() {
                         }
                         label={"Tambah Grup"}
                         onClick={() => setData("isOpen", true)}
-                    />
+                    />} />
                 </div>
             )}
 

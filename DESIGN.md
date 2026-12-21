@@ -81,7 +81,11 @@ Diekstrak 2026-12-12 dari source code `invsblmen/pos-bengkel` commit `4e39029`
 `extract-design-md`. Sumber utama: `tailwind.config.js`,
 `resources/css/design-tokens.css`, `resources/js/Layouts/DashboardLayout.jsx`,
 dan pemakaian nyata di 185 file JSX. Angka pemakaian kelas di bawah dihitung
-dari seluruh `resources/js/**/*.jsx`.
+dari seluruh `resources/js/**/*.jsx`. Keadaan kini: Tailwind CSS 4 lewat
+plugin Vite, token tunggal di `@theme inline` pada `resources/css/app.css`;
+`tailwind.config.js` sudah tidak ada dan `design-tokens.css` tinggal penanda
+deprecated. Sebutan Tailwind CSS 3 dan dua file lama di paragraf ekstraksi
+di atas adalah konteks historis saat dokumen ini dibuat.
 
 ## 1. Visual Theme & Atmosphere
 
@@ -97,14 +101,16 @@ kontras netral, serta border halus. Suasananya alat kerja kasir/admin
 yang modern dan tenang, bukan landing page.
 
 Token `slate` sengaja dipertahankan namanya, tetapi nilainya kini skala
-zinc netral di `tailwind.config.js`: 50 `#fafafa`, 100 `#f4f4f5`, 200
+zinc netral di `@theme inline` pada
+`resources/css/app.css`: 50 `#fafafa`, 100 `#f4f4f5`, 200
 `#e4e4e7`, 300 `#d4d4d8`, 400 `#a1a1aa`, 500 `#71717a`, 600 `#52525b`,
 700 `#3f3f46`, 800 `#27272a`, 900 `#18181b`, 950 `#09090b`. Jangan
 menambah keluarga `zinc-*` atau `gray-*` baru; tulis tetap `slate-*`.
 
-Mode gelap adalah warga kelas satu, bukan tempelan: strategi
-`darkMode: "class"` dan toggle tema di navbar. Setiap halaman/komponen
-baru wajib punya pasangan dark-nya.
+Mode gelap adalah warga kelas satu, bukan tempelan: varian gelap berbasis
+class (`@custom-variant dark` di `resources/css/app.css`) dan toggle tema
+di navbar. Setiap halaman/komponen baru
+wajib punya pasangan dark-nya.
 
 ## 2. Color Palette & Roles
 
@@ -426,8 +432,13 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   header laporan satu-dua baris terpotong rapi dengan
   tooltip utuh, panel rapat, aurora dipertahankan;
   strip lima kartu 2/3/5 kolom (sm/lg/xl) agar tidak ada
-  kartu yatim, tile tanpa subtitle padding lebih rapat
-  dan strip rata atas mengikuti isi; chip ikon laporan
+  kartu yatim; kartu KPI sebaris sama tinggi (grid stretch),
+  chip rata atas berukuran sama, area judul dan subjudul
+  masing-masing dicadangkan dua baris pada sm ke atas bila
+  strip yang sama punya judul/subjudul panjang agar chip,
+  angka, dan subjudul sejajar dan label tidak dielipsis
+  (strip berlabel pendek dan tile tanpa subjudul tetap rapat);
+  chip ikon laporan
   dan Performa Mekanik sama-sama berikon gradien per tone,
   keadaan nol hanya opacity tanpa desaturasi; header
   kolom angka Performa Mekanik rata tengah, catatan kaki
@@ -480,7 +491,10 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   meteors, sparkles, dan typewriter tidak dipakai di dashboard
   operasional. Badge status satu pola latar `bg-*-50` di terang dan
   `dark:bg-*-950/40` di gelap; keadaan kosong satu pola
-  `Dashboard/EmptyState`.
+  `Dashboard/EmptyState` (ikon lingkaran chip, judul,
+  deskripsi, satu aksi opsional milik halaman; padding
+  daftar/tabel `py-10`, kartu kecil `py-6`, bukan area
+  kosong sangat besar).
 - Semua animasi hanya hidup pada `prefers-reduced-motion:
   no-preference` dan mati pada reduce, termasuk transisi dekoratif
   spotlight dan card-hover serta animasi bawaan Tailwind dekoratif.
@@ -692,7 +706,7 @@ Aturan pakai:
 | `Dashboard/SupplierForm` | Formulir bersama tambah dan edit supplier | `mode` (`create`/`edit`), `supplier` untuk edit. Satu kolom terpusat `max-w-4xl`, seksi Identitas Supplier, Kontak Supplier, lalu Alamat dan Status. Nama sama persis diperingatkan seperti tambah cepat dan hanya tersimpan sesudah konfirmasi sadar; edit diri sendiri tidak memperingatkan. Halaman Create/Edit hanya pembungkus tipis. |
 | `Dashboard/VoucherForm` | Formulir bersama tambah dan edit voucher | `mode` (`create`/`edit`), `voucher` untuk edit. Satu kolom terpusat `max-w-4xl`, seksi Identitas Voucher, Potongan (dengan estimasi), Masa Berlaku dan Kuota, lalu Kelayakan Item pada cakupan item. Picker part/jasa/kategori pencarian server terbatas 20 hasil berchip, pilihan lama tampil utuh; tanpa saklar gabung diskon karena voucher boleh bertumpuk. Halaman Create/Edit hanya pembungkus tipis. |
 | `Dashboard/AppointmentForm` | Formulir bersama buat dan edit booking | `mode` (`create`/`edit`), `appointment` untuk edit, `settings`, `selectedDate`. Satu kolom terpusat `max-w-4xl`, seksi Jadwal Kedatangan (tanggal plus slot dari server dengan sisa kapasitas, keadaan memuat/gagal/libur/kosong, slot lama edit tetap terlihat), Pelanggan dan Kendaraan (mode tercatat mencari pelanggan server dan memilih kendaraan miliknya, mode baru nama/telepon/plat), Pengantar opsional terpisah dari pemilik, lalu Jasa Awal pencarian server terbatas dengan harga/durasi, keluhan, dan catatan. Tanpa mekanik: booking janji jam kedatangan, mekanik ditentukan saat mulai dikerjakan. Error per field memfokuskan field pertama, Batal isian kotor minta konfirmasi, tombol simpan berlabel akibat. Halaman Create/Edit hanya pembungkus tipis. |
-| `Dashboard/AppointmentBooking` | Status dan aksi baris booking bersama daftar dan kalender | Ekspor `BOOKING_STATUS` (Terjadwal/Dikonfirmasi/Sudah Datang/Tidak Datang/Dibatalkan/Selesai dengan titik status tenang), `BookingStatus` (status, status WhatsApp terakhir, alasan batal), helper nama/telepon/plat berspasi, dan hook `useBookingActions(can)` yang menghasilkan satu aksi utama kontekstual (tombol Sudah Datang terlihat langsung untuk booking Terjadwal/Dikonfirmasi yang berhak: menuju check-in Penerimaan Cepat pada hari kedatangan, nonaktif beralasan di luar hari itu karena backend hanya menerima check-in hari kedatangan; atau Buka Order), penanda Lewat Jadwal pada status booking aktif bertanggal lampau plus kartu penanda Lewat Jadwal di Daftar dan Kalender Booking dari hitungan baca-saja `stats.overdue` plus menu titik tiga Konfirmasi/Tidak Datang/Edit/Pengingat WhatsApp/Ekspor ICS/Batal beralasan sesuai status dan permission. Tanpa Hapus dan tanpa mekanik. |
+| `Dashboard/AppointmentBooking` | Status dan aksi baris booking bersama daftar dan kalender | Ekspor `BOOKING_STATUS` (Terjadwal/Dikonfirmasi/Sudah Datang/Tidak Datang/Dibatalkan/Selesai dengan titik status tenang), `BookingStatus` (status, status WhatsApp terakhir, alasan batal), helper nama/telepon kontak (pengantar didahulukan, lalu tamu, lalu pelanggan tercatat, sama seperti `contactName()`/`contactPhone()` backend) dan plat berspasi, dan hook `useBookingActions(can)` yang menghasilkan satu aksi utama kontekstual (tombol Sudah Datang terlihat langsung untuk booking Terjadwal/Dikonfirmasi yang berhak: menuju check-in Penerimaan Cepat pada hari kedatangan, nonaktif beralasan di luar hari itu karena backend hanya menerima check-in hari kedatangan; atau Buka Order), penanda Lewat Jadwal pada status booking aktif bertanggal lampau plus kartu penanda Lewat Jadwal di Daftar dan Kalender Booking dari hitungan baca-saja `stats.overdue` plus menu titik tiga Konfirmasi/Tidak Datang/Edit/Pengingat WhatsApp/Ekspor ICS/Batal beralasan sesuai status dan permission. Tanpa Hapus dan tanpa mekanik. |
 | `Dashboard/SdmsPriceCheck` | Cek harga SDMS satu part | `partNumber`, `buyPrice`, `sellPrice`, `onUseAsSellPrice` opsional, `variant` (`panel` bawaan untuk detail, `embedded` menyatu berdivider di seksi harga formulir). Harga SDMS acuan HET berdampingan harga jual/beli lokal dan selisih, waktu cek, keadaan memuat/gagal/lambat, part generik tanpa part number dijelaskan tidak bisa dicek. Tidak pernah menimpa harga lokal kecuali tombol pakai diklik. Dipakai detail, buat, dan edit sparepart. |
 | `Dashboard/PartSaleModals` | Modal detail penjualan sparepart | Modal ubah status (mengikuti matriks transisi server, pengingat DP pemesanan, Selesai berarti barang diserahkan boleh belum lunas, alasan pembatalan) dan pilihan cetak invoice/POS. State dan logika tetap di halaman detail penjualan; komponen ini hanya tampilan. |
 | `Dashboard/PartPurchaseModals` | Modal detail pembelian sparepart | Modal ubah status dan terima barang sebagian per item (tanggal penerimaan aktual, jumlah diterima kini per item, sisa tetap ditunggu; edit/pembatalan tertutup sesudah penerimaan sebagian) serta retur/koreksi item khusus super admin beralasan wajib. State dan logika tetap di halaman detail pembelian; komponen ini hanya tampilan. |
@@ -708,11 +722,11 @@ Aturan pakai:
 |---|---|---|
 | `Card` (root) | Kartu umum, kanonis | `children`, `className`; subkomponen `CardHeader`, `CardTitle`, `CardBody`. Paling banyak dipakai di dashboard. |
 | `Dashboard/Card` | Kartu form berheader ikon dan footer | `icon`, `title`, `footer`, `form` (bila diisi, kartu menjadi elemen form). Baru satu pemakai; jangan mencampur dua jenis Card dalam satu halaman. |
-| `Dashboard/Table` | Tabel daftar pola kanonis | Subkomponen `Table.Card` (radius xl, permukaan berlapis), header bertint gradien lembut teks slate-600/slate-300, hover baris tint primary tipis, `Table.Thead`, `Table.Tbody`, `Table.Th` (`align`, `ariaSort`, sudah `scope="col"`), `Table.Td` (`align`), `Table.Empty` (`colSpan`, `message`, aksi opsional sebagai `children`, memakai `Dashboard/EmptyState`); konstanta kelas `tableHeadClass(align)`, `tableCellClass(align)`, `tableNumericCellClass`, `tableHeadRowClass`, `tableBodyClass`, `tableRowClass`, `tableSortButtonClass(align)` untuk tabel manual daftar utama. |
+| `Dashboard/Table` | Tabel daftar pola kanonis | Subkomponen `Table.Card` (radius xl, permukaan berlapis), header bertint gradien lembut teks slate-600/slate-300, hover baris tint primary tipis, `Table.Thead`, `Table.Tbody`, `Table.Th` (`align`, `ariaSort`, sudah `scope="col"`), `Table.Td` (`align`), `Table.Empty` (`colSpan`, `message`, aksi opsional sebagai `children`, memakai `Dashboard/EmptyState` padding `py-10`); konstanta kelas `tableHeadClass(align)`, `tableCellClass(align)`, `tableNumericCellClass`, `tableHeadRowClass`, `tableBodyClass`, `tableRowClass`, `tableSortButtonClass(align)` untuk tabel manual daftar utama. |
 | `Dashboard/Pagination` | Navigasi halaman daftar | `links` dari paginator Laravel; tidak tampil bila halaman tunggal. Pill aktif chip gradien indigo ke cyan teks putih, fokus keyboard eksplisit ring primary. |
-| `Dashboard/EmptyState` | Keadaan kosong satu pola daftar dan kartu | `icon`, `title`, `description`, `action` (satu aksi opsional dari pemanggil), `className`. Ikon dalam lingkaran chip gradien indigo ke cyan; perilaku reset/buat tetap milik halaman. Dipakai `Table.Empty`, `PartTransactionList.EmptyList`, dashboard utama, dan daftar Order Service/Sparepart/Pelanggan/Kendaraan. |
+| `Dashboard/EmptyState` | Keadaan kosong satu pola daftar dan kartu | `icon`, `title`, `description`, `action` (satu aksi opsional dari pemanggil), `className`. Ikon dalam lingkaran chip gradien indigo ke cyan; perilaku reset/buat tetap milik halaman. Dipakai `Table.Empty`, `PartTransactionList.EmptyList`, dashboard utama, daftar utama, dan tabel laporan; padding daftar/tabel `py-10`, kartu kecil `py-6`. |
 | `Dashboard/Widget` | Kartu statistik dashboard utama | `title`, `icon`, `subtitle`, `total`, `color`. |
-| `Dashboard/PageHeader` | Panel header halaman modul ringkas beraurora, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, `wrapDescription` untuk kalimat penjelasan yang membungkus penuh tanpa elipsis seperti Laporan Gaji Mekanik, aksi sebagai `children` di kanan; panel header ringkas beraurora bergaris beam gradien, judul solid, dekorasi panel dan aurora shell mati saat cetak), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`, `icon` opsional; chip ikon gradien per tone meredup saat nol, angka di atas nol teks gradien AA di atas kartu solid, nol meredup, subtitle membungkus dua baris dan tidak terpotong agar rincian angka laporan tidak hilang, angka panjang solid dan nol AA, tile tanpa subtitle lebih rapat; tile interaktif terangkat 2px, spotlight pointer dengan padanan fokus, mati pada reduced-motion), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; tile antrean dashboard utama memakai bagian bersama `StatTileChip`/`StatTileNumber` dari file ini, kartu keuangan dan `EmptyState` bersama tetap seperti sebelumnya. |
+| `Dashboard/PageHeader` | Panel header halaman modul ringkas beraurora, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, `wrapDescription` untuk kalimat penjelasan yang membungkus penuh tanpa elipsis seperti Laporan Gaji Mekanik, aksi sebagai `children` di kanan; panel header ringkas beraurora bergaris beam gradien, judul solid, dekorasi panel dan aurora shell mati saat cetak), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`, `icon` opsional; chip ikon gradien per tone meredup saat nol, angka di atas nol teks gradien AA di atas kartu solid, nol meredup, judul membungkus dua baris tanpa elipsis dan area judul/subtitle masing-masing dicadangkan dua baris pada sm ke atas bila strip yang sama punya judul/subtitle panjang, kartu sebaris sama tinggi (strip grid stretch, tile `h-full`) dengan chip rata atas berukuran sama agar angka sejajar, subtitle tidak terpotong agar rincian angka laporan tidak hilang, angka panjang solid dan nol AA, tile tanpa subtitle rapat tanpa area subtitle; tile interaktif terangkat 2px, spotlight pointer dengan padanan fokus, mati pada reduced-motion), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; tile antrean dashboard utama memakai bagian bersama `StatTileChip`/`StatTileNumber` dari file ini, kartu keuangan dan `EmptyState` bersama tetap seperti sebelumnya. |
 | `Dashboard/MechanicReportBreakdown` | Rincian gaji/produktivitas mekanik yang bisa diperiksa | Ekspor `EstimasiLamaBadge` (penanda order lama tanpa snapshot), `TarifSnapshotList` (tarif snapshot berkelompok per menit, entri estimasi tarif kini berlabel), dan `MechanicOrderBreakdown` (baris rincian per order: menit standar x tarif snapshot = upah menit, insentif per jasa beserta persen dan basisnya). Dipakai Laporan Gaji Mekanik dan Produktivitas Mekanik; angka datang dari server, komponen hanya menampilkan. |
 | `Dashboard/Barcode` | Render barcode part | `value` dan opsi jsbarcode. Dipakai halaman Parts. |
 | `Dashboard/Skeleton` | Placeholder loading | Ekspor `Skeleton`, `SkeletonText`, `SkeletonCard`, `SkeletonTable`, `SkeletonProductGrid`, `SkeletonStats`, `SkeletonList`, `SkeletonAvatar`. Belum dipakai halaman mana pun; periksa tampilan terang/gelap sebelum pemakaian pertama. |
@@ -805,7 +819,8 @@ dan permission di `Utils/Menu.jsx`; state sidebar/tema di
 service order, `Layouts/AuthenticatedLayout` warisan Breeze.
 
 Utilitas bersama di `resources/js/Utils/`: `veloraSpotlight.js` (handler spotlight pointer tile, mati pada reduced-motion), `format.js`
-(`formatCurrency`, alias `formatPrice`/`formatRupiah`, `formatNumber`),
+(`formatCurrency`, alias `formatPrice`/`formatRupiah`, `formatNumber`,
+`formatCylinderVolume` untuk kapasitas mesin satu satuan cc),
 `datetime.js` (format dan nilai input tanggal/waktu), `confirm.js`
 (`confirmAction`), `cashRounding.js` (`roundToCashDenomination`),
 `formError.js` (`focusFirstError`), `plate.js` (`compactPlate`,
@@ -844,8 +859,9 @@ dengan persetujuan pemilik.
 ## Catatan inkonsistensi (temuan ekstraksi)
 
 1. ~~Token terdefinisi dua kali~~ — `design-tokens.css` sudah dikosongkan
-   (Fase 4 beres-beres): token tunggal di `tailwind.config.js`, gaya dasar
-   dan utilitas scrollbar yang masih hidup dipindah ke `app.css`. File
+   (Fase 4 beres-beres, kini Tailwind CSS 4): token tunggal di
+   `@theme inline` pada `resources/css/app.css`, gaya dasar dan utilitas
+   scrollbar yang masih hidup juga di `app.css`. File
    lama tinggal penanda deprecated dan aman dihapus.
 2. ~~Dua bahasa visual~~ — komponen warisan Breeze (tombol, Card, input,
    GuestLayout) sudah disamakan ke slate+primary pada Fase 2 beres-beres.
@@ -855,6 +871,6 @@ dengan persetujuan pemilik.
    ke token success/primary (Fase 3 beres-beres, nilai hex identik).
 4. ~~JetBrains Mono tidak dimuat; tabular-nums jarang~~ — font sudah
    dimuat dan tabel memakai tabular-nums global sejak Fase 1 beres-beres.
-5. Token target sentuh 44/48px terdefinisi di config tetapi utilitasnya
+5. Token target sentuh 44/48px terdefinisi di `@theme inline` tetapi utilitasnya
    belum dipakai; `.glass`/`.touch-target` lama sudah dibuang bersama
    `design-tokens.css`.

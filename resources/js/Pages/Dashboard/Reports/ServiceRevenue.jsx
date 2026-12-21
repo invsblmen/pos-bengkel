@@ -5,6 +5,7 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { toDisplayDate } from "@/Utils/datetime";
 import { formatCurrency } from "@/Utils/format";
 import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
+import EmptyState from "@/Components/Dashboard/EmptyState";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 export default function ServiceRevenueReport({
@@ -234,12 +235,7 @@ export default function ServiceRevenueReport({
                                         })
                                     ) : (
                                         <tr>
-                                            <td
-                                                colSpan="6"
-                                                className="py-6 text-center text-slate-500 dark:text-slate-400"
-                                            >
-                                                Tidak ada data pada rentang {filters.start_date} sampai {filters.end_date}. Coba ubah filter tanggal.
-                                            </td>
+                                            <td colSpan="6"><EmptyState title="Tidak ada data pada rentang ini" description={`Rentang ${filters.start_date} sampai ${filters.end_date}. Coba ubah filter tanggal.`} className="py-10" /></td>
                                         </tr>
                                     )}
                                 </tbody>

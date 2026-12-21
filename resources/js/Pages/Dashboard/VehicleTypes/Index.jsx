@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import { confirmAction } from '@/Utils/confirm';
@@ -165,15 +166,12 @@ export default function Index({ types, brands = [], filters = {} }) {
                             </tbody>
                         </table>
                         {types.data.length === 0 && (
-                            <div className="py-14 text-center">
-                                <IconMotorbike size={36} className="mx-auto text-slate-300 dark:text-slate-600" aria-hidden="true" />
-                                <p className="mt-3 font-medium text-slate-800 dark:text-slate-100">
-                                    {hasFilters ? 'Tidak ada tipe motor yang cocok' : 'Belum ada tipe motor'}
-                                </p>
-                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                    {hasFilters ? 'Coba longgarkan pencarian atau saringan.' : 'Tambahkan tipe motor pertama untuk menandai kesesuaian sparepart dan jasa.'}
-                                </p>
-                            </div>
+                            <EmptyState
+                                icon={IconMotorbike}
+                                title={hasFilters ? 'Tidak ada tipe motor yang cocok' : 'Belum ada tipe motor'}
+                                description={hasFilters ? 'Coba longgarkan pencarian atau saringan.' : 'Tambahkan tipe motor pertama untuk menandai kesesuaian sparepart dan jasa.'}
+                                className="py-10"
+                            />
                         )}
                     </div>
                     <Pagination links={types.links} />
