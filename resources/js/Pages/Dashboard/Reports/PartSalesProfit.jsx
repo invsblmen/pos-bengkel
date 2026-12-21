@@ -20,7 +20,10 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
     const [supplierError, setSupplierError] = useState(null);
     const profitClass = (value) => Number(value) < 0
         ? 'text-danger-700 dark:text-danger-300'
-        : 'text-success-700 dark:text-success-300';
+        : Number(value) === 0
+          ? 'text-slate-600 dark:text-slate-300'
+          : 'text-success-700 dark:text-success-300';
+    const laba = Number(summary.laba ?? summary.total_profit) || 0;
     const [formFilters, setFormFilters] = useState({
         start_date: filters.start_date || '',
         end_date: filters.end_date || '',
@@ -178,7 +181,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                     <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Laba (FIFO)</span>
-                            <StatTileChip tone="primary" count={Number(summary.laba ?? summary.total_profit) || 0} />
+                            <StatTileChip tone={laba < 0 ? "danger" : "success"} count={laba} />
                         </div>
                         <div className={`text-2xl font-bold tabular-nums ${profitClass(summary.laba ?? summary.total_profit)}`}>{formatCurrency(summary.laba ?? summary.total_profit)}</div>
                         <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">Margin: {summary.profit_margin}%</div>
@@ -203,7 +206,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                     <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Transaksi</span>
-                            <StatTileChip tone="primary" count={Number(summary.orders_count) || 0} />
+                            <StatTileChip tone="slate" count={Number(summary.orders_count) || 0} />
                         </div>
                         <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatNumber(summary.orders_count)}
@@ -216,7 +219,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                     <div className="velora-layered rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Item Terjual</span>
-                            <StatTileChip tone="primary" count={Number(summary.items_sold) || 0} />
+                            <StatTileChip tone="accent" count={Number(summary.items_sold) || 0} />
                         </div>
                         <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatNumber(summary.items_sold)}

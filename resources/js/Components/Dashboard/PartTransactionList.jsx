@@ -4,6 +4,7 @@ import { Menu, Transition } from '@headlessui/react';
 import { IconDatabaseOff, IconDotsVertical, IconLayoutGrid, IconList, IconSearch } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
 import EmptyState from '@/Components/Dashboard/EmptyState';
+import { StatTileChip } from '@/Components/Dashboard/PageHeader';
 import { handleSpotlightMove } from '@/Utils/veloraSpotlight';
 
 export function useStoredView(key) {
@@ -108,7 +109,10 @@ export function QueueCards({ items, activeKey, onSelect }) {
                         className={`velora-layered velora-card-hover velora-spotlight min-h-10 rounded-xl border bg-white p-4 text-left focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-900 ${activeKey === item.key ? 'velora-active-pill border-primary-300 ring-1 ring-primary-500/40 dark:border-primary-700' : 'border-slate-200 dark:border-slate-800'}`}
                     >
                         <span className="flex items-center justify-between gap-3">
-                            <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{item.label}</span>
+                            <span className="flex min-w-0 items-center gap-2.5">
+                                <StatTileChip tone={item.tone} count={Number(item.count) || 0} />
+                                <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{item.label}</span>
+                            </span>
                             <span className={`inline-flex min-w-7 items-center justify-center rounded-md border px-2 py-0.5 text-sm font-semibold tabular-nums ${Number(item.count) > 0 ? (toneClasses[item.tone] || toneClasses.slate) : toneClasses.slate}`}>{item.count}</span>
                         </span>
                         <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">{item.hint}</span>
