@@ -791,11 +791,22 @@ Logo bersama: `Components/AppLogo` (`variant` chip/solid, `boxClass`,
 `Dashboard/Sidebar` (ciut ikon saja), dan `Dashboard/Navbar` mobile.
 
 Jangan membuat ulang: `Layouts/DashboardLayout` (konten masuk `motion-page-enter` 180ms per path, toast bersama `Dashboard/MotionToaster` masuk 220ms/keluar 160ms yang juga dipakai `ServiceOrderLayout`, drift aurora shell hanya di `/dashboard`, area konten `overflow-x-clip` agar drift tidak membuat scrollbar horizontal) dengan
-`Dashboard/Sidebar`, `Dashboard/Navbar`, `Dashboard/AuthDropdown`,
-`Dashboard/Notification` (permukaan dropdown profil, notifikasi, dan
-palet Ctrl+K sama dengan menu titik tiga baris: radius xl, border
-slate-200/dark slate-800, shadow-lg), `Dashboard/LinkItem`,
-`Dashboard/LinkItemDropdown`, `Dashboard/SidebarSearch`; definisi menu
+`Dashboard/Sidebar`, `Dashboard/Navbar`, `Dashboard/AuthDropdown`
+(menu profil menampilkan nama, peran, dan email dari props auth yang
+sudah ada di atas Logout), `Dashboard/Notification` (panel mengikuti
+tinggi isi dengan batas atas, timestamp Bahasa Indonesia lewat
+`Utils/datetime` rata kanan sejajar antarbaris; permukaan dropdown
+profil, notifikasi, dan palet Ctrl+K sama dengan menu titik tiga
+baris: radius xl, border slate-200/dark slate-800, shadow-lg),
+`Dashboard/LinkItem`,
+`Dashboard/LinkItemDropdown` (toggle grup ber-`aria-label` dan
+`aria-expanded` di mode expand maupun ciut, tooltip nama grup saat
+ciut; label membungkus dua baris tanpa elipsis dengan tombol favorit
+sebagai saudara tautan, bukan bersarang di dalam `<a>`, sejajar tengah
+vertikal target 24px terlihat saat hover/focus; penanda aktif dari
+href menu terpanjang yang cocok lewat `getActiveSidebarHref` di
+`Utils/sidebarShortcuts.js`, sehingga menu bersarang seperti Garansi
+tidak menyalakan Penjualan), `Dashboard/SidebarSearch`; definisi menu
 dan permission di `Utils/Menu.jsx`; state sidebar/tema di
 `Context/SidebarContext` dan `Context/ThemeSwitcherContext`.
 `Layouts/GuestLayout` untuk Auth, `Layouts/ServiceOrderLayout` untuk

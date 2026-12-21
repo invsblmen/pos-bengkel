@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Menu, Transition } from '@headlessui/react'
-import { Link, usePage } from '@inertiajs/react'
-import { IconLogout, IconUserCog } from '@tabler/icons-react'
+import { usePage } from '@inertiajs/react'
+import { IconLogout } from '@tabler/icons-react'
 import { useForm } from '@inertiajs/react'
 import MenuLink from '@/Utils/Menu'
 import LinkItem from './LinkItem'
@@ -48,11 +48,15 @@ export default function AuthDropdown({ auth, isMobile }) {
         post(route('logout'));
     }
 
+    // Identitas dari props auth yang sudah ada; relasi roles ikut termuat
+    // saat permissions dibaca di middleware, tanpa query tambahan.
+    const roleNames = (auth.user.roles || []).map((role) => role.name).filter(Boolean);
+
     return (
         <>
             {isMobile === false ?
                 <Menu className='relative z-10' as="div">
-                    <Menu.Button className='flex items-center rounded-full'>
+                    <Menu.Button className='flex items-center rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40' aria-label={`Menu profil ${auth.user.name}`} title={auth.user.name}>
                         <img src={auth.user.avatar ? auth.user.avatar : "https://ui-avatars.com/api/?name=" + auth.user.name} alt={auth.user.name} className='w-10 h-10 rounded-full' />
                     </Menu.Button>
                     <Transition
@@ -63,15 +67,26 @@ export default function AuthDropdown({ auth, isMobile }) {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className='absolute right-0 z-100 mt-2 w-48 rounded-xl border border-slate-200 bg-white py-2 shadow-lg dark:border-slate-800 dark:bg-slate-900'>
-                            <div className='flex flex-col gap-1.5 divide-y divide-slate-100 dark:divide-slate-800'>
-                                {/* <Menu.Item>
-                                    <Link href="/apps/profile" className='px-3 py-1.5 text-sm flex items-center gap-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'>
-                                        <IconUserCog strokeWidth={'1.5'} size={'20'} /> Profile
-                                    </Link>
-                                </Menu.Item> */}
+                        <Menu.Items className='absolute rounded-xl w-64 border border-slate-200 shadow-lg mt-2 right-0 z-100 bg-white dark:bg-slate-900 dark:border-slate-800'>
+                            <div className='flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800'>
+                                <img src={auth.user.avatar ? auth.user.avatar : "https://ui-avatars.com/api/?name=" + auth.user.name} alt={auth.user.name} className='w-10 h-10 shrink-0 rounded-full' />
+                                <div className='min-w-0'>
+                                    <div className='truncate text-sm font-semibold text-slate-900 dark:text-slate-50' title={auth.user.name}>
+                                        {auth.user.name}
+                                    </div>
+                                    {roleNames.length > 0 && (
+                                        <div className='truncate text-xs font-medium capitalize text-slate-600 dark:text-slate-300' title={roleNames.join(', ')}>
+                                            {roleNames.join(', ')}
+                                        </div>
+                                    )}
+                                    <div className='truncate text-xs text-slate-500 dark:text-slate-400' title={auth.user.email}>
+                                        {auth.user.email}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className='p-1.5'>
                                 <Menu.Item>
-                                    <button onClick={logout} className='px-3 py-1.5 text-sm flex items-center gap-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'>
+                                    <button onClick={logout} className='flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50'>
                                         <IconLogout strokeWidth={'1.5'} size={'20'} />
                                         Logout
                                     </button>
