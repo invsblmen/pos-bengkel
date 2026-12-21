@@ -1,1163 +1,620 @@
 import React, { useEffect, useMemo, useState } from "react";
-import EmptyState from '@/Components/Dashboard/EmptyState';
-import { Head, router, useHttp, usePage } from "@inertiajs/react";
-import {
-    IconCash,
-    IconCalculator,
-    IconDeviceFloppy,
-    IconArrowUp,
-    IconArrowDown,
-    IconMinus,
-    IconPlus,
-    IconRefresh,
-} from "@tabler/icons-react";
+import { Head, router, usePage } from "@inertiajs/react";
+import { IconCash, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
-import { formatCurrency } from '@/Utils/format';
-import { toDisplayDateTime } from '@/Utils/datetime';
-import { confirmAction } from '@/Utils/confirm';
-import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
+import Modal from "@/Components/Dashboard/Modal";
+import { PageHeader } from "@/Components/Dashboard/PageHeader";
+import { formatCurrency, formatNumber } from "@/Utils/format";
+import CashDenominationEditor, { denominationTotal, splitAmount } from "./CashDenominationEditor";
+import CashHistory from "./CashHistory";
+import {
+    CashActionCards,
+    CashMobileActionBar,
+    CashSummary,
+    FieldError,
+    SaveBar,
+    inputClass,
+    labelClass,
+    signedCurrency,
+} from "./CashSummary";
+
+const quickNominals = [10000, 20000, 50000, 100000, 250000, 500000];
 
 
-const transactionLabel = {
-    income: "Pemasukan",
-    expense: "Pengeluaran",
-    adjustment: "Penyesuaian",
-    change_given: "Kembalian Diberikan",
-};
-
-const getTransactionLabel = (transaction) => {
-    if (transaction.source === "cash-denomination-exchange") {
-        return "Tukar Pecahan";
-    }
-
-    return transactionLabel[transaction.transaction_type] || transaction.transaction_type;
-};
-
-const modeOptions = [
-    {
-        id: "stock",
-        title: "Opname Stok",
-        description: "Atur pecahan kas dengan input cepat dan kontrol per nominal.",
-    },
-    {
-        id: "transaction",
-        title: "Catat Transaksi",
-        description: "Masukkan nominal, lalu pecah otomatis agar input lebih cepat.",
-    },
-    {
-        id: "exchange",
-        title: "Tukar Pecahan",
-        description: "Catat uang keluar dan masuk dengan nilai sama tanpa mengubah saldo total kas.",
-    },
-];
-
-const quickNominals = [50000, 100000, 250000, 500000, 1000000];
-
-// Rasa 3 netral: permukaan slate, warna fungsi hanya penanda kecil arah uang.
-const transactionToneMeta = {
-    income: {
-        card: "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900",
-        header: "bg-slate-50 dark:bg-slate-950",
-        chip: "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900",
-        chipInactive: "border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800",
-        input: "focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25",
-        helper: "text-slate-600 dark:text-slate-300",
-        panel: "border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950",
-        title: "text-slate-900 dark:text-slate-50",
-        accent: "bg-slate-900 dark:bg-slate-50 dark:text-slate-900",
-        icon: IconArrowUp,
-        label: "Pemasukan",
-    },
-    expense: {
-        card: "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900",
-        header: "bg-slate-50 dark:bg-slate-950",
-        chip: "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900",
-        chipInactive: "border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800",
-        input: "focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25",
-        helper: "text-slate-600 dark:text-slate-300",
-        panel: "border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950",
-        title: "text-slate-900 dark:text-slate-50",
-        accent: "bg-slate-900 dark:bg-slate-50 dark:text-slate-900",
-        icon: IconArrowDown,
-        label: "Pengeluaran",
-    },
-};
-
-const historyBadgeClass = "border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200";
-
-const transactionFocus = {
-    income: "focus:outline-hidden focus:ring-2 focus:ring-primary-500/40",
-    expense: "focus:outline-hidden focus:ring-2 focus:ring-primary-500/40",
-};
 
 export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], filters: filterProps = {} }) {
     const { auth } = usePage().props;
     const canManage = Boolean(auth?.super || auth?.permissions?.["cash-management-manage"]);
-    const periodLabel = summary.period_label || summary.periodLabel || "Bulan berjalan";
-    const [historyFilter, setHistoryFilter] = useState({
-        date_from: filterProps.date_from || filterProps.start_date || "",
-        date_to: filterProps.date_to || filterProps.end_date || "",
-        transaction_type: filterProps.transaction_type || filterProps.type || "all",
+    const [activeMode, setActiveMode] = useState("in");
+    const [filters, setFilters] = useState({
+        date_from: filterProps.date_from || "",
+        date_to: filterProps.date_to || "",
+        transaction_type: filterProps.transaction_type || "all",
     });
-    const historyFilterActive = Boolean(historyFilter.date_from || historyFilter.date_to || historyFilter.transaction_type !== "all");
-    const createDenominationMap = (valueFactory) => {
-        const map = {};
+    const [filterError, setFilterError] = useState("");
+    const [pending, setPending] = useState(false);
+    const [errors, setErrors] = useState({});
 
-        denominations.forEach((denomination) => {
-            map[denomination.id] = typeof valueFactory === "function" ? valueFactory(denomination) : valueFactory;
-        });
-
-        return map;
-    };
-
-    const [activeMode, setActiveMode] = useState("stock");
-    const [stockInputs, setStockInputs] = useState(() => createDenominationMap((denomination) => denomination.quantity));
-    const [transactionType, setTransactionType] = useState("income");
-    const [transactionDescription, setTransactionDescription] = useState("");
-    const [transactionAmount, setTransactionAmount] = useState(0);
-    const [transactionDenoms, setTransactionDenoms] = useState(() => createDenominationMap(0));
+    const zeroMap = () => Object.fromEntries(denominations.map((denomination) => [denomination.id, 0]));
+    const stockMap = () => Object.fromEntries(denominations.map((denomination) => [denomination.id, denomination.quantity]));
+    const [amount, setAmount] = useState(0);
+    const [category, setCategory] = useState("operational");
+    const [description, setDescription] = useState("");
+    const [transactionDenoms, setTransactionDenoms] = useState(zeroMap);
     const [exchangeDescription, setExchangeDescription] = useState("");
-    const [exchangeOutDenoms, setExchangeOutDenoms] = useState(() => createDenominationMap(0));
-    const [exchangeInDenoms, setExchangeInDenoms] = useState(() => createDenominationMap(0));
-    const [dueAmount, setDueAmount] = useState(0);
-    const [receivedAmount, setReceivedAmount] = useState(0);
-    const [receivedDenoms, setReceivedDenoms] = useState(() => createDenominationMap(0));
-    const [changeSuggestion, setChangeSuggestion] = useState(null);
-    const [changeMessage, setChangeMessage] = useState("");
-    const [loadingSuggest, setLoadingSuggest] = useState(false);
-    const [loadingSettle, setLoadingSettle] = useState(false);
-    const suggestionHttp = useHttp({});
-    const settleHttp = useHttp({});
-    const [pendingAction, setPendingAction] = useState(null);
+    const [exchangeOut, setExchangeOut] = useState(zeroMap);
+    const [exchangeIn, setExchangeIn] = useState(zeroMap);
+    const [stockInputs, setStockInputs] = useState(stockMap);
+    const [reconcileReason, setReconcileReason] = useState("");
+    const [reverseTarget, setReverseTarget] = useState(null);
+    const [reverseReason, setReverseReason] = useState("");
+    const [reverseError, setReverseError] = useState("");
 
-    // Input opname selalu mengikuti props terakhir agar tidak basi:
-    // bila stok berubah di server, angka tampil ikut berubah dan
-    // expected_quantity yang dikirim adalah stok terakhir itu.
     useEffect(() => {
-        setStockInputs(createDenominationMap((denomination) => denomination.quantity));
+        setStockInputs(stockMap());
+        // Stok server terbaru menjadi titik awal Cocokkan Laci.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [denominations]);
 
-    const denomById = useMemo(() => {
-        const map = {};
+    const transactionTotal = denominationTotal(denominations, transactionDenoms);
+    const exchangeOutTotal = denominationTotal(denominations, exchangeOut);
+    const exchangeInTotal = denominationTotal(denominations, exchangeIn);
+    const countedTotal = denominationTotal(denominations, stockInputs);
+    const reconcileDifference = countedTotal - Number(summary.total_cash || 0);
+    const splitRemaining = useMemo(() => {
+        if (amount <= 0) return 0;
+        return splitAmount(denominations, amount, activeMode === "out").remaining;
+    }, [denominations, amount, activeMode]);
 
-        denominations.forEach((denomination) => {
-            map[denomination.id] = denomination;
-        });
+    const payload = (values) => denominations.map((denomination) => ({
+        denomination_id: denomination.id,
+        quantity: Number(values[denomination.id] || 0),
+    }));
 
-        return map;
-    }, [denominations]);
+    const reloadCash = () => router.reload({
+        only: ["denominations", "summary", "recentTransactions"],
+        preserveScroll: true,
+        preserveState: true,
+    });
 
-    const denominationsDesc = useMemo(() => {
-        return [...denominations].sort((left, right) => right.value - left.value);
-    }, [denominations]);
-
-    const calculateTotalFromInput = (source) => {
-        return Object.entries(source).reduce((total, [denominationId, quantity]) => {
-            const denomination = denomById[Number(denominationId)];
-
-            if (!denomination) {
-                return total;
-            }
-
-            return total + denomination.value * Number(quantity || 0);
-        }, 0);
+    const focusError = (field) => {
+        const ids = {
+            amount: "cash-amount",
+            description: activeMode === "reconcile" ? "reconcile-reason" : "cash-description",
+            denominations: "cash-amount",
+            cash_out: "exchange-description",
+            cash_in: "exchange-description",
+        };
+        document.getElementById(ids[field] || "cash-amount")?.focus();
     };
 
-    const buildDenominationPayload = (source) => {
-        return Object.entries(source).map(([denomination_id, quantity]) => ({
-            denomination_id: Number(denomination_id),
-            quantity: Number(quantity || 0),
-        }));
-    };
-
-    const transactionTotal = calculateTotalFromInput(transactionDenoms);
-    const exchangeOutTotal = calculateTotalFromInput(exchangeOutDenoms);
-    const exchangeInTotal = calculateTotalFromInput(exchangeInDenoms);
-    const receivedTotal = calculateTotalFromInput(receivedDenoms);
-    const stockTotal = calculateTotalFromInput(stockInputs);
-    const expectedChange = Math.max(0, receivedTotal - Number(dueAmount || 0));
-    const transactionTone = transactionToneMeta[transactionType] || transactionToneMeta.income;
-    const TransactionToneIcon = transactionTone.icon;
-
-    const recentTotals = useMemo(() => {
-        return recentTransactions.reduce(
-            (accumulator, transaction) => {
-                const amount = Number(transaction.amount || 0);
-
-                if (transaction.transaction_type === "income") {
-                    accumulator.income += amount;
-                }
-
-                if (transaction.transaction_type === "expense") {
-                    accumulator.expense += amount;
-                }
-
-                if (transaction.transaction_type === "change_given") {
-                    accumulator.changeGiven += amount;
-                }
-
-                if (transaction.transaction_type === "adjustment") {
-                    accumulator.adjustment += amount;
-                }
-
-                return accumulator;
+    const post = (url, data, successMessage, onSuccess) => {
+        setPending(true);
+        setErrors({});
+        router.post(url, data, {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                toast.success(successMessage);
+                onSuccess?.();
+                reloadCash();
             },
-            {
-                income: 0,
-                expense: 0,
-                adjustment: 0,
-                changeGiven: 0,
-            }
-        );
-    }, [recentTransactions]);
-
-    const resetMap = (factory) => createDenominationMap(factory);
-
-    const applyBreakdownToState = (setter, breakdown) => {
-        setter(resetMap((denomination) => breakdown[denomination.id] || 0));
-    };
-
-    const splitAmount = (amount, useStockLimit = false) => {
-        let remaining = Math.max(0, Number(amount || 0));
-        const breakdown = {};
-
-        denominationsDesc.forEach((denomination) => {
-            const maxQuantity = Math.floor(remaining / denomination.value);
-            const availableQuantity = useStockLimit ? Number(denomById[denomination.id]?.quantity || 0) : maxQuantity;
-            const quantity = Math.min(maxQuantity, availableQuantity);
-
-            breakdown[denomination.id] = quantity;
-            remaining -= quantity * denomination.value;
+            onError: (serverErrors) => {
+                const normalized = Object.fromEntries(
+                    Object.entries(serverErrors || {}).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]),
+                );
+                setErrors(normalized);
+                focusError(Object.keys(normalized)[0]);
+            },
+            onFinish: () => setPending(false),
         });
-
-        return { breakdown, remaining };
     };
 
-    const resetAllForms = () => {
-        setActiveMode("stock");
-        setStockInputs(resetMap((denomination) => denomination.quantity));
-        setTransactionType("income");
-        setTransactionDescription("");
-        setTransactionAmount(0);
-        setTransactionDenoms(resetMap(0));
-        setExchangeDescription("");
-        setExchangeOutDenoms(resetMap(0));
-        setExchangeInDenoms(resetMap(0));
-        setDueAmount(0);
-        setReceivedAmount(0);
-        setReceivedDenoms(resetMap(0));
-        setChangeSuggestion(null);
-        setChangeMessage("");
+    const chooseMode = (mode) => {
+        setActiveMode(mode);
+        setErrors({});
+        if (mode === "in" || mode === "out") {
+            setCategory("operational");
+            setAmount(0);
+            setDescription("");
+            setTransactionDenoms(zeroMap());
+        }
+        document.getElementById("cash-work-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
-    const setQuickAmount = (setAmount) => (amount) => {
-        setAmount(amount);
+    const applyAmount = (nextAmount) => {
+        const value = Math.max(0, Number(nextAmount || 0));
+        setAmount(value);
+        setTransactionDenoms(splitAmount(denominations, value, activeMode === "out").breakdown);
+        setErrors((current) => ({ ...current, amount: undefined, denominations: undefined }));
     };
 
-    const adjustStockQuantity = (denominationId, delta) => {
-        setStockInputs((previous) => ({
-            ...previous,
-            [denominationId]: Math.max(0, Number(previous[denominationId] || 0) + delta),
-        }));
+    const changeTransactionDenoms = (values) => {
+        setTransactionDenoms(values);
+        setAmount(denominationTotal(denominations, values));
     };
 
-    const applyHistoryFilter = (event) => {
-        event.preventDefault();
+    const transactionReason = () => {
+        if (amount <= 0 || transactionTotal <= 0) return "Isi nominal lebih dari Rp 0.";
+        if (splitRemaining > 0) return `Pecahan di laci belum cukup; sisa ${formatCurrency(splitRemaining)} belum terpenuhi.`;
+        if (transactionTotal !== amount) return "Total pecahan harus sama dengan nominal.";
+        if ((activeMode === "out" || category !== "operational") && !description.trim()) {
+            return category === "owner_deposit" ? "Keterangan setoran pemilik wajib diisi." : "Keterangan wajib diisi.";
+        }
+        return "";
+    };
+
+    const submitTransaction = () => {
+        const reason = transactionReason();
+        if (reason) {
+            const field = reason.includes("Keterangan") ? "description" : "amount";
+            setErrors({ [field]: reason });
+            focusError(field);
+            return;
+        }
+        post(route("cash-management.transactions.store"), {
+            transaction_type: activeMode === "in" ? "income" : "expense",
+            category,
+            description: description.trim() || null,
+            target_amount: amount,
+            denominations: payload(transactionDenoms),
+        }, activeMode === "in" ? "Uang masuk tercatat." : "Uang keluar tercatat.", () => {
+            setAmount(0);
+            setDescription("");
+            setCategory("operational");
+            setTransactionDenoms(zeroMap());
+        });
+    };
+
+    const exchangeDifference = exchangeInTotal - exchangeOutTotal;
+    const exchangeReason = exchangeOutTotal <= 0 || exchangeInTotal <= 0
+        ? "Isi pecahan keluar dan pecahan masuk."
+        : exchangeDifference !== 0
+          ? `Selisih ${signedCurrency(exchangeDifference)}; kedua sisi harus sama.`
+          : "";
+
+    const submitExchange = () => {
+        if (exchangeReason) {
+            setErrors({ cash_in: exchangeReason });
+            focusError("cash_in");
+            return;
+        }
+        post(route("cash-management.exchange"), {
+            description: exchangeDescription.trim() || null,
+            cash_out: payload(exchangeOut),
+            cash_in: payload(exchangeIn),
+        }, "Tukar pecahan tercatat.", () => {
+            setExchangeDescription("");
+            setExchangeOut(zeroMap());
+            setExchangeIn(zeroMap());
+        });
+    };
+
+    const reconcileReasonText = reconcileDifference === 0
+        ? "Tidak ada perubahan dari catatan laci."
+        : !reconcileReason.trim()
+          ? "Alasan selisih wajib diisi sebelum menyimpan."
+          : "";
+
+    const submitReconcile = () => {
+        if (reconcileReasonText) {
+            setErrors({ description: reconcileReasonText });
+            focusError("description");
+            return;
+        }
+        post(route("cash-management.stock.update"), {
+            denominations: denominations.map((denomination) => ({
+                denomination_id: denomination.id,
+                quantity: Number(stockInputs[denomination.id] || 0),
+                expected_quantity: Number(denomination.quantity || 0),
+            })),
+            description: reconcileReason.trim(),
+        }, "Cocokkan Laci tersimpan.", () => setReconcileReason(""));
+    };
+
+    const applyFilters = (next) => {
+        setFilters(next);
+        if (next.date_from && next.date_to && next.date_from > next.date_to) {
+            setFilterError("Tanggal mulai tidak boleh sesudah tanggal selesai.");
+            return;
+        }
+        setFilterError("");
         const params = {};
-        if (historyFilter.date_from) {
-            params.date_from = historyFilter.date_from;
-            params.start_date = historyFilter.date_from;
-        }
-        if (historyFilter.date_to) {
-            params.date_to = historyFilter.date_to;
-            params.end_date = historyFilter.date_to;
-        }
-        if (historyFilter.transaction_type !== "all") {
-            params.transaction_type = historyFilter.transaction_type;
-            params.type = historyFilter.transaction_type;
-        }
-        router.get(route("cash-management.index"), params, { preserveScroll: true, preserveState: true });
+        if (next.date_from) params.date_from = next.date_from;
+        if (next.date_to) params.date_to = next.date_to;
+        if (next.transaction_type !== "all") params.transaction_type = next.transaction_type;
+        router.get(route("cash-management.index"), params, {
+            only: ["recentTransactions", "summary", "filters"],
+            preserveScroll: true,
+            preserveState: true,
+            replace: true,
+        });
     };
 
-    const resetHistoryFilter = () => {
-        setHistoryFilter({ date_from: "", date_to: "", transaction_type: "all" });
-        router.get(route("cash-management.index"), {}, { preserveScroll: true, preserveState: true });
-    };
-
-    const submitStockUpdate = async (event) => {
-        event.preventDefault();
-        if (pendingAction) return;
-
-        const changed = denominations.some(
-            (denomination) => Number(stockInputs[denomination.id] || 0) !== Number(denomination.quantity || 0)
-        );
-        if (!changed) {
-            toast.error("Tidak ada perubahan stok pecahan. Opname sama dengan stok laci saat ini.");
+    const submitReverse = () => {
+        if (reverseReason.trim().length < 3) {
+            setReverseError("Alasan koreksi wajib diisi, minimal 3 karakter.");
+            document.getElementById("reverse-reason")?.focus();
             return;
         }
-
-        const ok = await confirmAction(
-            `Simpan opname laci? Saldo laci fisik berubah dari ${formatCurrency(summary.total_cash || 0)} menjadi ${formatCurrency(stockTotal)}.`,
-            { title: "Konfirmasi Opname Kas", confirmText: "Simpan Opname" }
-        );
-        if (!ok) return;
-        setPendingAction("stock");
-
-        router.post(
-            route("cash-management.stock.update"),
-            {
-                // expected_quantity: stok terakhir dari server. Bila laci
-                // berubah sejak halaman dimuat, server menolak opname basi.
-                denominations: denominations.map((denomination) => ({
-                    denomination_id: denomination.id,
-                    quantity: Number(stockInputs[denomination.id] || 0),
-                    expected_quantity: Number(denomination.quantity || 0),
-                })),
-                expected_quantities: Object.fromEntries(
-                    denominations.map((denomination) => [denomination.id, Number(denomination.quantity || 0)])
-                ),
-                description: "Opname stok pecahan dari dashboard akuntansi kas",
+        setPending(true);
+        setReverseError("");
+        router.post(route("cash-management.transactions.reverse", reverseTarget.id), {
+            reason: reverseReason.trim(),
+        }, {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                toast.success("Koreksi kas tercatat. Transaksi asal tetap tersimpan.");
+                setReverseTarget(null);
+                setReverseReason("");
+                reloadCash();
             },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    toast.success("Stok pecahan kas berhasil diperbarui.");
-                    router.reload({ only: ["denominations", "summary", "recentTransactions"], preserveScroll: true });
-                },
-                onError: (errors) => {
-                    const message = errors?.denominations || errors?.error || "Gagal memperbarui stok pecahan kas.";
-                    toast.error(message);
-                },
-                onFinish: () => setPendingAction(null),
-            }
-        );
-    };
-
-    const autoFillTransaction = () => {
-        if (Number(transactionAmount || 0) <= 0) {
-            toast.error("Masukkan nominal transaksi terlebih dahulu.");
-            return;
-        }
-
-        const { breakdown, remaining } = splitAmount(transactionAmount, transactionType === "expense");
-
-        if (remaining > 0) {
-            toast.error(`Nominal belum bisa dipecah penuh. Sisa ${formatCurrency(remaining)}.`);
-            return;
-        }
-
-        applyBreakdownToState(setTransactionDenoms, breakdown);
-        toast.success("Nominal transaksi diisi otomatis.");
-    };
-
-    const submitTransaction = async (event) => {
-        event.preventDefault();
-        if (pendingAction) return;
-
-        if (transactionTotal <= 0) {
-            toast.error("Isi pecahan transaksi terlebih dahulu. Transaksi Rp 0 tidak bisa disimpan.");
-            return;
-        }
-        if (Number(transactionAmount || 0) > 0 && Number(transactionAmount) !== transactionTotal) {
-            toast.error(`Hasil pecahan ${formatCurrency(transactionTotal)} belum sama dengan nominal target ${formatCurrency(transactionAmount)}. Perbaiki pecahannya.`);
-            return;
-        }
-        if (transactionType === "expense" && !transactionDescription.trim()) {
-            toast.error("Keterangan pengeluaran wajib diisi, misal: beli bensin operasional.");
-            document.getElementById("cash-transaction-description")?.focus();
-            return;
-        }
-
-        const ok = await confirmAction(
-            transactionType === "expense"
-                ? `Catat pengeluaran kas ${formatCurrency(transactionTotal)} untuk "${transactionDescription.trim()}"? Saldo laci fisik berkurang.`
-                : `Catat pemasukan kas ${formatCurrency(transactionTotal)}? Saldo laci fisik bertambah.`,
-            { title: "Konfirmasi Transaksi Kas", confirmText: "Simpan Transaksi", danger: transactionType === "expense" }
-        );
-        if (!ok) return;
-        setPendingAction("transaction");
-
-        router.post(
-            route("cash-management.transactions.store"),
-            {
-                transaction_type: transactionType,
-                description: transactionDescription,
-                denominations: buildDenominationPayload(transactionDenoms),
+            onError: (serverErrors) => {
+                const message = serverErrors?.reason;
+                setReverseError(Array.isArray(message) ? message[0] : message || "Koreksi gagal disimpan.");
+                document.getElementById("reverse-reason")?.focus();
             },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    toast.success("Transaksi kas berhasil dicatat.");
-                    setTransactionDescription("");
-                    setTransactionAmount(0);
-                    setTransactionDenoms(resetMap(0));
-                    router.reload({ only: ["denominations", "summary", "recentTransactions"], preserveScroll: true });
-                },
-                onError: (errors) => {
-                    const message = errors?.denominations || errors?.error || "Gagal mencatat transaksi kas.";
-                    toast.error(message);
-                },
-                onFinish: () => setPendingAction(null),
-            }
-        );
+            onFinish: () => setPending(false),
+        });
     };
 
-    const submitExchange = async (event) => {
-        event.preventDefault();
-
-        if (exchangeOutTotal <= 0 || exchangeInTotal <= 0) {
-            toast.error("Isi pecahan keluar dan pecahan masuk terlebih dahulu.");
-            return;
-        }
-
-        if (exchangeOutTotal !== exchangeInTotal) {
-            toast.error("Total pecahan keluar dan masuk harus sama.");
-            return;
-        }
-
-        if (pendingAction) return;
-        const ok = await confirmAction(
-            `Tukar pecahan senilai ${formatCurrency(exchangeOutTotal)}? Saldo laci fisik tidak berubah, hanya komposisi pecahan.`,
-            { title: "Konfirmasi Tukar Pecahan", confirmText: "Simpan Tukar Pecahan" }
-        );
-        if (!ok) return;
-        setPendingAction("exchange");
-        router.post(
-            route("cash-management.exchange"),
-            {
-                description: exchangeDescription,
-                cash_out: buildDenominationPayload(exchangeOutDenoms),
-                cash_in: buildDenominationPayload(exchangeInDenoms),
-            },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    toast.success("Tukar pecahan kas berhasil dicatat.");
-                    setExchangeDescription("");
-                    setExchangeOutDenoms(resetMap(0));
-                    setExchangeInDenoms(resetMap(0));
-                    router.reload({ only: ["denominations", "summary", "recentTransactions"], preserveScroll: true });
-                },
-                onError: (errors) => {
-                    const message = errors?.cash_out || errors?.cash_in || errors?.error || "Gagal mencatat tukar pecahan kas.";
-                    toast.error(Array.isArray(message) ? message[0] : message);
-                },
-                onFinish: () => setPendingAction(null),
-            }
-        );
-    };
-
-    const autoFillReceivedCash = () => {
-        if (Number(receivedAmount || 0) <= 0) {
-            toast.error("Masukkan nominal uang diterima terlebih dahulu.");
-            return;
-        }
-
-        const { breakdown, remaining } = splitAmount(receivedAmount, false);
-
-        if (remaining > 0) {
-            toast.error(`Nominal diterima belum bisa dipecah penuh. Sisa ${formatCurrency(remaining)}.`);
-            return;
-        }
-
-        applyBreakdownToState(setReceivedDenoms, breakdown);
-        toast.success("Nominal diterima diisi otomatis.");
-    };
-
-    const suggestChange = async () => {
-        setLoadingSuggest(true);
-        setChangeMessage("");
-
-        let serverMessage = "";
-        try {
-            suggestionHttp.transform(() => ({
-                total_due: Number(dueAmount || 0),
-                received: buildDenominationPayload(receivedDenoms),
-            }));
-            const data = await suggestionHttp.post(route("cash-management.change.suggest"), {
-                onHttpException: (response) => {
-                    try { serverMessage = JSON.parse(response.data)?.message || ""; } catch { serverMessage = ""; }
-                },
-            });
-
-            setChangeSuggestion(data?.suggestion || null);
-
-            if (!data?.suggestion?.exact) {
-                setChangeMessage("Kembalian pas tidak bisa dipenuhi penuh oleh stok saat ini.");
-            }
-        } catch {
-            setChangeSuggestion(null);
-            setChangeMessage(serverMessage || "Gagal menghitung saran kembalian.");
-        } finally {
-            setLoadingSuggest(false);
-        }
-    };
-
-    const settleSale = async () => {
-        if (receivedTotal <= 0 || Number(dueAmount || 0) <= 0) {
-            setChangeMessage("Isi nominal tagihan dan pecahan diterima terlebih dahulu. Nilai Rp 0 tidak bisa disimpan.");
-            return;
-        }
-        const ok = await confirmAction(
-            `Simpan penerimaan cash ${formatCurrency(receivedTotal)} untuk tagihan ${formatCurrency(dueAmount)}?`,
-            { title: "Konfirmasi Penerimaan Cash", confirmText: "Simpan Penerimaan" }
-        );
-        if (!ok) return;
-        setLoadingSettle(true);
-        setChangeMessage("");
-
-        let serverMessage = "";
-        try {
-            settleHttp.transform(() => ({
-                total_due: Number(dueAmount || 0),
-                description: "Pencatatan transaksi cash pelanggan",
-                received: buildDenominationPayload(receivedDenoms),
-            }));
-            const data = await settleHttp.post(route("cash-management.sale.settle"), {
-                onHttpException: (response) => {
-                    try { serverMessage = JSON.parse(response.data)?.message || ""; } catch { serverMessage = ""; }
-                },
-            });
-
-            setChangeMessage(data?.message || "Transaksi cash berhasil disimpan.");
-            setChangeSuggestion(null);
-            setDueAmount(0);
-            setReceivedAmount(0);
-            setReceivedDenoms(resetMap(0));
-            router.reload({ only: ["denominations", "summary", "recentTransactions"] });
-        } catch {
-            setChangeMessage(serverMessage || "Gagal menyimpan transaksi cash.");
-        } finally {
-            setLoadingSettle(false);
-        }
-    };
-
-    const renderAmountChips = (setAmount, currentAmount, onAutoFill) => {
-        return (
-            <div className="space-y-3">
-                <div className="flex flex-wrap gap-2">
-                    {quickNominals.map((amount) => (
-                        <button
-                            key={amount}
-                            type="button"
-                            onClick={() => setAmount(amount)}
-                            className={`inline-flex min-h-10 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                                Number(currentAmount || 0) === amount
-                                    ? "border-slate-900 bg-slate-100 text-slate-900 dark:border-slate-50 dark:bg-slate-800 dark:text-slate-50"
-                                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
-                            }`}
-                        >
-                            {formatCurrency(amount)}
-                        </button>
-                    ))}
-                </div>
-                <button
-                    type="button"
-                    onClick={onAutoFill}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                    <IconCalculator size={16} />
-                    Isi otomatis dari nominal
-                </button>
-            </div>
-        );
-    };
+    const history = (
+        <div className="min-w-0">
+            {filterError && <p role="alert" className="mb-3 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300">{filterError}</p>}
+            <CashHistory
+                transactions={recentTransactions}
+                filters={filters}
+                onFiltersChange={applyFilters}
+                onResetFilters={() => applyFilters({ date_from: "", date_to: "", transaction_type: "all" })}
+                canManage={canManage}
+                onReverse={(transaction) => { setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }}
+            />
+        </div>
+    );
 
     return (
         <>
             <Head title="Akuntansi Kas" />
-
-            <div className="space-y-6">
+            <div className="space-y-5 pb-24 md:pb-0">
                 <PageHeader
                     title="Akuntansi Kas"
-                    description="Saldo laci fisik dari jumlah tiap pecahan; penerimaan non-tunai dicatat terpisah di laporan."
+                    description="Saldo laci hanya uang tunai. Non-tunai dan aliran pemilik ditampilkan terpisah."
                 >
                     <button
                         type="button"
                         onClick={() => router.get(route("reports.overall.index"))}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-slate-900 text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                     >
-                        <IconCash size={16} />
-                        Buka Laporan
+                        <IconCash size={16} aria-hidden="true" /> Buka Laporan
                     </button>
-                    {canManage && (
-                        <button
-                            type="button"
-                            onClick={resetAllForms}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                            <IconRefresh size={16} />
-                            Reset Form
-                        </button>
-                    )}
                 </PageHeader>
 
-                <StatStrip
-                    items={[
-                        {
-                            title: "Saldo Laci Fisik",
-                            value: summary.total_cash || 0,
-                            subtitle: "Uang tunai di laci saat ini, dari tiap pecahan.",
-                            tone: "slate",
-                            format: "currency",
-                        },
-                        {
-                            title: `Pemasukan Kas (${periodLabel})`,
-                            value: summary.month_income || 0,
-                            subtitle: "Penerimaan tunai masuk laci periode ini.",
-                            tone: "success",
-                            format: "currency",
-                        },
-                        {
-                            title: `Pengeluaran Kas (${periodLabel})`,
-                            value: summary.month_expense || 0,
-                            subtitle: "Keluar dari laci, termasuk kembalian.",
-                            tone: "danger",
-                            format: "currency",
-                        },
-                        {
-                            title: `Neto Kas (${periodLabel})`,
-                            value: summary.month_net || 0,
-                            subtitle: "Pemasukan dikurangi pengeluaran periode ini.",
-                            tone: "primary",
-                            format: "currency",
-                        },
-                    ]}
-                />
+                <CashSummary summary={summary} />
 
-                <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.9fr)]">
-                    <div className="space-y-6">
-                        {!canManage && (
-                            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Lihat Saja</h2>
-                                <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                                    Akun Anda bisa melihat saldo laci dan riwayat kas, tetapi tidak punya izin mengelola kas
-                                    (opname, transaksi, tukar pecahan). Minta izin <span className="font-medium text-slate-700 dark:text-slate-200">cash-management-manage</span> ke admin bila perlu mengubah kas.
-                                </p>
-                            </div>
-                        )}
-                        {canManage && (
-                        <>
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                                <div>
-                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Mode Kerja</h2>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">Pilih satu fokus kerja agar input lebih cepat dan tidak bercampur.</p>
-                                </div>
-                                <div className="flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-950">
-                                    {modeOptions.map((mode) => (
-                                        <button
-                                            key={mode.id}
-                                            type="button"
-                                            onClick={() => setActiveMode(mode.id)}
-                                            aria-pressed={activeMode === mode.id}
-                                            className={`min-h-10 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                                                activeMode === mode.id
-                                                    ? "bg-slate-900 text-white shadow-xs dark:bg-slate-50 dark:text-slate-900"
-                                                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-                                            }`}
-                                        >
-                                            {mode.title}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
+                {!canManage ? (
+                    <>
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Lihat Saja</h2>
+                            <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                                Akun ini bisa melihat saldo dan riwayat, tetapi tidak punya izin mengelola kas.
+                                Minta izin <span className="font-medium text-slate-800 dark:text-slate-100">cash-management-manage</span> ke admin bila perlu mencatat kas.
+                            </p>
+                        </section>
+                        {history}
+                    </>
+                ) : (
+                    <>
+                        <CashActionCards activeMode={activeMode} onChoose={chooseMode} />
 
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                            {activeMode === "stock" && (
-                                <div className="space-y-5">
-                                    <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-                                        <div>
-                                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Kelola Stok Pecahan</h2>
-                                            <p className="text-sm text-slate-500 dark:text-slate-400">
-                                                Hitung fisik tiap pecahan lalu isi jumlahnya. Angka mengikuti stok server terakhir; bila laci berubah sejak halaman dibuka, server menolak opname basi.
-                                            </p>
-                                        </div>
-                                        <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-950 dark:text-slate-300">
-                                            Total dari input saat ini: <span className="font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(stockTotal)}</span>
-                                        </div>
-                                    </div>
-
-                                    <form onSubmit={submitStockUpdate} className="space-y-5">
-                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                                            {denominationsDesc.map((denomination) => {
-                                                const quantity = Number(stockInputs[denomination.id] || 0);
-                                                const subtotal = denomination.value * quantity;
-
-                                                return (
-                                                    <div
-                                                        key={denomination.id}
-                                                        className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950"
-                                                    >
-                                                        <div className="flex items-start justify-between gap-3">
-                                                            <div>
-                                                                <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(denomination.value)}</p>
-                                                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Stok tercatat {denomination.quantity} lembar</p>
-                                                            </div>
-                                                            <div className="text-right">
-                                                                <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(subtotal)}</p>
-                                                                <p className="text-xs text-slate-500 dark:text-slate-400">Subtotal dari stok</p>
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="mt-4 grid grid-cols-[40px_minmax(0,1fr)_40px] items-center gap-2">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => adjustStockQuantity(denomination.id, -1)}
-                                                                aria-label={`Kurangi stok pecahan ${formatCurrency(denomination.value)}`}
-                                                                title={`Kurangi stok pecahan ${formatCurrency(denomination.value)}`}
-                                                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                                                            >
-                                                                <IconMinus size={16} />
-                                                            </button>
-                                                            <input
-                                                                type="number"
-                                                                min={0}
-                                                                value={stockInputs[denomination.id] ?? 0}
-                                                                onChange={(event) =>
-                                                                    setStockInputs((previous) => ({
-                                                                        ...previous,
-                                                                        [denomination.id]: Number(event.target.value || 0),
-                                                                    }))
-                                                                }
-                                                                aria-label={`Jumlah stok pecahan ${formatCurrency(denomination.value)}`}
-                                                                className="h-10 min-w-0 w-full rounded-lg border border-slate-300 bg-white px-2 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                                            />
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => adjustStockQuantity(denomination.id, 1)}
-                                                                aria-label={`Tambah stok pecahan ${formatCurrency(denomination.value)}`}
-                                                                title={`Tambah stok pecahan ${formatCurrency(denomination.value)}`}
-                                                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                                                            >
-                                                                <IconPlus size={16} />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-
-                                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-950">
-                                            <p className="text-sm text-slate-600 dark:text-slate-300">
-                                                Selisih terhadap stok tercatat akan tercatat sebagai penyesuaian opname.
-                                            </p>
-                                            <button
-                                                type="submit"
-                                                disabled={!!pendingAction}
-                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
-                                            >
-                                                <IconDeviceFloppy size={16} />
-                                                {pendingAction === "stock" ? "Menyimpan..." : "Simpan Opname"}
-                                            </button>
-                                        </div>
-                                    </form>
-                                </div>
-                            )}
-
-                            {activeMode === "transaction" && (
-                                <div className={`space-y-5 rounded-xl border p-5 shadow-xs transition-colors duration-300 ${transactionTone.card}`}>
-                                    <div className={`flex flex-col gap-2 rounded-xl px-4 py-4 lg:flex-row lg:items-end lg:justify-between ${transactionTone.header}`}>
-                                        <div className="space-y-2">
-                                            <div className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white shadow-xs bg-slate-900 dark:bg-slate-50 dark:text-slate-900`}>
-                                                <TransactionToneIcon size={14} />
-                                                {transactionTone.label}
-                                            </div>
+                        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
+                            <section id="cash-work-panel" className="min-w-0 scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                {(activeMode === "in" || activeMode === "out") && (
+                                    <form onSubmit={(event) => { event.preventDefault(); submitTransaction(); }} noValidate>
+                                        <div className="space-y-5 p-4 sm:p-5">
                                             <div>
-                                                <h2 className={`text-lg font-semibold ${transactionTone.title}`}>Catat Transaksi Kas</h2>
-                                                <p className="text-sm text-slate-500 dark:text-slate-400">
-                                                    Pilih jenis transaksi, lalu isi nominal dan pecahannya. Pengeluaran wajib berketerangan.
+                                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                                                    {activeMode === "in" ? "Uang Masuk" : "Uang Keluar"}
+                                                </h2>
+                                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                                    {activeMode === "in" ? "Tunai yang benar-benar masuk ke laci." : "Tunai yang benar-benar keluar dari laci."}
                                                 </p>
                                             </div>
-                                        </div>
-                                        <div className={`rounded-xl px-4 py-3 text-sm ${transactionTone.helper} bg-white/80 dark:bg-slate-950/70`}>
-                                            Pecahan terisi: <span className={`font-semibold ${transactionTone.title}`}>{formatCurrency(transactionTotal)}</span>
-                                        </div>
-                                    </div>
 
-                                    <form onSubmit={submitTransaction} className="space-y-5">
-                                        <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[220px_minmax(0,1fr)_180px]">
-                                            <div className="grid grid-cols-2 gap-2 rounded-xl p-1">
-                                                <button
-                                                    type="button"
-                                                    aria-label="Pemasukan"
-                                                    title="Pemasukan"
-                                                    aria-pressed={transactionType === "income"}
-                                                    onClick={() => setTransactionType("income")}
-                                                    className={`inline-flex min-h-10 items-center justify-center rounded-lg p-2 transition ${
-                                                        transactionType === "income" ? transactionTone.chip : transactionTone.chipInactive
-                                                    } ${transactionFocus.income}`}
-                                                >
-                                                    <IconArrowUp size={18} />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    aria-label="Pengeluaran"
-                                                    title="Pengeluaran"
-                                                    aria-pressed={transactionType === "expense"}
-                                                    onClick={() => setTransactionType("expense")}
-                                                    className={`inline-flex min-h-10 items-center justify-center rounded-lg p-2 transition ${
-                                                        transactionType === "expense" ? transactionTone.chip : transactionTone.chipInactive
-                                                    } ${transactionFocus.expense}`}
-                                                >
-                                                    <IconArrowDown size={18} />
-                                                </button>
-                                            </div>
+                                            <fieldset>
+                                                <legend className={labelClass}>Jenis</legend>
+                                                <div className="grid grid-cols-2 gap-2">
+                                                    {[
+                                                        ["operational", "Operasional"],
+                                                        [activeMode === "in" ? "owner_deposit" : "owner_withdrawal", activeMode === "in" ? "Setoran pemilik" : "Pengambilan pemilik"],
+                                                    ].map(([value, label]) => (
+                                                        <button
+                                                            key={value}
+                                                            type="button"
+                                                            aria-pressed={category === value}
+                                                            onClick={() => setCategory(value)}
+                                                            className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-semibold transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
+                                                                category === value
+                                                                    ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+                                                                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            }`}
+                                                        >
+                                                            {label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </fieldset>
+
                                             <div>
-                                            <label htmlFor="cash-transaction-description" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                                                Keterangan{transactionType === "expense" ? " (wajib untuk pengeluaran)" : ""}
-                                            </label>
-                                            <input
-                                                id="cash-transaction-description"
-                                                type="text"
-                                                value={transactionDescription}
-                                                aria-required={transactionType === "expense"}
-                                                onChange={(event) => setTransactionDescription(event.target.value)}
-                                                placeholder={transactionType === "expense" ? "Contoh: beli bensin operasional" : "Contoh: setoran harian, uang masuk non-penjualan"}
-                                                className={`h-12 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-hidden transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
-                                            />
-                                            </div>
-                                            <div>
-                                            <label htmlFor="cash-transaction-amount" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Nominal target (Rp)</label>
-                                            <input
-                                                id="cash-transaction-amount"
-                                                type="number"
-                                                min={0}
-                                                value={transactionAmount}
-                                                onChange={(event) => setTransactionAmount(Number(event.target.value || 0))}
-                                                placeholder="Nominal total"
-                                                className={`h-12 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-hidden transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
-                                            />
-                                            </div>
-                                        </div>
-
-                                        {renderAmountChips(setQuickAmount(setTransactionAmount), transactionAmount, autoFillTransaction)}
-
-                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                                            {denominationsDesc.map((denomination) => (
-                                                <div
-                                                    key={`tx-${denomination.id}`}
-                                                    className={`rounded-xl border p-4 transition-colors duration-300 ${transactionTone.panel}`}
-                                                >
-                                                    <div className="flex items-center justify-between gap-3">
-                                                        <div>
-                                                            <p className={`text-sm font-semibold ${transactionTone.title}`}>{formatCurrency(denomination.value)}</p>
-                                                            <p className="text-xs text-slate-500 dark:text-slate-400">Pecahan transaksi</p>
-                                                        </div>
-                                                        <p className="text-xs text-slate-500 dark:text-slate-400">Input manual tetap tersedia</p>
-                                                    </div>
+                                                <label htmlFor="cash-amount" className={labelClass}>Nominal</label>
+                                                <div className="relative">
+                                                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500">Rp</span>
                                                     <input
-                                                        type="number"
-                                                        min={0}
-                                                        value={transactionDenoms[denomination.id] ?? 0}
-                                                        onChange={(event) =>
-                                                            setTransactionDenoms((previous) => ({
-                                                                ...previous,
-                                                                [denomination.id]: Number(event.target.value || 0),
-                                                            }))
-                                                        }
-                                                        aria-label={`Jumlah pecahan ${formatCurrency(denomination.value)} untuk transaksi`}
-                                                        className={`mt-4 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 ${transactionTone.input}`}
+                                                        id="cash-amount"
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        autoComplete="off"
+                                                        value={amount ? formatNumber(amount) : ""}
+                                                        placeholder="0"
+                                                        aria-invalid={Boolean(errors.amount || errors.denominations)}
+                                                        aria-describedby={errors.amount || errors.denominations ? "cash-amount-error" : undefined}
+                                                        onChange={(event) => applyAmount(event.target.value.replace(/\D/g, ""))}
+                                                        className={`${inputClass} h-14 pl-11 pr-3 text-right text-2xl font-semibold tabular-nums`}
                                                     />
                                                 </div>
-                                            ))}
-                                        </div>
-
-                                        <div className={`flex flex-col gap-3 rounded-xl border border-dashed px-4 py-4 lg:flex-row lg:items-center lg:justify-between ${transactionTone.panel}`}>
-                                            <div className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
-                                                <p>
-                                                    Nominal target: <span className={`font-semibold ${transactionTone.title}`}>{formatCurrency(transactionAmount)}</span>
-                                                </p>
-                                                <p>
-                                                    Hasil pecahan: <span className={`font-semibold ${transactionTone.title}`}>{formatCurrency(transactionTotal)}</span>
-                                                </p>
-                                                {transactionAmount > 0 && transactionAmount !== transactionTotal && (
-                                                    <p className="text-danger-600 dark:text-danger-300">
-                                                        Selisih: {formatCurrency(Math.abs(transactionAmount - transactionTotal))}
-                                                    </p>
-                                                )}
+                                                <FieldError id="cash-amount-error" message={errors.amount || errors.denominations} />
+                                                <div className="mt-2 flex flex-wrap gap-2">
+                                                    {quickNominals.map((nominal) => (
+                                                        <button
+                                                            key={nominal}
+                                                            type="button"
+                                                            onClick={() => applyAmount(nominal)}
+                                                            className="min-h-10 rounded-full border border-slate-300 px-3 py-2 text-xs font-semibold tabular-nums text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                        >
+                                                            {formatCurrency(nominal)}
+                                                        </button>
+                                                    ))}
+                                                </div>
                                             </div>
-                                            <button
-                                                type="submit"
-                                                disabled={!!pendingAction}
-                                                className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 ${transactionTone.accent}`}
-                                            >
-                                                <IconPlus size={16} />
-                                                {pendingAction === "transaction" ? "Menyimpan..." : "Simpan Transaksi Kas"}
-                                            </button>
-                                        </div>
-                                    </form>
-                                </div>
-                            )}
 
-                            {activeMode === "exchange" && (
-                                <div className="space-y-5">
-                                    <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-                                        <div>
-                                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Tukar Pecahan Kas</h2>
-                                            <p className="text-sm text-slate-500 dark:text-slate-400">
-                                                Gunakan saat saldo total tetap sama, tetapi komposisi uang berubah. Contoh: keluar 1 x Rp 2.000, masuk 2 x Rp 1.000.
-                                            </p>
-                                        </div>
-                                        <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-950 dark:text-slate-300">
-                                            Selisih: <span className={`font-semibold ${exchangeOutTotal === exchangeInTotal ? "text-success-700 dark:text-success-300" : "text-danger-600 dark:text-danger-300"}`}>
-                                                {formatCurrency(Math.abs(exchangeOutTotal - exchangeInTotal))}
-                                            </span>
-                                        </div>
-                                    </div>
+                                            <div>
+                                                <label htmlFor="cash-description" className={labelClass}>
+                                                    Keterangan {(activeMode === "out" || category !== "operational") && <span className="text-danger-600">*</span>}
+                                                </label>
+                                                <input
+                                                    id="cash-description"
+                                                    type="text"
+                                                    value={description}
+                                                    maxLength={500}
+                                                    placeholder={activeMode === "out" ? "Contoh: beli bensin" : "Contoh: uang masuk lain"}
+                                                    aria-invalid={Boolean(errors.description)}
+                                                    aria-describedby={errors.description ? "cash-description-error" : undefined}
+                                                    onChange={(event) => setDescription(event.target.value)}
+                                                    className={inputClass}
+                                                />
+                                                <FieldError id="cash-description-error" message={errors.description} />
+                                            </div>
 
-                                    <form onSubmit={submitExchange} className="space-y-5">
-                                        <label htmlFor="cash-exchange-description" className="sr-only">Catatan tukar pecahan</label>
-                                        <input
-                                            id="cash-exchange-description"
-                                            type="text"
-                                            value={exchangeDescription}
-                                            onChange={(event) => setExchangeDescription(event.target.value)}
-                                            placeholder="Catatan opsional, misal: Tukar Rp 2.000 menjadi 2 x Rp 1.000 untuk kembalian"
-                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs outline-hidden transition placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                                            <CashDenominationEditor
+                                                key={activeMode}
+                                                idPrefix="transaction-denomination"
+                                                denominations={denominations}
+                                                values={transactionDenoms}
+                                                onChange={changeTransactionDenoms}
+                                                title="Pecahan otomatis"
+                                                helper="Isi nominal, pecahan tersusun sendiri. Buka untuk mengubah manual."
+                                                limitToStock={activeMode === "out"}
+                                            />
+                                        </div>
+                                        <SaveBar
+                                            summary={`Saldo laci ${formatCurrency(summary.total_cash || 0)} → ${formatCurrency(Number(summary.total_cash || 0) + (activeMode === "in" ? transactionTotal : -transactionTotal))}`}
+                                            reason={transactionReason()}
+                                            disabled={Boolean(transactionReason())}
+                                            pending={pending}
+                                            label={activeMode === "in" ? "Simpan Uang Masuk" : "Simpan Uang Keluar"}
+                                            onSubmit={submitTransaction}
                                         />
-
-                                        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-                                            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <div>
-                                                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Pecahan Keluar</h3>
-                                                        <p className="text-xs text-slate-500 dark:text-slate-400">Uang yang diambil dari laci kas.</p>
-                                                    </div>
-                                                    <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                                                        {formatCurrency(exchangeOutTotal)}
-                                                    </span>
-                                                </div>
-
-                                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                                    {denominationsDesc.map((denomination) => (
-                                                        <div key={`exchange-out-${denomination.id}`} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-                                                            <div className="flex items-center justify-between gap-2">
-                                                                <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(denomination.value)}</p>
-                                                                <p className="text-[11px] text-slate-500 dark:text-slate-400">Stok {denomination.quantity}</p>
-                                                            </div>
-                                                            <input
-                                                                type="number"
-                                                                min={0}
-                                                                max={denomination.quantity}
-                                                                value={exchangeOutDenoms[denomination.id] ?? 0}
-                                                                onChange={(event) =>
-                                                                    setExchangeOutDenoms((previous) => ({
-                                                                        ...previous,
-                                                                        [denomination.id]: Number(event.target.value || 0),
-                                                                    }))
-                                                                }
-                                                                aria-label={`Jumlah pecahan keluar ${formatCurrency(denomination.value)}`}
-                                                                className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                                            />
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <div>
-                                                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Pecahan Masuk</h3>
-                                                        <p className="text-xs text-slate-500 dark:text-slate-400">Uang pengganti yang masuk ke laci kas.</p>
-                                                    </div>
-                                                    <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                                                        {formatCurrency(exchangeInTotal)}
-                                                    </span>
-                                                </div>
-
-                                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                                    {denominationsDesc.map((denomination) => (
-                                                        <div key={`exchange-in-${denomination.id}`} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-                                                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(denomination.value)}</p>
-                                                            <p className="text-[11px] text-slate-500 dark:text-slate-400">Jumlah masuk</p>
-                                                            <input
-                                                                type="number"
-                                                                min={0}
-                                                                value={exchangeInDenoms[denomination.id] ?? 0}
-                                                                onChange={(event) =>
-                                                                    setExchangeInDenoms((previous) => ({
-                                                                        ...previous,
-                                                                        [denomination.id]: Number(event.target.value || 0),
-                                                                    }))
-                                                                }
-                                                                aria-label={`Jumlah pecahan masuk ${formatCurrency(denomination.value)}`}
-                                                            className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                                            />
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex flex-col gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 dark:border-slate-700 dark:bg-slate-950 lg:flex-row lg:items-center lg:justify-between">
-                                            <div className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
-                                                <p>Keluar: <span className="font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(exchangeOutTotal)}</span></p>
-                                                <p>Masuk: <span className="font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(exchangeInTotal)}</span></p>
-                                                <p className={exchangeOutTotal === exchangeInTotal ? "text-success-700 dark:text-success-300" : "text-danger-600 dark:text-danger-300"}>
-                                                    {exchangeOutTotal === exchangeInTotal ? "Saldo kas tetap seimbang." : "Total keluar dan masuk harus sama sebelum disimpan."}
-                                                </p>
-                                            </div>
-                                            <button
-                                                type="submit"
-                                                disabled={!!pendingAction || exchangeOutTotal <= 0 || exchangeOutTotal !== exchangeInTotal}
-                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                                            >
-                                                <IconRefresh size={16} />
-                                                {pendingAction === "exchange" ? "Menyimpan..." : "Simpan Tukar Pecahan"}
-                                            </button>
-                                        </div>
                                     </form>
-                                </div>
-                            )}
-
-
-                        </div>
-                        </>
-                        )}
-                    </div>
-
-                    <div className="space-y-6">
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Ringkasan Riwayat Tampil</h2>
-                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Jumlah dari riwayat yang sedang tampil di bawah, mengikuti filter tanggal dan tipe. Bukan total periode penuh.</p>
-
-                            <div className="mt-4 grid grid-cols-2 gap-3">
-                                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Pemasukan</p>
-                                    <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.income)}</p>
-                                </div>
-                                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Pengeluaran</p>
-                                    <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.expense)}</p>
-                                </div>
-                                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Kembalian Diberikan</p>
-                                    <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.changeGiven)}</p>
-                                </div>
-                                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">Penyesuaian</p>
-                                    <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(recentTotals.adjustment)}</p>
-                                </div>
-                            </div>
-
-                            <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
-                                Transaksi tampil: <span className="font-semibold text-slate-900 dark:text-slate-50">{recentTransactions.length}</span>
-                            </div>
-                        </div>
-
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                            <div className="flex items-center justify-between gap-3">
-                                <div>
-                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Riwayat Transaksi Kas</h2>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">Terbaru di atas. Saring per tanggal dan tipe untuk mengecek jejak kas.</p>
-                                </div>
-                            </div>
-
-                            <form onSubmit={applyHistoryFilter} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <div>
-                                    <label htmlFor="cash-history-from" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Dari tanggal</label>
-                                    <input
-                                        id="cash-history-from"
-                                        type="date"
-                                        value={historyFilter.date_from}
-                                        onChange={(event) => setHistoryFilter((previous) => ({ ...previous, date_from: event.target.value }))}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                    />
-                                </div>
-                                <div>
-                                    <label htmlFor="cash-history-to" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Sampai tanggal</label>
-                                    <input
-                                        id="cash-history-to"
-                                        type="date"
-                                        value={historyFilter.date_to}
-                                        onChange={(event) => setHistoryFilter((previous) => ({ ...previous, date_to: event.target.value }))}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                    />
-                                </div>
-                                <div>
-                                    <label htmlFor="cash-history-type" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Tipe transaksi</label>
-                                    <select
-                                        id="cash-history-type"
-                                        value={historyFilter.transaction_type}
-                                        onChange={(event) => setHistoryFilter((previous) => ({ ...previous, transaction_type: event.target.value }))}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                    >
-                                        <option value="all">Semua tipe</option>
-                                        <option value="income">Pemasukan</option>
-                                        <option value="expense">Pengeluaran</option>
-                                        <option value="change_given">Kembalian Diberikan</option>
-                                        <option value="adjustment">Penyesuaian / Opname</option>
-                                    </select>
-                                </div>
-                                <div className="flex items-end gap-2">
-                                    <button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
-                                        Terapkan Filter
-                                    </button>
-                                    {historyFilterActive && (
-                                        <button type="button" onClick={resetHistoryFilter} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                                            Reset
-                                        </button>
-                                    )}
-                                </div>
-                            </form>
-
-                            <div className="mt-4 max-h-[760px] space-y-3 overflow-y-auto pr-1">
-                                {recentTransactions.length === 0 ? (
-                                    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-950">
-                                        <EmptyState
-                                            title={historyFilterActive ? "Tidak ada transaksi kas untuk filter ini" : "Belum ada transaksi kas"}
-                                            description={historyFilterActive ? "Ubah tanggal/tipe atau reset filter." : "Transaksi yang disimpan akan muncul di sini."}
-                                            className="py-6"
-                                        />
-                                    </div>
-                                ) : (
-                                    recentTransactions.map((transaction) => (
-                                        <div key={transaction.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
-                                            <div className="flex items-start justify-between gap-3">
-                                                <div>
-                                                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                                                        {getTransactionLabel(transaction)}
-                                                    </p>
-                                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                                        {transaction.happened_at ? toDisplayDateTime(transaction.happened_at) : "-"}
-                                                        {transaction.created_by ? ` · ${transaction.created_by}` : ""}
-                                                    </p>
-                                                </div>
-                                                <div className="text-right">
-                                                    <p className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(transaction.amount_signed ?? transaction.amount)}</p>
-                                                    <span className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${historyBadgeClass}`}>
-                                                        {getTransactionLabel(transaction)}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            {transaction.description && (
-                                                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{transaction.description}</p>
-                                            )}
-
-                                            {(transaction.items || []).length > 0 && (
-                                                <div className="mt-3 space-y-2">
-                                                    {transaction.items.map((item, index) => (
-                                                        <div key={`${transaction.id}-${index}`} className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs dark:bg-slate-900">
-                                                            <span className="text-slate-600 dark:text-slate-300">
-                                                                {item.direction === "in" ? "+" : "-"} {formatCurrency(item.denomination_value)} x {item.quantity}
-                                                            </span>
-                                                            <span className="font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(item.line_total)}</span>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))
                                 )}
-                            </div>
+
+                                {activeMode === "exchange" && (
+                                    <form onSubmit={(event) => { event.preventDefault(); submitExchange(); }} noValidate>
+                                        <div className="space-y-5 p-4 sm:p-5">
+                                            <div>
+                                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Tukar Pecahan</h2>
+                                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                                    Pecahan keluar dan masuk harus sama. Saldo laci tidak berubah.
+                                                </p>
+                                            </div>
+                                            <div className="grid grid-cols-3 gap-2 text-center">
+                                                {[
+                                                    ["Keluar", exchangeOutTotal],
+                                                    ["Masuk", exchangeInTotal],
+                                                    ["Selisih", exchangeDifference],
+                                                ].map(([label, value]) => (
+                                                    <div key={label} className="rounded-lg bg-slate-50 px-2 py-3 dark:bg-slate-950">
+                                                        <p className="text-xs text-slate-600 dark:text-slate-300">{label}</p>
+                                                        <p className={`mt-1 wrap-break-word text-sm font-semibold tabular-nums ${label === "Selisih" && value !== 0 ? "text-danger-700 dark:text-danger-300" : "text-slate-900 dark:text-slate-50"}`}>
+                                                            {label === "Selisih" ? signedCurrency(value) : formatCurrency(value)}
+                                                        </p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <CashDenominationEditor
+                                                idPrefix="exchange-out"
+                                                denominations={denominations}
+                                                values={exchangeOut}
+                                                onChange={setExchangeOut}
+                                                title="Pecahan keluar"
+                                                helper="Uang yang diserahkan dari laci"
+                                                limitToStock
+                                            />
+                                            <CashDenominationEditor
+                                                idPrefix="exchange-in"
+                                                denominations={denominations}
+                                                values={exchangeIn}
+                                                onChange={setExchangeIn}
+                                                title="Pecahan masuk"
+                                                helper="Uang pengganti yang masuk laci"
+                                            />
+                                            <div>
+                                                <label htmlFor="exchange-description" className={labelClass}>Catatan</label>
+                                                <input
+                                                    id="exchange-description"
+                                                    type="text"
+                                                    value={exchangeDescription}
+                                                    maxLength={500}
+                                                    placeholder="Contoh: tukar untuk kembalian"
+                                                    aria-invalid={Boolean(errors.cash_in || errors.cash_out)}
+                                                    aria-describedby={errors.cash_in || errors.cash_out ? "exchange-error" : undefined}
+                                                    onChange={(event) => setExchangeDescription(event.target.value)}
+                                                    className={inputClass}
+                                                />
+                                                <FieldError id="exchange-error" message={errors.cash_in || errors.cash_out} />
+                                            </div>
+                                        </div>
+                                        <SaveBar
+                                            summary={`Saldo laci tetap ${formatCurrency(summary.total_cash || 0)}`}
+                                            reason={exchangeReason}
+                                            disabled={Boolean(exchangeReason)}
+                                            pending={pending}
+                                            label="Simpan Tukar Pecahan"
+                                            onSubmit={submitExchange}
+                                        />
+                                    </form>
+                                )}
+
+                                {activeMode === "reconcile" && (
+                                    <form onSubmit={(event) => { event.preventDefault(); submitReconcile(); }} noValidate>
+                                        <div className="space-y-5 p-4 sm:p-5">
+                                            <div>
+                                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Cocokkan Laci</h2>
+                                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                                    Hitung uang fisik, lalu samakan jumlah tiap pecahan dengan isi laci.
+                                                </p>
+                                            </div>
+                                            <div className="grid grid-cols-3 gap-2 text-center">
+                                                {[
+                                                    ["Catatan", summary.total_cash || 0],
+                                                    ["Hasil hitung", countedTotal],
+                                                    ["Selisih", reconcileDifference],
+                                                ].map(([label, value]) => (
+                                                    <div key={label} className="rounded-lg bg-slate-50 px-2 py-3 dark:bg-slate-950">
+                                                        <p className="text-xs text-slate-600 dark:text-slate-300">{label}</p>
+                                                        <p className={`mt-1 wrap-break-word text-sm font-semibold tabular-nums ${label === "Selisih" && value !== 0 ? "text-warning-700 dark:text-warning-300" : "text-slate-900 dark:text-slate-50"}`}>
+                                                            {label === "Selisih" ? signedCurrency(value) : formatCurrency(value)}
+                                                        </p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <CashDenominationEditor
+                                                key="reconcile"
+                                                idPrefix="reconcile-denomination"
+                                                denominations={denominations}
+                                                values={stockInputs}
+                                                onChange={setStockInputs}
+                                                title="Hasil hitung fisik"
+                                                helper="Jumlah sebenarnya di laci"
+                                                defaultOpen
+                                                markChanged
+                                            />
+                                            <div>
+                                                <label htmlFor="reconcile-reason" className={labelClass}>
+                                                    Alasan selisih {reconcileDifference !== 0 && <span className="text-danger-600">*</span>}
+                                                </label>
+                                                <textarea
+                                                    id="reconcile-reason"
+                                                    value={reconcileReason}
+                                                    maxLength={500}
+                                                    rows={3}
+                                                    placeholder="Contoh: kurang satu lembar saat hitung sore"
+                                                    aria-invalid={Boolean(errors.description)}
+                                                    aria-describedby={errors.description ? "reconcile-reason-error" : "reconcile-reason-hint"}
+                                                    onChange={(event) => setReconcileReason(event.target.value)}
+                                                    className={`${inputClass} h-auto py-2.5`}
+                                                />
+                                                <p id="reconcile-reason-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                                    Wajib bila hasil hitung berbeda dari catatan.
+                                                </p>
+                                                <FieldError id="reconcile-reason-error" message={errors.description} />
+                                            </div>
+                                        </div>
+                                        <SaveBar
+                                            summary={`Saldo laci ${formatCurrency(summary.total_cash || 0)} → ${formatCurrency(countedTotal)}`}
+                                            reason={reconcileReasonText}
+                                            disabled={Boolean(reconcileReasonText)}
+                                            pending={pending}
+                                            label="Simpan Cocokkan Laci"
+                                            onSubmit={submitReconcile}
+                                        />
+                                    </form>
+                                )}
+                            </section>
+
+                            {history}
                         </div>
-                    </div>
-                </div>
+
+                        <CashMobileActionBar activeMode={activeMode} onChoose={chooseMode} />
+                    </>
+                )}
             </div>
+
+            <Modal show={Boolean(reverseTarget)} onClose={() => !pending && setReverseTarget(null)} maxWidth="md">
+                {reverseTarget && (
+                    <form onSubmit={(event) => { event.preventDefault(); submitReverse(); }} noValidate>
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Koreksi Transaksi Kas</h2>
+                                <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                                    Transaksi asal tidak dihapus. Sistem membuat transaksi lawan {formatCurrency(reverseTarget.amount)}
+                                    {" "}dan mencatat siapa serta kapan koreksi dilakukan.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                aria-label="Tutup koreksi"
+                                onClick={() => setReverseTarget(null)}
+                                className="flex h-10 w-10 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:text-slate-400 dark:hover:bg-slate-800"
+                            >
+                                <IconX size={18} />
+                            </button>
+                        </div>
+                        <div className="mt-5">
+                            <label htmlFor="reverse-reason" className={labelClass}>Alasan koreksi <span className="text-danger-600">*</span></label>
+                            <textarea
+                                id="reverse-reason"
+                                value={reverseReason}
+                                maxLength={500}
+                                rows={3}
+                                autoFocus
+                                placeholder="Contoh: nominal salah input"
+                                aria-invalid={Boolean(reverseError)}
+                                aria-describedby={reverseError ? "reverse-reason-error" : undefined}
+                                onChange={(event) => setReverseReason(event.target.value)}
+                                className={`${inputClass} h-auto py-2.5`}
+                            />
+                            <FieldError id="reverse-reason-error" message={reverseError} />
+                        </div>
+                        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setReverseTarget(null)}
+                                disabled={pending}
+                                className="min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={pending || reverseReason.trim().length < 3}
+                                className="min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900"
+                            >
+                                {pending ? "Menyimpan..." : "Simpan Koreksi"}
+                            </button>
+                        </div>
+                    </form>
+                )}
+            </Modal>
         </>
     );
 }
