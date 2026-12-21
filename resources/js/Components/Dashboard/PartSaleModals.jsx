@@ -23,7 +23,7 @@ export default function PartSaleModals({ showStatusModal, setShowStatusModal, ne
                     <div className="space-y-4 p-6">
                         <div>
                             <label htmlFor="sale-new-status" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Status Baru</label>
-                            <select id="sale-new-status" value={newStatus} onChange={(e) => setNewStatus(e.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                            <select id="sale-new-status" value={newStatus} onChange={(e) => setNewStatus(e.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-900 shadow-xs transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                 <option value={sale.status}>{statusLabel[sale.status] || sale.status} (sekarang)</option>
                                 {(statusTransitions[sale.status] || []).map((status) => (
                                     <option key={status} value={status}>{statusLabel[status]}</option>
@@ -43,14 +43,14 @@ export default function PartSaleModals({ showStatusModal, setShowStatusModal, ne
                         {newStatus === 'cancelled' && (
                             <div>
                                 <label htmlFor="sale-cancellation-reason" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Alasan Pembatalan</label>
-                                <textarea id="sale-cancellation-reason" rows="3" maxLength="1000" value={cancellationReason || ''} onChange={(e) => setCancellationReason?.(e.target.value)} placeholder="Contoh: pelanggan membatalkan pesanan" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                                <textarea id="sale-cancellation-reason" rows="3" maxLength="1000" value={cancellationReason || ''} onChange={(e) => setCancellationReason?.(e.target.value)} placeholder="Contoh: pelanggan membatalkan pesanan" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Reservasi dilepas, pembayaran dibalik, dan kuota voucher kembali.</p>
                             </div>
                         )}
                     </div>
                     <div className="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-5 dark:border-slate-800 dark:bg-slate-900/60">
                         <button type="button" onClick={() => setShowStatusModal(false)} className="min-h-10 rounded-lg border border-slate-300 px-5 py-2.5 font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Batal</button>
-                        <button type="button" onClick={updateStatus} disabled={updatingStatus} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-70 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                        <button type="button" onClick={updateStatus} disabled={updatingStatus} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:opacity-70 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                             {updatingStatus ? 'Menyimpan...' : <><IconCheck size={18} /> Simpan</>}
                         </button>
                     </div>

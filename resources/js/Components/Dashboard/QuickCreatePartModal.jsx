@@ -88,7 +88,7 @@ export default function QuickCreatePartModal({
 
     const fieldClass = (field) => `w-full rounded-lg border ${
         errors[field] ? 'border-danger-300 dark:border-danger-500/50' : 'border-slate-200 dark:border-slate-700'
-    } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-sm transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 dark:focus:border-primary-500`;
+    } bg-white dark:bg-slate-900 px-4 py-2.5 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 shadow-xs transition focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 dark:focus:border-primary-500`;
 
     const fieldError = (field) => errors[field] && (
         <p id={`quick-part-${field}-error`} className="mt-1 text-xs text-danger-600 dark:text-danger-400">
@@ -273,7 +273,7 @@ export default function QuickCreatePartModal({
                         <button
                             type="submit"
                             disabled={processing}
-                            className="flex flex-1 min-h-11 items-center justify-center gap-2 px-4 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+                            className="flex flex-1 min-h-11 items-center justify-center gap-2 px-4 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs"
                         >
                             <IconDeviceFloppy size={18} aria-hidden="true" />
                             {processing ? 'Menyimpan...' : 'Simpan Sparepart'}

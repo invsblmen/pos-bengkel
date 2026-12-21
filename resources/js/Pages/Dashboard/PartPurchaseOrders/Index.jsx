@@ -100,7 +100,7 @@ export default function Index({ orders, suppliers, filters }) {
                 </div>
 
                 {showFilters && (
-                    <form onSubmit={applyFilters} className="mb-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                    <form onSubmit={applyFilters} className="mb-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                             <div>
                                 <label htmlFor="field-index-1" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Cari</label>
@@ -109,7 +109,7 @@ export default function Index({ orders, suppliers, filters }) {
                                     placeholder="Nomor PO atau catatan..."
                                     value={filterData.q}
                                     onChange={(e) => handleChange('q', e.target.value)}
-                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 transition-colors"
+                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 transition-colors"
                                 />
                             </div>
 
@@ -118,7 +118,7 @@ export default function Index({ orders, suppliers, filters }) {
                                 <select id="field-index-2"
                                     value={filterData.supplier_id}
                                     onChange={(e) => handleChange('supplier_id', e.target.value)}
-                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 transition-colors"
+                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 transition-colors"
                                 >
                                     <option value="">Semua Supplier</option>
                                     {suppliers.map((s) => (
@@ -132,7 +132,7 @@ export default function Index({ orders, suppliers, filters }) {
                                 <select id="field-index-3"
                                     value={filterData.status}
                                     onChange={(e) => handleChange('status', e.target.value)}
-                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 transition-colors"
+                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 transition-colors"
                                 >
                                     <option value="">Semua Status</option>
                                     <option value="pending">Menunggu</option>
@@ -181,7 +181,7 @@ export default function Index({ orders, suppliers, filters }) {
 
                 {liveItem?.length > 0 ? (
                     <>
-                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
                             <div className="overflow-x-auto">
                                 <table className="w-full">
                                     <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
@@ -231,7 +231,7 @@ export default function Index({ orders, suppliers, filters }) {
                         </div>
                     </>
                 ) : (
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-12 text-center">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-12 text-center">
                         <IconDatabaseOff className="mx-auto mb-4 text-slate-300" size={64} />
                         <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-2">{hasActiveFilters ? 'Tidak Ada Hasil untuk Filter Ini' : 'Belum Ada Purchase Order'}</h3>
                         <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">{hasActiveFilters ? 'Atur ulang filter untuk melihat semua purchase order.' : 'Mulai dengan membuat purchase order pertama.'}</p>

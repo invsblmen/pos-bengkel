@@ -67,7 +67,7 @@ export default function Create({ suppliers, parts }) {
                             <select id="field-create-1"
                                 value={data.supplier_id}
                                 onChange={(e) => handleChange('supplier_id', e.target.value)}
-                                className={`w-full h-11 px-4 rounded-lg border bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 ${errors.supplier_id ? 'border-danger-500 dark:border-danger-500' : 'border-slate-300 dark:border-slate-700'}`}
+                                className={`w-full h-11 px-4 rounded-lg border bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 ${errors.supplier_id ? 'border-danger-500 dark:border-danger-500' : 'border-slate-300 dark:border-slate-700'}`}
                             >
                                 <option value="">Pilih supplier</option>
                                 {suppliers.map(s => (
@@ -83,7 +83,7 @@ export default function Create({ suppliers, parts }) {
                                 type="date"
                                 value={data.po_date}
                                 onChange={(e) => handleChange('po_date', e.target.value)}
-                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                             {errors.po_date && <p className="text-xs text-danger-700 dark:text-danger-300 mt-1">{errors.po_date}</p>}
                         </div>
@@ -94,7 +94,7 @@ export default function Create({ suppliers, parts }) {
                                 type="date"
                                 value={data.expected_delivery_date}
                                 onChange={(e) => handleChange('expected_delivery_date', e.target.value)}
-                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
 
@@ -105,13 +105,13 @@ export default function Create({ suppliers, parts }) {
                                 onChange={(e) => handleChange('notes', e.target.value)}
                                 placeholder="Tambahkan catatan..."
                                 rows="3"
-                                className="w-full px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="w-full px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
                     </div>
 
                     {/* Item */}
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 mb-6">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Item</h3>
                             <button
@@ -132,7 +132,7 @@ export default function Create({ suppliers, parts }) {
                                         <select id={`field-create-5-${idx}`}
                                             value={item.part_id}
                                             onChange={(e) => handleItemChange(idx, 'part_id', e.target.value)}
-                                            className={`w-full h-11 px-3 rounded-lg border bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 ${errors[`items.${idx}.part_id`] ? 'border-danger-500 dark:border-danger-500' : 'border-slate-300 dark:border-slate-700'}`}
+                                            className={`w-full h-11 px-3 rounded-lg border bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 ${errors[`items.${idx}.part_id`] ? 'border-danger-500 dark:border-danger-500' : 'border-slate-300 dark:border-slate-700'}`}
                                         >
                                             <option value="">Pilih sparepart</option>
                                             {parts.map(p => (
@@ -147,7 +147,7 @@ export default function Create({ suppliers, parts }) {
                                             min="1"
                                             value={item.quantity}
                                             onChange={(e) => handleItemChange(idx, 'quantity', e.target.value)}
-                                            className="w-24 h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            className="w-24 h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         />
                                     </div>
                                     <div>
@@ -157,7 +157,7 @@ export default function Create({ suppliers, parts }) {
                                             min="0"
                                             value={item.unit_price}
                                             onChange={(e) => handleItemChange(idx, 'unit_price', e.target.value)}
-                                            className="w-32 h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            className="w-32 h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         />
                                     </div>
                                     <button

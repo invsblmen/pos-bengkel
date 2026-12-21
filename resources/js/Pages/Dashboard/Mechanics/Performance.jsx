@@ -36,7 +36,7 @@ const statusMarkers = {
 };
 
 const inputClass =
-    "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50";
+    "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50";
 
 export default function MechanicPerformance({ mechanic, stats, active_orders, filters }) {
     const { errors } = usePage().props;
@@ -61,7 +61,7 @@ export default function MechanicPerformance({ mechanic, stats, active_orders, fi
                         href={route("mechanics.performance.dashboard", filters)}
                         aria-label="Kembali ke papan beban kerja mekanik"
                         title="Kembali"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         <IconArrowLeft size={20} strokeWidth={1.5} aria-hidden="true" />
                     </Link>
@@ -118,7 +118,7 @@ export default function MechanicPerformance({ mechanic, stats, active_orders, fi
                             <div className="flex items-end">
                                 <button
                                     type="submit"
-                                    className="min-h-10 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                    className="min-h-10 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     Terapkan
                                 </button>
@@ -162,7 +162,7 @@ export default function MechanicPerformance({ mechanic, stats, active_orders, fi
                                                 <td className={tableCellClass()}>
                                                     <Link
                                                         href={route("service-orders.show", order.id)}
-                                                        className="font-medium text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:text-primary-300"
+                                                        className="font-medium text-primary-700 hover:underline focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:text-primary-300"
                                                     >
                                                         {order.order_number}
                                                     </Link>

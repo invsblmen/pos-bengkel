@@ -167,7 +167,7 @@ export default function Settings({ setting }) {
                     type="button"
                     onClick={checkHealth}
                     disabled={checkingHealth}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50"
                     title="Periksa ulang koneksi"
                     aria-label="Periksa ulang koneksi GOWA"
                 >
@@ -186,7 +186,7 @@ export default function Settings({ setting }) {
 
             <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6 pb-24">
                 {/* Koneksi GOWA */}
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             <IconPlugConnected size={18} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
@@ -249,7 +249,7 @@ export default function Settings({ setting }) {
                 </div>
 
                 {/* Notifikasi Otomatis */}
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <h2 className="mb-2 flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                         <IconBell size={18} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
                         Notifikasi Otomatis
@@ -282,7 +282,7 @@ export default function Settings({ setting }) {
                     />
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <h2 className="mb-2 flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                         <IconCalendarRepeat size={18} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
                         Follow-up Sesudah Servis
@@ -304,14 +304,14 @@ export default function Settings({ setting }) {
 
                 {/* Bilah simpan lengket */}
                 <div className="sticky bottom-4 z-10">
-                    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-6 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-6 py-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             {isDirty ? "Ada perubahan yang belum disimpan." : "Semua perubahan tersimpan."}
                         </p>
                         <button
                             type="submit"
                             disabled={processing || !isDirty}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                         >
                             <IconDeviceFloppy size={18} aria-hidden="true" />
                             {processing ? "Menyimpan..." : "Simpan Konfigurasi"}

@@ -15,7 +15,7 @@ integrasi SDMS (sistem dealer Honda) lewat proxy.
 
 - Backend: Laravel 13, PHP ^8.3 (runtime efektif 8.4), spatie/laravel-permission,
   Sanctum, Ziggy, PhpSpreadsheet.
-- Frontend: React 19 + Inertia 3 + Tailwind CSS 3, ikon Tabler,
+- Frontend: React 19 + Inertia 3 + Tailwind CSS 4, ikon Tabler,
   toast react-hot-toast, konfirmasi SweetAlert2, grafik Chart.js.
   Ini aplikasi Inertia, BUKAN SPA Vite terpisah — routing dan data
   props datang dari Laravel.
@@ -115,7 +115,7 @@ integrasi SDMS (sistem dealer Honda) lewat proxy.
   number ticker) hanya di login, header/kartu unggulan dashboard
   utama, notifikasi, dan loading; kasir, tabel padat, wizard PKB,
   halaman SDMS, dan struk bebas dekorasi. Animasi wajib mati pada
-  `prefers-reduced-motion`. Token tunggal di `tailwind.config.js`;
+  `prefers-reduced-motion`. Token tunggal di `@theme` pada `resources/css/app.css`;
   jangan hidupkan lagi `design-tokens.css`. Tombol ikon aksi utama
   kasir minimal 40px.
 - Form halaman memakai `useForm` Inertia; panggilan JSON baru memakai

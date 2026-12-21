@@ -237,7 +237,7 @@ export default function Device() {
             />
 
             <div className="grid gap-6 lg:grid-cols-3">
-                <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-6 shadow-sm">
+                <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-6 shadow-xs">
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Status Layanan</h2>
                         <div className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium ${activeServiceHealthBadge.className}`}>
@@ -283,7 +283,7 @@ export default function Device() {
                             type="button"
                             onClick={() => manageGoService('start')}
                             disabled={isManagingService}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-success-300 bg-success-50 px-4 py-2.5 text-sm font-medium text-success-700 shadow-sm hover:bg-success-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-success-900 dark:bg-success-950/50 dark:text-success-400 dark:hover:bg-success-900/50"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-success-300 bg-success-50 px-4 py-2.5 text-sm font-medium text-success-700 shadow-xs hover:bg-success-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-success-900 dark:bg-success-950/50 dark:text-success-400 dark:hover:bg-success-900/50"
                         >
                             <IconPlayerPlay size={16} aria-hidden="true" />
                             Nyalakan Layanan
@@ -292,7 +292,7 @@ export default function Device() {
                             type="button"
                             onClick={() => manageGoService('stop')}
                             disabled={isManagingService}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-danger-300 bg-danger-50 px-4 py-2.5 text-sm font-medium text-danger-700 shadow-sm hover:bg-danger-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-danger-900 dark:bg-danger-950/50 dark:text-danger-400 dark:hover:bg-danger-900/50"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-danger-300 bg-danger-50 px-4 py-2.5 text-sm font-medium text-danger-700 shadow-xs hover:bg-danger-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-danger-900 dark:bg-danger-950/50 dark:text-danger-400 dark:hover:bg-danger-900/50"
                         >
                             <IconPlayerStop size={16} aria-hidden="true" />
                             Matikan Layanan
@@ -301,7 +301,7 @@ export default function Device() {
                             type="button"
                             onClick={() => manageGoService('restart')}
                             disabled={isManagingService}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconRefresh size={16} aria-hidden="true" />
                             Nyalakan Ulang
@@ -310,7 +310,7 @@ export default function Device() {
                             type="button"
                             onClick={checkWhatsAppGoHealth}
                             disabled={isCheckingHealth}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconRefresh size={16} aria-hidden="true" className={isCheckingHealth ? "animate-spin" : ""} />
                             <span>{isCheckingHealth ? "Memeriksa..." : "Periksa Layanan Go"}</span>
@@ -322,7 +322,7 @@ export default function Device() {
                     </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-6 shadow-sm flex flex-col">
+                <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-6 shadow-xs flex flex-col">
                     <h2 className="mb-2 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Dashboard GOWA</h2>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
                         Kelola perangkat WhatsApp, sesi, dan pemindaian kode QR langsung di dashboard bawaan GOWA. Tautan dibuka di tab baru.
@@ -331,7 +331,7 @@ export default function Device() {
                         href={route("whatsapp.go.index")}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
+                        className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                     >
                         <IconExternalLink size={18} aria-hidden="true" />
                         Buka Dashboard GOWA

@@ -112,14 +112,14 @@ export default function Show({ customer }) {
 
                     <Link
                         href={route("customers.edit", customer.id)}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                     >
                         <IconPencilCog size={18} />
                         Edit Pelanggan
                     </Link>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-4 flex items-center gap-2">
                         <IconUser size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Informasi Utama</h2>
@@ -190,7 +190,7 @@ export default function Show({ customer }) {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-4 flex items-center justify-between">
                         <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             <IconCar size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
@@ -234,7 +234,7 @@ export default function Show({ customer }) {
                     )}
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-4 flex items-center justify-between">
                         <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             <IconReceipt size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />

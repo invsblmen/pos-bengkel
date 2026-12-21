@@ -42,7 +42,7 @@ function Create({ auth, parentCategories = [] }) {
                     </div>
 
                     {/* Form */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <form onSubmit={handleSubmit} className="space-y-6">
                             {/* Parent Category */}
                             <div>
@@ -53,7 +53,7 @@ function Create({ auth, parentCategories = [] }) {
                                     id="parent_id"
                                     value={data.parent_id}
                                     onChange={(e) => setData('parent_id', e.target.value)}
-                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.parent_id
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -84,7 +84,7 @@ function Create({ auth, parentCategories = [] }) {
                                     id="name"
                                     value={data.name}
                                     onChange={(e) => setData('name', e.target.value)}
-                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.name
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -107,7 +107,7 @@ function Create({ auth, parentCategories = [] }) {
                                     value={data.description}
                                     onChange={(e) => setData('description', e.target.value)}
                                     rows={4}
-                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.description
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -130,7 +130,7 @@ function Create({ auth, parentCategories = [] }) {
                                         id="icon"
                                         value={data.icon}
                                         onChange={(e) => setData('icon', e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         placeholder="Kosongkan untuk ikon bawaan"
                                     />
                                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -148,7 +148,7 @@ function Create({ auth, parentCategories = [] }) {
                                         id="sort_order"
                                         value={data.sort_order}
                                         onChange={(e) => setData('sort_order', parseInt(e.target.value) || 0)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         min="0"
                                     />
                                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -162,14 +162,14 @@ function Create({ auth, parentCategories = [] }) {
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white sm:order-2"
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white sm:order-2"
                                 >
                                     <IconDeviceFloppy size={20} />
                                     {processing ? 'Menyimpan...' : 'Simpan Kategori'}
                                 </button>
                                 <Link
                                     href={route('service-categories.index')}
-                                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:order-1"
+                                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:order-1"
                                 >
                                     Batal
                                 </Link>

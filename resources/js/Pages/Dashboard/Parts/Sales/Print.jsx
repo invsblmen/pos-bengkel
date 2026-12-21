@@ -124,7 +124,7 @@ export default function Print({ sale, businessProfile }) {
                                     onClick={() => setPrintMode('invoice')}
                                     className={`min-h-10 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                                         printMode === 'invoice'
-                                            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-50'
+                                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-50'
                                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50'
                                     }`}
                                 >
@@ -137,7 +137,7 @@ export default function Print({ sale, businessProfile }) {
                                     onClick={() => setPrintMode('thermal80')}
                                     className={`min-h-10 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                                         printMode === 'thermal80'
-                                            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-50'
+                                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-50'
                                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50'
                                     }`}
                                 >
@@ -150,7 +150,7 @@ export default function Print({ sale, businessProfile }) {
                                     onClick={() => setPrintMode('thermal58')}
                                     className={`min-h-10 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                                         printMode === 'thermal58'
-                                            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-50'
+                                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-50'
                                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50'
                                     }`}
                                 >
@@ -162,7 +162,7 @@ export default function Print({ sale, businessProfile }) {
                             <button
                                 type="button"
                                 onClick={() => window.print()}
-                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                             >
                                 <IconPrinter size={18} />
                                 Cetak
@@ -172,7 +172,7 @@ export default function Print({ sale, businessProfile }) {
 
                     {(printMode === 'thermal80' || printMode === 'thermal58') && (
                         <div className="flex justify-center print:block">
-                            <div className="bg-white rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 print:shadow-none print:border-0 print:p-0 print:rounded-none">
+                            <div className="bg-white rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs p-4 print:shadow-none print:border-0 print:p-0 print:rounded-none">
                                 {printMode === 'thermal80' ? (
                                     <ThermalReceipt
                                         transaction={thermalPayload}
@@ -200,7 +200,7 @@ export default function Print({ sale, businessProfile }) {
                     )}
 
                     {printMode === 'invoice' && (
-                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm print:w-full print:max-w-none print:p-0 print:m-0 print:shadow-none print:border-0 print:rounded-none">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs print:w-full print:max-w-none print:p-0 print:m-0 print:shadow-none print:border-0 print:rounded-none">
                             <div className="px-6 py-6 print:bg-none print:bg-white print:text-black print:border-b print:border-slate-300 print:px-4 print:py-2 border-b border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
                                 <div className="flex flex-wrap items-start justify-between gap-4 print:flex-nowrap print:gap-3">
                                     <div>

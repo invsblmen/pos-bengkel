@@ -96,7 +96,7 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
 
                 <QueueCards items={queueItems} activeKey={values.status} onSelect={selectQueue} />
 
-                <section className="velora-layered rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan penjualan">
+                <section className="velora-layered rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan penjualan">
                     <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(235px,1fr)_150px_190px_138px_138px_160px_auto] xl:items-end">
                         <SearchField id="sale-search" label="Cari" value={values.search} onChange={(v) => change('search', v)} placeholder="Nomor, nama, telepon" searching={searching} />
                         <FilterSelect id="sale-status" label="Status" value={values.status} onChange={(v) => change('status', v, true)}>
@@ -112,11 +112,11 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                         </FilterSelect>
                         <div>
                             <label htmlFor="sale-from" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Dari tanggal</label>
-                            <input id="sale-from" type="date" lang="id-ID" value={values.date_from} onChange={(e) => change('date_from', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            <input id="sale-from" type="date" lang="id-ID" value={values.date_from} onChange={(e) => change('date_from', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
                         <div>
                             <label htmlFor="sale-to" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Sampai tanggal</label>
-                            <input id="sale-to" type="date" lang="id-ID" value={values.date_to} onChange={(e) => change('date_to', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            <input id="sale-to" type="date" lang="id-ID" value={values.date_to} onChange={(e) => change('date_to', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
                         <FilterSelect id="sale-per-page" label="Per halaman" value={values.per_page} onChange={(v) => change('per_page', v, true)}>
                             {[10, 15, 25, 50].map((n) => <option key={n} value={n}>{n} per halaman</option>)}
@@ -132,7 +132,7 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                 {rows.length === 0 ? (
                     <EmptyList filtered={filtered} title="Belum ada penjualan" filteredText="Tidak ada penjualan yang cocok dengan saringan ini." emptyText="Buat penjualan sparepart pertama untuk memulai." onReset={reset} createHref={can.create ? route('part-sales.create') : null} createLabel="Buat Penjualan Baru" />
                 ) : viewMode === 'table' ? (
-                    <div className="velora-layered overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="velora-layered overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[1280px] table-fixed">
                                 <colgroup>
@@ -176,7 +176,7 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
                             const [statusLabel, tone] = statusMap[sale.status] || [sale.status, 'slate'];
                             const { primary, actions } = actionsFor(sale);
                             return (
-                                <article key={sale.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <article key={sale.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
                                             <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">{sale.sale_number}</h3>

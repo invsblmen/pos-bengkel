@@ -62,7 +62,7 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
             {/* Top Navigation Bar */}
-            <header className="velora-glass-bar sticky top-0 z-50 h-16 flex items-center justify-between px-4 lg:px-6 border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+            <header className="velora-glass-bar sticky top-0 z-50 h-16 flex items-center justify-between px-4 lg:px-6 border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs">
                 {/* Left Section - Logo & Time */}
                 <div className="flex items-center gap-4 lg:gap-6">
                     {/* Mobile Menu Toggle */}

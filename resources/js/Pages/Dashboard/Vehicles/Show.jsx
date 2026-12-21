@@ -140,21 +140,21 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                     <div className="flex flex-wrap gap-3">
                         <Link
                             href={route('vehicles.index')}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconArrowLeft size={18} />
                             Kembali
                         </Link>
                         <Link
                             href={route('vehicles.edit', vehicle.id)}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconPencil size={18} />
                             Edit Kendaraan
                         </Link>
                         <Link
                             href={`${route('service-orders.create')}?vehicle_id=${vehicle.id}`}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconTool size={18} />
                             Buat Order Layanan
@@ -164,7 +164,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
 
                 {/* Summary Cards */}
                 <div className="grid gap-4 md:grid-cols-4">
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between gap-4">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Servis</p>
                             <IconHistory size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
@@ -172,7 +172,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                         <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">{service_orders?.length || 0}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Riwayat order yang tercatat</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between gap-4">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Pengeluaran</p>
                             <IconCurrencyDollar size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
@@ -180,7 +180,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                         <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">{formatPrice(totalSpent)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Akumulasi biaya jasa dan sparepart</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between gap-4">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Servis Terakhir</p>
                             <IconCalendar size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
@@ -188,7 +188,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                         <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50">{formatDate(vehicle.last_service_date)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Tanggal terakhir tercatat</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between gap-4">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Servis Berikutnya</p>
                             <IconClock size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
@@ -201,7 +201,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                 {/* Info Grid */}
                 <div className="grid gap-6 lg:grid-cols-3">
                     {/* Owner */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconUser size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                             <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pemilik</h2>
@@ -217,7 +217,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                             </div>
                         </div>
                         {canTransfer && (
-                            <button type="button" onClick={() => setShowTransfer(true)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                            <button type="button" onClick={() => setShowTransfer(true)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                 <IconArrowsExchange size={16} aria-hidden="true" />
                                 Pindah Pemilik
                             </button>
@@ -225,7 +225,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                     </div>
 
                     {/* Specs */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconCar size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                             <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Spesifikasi</h2>
@@ -251,7 +251,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                     </div>
 
                     {/* Features & Notes */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconAlertCircle size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                             <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Catatan</h2>
@@ -282,7 +282,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
 
 
                 {/* Ownership History */}
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-4 flex items-center gap-2">
                         <IconArrowsExchange size={20} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Riwayat Pemilik</h2>
@@ -326,17 +326,17 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                         {newOwner?.phone && <p className="text-xs text-slate-600 dark:text-slate-300">Telepon pemilik baru: {newOwner.phone}</p>}
                         <div>
                             <label htmlFor="transferred-on" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Tanggal pindah</label>
-                            <input id="transferred-on" type="date" lang="id" required value={transferForm.data.transferred_on} onChange={(e) => transferForm.setData('transferred_on', e.target.value)} className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            <input id="transferred-on" type="date" lang="id" required value={transferForm.data.transferred_on} onChange={(e) => transferForm.setData('transferred_on', e.target.value)} className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                             {transferForm.errors.transferred_on && <p className="mt-1 text-xs text-danger-700 dark:text-danger-300">{transferForm.errors.transferred_on}</p>}
                         </div>
                         <div>
                             <label htmlFor="transfer-notes" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Catatan (opsional)</label>
-                            <textarea id="transfer-notes" rows={2} value={transferForm.data.notes} onChange={(e) => transferForm.setData('notes', e.target.value)} className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            <textarea id="transfer-notes" rows={2} value={transferForm.data.notes} onChange={(e) => transferForm.setData('notes', e.target.value)} className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                             {transferForm.errors.notes && <p className="mt-1 text-xs text-danger-700 dark:text-danger-300">{transferForm.errors.notes}</p>}
                         </div>
                         <div className="flex flex-wrap justify-end gap-3 pt-2">
-                            <button type="button" onClick={() => setShowTransfer(false)} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</button>
-                            <button type="submit" disabled={!newOwner || sameOwner || transferForm.processing} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                            <button type="button" onClick={() => setShowTransfer(false)} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</button>
+                            <button type="submit" disabled={!newOwner || sameOwner || transferForm.processing} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                                 <IconArrowsExchange size={16} aria-hidden="true" />
                                 {transferForm.processing ? 'Memindahkan...' : 'Pindahkan Pemilik'}
                             </button>
@@ -345,7 +345,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                 </Modal>
 
                 {/* Service History */}
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-6 flex flex-col gap-4">
                         {/* Header */}
                         <div className="flex items-center gap-2">
@@ -386,7 +386,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                                     type="date"
                                     value={dateFrom}
                                     onChange={(e) => setDateFrom(e.target.value)}
-                                    className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
 
@@ -399,7 +399,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                                     type="date"
                                     value={dateTo}
                                     onChange={(e) => setDateTo(e.target.value)}
-                                    className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
 
@@ -411,7 +411,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                                 <select
                                     value={mechanicFilter}
                                     onChange={(e) => setMechanicFilter(e.target.value)}
-                                    className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="block h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Mekanik</option>
                                     {uniqueMechanics.map((mechanic) => (
@@ -432,7 +432,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                                     setDateTo('');
                                     setMechanicFilter('all');
                                 }}
-                                className="inline-flex min-h-10 items-center gap-2 self-start rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="inline-flex min-h-10 items-center gap-2 self-start rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
 <IconX size={16} aria-hidden="true" />
                                 Reset Filter
@@ -446,8 +446,8 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                             {filteredOrders.map((order) => {
                                 const badge = statusBadge(order.status);
                                 return (
-                                    <div key={order.id} className="relative ml-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                                        <div className="absolute -left-[31px] top-5 h-3 w-3 rounded-full border-2 border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900" aria-hidden="true" />
+                                    <div key={order.id} className="relative ml-6 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                        <div className="absolute left-[-31px] top-5 h-3 w-3 rounded-full border-2 border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900" aria-hidden="true" />
                                         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                                             <div className="flex items-center gap-3">
                                                 <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
@@ -475,7 +475,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                                                 )}
                                                 <Link
                                                     href={route('service-orders.show', order.id)}
-                                                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                 >
                                                     <IconFileText size={14} />
                                                     Detail Order
@@ -532,7 +532,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                                 <button
                                     type="button"
                                     onClick={() => { setStatusFilter('all'); setDateFrom(''); setDateTo(''); setMechanicFilter('all'); }}
-                                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     <IconX size={16} />
                                     Reset Filter
@@ -540,7 +540,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                             ) : (
                                 <Link
                                     href={`${route('service-orders.create')}?vehicle_id=${vehicle.id}`}
-                                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     <IconTool size={16} />
                                     Buat Order Layanan

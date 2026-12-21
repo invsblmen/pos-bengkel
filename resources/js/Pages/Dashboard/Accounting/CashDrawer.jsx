@@ -85,8 +85,8 @@ const transactionToneMeta = {
 const historyBadgeClass = "border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200";
 
 const transactionFocus = {
-    income: "focus:outline-none focus:ring-2 focus:ring-primary-500/40",
-    expense: "focus:outline-none focus:ring-2 focus:ring-primary-500/40",
+    income: "focus:outline-hidden focus:ring-2 focus:ring-primary-500/40",
+    expense: "focus:outline-hidden focus:ring-2 focus:ring-primary-500/40",
 };
 
 export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], filters: filterProps = {} }) {
@@ -554,7 +554,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 <button
                     type="button"
                     onClick={onAutoFill}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconCalculator size={16} />
                     Isi otomatis dari nominal
@@ -575,7 +575,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     <button
                         type="button"
                         onClick={() => router.get(route("reports.overall.index"))}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold bg-slate-900 text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                     >
                         <IconCash size={16} />
                         Buka Laporan
@@ -584,7 +584,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                         <button
                             type="button"
                             onClick={resetAllForms}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconRefresh size={16} />
                             Reset Form
@@ -628,7 +628,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.9fr)]">
                     <div className="space-y-6">
                         {!canManage && (
-                            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Lihat Saja</h2>
                                 <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
                                     Akun Anda bisa melihat saldo laci dan riwayat kas, tetapi tidak punya izin mengelola kas
@@ -638,7 +638,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                         )}
                         {canManage && (
                         <>
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                                 <div>
                                     <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Mode Kerja</h2>
@@ -653,7 +653,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             aria-pressed={activeMode === mode.id}
                                             className={`min-h-10 rounded-lg px-4 py-2 text-sm font-semibold transition ${
                                                 activeMode === mode.id
-                                                    ? "bg-slate-900 text-white shadow-sm dark:bg-slate-50 dark:text-slate-900"
+                                                    ? "bg-slate-900 text-white shadow-xs dark:bg-slate-50 dark:text-slate-900"
                                                     : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
                                             }`}
                                         >
@@ -664,7 +664,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             </div>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                             {activeMode === "stock" && (
                                 <div className="space-y-5">
                                     <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
@@ -722,7 +722,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                     }))
                                                                 }
                                                                 aria-label={`Jumlah stok pecahan ${formatCurrency(denomination.value)}`}
-                                                                className="h-10 min-w-0 w-full rounded-lg border border-slate-300 bg-white px-2 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                                className="h-10 min-w-0 w-full rounded-lg border border-slate-300 bg-white px-2 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                             />
                                                             <button
                                                                 type="button"
@@ -746,7 +746,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             <button
                                                 type="submit"
                                                 disabled={!!pendingAction}
-                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                                             >
                                                 <IconDeviceFloppy size={16} />
                                                 {pendingAction === "stock" ? "Menyimpan..." : "Simpan Opname"}
@@ -757,10 +757,10 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             )}
 
                             {activeMode === "transaction" && (
-                                <div className={`space-y-5 rounded-xl border p-5 shadow-sm transition-colors duration-300 ${transactionTone.card}`}>
+                                <div className={`space-y-5 rounded-xl border p-5 shadow-xs transition-colors duration-300 ${transactionTone.card}`}>
                                     <div className={`flex flex-col gap-2 rounded-xl px-4 py-4 lg:flex-row lg:items-end lg:justify-between ${transactionTone.header}`}>
                                         <div className="space-y-2">
-                                            <div className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white shadow-sm bg-slate-900 dark:bg-slate-50 dark:text-slate-900`}>
+                                            <div className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white shadow-xs bg-slate-900 dark:bg-slate-50 dark:text-slate-900`}>
                                                 <TransactionToneIcon size={14} />
                                                 {transactionTone.label}
                                             </div>
@@ -815,7 +815,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 aria-required={transactionType === "expense"}
                                                 onChange={(event) => setTransactionDescription(event.target.value)}
                                                 placeholder={transactionType === "expense" ? "Contoh: beli bensin operasional" : "Contoh: setoran harian, uang masuk non-penjualan"}
-                                                className={`h-12 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
+                                                className={`h-12 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-hidden transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
                                             />
                                             </div>
                                             <div>
@@ -827,7 +827,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 value={transactionAmount}
                                                 onChange={(event) => setTransactionAmount(Number(event.target.value || 0))}
                                                 placeholder="Nominal total"
-                                                className={`h-12 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
+                                                className={`h-12 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-hidden transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 ${transactionTone.input}`}
                                             />
                                             </div>
                                         </div>
@@ -858,7 +858,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                             }))
                                                         }
                                                         aria-label={`Jumlah pecahan ${formatCurrency(denomination.value)} untuk transaksi`}
-                                                        className={`mt-4 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 ${transactionTone.input}`}
+                                                        className={`mt-4 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden transition placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 ${transactionTone.input}`}
                                                     />
                                                 </div>
                                             ))}
@@ -881,7 +881,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             <button
                                                 type="submit"
                                                 disabled={!!pendingAction}
-                                                className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 ${transactionTone.accent}`}
+                                                className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 ${transactionTone.accent}`}
                                             >
                                                 <IconPlus size={16} />
                                                 {pendingAction === "transaction" ? "Menyimpan..." : "Simpan Transaksi Kas"}
@@ -915,7 +915,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             value={exchangeDescription}
                                             onChange={(event) => setExchangeDescription(event.target.value)}
                                             placeholder="Catatan opsional, misal: Tukar Rp2.000 menjadi 2 x Rp1.000 untuk kembalian"
-                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs outline-hidden transition placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                                         />
 
                                         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
@@ -949,7 +949,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                     }))
                                                                 }
                                                                 aria-label={`Jumlah pecahan keluar ${formatCurrency(denomination.value)}`}
-                                                                className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                                className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                             />
                                                         </div>
                                                     ))}
@@ -983,7 +983,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                     }))
                                                                 }
                                                                 aria-label={`Jumlah pecahan masuk ${formatCurrency(denomination.value)}`}
-                                                            className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                            className="mt-3 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                             />
                                                         </div>
                                                     ))}
@@ -1002,7 +1002,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             <button
                                                 type="submit"
                                                 disabled={!!pendingAction || exchangeOutTotal <= 0 || exchangeOutTotal !== exchangeInTotal}
-                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                             >
                                                 <IconRefresh size={16} />
                                                 {pendingAction === "exchange" ? "Menyimpan..." : "Simpan Tukar Pecahan"}
@@ -1019,7 +1019,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     </div>
 
                     <div className="space-y-6">
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Ringkasan Riwayat Tampil</h2>
                             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Jumlah dari riwayat yang sedang tampil di bawah, mengikuti filter tanggal dan tipe. Bukan total periode penuh.</p>
 
@@ -1047,7 +1047,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             </div>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex items-center justify-between gap-3">
                                 <div>
                                     <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Riwayat Transaksi Kas</h2>
@@ -1063,7 +1063,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                         type="date"
                                         value={historyFilter.date_from}
                                         onChange={(event) => setHistoryFilter((previous) => ({ ...previous, date_from: event.target.value }))}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                 </div>
                                 <div>
@@ -1073,7 +1073,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                         type="date"
                                         value={historyFilter.date_to}
                                         onChange={(event) => setHistoryFilter((previous) => ({ ...previous, date_to: event.target.value }))}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                 </div>
                                 <div>
@@ -1082,7 +1082,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                         id="cash-history-type"
                                         value={historyFilter.transaction_type}
                                         onChange={(event) => setHistoryFilter((previous) => ({ ...previous, transaction_type: event.target.value }))}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     >
                                         <option value="all">Semua tipe</option>
                                         <option value="income">Pemasukan</option>
@@ -1092,11 +1092,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     </select>
                                 </div>
                                 <div className="flex items-end gap-2">
-                                    <button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                                    <button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                                         Terapkan Filter
                                     </button>
                                     {historyFilterActive && (
-                                        <button type="button" onClick={resetHistoryFilter} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                        <button type="button" onClick={resetHistoryFilter} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                             Reset
                                         </button>
                                     )}

@@ -85,7 +85,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                                 'Tetap di halaman yang sedang dibuka',
                                 'Sesi SDMS langsung dipakai ulang',
                             ].map((item) => (
-                                <div key={item} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.08] p-4">
+                                <div key={item} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/8 p-4">
                                     <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 text-cyan-100">
                                         <IconCheck size={16} />
                                     </div>
@@ -94,7 +94,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                             ))}
                         </div>
 
-                        <div className="rounded-xl border border-white/10 bg-white/[0.08] p-4">
+                        <div className="rounded-xl border border-white/10 bg-white/8 p-4">
                             <div className="flex items-center gap-2 text-sm font-semibold text-cyan-50">
                                 <IconBuildingFactory size={16} />
                                 Koneksi SDMS
@@ -160,7 +160,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                                     required
                                     minLength={2}
                                     placeholder="Masukkan ID internal"
-                                    className={`w-full rounded-xl border-2 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 focus:ring-primary-500/15 dark:bg-slate-900 dark:text-white ${errors.idInternal ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary-500 dark:border-slate-800'}`}
+                                    className={`w-full rounded-xl border-2 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-hidden transition placeholder:text-slate-500 focus:ring-4 focus:ring-primary-500/15 dark:bg-slate-900 dark:text-white ${errors.idInternal ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary-500 dark:border-slate-800'}`}
                                 />
                             </div>
                             {errors.idInternal && <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.idInternal}</p>}
@@ -180,7 +180,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                                     required
                                     minLength={2}
                                     placeholder="Masukkan username SDMS"
-                                    className={`w-full rounded-xl border-2 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 focus:ring-primary-500/15 dark:bg-slate-900 dark:text-white ${errors.username ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary-500 dark:border-slate-800'}`}
+                                    className={`w-full rounded-xl border-2 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-hidden transition placeholder:text-slate-500 focus:ring-4 focus:ring-primary-500/15 dark:bg-slate-900 dark:text-white ${errors.username ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary-500 dark:border-slate-800'}`}
                                 />
                             </div>
                             {errors.username && <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.username}</p>}
@@ -200,7 +200,7 @@ export default function SDMSAuthModal({ show, onClose, sdms = null, redirectTo =
                                     required
                                     minLength={4}
                                     placeholder="Masukkan password"
-                                    className={`w-full rounded-xl border-2 bg-white py-3 pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 focus:ring-primary-500/15 dark:bg-slate-900 dark:text-white ${errors.password ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary-500 dark:border-slate-800'}`}
+                                    className={`w-full rounded-xl border-2 bg-white py-3 pl-11 pr-12 text-sm text-slate-900 outline-hidden transition placeholder:text-slate-500 focus:ring-4 focus:ring-primary-500/15 dark:bg-slate-900 dark:text-white ${errors.password ? 'border-rose-500 focus:border-rose-500' : 'border-slate-200 focus:border-primary-500 dark:border-slate-800'}`}
                                 />
                                 <button
                                     type="button"

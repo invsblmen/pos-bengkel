@@ -9,7 +9,7 @@ import Table from '@/Components/Dashboard/Table';
 import { confirmAction } from '@/Utils/confirm';
 import { formatNumber } from '@/Utils/format';
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
 const btnPrimary = 'inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
 const btnOutline = 'inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 const statusLabel = { counting: 'Sedang Dihitung', pending_approval: 'Menunggu Persetujuan', approved: 'Disetujui', cancelled: 'Dibatalkan' };
@@ -61,7 +61,7 @@ export default function Show({ session, items, totals, reasons, canApprove }) {
                 <OpnameProgress session={session} totals={totals} />
 
                 {counting && (
-                    <form onSubmit={submitCount} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:grid-cols-2 xl:grid-cols-5">
+                    <form onSubmit={submitCount} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:grid-cols-2 xl:grid-cols-5">
                         <PartSearchPicker label="Sparepart" autoFocus selectedPart={selectedPart} errors={form.errors.part_id}
                             placeholder="Scan / cari part..."
                             onSelect={(part) => { setSelectedPart(part); form.setData('part_id', part?.id || ''); }} />
@@ -88,7 +88,7 @@ export default function Show({ session, items, totals, reasons, canApprove }) {
                 )}
 
                 {items.data.length > 0 ? (
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <Table>
                             <Table.Thead><tr><Table.Th>Sparepart</Table.Th><Table.Th align="right">Stok Sistem</Table.Th><Table.Th align="right">Hitung Fisik</Table.Th><Table.Th align="right">Selisih</Table.Th><Table.Th>Alasan</Table.Th>{counting && <Table.Th align="right">Aksi</Table.Th>}</tr></Table.Thead>
                             <Table.Tbody>
@@ -111,7 +111,7 @@ export default function Show({ session, items, totals, reasons, canApprove }) {
                         </Table>
                     </div>
                 ) : (
-                    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="font-semibold text-slate-700 dark:text-slate-200">Belum ada part di sesi ini</p>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Scan barcode atau cari part untuk mulai menghitung.</p>
                     </div>
@@ -130,7 +130,7 @@ function OpnameProgress({ session, totals }) {
     const steps = ['Hitung fisik', 'Ajukan persetujuan', 'Selisih disetujui'];
     const current = session.status === 'counting' ? 0 : session.status === 'pending_approval' ? 1 : session.status === 'approved' ? 2 : -1;
     return (
-        <section aria-label="Progres opname" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <section aria-label="Progres opname" className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     {session.status === 'cancelled'

@@ -57,22 +57,22 @@ export default function Show({ order }) {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">
                         <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">Pelanggan</p>
                         <p className="font-semibold text-slate-900 dark:text-slate-50">{order.customer?.name}</p>
                     </div>
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">
                         <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">Tanggal Pesanan</p>
                         <p className="font-semibold text-slate-900 dark:text-slate-50">{formatDate(order.order_date)}</p>
                     </div>
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">
                         <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">Total</p>
                         <p className="text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(order.total_amount)}</p>
                     </div>
                 </div>
 
                 {/* Item */}
-                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 mb-6">
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">Item</h3>
                     <div className="overflow-x-auto">
                         <table className="w-full">
@@ -123,7 +123,7 @@ export default function Show({ order }) {
 
                 {/* Form status */}
                 {order.status !== 'cancelled' && (
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 mb-6">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Perbarui Status</h3>
                             <button
@@ -143,7 +143,7 @@ export default function Show({ order }) {
                                         <select id="field-show-1"
                                             value={data.status}
                                             onChange={(e) => setData('status', e.target.value)}
-                                            className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         >
                                             <option value="pending">Menunggu</option>
                                             <option value="confirmed">Dikonfirmasi</option>
@@ -159,7 +159,7 @@ export default function Show({ order }) {
                                                 type="date"
                                                 value={data.actual_delivery_date}
                                                 onChange={(e) => setData('actual_delivery_date', e.target.value)}
-                                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             />
                                         </div>
                                     )}
@@ -179,14 +179,14 @@ export default function Show({ order }) {
 
                 {/* Catatan */}
                 {order.notes && (
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 mb-6">
                         <h3 className="font-semibold text-slate-900 dark:text-slate-50 mb-2">Catatan</h3>
                         <p className="text-sm text-slate-700 dark:text-slate-300">{order.notes}</p>
                     </div>
                 )}
 
                 {/* Linimasa */}
-                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">Linimasa</h3>
                     <div className="space-y-3 text-sm">
                         <div className="flex items-center gap-3">

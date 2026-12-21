@@ -24,7 +24,7 @@ export default function Select({ label, value, onChange, errors, children, requi
                 required={required}
                 aria-invalid={errors ? true : undefined}
                 aria-describedby={describedBy}
-                className={`w-full h-11 rounded-lg border px-3 py-2 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-50 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors ${
+                className={`w-full h-11 rounded-lg border px-3 py-2 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-50 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors ${
                     errors ? 'border-danger-500 focus:ring-danger-500/25' : 'border-slate-300 dark:border-slate-700'
                 }`}
             >

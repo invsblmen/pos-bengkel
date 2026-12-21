@@ -67,7 +67,7 @@ export default function TransactionPaymentSection({
                 <button
                     type="button"
                     onClick={onOpenPaymentModal}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconReceipt size={16} aria-hidden="true" />
                     {isPay ? 'Bayar ke Supplier' : 'Terima Pembayaran'}
@@ -78,7 +78,7 @@ export default function TransactionPaymentSection({
                     </p>
                 )}
                 {totalPaid > 0 && onClearPayment && (
-                    <button type="button" onClick={onClearPayment} className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-slate-600 hover:bg-danger-50 hover:text-danger-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-300 dark:hover:bg-danger-950/30 dark:hover:text-danger-300">
+                    <button type="button" onClick={onClearPayment} className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-slate-600 hover:bg-danger-50 hover:text-danger-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-300 dark:hover:bg-danger-950/30 dark:hover:text-danger-300">
                         Kosongkan pembayaran
                     </button>
                 )}

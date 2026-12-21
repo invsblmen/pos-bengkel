@@ -83,7 +83,7 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
 
                 <QueueCards items={queueItems} activeKey={activeQueue} onSelect={selectQueue} />
 
-                <section className="velora-layered rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan pembelian">
+                <section className="velora-layered rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan pembelian">
                     <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-[minmax(210px,1fr)_180px_136px_136px_190px_160px_auto] xl:items-end">
                         <SearchField id="purchase-search" label="Cari" value={values.q} onChange={(v) => change('q', v)} placeholder="Nomor atau supplier" searching={searching} />
                         <FilterSelect id="purchase-status" label="Status" value={values.status} onChange={(v) => { const next = { ...values, status: v, queue: '' }; visit(next); }}>
@@ -92,11 +92,11 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                         </FilterSelect>
                         <div>
                             <label htmlFor="purchase-from" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Dari Tanggal</label>
-                            <input id="purchase-from" type="date" lang="id-ID" value={values.date_from} onChange={(e) => change('date_from', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            <input id="purchase-from" type="date" lang="id-ID" value={values.date_from} onChange={(e) => change('date_from', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
                         <div>
                             <label htmlFor="purchase-to" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Sampai Tanggal</label>
-                            <input id="purchase-to" type="date" lang="id-ID" value={values.date_to} onChange={(e) => change('date_to', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            <input id="purchase-to" type="date" lang="id-ID" value={values.date_to} onChange={(e) => change('date_to', e.target.value, true)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
                         <FilterSelect id="purchase-payment" label="Pembayaran" value={values.payment_status} onChange={(v) => change('payment_status', v, true)}>
                             <option value="">Semua Pembayaran</option><option value="unpaid">Belum Bayar</option><option value="partial">Sebagian</option><option value="paid">Lunas</option>
@@ -115,7 +115,7 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                 {rows.length === 0 ? (
                     <EmptyList filtered={filtered} title="Belum ada pembelian" filteredText="Tidak ada pembelian yang cocok dengan saringan ini." emptyText="Buat pembelian sparepart pertama dari supplier." onReset={reset} createHref={can.create ? route('part-purchases.create') : null} createLabel="Buat Pembelian Baru" />
                 ) : viewMode === 'table' ? (
-                    <div className="velora-layered overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="velora-layered overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[1280px] table-fixed">
                                 <colgroup>
@@ -159,7 +159,7 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
                             const [statusLabel, tone] = statusMap[purchase.receiving_state || purchase.status] || [purchase.receiving_state || purchase.status, 'slate'];
                             const { primary, actions } = actionsFor(purchase);
                             return (
-                                <article key={purchase.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <article key={purchase.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
                                             <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">{purchase.purchase_number}</h3>

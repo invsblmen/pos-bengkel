@@ -98,7 +98,7 @@ export default function LinkItem({
                     <span className="flex-1 leading-snug">{title}</span>
                     <button
                         onClick={handleFavoriteToggle}
-                        className="-my-1 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                        className="-my-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40"
                         aria-label={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
                         title={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
                     >
@@ -134,7 +134,7 @@ export default function LinkItem({
                     <span className="flex-1 leading-snug">{title}</span>
                 <button
                     onClick={handleFavoriteToggle}
-                    className="-my-1 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+                    className="-my-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40"
                     aria-label={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
                         title={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
                 >

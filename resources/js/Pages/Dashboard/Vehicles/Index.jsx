@@ -30,14 +30,14 @@ function VehiclesEmptyState({ hasFilters, onReset, canCreate }) {
                 <button
                     type="button"
                     onClick={onReset}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors duration-150 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconX size={18} aria-hidden="true" /> Reset Filter
                 </button>
             ) : canCreate ? (
                 <Link
                     href={route('vehicles.create')}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors duration-150 hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                 >
                     <IconPlus size={18} aria-hidden="true" /> Tambah Kendaraan
                 </Link>
@@ -145,7 +145,7 @@ export default function Index({ vehicles, filters, stats }) {
     /*  VehicleCard (grid tile)  */
     const VehicleCard = ({ vehicle }) => {
         return (
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
             <div className="border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
                 <div className="space-y-2">
                     <div className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{formatPlate(vehicle.plate_number)}</div>
@@ -221,7 +221,7 @@ export default function Index({ vehicles, filters, stats }) {
                         <button type="button" onClick={() => setViewMode('card')} aria-label="Tampilan kartu" title="Tampilan kartu" aria-pressed={viewMode === 'card'} className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors ${viewMode === 'card' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}><IconLayoutGrid size={18} /><span className="hidden sm:inline">Kartu</span></button>
                     </div>
                     {can('vehicles-create') && (
-                    <Link href={route('vehicles.create')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                    <Link href={route('vehicles.create')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                         <IconPlus size={18} /> Tambah Kendaraan
                     </Link>
                     )}
@@ -237,7 +237,7 @@ export default function Index({ vehicles, filters, stats }) {
                 />
 
                 {/*  Filter Bar  */}
-                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-col lg:flex-row gap-3">
                         {/* Search */}
                         <SearchInput id="vehicle-search" className="flex-1" value={search} onChange={setSearch} onEnter={() => handleFilter()} placeholder="Cari nomor plat, merek, model, atau pemilik" ariaLabel="Cari kendaraan" />
@@ -245,9 +245,9 @@ export default function Index({ vehicles, filters, stats }) {
                             {/* Per page */}
                             <PerPageSelect value={filters?.per_page || 8} options={[8, 12, 16, 24]} onChange={(value) => router.get(route('vehicles.index'), { ...filters, per_page: value }, { preserveState: true, preserveScroll: true })} ariaLabel="Jumlah kendaraan per halaman" />
                             {/* Export */}
-                            <button type="button" onClick={handleExportCSV} title="Ekspor CSV" aria-label="Ekspor data kendaraan ke CSV" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconDownload size={18} /></button>
+                            <button type="button" onClick={handleExportCSV} title="Ekspor CSV" aria-label="Ekspor data kendaraan ke CSV" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconDownload size={18} /></button>
                             {/* Print */}
-                            <button type="button" onClick={() => window.print()} title="Cetak" aria-label="Cetak daftar kendaraan" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconPrinter size={18} /></button>
+                            <button type="button" onClick={() => window.print()} title="Cetak" aria-label="Cetak daftar kendaraan" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconPrinter size={18} /></button>
                             {/* Filter toggle */}
                             <button
                                 type="button" onClick={() => setShowFilters(prev => !prev)}
@@ -267,7 +267,7 @@ export default function Index({ vehicles, filters, stats }) {
                             {/* Merek */}
                             <div>
                                 <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Merek</label>
-                                <select value={activeFilters.brand} onChange={(e) => setActiveFilters(p => ({ ...p, brand: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select value={activeFilters.brand} onChange={(e) => setActiveFilters(p => ({ ...p, brand: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Merek</option>
                                     {['Honda','Yamaha','Suzuki','Kawasaki','TVS','Viar'].map(b => <option key={b} value={b}>{b}</option>)}
                                 </select>
@@ -275,7 +275,7 @@ export default function Index({ vehicles, filters, stats }) {
                             {/* Tahun */}
                             <div>
                                 <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Tahun</label>
-                                <select value={activeFilters.year} onChange={(e) => setActiveFilters(p => ({ ...p, year: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select value={activeFilters.year} onChange={(e) => setActiveFilters(p => ({ ...p, year: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Tahun</option>
                                     {Array.from({ length: 15 }, (_, i) => new Date().getFullYear() - i).map(y => <option key={y} value={y}>{y}</option>)}
                                 </select>
@@ -283,7 +283,7 @@ export default function Index({ vehicles, filters, stats }) {
                             {/* Transmisi */}
                             <div>
                                 <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Transmisi</label>
-                                <select value={activeFilters.transmission} onChange={(e) => setActiveFilters(p => ({ ...p, transmission: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select value={activeFilters.transmission} onChange={(e) => setActiveFilters(p => ({ ...p, transmission: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Transmisi</option>
                                     <option value="manual">Manual</option>
                                     <option value="automatic">Otomatis</option>
@@ -293,22 +293,22 @@ export default function Index({ vehicles, filters, stats }) {
                             {/* Status Service */}
                             <div>
                                 <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Status Servis</label>
-                                <select value={activeFilters.service_status} onChange={(e) => setActiveFilters(p => ({ ...p, service_status: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select value={activeFilters.service_status} onChange={(e) => setActiveFilters(p => ({ ...p, service_status: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Status</option>
                                     <option value="serviced">Pernah Servis</option>
                                     <option value="never">Belum Pernah</option>
                                 </select>
                             </div>
                             <div className="md:col-span-4 flex justify-end gap-2 mt-1">
-                                <button type="button" onClick={handleReset} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconX size={16} /> Reset</button>
-                                <button type="button" onClick={handleFilter} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconFilter size={16} /> Terapkan Filter</button>
+                                <button type="button" onClick={handleReset} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconX size={16} /> Reset</button>
+                                <button type="button" onClick={handleFilter} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"><IconFilter size={16} /> Terapkan Filter</button>
                             </div>
                         </div>
                     )}
                 </div>
 
                 {/*  Data Container  */}
-                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
                     {liveItems && liveItems.length > 0 ? (
                         <>
                             {/* Grid view */}

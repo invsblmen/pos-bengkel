@@ -15,9 +15,9 @@ export default function DiscountModeToggle({
                 aria-label="Diskon nominal rupiah"
                 aria-pressed={isNominal}
                 onClick={() => onChange('nominal')}
-                className={`inline-flex h-10 w-10 items-center justify-center leading-none transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500/40 ${
+                className={`inline-flex h-10 w-10 items-center justify-center leading-none transition-colors focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-primary-500/40 ${
                     isNominal
-                        ? 'bg-white dark:bg-slate-600 text-primary-600 dark:text-primary-400 shadow-sm'
+                        ? 'bg-white dark:bg-slate-600 text-primary-600 dark:text-primary-400 shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
                 title="Diskon Nominal (Rp)"
@@ -29,9 +29,9 @@ export default function DiscountModeToggle({
                 aria-label="Diskon persen"
                 aria-pressed={!isNominal}
                 onClick={() => onChange('percent')}
-                className={`inline-flex h-10 w-10 items-center justify-center leading-none transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500/40 ${
+                className={`inline-flex h-10 w-10 items-center justify-center leading-none transition-colors focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-primary-500/40 ${
                     !isNominal
-                        ? 'bg-white dark:bg-slate-600 text-primary-600 dark:text-primary-400 shadow-sm'
+                        ? 'bg-white dark:bg-slate-600 text-primary-600 dark:text-primary-400 shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
                 title="Diskon Persen (%)"

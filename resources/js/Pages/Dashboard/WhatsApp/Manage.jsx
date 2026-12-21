@@ -122,7 +122,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                 />
 
                 <div className="grid gap-6 xl:grid-cols-5">
-                    <div className="xl:col-span-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="xl:col-span-3 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center justify-between gap-3">
                             <div>
                                 <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pengingat Servis Mendatang</h2>
@@ -172,7 +172,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                                         type="button"
                                                         onClick={() => sendReminder(appointment.id)}
                                                         disabled={sendingReminderId === appointment.id}
-                                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                     >
                                                         <IconBellRinging size={14} aria-hidden="true" />
                                                         {sendingReminderId === appointment.id ? "Mengirim..." : "Kirim Pengingat"}
@@ -186,7 +186,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                         </div>
                     </div>
 
-                    <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconGift size={20} aria-hidden="true" className="text-success-600 dark:text-success-400" />
                             <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Broadcast Promo</h2>
@@ -200,7 +200,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                         type="button"
                                         aria-pressed={recipientMode === "selected"}
                                         onClick={() => setRecipientMode("selected")}
-                                        className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${recipientMode === "selected" ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`}
+                                        className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${recipientMode === "selected" ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`}
                                     >
                                         Pilih Pelanggan
                                     </button>
@@ -208,7 +208,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                         type="button"
                                         aria-pressed={recipientMode === "all"}
                                         onClick={() => setRecipientMode("all")}
-                                        className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${recipientMode === "all" ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`}
+                                        className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${recipientMode === "all" ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`}
                                     >
                                         Semua Pelanggan
                                     </button>
@@ -222,7 +222,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                     type="text"
                                     value={headline}
                                     onChange={(event) => setHeadline(event.target.value)}
-                                    className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                                    className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                                 />
                             </div>
 
@@ -233,7 +233,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                     rows={6}
                                     value={body}
                                     onChange={(event) => setBody(event.target.value)}
-                                    className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                                    className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                                 />
                             </div>
 
@@ -244,7 +244,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                     rows={3}
                                     value={note}
                                     onChange={(event) => setNote(event.target.value)}
-                                    className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                                    className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                                     placeholder="Catatan untuk tim, bila ada"
                                 />
                             </div>
@@ -254,7 +254,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                     <label htmlFor="customer-filter" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                         Pilih pelanggan <span className="font-normal text-slate-500 dark:text-slate-400">({selectedCustomerIds.length} terpilih)</span>
                                     </label>
-                                    <div className="mb-3 flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 shadow-sm focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950">
+                                    <div className="mb-3 flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 shadow-xs focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950">
                                         <IconSearch size={16} aria-hidden="true" className="shrink-0 text-slate-500 dark:text-slate-400" />
                                         <input
                                             id="customer-filter"
@@ -262,7 +262,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                             value={customerFilter}
                                             onChange={(event) => setCustomerFilter(event.target.value)}
                                             placeholder="Cari pelanggan atau nomor"
-                                            className="w-full border-0 bg-transparent p-0 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:ring-0 dark:text-slate-50 dark:placeholder:text-slate-400"
+                                            className="w-full border-0 bg-transparent p-0 text-sm text-slate-900 outline-hidden placeholder:text-slate-500 focus:ring-0 dark:text-slate-50 dark:placeholder:text-slate-400"
                                         />
                                     </div>
 
@@ -276,7 +276,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                                         type="checkbox"
                                                         checked={selectedCustomerIds.includes(Number(customer.id))}
                                                         onChange={() => toggleCustomer(customer.id)}
-                                                        className="mt-0.5 h-4 w-4 rounded border-slate-400 text-slate-900 focus:ring-primary-500/25 dark:border-slate-600 dark:text-slate-50"
+                                                        className="mt-0.5 h-4 w-4 rounded-sm border-slate-400 text-slate-900 focus:ring-primary-500/25 dark:border-slate-600 dark:text-slate-50"
                                                     />
                                                     <div>
                                                         <div className="font-medium text-slate-900 dark:text-slate-50">{customer.name}</div>
@@ -295,7 +295,7 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                             <button
                                 type="submit"
                                 disabled={broadcasting}
-                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                             >
                                 <IconSend size={16} aria-hidden="true" />
                                 {broadcasting ? "Mengantrekan..." : "Antrekan Broadcast Promo"}

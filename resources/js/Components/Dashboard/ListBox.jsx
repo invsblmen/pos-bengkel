@@ -13,7 +13,7 @@ export default function ListBox({ selected, data, setSelected, label, errors }) 
         <div className='flex flex-col gap-2'>
             <label className='text-slate-600 text-sm'>{label}</label>
             <Listbox value={selected} onChange={setSelected} multiple by="id">
-                <Listbox.Button className={'w-full px-3 py-1.5 border text-sm rounded-md focus:outline-none focus:ring-0 flex justify-between items-center gap-8 bg-white text-slate-700 focus:border-slate-200 border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:focus:border-slate-700 dark:border-slate-800'}>
+                <Listbox.Button className={'w-full px-3 py-1.5 border text-sm rounded-md focus:outline-hidden focus:ring-0 flex justify-between items-center gap-8 bg-white text-slate-700 focus:border-slate-200 border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:focus:border-slate-700 dark:border-slate-800'}>
                     {preview}
                     <IconChevronDown size={20} strokeWidth={1.5} />
                 </Listbox.Button>

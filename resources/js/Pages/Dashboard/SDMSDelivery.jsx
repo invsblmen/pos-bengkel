@@ -416,7 +416,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                             }
                                         }}
                                         placeholder="Cari nomor INV (tekan Enter atau klik Search)..."
-                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-cyan-900/40"
+                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-hidden transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-cyan-900/40"
                                     />
                                 </div>
                                 <button

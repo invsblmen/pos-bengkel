@@ -93,7 +93,7 @@ export default function Notification() {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className='absolute rounded-lg w-[500px] border border-slate-200 shadow-lg md:right-0 z-[100] bg-white dark:bg-slate-900 dark:border-slate-800'>
+                        <Menu.Items className='absolute rounded-lg w-[500px] border border-slate-200 shadow-lg md:right-0 z-100 bg-white dark:bg-slate-900 dark:border-slate-800'>
                             <div className='flex justify-between items-center gap-2 p-4 border-b dark:border-slate-900'>
                                 <div className='text-lg font-bold text-slate-700 dark:text-slate-200'>Notifikasi</div>
                                 <IconDots className='text-slate-500 dark:text-slate-200' size={24} />

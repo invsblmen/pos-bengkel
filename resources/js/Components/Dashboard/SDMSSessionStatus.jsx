@@ -19,7 +19,7 @@ export default function SDMSSessionStatus({ sdms = null, compact = false, classN
 
     return (
         <div
-            className={`rounded-xl border p-4 shadow-sm ${isAuthenticated ? 'border-success-200 bg-success-50 dark:border-success-900/40 dark:bg-success-950/20' : 'border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/20'} ${className}`}
+            className={`rounded-xl border p-4 shadow-xs ${isAuthenticated ? 'border-success-200 bg-success-50 dark:border-success-900/40 dark:bg-success-950/20' : 'border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/20'} ${className}`}
         >
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div className="space-y-3">

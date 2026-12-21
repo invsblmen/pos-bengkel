@@ -10,7 +10,7 @@ import Table from '@/Components/Dashboard/Table';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { formatNumber } from '@/Utils/format';
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
 const statusLabel = { counting: 'Sedang Dihitung', pending_approval: 'Menunggu Persetujuan', approved: 'Disetujui', cancelled: 'Dibatalkan' };
 const statusClass = {
     counting: 'border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300',
@@ -47,7 +47,7 @@ export default function Index({ sessions, racks, summary, filters }) {
                 )}
                 <SearchInput id="opname-search" value={q} onChange={setQ} placeholder="Cari nomor sesi atau rak..." ariaLabel="Cari sesi opname" />
                 {sessions.data.length > 0 ? (
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <Table>
                             <Table.Thead><tr><Table.Th>Sesi</Table.Th><Table.Th>Rak</Table.Th><Table.Th>Status</Table.Th><Table.Th align="right">Part</Table.Th><Table.Th>Dibuat</Table.Th><Table.Th align="right">Aksi</Table.Th></tr></Table.Thead>
                             <Table.Tbody>
@@ -68,7 +68,7 @@ export default function Index({ sessions, racks, summary, filters }) {
                         </Table>
                     </div>
                 ) : (
-                    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="font-semibold text-slate-700 dark:text-slate-200">Belum ada sesi opname</p>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Mulai dari satu rak agar hitungan fisik tidak tercampur.</p>
                     </div>

@@ -90,7 +90,7 @@ function Create({ auth, parentCategories = [] }) {
                                     id="parent_id" aria-invalid={!!errors.parent_id} aria-describedby={errors.parent_id ? 'parent_id-error' : undefined}
                                     value={data.parent_id}
                                     onChange={(e) => setData('parent_id', e.target.value)}
-                                    className={`w-full h-11 px-4 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors ${
+                                    className={`w-full h-11 px-4 border rounded-lg shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 transition-colors ${
                                         errors.parent_id
                                             ? 'border-danger-500 focus:ring-primary-500/25/25'
                                             : 'border-slate-300 dark:border-slate-700'
@@ -121,7 +121,7 @@ function Create({ auth, parentCategories = [] }) {
                                     id="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-error' : undefined}
                                     value={data.name}
                                     onChange={(e) => setData('name', e.target.value)}
-                                    className={`w-full h-11 px-4 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors ${
+                                    className={`w-full h-11 px-4 border rounded-lg shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 transition-colors ${
                                         errors.name
                                             ? 'border-danger-500 focus:ring-primary-500/25/25'
                                             : 'border-slate-300 dark:border-slate-700'
@@ -147,7 +147,7 @@ function Create({ auth, parentCategories = [] }) {
                                     value={data.description}
                                     onChange={(e) => setData('description', e.target.value)}
                                     rows={4}
-                                    className={`w-full h-11 px-4 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors ${
+                                    className={`w-full h-11 px-4 border rounded-lg shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 transition-colors ${
                                         errors.description
                                             ? 'border-danger-500 focus:ring-primary-500/25/25'
                                             : 'border-slate-300 dark:border-slate-700'
@@ -169,7 +169,7 @@ function Create({ auth, parentCategories = [] }) {
                                     <button
                                         type="button"
                                         onClick={() => setShowIconPicker(!showIconPicker)} aria-haspopup="true" aria-expanded={showIconPicker}
-                                        className="flex h-11 w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-4 text-sm text-slate-900 shadow-sm transition-colors hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:hover:border-slate-600"
+                                        className="flex h-11 w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-4 text-sm text-slate-900 shadow-xs transition-colors hover:border-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:hover:border-slate-600"
                                     >
                                         <span className="flex items-center gap-3">
                                             <SelectedIcon size={20} className="text-slate-600 dark:text-slate-300" />
@@ -225,7 +225,7 @@ function Create({ auth, parentCategories = [] }) {
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="inline-flex min-h-10 items-center gap-2 px-6 py-2.5 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                    className="inline-flex min-h-10 items-center gap-2 px-6 py-2.5 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     <IconDeviceFloppy size={20} />
                                     {processing ? 'Menyimpan...' : 'Simpan Kategori'}

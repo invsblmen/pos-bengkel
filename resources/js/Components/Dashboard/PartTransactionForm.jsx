@@ -18,9 +18,9 @@ import { roundToCashDenomination } from '@/Utils/cashRounding';
 import { extractDateFromISO, toDisplayDateShort, todayLocalDate } from '@/Utils/datetime';
 import { formatCurrency } from '@/Utils/format';
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
 const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300';
-const cardClass = 'rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900';
+const cardClass = 'rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900';
 const formatInputNumber = (value) => value === '' || value === null || value === undefined
     ? ''
     : new Intl.NumberFormat('id-ID').format(Number(value) || 0);
@@ -589,7 +589,7 @@ export default function PartTransactionForm({
                                 rows={2}
                                 value={data.notes || ''}
                                 onChange={(event) => setData('notes', event.target.value)}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
                     </section>
@@ -677,7 +677,7 @@ export default function PartTransactionForm({
                                                                 setItemPrice(supplier.last_buy_price);
                                                             }
                                                         }}
-                                                        className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                        className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                     >
                                                         {chosen ? 'Supplier Terpilih' : 'Pakai Supplier Ini'}
                                                     </button>
@@ -748,7 +748,7 @@ export default function PartTransactionForm({
                                                         type="button"
                                                         aria-label={`Hapus item ${item.part_name}`}
                                                         onClick={() => setData('items', data.items.filter((_, itemIndex) => itemIndex !== index))}
-                                                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-danger-50 hover:text-danger-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-danger-950/30 dark:hover:text-danger-300"
+                                                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-danger-50 hover:text-danger-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-danger-950/30 dark:hover:text-danger-300"
                                                     >
                                                         <IconTrash size={18} aria-hidden="true" />
                                                     </button>

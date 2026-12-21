@@ -76,7 +76,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                                 href={route('verification.send')}
                                 method="post"
                                 as="button"
-                                className="inline-flex min-h-10 items-center rounded-lg px-1 font-medium underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-primary-500/25"
+                                className="inline-flex min-h-10 items-center rounded-lg px-1 font-medium underline underline-offset-4 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25"
                             >
                                 Kirim ulang email verifikasi
                             </Link>

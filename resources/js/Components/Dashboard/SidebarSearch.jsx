@@ -60,7 +60,7 @@ export default function SidebarSearch({ sidebarOpen, menuItems, onItemClick }) {
                     placeholder="Alt+S untuk cari menu..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-9 py-2 text-sm h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-sm placeholder-slate-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25"
+                    className="w-full pl-9 pr-9 py-2 text-sm h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-xs placeholder-slate-500 focus:outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25"
                 />
                 {searchQuery && (
                     <button

@@ -4,7 +4,7 @@ import Pagination from '@/Components/Dashboard/Pagination';
 import { confirmAction } from '@/Utils/confirm';
 import { IconMotorbike, IconPencil, IconPlus, IconPower, IconSearch } from '@tabler/icons-react';
 
-const inputClass = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50';
+const inputClass = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50';
 const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200';
 
 export default function Index({ types, brands = [], filters = {} }) {
@@ -77,13 +77,13 @@ export default function Index({ types, brands = [], filters = {} }) {
                         </p>
                     </div>
                     {can('vehicle-types-create') && (
-                        <button type="button" onClick={openCreate} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                        <button type="button" onClick={openCreate} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                             <IconPlus size={18} aria-hidden="true" /> Tambah Tipe Motor
                         </button>
                     )}
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-col gap-3 lg:flex-row">
                         <div className="relative flex-1">
                             <IconSearch size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
@@ -106,7 +106,7 @@ export default function Index({ types, brands = [], filters = {} }) {
                             <option value="active">Aktif</option>
                             <option value="inactive">Nonaktif</option>
                         </select>
-                        <button type="button" onClick={() => applyFilters()} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                        <button type="button" onClick={() => applyFilters()} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                             Terapkan
                         </button>
                     </div>
@@ -149,12 +149,12 @@ export default function Index({ types, brands = [], filters = {} }) {
                                         <td className="px-3 py-3">
                                             <div className="flex justify-end gap-1.5">
                                                 {can('vehicle-types-update') && (
-                                                    <button type="button" onClick={() => openEdit(type)} aria-label={`Ubah ${type.label}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                                    <button type="button" onClick={() => openEdit(type)} aria-label={`Ubah ${type.label}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                                         <IconPencil size={15} aria-hidden="true" /> Ubah
                                                     </button>
                                                 )}
                                                 {can('vehicle-types-delete') && type.is_active && (
-                                                    <button type="button" onClick={() => deactivate(type)} aria-label={`Nonaktifkan ${type.label}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs font-medium text-danger-700 transition-colors hover:bg-danger-100 focus:outline-none focus:ring-2 focus:ring-danger-500/25 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300 dark:hover:bg-danger-900/40">
+                                                    <button type="button" onClick={() => deactivate(type)} aria-label={`Nonaktifkan ${type.label}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs font-medium text-danger-700 transition-colors hover:bg-danger-100 focus:outline-hidden focus:ring-2 focus:ring-danger-500/25 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300 dark:hover:bg-danger-900/40">
                                                         <IconPower size={15} aria-hidden="true" /> Nonaktifkan
                                                     </button>
                                                 )}
@@ -211,13 +211,13 @@ export default function Index({ types, brands = [], filters = {} }) {
                                 {form.errors.year_to && <p className="mt-1.5 text-sm text-danger-700 dark:text-danger-300">{form.errors.year_to}</p>}
                             </div>
                             <label className="flex min-h-11 items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 sm:col-span-2">
-                                <input type="checkbox" checked={form.data.is_active} onChange={(e) => form.setData('is_active', e.target.checked)} className="h-5 w-5 rounded border-slate-300 text-primary-600 focus:ring-primary-500/30 dark:border-slate-600 dark:bg-slate-800" />
+                                <input type="checkbox" checked={form.data.is_active} onChange={(e) => form.setData('is_active', e.target.checked)} className="h-5 w-5 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500/30 dark:border-slate-600 dark:bg-slate-800" />
                                 Aktif, muncul di pencarian pemilih tipe
                             </label>
                         </div>
                         <div className="mt-5 flex justify-end gap-2">
-                            <button type="button" onClick={() => setShowForm(false)} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</button>
-                            <button type="submit" disabled={form.processing} className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                            <button type="button" onClick={() => setShowForm(false)} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Batal</button>
+                            <button type="submit" disabled={form.processing} className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                                 {form.processing ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Tambah Tipe'}
                             </button>
                         </div>

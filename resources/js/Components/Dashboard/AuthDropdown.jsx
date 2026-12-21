@@ -63,7 +63,7 @@ export default function AuthDropdown({ auth, isMobile }) {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className='absolute rounded-lg w-48 border mt-2 py-2 right-0 z-[100] bg-white dark:bg-slate-950 dark:border-slate-900'>
+                        <Menu.Items className='absolute rounded-lg w-48 border mt-2 py-2 right-0 z-100 bg-white dark:bg-slate-950 dark:border-slate-900'>
                             <div className='flex flex-col gap-1.5 divide-y divide-slate-100 dark:divide-slate-900'>
                                 {/* <Menu.Item>
                                     <Link href="/apps/profile" className='px-3 py-1.5 text-sm flex items-center gap-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'>

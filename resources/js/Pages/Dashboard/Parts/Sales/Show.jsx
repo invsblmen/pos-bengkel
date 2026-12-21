@@ -424,7 +424,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
             <div className="min-h-screen -m-6 p-6">
                 <div className="space-y-6 print:hidden">
                     {/* Header halaman */}
-                    <div className="rounded-xl shadow-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
+                    <div className="rounded-xl shadow-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                         <div className="px-6 py-6">
                             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                                 <div className="flex items-center gap-4">
@@ -449,7 +449,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                                     </span>
                                     <Link
                                         href={route('part-sales.print', sale.id)}
-                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                     >
                                         <IconPrinter size={18} /> Cetak
                                     </Link>
@@ -473,7 +473,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                                         <button
                                             onClick={notifyWhatsApp}
                                             disabled={notifyingWhatsApp}
-                                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                         >
                                             {notifyingWhatsApp ? 'Mengirim...' : 'Beritahu Konsumen (WhatsApp)'}
                                         </button>
@@ -486,10 +486,10 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                     <div className="grid gap-6 lg:grid-cols-3">
                         <div className="lg:col-span-2 space-y-6">
                             {/* Detail item */}
-                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 overflow-hidden">
                                 <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-xs border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-xs">
                                             <IconReceipt size={20} />
                                         </div>
                                         <div>
@@ -567,7 +567,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                             </div>
 
                             {sale.notes && (
-                                <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                                <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 overflow-hidden">
                                     <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                                         <h3 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-50">
                                             <IconReceipt size={18} className="text-slate-500 dark:text-slate-400" />
@@ -583,10 +583,10 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
 
                         <div className="space-y-6">
                             {/* Informasi */}
-                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 overflow-hidden">
                                 <div className="px-6 py-4 border-b bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-sm border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-sm">
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-xs border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 shadow-xs">
                                             <IconUser size={20} />
                                         </div>
                                         <h3 className="font-semibold text-slate-900 dark:text-slate-50">Informasi</h3>
@@ -641,7 +641,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                             </div>
 
                             {/* Ringkasan */}
-                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                 <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                                     <div className="flex items-center gap-3">
                                         <div className="flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
@@ -747,7 +747,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                     {(paymentRecords.length > 0 || (sale.returns || []).length > 0 || (can.managerial && (sale.price_audit || []).length > 0)) && (
                         <div className="grid gap-6 lg:grid-cols-3">
                             {paymentRecords.length > 0 && (
-                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                     <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Riwayat Pembayaran</h2>
                                     <div className="mt-4 space-y-3">
                                         {paymentRecords.map((record) => (
@@ -763,7 +763,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                                 </section>
                             )}
                             {(sale.returns || []).length > 0 && (
-                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                     <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Riwayat Retur</h2>
                                     <div className="mt-4 space-y-3">
                                         {sale.returns.map((item) => (
@@ -777,7 +777,7 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                                 </section>
                             )}
                             {can.managerial && (sale.price_audit || []).length > 0 && (
-                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                     <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Audit Harga Manajerial</h2>
                                     <div className="mt-4 space-y-3 text-sm">
                                         {sale.price_audit.map((item, index) => (
@@ -972,11 +972,11 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                             </div>
                             <div>
                                 <label htmlFor="warranty-claim-quantity" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah Unit Diklaim</label>
-                                <input id="warranty-claim-quantity" type="number" min="1" max={warrantyModal.warranty_remaining_quantity || 1} step="1" value={warrantyForm.quantity} onChange={(event) => setWarrantyForm((form) => ({ ...form, quantity: event.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                                <input id="warranty-claim-quantity" type="number" min="1" max={warrantyModal.warranty_remaining_quantity || 1} step="1" value={warrantyForm.quantity} onChange={(event) => setWarrantyForm((form) => ({ ...form, quantity: event.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                             </div>
                             <div>
                                 <label htmlFor="warranty-claim-notes" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Catatan Klaim</label>
-                                <textarea id="warranty-claim-notes" rows="3" maxLength="1000" value={warrantyForm.notes} onChange={(event) => setWarrantyForm((form) => ({ ...form, notes: event.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                                <textarea id="warranty-claim-notes" rows="3" maxLength="1000" value={warrantyForm.notes} onChange={(event) => setWarrantyForm((form) => ({ ...form, notes: event.target.value }))} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                             </div>
                             <div className="flex justify-end gap-3">
                                 <button type="button" onClick={() => setWarrantyModal(null)} disabled={claimingDetailId !== null} className="min-h-10 rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button>
@@ -994,11 +994,11 @@ export default function Show({ sale, businessProfile, cashDenominations = [], ca
                             </div>
                             <div>
                                 <label htmlFor="sale-return-quantity" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah Retur</label>
-                                <input id="sale-return-quantity" type="number" min="1" max={Math.max(1, Number(returnModal.detail.quantity || 0) - Number(returnModal.detail.returned_quantity || 0))} step="1" value={returnForm.quantity} onChange={(event) => setReturnForm((form) => ({ ...form, quantity: event.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                                <input id="sale-return-quantity" type="number" min="1" max={Math.max(1, Number(returnModal.detail.quantity || 0) - Number(returnModal.detail.returned_quantity || 0))} step="1" value={returnForm.quantity} onChange={(event) => setReturnForm((form) => ({ ...form, quantity: event.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                             </div>
                             <div>
                                 <label htmlFor="sale-return-reason" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Alasan Retur</label>
-                                <textarea id="sale-return-reason" rows="3" maxLength="1000" value={returnForm.reason} onChange={(event) => setReturnForm((form) => ({ ...form, reason: event.target.value }))} placeholder="Contoh: salah tipe, barang belum dipakai" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                                <textarea id="sale-return-reason" rows="3" maxLength="1000" value={returnForm.reason} onChange={(event) => setReturnForm((form) => ({ ...form, reason: event.target.value }))} placeholder="Contoh: salah tipe, barang belum dipakai" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                             </div>
                             <div className="flex justify-end gap-3">
                                 <button type="button" onClick={() => setReturnModal(null)} disabled={returning} className="min-h-10 rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">Batal</button>

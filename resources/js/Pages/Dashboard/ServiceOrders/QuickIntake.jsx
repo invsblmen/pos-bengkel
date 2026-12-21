@@ -168,7 +168,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
 
             <div className="max-w-4xl space-y-5">
                 <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                         <IconBolt size={20} aria-hidden="true" />
                     </div>
                     <div>
@@ -185,7 +185,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                     onSelect={handleSelectCandidate}
                 />
 
-                <form onSubmit={(e) => handleSubmit(e, "view_detail")} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <form onSubmit={(e) => handleSubmit(e, "view_detail")} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     {appointment && (
                         <p className="flex items-start gap-2 rounded-lg border border-primary-200 bg-primary-50 px-3.5 py-2.5 text-sm text-primary-900 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-100">
                             <IconInfoCircle size={17} className="mt-px shrink-0" aria-hidden="true" />
@@ -219,7 +219,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                             Motor ini masih punya order aktif {activeOrder.number}
                             ({activeOrder.status === "pending" ? "Menunggu" : activeOrder.status === "ready_to_pickup" ? "Siap Diambil" : "Dikerjakan"}),
                             order baru tidak bisa dibuat.{" "}
-                            <Link href={route("service-orders.show", activeOrder.id)} className="font-semibold underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-warning-500/40">
+                            <Link href={route("service-orders.show", activeOrder.id)} className="font-semibold underline underline-offset-2 focus:outline-hidden focus:ring-2 focus:ring-warning-500/40">
                                 Buka order aktif
                             </Link>
                         </p>
@@ -233,7 +233,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 id="quick-customer-name"
                                 value={data.customer_name}
                                 onChange={(e) => { setData("customer_name", e.target.value); markEdited("name"); }}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Nama lengkap"
                                 autoComplete="name"
                                 aria-invalid={Boolean(errors.customer_name)}
@@ -249,7 +249,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 id="quick-customer-phone"
                                 value={data.customer_phone}
                                 onChange={(e) => { setData("customer_phone", e.target.value); markEdited("phone"); }}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="08xxxxxxxxxx"
                                 type="tel"
                                 autoComplete="tel"
@@ -269,7 +269,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 value={data.plate_number}
                                 onChange={(e) => { setData("plate_number", normalizePlateInput(e.target.value)); setActiveOrder(null); }}
                                 onBlur={(e) => setData("plate_number", formatPlate(e.target.value))}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="B 1234 XYZ"
                                 autoComplete="off"
                                 aria-invalid={Boolean(errors.plate_number)}
@@ -287,7 +287,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 id="quick-odometer"
                                 value={data.odometer_km}
                                 onChange={(e) => setData("odometer_km", e.target.value)}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Contoh: 12500"
                                 inputMode="numeric"
                                 aria-invalid={Boolean(errors.odometer_km)}
@@ -309,7 +309,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 id="quick-vehicle-brand"
                                 value={data.vehicle_brand}
                                 onChange={(e) => { setData("vehicle_brand", e.target.value); markEdited("brand"); }}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Honda / Yamaha / ..."
                             />
                         </div>
@@ -321,7 +321,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 id="quick-vehicle-model"
                                 value={data.vehicle_model}
                                 onChange={(e) => { setData("vehicle_model", e.target.value); markEdited("model"); }}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Beat / Vario / ..."
                             />
                         </div>
@@ -337,7 +337,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 id="quick-deliverer-name"
                                 value={data.deliverer_name}
                                 onChange={(e) => setData("deliverer_name", e.target.value)}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Nama pengantar"
                                 autoComplete="off"
                                 aria-invalid={Boolean(errors.deliverer_name)}
@@ -351,7 +351,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 id="quick-deliverer-phone"
                                 value={data.deliverer_phone}
                                 onChange={(e) => setData("deliverer_phone", e.target.value)}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="08xxxxxxxxxx"
                                 autoComplete="off"
                                 inputMode="tel"
@@ -367,7 +367,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 id="quick-mechanic"
                                 value={data.mechanic_id}
                                 onChange={(e) => setData("mechanic_id", e.target.value)}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 <option value="">Belum ditentukan</option>
                                 {mechanics.map((mechanic) => (
@@ -386,7 +386,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 rows={4}
                                 value={data.complaint}
                                 onChange={(e) => setData("complaint", e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 placeholder="Contoh: mesin bergetar saat idle, rem berbunyi, dll"
                             />
                             {errors.complaint && <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.complaint}</p>}
@@ -399,7 +399,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                             type="button"
                             onClick={(e) => handleSubmit(e, "create_again")}
                             disabled={processing || Boolean(activeOrder)}
-                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconDeviceFloppy size={16} />
                             {processing ? "Menyimpan..." : "Simpan & Buat Lagi"}
@@ -408,7 +408,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                         <button
                             type="submit"
                             disabled={processing || Boolean(activeOrder)}
-                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconDeviceFloppy size={16} />
                             {processing ? "Menyimpan..." : appointment ? "Terima, Buat Order Servis" : "Simpan & Lihat Detail"}

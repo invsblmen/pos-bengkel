@@ -386,7 +386,7 @@ function CandidateCard({ candidate, onSelect, cardRef, onArrowKey, disabled = fa
                 aria-disabled={disabled}
                 onClick={() => onSelect(candidate)}
                 onKeyDown={onArrowKey}
-                className={`block min-h-11 w-full rounded-lg border px-3.5 py-3 text-left shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${candidate.enriching
+                className={`block min-h-11 w-full rounded-lg border px-3.5 py-3 text-left shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${candidate.enriching
                     ? "cursor-wait border-slate-200 bg-slate-50 opacity-80 dark:border-slate-800 dark:bg-slate-800/60"
                     : disabled
                         ? "cursor-not-allowed border-warning-200 bg-warning-50 opacity-80 dark:border-warning-800 dark:bg-warning-950/30"
@@ -721,7 +721,7 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
     return (
         <section
             aria-label="Cari pelanggan atau kendaraan"
-            className={compact ? "" : "rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"}
+            className={compact ? "" : "rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"}
         >
             <label htmlFor="quick-intake-search" className="block text-sm font-semibold text-slate-900 dark:text-slate-50">
                 {compact ? "Cari pelanggan atau kendaraan" : "Cari dulu sebelum isi manual"}
@@ -763,7 +763,7 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                             else clearSearch();
                         }
                     }}
-                    className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-11 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-11 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                     placeholder={compact ? "Plat, telepon, atau nama" : "Contoh: AG 1234 XY, 081234567890, atau nama pelanggan"}
                 />
                 {searching ? (
@@ -777,7 +777,7 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
                         type="button"
                         onClick={clearSearch}
                         aria-label="Bersihkan pencarian"
-                        className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                     >
                         <IconX size={18} aria-hidden="true" />
                     </button>

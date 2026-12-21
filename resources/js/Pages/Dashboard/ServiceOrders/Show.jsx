@@ -382,7 +382,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
             <Head title={`Order Service ${currentOrder.order_number}`} />
 
             <div className="space-y-5">
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div>
                             <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Order Service {currentOrder.order_number}</h1>
@@ -415,17 +415,17 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                 {sendingWhatsApp ? 'Mengirim...' : 'Kirim WhatsApp'}
                             </button>
                             )}
-                            <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'invoice' })} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                            <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'invoice' })} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                 <IconPrinter size={16} /> Cetak Invoice
                             </Link>
-                            <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'work_order' })} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                            <Link href={route('service-orders.print', { id: currentOrder.id, mode: 'work_order' })} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                 <IconClipboardList size={16} /> Cetak Work Order
                             </Link>
-                            <Link href={route('service-orders.index')} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                            <Link href={route('service-orders.index')} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                 <IconArrowLeft size={16} /> Kembali
                             </Link>
                             {canUpdate && (
-                                <Link href={route('service-orders.edit', currentOrder.id)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                                <Link href={route('service-orders.edit', currentOrder.id)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                                     <IconPencil size={16} /> Edit
                                 </Link>
                             )}
@@ -434,33 +434,33 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-4">
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                             <IconCurrencyDollar size={14} /> Biaya Jasa
                         </p>
                         <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(serviceCost)}</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                             <IconCar size={14} /> Biaya Suku Cadang
                         </p>
                         <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(partCost)}</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                             <IconTool size={14} /> Item Pekerjaan
                         </p>
                         <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{totalItems}</p>
                         <p className="text-xs text-success-700 dark:text-success-300">{warrantyActiveCount} item garansi aktif</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Akhir</p>
                             <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(grandTotal)}</p>
                     </div>
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-3">
-                    <section aria-labelledby="order-timeline-title" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
+                    <section aria-labelledby="order-timeline-title" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
                         <h2 id="order-timeline-title" className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">Perjalanan Order</h2>
                         <ol className="mt-4 grid gap-4 sm:grid-cols-4">
                             {[
@@ -489,17 +489,17 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         {canUpdate && (currentOrder.status === 'pending' || currentOrder.status === 'in_progress' || currentOrder.status === 'ready_to_pickup') && (
                             <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
                                 {currentOrder.status === 'in_progress' && (
-                                    <button type="button" onClick={() => handleStatusChange(currentOrder, 'completed')} disabled={isBusy} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                    <button type="button" onClick={() => handleStatusChange(currentOrder, 'completed')} disabled={isBusy} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                         Selesaikan Langsung
                                     </button>
                                 )}
                                 {currentOrder.status === 'ready_to_pickup' && (
-                                    <button type="button" onClick={() => handleStatusChange(currentOrder, 'in_progress')} disabled={isBusy} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                    <button type="button" onClick={() => handleStatusChange(currentOrder, 'in_progress')} disabled={isBusy} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                         Kembalikan ke Dikerjakan
                                     </button>
                                 )}
                                 {currentOrder.status === 'pending' && (
-                                    <button type="button" onClick={handleCancel} disabled={isBusy} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-danger-200 bg-white px-3 py-2 text-sm font-medium text-danger-700 shadow-sm transition-colors hover:bg-danger-50 focus:outline-none focus:ring-2 focus:ring-danger-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-danger-800 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/40">
+                                    <button type="button" onClick={handleCancel} disabled={isBusy} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-danger-200 bg-white px-3 py-2 text-sm font-medium text-danger-700 shadow-xs transition-colors hover:bg-danger-50 focus:outline-hidden focus:ring-2 focus:ring-danger-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-danger-800 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/40">
                                         Batalkan Order
                                     </button>
                                 )}
@@ -507,7 +507,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         )}
                     </section>
 
-                    <section aria-labelledby="order-pkb-title" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <section aria-labelledby="order-pkb-title" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <h2 id="order-pkb-title" className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">PKB SDMS</h2>
                         <div className="mt-3"><PkbStatusBadge order={currentOrder} /></div>
                         <dl className="mt-3 space-y-2 text-sm">
@@ -526,7 +526,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                     type="button"
                                     onClick={openPkbModal}
                                     disabled={!pkbRouteAvailable}
-                                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Ubah Status PKB
                                 </button>
@@ -539,7 +539,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
-                    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50">
                             <IconUser size={14} /> Pelanggan
                         </p>
@@ -550,7 +550,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                             <div className="mt-3">
                                 <Link
                                     href={route('customers.show', currentOrder.customer.id)}
-                                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Lihat Detail
                                 </Link>
@@ -558,7 +558,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         )}
                     </div>
 
-                    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50">
                             <IconCar size={14} /> Kendaraan
                         </p>
@@ -569,7 +569,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                             <div className="mt-3">
                                 <Link
                                     href={route('vehicles.show', currentOrder.vehicle.id)}
-                                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Lihat Detail
                                 </Link>
@@ -577,7 +577,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         )}
                     </div>
 
-                    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50">
                             <IconTool size={14} /> Mekanik
                         </p>
@@ -587,7 +587,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                             <div className="mt-3">
                                 <Link
                                     href={mechanicHref}
-                                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Lihat Detail
                                 </Link>
@@ -596,7 +596,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <h2 className="mb-4 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">Detail Layanan dan Suku Cadang</h2>
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-slate-100 dark:divide-slate-800">
@@ -665,7 +665,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                                             type="button"
                                                             onClick={() => handleClaimWarranty(detail)}
                                                             disabled={pendingActions.has(`${detail.id}:claim`)}
-                                                            className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         >
                                                             {pendingActions.has(`${detail.id}:claim`) ? 'Memproses...' : 'Klaim Garansi'}
                                                         </button>
@@ -734,14 +734,14 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                 </div>
 
                 {currentOrder.notes && (
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="mb-3 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">Catatan</h2>
                         <p className="whitespace-pre-line text-sm text-slate-700 dark:text-slate-300">{currentOrder.notes}</p>
                     </div>
                 )}
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                             <IconClock size={14} /> Estimasi Mulai
                         </p>
@@ -751,7 +751,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         <p className="mt-3 text-xs text-slate-500">Dibuat</p>
                         <p className="text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatDate(currentOrder.created_at)}</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <p className="text-sm text-slate-500 dark:text-slate-400">Aktual Mulai</p>
                         <p className="text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatDate(currentOrder.actual_start_at)}</p>
                         <p className="mt-3 text-xs text-slate-500">Aktual Selesai</p>
@@ -814,7 +814,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                             id="pkb-status"
                             value={pkbStatus}
                             onChange={(e) => setPkbStatus(e.target.value)}
-                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         >
                             {Object.entries(PKB_STATUS_META).map(([value, meta]) => (
                                 <option key={value} value={value}>{meta.label}</option>
@@ -832,7 +832,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                 placeholder="Salin nomor PKB dari SDMS"
                                 aria-invalid={Boolean(pkbError)}
                                 aria-describedby={pkbError ? 'pkb-error' : undefined}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
                     )}
@@ -843,14 +843,14 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         <button
                             type="button"
                             onClick={() => setShowPkbModal(false)}
-                            className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={savingPkb || !pkbRouteAvailable}
-                            className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                            className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             {savingPkb ? 'Menyimpan...' : 'Simpan Status PKB'}
                         </button>

@@ -111,7 +111,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
             >
                 <button
                     onClick={handleExport}
-                    className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconDownload size={18} aria-hidden="true" />
                     Ekspor CSV
@@ -133,7 +133,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                     type="date" lang="id-ID"
                                     value={formFilters.start_date}
                                     onChange={(e) => handleFilterChange('start_date', e.target.value)}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
@@ -145,7 +145,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                     type="date" lang="id-ID"
                                     value={formFilters.end_date}
                                     onChange={(e) => handleFilterChange('end_date', e.target.value)}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
@@ -158,7 +158,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                     value={formFilters.invoice}
                                     onChange={(e) => handleFilterChange('invoice', e.target.value)}
                                     placeholder="Cari nomor penjualan atau order"
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                         </div>
@@ -167,7 +167,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                 <button
                                     type="button"
                                     onClick={clearFilters}
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-300 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-300 dark:hover:bg-slate-800"
                                 >
                                     <IconX size={16} aria-hidden="true" /> Atur Ulang Saringan
                                 </button>
@@ -360,7 +360,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                     disabled={!link.url}
                                     className={`inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                                         link.active
-                                            ? 'bg-gradient-to-r from-primary-600 to-accent-600 text-white shadow-sm'
+                                            ? 'bg-linear-to-r from-primary-600 to-accent-600 text-white shadow-xs'
                                             : link.url
                                             ? 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
                                             : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
@@ -372,7 +372,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                     )}
                 {/* Info Box */}
                 <details className="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                    <summary className="flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-100">
+                    <summary className="flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-100">
                         <IconChartBar size={18} aria-hidden="true" className="text-slate-600 dark:text-slate-300" />
                         Cara modal FIFO dihitung
                     </summary>

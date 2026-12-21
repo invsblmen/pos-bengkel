@@ -60,7 +60,7 @@ export default function Button({
     // selama 150ms, target klik tidak berubah. Tombol kecil
     // berulang (edit/hapus/modal) dan kontrol kasir tetap diam
     // karena tidak memasang prop ini.
-    const baseStyles = `inline-flex items-center justify-center gap-2 font-medium shadow-sm transition-[color,background-color,border-color,transform] duration-150 ease-out disabled:pointer-events-none disabled:opacity-50 ${
+    const baseStyles = `inline-flex items-center justify-center gap-2 font-medium shadow-xs transition-[color,background-color,border-color,transform] duration-150 ease-out disabled:pointer-events-none disabled:opacity-50 ${
         pressFeedback ? "motion-safe:active:scale-[0.98]" : ""
     }`;
     const sizeStyles = "min-h-10 px-4 py-2.5 text-sm rounded-lg";

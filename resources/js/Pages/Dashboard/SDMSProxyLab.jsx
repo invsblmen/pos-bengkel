@@ -152,7 +152,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
         }
     };
 
-    const inputClass = 'block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
+    const inputClass = 'block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-hidden transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
     const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300';
 
     return (
@@ -164,7 +164,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                     description="Halaman diagnostik lokal. Request diteruskan lewat proxy aplikasi ke SDMS asli dengan sesi yang sedang aktif, dan respons mentahnya ditampilkan apa adanya. Hanya endpoint yang sudah masuk allowlist /api/docs-proxy yang bisa dipanggil, di luar itu hasilnya 404. Hati-hati: endpoint tulis (POST/PUT/DELETE) benar-benar dijalankan di SDMS."
                 />
 
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
                     <label className={labelClass}>Preset</label>
                     <div className="flex flex-wrap gap-2">
                         {presets.map((preset) => (
@@ -225,7 +225,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                 </div>
 
                 {result && (
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
                         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Respons</h2>
                         {result.error ? (
                             <p className="mt-3 text-sm text-red-600">{result.error}</p>
@@ -237,7 +237,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
                                     </span>
                                     <span className="break-all font-mono text-xs text-slate-500">{result.target}</span>
                                 </div>
-                                <pre className="mt-4 max-h-[480px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">{prettyBody(result.body)}</pre>
+                                <pre className="mt-4 max-h-[480px] overflow-auto whitespace-pre-wrap wrap-break-word rounded-xl bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">{prettyBody(result.body)}</pre>
                                 {result.headers && (
                                     <details className="mt-3">
                                         <summary className="cursor-pointer text-xs font-semibold text-slate-500">Header respons</summary>

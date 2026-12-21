@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 
 function SummaryCard({ title, value, className = "" }) {
     return (
-        <div className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 ${className}`}>
+        <div className={`rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 ${className}`}>
             <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{title}</p>
             <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-50">{value}</p>
         </div>
@@ -101,7 +101,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
 
             <div className="mb-6">
                 <div className="flex items-center gap-3 mb-2">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                         <IconFileImport size={20} />
                     </div>
                     <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Manajemen Impor Data Bengkel</h1>
@@ -112,7 +112,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
                     <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Unggah File Impor</h2>
                     <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                         Gunakan urutan impor: pelanggan, kendaraan, mekanik, supplier, kategori, lalu data transaksi/master lainnya.
@@ -130,7 +130,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                                 id="import-type"
                                 value={data.type}
                                 onChange={(e) => setData("type", e.target.value)}
-                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 {datasets.map((item) => (
                                     <option key={item.type} value={item.type}>
@@ -148,7 +148,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                                 type="file"
                                 accept=".xlsx,.xls,.csv"
                                 onChange={(e) => setData("file", e.target.files?.[0] || null)}
-                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                             {errors.file && <p className="mt-1 text-xs text-danger-600 dark:text-danger-300">{errors.file}</p>}
                         </div>
@@ -158,7 +158,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                                 type="checkbox"
                                 checked={data.dry_run}
                                 onChange={(e) => setData("dry_run", e.target.checked)}
-                                className="mt-1 h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 dark:border-slate-600 dark:bg-slate-950"
+                                className="mt-1 h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500 dark:border-slate-600 dark:bg-slate-950"
                             />
                             <span>
                                 <span className="block text-sm font-medium text-slate-900 dark:text-slate-50">Pratinjau saja (dry run)</span>
@@ -180,7 +180,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconUpload size={16} />
                             {processing ? "Memproses..." : data.dry_run ? "Pratinjau Impor" : "Mulai Impor"}
@@ -188,7 +188,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                     </form>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Contoh Templat</h3>
                     <p className="mb-3 mt-1 text-sm text-slate-500 dark:text-slate-400">
                         Unduh templat per jenis data sebelum mengekspor dari sistem lama.
@@ -204,7 +204,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                                 href={route("imports.template", item.type)}
                                 aria-label={`Unduh templat ${item.label}`}
                                 title={`Unduh templat ${item.label}`}
-                                className="flex min-h-10 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
+                                className="flex min-h-10 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-xs transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
                             >
                                 <span className="text-sm text-slate-700 dark:text-slate-200">{item.label}</span>
                                 <IconDownload size={16} className="text-slate-500 dark:text-slate-400" />
@@ -221,7 +221,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
             )}
 
             {selectedDataset && (requiredHeaders.length > 0 || recommendedHeaders.length > 0) && (
-                <div className="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">Kolom Penting Jenis Data Terpilih</h3>
 
                     {requiredHeaders.length > 0 && (
@@ -265,7 +265,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
             )}
 
             {lastResult && (
-                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
                         {lastResult.dry_run ? "Hasil Pratinjau" : "Hasil Impor"}: {lastResult.dataset}
                     </h2>
@@ -350,7 +350,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                                             });
                                             setExpandedSheets(next);
                                         }}
-                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Buka Semua
                                     </button>
@@ -363,7 +363,7 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                                             });
                                             setExpandedSheets(next);
                                         }}
-                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Tutup Semua
                                     </button>

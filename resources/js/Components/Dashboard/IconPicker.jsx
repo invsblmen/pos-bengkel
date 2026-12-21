@@ -71,7 +71,7 @@ export default function IconPicker({ label, value, onChange, errors }) {
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className={`w-full flex items-center justify-between px-4 py-2 border rounded-lg bg-white dark:bg-slate-700 text-left focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+                    className={`w-full flex items-center justify-between px-4 py-2 border rounded-lg bg-white dark:bg-slate-700 text-left focus:outline-hidden focus:ring-2 focus:ring-primary-500 ${
                         errors ? 'border-danger-500' : 'border-slate-300 dark:border-slate-600'
                     }`}
                 >

@@ -22,12 +22,12 @@ export default function Input({ label, type, className, errors, id, ...props }) 
                 aria-invalid={errors ? true : undefined}
                 aria-describedby={describedBy}
                 className={`
-                    w-full h-11 px-3.5 text-sm rounded-lg shadow-sm
+                    w-full h-11 px-3.5 text-sm rounded-lg shadow-xs
                     border border-slate-300 dark:border-slate-700
                     bg-white dark:bg-slate-950
                     text-slate-900 dark:text-slate-50
                     placeholder-slate-500 dark:placeholder-slate-400
-                    focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500
+                    focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500
                     transition-colors duration-150
                     ${
                         errors

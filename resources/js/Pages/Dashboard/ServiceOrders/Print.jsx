@@ -197,7 +197,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                     onClick={() => setPrintMode("invoice")}
                                     className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                                         activePrintMode === "invoice"
-                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow"
+                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
                                             : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                                     }`}
                                 >
@@ -209,7 +209,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                     onClick={() => setPrintMode("work_order")}
                                     className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                                         activePrintMode === "work_order"
-                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow"
+                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
                                             : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                                     }`}
                                 >
@@ -221,7 +221,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                     onClick={() => setPrintMode("thermal80")}
                                     className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                                         activePrintMode === "thermal80"
-                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow"
+                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
                                             : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                                     }`}
                                 >
@@ -233,7 +233,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                     onClick={() => setPrintMode("thermal58")}
                                     className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                                         activePrintMode === "thermal58"
-                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow"
+                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
                                             : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                                     }`}
                                 >
@@ -286,7 +286,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                         <div
                             className="service-order-print-sheet work-order-sheet mx-auto max-w-5xl bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:shadow-none print:border-0 print:rounded-none print:max-w-none"
                         >
-                            <div className="bg-gradient-to-r from-success-600 to-teal-700 px-6 py-6 text-white print:bg-white print:text-black print:border-b print:border-black print:px-0 print:py-2">
+                            <div className="bg-linear-to-r from-success-600 to-teal-700 px-6 py-6 text-white print:bg-white print:text-black print:border-b print:border-black print:px-0 print:py-2">
                                 <div className="flex flex-wrap items-start justify-between gap-4 print:flex-nowrap print:gap-2">
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2 mb-2 print:mb-1">
@@ -452,7 +452,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                     {activePrintMode === "invoice" && (
                         <div className="service-order-print-sheet service-order-invoice bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:w-full print:max-w-none print:shadow-none print:border-0 print:rounded-none">
                             {/* Header */}
-                            <div className="bg-gradient-to-r from-primary-500 to-primary-700 px-6 py-6 text-white print:bg-white print:text-black print:border-b print:border-black print:px-3 print:py-2">
+                            <div className="bg-linear-to-r from-primary-500 to-primary-700 px-6 py-6 text-white print:bg-white print:text-black print:border-b print:border-black print:px-3 print:py-2">
                                 <div className="flex flex-wrap items-start justify-between gap-4 print:flex-nowrap print:gap-2">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2 print:mb-1">
@@ -781,7 +781,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
 
                     .service-order-work-order .shadow-xl,
                     .service-order-work-order .shadow-lg,
-                    .service-order-work-order .shadow-sm {
+                    .service-order-work-order .shadow-xs {
                         box-shadow: none !important;
                     }
 
@@ -807,7 +807,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                         padding-top: 4mm !important;
                     }
 
-                    .service-order-work-order .bg-gradient-to-r {
+                    .service-order-work-order .bg-linear-to-r {
                         background: #fff !important;
                     }
 
@@ -880,7 +880,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                         padding: 3.5mm 0 !important;
                     }
 
-                    .work-order-sheet .bg-gradient-to-r {
+                    .work-order-sheet .bg-linear-to-r {
                         background: #fff !important;
                         color: #111827 !important;
                     }

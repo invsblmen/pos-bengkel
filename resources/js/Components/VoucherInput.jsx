@@ -158,7 +158,7 @@ export default function VoucherInput({
                     aria-autocomplete="list"
                     aria-invalid={Boolean(errors || showPreviewError) || undefined}
                     aria-describedby={errors || showPreviewError ? 'voucher-code-error' : undefined}
-                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold uppercase text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold uppercase text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                 />
                 {isFocused && suggestions.length > 0 && (
                     <div role="listbox" aria-label="Saran voucher" className="absolute inset-x-0 z-20 mt-1 max-h-64 overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900">

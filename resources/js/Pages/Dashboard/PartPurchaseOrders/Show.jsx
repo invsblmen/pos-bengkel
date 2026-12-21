@@ -60,7 +60,7 @@ export default function Show({ order }) {
                     <div className="lg:col-span-2 space-y-6">
                         {/* Kartu info */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-4">
                                 <div className="flex items-center gap-3 mb-2">
                                     <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                         <IconTruck size={20} className="text-slate-600 dark:text-slate-300" />
@@ -72,7 +72,7 @@ export default function Show({ order }) {
                                 </div>
                             </div>
 
-                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-4">
                                 <div className="flex items-center gap-3 mb-2">
                                     <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                         <IconCalendar size={20} className="text-slate-600 dark:text-slate-300" />
@@ -84,7 +84,7 @@ export default function Show({ order }) {
                                 </div>
                             </div>
 
-                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-4">
                                 <div className="flex items-center gap-3 mb-2">
                                     <div className="w-10 h-10 rounded-lg bg-success-50 dark:bg-success-950/40 flex items-center justify-center">
                                         <IconClipboardCheck size={20} className="text-success-700 dark:text-success-300" />
@@ -98,7 +98,7 @@ export default function Show({ order }) {
                         </div>
 
                         {/* Item Table */}
-                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
                             <div className="p-6 border-b border-slate-200 dark:border-slate-800">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Order Item</h2>
                             </div>
@@ -133,7 +133,7 @@ export default function Show({ order }) {
                         </div>
 
                         {/* Ringkasan harga */}
-                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">Ringkasan Harga</h2>
                             <div className="space-y-3">
                                 <div className="flex justify-between text-sm">
@@ -151,7 +151,7 @@ export default function Show({ order }) {
 
                         {/* Catatan */}
                         {order.notes && (
-                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-3">Catatan</h2>
                                 <p className="text-sm text-slate-600 whitespace-pre-wrap">{order.notes}</p>
                             </div>
@@ -162,7 +162,7 @@ export default function Show({ order }) {
                     <div className="space-y-6">
                         {/* Form status */}
                         {order.status !== 'cancelled' && (
-                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">Perbarui Status</h2>
                                 <form onSubmit={handleStatusUpdate} className="space-y-4">
                                     <div>
@@ -170,7 +170,7 @@ export default function Show({ order }) {
                                         <select id="field-show-1"
                                             value={data.status}
                                             onChange={(e) => setData('status', e.target.value)}
-                                            className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         >
                                             <option value="pending">Menunggu</option>
                                             <option value="approved">Disetujui</option>
@@ -186,7 +186,7 @@ export default function Show({ order }) {
                                                 type="date"
                                                 value={data.actual_delivery_date}
                                                 onChange={(e) => setData('actual_delivery_date', e.target.value)}
-                                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             />
                                         </div>
                                     )}
@@ -203,11 +203,11 @@ export default function Show({ order }) {
                         )}
 
                         {/* Linimasa */}
-                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6">
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">Linimasa</h2>
                             <div className="space-y-4">
                                 <div className="flex gap-3">
-                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center flex-shrink-0">
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center shrink-0">
                                         <IconCalendar size={16} className="text-slate-600" />
                                     </div>
                                     <div>
@@ -218,7 +218,7 @@ export default function Show({ order }) {
 
                                 {order.expected_delivery_date && (
                                     <div className="flex gap-3">
-                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-950/40 items-center justify-center flex-shrink-0">
+                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-950/40 items-center justify-center shrink-0">
                                             <IconTruck size={16} className="text-slate-600 dark:text-slate-300" />
                                         </div>
                                         <div>
@@ -230,7 +230,7 @@ export default function Show({ order }) {
 
                                 {order.actual_delivery_date && (
                                     <div className="flex gap-3">
-                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-100 dark:bg-success-950/40 items-center justify-center flex-shrink-0">
+                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-100 dark:bg-success-950/40 items-center justify-center shrink-0">
                                             <IconClipboardCheck size={16} className="text-success-700 dark:text-success-300" />
                                         </div>
                                         <div>

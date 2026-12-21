@@ -8,7 +8,7 @@ import { formatCurrency, formatNumber } from '@/Utils/format';
 import { confirmAction } from '@/Utils/confirm';
 import { router } from '@inertiajs/react';
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
 const labelClass = 'mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300';
 
 function newKey() {
@@ -85,7 +85,7 @@ export default function Create({ type, suppliers = [], reasons = {}, canHistory 
                         ? 'Catat stok masuk tanpa faktur, misalnya titipan atau koreksi hitung. Pembelian berfaktur tetap dicatat lewat Pembelian Sparepart.'
                         : 'Catat stok keluar manual, misalnya dipakai motor operasional. Penjualan dan pemakaian servis tercatat dari transaksinya sendiri.'}
                 />
-                <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="space-y-4">
                         <PartSearchPicker label="Sparepart" autoFocus selectedPart={selectedPart} errors={errors.part_id}
                             onSelect={(part) => { setSelectedPart(part); setData('part_id', part?.id || ''); }} />
@@ -171,12 +171,12 @@ export default function Create({ type, suppliers = [], reasons = {}, canHistory 
                             {errors.expected_stock && <ErrorText>{errors.expected_stock}</ErrorText>}
                         </div>
                         <label className="flex min-h-10 items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                            <input type="checkbox" checked={again} onChange={(e) => setAgain(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
+                            <input type="checkbox" checked={again} onChange={(e) => setAgain(e.target.checked)} className="h-4 w-4 rounded-sm border-slate-300" />
                             Simpan lalu catat part berikutnya
                         </label>
                     </div>
                     <div className="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-                        <button type="submit" disabled={processing} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                        <button type="submit" disabled={processing} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                             {isIn ? <IconArrowUp size={18} /> : <IconArrowDown size={18} />}
                             {processing ? 'Menyimpan...' : isIn ? 'Catat Stok Masuk' : 'Catat Stok Keluar'}
                         </button>

@@ -833,7 +833,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                 <SDMSSessionStatus sdms={sdms} />
 
                 {!isAuthenticated && (
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                             <div className="space-y-1">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Login SDMS untuk memuat detail SPG</h2>
@@ -851,12 +851,12 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                 )}
 
                 <div className="grid gap-3 sm:grid-cols-3">
-                    <div className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <span className="block truncate text-sm font-medium text-slate-500 dark:text-slate-400">idBilling</span>
                         <span className="mt-2 block break-all text-sm font-semibold text-slate-900 dark:text-white">{idBilling || '-'}</span>
                     </div>
                     <StatTile title="Item" value={items.length} tone="success" />
-                    <div className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <span className="block truncate text-sm font-medium text-slate-500 dark:text-slate-400">Surat Jalan</span>
                         <span className="mt-2 block break-all text-sm font-semibold text-slate-900 dark:text-white">{suratJalan || '-'}</span>
                     </div>
@@ -929,7 +929,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                             value={selectedSupplierId}
                                             onChange={(event) => setSelectedSupplierId(event.target.value)}
                                             placeholder="Isi dari list pemesanan atau ubah manual jika perlu"
-                                            className="w-full rounded-xl border border-cyan-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-cyan-900/40 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-cyan-900/30"
+                                            className="w-full rounded-xl border border-cyan-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-hidden transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-cyan-900/40 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-cyan-900/30"
                                         />
                                         <div className="rounded-xl bg-cyan-100 px-3 py-2 text-xs font-semibold text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-200">
                                             Vendor aktif untuk pembelian ini
@@ -954,7 +954,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     value={suratJalan}
                                     onChange={(event) => setSuratJalan(event.target.value)}
                                     placeholder="Nomor surat jalan"
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-hidden transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
                                 />
                                 <p className={`text-xs ${suratJalan ? 'text-success-600 dark:text-success-400' : 'text-amber-600 dark:text-amber-400'}`}>
                                     {suratJalan ? '✓ Sudah terisi, dipakai sebagai nomor dokumen saat submit.' : 'Wajib diisi sebelum Submit SPG (Langkah 3).'}
@@ -1018,7 +1018,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     value={query}
                                     onChange={(event) => setQuery(event.target.value)}
                                     placeholder="Cari part, gudang, rak..."
-                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
+                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-hidden transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
                                 />
                             </div>
 
@@ -1056,7 +1056,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                             min="0"
                                                             value={row.receivedQty}
                                                             onChange={(event) => updateDraftRow(rowIndex, 'receivedQty', event.target.value)}
-                                                            className="w-full min-w-[110px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-success-900/40"
+                                                            className="w-full min-w-[110px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm outline-hidden transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-success-900/40"
                                                         />
                                                     </td>
                                                     <td className="px-4 py-3 align-top text-right">
@@ -1065,7 +1065,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                                             min="0"
                                                             value={row.damagedQty}
                                                             onChange={(event) => updateDraftRow(rowIndex, 'damagedQty', event.target.value)}
-                                                            className="w-full min-w-[110px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-success-900/40"
+                                                            className="w-full min-w-[110px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm outline-hidden transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-success-900/40"
                                                         />
                                                     </td>
                                                     <td className="px-4 py-3 align-top text-slate-600 dark:text-slate-300">{extractShipmentUnit(item) || '-'}</td>

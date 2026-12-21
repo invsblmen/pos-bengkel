@@ -140,7 +140,7 @@ export default function Calendar({
                 {(stats.overdue ?? 0) > 0 && (
                     <Link
                         href={route("appointments.index", { date_to: new Date(Date.now() - 86400000).toLocaleDateString("en-CA") })}
-                        className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900 transition-colors hover:bg-warning-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-100 dark:hover:bg-warning-950/60"
+                        className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900 transition-colors hover:bg-warning-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-100 dark:hover:bg-warning-950/60"
                     >
                         <span className="font-semibold">Lewat Jadwal: {stats.overdue} booking</span>
                         <span>terjadwal atau dikonfirmasi yang tanggalnya sudah lewat dan belum ditindaklanjuti. Klik untuk melihatnya di Daftar Booking.</span>
@@ -150,7 +150,7 @@ export default function Calendar({
                 <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
                     <section
                         aria-label={`Kalender ${MONTHS[month - 1]} ${year}`}
-                        className="order-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:order-1"
+                        className="order-2 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:order-1"
                     >
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
@@ -161,14 +161,14 @@ export default function Calendar({
                                     type="button"
                                     onClick={() => goMonth(-1)}
                                     aria-label="Bulan sebelumnya"
-                                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                                 >
                                     <IconChevronLeft size={18} aria-hidden="true" />
                                 </button>
                                 <button
                                     type="button"
                                     onClick={goToday}
-                                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Hari Ini
                                 </button>
@@ -176,7 +176,7 @@ export default function Calendar({
                                     type="button"
                                     onClick={() => goMonth(1)}
                                     aria-label="Bulan berikutnya"
-                                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                                 >
                                     <IconChevronRight size={18} aria-hidden="true" />
                                 </button>
@@ -205,7 +205,7 @@ export default function Calendar({
                                         onClick={() => setSelectedDate(day.date)}
                                         aria-pressed={isSelected}
                                         aria-label={`${toDisplayDateLong(day.date)}${state ? `, bengkel ${state.toLowerCase()}` : ""}, ${appointments.length} booking`}
-                                        className={`min-h-16 rounded-lg border p-1.5 text-left align-top transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 sm:min-h-20 lg:min-h-24 ${
+                                        className={`min-h-16 rounded-lg border p-1.5 text-left align-top transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 sm:min-h-20 lg:min-h-24 ${
                                             isSelected
                                                 ? "border-primary-500 bg-primary-50 ring-1 ring-primary-500 dark:border-primary-400 dark:bg-primary-950/40 dark:ring-primary-400"
                                                 : "border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:hover:border-slate-700 dark:hover:bg-slate-800/50"
@@ -259,7 +259,7 @@ export default function Calendar({
                         aria-label={`Agenda ${toDisplayDateLong(selectedDate)}`}
                         className="order-1 space-y-3 lg:order-2"
                     >
-                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <div>
                                     <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
@@ -276,7 +276,7 @@ export default function Calendar({
                                 {can("appointments-create") && !selectedState && agenda.length > 0 && (
                                     <Link
                                         href={route("appointments.create", { date: selectedDate })}
-                                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         <IconCalendarPlus size={16} aria-hidden="true" />
                                         Buat Booking
@@ -335,7 +335,7 @@ export default function Calendar({
                                 createLabel="Buat Booking"
                             />
                         ) : (
-                            <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+                            <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-xs dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
                                 {agenda.map((appointment) => (
                                     <li key={appointment.id} className="p-4">
                                         <div className="flex items-start justify-between gap-3">

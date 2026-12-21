@@ -65,7 +65,7 @@ export default function ServiceGrid({
     return (
         <div className="h-full flex flex-col overflow-hidden bg-slate-100 dark:bg-slate-950">
             {/* Header */}
-            <div className="flex-shrink-0 p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="shrink-0 p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                     Buat Pesanan Service
                 </h2>
@@ -95,7 +95,7 @@ export default function ServiceGrid({
                     {selectedService && (
                         <div className="mt-3 p-3 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800">
                             <div className="flex items-start gap-3">
-                                <div className="w-10 h-10 rounded-lg bg-primary-500 flex items-center justify-center flex-shrink-0">
+                                <div className="w-10 h-10 rounded-lg bg-primary-500 flex items-center justify-center shrink-0">
                                     <IconTools size={20} className="text-white" />
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -228,7 +228,7 @@ export default function ServiceGrid({
                     <button
                         type="button"
                         onClick={handleAddToOrder}
-                        className="w-full h-12 rounded-lg bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold shadow-lg shadow-primary-500/30 transition-all flex items-center justify-center gap-2"
+                        className="w-full h-12 rounded-lg bg-linear-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold shadow-lg shadow-primary-500/30 transition-all flex items-center justify-center gap-2"
                     >
                         <IconPlus size={18} />
                         Tambahkan ke Pesanan

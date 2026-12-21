@@ -46,7 +46,7 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
         <Modal show={show} onClose={onClose} maxWidth="4xl" scrollable={false} panelClassName="bg-transparent shadow-none overflow-visible">
                 <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-xl shadow-xl max-h-[90vh] overflow-hidden flex flex-col">
                     {/* Header - Fixed */}
-                    <div className="flex items-start justify-between p-6 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+                    <div className="flex items-start justify-between p-6 border-b border-slate-200 dark:border-slate-800 shrink-0">
                         <div>
                             <h2 className="text-xl font-semibold text-slate-800 dark:text-white">
                                 Riwayat Service Kendaraan
@@ -75,10 +75,10 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
                                 {serviceHistory.map((order) => (
                                     <div
                                         key={order.id}
-                                        className="relative rounded-lg border border-slate-100 bg-slate-50 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                                        className="relative rounded-lg border border-slate-100 bg-slate-50 p-4 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                                     >
                                         {/* Timeline dot */}
-                                        <div className="absolute -left-[7px] top-5 flex h-4 w-4 items-center justify-center rounded-full bg-white ring-2 ring-primary-500 dark:bg-slate-900" />
+                                        <div className="absolute left-[-7px] top-5 flex h-4 w-4 items-center justify-center rounded-full bg-white ring-2 ring-primary-500 dark:bg-slate-900" />
 
                                         {/* Header */}
                                         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -162,7 +162,7 @@ export default function VehicleHistoryModal({ show, onClose, vehicle, serviceHis
                     </div>
 
                     {/* Footer - Fixed */}
-                    <div className="flex justify-end gap-3 p-6 border-t border-slate-200 dark:border-slate-800 flex-shrink-0">
+                    <div className="flex justify-end gap-3 p-6 border-t border-slate-200 dark:border-slate-800 shrink-0">
                         <button
                             type="button"
                             onClick={onClose}

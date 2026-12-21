@@ -45,7 +45,7 @@ function TriggerServicePicker({ rule, onPick, excludeId }) {
                 onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
                 onFocus={() => setOpen(true)}
                 onBlur={() => setTimeout(() => setOpen(false), 150)}
-                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                 placeholder="Cari layanan pemicu"
                 aria-label="Layanan pemicu potongan"
             />
@@ -235,7 +235,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                     </div>
 
                     {/* Form Wrapper */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <form onSubmit={handleSubmit} className="space-y-6">
                             <div className="border-t border-slate-200 pt-5 first:border-t-0 first:pt-0 dark:border-slate-800">
                                 <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Identitas Layanan</h2>
@@ -250,7 +250,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         id="service_category_id"
                                         value={data.service_category_id}
                                         onChange={(e) => setData('service_category_id', e.target.value)}
-                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.service_category_id
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -277,7 +277,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         id="name"
                                         value={data.name}
                                         onChange={(e) => setData('name', e.target.value)}
-                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.name
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -300,7 +300,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         id="code"
                                         value={data.code}
                                         onChange={(e) => setData('code', e.target.value.toUpperCase())}
-                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${errors.code ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20' : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'} bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50`}
+                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${errors.code ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20' : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'} bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50`}
                                         placeholder="Kosongkan untuk kode otomatis"
                                     />
                                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Isi manual bila mengikuti kode jasa SDMS.</p>
@@ -325,10 +325,10 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                                     addAlias();
                                                 }
                                             }}
-                                            className="min-h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            className="min-h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             placeholder="Contoh: servis ringan"
                                         />
-                                        <button type="button" onClick={addAlias} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                                        <button type="button" onClick={addAlias} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                                             <IconPlus size={18} />
                                             <span className="hidden sm:inline">Tambah</span>
                                         </button>
@@ -363,7 +363,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                     value={data.description}
                                     onChange={(e) => setData('description', e.target.value)}
                                     rows={3}
-                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                    className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.description
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -389,7 +389,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         id="price"
                                         value={data.price}
                                         onChange={(e) => setData('price', e.target.value)}
-                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.price
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -412,7 +412,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         id="duration"
                                         value={data.duration}
                                         onChange={(e) => setData('duration', e.target.value)}
-                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.duration
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -446,7 +446,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                                     addRequiredTool();
                                                 }
                                             }}
-                                            className={`min-h-11 flex-1 rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                            className={`min-h-11 flex-1 rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.required_tools
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -456,7 +456,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         <button
                                             type="button"
                                             onClick={addRequiredTool}
-                                            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                         >
                                             <IconPlus size={18} />
                                             <span className="hidden sm:inline">Tambah</span>
@@ -499,7 +499,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         id="status"
                                         value={data.status}
                                         onChange={(e) => setData('status', e.target.value)}
-                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.status
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -527,7 +527,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                                 setData('warranty_duration_days', '');
                                             }
                                         }}
-                                        className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                                        className="h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500"
                                     />
                                     <span>Layanan ini memiliki garansi</span>
                                 </label>
@@ -541,7 +541,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         id="warranty_duration_days"
                                         value={data.warranty_duration_days}
                                         onChange={(e) => setData('warranty_duration_days', e.target.value)}
-                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.warranty_duration_days
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -564,7 +564,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         value={data.warranty_terms}
                                         onChange={(e) => setData('warranty_terms', e.target.value)}
                                         rows={3}
-                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                        className={`w-full rounded-lg border px-3 py-2.5 text-sm shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
  errors.warranty_terms
  ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 focus:border-primary-500 dark:border-slate-700'
@@ -586,7 +586,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         id="incentive_mode"
                                         value={data.incentive_mode}
                                         onChange={(e) => setData('incentive_mode', e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     >
                                         <option value="same">Sama untuk semua mekanik</option>
                                         <option value="by_mechanic">Berbeda per mekanik</option>
@@ -604,7 +604,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         step="0.01"
                                         value={data.default_incentive_percentage}
                                         onChange={(e) => setData('default_incentive_percentage', e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         placeholder="0"
                                         aria-describedby="default-incentive-help"
                                     />
@@ -617,7 +617,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Aturan Potongan Otomatis</h2>
-                                    <button type="button" onClick={addPriceAdjustment} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                    <button type="button" onClick={addPriceAdjustment} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                         Tambah Aturan
                                     </button>
                                 </div>
@@ -638,7 +638,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                             aria-label="Jenis potongan"
                                             value={rule.discount_type}
                                             onChange={(e) => updatePriceAdjustment(index, 'discount_type', e.target.value)}
-                                            className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         >
                                             <option value="fixed">Nominal</option>
                                             <option value="percent">Persen</option>
@@ -650,7 +650,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                             step="0.01"
                                             value={rule.discount_value}
                                             onChange={(e) => updatePriceAdjustment(index, 'discount_value', e.target.value)}
-                                            className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             aria-label="Nilai potongan"
                                             placeholder="Nilai potongan"
                                         />
@@ -665,7 +665,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between">
                                         <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Insentif Per Mekanik (%)</h2>
-                                        <button type="button" onClick={addMechanicIncentive} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                        <button type="button" onClick={addMechanicIncentive} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                             Tambah Mekanik
                                         </button>
                                     </div>
@@ -677,7 +677,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                             <select
                                                 value={rule.mechanic_id}
                                                 onChange={(e) => updateMechanicIncentive(index, 'mechanic_id', e.target.value)}
-                                                className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             >
                                                 <option value="">Pilih mekanik</option>
                                                 {mechanics.map((mechanic) => (
@@ -691,7 +691,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                                 step="0.01"
                                                 value={rule.incentive_percentage}
                                                 onChange={(e) => updateMechanicIncentive(index, 'incentive_percentage', e.target.value)}
-                                                className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                 aria-label="Persen insentif mekanik"
                                             placeholder="Persen"
                                             />
@@ -710,14 +710,14 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white sm:order-2"
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white sm:order-2"
                                 >
                                     <IconDeviceFloppy size={20} />
                                     {processing ? 'Menyimpan...' : 'Simpan'}
                                 </button>
                                 <Link
                                     href={route('services.index')}
-                                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:order-1"
+                                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:order-1"
                                 >
                                     Batal
                                 </Link>
@@ -725,7 +725,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                     type="button"
                                     onClick={handleDelete}
                                     disabled={processing}
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-danger-600 px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-danger-700 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3 sm:ml-auto"
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-danger-600 px-6 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-danger-700 disabled:cursor-not-allowed disabled:opacity-50 sm:order-3 sm:ml-auto"
                                 >
                                     <IconTrash size={18} />
                                     Hapus Layanan

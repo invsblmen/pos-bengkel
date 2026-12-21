@@ -58,7 +58,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
 
             <form id="payment-settings-form" onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6">
                 {/* Default Gateway */}
-                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                         <IconCash size={18} />
                         Gerbang Bawaan
@@ -77,7 +77,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                             onChange={(e) =>
                                 setData("default_gateway", e.target.value)
                             }
-                            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         >
                             {supportedGateways.map((gw) => (
                                 <option
@@ -100,7 +100,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                 </div>
 
                 {/* Midtrans */}
-                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                             <IconBrandStripe size={18} />
@@ -178,7 +178,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                 </div>
 
                 {/* Xendit */}
-                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
                             <IconCreditCard size={18} />
@@ -247,11 +247,11 @@ export default function Payment({ setting, supportedGateways = [] }) {
                 </div>
 
                 {/* Submit */}
-                <div className="sticky bottom-4 flex justify-end rounded-xl border border-slate-200 bg-white/90 p-3 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+                <div className="sticky bottom-4 flex justify-end rounded-xl border border-slate-200 bg-white/90 p-3 shadow-xs backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90">
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                     >
                         <IconDeviceFloppy size={18} />
                         {processing ? "Menyimpan..." : "Simpan Konfigurasi"}

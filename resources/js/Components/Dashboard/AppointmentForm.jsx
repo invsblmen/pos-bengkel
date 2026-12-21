@@ -231,7 +231,7 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
         else router.get(route("appointments.index"));
     };
 
-    const sectionClass = "space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900";
+    const sectionClass = "space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900";
     const headingClass = "text-sm font-semibold text-slate-900 dark:text-slate-50";
     const modeButton = (value, label) => (
         <button
@@ -239,7 +239,7 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
             type="button"
             aria-pressed={identityMode === value}
             onClick={() => setIdentityMode(value)}
-            className={`inline-flex min-h-10 flex-1 items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+            className={`inline-flex min-h-10 flex-1 items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
                 identityMode === value
                     ? "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900"
                     : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
@@ -306,7 +306,7 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
                                                 disabled={disabled}
                                                 aria-pressed={selected}
                                                 onClick={() => setTime(slot.time)}
-                                                className={`min-h-11 rounded-lg border px-3 py-1.5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-45 ${
+                                                className={`min-h-11 rounded-lg border px-3 py-1.5 text-left transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-45 ${
                                                     selected
                                                         ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
                                                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -500,7 +500,7 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
                                     type="button"
                                     onClick={() => chooseService(null)}
                                     aria-label="Hapus pilihan jasa"
-                                    className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800"
+                                    className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800"
                                 >
                                     <IconX size={16} aria-hidden="true" />
                                 </button>
@@ -516,7 +516,7 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
                                     placeholder="Ketik nama jasa, contoh: servis berkala"
                                     autoComplete="off"
                                     aria-invalid={errors.service_id ? true : undefined}
-                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-4 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-4 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                                 {serviceQuery.trim() && (
                                     <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900" role="listbox" aria-label="Hasil pencarian jasa">
@@ -596,14 +596,14 @@ export default function AppointmentForm({ mode = "create", appointment = null, s
                             type="button"
                             onClick={handleCancel}
                             disabled={processing}
-                            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             {isEdit ? <IconDeviceFloppy size={16} aria-hidden="true" /> : <IconCalendarPlus size={16} aria-hidden="true" />}
                             {processing ? "Menyimpan..." : isEdit ? "Simpan Perubahan Booking" : "Simpan Booking"}

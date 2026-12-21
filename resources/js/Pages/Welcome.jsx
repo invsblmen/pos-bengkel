@@ -134,7 +134,7 @@ export default function Welcome() {
                             </Link>
                             <Link
                                 href={route("login")}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition motion-safe:hover:-translate-y-px hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition motion-safe:hover:-translate-y-px hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                             >
                                 Buka Dashboard
                                 <IconArrowRight size={16} />
@@ -179,7 +179,7 @@ export default function Welcome() {
                             >
                                 <Link
                                     href={route("login")}
-                                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-[15px] font-medium text-white shadow-sm transition motion-safe:hover:-translate-y-px hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white sm:w-auto"
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-[15px] font-medium text-white shadow-xs transition motion-safe:hover:-translate-y-px hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white sm:w-auto"
                                 >
                                     Masuk ke Dashboard
                                     <IconArrowRight size={18} />
@@ -188,7 +188,7 @@ export default function Welcome() {
                                     href="https://github.com/invsblmen/pos-bengkel"
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-6 py-3 text-[15px] font-medium shadow-sm transition motion-safe:hover:-translate-y-px hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 sm:w-auto"
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-6 py-3 text-[15px] font-medium shadow-xs transition motion-safe:hover:-translate-y-px hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 sm:w-auto"
                                 >
                                     <IconBrandGithub size={18} />
                                     Lihat Repository
@@ -464,7 +464,7 @@ npm run build`}
                             </p>
                             <Link
                                 href={route("login")}
-                                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-[15px] font-medium text-slate-900 shadow-sm transition motion-safe:hover:-translate-y-px hover:bg-slate-100"
+                                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-[15px] font-medium text-slate-900 shadow-xs transition motion-safe:hover:-translate-y-px hover:bg-slate-100"
                             >
                                 Masuk ke Dashboard
                                 <IconArrowRight size={18} />

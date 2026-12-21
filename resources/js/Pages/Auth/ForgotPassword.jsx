@@ -64,7 +64,7 @@ export default function ForgotPassword({ status }) {
                 <div className="mt-6 flex items-center justify-between gap-3">
                     <Link
                         href={route('login')}
-                        className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-primary-600 underline-offset-4 hover:text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-400"
+                        className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-primary-600 underline-offset-4 hover:text-primary-700 hover:underline focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-primary-400"
                     >
                         Kembali masuk
                     </Link>

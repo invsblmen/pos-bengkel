@@ -135,7 +135,7 @@ export default function Autocomplete({
                     disabled={disabled}
                     className={`block w-full rounded-lg border ${
                         errors ? 'border-danger-500' : 'border-slate-300 dark:border-slate-700'
-                    } h-11 bg-white px-3.5 pr-20 text-sm text-slate-900 placeholder-slate-500 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:opacity-50 dark:bg-slate-950 dark:text-slate-50 ${inputClassName}`}
+                    } h-11 bg-white px-3.5 pr-20 text-sm text-slate-900 placeholder-slate-500 shadow-xs transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:opacity-50 dark:bg-slate-950 dark:text-slate-50 ${inputClassName}`}
                 />
 
                 <div className="absolute right-2 top-1/2 flex -translate-y-1/2 gap-1">

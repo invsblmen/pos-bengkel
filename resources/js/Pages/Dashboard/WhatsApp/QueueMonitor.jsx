@@ -175,7 +175,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                                 onClick={() => setToast(null)}
                                 aria-label="Tutup pemberitahuan"
                                 title="Tutup pemberitahuan"
-                                className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium underline focus:outline-none focus:ring-2 focus:ring-primary-500/25"
+                                className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium underline focus:outline-hidden focus:ring-2 focus:ring-primary-500/25"
                             >
                                 Tutup
                             </button>
@@ -190,14 +190,14 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
             >
                     <Link
                         href={route("whatsapp.logs.index")}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         <IconSend size={16} aria-hidden="true" />
                         Catatan Pesan
                     </Link>
                     <Link
                         href={route("whatsapp.messages.index")}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         <IconBrandWhatsapp size={16} aria-hidden="true" />
                         Kirim Pesan
@@ -205,7 +205,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                     <button
                         type="button"
                         onClick={reloadPage}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         disabled={refreshing}
                     >
                         <IconRefresh size={16} aria-hidden="true" className={refreshing ? "animate-spin" : ""} />
@@ -237,7 +237,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                             }
                             setRefreshing(false);
                         }}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                     >
                         Jalankan Worker Sekali
                     </button>
@@ -268,7 +268,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                             }
                             setRefreshing(false);
                         }}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         Nyalakan Ulang Worker
                     </button>
@@ -285,7 +285,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                 </div>
             </div>
 
-            <div className="mb-6 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
+            <div className="mb-6 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-xs">
                 <h2 className="mb-3 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Status Layanan Go</h2>
                 <HealthBadge detail />
             </div>
@@ -304,7 +304,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
+                <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-xs">
                     <div className="flex items-center justify-between mb-4">
                         <div>
                             <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Ringkasan Antrean</h2>
@@ -336,7 +336,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
+                <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-xs">
                     <h2 className="mb-3 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Status Cepat</h2>
                     <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
                         <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800">
@@ -359,7 +359,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                 </div>
             </div>
 
-            <div className="mt-6 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
+            <div className="mt-6 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-xs">
                 <div className="flex items-center justify-between mb-4">
                     <div>
                         <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pesan Keluar Terbaru</h2>

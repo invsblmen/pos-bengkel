@@ -8,7 +8,7 @@ import {
 
 function StatCard({ title, value, subtitle, icon: Icon }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
             <div>
                 <div className="flex items-center gap-2 mb-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
@@ -71,7 +71,7 @@ export default function LowStock({ alerts, filters }) {
         <>
             <Head title="Sparepart Stok Minimal" />
 
-            <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Sparepart Stok Minimal</h1>
@@ -116,7 +116,7 @@ export default function LowStock({ alerts, filters }) {
             </div>
 
             {alerts.data && alerts.data.length > 0 ? (
-                <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                <div className="overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead>
@@ -220,7 +220,7 @@ export default function LowStock({ alerts, filters }) {
                     )}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-xl bg-white py-16 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                <div className="flex flex-col items-center justify-center rounded-xl bg-white py-16 shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
                     <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                         <IconDatabaseOff size={28} className="text-slate-500" />
                     </div>

@@ -71,7 +71,7 @@ export function ViewToggle({ viewMode, setViewMode }) {
             type="button"
             onClick={() => setViewMode(mode)}
             aria-pressed={viewMode === mode}
-            className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${viewMode === mode ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`}
+            className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${viewMode === mode ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'}`}
         >
             <Icon size={17} aria-hidden="true" /> {label}
         </button>
@@ -105,7 +105,7 @@ export function QueueCards({ items, activeKey, onSelect }) {
                         onClick={() => onSelect(item)}
                         onPointerMove={handleSpotlightMove}
                         aria-pressed={activeKey === item.key}
-                        className={`velora-layered velora-card-hover velora-spotlight min-h-10 rounded-xl border bg-white p-4 text-left focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-900 ${activeKey === item.key ? 'velora-active-pill border-primary-300 ring-1 ring-primary-500/40 dark:border-primary-700' : 'border-slate-200 dark:border-slate-800'}`}
+                        className={`velora-layered velora-card-hover velora-spotlight min-h-10 rounded-xl border bg-white p-4 text-left focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-900 ${activeKey === item.key ? 'velora-active-pill border-primary-300 ring-1 ring-primary-500/40 dark:border-primary-700' : 'border-slate-200 dark:border-slate-800'}`}
                     >
                         <span className="flex items-center justify-between gap-3">
                             <span className="text-sm font-medium text-slate-600 dark:text-slate-300">{item.label}</span>
@@ -162,8 +162,8 @@ export function RowActions({ primary, actions = [], label }) {
     // primary.variant 'outline' untuk Detail master; aksi berikutnya
     // transaksi tetap hitam sebagai aksi utama baris.
     const primaryClass = primary?.variant === 'outline'
-        ? 'inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
-        : 'inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
+        ? 'inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+        : 'inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
     return (
         <div className="flex items-center justify-end gap-2">
             {primary?.href ? (
@@ -180,11 +180,11 @@ export function RowActions({ primary, actions = [], label }) {
                     {({ open, close }) => (
                         <>
                             <CloseMenuOnViewportChange open={open} close={close} />
-                            <Menu.Button aria-label={`Aksi lain ${label}`} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+                            <Menu.Button aria-label={`Aksi lain ${label}`} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
                                 <IconDotsVertical size={18} aria-hidden="true" />
                             </Menu.Button>
                             <Transition as={Fragment} enter="motion-menu-enter" enterFrom="opacity-0 scale-[0.97]" enterTo="opacity-100 scale-100" leave="motion-menu-leave" leaveFrom="opacity-100 scale-100" leaveTo="opacity-0 scale-[0.99]">
-                                <Menu.Items anchor={{ to: 'bottom end', gap: 8, padding: 8 }} className="z-50 max-h-[calc(100vh-1rem)] w-56 origin-top-right overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg focus:outline-none data-[anchor~=top]:origin-bottom-right dark:border-slate-700 dark:bg-slate-900">
+                                <Menu.Items anchor={{ to: 'bottom end', gap: 8, padding: 8 }} className="z-50 max-h-[calc(100vh-1rem)] w-56 origin-top-right overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg focus:outline-hidden data-[anchor~=top]:origin-bottom-right dark:border-slate-700 dark:bg-slate-900">
                                     {visible.map((action) => (
                                         <Menu.Item key={action.label}>
                                             {({ active }) => action.href ? (
@@ -210,7 +210,7 @@ export function SearchField({ id, label, value, onChange, placeholder, searching
             <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{label}</label>
             <div className="group relative">
                 <IconSearch size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 transition-colors duration-150 group-focus-within:text-primary-600 dark:text-slate-400 dark:group-focus-within:text-primary-400" />
-                <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 shadow-sm transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400" />
+                <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 shadow-xs transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400" />
             </div>
             {searching && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">Mencari...</p>}
         </div>
@@ -221,7 +221,7 @@ export function FilterSelect({ id, label, value, onChange, children }) {
     return (
         <div>
             <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{label}</label>
-            <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+            <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                 {children}
             </select>
         </div>
@@ -230,7 +230,7 @@ export function FilterSelect({ id, label, value, onChange, children }) {
 
 export function EmptyList({ filtered, title, filteredText, emptyText, onReset, createHref, createLabel }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <EmptyState
                 icon={IconDatabaseOff}
                 title={filtered ? 'Tidak ada yang cocok' : title}
@@ -238,9 +238,9 @@ export function EmptyList({ filtered, title, filteredText, emptyText, onReset, c
                 className="py-12"
                 action={
                     filtered ? (
-                        <button type="button" onClick={onReset} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang Saringan</button>
+                        <button type="button" onClick={onReset} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang Saringan</button>
                     ) : createHref ? (
-                        <Link href={createHref} className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">{createLabel}</Link>
+                        <Link href={createHref} className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">{createLabel}</Link>
                     ) : null
                 }
             />

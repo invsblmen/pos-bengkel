@@ -23,7 +23,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
 
             <div className="py-8">
                 <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
                         <UpdateProfileInformationForm
                             mustVerifyEmail={mustVerifyEmail}
                             status={status}
@@ -31,11 +31,11 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                         />
                     </div>
 
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
                         <UpdatePasswordForm className="max-w-xl" />
                     </div>
 
-                    <div className="rounded-xl border border-danger-200 bg-white p-4 shadow-sm dark:border-danger-900 dark:bg-slate-900 sm:p-8">
+                    <div className="rounded-xl border border-danger-200 bg-white p-4 shadow-xs dark:border-danger-900 dark:bg-slate-900 sm:p-8">
                         <DeleteUserForm className="max-w-xl" />
                     </div>
                 </div>

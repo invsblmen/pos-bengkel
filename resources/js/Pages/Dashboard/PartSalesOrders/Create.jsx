@@ -117,7 +117,7 @@ export default function Create({ customers, parts }) {
                             <select id="field-create-1"
                                 value={data.customer_id}
                                 onChange={(e) => handleChange('customer_id', e.target.value)}
-                                className={`w-full h-11 px-4 rounded-lg border bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 ${errors.customer_id ? 'border-danger-500 dark:border-danger-500' : 'border-slate-300 dark:border-slate-700'}`}
+                                className={`w-full h-11 px-4 rounded-lg border bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 ${errors.customer_id ? 'border-danger-500 dark:border-danger-500' : 'border-slate-300 dark:border-slate-700'}`}
                             >
                                 <option value="">Pilih pelanggan</option>
                                 {customers.map(c => (
@@ -133,7 +133,7 @@ export default function Create({ customers, parts }) {
                                 type="date"
                                 value={data.order_date}
                                 onChange={(e) => handleChange('order_date', e.target.value)}
-                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                             {errors.order_date && <p className="text-xs text-danger-700 dark:text-danger-300 mt-1">{errors.order_date}</p>}
                         </div>
@@ -144,7 +144,7 @@ export default function Create({ customers, parts }) {
                                 type="date"
                                 value={data.expected_delivery_date}
                                 onChange={(e) => handleChange('expected_delivery_date', e.target.value)}
-                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
 
@@ -155,13 +155,13 @@ export default function Create({ customers, parts }) {
                                 onChange={(e) => handleChange('notes', e.target.value)}
                                 placeholder="Tambahkan catatan..."
                                 rows="3"
-                                className="w-full px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="w-full px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
                     </div>
 
                     {/* Item */}
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 mb-6">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Item</h3>
                             <button
@@ -183,7 +183,7 @@ export default function Create({ customers, parts }) {
                                             <select id={`field-create-5-${idx}`}
                                                 value={item.part_id}
                                                 onChange={(e) => handleItemChange(idx, 'part_id', e.target.value)}
-                                                className={`w-full h-11 px-3 rounded-lg border bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 ${errors[`items.${idx}.part_id`] ? 'border-danger-500 dark:border-danger-500' : 'border-slate-300 dark:border-slate-700'}`}
+                                                className={`w-full h-11 px-3 rounded-lg border bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 ${errors[`items.${idx}.part_id`] ? 'border-danger-500 dark:border-danger-500' : 'border-slate-300 dark:border-slate-700'}`}
                                             >
                                                 <option value="">Pilih sparepart</option>
                                                 {parts.map(p => (
@@ -198,7 +198,7 @@ export default function Create({ customers, parts }) {
                                                 min="1"
                                                 value={item.quantity}
                                                 onChange={(e) => handleItemChange(idx, 'quantity', e.target.value)}
-                                                className="w-24 h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                className="w-24 h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             />
                                         </div>
                                         <div>
@@ -208,7 +208,7 @@ export default function Create({ customers, parts }) {
                                                 min="0"
                                                 value={item.unit_price}
                                                 onChange={(e) => handleItemChange(idx, 'unit_price', e.target.value)}
-                                                className="w-32 h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                className="w-32 h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             />
                                         </div>
                                         <button
@@ -228,7 +228,7 @@ export default function Create({ customers, parts }) {
                                             <select id={`field-create-8-${idx}`}
                                                 value={item.discount_type}
                                                 onChange={(e) => handleItemChange(idx, 'discount_type', e.target.value)}
-                                                className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             >
                                                 <option value="none">Tidak Ada</option>
                                                 <option value="percent">Persen (%)</option>
@@ -246,7 +246,7 @@ export default function Create({ customers, parts }) {
                                                     value={item.discount_value}
                                                     onChange={(e) => handleItemChange(idx, 'discount_value', e.target.value)}
                                                     placeholder={item.discount_type === 'percent' ? '0-100' : '0'}
-                                                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                 />
                                             </div>
                                         )}
@@ -295,7 +295,7 @@ export default function Create({ customers, parts }) {
                                                         value={data.discount_value}
                                                         onChange={(e) => handleChange('discount_value', e.target.value)}
                                                         placeholder={data.discount_type === 'percent' ? '0-100' : '0'}
-                                                        className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                        className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                     />
                                                 </div>
                                             )}
@@ -333,7 +333,7 @@ export default function Create({ customers, parts }) {
                                                         value={data.tax_value}
                                                         onChange={(e) => handleChange('tax_value', e.target.value)}
                                                         placeholder={data.tax_type === 'percent' ? '0-100' : '0'}
-                                                        className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                        className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                     />
                                                 </div>
                                             )}

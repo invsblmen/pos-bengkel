@@ -68,7 +68,7 @@ export default function BusinessProfile({ profile }) {
             </div>
 
             <form id="business-profile-form" onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6">
-                <div className="velora-layered space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Informasi Usaha</h2>
                     <Input
                         label="Nama Usaha"
@@ -99,7 +99,7 @@ export default function BusinessProfile({ profile }) {
                             onChange={(e) =>
                                 setData("business_address", e.target.value)
                             }
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             placeholder="Contoh: Jl. Raya Contoh No. 12, Jakarta"
                         />
                         {errors?.business_address && (
@@ -173,7 +173,7 @@ export default function BusinessProfile({ profile }) {
                                     id="receipt-note-transaction"
                             value={data.receipt_note_transaction}
                                     onChange={(e) => setData("receipt_note_transaction", e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     placeholder="Contoh: Simpan nota ini sebagai bukti transaksi. Keluhan dan pengembalian sesuai kebijakan toko."
                                 />
                                 {errors?.receipt_note_transaction && (
@@ -192,7 +192,7 @@ export default function BusinessProfile({ profile }) {
                                     id="receipt-note-service-order"
                             value={data.receipt_note_service_order}
                                     onChange={(e) => setData("receipt_note_service_order", e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     placeholder="Contoh: Simpan nota ini untuk klaim garansi servis sesuai ketentuan bengkel."
                                 />
                                 {errors?.receipt_note_service_order && (
@@ -211,7 +211,7 @@ export default function BusinessProfile({ profile }) {
                                     id="receipt-note-part-sale"
                             value={data.receipt_note_part_sale}
                                     onChange={(e) => setData("receipt_note_part_sale", e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     placeholder="Contoh: Simpan nota ini sebagai bukti pembelian sparepart."
                                 />
                                 {errors?.receipt_note_part_sale && (
@@ -230,7 +230,7 @@ export default function BusinessProfile({ profile }) {
                                     id="receipt-note-part-purchase"
                             value={data.receipt_note_part_purchase}
                                     onChange={(e) => setData("receipt_note_part_purchase", e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     placeholder="Contoh: Simpan nota ini sebagai arsip pembelian sparepart."
                                 />
                                 {errors?.receipt_note_part_purchase && (
@@ -243,7 +243,7 @@ export default function BusinessProfile({ profile }) {
                     </div>
                 </div>
 
-                <div className="velora-layered space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="velora-layered space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div>
                         <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Booking</h2>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -279,7 +279,7 @@ export default function BusinessProfile({ profile }) {
                                 value={data.appointment_slot_minutes}
                                 onChange={(e) => setData("appointment_slot_minutes", Number(e.target.value))}
                                 aria-invalid={errors?.appointment_slot_minutes ? true : undefined}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             >
                                 {[15, 30, 60, 120].map((minutes) => (
                                     <option key={minutes} value={minutes}>
@@ -333,7 +333,7 @@ export default function BusinessProfile({ profile }) {
                                                         : [...data.appointment_closed_weekdays, value].sort(),
                                                 )
                                             }
-                                            className="h-4 w-4 rounded border-slate-400 text-slate-900 focus:ring-primary-500/25 dark:border-slate-600"
+                                            className="h-4 w-4 rounded-sm border-slate-400 text-slate-900 focus:ring-primary-500/25 dark:border-slate-600"
                                         />
                                         {label}
                                     </label>
@@ -357,7 +357,7 @@ export default function BusinessProfile({ profile }) {
                                 type="date"
                                 value={holidayInput}
                                 onChange={(e) => setHolidayInput(e.target.value)}
-                                className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                             <button
                                 type="button"
@@ -366,7 +366,7 @@ export default function BusinessProfile({ profile }) {
                                     setData("appointment_holidays", [...data.appointment_holidays, holidayInput].sort());
                                     setHolidayInput("");
                                 }}
-                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 <IconPlus size={16} aria-hidden="true" /> Tambah Hari Libur
                             </button>
@@ -388,7 +388,7 @@ export default function BusinessProfile({ profile }) {
                                                     data.appointment_holidays.filter((item) => item !== holiday),
                                                 )
                                             }
-                                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-700"
+                                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 hover:text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-700"
                                         >
                                             <IconX size={15} aria-hidden="true" />
                                         </button>
@@ -406,11 +406,11 @@ export default function BusinessProfile({ profile }) {
                     </div>
                 </div>
 
-                <div className="sticky bottom-4 flex justify-end rounded-xl border border-slate-200 bg-white/90 p-3 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+                <div className="sticky bottom-4 flex justify-end rounded-xl border border-slate-200 bg-white/90 p-3 shadow-xs backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90">
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-slate-900 text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                     >
                         <IconDeviceFloppy size={18} />
                         {processing ? "Menyimpan..." : "Simpan Profil"}

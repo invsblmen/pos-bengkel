@@ -11,7 +11,7 @@ export default function Guest({ children }) {
                 </Link>
             </div>
 
-            <div className="w-full sm:max-w-md mt-6 px-6 py-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden sm:rounded-xl">
+            <div className="w-full sm:max-w-md mt-6 px-6 py-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden sm:rounded-xl">
                 {children}
             </div>
         </div>

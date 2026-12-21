@@ -172,7 +172,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                 >
                     <button
                         onClick={handleExport}
-                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         <IconDownload size={16} />
                         Ekspor CSV
@@ -201,7 +201,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     type="date" lang="id"
                                     value={formData.start_date}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, start_date: e.target.value }))}
-                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
@@ -211,7 +211,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     type="date" lang="id"
                                     value={formData.end_date}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, end_date: e.target.value }))}
-                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
@@ -220,7 +220,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     id="overall-source"
                                     value={formData.source}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, source: e.target.value }))}
-                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua</option>
                                     <option value="service_order">Order Servis</option>
@@ -236,7 +236,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     id="overall-status"
                                     value={formData.status}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value }))}
-                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Status</option>
                                     {statusOptions.map((status) => (
@@ -252,7 +252,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     id="overall-per-page"
                                     value={formData.per_page}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, per_page: Number(e.target.value) }))}
-                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value={10}>10 per halaman</option>
                                     <option value={20}>20 per halaman</option>
@@ -264,7 +264,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                 <div className="w-full grid grid-cols-2 gap-2">
                                     <button
                                         type="submit"
-                                        className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         <IconFilter size={16} />
                                         Terapkan
@@ -272,7 +272,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     <button
                                         type="button"
                                         onClick={handleResetFilter}
-                                        className="inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Reset
                                     </button>
@@ -284,28 +284,28 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                             <button
                                 type="button"
                                 onClick={() => applyRange("today")}
-                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 Hari Ini
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyRange("last7")}
-                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 7 Hari
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyRange("month")}
-                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 Bulan Ini
                             </button>
                             <button
                                 type="button"
                                 onClick={() => applyRange("custom")}
-                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 Rentang Bebas
                             </button>
@@ -546,7 +546,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                         type="button"
                                         onClick={() => handlePaginate(transactions.current_page - 1)}
                                         disabled={transactions.current_page <= 1}
-                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Sebelumnya
                                     </button>
@@ -554,7 +554,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                         type="button"
                                         onClick={() => handlePaginate(transactions.current_page + 1)}
                                         disabled={transactions.current_page >= transactions.last_page}
-                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Berikutnya
                                     </button>

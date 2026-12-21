@@ -274,7 +274,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                     <div className="space-y-6">
 
                         {/* Header halaman */}
-                        <div className="rounded-xl shadow-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
+                        <div className="rounded-xl shadow-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                             <div className="px-6 py-5">
                                 <div className="flex flex-wrap justify-between items-start gap-4">
                                     <div className="flex items-start gap-4">
@@ -283,7 +283,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                             aria-label="Kembali"
                                             title="Kembali"
                                             onClick={() => router.visit(route('part-purchases.index'))}
-                                            className="flex items-center justify-center flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors duration-150"
+                                            className="flex items-center justify-center flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-xs hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors duration-150"
                                         >
                                             <IconArrowLeft size={22} />
                                         </button>
@@ -306,7 +306,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                     <div className="flex gap-2">
                                         <Link
                                             href={route('part-purchases.print', purchase.id)}
-                                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-colors duration-150"
+                                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-xs border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-colors duration-150"
                                         >
                                             <IconPrinter size={18} />
                                             <span>Cetak</span>
@@ -314,7 +314,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                         {canUpdate && !partiallyReceived && (purchase.status === 'pending' || purchase.status === 'ordered') && (
                                             <Link
                                                 href={route('part-purchases.edit', purchase.id)}
-                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-colors duration-150"
+                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-xs border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 font-medium transition-colors duration-150"
                                             >
                                                 <IconEdit size={18} />
                                                 <span>Edit</span>
@@ -323,7 +323,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                         {canChangeStatus() && (
                                             <button
                                                 onClick={openStatusModal}
-                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white font-medium transition-colors duration-150 shadow-sm"
+                                                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-xs bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white font-medium transition-colors duration-150 shadow-xs"
                                             >
                                                 {['pending', 'ordered'].includes(purchase.status) ? 'Terima Barang' : 'Ubah Status'}
                                             </button>
@@ -358,7 +358,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                 </div>
                                 {canUpdate && <button
                                     onClick={() => setShowPaymentModal(true)}
-                                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     <IconCreditCard size={16} />
                                     Catat Pembayaran
@@ -374,7 +374,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                         {/* Ringkasan supplier, pengiriman, total */}
                         <div className="grid md:grid-cols-3 gap-6">
                             {/* Supplier */}
-                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xs transition-colors duration-150">
                                 <div className="flex items-start gap-4">
                                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800">
                                         <IconTruck size={24} className="text-slate-600 dark:text-slate-300" />
@@ -393,7 +393,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                             </div>
 
                             {/* Pengiriman */}
-                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xs transition-colors duration-150">
                                 <div className="flex items-start gap-4">
                                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800">
                                         <IconCalendar size={24} className="text-slate-600 dark:text-slate-300" />
@@ -433,9 +433,9 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                             </div>
 
                             {/* Total */}
-                            <div className="rounded-xl p-6 shadow-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
+                            <div className="rounded-xl p-6 shadow-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-50">
                                 <div className="flex items-start gap-4">
-                                    <div className="w-12 h-12 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 flex items-center justify-center flex-shrink-0">
+                                    <div className="w-12 h-12 rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 flex items-center justify-center shrink-0">
                                         <span aria-hidden="true" className="text-base font-semibold text-slate-600 dark:text-slate-300">Rp</span>
                                     </div>
                                     <div className="flex-1">
@@ -449,7 +449,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                         </div>
 
                         {/* Pembayaran */}
-                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xs transition-colors duration-150">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Pembayaran</h2>
                                 <span className={`inline-flex items-center rounded-md border px-3 py-1.5 text-sm font-semibold ${getPaymentBadge(purchase.payment_status).color}`}>
@@ -512,7 +512,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                     <button
                                         type="button"
                                         onClick={() => setShowPaymentModal(true)}
-                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                        className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         <IconCreditCard size={16} />
                                         Catat Pembayaran
@@ -522,7 +522,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                         </div>
 
                         {/* Item */}
-                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 overflow-hidden">
                             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Item Pembelian</h2>
                                 <span className="rounded-md bg-slate-200/70 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
@@ -585,7 +585,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                                                 type="button"
                                                                 onClick={() => openCorrectionModal('return', detail)}
                                                                 disabled={(detail.remaining_quantity ?? detail.quantity) <= 0}
-                                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                             >
                                                                 <IconArrowBackUp size={16} />
                                                                 Retur
@@ -593,7 +593,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openCorrectionModal('correction', detail)}
-                                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                             >
                                                                 <IconEdit size={16} />
                                                                 Koreksi
@@ -610,7 +610,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
 
                         {/* Riwayat retur dan koreksi */}
                         {(purchase.corrections?.length || 0) > 0 && (
-                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                 <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-700 dark:bg-slate-800">
                                     <IconHistory size={18} className="text-slate-500 dark:text-slate-400" />
                                     <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Riwayat Retur dan Koreksi</h2>
@@ -651,7 +651,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
 
 
                         {paymentRecords.length > 0 && (
-                            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Riwayat Pembayaran Supplier</h2>
                                 <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
                                     {paymentRecords.map((record) => (
@@ -670,7 +670,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                         {/* Ringkasan dan catatan */}
                         <div className="grid md:grid-cols-2 gap-6">
                             {/* Ringkasan pembayaran */}
-                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xs transition-colors duration-150">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">Ringkasan Pembayaran</h2>
                                 <div className="space-y-2">
                                     <div className="flex justify-between text-sm">
@@ -736,7 +736,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                             </div>
 
                             {/* Catatan dan referensi */}
-                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 hover:shadow-sm transition-colors duration-150">
+                            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 p-6 hover:shadow-xs transition-colors duration-150">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-4">Catatan dan Referensi</h2>
                                 {hasReferences && (
                                     <div className="mb-4 grid gap-3 sm:grid-cols-2">

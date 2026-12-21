@@ -51,7 +51,7 @@ function customerActions(customer, can) {
 // Customer Card for Grid View
 function CustomerCard({ customer, can }) {
     return (
-        <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+        <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
             {/* Kepala kartu pelanggan */}
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -209,7 +209,7 @@ export default function Index({ customers }) {
             </PageHeader>
 
             {/* Toolbar */}
-            <div className="velora-layered mb-6 mt-6 flex flex-col items-stretch justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
+            <div className="velora-layered mb-6 mt-6 flex flex-col items-stretch justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
                 <div className="flex-1 flex items-center gap-3">
                     <div className="w-full sm:max-w-md sm:flex-1">
                         <SearchInput
@@ -225,7 +225,7 @@ export default function Index({ customers }) {
                     {hasActiveFilter && (
                         <button
                             onClick={handleClearFilter}
-                            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             title="Reset filter pencarian"
                         >
                             <IconX size={18} />
@@ -239,7 +239,7 @@ export default function Index({ customers }) {
                         <PerPageSelect value={perPage} options={[8, 12, 16, 20, 24]} onChange={handlePerPageChange} ariaLabel="Jumlah pelanggan per halaman" />
                     )}
 
-                    <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         {[
                             ["table", "Tabel", IconList],
                             ["card", "Kartu", IconLayoutGrid],
@@ -249,7 +249,7 @@ export default function Index({ customers }) {
                                 onClick={() => setViewMode(mode)}
                                 aria-label={`Tampilan ${label.toLowerCase()}`}
                                 aria-pressed={viewMode === mode}
-                                className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${viewMode === mode ? "bg-slate-900 text-white shadow-sm dark:bg-slate-50 dark:text-slate-900" : "text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"}`}
+                                className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${viewMode === mode ? "bg-slate-900 text-white shadow-xs dark:bg-slate-50 dark:text-slate-900" : "text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"}`}
                                 title={`Tampilan ${label.toLowerCase()}`}
                             >
                                 <Icon size={18} />
@@ -370,7 +370,7 @@ export default function Index({ customers }) {
                     </Table.Card>
                 )
             ) : (
-                <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <EmptyState
                         icon={IconDatabaseOff}
                         title={hasActiveFilter ? "Tidak ada pelanggan yang cocok" : "Belum ada pelanggan"}
@@ -382,7 +382,7 @@ export default function Index({ customers }) {
                             <button
                                 type="button"
                                 onClick={handleClearFilter}
-                                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors duration-150 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 <IconX size={18} aria-hidden="true" />
                                 Reset Filter

@@ -160,7 +160,7 @@ export default function CommandPalette({ open, onClose }) {
 
     return (
         <Modal show={open} onClose={onClose} maxWidth="2xl" scrollable={false}>
-            <div className="group flex items-center gap-3 border-b border-primary-100 bg-gradient-to-r from-primary-50/80 to-accent-50/60 px-4 transition-colors duration-200 focus-within:border-primary-300 dark:border-slate-800 dark:from-primary-950/50 dark:to-accent-950/30 dark:focus-within:border-primary-700">
+            <div className="group flex items-center gap-3 border-b border-primary-100 bg-linear-to-r from-primary-50/80 to-accent-50/60 px-4 transition-colors duration-200 focus-within:border-primary-300 dark:border-slate-800 dark:from-primary-950/50 dark:to-accent-950/30 dark:focus-within:border-primary-700">
                 <IconSearch size={20} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-slate-500 transition-colors duration-150 group-focus-within:text-primary-600 dark:text-slate-400 dark:group-focus-within:text-primary-400" />
                 <input
                     ref={inputRef}
@@ -176,12 +176,12 @@ export default function CommandPalette({ open, onClose }) {
                     aria-activedescendant={
                         flatItems[activeIndex] ? `command-palette-item-${activeIndex}` : undefined
                     }
-                    className="h-14 w-full border-0 bg-transparent text-base text-slate-900 shadow-none outline-none ring-0 placeholder:text-slate-500 focus:border-0 focus:outline-none focus:ring-0 dark:text-slate-50 dark:placeholder:text-slate-400"
+                    className="h-14 w-full border-0 bg-transparent text-base text-slate-900 shadow-none outline-hidden ring-0 placeholder:text-slate-500 focus:border-0 focus:outline-hidden focus:ring-0 dark:text-slate-50 dark:placeholder:text-slate-400"
                 />
                 {loading ? (
                     <IconLoader2 size={18} className="shrink-0 animate-spin text-slate-400" />
                 ) : (
-                    <kbd className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <kbd className="shrink-0 rounded-sm border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         Esc
                     </kbd>
                 )}
