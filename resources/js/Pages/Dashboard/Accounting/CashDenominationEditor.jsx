@@ -36,8 +36,11 @@ export default function CashDenominationEditor({
     limitToStock = false,
     markChanged = false,
     idPrefix,
+    disabled = false,
+    manual = false,
 }) {
     const [open, setOpen] = useState(defaultOpen);
+    const [stockMessage, setStockMessage] = useState("");
     const sorted = useMemo(
         () => [...denominations].sort((left, right) => right.value - left.value),
         [denominations],
@@ -50,8 +53,14 @@ export default function CashDenominationEditor({
         .join(" · ");
 
     const setQuantity = (denomination, raw) => {
+        if (disabled) return;
         let quantity = Math.max(0, Number(String(raw).replace(/\D/g, "")) || 0);
-        if (limitToStock) quantity = Math.min(quantity, Number(denomination.quantity || 0));
+        if (limitToStock && quantity > Number(denomination.quantity || 0)) {
+            quantity = Number(denomination.quantity || 0);
+            setStockMessage(`Stok laci ${formatCurrency(denomination.value)} hanya ${formatNumber(quantity)} ${unitLabel(denomination.value)}. Jumlah disesuaikan ke stok itu.`);
+        } else {
+            setStockMessage("");
+        }
         onChange({ ...values, [denomination.id]: quantity });
     };
 
@@ -61,10 +70,14 @@ export default function CashDenominationEditor({
                 type="button"
                 onClick={() => setOpen((value) => !value)}
                 aria-expanded={open}
-                className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left focus:outline-hidden focus:ring-2 focus:ring-primary-500/40"
+                aria-controls={`${idPrefix}-panel`}
+                className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/50"
             >
                 <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
+                        {title}
+                        {manual && <span className="rounded-full bg-warning-100 px-2 py-0.5 text-xs font-semibold text-warning-800 dark:bg-warning-950/50 dark:text-warning-200">Manual, nominal mengikuti pecahan</span>}
+                    </span>
                     <span className="mt-0.5 block truncate text-xs text-slate-600 dark:text-slate-300" title={summary || helper}>
                         {summary || helper || "Belum ada pecahan dipilih"}
                     </span>
@@ -78,6 +91,7 @@ export default function CashDenominationEditor({
                             {formatNumber(pieces)} lembar/keping
                         </span>
                     </span>
+                    <span className="text-xs font-semibold text-primary-700 dark:text-primary-300">{open ? "Tutup" : "Ubah"}</span>
                     <IconChevronDown
                         size={18}
                         aria-hidden="true"
@@ -86,8 +100,9 @@ export default function CashDenominationEditor({
                 </span>
             </button>
 
+            {stockMessage && <p role="status" className="border-t border-warning-200 bg-warning-50 px-4 py-2 text-sm font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">{stockMessage}</p>}
             {open && (
-                <div className="grid gap-2 border-t border-slate-200 p-3 sm:grid-cols-2 dark:border-slate-800">
+                <div id={`${idPrefix}-panel`} className="grid gap-2 border-t border-slate-200 p-3 sm:grid-cols-2 dark:border-slate-800">
                     {sorted.map((denomination) => {
                         const quantity = Number(values[denomination.id] || 0);
                         const changed = markChanged && quantity !== Number(denomination.quantity || 0);
@@ -125,8 +140,8 @@ export default function CashDenominationEditor({
                                         type="button"
                                         aria-label={`Kurangi pecahan ${formatCurrency(denomination.value)}`}
                                         onClick={() => setQuantity(denomination, quantity - 1)}
-                                        disabled={quantity <= 0}
-                                        className="flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        disabled={disabled || quantity <= 0}
+                                        className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         <IconMinus size={16} />
                                     </button>
@@ -136,16 +151,17 @@ export default function CashDenominationEditor({
                                         inputMode="numeric"
                                         value={quantity === 0 ? "" : formatNumber(quantity)}
                                         placeholder="0"
+                                        disabled={disabled}
                                         onChange={(event) => setQuantity(denomination, event.target.value)}
                                         aria-describedby={changed ? `${inputId}-diff` : undefined}
-                                        className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                                     />
                                     <button
                                         type="button"
                                         aria-label={`Tambah pecahan ${formatCurrency(denomination.value)}`}
                                         onClick={() => setQuantity(denomination, quantity + 1)}
-                                        disabled={limitToStock && quantity >= Number(denomination.quantity || 0)}
-                                        className="flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        disabled={disabled || (limitToStock && quantity >= Number(denomination.quantity || 0))}
+                                        className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         <IconPlus size={16} />
                                     </button>
