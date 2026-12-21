@@ -41,7 +41,9 @@ const tones = {
 
 // Chip gradien per tone; stop cukup gelap untuk titik putih.
 const chipTones = {
-    warning: "from-warning-600 to-warning-500",
+    // Warning digelapkan satu tingkat: titik putih di atas warning-500
+    // hanya 2,15:1; 700 ke 600 memberi minimal 3,19:1 di kedua ujung.
+    warning: "from-warning-700 to-warning-600",
     primary: "from-primary-600 to-accent-700 dark:from-primary-500 dark:to-accent-600",
     accent: "from-accent-700 to-primary-600 dark:from-accent-600 dark:to-primary-500",
     success: "from-success-700 to-accent-700 dark:from-success-600 dark:to-accent-600",
@@ -51,14 +53,15 @@ const chipTones = {
 
 // Bagian bersama StatTile dan tile antrean Dashboard utama:
 // chip titik status gradien per tone (pola resmi tile KPI, tanpa
-// glyph ikon) dan angka gradien di atas nol, nol meredup.
+// glyph ikon) dan angka gradien di atas nol; hanya nol yang
+// meredup, nilai negatif tampil penuh sebagai keadaan yang perlu dilihat.
 export function StatTileChip({ tone = "slate", count = 0, dimDot = true }) {
     return (
         <span
             aria-hidden="true"
-            className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-linear-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count > 0 ? "" : "opacity-60"}`}
+            className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-linear-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count === 0 ? "opacity-60" : ""}`}
         >
-            <span className={`h-2 w-2 rounded-full bg-white ${dimDot && count <= 0 ? "opacity-70" : ""}`} />
+            <span className={`h-2 w-2 rounded-full bg-white ${dimDot && count === 0 ? "opacity-70" : ""}`} />
         </span>
     );
 }
