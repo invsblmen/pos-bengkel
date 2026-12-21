@@ -182,7 +182,6 @@ class SDMSAuthController extends Controller
 
         return Inertia::render('Dashboard/SDMSProxyLab', [
             'sdms' => $this->publicSdms($sdms),
-            'qrAgent' => $this->qrAgentConfig(),
         ]);
     }
 

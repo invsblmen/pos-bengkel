@@ -15,12 +15,12 @@ info:
     - Endpoint proxy lokal Laravel bisa dipakai agar Swagger UI berjalan tanpa CORS.
     - Beberapa endpoint upstream mengembalikan XML; contoh di bawah menampilkan struktur data yang dipakai UI.
 servers:
-  - url: "https://sdmsdealer-h23.mpm-motor.com:22000/"
-    description: "Base URL produksi"
+  - url: "/"
+    description: "Server lokal aplikasi ini (bawaan)"
   - url: "http://localhost:8000/"
     description: "Laravel local proxy"
-  - url: "http://localhost:3000/"
-    description: "Node proxy lokal"
+  - url: "https://sdmsdealer-h23.mpm-motor.com:22000/"
+    description: "Base URL produksi (pilih manual, Try it out menembak produksi)"
 tags:
   - name: Auth
   - name: Reception

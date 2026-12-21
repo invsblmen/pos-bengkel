@@ -34,7 +34,7 @@ const prettyBody = (body) => {
     }
 };
 
-export default function SDMSProxyLab({ qrAgent = {} }) {
+export default function SDMSProxyLab() {
     const presets = useMemo(() => [
         {
             label: 'QR Code: checkQrCode (POST)',
@@ -44,16 +44,16 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
             bodyMode: 'form',
             body: [
                 'activitydescription=PKB',
-                `agentfrom=${qrAgent.code || ''}`,
-                `agentto=${qrAgent.code || ''}`,
-                'code=3b59eac741631b99202091a3cb455c92',
+                'agentfrom=',
+                'agentto=',
+                'code=',
                 'datetime=',
                 'documentno=PKB',
                 'flag=IN',
-                `funloccode=${qrAgent.code || ''}`,
-                `funloccodeto=${qrAgent.code || ''}`,
-                `lat=${qrAgent.lat || ''}`,
-                `lng=${qrAgent.lng || ''}`,
+                'funloccode=',
+                'funloccodeto=',
+                'lat=',
+                'lng=',
                 'usertype="Front Desk PKB"',
             ].join('\n'),
         },
@@ -61,7 +61,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
             label: 'Cari Kendaraan: vehicleidentification (GET)',
             method: 'GET',
             path: 'reception/vehicleidentification',
-            query: 'page=1\nsize=10\nfilterData={"vehiclenumber":"AG 8778","SearchType":"Old","IdTypePkb":1}',
+            query: 'page=1\nsize=10\nfilterData={"vehiclenumber":"","SearchType":"Old","IdTypePkb":1}',
             bodyMode: 'form',
             body: '',
         },
@@ -69,7 +69,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
             label: 'Tanggal Faktur: GetDateBuy (GET)',
             method: 'GET',
             path: 'reception/vehicleidentification/GetDateBuy',
-            query: 'idmachine=JM01E1229887\nidframe=JM0115MK230878',
+            query: 'idmachine=\nidframe=',
             bodyMode: 'form',
             body: '',
         },
@@ -81,7 +81,7 @@ export default function SDMSProxyLab({ qrAgent = {} }) {
             bodyMode: 'form',
             body: '',
         },
-    ], [qrAgent]);
+    ], []);
 
     const [method, setMethod] = useState(presets[0].method);
     const [path, setPath] = useState(presets[0].path);

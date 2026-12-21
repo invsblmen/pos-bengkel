@@ -81,6 +81,16 @@ class WhatsAppLogController extends Controller
         $outboundLogs = $outboundQuery->paginate(15, ['*'], 'outbound_page')->withQueryString();
         $webhookLogs = $webhookQuery->paginate(15, ['*'], 'webhook_page')->withQueryString();
 
+        // Payload webhook mentah tidak dikirim ke browser apa adanya:
+        // nomor penerima dan identifier perangkat diredaksi di server.
+        $webhookLogs->getCollection()->transform(function ($row) {
+            $row->payload = $this->redactLogValue($row->payload);
+            $row->headers = $this->redactLogValue($row->headers);
+            $row->device_id = $row->device_id ? '[teredaksi]' : $row->device_id;
+
+            return $row;
+        });
+
         $outboundStatuses = ['all', 'queued', 'sent', 'failed'];
         $webhookEvents = array_merge(
             ['all'],
@@ -502,6 +512,28 @@ class WhatsAppLogController extends Controller
         ], now()->addSeconds($heartbeatTtl));
     }
 
+    private function redactLogValue(mixed $value, ?string $key = null): mixed
+    {
+        if ($key !== null && preg_match('/(^|_)(phone|device|jid|sender|recipient|chat|from|to|number)($|_)|phonenumber|deviceid|remotejid/i', $key)) {
+            return '[teredaksi]';
+        }
+
+        if (is_array($value)) {
+            $redacted = [];
+            foreach ($value as $k => $v) {
+                $redacted[$k] = $this->redactLogValue($v, is_string($k) ? $k : null);
+            }
+
+            return $redacted;
+        }
+
+        if (is_string($value) && preg_match('/(\+?\d[\d\s-]{8,}\d|\d+@(s\.whatsapp\.net|lid|g\.us))/', $value)) {
+            return '[teredaksi]';
+        }
+
+        return $value;
+    }
+
     private function buildMonitoringSnapshot(): array
     {
         $heartbeatKey = (string) config('whatsapp.monitoring.heartbeat_key', 'whatsapp:queue:heartbeat');
@@ -526,3 +558,4 @@ class WhatsAppLogController extends Controller
         ];
     }
 }
+
