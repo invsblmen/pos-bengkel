@@ -451,7 +451,11 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   bahasa polos menyebut isi dan periodenya (mis. Pendapatan
   Servis Siap Diambil per Harian beserta rentang tanggal),
   bukan judul pertanyaan template; deskripsi header menyebut
-  basis pengakuan angkanya dengan kalimat utuh.
+  basis pengakuan angkanya dengan kalimat utuh. Label pendapatan
+  servis menyebut status pengakuannya, "Pendapatan Servis (siap
+  diambil/selesai)", dengan rentang periode laporan sebagai
+  keterangan kecil di tile/baris ringkasannya, agar tidak terbaca
+  sebagai pendapatan hari ini.
 - Toolbar daftar satu pola (`Dashboard/Toolbar`): pencarian teks
   ikon di kiri dan otomatis ter-debounce sekitar 400ms tanpa tombol
   Terapkan, Enter menerapkan pencarian yang sama, mengosongkan kata

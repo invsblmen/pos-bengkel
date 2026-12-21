@@ -374,7 +374,11 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                         <SummaryGroup
                             title="Pendapatan"
                             rows={[
-                                { label: "Pendapatan Servis Selesai", value: summary.service_revenue ?? 0 },
+                                {
+                                    label: "Pendapatan Servis (siap diambil/selesai)",
+                                    value: summary.service_revenue ?? 0,
+                                    hint: `Periode ${formatDateId(filters.start_date)} - ${formatDateId(filters.end_date)}.`,
+                                },
                                 { label: "Pendapatan Sparepart Diserahkan", value: summary.part_revenue ?? 0 },
                                 { label: "Total Pendapatan", value: summary.total_revenue ?? 0, strong: true },
                                 { label: "Jumlah Transaksi Tampil (sesuai saringan)", value: summary.transaction_count ?? 0, format: "number" },
