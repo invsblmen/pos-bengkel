@@ -1,6 +1,6 @@
 # Status Inventaris Migrasi Access
 
-Terakhir diperbarui: 16 Desember 2026.
+Terakhir diperbarui: 21 Desember 2026.
 
 Catatan status persiapan pemindahan data dari program Microsoft Access lama
 ke pos-bengkel. Dokumen ini hanya memuat status dan keputusan migrasi.
@@ -11,16 +11,18 @@ masuk repo ini.
 
 - Struktur Access sudah diinventaris: daftar tabel, kolom, tipe data, kunci
   utama, dan jumlah baris tercatat di luar repo.
-- Pemetaan tabel Access ke pos-bengkel sudah disusun.
+- Pemetaan tabel Access ke pos-bengkel per tabel/kolom sudah disusun di
+  [MIGRASI-ACCESS-PEMETAAN.md](MIGRASI-ACCESS-PEMETAAN.md), termasuk kunci
+  idempotensi, penanganan kolom kosong/yatim, pemulihan item FIFO servis
+  lewat `IDInv`, dan catatan laporan wajib (keuangan bulanan dan Laporan
+  Mingguan + bonus mekanik).
 - Lingkup migrasi diputuskan: seluruh riwayat dimigrasikan.
 - Strategi pelanggan diputuskan secara konservatif: penggabungan berdasarkan
   nama dan alamat hanya bila alamat terisi; kendaraan beralamat kosong tidak
   digabung berdasarkan nama saja.
-- Nomor telepon yang tertanam di teks bebas akan diekstrak dan dibersihkan
-  oleh parser migrasi; prototipenya sudah teruji dengan data dummy.
-  Pemetaan dan parser telepon masih berada di workspace lokal Mek dan akan
-  dibagikan lewat branch/pull request terpisah sesudah dipastikan bebas data
-  pelanggan.
+- Nomor telepon yang tertanam di teks bebas diekstrak dan dibersihkan oleh
+  parser pelanggan di `app/Services/AccessMigration/`, teruji dengan data
+  dummy saja. Parser ini logika murni, bukan importer yang menulis data.
 - Rute impor direncanakan lewat ekspor CSV dan Artisan command yang dapat
   dilanjutkan dan aman dijalankan ulang. Transaksi historis diimpor sebagai
   catatan riwayat tanpa memicu mutasi stok atau FIFO ulang.
@@ -47,33 +49,36 @@ masuk repo ini.
 - Manifest ekspor 16 Desember 2026 pukul 17.45 berisi 41 tabel dan
   1.477.020 baris, dan jumlahnya cocok dengan pemeriksaan agregat.
   Dua belas tabel dikecualikan, total 102 baris: user, akses, temp, rekap,
-  saldo awal kosong, info database, dan satu export error. `TBLInfoDB`,
-  `TBLRekap`, dan `TBLService_ExportErrors` masih perlu diperiksa agregat
-  sebelum diputuskan tidak berguna. Manifest final masih perlu daftar dan
-  urutan kolom, encoding, pemisah, format tanggal/desimal, hash file,
-  identitas salinan sumber, rentang tanggal, jumlah per tahun, dan alasan
-  pengecualian tabel.
+  saldo awal kosong, info database, dan satu export error; isinya
+  terverifikasi kosong/temp/user sehingga aman dikecualikan dengan alasan
+  tercatat. Format manifest final sudah disepakati:
+  daftar kolom per tabel, SHA-256 per CSV, rentang tanggal transaksi, dan
+  daftar tabel yang dikecualikan beserta alasannya.
 - Rentang data: servis dan pembelian mempunyai sedikit baris 2007 lalu
   2011–2026, penjualan 2011–2026, kas 2011–2019 plus 197 baris 2026.
-  Lokasi catatan kas 2020–2025 masih menunggu konfirmasi Dany.
+  Menu kas Access tidak pernah dipakai pemilik dan catatan kasnya diduga
+  hanya percobaan; keuangan operasional ada di spreadsheet, jadi kekosongan
+  kas 2020–2025 bukan masalah migrasi.
 - Relasi inti bersih: detail ke header dan detail ke item 0 yatim. Angka
   yatim besar pada order, pembelian, dan penjualan adalah relasi opsional
   yang kosong. Pengecualian nyata: servis ke kendaraan yatim 149,
   Mekanik1 yatim 11, retur jual ke penjualan yatim 1, dan FIFO servis ke
-  item yatim 69.154.
-- Kunci header/`NoBaris` kosong 0, tetapi keunikan header + `NoBaris`
-  belum terverifikasi karena script error `Invalid use of Null`. `IDInv`
-  dan kombinasi transaksi + item tidak unik pada tabel FIFO turunan.
-- Qty pecahan dan negatif 0. Selisih total header terhadap detail di atas
-  1 sen adalah 0 untuk servis, pembelian, dan penjualan. Pemeriksaan uang
-  detail masih error dan perlu diulang.
+  item yatim 69.154 (146 kode nama singkat lama; item sebenarnya dipulihkan
+  lewat `IDInv` ke lapisan FIFO, lihat dokumen pemetaan).
+- Kunci header + `NoBaris` terverifikasi unik (0 grup duplikat di 10 tabel
+  detail), `IDInv` lapisan FIFO unik, dan kombinasi `IDInv` + transaksi +
+  item unik di tabel FIFO konsumsi.
+- Uang detail bersih: kosong 0, negatif hanya 1 baris pembelian, pecahan
+  rupiah hanya 232 baris pembelian dan 4 baris penjualan. Selisih total
+  header terhadap detail di atas 1 sen adalah 0 untuk servis, pembelian,
+  dan penjualan.
 - Harga bertingkat praktis tidak dipakai dan `LavelHarga` pelanggan kosong
   semua. `Supplier2` terisi 319 item dan semuanya cocok; `Supplier3`
   kosong semua.
 - Stok potret 16 Desember sore: 1.529 item berstok, 1.910 lapisan FIFO
   sisa positif, stok negatif 0, dan `Quantity` semua item sama dengan
-  total `Sisa` FIFO. Keputusan memakai sisa FIFO akhir sebagai stok awal
-  cutover tetap pada Dany/pemilik repo dan harus memakai potret beku final.
+  total `Sisa` FIFO. Sisa FIFO akhir menjadi stok awal cutover sesuai
+  keputusan pemilik, memakai potret beku final.
 - Mekanik terisi per order: 0 mekanik 20.857, 1 mekanik 148.039,
   2 mekanik 92, 3 mekanik 5, 4 mekanik 5. Riwayat empat mekanik
   dipertahankan, tetapi multi-mekanik hanya 102 order.
@@ -85,22 +90,26 @@ masuk repo ini.
 
 ## Penghalang yang masih terbuka
 
-1. Keunikan header + `NoBaris` belum terbukti.
-2. 69.154 baris FIFO servis yang `NoItem`-nya tidak cocok ke master item
-   belum dijelaskan.
-3. Arti resmi Status servis 1/2/3/kosong, kode kas, `StsOrder -1`,
-   `TipeTrs`, StatusItem/StatusProduk/JenisKomisi, dan `BiayaM1`–`BiayaM4`
-   masih perlu konfirmasi Dany.
-4. File front-end, daftar laporan yang masih dipakai, lokasi file dan
-   keadaan backup, Database Documenter, dan diagram Relationships belum
-   diinventarisasi.
+1. Nama pengganti pelanggan yang namanya hanya nomor HP, dan perlakuan
+   akhir nama+alamat sama dengan nomor berbeda (parser sudah menandainya).
+2. Keputusan mengimpor kas historis Access sebagai data parsial atau
+   mengarsipkannya, bentuk saldo awal hutang/piutang terbuka, dan skema
+   tabel pemetaan impor, diputuskan bersama importer.
+3. Arti resmi `TipeTrs` FIFO dan kode `Trans` kas belum dikonfirmasi;
+   status servis (1 menunggu, 2 diproses, 3 selesai), StatusItem,
+   StatusProduk, dan `StsOrder` sudah dikonfirmasi pemilik. Komisi bawaan
+   program ada tetapi tidak dipakai.
+4. Nama file persis dan folder front-end Bengkel 2.0, tanggal salinan
+   backup, dan uji pulih belum tercatat. Laporan yang masih dipakai sudah
+   jelas: spreadsheet keuangan bulanan dan Laporan Mingguan + bonus
+   mekanik, keduanya wajib bisa dibuat ulang di pos-bengkel.
 
-## Usulan cutover
+## Cutover
 
-Sesudah manifest, pemeriksaan agregat, dry-run importer, dan rekonsiliasi
-cocok, kedua program diusulkan berjalan bersama minimal satu siklus tutup
-bulan sebelum Access menjadi arsip baca-saja. Ini usulan, bukan keputusan
-final.
+Keputusan pemilik: sisa lapisan FIFO Access menjadi stok awal pos-bengkel
+dan cutover berjalan paralel dulu, Access tetap jalan berdampingan sebelum
+menjadi arsip baca-saja. Jadwal dan potret beku finalnya belum diputuskan.
+Belum ada importer yang menulis data dan belum ada migration skema.
 
 ## Aturan keselamatan
 
