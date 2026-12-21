@@ -58,6 +58,35 @@ export const flattenSidebarItems = (menuItems = []) => {
     return items;
 };
 
+// Penanda aktif sidebar: href menu terpanjang yang cocok dengan path saat
+// ini (persis atau awalan per segmen). Menu bersarang seperti Garansi
+// (/dashboard/part-sales/warranties) di bawah Penjualan
+// (/dashboard/part-sales) tidak lagi menyalakan keduanya; halaman detail
+// tetap menyalakan menu induknya. Dashboard hanya aktif persis di
+// /dashboard karena path itu awalan semua halaman dashboard.
+export const getActiveSidebarHref = (menuItems = [], currentPath = "") => {
+    let activeHref = null;
+
+    flattenSidebarItems(menuItems).forEach((item) => {
+        if (item.external) return;
+
+        const hrefPath = getComparableSidebarHref(item.href).split(/[?#]/)[0];
+        if (!hrefPath) return;
+
+        const matches =
+            hrefPath === "/dashboard"
+                ? currentPath === "/dashboard"
+                : currentPath === hrefPath ||
+                  currentPath.startsWith(`${hrefPath}/`);
+
+        if (matches && (!activeHref || hrefPath.length > activeHref.length)) {
+            activeHref = hrefPath;
+        }
+    });
+
+    return activeHref;
+};
+
 export const getSidebarShortcutMap = (menuItems = []) => {
     const map = {};
 

@@ -73,7 +73,7 @@ class HandleInertiaRequests extends Middleware
                                 'is_read' => $alert->is_read,
                                 'current_stock' => $alert->current_stock,
                                 'minimal_stock' => $alert->minimal_stock,
-                                'created_at' => $alert->created_at?->diffForHumans(),
+                                'created_at' => $alert->created_at?->toIso8601String(),
                                 'part' => $alert->part
                                     ? [
                                         'id' => $alert->part->id,
@@ -87,6 +87,8 @@ class HandleInertiaRequests extends Middleware
                 ];
             },
             // Tabel notifications dari migration repo, tidak perlu cek skema tiap halaman.
+            // created_at dikirim ISO mentah; panel memformatnya Bahasa
+            // Indonesia lewat Utils/datetime (diffForHumans berlocale Inggris).
             'notifications' => fn () => $request->user()
                 ? [
                     'count' => $request->user()->unreadNotifications()->count(),
@@ -108,7 +110,7 @@ class HandleInertiaRequests extends Middleware
                                 'warranty_registration_id' => $data['warranty_registration_id'] ?? null,
                                 'context' => $data['context'] ?? null,
                                 'read_at' => $notification->read_at,
-                                'created_at' => $notification->created_at?->diffForHumans(),
+                                'created_at' => $notification->created_at?->toIso8601String(),
                             ];
                         }),
                 ]
