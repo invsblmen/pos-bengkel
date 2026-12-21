@@ -63,8 +63,8 @@ export default function AuthDropdown({ auth, isMobile }) {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className='absolute rounded-lg w-48 border mt-2 py-2 right-0 z-100 bg-white dark:bg-slate-950 dark:border-slate-900'>
-                            <div className='flex flex-col gap-1.5 divide-y divide-slate-100 dark:divide-slate-900'>
+                        <Menu.Items className='absolute right-0 z-100 mt-2 w-48 rounded-xl border border-slate-200 bg-white py-2 shadow-lg dark:border-slate-800 dark:bg-slate-900'>
+                            <div className='flex flex-col gap-1.5 divide-y divide-slate-100 dark:divide-slate-800'>
                                 {/* <Menu.Item>
                                     <Link href="/apps/profile" className='px-3 py-1.5 text-sm flex items-center gap-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'>
                                         <IconUserCog strokeWidth={'1.5'} size={'20'} /> Profile
@@ -85,7 +85,7 @@ export default function AuthDropdown({ auth, isMobile }) {
                     <button className="flex items-center group" onClick={() => setIsToggle(!isToggle)}>
                         <img src={auth.user.avatar ? auth.user.avatar : "https://ui-avatars.com/api/?name=" + auth.user.name} alt={auth.user.name} className='w-10 h-10 rounded-full' />
                     </button>
-                    <div className={`${isToggle ? 'translate-x-0 opacity-100' : '-translate-x-full'} fixed top-0 left-0 z-50 w-[300px] h-full transition-transform duration-300 ease-out border-r bg-white dark:bg-slate-950 dark:border-slate-900`}>
+                    <div className={`${isToggle ? 'translate-x-0 opacity-100' : '-translate-x-full'} fixed top-0 left-0 z-50 w-[300px] h-full transition-transform duration-300 ease-out border-r border-slate-200 bg-white dark:bg-slate-950 dark:border-slate-800`}>
                         <div className="flex justify-center items-center px-6 py-2 h-16">
                             <div className="text-2xl font-bold text-center leading-loose tracking-wider text-slate-900 dark:text-slate-200">
                                 KASIR

@@ -224,6 +224,10 @@ campur keluarga gray/zinc baru di halaman dashboard.
   shadow-sm, teks sm, fokus border primary + ring primary/25.
 - Label di atas input, error di bawah dan terhubung untuk pembaca
   layar. Placeholder bukan label dan tidak membawa informasi penting.
+- Checkbox dan radio tercentang berisian indigo primary-600 (gelap
+  primary-500) dengan tanda putih, diatur sekali di `app.css` agar
+  utilitas latar pemanggil tidak menimpa isian tercentang di
+  Tailwind 4; pemanggil tidak perlu kelas `checked:` sendiri.
 
 ### Sentuhan Velora
 Utilitas CSS murni di `resources/css/velora.css` (diimpor `app.css`
@@ -659,7 +663,7 @@ Aturan pakai:
 | `Dashboard/Input` | Input teks/angka/tanggal satu baris | `label`, `type`, `errors`, `id`, sisanya diteruskan ke elemen input. Tinggi 44px, rounded-lg. |
 | `Dashboard/Select` | Pilihan native satu nilai | `label`, `value`, `onChange`, `errors`, `required`; opsi sebagai `children` elemen `option`. |
 | `Dashboard/TextArea` | Teks multi-baris | `label`, `errors`, `rows`, `id`. |
-| `Dashboard/Checkbox` | Checkbox berlabel | `label`, `errors`, `id`; `checked`/`onChange` diteruskan. |
+| `Dashboard/Checkbox` | Checkbox berlabel | `label`, `errors`, `id`; `checked`/`onChange` diteruskan. Isian tercentang indigo dari aturan bersama `app.css`, sama untuk checkbox/radio inline di halaman lain. |
 | `Dashboard/Autocomplete` | Pilihan dengan pencarian dari data yang sudah dimuat | `label`, `value`, `onChange`, `options`, `displayField`, `searchFields`, `errors`, `required`, `onCreateNew` + `createLabel` untuk tombol buat baru, `renderOption`, `getOptionDisabled`. Bukan untuk fetch server; data disiapkan halaman. |
 | `Dashboard/PartSearchPicker` | Pencarian sparepart server terbatas 20 hasil | `label`, `selectedPart`, `onSelect`, `context` (`purchase` untuk harga beli berpermission pembelian), `placeholder`, `errors`. Satu kolom kode/nama resmi/alias pasaran/kode lokal/barcode, debounce dan pembatalan basi, keadaan belum mencari/mencari/tanpa hasil/gagal, keyboard panah dan Enter. Dipakai penjualan, pembelian, stok masuk/keluar, saringan riwayat dan laporan inventaris; katalog tidak pernah dimuat seluruhnya. |
 | `Dashboard/PartySearchPicker` | Pencarian pelanggan/supplier server terbatas 20 hasil | `label`, `routeName`, `selected`, `onSelect`, `placeholder`, `error`, `onAddNew` + `addLabel` untuk tambah cepat. Snapshot edit datang sebagai pilihan awal; master tidak dimuat seluruhnya. Debounce, pembatalan basi, keyboard panah dan Enter. |
@@ -677,7 +681,7 @@ Aturan pakai:
 | `Dashboard/PartPurchaseModals` | Modal detail pembelian sparepart | Modal ubah status dan terima barang sebagian per item (tanggal penerimaan aktual, jumlah diterima kini per item, sisa tetap ditunggu; edit/pembatalan tertutup sesudah penerimaan sebagian) serta retur/koreksi item khusus super admin beralasan wajib. State dan logika tetap di halaman detail pembelian; komponen ini hanya tampilan. |
 | `Dashboard/ListBox` | Multi-pilih hak akses | `selected`, `data` (item `{id, name}`), `setSelected`, `label`, `errors`. Khusus pola role/permission, bukan select umum. |
 | `Dashboard/Toolbar` | Toolbar daftar: `SearchInput`, `PerPageSelect`, `ToolbarOverflow`, hook `useDebouncedSearch` | Pencarian ikon kiri otomatis ter-debounce dengan ikon yang berubah warna saat fokus dan ring fokus primary, label jumlah "N per halaman" dengan lebar minimum dan padding kanan chevron agar teks tidak terpotong, aksi sekunder di menu titik tiga berpermukaan berlapis dengan item aktif pill gradien lembut. Parameter query tetap milik halaman dan tidak diubah komponen ini. |
-| `Dashboard/CommandPalette` | Palet pencarian global Cmd+K/Ctrl+K (Alt+S sama) | `open`, `onClose`. Hasil entitas dari endpoint `global-search` (kelompok digerbang permission modul di server, maks 5 per kelompok) plus menu dari `Utils/Menu` yang sama dengan sidebar. Debounce 300ms, permintaan basi dibatalkan, panah/Enter/Esc, keadaan kosong mengajari; header palet bertint gradien lembut, fokus input ditandai garis bawah dan ikon primary, item aktif pill gradien lembut berbar aksen kecil, label kelompok kontras AA. Dipasang di `DashboardLayout` (pemicu tombol Cari di `Navbar`) dan di `ServiceOrderLayout` agar Cmd+K/Ctrl+K juga bekerja di formulir Order Service, dengan pola pintasan dan daftar perintah yang sama; logika buka/tutup bersama di hook `Hooks/useCommandPalette.js`. |
+| `Dashboard/CommandPalette` | Palet pencarian global Cmd+K/Ctrl+K (Alt+S sama) | `open`, `onClose`. Hasil entitas dari endpoint `global-search` (kelompok digerbang permission modul di server, maks 5 per kelompok) plus menu dari `Utils/Menu` yang sama dengan sidebar. Debounce 300ms, permintaan basi dibatalkan, panah/Enter/Esc, keadaan kosong mengajari; panel palet radius xl border slate-200/dark slate-800 shadow-lg (bukan permukaan velora-layered modal umum), header palet bertint gradien lembut, fokus input ditandai garis bawah dan ikon primary, item aktif pill gradien lembut berbar aksen kecil, label kelompok kontras AA. Dipasang di `DashboardLayout` (pemicu tombol Cari di `Navbar`) dan di `ServiceOrderLayout` agar Cmd+K/Ctrl+K juga bekerja di formulir Order Service, dengan pola pintasan dan daftar perintah yang sama; logika buka/tutup bersama di hook `Hooks/useCommandPalette.js`. |
 | `Dashboard/Search` | Pencarian daftar | `route` atau `url`, `placeholder`, `initialValue`; submit GET dengan query `q`. |
 | `Dashboard/IconPicker` | Memilih ikon Tabler | `label`, `value`, `onChange`, `errors`. Dipakai kategori part. |
 
@@ -772,9 +776,11 @@ Logo bersama: `Components/AppLogo` (`variant` chip/solid, `boxClass`,
 `iconSize`, `textClass`, `showText`); dipakai landing, Login/Register,
 `Dashboard/Sidebar` (ciut ikon saja), dan `Dashboard/Navbar` mobile.
 
-Jangan membuat ulang: `Layouts/DashboardLayout` (konten masuk `motion-page-enter` 180ms per path, toast bersama `Dashboard/MotionToaster` masuk 220ms/keluar 160ms yang juga dipakai `ServiceOrderLayout`, drift aurora shell hanya di `/dashboard`) dengan
+Jangan membuat ulang: `Layouts/DashboardLayout` (konten masuk `motion-page-enter` 180ms per path, toast bersama `Dashboard/MotionToaster` masuk 220ms/keluar 160ms yang juga dipakai `ServiceOrderLayout`, drift aurora shell hanya di `/dashboard`, area konten `overflow-x-clip` agar drift tidak membuat scrollbar horizontal) dengan
 `Dashboard/Sidebar`, `Dashboard/Navbar`, `Dashboard/AuthDropdown`,
-`Dashboard/Notification`, `Dashboard/LinkItem`,
+`Dashboard/Notification` (permukaan dropdown profil, notifikasi, dan
+palet Ctrl+K sama dengan menu titik tiga baris: radius xl, border
+slate-200/dark slate-800, shadow-lg), `Dashboard/LinkItem`,
 `Dashboard/LinkItemDropdown`, `Dashboard/SidebarSearch`; definisi menu
 dan permission di `Utils/Menu.jsx`; state sidebar/tema di
 `Context/SidebarContext` dan `Context/ThemeSwitcherContext`.

@@ -66,7 +66,10 @@ export default function DashboardLayout({ children }) {
                         open={paletteOpen}
                         onClose={closePalette}
                     />
-                    <main ref={mainRef} className="relative isolate flex-1 overflow-y-auto">
+                    {/* overflow-x-clip: drift aurora dashboard (scale/translate)
+                        tidak boleh membuat scrollbar horizontal; clip tidak
+                        membuat kontainer gulir baru sehingga sticky tetap jalan. */}
+                    <main ref={mainRef} className="relative isolate flex-1 overflow-x-clip overflow-y-auto">
                         <div
                             aria-hidden="true"
                             className={`velora-shell-aurora absolute inset-x-0 top-0 -z-10 h-[430px] ${pagePath === "/dashboard" ? "velora-shell-aurora-drift" : ""}`}

@@ -93,8 +93,8 @@ export default function Notification() {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className='absolute rounded-lg w-[500px] border border-slate-200 shadow-lg md:right-0 z-100 bg-white dark:bg-slate-900 dark:border-slate-800'>
-                            <div className='flex justify-between items-center gap-2 p-4 border-b dark:border-slate-900'>
+                        <Menu.Items className='absolute rounded-xl w-[500px] border border-slate-200 shadow-lg md:right-0 z-100 bg-white dark:bg-slate-900 dark:border-slate-800'>
+                            <div className='flex justify-between items-center gap-2 p-4 border-b border-slate-200 dark:border-slate-800'>
                                 <div className='text-lg font-bold text-slate-700 dark:text-slate-200'>Notifikasi</div>
                                 <IconDots className='text-slate-500 dark:text-slate-200' size={24} />
                             </div>
@@ -185,7 +185,7 @@ export default function Notification() {
                         <IconBell strokeWidth={1.5} size={18} className='text-slate-500 dark:text-slate-400' />
                     </button>
                     <div className={`${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-full'} fixed top-0 right-0 z-50 w-[300px] h-full transition-transform duration-300 ease-out border-l border-slate-200 bg-white shadow-xl dark:bg-slate-900 dark:border-slate-800`}>
-                        <div className='flex justify-between items-center gap-2 p-4 border-b mt-2 dark:border-slate-900 '>
+                        <div className='flex justify-between items-center gap-2 p-4 border-b border-slate-200 mt-2 dark:border-slate-800 '>
                             <div className='text-base font-bold text-slate-500 dark:text-slate-400 '>Notifications</div>
                             <IconDots className='text-slate-500 dark:text-slate-400' size={24} />
                         </div>
