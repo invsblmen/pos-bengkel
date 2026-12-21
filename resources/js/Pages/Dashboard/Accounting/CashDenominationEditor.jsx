@@ -65,26 +65,26 @@ export default function CashDenominationEditor({
     };
 
     return (
-        <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
+        <section className="min-w-0 overflow-hidden rounded-[9px] border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-950">
             <button
                 type="button"
                 onClick={() => setOpen((value) => !value)}
                 aria-expanded={open}
                 aria-controls={`${idPrefix}-panel`}
-                className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/50"
+                className="flex min-h-[42px] w-full items-center justify-between gap-3 px-3 py-2 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/50"
             >
                 <span className="min-w-0">
-                    <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
+                    <span className="flex flex-wrap items-center gap-2 text-[12.5px] font-semibold text-slate-900 dark:text-slate-50">
                         {title}
                         {manual && <span className="rounded-full bg-warning-100 px-2 py-0.5 text-xs font-semibold text-warning-800 dark:bg-warning-950/50 dark:text-warning-200">Manual, nominal mengikuti pecahan</span>}
                     </span>
-                    <span className="mt-0.5 block truncate text-xs text-slate-600 dark:text-slate-300" title={summary || helper}>
+                    <span className="mt-px block truncate text-xs text-slate-600 dark:text-slate-300" title={summary || helper}>
                         {summary || helper || "Belum ada pecahan dipilih"}
                     </span>
                 </span>
                 <span className="flex flex-none items-center gap-2">
                     <span className="text-right">
-                        <span className="block text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                        <span className="block text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatCurrency(total)}
                         </span>
                         <span className="block text-[11px] text-slate-500 dark:text-slate-400">
@@ -102,7 +102,7 @@ export default function CashDenominationEditor({
 
             {stockMessage && <p role="status" className="border-t border-warning-200 bg-warning-50 px-4 py-2 text-sm font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">{stockMessage}</p>}
             {open && (
-                <div id={`${idPrefix}-panel`} className="grid gap-2 border-t border-slate-200 p-3 sm:grid-cols-2 dark:border-slate-800">
+                <div id={`${idPrefix}-panel`} className="border-t border-slate-200 bg-white px-3 pb-2 pt-1 dark:border-slate-800 dark:bg-slate-900">
                     {sorted.map((denomination) => {
                         const quantity = Number(values[denomination.id] || 0);
                         const changed = markChanged && quantity !== Number(denomination.quantity || 0);
@@ -111,31 +111,25 @@ export default function CashDenominationEditor({
                         return (
                             <div
                                 key={denomination.id}
-                                className={`rounded-lg border bg-white p-3 dark:bg-slate-900 ${
-                                    changed
-                                        ? "border-warning-400 ring-1 ring-warning-500/30 dark:border-warning-600"
-                                        : "border-slate-200 dark:border-slate-800"
+                                className={`border-b border-dashed border-slate-200 py-1.5 last:border-b-0 dark:border-slate-800 ${
+                                    changed ? "-mx-2 rounded-lg bg-warning-50 px-2 dark:bg-warning-950/30" : ""
                                 }`}
                             >
-                                <div className="flex items-start justify-between gap-2">
-                                    <label htmlFor={inputId} className="min-w-0">
-                                        <span className="block text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                                    <label htmlFor={inputId} className="w-[104px] flex-none min-w-0">
+                                        <span className="block text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
                                             {formatCurrency(denomination.value)}
                                         </span>
-                                        <span className="block text-xs text-slate-500 dark:text-slate-400">
+                                        <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                                             {showStock
                                                 ? `Stok laci ${formatNumber(denomination.quantity)} ${unitLabel(denomination.value)}`
                                                 : unitLabel(denomination.value)}
                                         </span>
                                     </label>
-                                    <span className="text-right text-xs tabular-nums text-slate-600 dark:text-slate-300">
-                                        Subtotal
-                                        <span className="block text-sm font-semibold text-slate-900 dark:text-slate-50">
-                                            {formatCurrency(denomination.value * quantity)}
-                                        </span>
+                                    <span className="order-3 ml-auto w-24 flex-none text-right text-[12.5px] font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                        {formatCurrency(denomination.value * quantity)}
                                     </span>
-                                </div>
-                                <div className="mt-2 flex items-center gap-2">
+                                <div className="order-2 flex items-center gap-1.5">
                                     <button
                                         type="button"
                                         aria-label={`Kurangi pecahan ${formatCurrency(denomination.value)}`}
@@ -154,7 +148,7 @@ export default function CashDenominationEditor({
                                         disabled={disabled}
                                         onChange={(event) => setQuantity(denomination, event.target.value)}
                                         aria-describedby={changed ? `${inputId}-diff` : undefined}
-                                        className="h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="h-11 w-16 flex-none rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                                     />
                                     <button
                                         type="button"
@@ -165,12 +159,10 @@ export default function CashDenominationEditor({
                                     >
                                         <IconPlus size={16} />
                                     </button>
-                                    <span className="w-12 flex-none text-xs text-slate-500 dark:text-slate-400">
-                                        {unitLabel(denomination.value)}
-                                    </span>
+                                </div>
                                 </div>
                                 {changed && (
-                                    <p id={`${inputId}-diff`} className="mt-2 text-xs font-medium text-warning-700 dark:text-warning-300">
+                                    <p id={`${inputId}-diff`} className="mt-1 text-xs font-medium text-warning-700 dark:text-warning-300">
                                         Berubah {difference > 0 ? "+" : "−"}{formatNumber(Math.abs(difference))} {unitLabel(denomination.value)}
                                         {" "}({difference > 0 ? "+" : "−"}{formatCurrency(Math.abs(difference * denomination.value))})
                                     </p>

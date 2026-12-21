@@ -34,63 +34,65 @@ export function CashSummary({ summary }) {
     const periodNet = Number(summary.period_net ?? operationalNet + ownerNet);
     const cells = [
         {
-            label: "Saldo Laci Fisik",
+            label: "Saldo laci sekarang",
             value: formatCurrency(summary.total_cash || 0),
             note: summary.last_transaction_at
-                ? `Tunai saja · terakhir berubah ${toDisplayDateTime(summary.last_transaction_at)}`
+                ? `Terakhir berubah ${toDisplayDateTime(summary.last_transaction_at)}`
                 : "Hanya uang tunai di laci",
             primary: true,
         },
         {
-            label: `Masuk tunai · ${periodLabel}`,
-            value: formatCurrency(summary.period_operational_income || 0),
-            note: "Operasional, di luar pemilik",
+            label: "Masuk tunai",
+            value: signedCurrency(summary.period_operational_income || 0),
+            note: `${periodLabel} · operasional`,
             className: "text-success-700 dark:text-success-300",
         },
         {
-            label: `Keluar tunai · ${periodLabel}`,
-            value: formatCurrency(summary.period_operational_expense || 0),
-            note: "Operasional, di luar pemilik",
+            label: "Keluar tunai",
+            value: signedCurrency(-Math.abs(Number(summary.period_operational_expense || 0))),
+            note: `${periodLabel} · operasional`,
             className: "text-danger-700 dark:text-danger-300",
         },
         {
-            label: `Non-tunai · ${periodLabel}`,
+            label: "Non-tunai",
             value: signedCurrency(summary.period_non_cash_net || 0),
-            note: `Dari pembayaran, tidak masuk laci · masuk ${formatCurrency(summary.period_non_cash_in || 0)} · keluar ${formatCurrency(summary.period_non_cash_out || 0)}`,
+            note: `QRIS/transfer · tidak masuk laci`,
+            noteTitle: `Dari pembayaran, tidak masuk laci. Masuk ${formatCurrency(summary.period_non_cash_in || 0)}, keluar ${formatCurrency(summary.period_non_cash_out || 0)}`,
         },
         {
-            label: `Pemilik · ${periodLabel}`,
+            label: "Pemilik",
             value: signedCurrency(ownerNet),
-            note: `Setoran ${formatCurrency(summary.period_owner_deposit || 0)} · pengambilan ${formatCurrency(summary.period_owner_withdrawal || 0)}`,
+            note: ownerNet < 0 ? "Pengambilan lebih besar" : ownerNet > 0 ? "Setoran lebih besar" : "Setoran dan pengambilan seimbang",
+            noteTitle: `Setoran ${formatCurrency(summary.period_owner_deposit || 0)}, pengambilan ${formatCurrency(summary.period_owner_withdrawal || 0)}`,
         },
     ];
 
     return (
-        <section aria-label="Ringkasan kas" className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
-            <div className="grid grid-cols-2 xl:grid-cols-[minmax(250px,1.25fr)_repeat(4,minmax(0,1fr))]">
+        <section aria-label="Ringkasan kas" className="relative overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-linear-to-r before:from-primary-600 before:to-accent-500 dark:border-slate-800 dark:bg-slate-900">
+            <div className="grid grid-cols-2 pt-[3px] xl:flex xl:flex-nowrap xl:items-stretch">
                 {cells.map((cell, index) => (
                     <div
                         key={cell.label}
-                        className={`min-w-0 border-slate-200 px-4 py-3 dark:border-slate-800 ${
+                        className={`min-w-0 border-slate-200 px-4 pb-2.5 pt-2.5 dark:border-slate-800 ${cell.primary ? "xl:flex-[1.25] xl:pr-6" : "xl:flex-1"} ${
                             cell.primary ? "col-span-2 border-b xl:col-span-1 xl:border-b-0" : ""
                         } ${index > 0 ? "border-t sm:border-t-0 xl:border-l" : ""} ${
                             index === 2 || index === 4 ? "border-l xl:border-l" : ""
                         } ${index > 2 ? "border-t xl:border-t-0" : ""}`}
                     >
-                        <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{cell.label}</p>
-                        <p className={`mt-1 wrap-break-word font-semibold tabular-nums ${
+                        <p className="whitespace-nowrap text-[11px] font-semibold leading-4 text-slate-600 dark:text-slate-300">{cell.label}</p>
+                        <p className={`mt-0.5 whitespace-nowrap font-bold tabular-nums ${
                             cell.primary
-                                ? "text-3xl tracking-tight text-slate-900 dark:text-slate-50"
-                                : `text-lg ${cell.className || "text-slate-900 dark:text-slate-50"}`
+                                ? "text-[26px] font-extrabold leading-[1.15] tracking-tight text-slate-900 dark:text-slate-50"
+                                : `text-base leading-6 ${cell.className || "text-slate-900 dark:text-slate-50"}`
                         }`}>
                             {cell.value}
                         </p>
-                        <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{cell.note}</p>
+                        <p title={cell.noteTitle || cell.note} className="text-[11px] sm:truncate leading-4 text-slate-500 dark:text-slate-400">{cell.note}</p>
                     </div>
                 ))}
             </div>
-            <details className="border-t border-slate-200 px-4 py-2.5 dark:border-slate-800">
-                <summary className="cursor-pointer rounded-lg px-1 py-1 text-sm font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 dark:text-slate-200">
+            <details className="border-t border-slate-200 px-4 py-1.5 dark:border-slate-800">
+                <summary className="cursor-pointer rounded-lg px-1 py-1 text-[13px] font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 dark:text-slate-200">
                     Rekonsiliasi {periodLabel}: saldo awal + neto + selisih = saldo akhir
                 </summary>
                 <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-3">
@@ -124,7 +126,7 @@ export function CashWorkTabs({ activeMode, onChoose, canManagerial = false, disa
     return (
         <nav
             aria-label="Pekerjaan kas"
-            className="hidden gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950 md:flex"
+            className="hidden flex-wrap gap-1 rounded-[10px] border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950 md:flex"
         >
             {actions.map((action) => {
                 const Icon = action.icon;
@@ -137,13 +139,13 @@ export function CashWorkTabs({ activeMode, onChoose, canManagerial = false, disa
                         aria-label={draftModes.includes(action.id) ? `${action.label}, ada draf belum disimpan` : action.label}
                         disabled={disabled}
                         onClick={() => onChoose(action.id)}
-                        className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold leading-tight transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
+                        className={`flex min-h-[38px] flex-auto items-center justify-center gap-[7px] whitespace-nowrap rounded-lg px-3 py-1 text-[13px] font-semibold leading-tight transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
                             active
                                 ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-300 dark:bg-slate-800 dark:text-slate-50 dark:ring-slate-700"
                                 : "text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-50"
                         }`}
                     >
-                        <Icon size={18} aria-hidden="true" className={`flex-none ${active ? "text-primary-600 dark:text-primary-300" : ""}`} />
+                        <Icon size={17} aria-hidden="true" className={`flex-none ${active ? "text-primary-600 dark:text-primary-300" : ""}`} />
                         <span>{action.label}</span>
                         {draftModes.includes(action.id) && <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full bg-warning-500" title="Draf belum disimpan" />}
                     </button>
@@ -173,9 +175,9 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
                         aria-label={draftModes.includes(action.id) ? `${action.label}, ada draf belum disimpan` : action.label}
                         disabled={disabled}
                         onClick={() => onChoose(action.id)}
-                        className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-semibold leading-tight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
+                        className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-[9px] px-1 py-1 text-[10px] font-semibold leading-tight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
                             active
-                                ? "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900"
+                                ? "bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300"
                                 : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                         }`}
                     >
@@ -190,8 +192,8 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
     );
 }
 
-export const inputClass = "h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400";
-export const labelClass = "mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-100";
+export const inputClass = "h-10 w-full min-w-0 rounded-[9px] border border-slate-300 bg-white px-3 text-[13.5px] text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400";
+export const labelClass = "mb-[5px] block text-xs font-semibold text-slate-800 dark:text-slate-100";
 
 export function FieldError({ id, message }) {
     if (!message) return null;
@@ -200,17 +202,17 @@ export function FieldError({ id, message }) {
 
 export function SaveBar({ summary, reason, disabled, pending, label, onSubmit }) {
     return (
-        <div className="sticky bottom-24 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-5 md:bottom-4 dark:border-slate-800 dark:bg-slate-900/95">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="sticky bottom-24 z-20 mx-2.5 mb-2.5 rounded-[10px] border border-slate-300 bg-white/95 px-3 py-2.5 shadow-[0_12px_32px_rgba(24,24,27,0.18)] backdrop-blur md:bottom-2.5 dark:border-slate-700 dark:bg-slate-900/95">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 text-sm">
-                    <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{summary}</p>
+                    <p className="text-[13.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">{summary}</p>
                     {reason && <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">{reason}</p>}
                 </div>
                 <button
                     type="button"
                     onClick={onSubmit}
                     disabled={disabled || pending}
-                    className="inline-flex min-h-11 flex-none items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                    className="inline-flex min-h-[42px] flex-none items-center justify-center gap-2 rounded-[9px] bg-slate-900 px-[18px] py-2 text-[13.5px] font-bold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                 >
                     {pending
                         ? <IconLoader2 size={17} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />

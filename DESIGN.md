@@ -832,6 +832,12 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   mengunci tab dan field. Pencarian riwayat menyebut cakupan baris
   yang dimuat, modal koreksi mengulang identitas dan saldo sesudah
   koreksi, kasir memakai jalan Minta koreksi ke manajerial.
+  Ukuran visual mengikuti prototipe alternatif Mek: strip ringkasan
+  padat satu baris di desktop dengan aksen gradien tipis, tab lebar
+  mengikuti label tanpa membungkus, meja formulir dan panel Isi Laci
+  392px, kartu radius 10px, editor pecahan baris ringkas, dan
+  riwayat tabel padat; shell aplikasi dan data asli boleh membuat
+  kepala halaman serta catatan periode lebih panjang dari prototipe.
   Ringkasan periode satu bahasa rekonsiliasi: saldo awal, operasional
   tunai neto di luar pemilik, aliran pemilik neto koreksi, neto
   periode, selisih Cocokkan Laci, lalu saldo akhir. Aliran pemilik,

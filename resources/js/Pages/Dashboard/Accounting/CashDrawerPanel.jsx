@@ -45,15 +45,15 @@ export default function CashDrawerPanel({
     return (
         <section
             aria-label="Isi laci dan pecahan"
-            className="flex min-w-0 xl:max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900"
+            className="flex min-w-0 xl:max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] dark:border-slate-800 dark:bg-slate-900"
         >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+            <div className="flex items-start justify-between gap-3 px-3.5 pb-2 pt-3 dark:border-slate-800">
                 <div>
-                    <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-50">
-                        <IconCash size={19} aria-hidden="true" className="text-primary-600 dark:text-primary-300" />
+                    <h2 className="flex items-center gap-[7px] text-[14.5px] font-bold text-slate-900 dark:text-slate-50">
+                        <IconCash size={17} aria-hidden="true" className="text-primary-600 dark:text-primary-300" />
                         Isi Laci
                     </h2>
-                    <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
+                    <p className="mt-0.5 text-[11.5px] leading-4 text-slate-600 dark:text-slate-300">
                         {reconcile
                             ? "Isi hasil hitung fisik pada kolom Sesudah simpan."
                             : "Lihat pecahan berubah sebelum menyimpan."}
@@ -61,10 +61,10 @@ export default function CashDrawerPanel({
                 </div>
                 <div className="flex flex-none items-center gap-2">
                     <div className="text-right">
-                        <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                        <p className="text-base font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatCurrency(currentTotal)}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">saldo catatan</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">saldo catatan</p>
                     </div>
                     <button
                         type="button"
@@ -88,7 +88,7 @@ export default function CashDrawerPanel({
                 <div className="min-h-0 flex-1 overflow-y-auto">
                     {reconcile ? (
                         <div>
-                            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-slate-200 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:text-slate-300">
                                 <span>Pecahan dan catatan</span>
                                 <span>Hitung fisik</span>
                             </div>
@@ -100,7 +100,7 @@ export default function CashDrawerPanel({
                                     const changed = change !== 0;
                                     const inputId = `drawer-count-${denomination.id}`;
                                     return (
-                                        <li key={denomination.id} className={`px-4 py-2.5 ${changed ? (change > 0 ? "bg-success-50 dark:bg-success-950/30" : "bg-danger-50 dark:bg-danger-950/30") : ""}`}>
+                                        <li key={denomination.id} className={`px-3.5 py-1.5 ${changed ? (change > 0 ? "bg-success-50 dark:bg-success-950/30" : "bg-danger-50 dark:bg-danger-950/30") : ""}`}>
                                             <div className="flex items-center justify-between gap-3">
                                                 <div className="min-w-0">
                                                     <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
@@ -150,16 +150,16 @@ export default function CashDrawerPanel({
                             </ul>
                         </div>
                     ) : (
-                        <table className="w-full text-sm">
+                        <table className="w-full text-[12.5px]">
                             <thead>
-                                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                                    <th scope="col" className="px-4 py-2 text-left font-semibold">Pecahan</th>
-                                    <th scope="col" className="px-2 py-2 text-right font-semibold">Di laci</th>
-                                    <th scope="col" className="px-2 py-2 text-right font-semibold">Berubah</th>
-                                    <th scope="col" className="px-4 py-2 text-right font-semibold">Sesudah simpan</th>
+                                <tr className="border-b border-slate-200 text-[10.5px] uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                                    <th scope="col" className="px-2.5 py-1 text-left font-bold">Pecahan</th>
+                                    <th scope="col" className="px-2.5 py-1 text-right font-bold">Di laci</th>
+                                    <th scope="col" className="px-2.5 py-1 text-right font-bold">Berubah</th>
+                                    <th scope="col" className="px-2.5 py-1 text-right font-bold">Sesudah simpan</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            <tbody className="[&_tr]:border-b [&_tr]:border-dashed [&_tr]:border-slate-200 dark:[&_tr]:border-slate-800">
                                 {sorted.map((denomination) => {
                                     const stock = Number(denomination.quantity || 0);
                                     const after = Number(afterValues[denomination.id] || 0);
@@ -167,15 +167,15 @@ export default function CashDrawerPanel({
                                     const changed = change !== 0;
                                     return (
                                         <tr key={denomination.id} className={changed ? (change > 0 ? "bg-success-50 dark:bg-success-950/30" : "bg-danger-50 dark:bg-danger-950/30") : ""}>
-                                            <th scope="row" className="px-4 py-2 text-left font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                            <th scope="row" className="whitespace-nowrap px-2.5 py-[5px] text-left font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                                                 {formatCurrency(denomination.value)}
                                                 <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">{unitLabel(denomination.value)}</span>
                                             </th>
-                                            <td className="px-2 py-2 text-right tabular-nums text-slate-700 dark:text-slate-200">{formatNumber(stock)}</td>
-                                            <td className={`px-2 py-2 text-right font-semibold tabular-nums ${change > 0 ? "text-success-700 dark:text-success-300" : change < 0 ? "text-danger-700 dark:text-danger-300" : "text-slate-500 dark:text-slate-400"}`}>
+                                            <td className="px-2.5 py-[5px] text-right tabular-nums text-slate-700 dark:text-slate-200">{formatNumber(stock)}</td>
+                                            <td className={`px-2.5 py-[5px] text-right font-semibold tabular-nums ${change > 0 ? "text-success-700 dark:text-success-300" : change < 0 ? "text-danger-700 dark:text-danger-300" : "text-slate-500 dark:text-slate-400"}`}>
                                                 {changed ? signedNumber(change) : "—"}
                                             </td>
-                                            <td className={`px-4 py-2 text-right font-semibold tabular-nums ${changed ? "text-slate-900 dark:text-slate-50" : "text-slate-600 dark:text-slate-300"}`}>
+                                            <td className={`px-2.5 py-[5px] text-right font-semibold tabular-nums ${changed ? "text-slate-900 dark:text-slate-50" : "text-slate-600 dark:text-slate-300"}`}>
                                                 {formatNumber(after)}
                                             </td>
                                         </tr>
@@ -185,14 +185,14 @@ export default function CashDrawerPanel({
                         </table>
                     )}
                 </div>
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
-                    <span className="text-sm text-slate-600 dark:text-slate-300">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 px-3.5 pb-3 pt-2.5 dark:border-slate-800 dark:bg-slate-950">
+                    <span className="text-[12.5px] text-slate-600 dark:text-slate-300">
                         {hasPreview ? "Saldo sesudah simpan" : "Belum ada perubahan pecahan"}
                     </span>
-                    <strong className="text-base font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                    <strong className="text-sm font-bold tabular-nums text-slate-900 dark:text-slate-50">
                         {formatCurrency(afterTotal)}
                     </strong>
-                    <span className="w-full text-xs text-slate-500 dark:text-slate-400">
+                    <span className="w-full text-[11.5px] text-slate-500 dark:text-slate-400">
                         {previewNote || (reconcile
                             ? "Baris berwarna berarti hasil hitung berbeda dari catatan."
                             : "Kolom Berubah mengikuti nominal dan pecahan pada formulir.")}

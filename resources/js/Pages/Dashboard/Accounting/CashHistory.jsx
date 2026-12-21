@@ -87,14 +87,14 @@ export default function CashHistory({
     const hasServerFilter = Boolean(filters.date_from || filters.date_to || filters.transaction_type !== "all");
 
     return (
-        <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
-            <div className="border-b border-slate-200 p-4 sm:p-5 dark:border-slate-800">
+        <section className="min-w-0 overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] dark:border-slate-800 dark:bg-slate-900">
+            <div className="px-4 pt-3 dark:border-slate-800">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-slate-50">
-                            <IconHistory size={20} aria-hidden="true" /> Riwayat Kas
+                        <h2 className="flex items-center gap-2 text-[15px] font-bold text-slate-900 dark:text-slate-50">
+                            <IconHistory size={17} aria-hidden="true" /> Riwayat Kas
                         </h2>
-                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                        <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
                             Saldo sesudah transaksi membantu menelusuri selisih laci.
                         </p>
                         <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -113,7 +113,7 @@ export default function CashHistory({
                     )}
                 </div>
 
-                <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_150px_150px]">
+                <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)] items-end gap-2.5 sm:grid-cols-[minmax(0,1fr)_150px_150px]">
                     <label className="relative block">
                         <span className="sr-only">Cari riwayat kas</span>
                         <IconSearch size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -123,7 +123,7 @@ export default function CashHistory({
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Cari keterangan, pencatat, atau jenis"
-                            className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            className="h-[38px] w-full rounded-[9px] border border-slate-300 bg-white pl-9 pr-3 text-[13.5px] text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         />
                     </label>
                     <label className="block">
@@ -134,7 +134,7 @@ export default function CashHistory({
                             value={filters.date_from || ""}
                             max={filters.date_to || undefined}
                             onChange={(event) => onFiltersChange({ ...filters, date_from: event.target.value })}
-                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            className="h-[38px] w-full rounded-[9px] border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         />
                     </label>
                     <label className="block">
@@ -145,12 +145,12 @@ export default function CashHistory({
                             value={filters.date_to || ""}
                             min={filters.date_from || undefined}
                             onChange={(event) => onFiltersChange({ ...filters, date_to: event.target.value })}
-                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            className="h-[38px] w-full rounded-[9px] border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         />
                     </label>
                 </div>
 
-                <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Saringan jenis transaksi">
+                <div className="mt-2 flex gap-1.5 overflow-x-auto pb-2" aria-label="Saringan jenis transaksi">
                     {filterOptions.map(([value, label]) => (
                         <button
                             key={value}
@@ -158,7 +158,7 @@ export default function CashHistory({
                             aria-pressed={filters.transaction_type === value}
                             disabled={disabled}
                             onClick={() => onFiltersChange({ ...filters, transaction_type: value })}
-                            className={`min-h-11 flex-none rounded-full border px-3 py-2 text-xs font-semibold transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
+                            className={`min-h-9 flex-none rounded-full border px-2.5 py-1 text-xs font-semibold transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
                                 filters.transaction_type === value
                                     ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
                                     : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -190,20 +190,20 @@ export default function CashHistory({
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                                <th scope="col" className="px-4 py-2.5 text-left font-semibold sm:px-5">Waktu</th>
-                                <th scope="col" className="px-3 py-2.5 text-left font-semibold">Keterangan</th>
-                                <th scope="col" className="hidden px-3 py-2.5 text-left font-semibold lg:table-cell">Jenis</th>
-                                <th scope="col" className="px-3 py-2.5 text-right font-semibold">Nominal</th>
-                                <th scope="col" className="hidden px-3 py-2.5 text-right font-semibold sm:table-cell">Saldo sesudahnya</th>
-                                <th scope="col" className="px-4 py-2.5 text-right font-semibold sm:px-5">Aksi</th>
+                            <tr className="border-b border-slate-200 text-[10.5px] uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                                <th scope="col" className="px-3 py-1.5 text-left font-bold sm:px-3">Waktu</th>
+                                <th scope="col" className="px-3 py-1.5 text-left font-bold">Keterangan</th>
+                                <th scope="col" className="hidden px-3 py-1.5 text-left font-bold lg:table-cell">Jenis</th>
+                                <th scope="col" className="px-3 py-1.5 text-right font-bold">Nominal</th>
+                                <th scope="col" className="hidden px-3 py-1.5 text-right font-bold sm:table-cell">Saldo sesudahnya</th>
+                                <th scope="col" className="px-3 py-1.5 text-right font-bold sm:px-3">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             {groups.map(([day, rows]) => (
                                 <React.Fragment key={day}>
-                                    <tr className="bg-slate-50 dark:bg-slate-950">
-                                        <th scope="colgroup" colSpan={6} className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 sm:px-5 dark:text-slate-300">
+                                    <tr className="bg-slate-100 dark:bg-slate-950">
+                                        <th scope="colgroup" colSpan={6} className="px-3 py-[5px] text-left text-[11px] font-bold uppercase tracking-wide text-slate-600 sm:px-3 dark:text-slate-300">
                                             {day === "tanpa-tanggal" ? "Tanpa tanggal" : toDisplayDateLong(day)}
                                         </th>
                                     </tr>
@@ -214,14 +214,14 @@ export default function CashHistory({
                                         const reversed = transaction.meta?.reversed_by_transaction_id;
                                         return (
                                             <tr key={transaction.id} className="border-t border-slate-100 align-top hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
-                                                <td className="whitespace-nowrap px-3 py-3 text-xs tabular-nums text-slate-600 sm:px-5 sm:text-sm dark:text-slate-300">
+                                                <td className="whitespace-nowrap px-3 py-2 text-xs tabular-nums text-slate-600 sm:px-3 sm:text-[13px] dark:text-slate-300">
                                                     {toDisplayTime(transaction.happened_at || "")} WIB
                                                 </td>
-                                                <td className="min-w-0 px-2 py-3 sm:px-3">
-                                                    <p className={`font-semibold text-slate-900 dark:text-slate-50 ${reversed ? "line-through decoration-warning-500" : ""}`}>
+                                                <td className="min-w-0 px-2 py-2 sm:px-3">
+                                                    <p className={`text-[13px] font-semibold text-slate-900 dark:text-slate-50 ${reversed ? "line-through decoration-warning-500" : ""}`}>
                                                         {transaction.description || meta.label}
                                                     </p>
-                                                    <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                                                    <p className="mt-px text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
                                                         <span className="lg:hidden">{meta.label} · </span>
                                                         {transaction.created_by ? `oleh ${transaction.created_by}` : "tanpa nama pencatat"}
                                                         <span className="sm:hidden"> · saldo {formatCurrency(transaction.balance_after || 0)}</span>
@@ -240,12 +240,12 @@ export default function CashHistory({
                                                         </p>
                                                     )}
                                                 </td>
-                                                <td className="hidden px-3 py-3 lg:table-cell">
+                                                <td className="hidden px-3 py-2 lg:table-cell">
                                                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${toneClasses[meta.tone]}`}>
                                                         <Icon size={14} aria-hidden="true" /> {meta.label}
                                                     </span>
                                                 </td>
-                                                <td className={`whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums ${
+                                                <td className={`whitespace-nowrap px-3 py-2 text-right text-[13.5px] font-bold tabular-nums ${
                                                     signed > 0
                                                         ? "text-success-700 dark:text-success-300"
                                                         : signed < 0
@@ -254,17 +254,17 @@ export default function CashHistory({
                                                 }`}>
                                                     {signedLabel(signed)}
                                                 </td>
-                                                <td className="hidden whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums text-slate-800 sm:table-cell dark:text-slate-100">
+                                                <td className="hidden whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums text-slate-800 sm:table-cell dark:text-slate-100">
                                                     {formatCurrency(transaction.balance_after || 0)}
                                                 </td>
-                                                <td className="px-4 py-3 text-right sm:px-5">
+                                                <td className="px-3 py-2 text-right sm:px-3">
                                                     {canCorrect && transaction.can_reverse ? (
                                                         <button
                                                             type="button"
                                                             disabled={disabled}
                                                             aria-label={`Koreksi transaksi ${transaction.description || meta.label}`}
                                                             onClick={() => onReverse(transaction)}
-                                                            className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            className="min-h-10 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         >
                                                             Koreksi
                                                         </button>
@@ -274,7 +274,7 @@ export default function CashHistory({
                                                             disabled={disabled}
                                                             aria-label={`Minta koreksi transaksi ${transaction.description || meta.label} ke manajerial`}
                                                             onClick={() => onRequestCorrection?.(transaction)}
-                                                            className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            className="min-h-10 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         >
                                                             Minta koreksi
                                                         </button>
