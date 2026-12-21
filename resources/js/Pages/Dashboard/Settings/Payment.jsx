@@ -17,12 +17,12 @@ export default function Payment({ setting, supportedGateways = [] }) {
     const { data, setData, put, errors, processing } = useForm({
         default_gateway: setting?.default_gateway ?? "cash",
         midtrans_enabled: setting?.midtrans_enabled ?? false,
-        midtrans_server_key: setting?.midtrans_server_key ?? "",
-        midtrans_client_key: setting?.midtrans_client_key ?? "",
+        midtrans_server_key: "",
+        midtrans_client_key: "",
         midtrans_production: setting?.midtrans_production ?? false,
         xendit_enabled: setting?.xendit_enabled ?? false,
-        xendit_secret_key: setting?.xendit_secret_key ?? "",
-        xendit_public_key: setting?.xendit_public_key ?? "",
+        xendit_secret_key: "",
+        xendit_public_key: "",
         xendit_production: setting?.xendit_production ?? false,
     });
 
@@ -135,7 +135,8 @@ export default function Payment({ setting, supportedGateways = [] }) {
                         <div className="grid gap-4 md:grid-cols-2">
                             <Input
                                 label="Server Key"
-                                type="text"
+                                type="password"
+                                autoComplete="new-password"
                                 value={data.midtrans_server_key}
                                 onChange={(e) =>
                                     setData(
@@ -144,11 +145,12 @@ export default function Payment({ setting, supportedGateways = [] }) {
                                     )
                                 }
                                 errors={errors?.midtrans_server_key}
-                                placeholder="SB-Mid-server-xxx"
+                                placeholder={setting?.has_midtrans_server_key ? "Sudah tersimpan, kosongkan bila tidak diganti" : "SB-Mid-server-xxx"}
                             />
                             <Input
                                 label="Client Key"
-                                type="text"
+                                type="password"
+                                autoComplete="new-password"
                                 value={data.midtrans_client_key}
                                 onChange={(e) =>
                                     setData(
@@ -157,7 +159,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
                                     )
                                 }
                                 errors={errors?.midtrans_client_key}
-                                placeholder="SB-Mid-client-xxx"
+                                placeholder={setting?.has_midtrans_client_key ? "Sudah tersimpan, kosongkan bila tidak diganti" : "SB-Mid-client-xxx"}
                             />
                         </div>
                         <label className="flex min-h-10 cursor-pointer items-center gap-2">
@@ -210,23 +212,25 @@ export default function Payment({ setting, supportedGateways = [] }) {
                         <div className="grid gap-4 md:grid-cols-2">
                             <Input
                                 label="Secret Key"
-                                type="text"
+                                type="password"
+                                autoComplete="new-password"
                                 value={data.xendit_secret_key}
                                 onChange={(e) =>
                                     setData("xendit_secret_key", e.target.value)
                                 }
                                 errors={errors?.xendit_secret_key}
-                                placeholder="xnd_development_xxx"
+                                placeholder={setting?.has_xendit_secret_key ? "Sudah tersimpan, kosongkan bila tidak diganti" : "xnd_development_xxx"}
                             />
                             <Input
                                 label="Public Key"
-                                type="text"
+                                type="password"
+                                autoComplete="new-password"
                                 value={data.xendit_public_key}
                                 onChange={(e) =>
                                     setData("xendit_public_key", e.target.value)
                                 }
                                 errors={errors?.xendit_public_key}
-                                placeholder="xnd_public_development_xxx"
+                                placeholder={setting?.has_xendit_public_key ? "Sudah tersimpan, kosongkan bila tidak diganti" : "xnd_public_development_xxx"}
                             />
                         </div>
                         <label className="flex min-h-10 cursor-pointer items-center gap-2">

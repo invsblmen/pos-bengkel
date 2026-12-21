@@ -19,8 +19,21 @@ class PaymentSettingController extends Controller
             'default_gateway' => 'cash',
         ]);
 
+        // Nilai kredensial tidak dikirim ke browser; frontend hanya tahu
+        // apakah kunci sudah tersimpan, dan kolom kosong saat simpan
+        // berarti mempertahankan nilai lama.
+        $publicSetting = $setting->only([
+            'default_gateway', 'midtrans_enabled', 'midtrans_production',
+            'xendit_enabled', 'xendit_production',
+        ]) + [
+            'has_midtrans_server_key' => filled($setting->midtrans_server_key),
+            'has_midtrans_client_key' => filled($setting->midtrans_client_key),
+            'has_xendit_secret_key' => filled($setting->xendit_secret_key),
+            'has_xendit_public_key' => filled($setting->xendit_public_key),
+        ];
+
         return Inertia::render('Dashboard/Settings/Payment', [
-            'setting' => $setting,
+            'setting' => $publicSetting,
             'supportedGateways' => [
                 ['value' => 'cash', 'label' => 'Tunai'],
                 ['value' => PaymentSetting::GATEWAY_MIDTRANS, 'label' => 'Midtrans'],
@@ -52,6 +65,12 @@ class PaymentSettingController extends Controller
 
         $midtransEnabled = (bool) ($data['midtrans_enabled'] ?? false);
         $xenditEnabled = (bool) ($data['xendit_enabled'] ?? false);
+
+        foreach (['midtrans_server_key', 'midtrans_client_key', 'xendit_secret_key', 'xendit_public_key'] as $key) {
+            if (blank($data[$key] ?? null)) {
+                $data[$key] = $setting->{$key};
+            }
+        }
 
         if ($midtransEnabled && (empty($data['midtrans_server_key']) || empty($data['midtrans_client_key']))) {
             throw ValidationException::withMessages([
