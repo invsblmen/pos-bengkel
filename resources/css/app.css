@@ -272,11 +272,26 @@ html {
 body {
     background-color: #fafafa; /* slate-50 zinc */
     color: #18181b; /* slate-900 zinc */
+    /* Kontrol native (indikator kalender tanggal, chevron select)
+       mengikuti tema aplikasi, bukan tema sistem operasi. */
+    color-scheme: light;
 }
 
 body.dark {
     background-color: #09090b; /* slate-950 zinc */
     color: #fafafa; /* slate-50 zinc */
+    color-scheme: dark;
+}
+
+/* Form pengaturan satu kolom dengan bar simpan lengket: ruang bawah
+   dan scroll-margin agar label/input terakhir bisa digulir bebas
+   dari bar lengket, termasuk saat fokus keyboard melompat ke field. */
+.settings-sticky-form {
+    padding-bottom: 6rem;
+}
+
+.settings-sticky-form :is(input, select, textarea, label) {
+    scroll-margin-bottom: 7.5rem;
 }
 
 /* Angka di tabel selalu sejajar digitnya (kolom uang, stok, jumlah) */
@@ -377,26 +392,5 @@ summary[class]:focus-visible,
 [role='button'][class]:focus-visible {
     outline: 2px solid #6366f1; /* primary-500 */
     outline-offset: 2px;
-}
-
-/* Checkbox/radio tercentang selalu berisian indigo dengan tanda putih
-   dari @tailwindcss/forms. Di Tailwind 4 aturan forms tinggal di layer
-   base, jadi utilitas bg-white/dark:bg-* pada checkbox mengalahkan
-   background-color: currentColor saat :checked dan tanda putihnya
-   hilang di atas latar terang. Aturan tanpa layer ini menang atas
-   layer utilities; warna dipatok primary agar kotak tercentang tetap
-   terlihat di mode gelap walau teks pemanggilnya slate-50. */
-input[type='checkbox']:checked,
-input[type='checkbox']:indeterminate,
-input[type='radio']:checked {
-    color: #4f46e5; /* primary-600 */
-    background-color: currentColor;
-    border-color: transparent;
-}
-
-.dark input[type='checkbox']:checked,
-.dark input[type='checkbox']:indeterminate,
-.dark input[type='radio']:checked {
-    color: #6366f1; /* primary-500 */
 }
 

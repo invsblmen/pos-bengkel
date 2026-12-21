@@ -147,7 +147,7 @@ export default function SDMSPkb({ sdms }) {
                     {isAuthenticated && (
                         <Link
                             href={route('sdms.pkb.create')}
-                            className="inline-flex items-center justify-center rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700"
+                            className="inline-flex items-center justify-center rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white px-4 py-2.5 text-sm font-semibold transition"
                         >
                             Create PKB
                         </Link>
@@ -183,7 +183,7 @@ export default function SDMSPkb({ sdms }) {
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <Link
                                     href={route('sdms.pkb.create')}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-success-700"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white px-4 py-2.5 text-sm font-semibold shadow-xs transition"
                                 >
                                     <IconPlus size={17} />
                                     Buat PKB
@@ -194,13 +194,13 @@ export default function SDMSPkb({ sdms }) {
                                         value={query}
                                         onChange={(e) => setQuery(e.target.value)}
                                         placeholder="Cari nomor, customer, kendaraan, status..."
-                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-hidden transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
+                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-hidden transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
                                     />
                                 </div>
                                 <button
                                     onClick={fetchPkb}
                                     disabled={loading}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-70"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900 px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70"
                                 >
                                     <IconRefresh size={16} className={loading ? 'animate-spin' : ''} />
                                     {loading ? 'Memuat...' : 'Refresh'}
@@ -274,7 +274,7 @@ export default function SDMSPkb({ sdms }) {
                                                                     setSelected(it);
                                                                     setShowDetail(true);
                                                                 }}
-                                                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-success-300 hover:text-success-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+                                                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
                                                             >
                                                                 Detail
                                                                 <IconFileDescription size={16} />

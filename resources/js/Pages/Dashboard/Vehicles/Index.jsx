@@ -351,10 +351,10 @@ export default function Index({ vehicles, filters, stats }) {
                                                         <div className="text-sm font-medium text-slate-900 dark:text-slate-50">{v.customer?.name || '-'}</div>
                                                         {v.customer?.phone && <div className="text-xs text-slate-500 dark:text-slate-400">{v.customer.phone}</div>}
                                                     </td>
-                                                    <td className="px-4 py-3 text-center text-xs text-slate-600 dark:text-slate-400">
-                                                        {v.engine_type && <div>{v.engine_type}</div>}
-                                                        {v.cylinder_volume && <div>{v.cylinder_volume} cc</div>}
-                                                        {v.transmission_type && <div className="capitalize">{v.transmission_type}</div>}
+                                                    <td className="min-w-44 px-4 py-3 text-center text-xs text-slate-600 dark:text-slate-400">
+                                                        <div className="leading-relaxed">
+                                                            {[v.engine_type, v.cylinder_volume ? `${v.cylinder_volume} cc` : null, v.transmission_type ? v.transmission_type.charAt(0).toUpperCase() + v.transmission_type.slice(1) : null].filter(Boolean).join(' · ') || '-'}
+                                                        </div>
                                                         {v.km && <div className="font-medium mt-0.5">{v.km.toLocaleString('id-ID')} km</div>}
                                                     </td>
                                                     <td className="px-4 py-3 text-center">

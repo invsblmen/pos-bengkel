@@ -911,7 +911,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 <button
                                     onClick={() => loadSpg(idBilling)}
                                     disabled={loading}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-70"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70"
                                 >
                                     <IconRefresh size={16} className={loading ? 'animate-spin' : ''} />
                                     {loading ? 'Memuat...' : 'Muat SPG'}
@@ -1271,7 +1271,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                 onClick={handleSubmitSPG}
                                 disabled={submitLoading || !detail || !compareResult}
                                 title={!compareResult ? 'Lakukan Bandingkan terlebih dahulu untuk melihat perbandingan' : ''}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <IconSend size={16} />
                                 {submitLoading ? 'Mengirim...' : 'Submit SPG'}
@@ -1498,7 +1498,7 @@ export default function SDMSSpg({ initialIdBilling, initialSupplierId, sdms }) {
                                     <button
                                         onClick={handleAddPartLocal}
                                         disabled={createSpareLoading}
-                                        className="flex-1 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="flex-1 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {createSpareLoading ? 'Menambah...' : 'Tambah Sparepart'}
                                     </button>

@@ -185,7 +185,7 @@ export default function Settings({ setting }) {
                 </div>
             )}
 
-            <form onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6 pb-24">
+            <form onSubmit={handleSubmit} className="settings-sticky-form mx-auto w-full max-w-4xl space-y-6">
                 {/* Koneksi GOWA */}
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">

@@ -836,7 +836,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                                 id="kanban-completed-limit"
                                                                 value={completedLimit}
                                                                 onChange={(e) => changeCompletedLimit(e.target.value)}
-                                                                className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                                                className="h-8 rounded-lg border border-slate-300 bg-white pl-2.5 pr-8 text-xs font-medium text-slate-700 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                                                             >
                                                                 <option value="5">5 terbaru</option>
                                                                 <option value="10">10 terbaru</option>

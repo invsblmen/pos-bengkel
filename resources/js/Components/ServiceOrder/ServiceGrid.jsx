@@ -417,7 +417,7 @@ export default function ServiceGrid({
                                         type="button"
                                         onClick={() => handleAddPart(partDraft)}
                                         disabled={!partDraft.part_id}
-                                        className="inline-flex h-10 w-full items-center justify-center gap-1 rounded-lg bg-primary-600 px-2.5 text-xs font-semibold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="inline-flex h-10 w-full items-center justify-center gap-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white px-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <IconPlus size={14} />
                                         Tambah
