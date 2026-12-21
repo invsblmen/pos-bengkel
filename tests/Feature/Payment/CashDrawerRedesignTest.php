@@ -390,4 +390,94 @@ class CashDrawerRedesignTest extends TestCase
 
         $this->assertSame(0, CashTransaction::where('source', 'cash-correction')->count());
     }
+
+    #[Test]
+    public function pencarian_riwayat_server_dan_pagination_kontrak_jelas(): void
+    {
+        foreach (range(1, 30) as $i) {
+            CashTransaction::create([
+                'transaction_type' => 'income', 'amount' => 10000, 'source' => 'manual-entry',
+                'description' => $i === 3 ? 'Jarum dummy lama' : 'Dummy riwayat '.$i,
+                'happened_at' => Carbon::parse('2026-12-21 09:00:00')->addMinutes($i),
+                'created_by' => $this->user->id,
+            ]);
+        }
+
+        $this->get(route('cash-management.index', ['search' => 'Jarum dummy', 'per_page' => 10]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('recentTransactions', 1)
+                ->where('recentTransactions.0.description', 'Jarum dummy lama')
+                ->where('historyMeta.total', 1)
+                ->where('filters.search', 'Jarum dummy')
+            );
+
+        $this->get(route('cash-management.index', ['page' => 2, 'per_page' => 10]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('recentTransactions', 10)
+                ->where('historyMeta.total', 30)
+                ->where('historyMeta.current_page', 2)
+                ->where('historyMeta.last_page', 3)
+                ->where('historyMeta.from', 11)
+                ->where('historyMeta.to', 20)
+            );
+    }
+
+    #[Test]
+    public function batas_nominal_dan_quantity_ditolak_server(): void
+    {
+        $this->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'income', 'category' => 'operational',
+            'target_amount' => 1000000001,
+            'denominations' => [['denomination_id' => $this->denomId(100000), 'quantity' => 100001]],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['target_amount', 'denominations.0.quantity']);
+    }
+
+    #[Test]
+    public function denominasi_kosong_tidak_menyamar_saldo_nol(): void
+    {
+        CashDenomination::query()->update(['is_active' => false]);
+
+        $this->get(route('cash-management.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('summary.drawer_ready', false)
+                ->where('summary.total_cash', null)
+                ->has('denominations', 0)
+            );
+    }
+
+    #[Test]
+    public function minta_koreksi_kasir_antrian_berjejak_dan_selesai_saat_koreksi(): void
+    {
+        $cashier = User::factory()->create(['name' => 'Kasir Minta Koreksi Dummy']);
+        $cashier->givePermissionTo(['cash-management-access', 'cash-management-manage']);
+        $this->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'income', 'category' => 'operational',
+            'description' => 'Kas dummy minta koreksi', 'target_amount' => 20000,
+            'denominations' => [['denomination_id' => $this->denomId(20000), 'quantity' => 1]],
+        ])->assertOk();
+        $original = CashTransaction::firstOrFail();
+
+        $this->actingAs($cashier)->postJson(route('cash-management.transactions.correction-request', $original), [
+            'reason' => 'Nominal dummy salah input',
+        ])->assertOk();
+        $request = $original->fresh()->meta['correction_request'];
+        $this->assertSame('pending', $request['status']);
+        $this->assertSame('Kasir Minta Koreksi Dummy', $request['requested_by_name']);
+        $this->assertSame(1, $this->drawerQty(20000));
+
+        // Permintaan kedua tidak menimpa antrean pertama.
+        $this->actingAs($cashier)->postJson(route('cash-management.transactions.correction-request', $original), [
+            'reason' => 'Alasan lain dummy',
+        ])->assertOk();
+        $this->assertSame('Nominal dummy salah input', $original->fresh()->meta['correction_request']['reason']);
+
+        $this->actingAs($this->user)->postJson(route('cash-management.transactions.reverse', $original), [
+            'reason' => 'Koreksi dummy manajerial',
+        ])->assertOk();
+        $this->assertSame('fulfilled', $original->fresh()->meta['correction_request']['status']);
+        $this->assertSame(0, $this->drawerQty(20000));
+    }
 }

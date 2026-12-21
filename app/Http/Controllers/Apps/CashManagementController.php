@@ -19,6 +19,9 @@ use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
 
 class CashManagementController extends Controller
 {
+    public const MAX_CASH_AMOUNT = 1000000000;
+    public const MAX_DENOMINATION_QUANTITY = 100000;
+
     use FinancialReportDefinitions;
     use RespondsWithJsonOrRedirect;
 
@@ -170,7 +173,12 @@ class CashManagementController extends Controller
             ->values();
 
         $totalCash = (int) $denominations->sum('subtotal');
+        $drawerReady = $denominations->isNotEmpty();
         $managerial = $this->isManagerial($request->user());
+        $search = trim((string) $request->query('search', ''));
+        $search = mb_substr($search, 0, 100);
+        $page = max(1, (int) $request->query('page', 1));
+        $perPage = min(100, max(10, (int) $request->query('per_page', 25)));
 
         $dateFrom = $request->query('date_from') ?: $request->query('start_date');
         $dateTo = $request->query('date_to') ?: $request->query('end_date');
@@ -204,7 +212,7 @@ class CashManagementController extends Controller
             $periodEndExclusive = $periodStart->copy()->addMonth();
             $periodLabel = Carbon::now('Asia/Jakarta')->locale('id')->isoFormat('MMMM YYYY');
         }
-        $filtered = $dateFrom || $dateTo || $type;
+        $filtered = $dateFrom || $dateTo || $type || $search !== '';
 
         $eventAt = JakartaTime::cashEventAtExpression('cash_transactions.');
         $newerEventAt = JakartaTime::cashEventAtExpression('newer.');
@@ -232,9 +240,25 @@ class CashManagementController extends Controller
                     $query->where('cash_transactions.transaction_type', $type);
                 }
             })
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+                $query->where(function ($inner) use ($like, $search) {
+                    $inner->where('cash_transactions.description', 'like', $like)
+                        ->orWhere('cash_transactions.source', 'like', $like)
+                        ->orWhereHas('user', fn ($user) => $user->where('name', 'like', $like));
+                    if (ctype_digit(str_replace(['.', ' '], '', $search))) {
+                        $inner->orWhere('cash_transactions.id', (int) str_replace(['.', ' '], '', $search))
+                            ->orWhere('cash_transactions.amount', (int) str_replace(['.', ' '], '', $search));
+                    }
+                });
+            })
             ->orderByRaw("{$eventAt} DESC")
-            ->orderByDesc('cash_transactions.id')
-            ->take($filtered ? 100 : 25)
+            ->orderByDesc('cash_transactions.id');
+        $historyTotal = (clone $recentTransactions)->count();
+        $historyLastPage = max(1, (int) ceil($historyTotal / $perPage));
+        $page = min($page, $historyLastPage);
+        $recentTransactions = $recentTransactions
+            ->forPage($page, $perPage)
             ->get()
             ->map(function ($transaction) use ($managerial) {
                 $meta = is_array($transaction->meta) ? $transaction->meta : [];
@@ -253,6 +277,12 @@ class CashManagementController extends Controller
                     'happened_at' => optional($transaction->happened_at)->format('Y-m-d H:i:s'),
                     'created_by' => $transaction->user?->name,
                     'category' => $this->transactionCategory($transaction),
+                    'correction_request' => $meta['correction_request'] ?? null,
+                    'can_request_correction' => !$managerial
+                        && in_array($transaction->source, ['manual-entry', 'owner-deposit', 'owner-withdrawal'], true)
+                        && in_array($transaction->transaction_type, ['income', 'expense'], true)
+                        && empty($meta['reversed_by_transaction_id'])
+                        && (($meta['correction_request']['status'] ?? null) !== 'pending'),
                     'can_reverse' => $managerial
                         && in_array($transaction->source, ['manual-entry', 'owner-deposit', 'owner-withdrawal'], true)
                         && in_array($transaction->transaction_type, ['income', 'expense'], true)
@@ -333,7 +363,9 @@ class CashManagementController extends Controller
                 'can_managerial' => $managerial,
             ],
             'summary' => [
-                'total_cash' => $totalCash,
+                'drawer_ready' => $drawerReady,
+                'drawer_issue' => $drawerReady ? null : 'Pecahan laci belum diatur. Minta manajerial memeriksa master pecahan kas sebelum mencatat uang.',
+                'total_cash' => $drawerReady ? $totalCash : null,
                 // Kunci month_*/period_income dipertahankan, tetapi kini
                 // berarti operasional tunai di luar aliran pemilik.
                 'month_income' => $operationalIncome,
@@ -364,6 +396,22 @@ class CashManagementController extends Controller
                 'end_date' => $dateTo,
                 'transaction_type' => $type ?: 'all',
                 'type' => $type ?: 'all',
+                'search' => $search,
+                'page' => $page,
+                'per_page' => $perPage,
+            ],
+            'historyMeta' => [
+                'total' => $historyTotal,
+                'per_page' => $perPage,
+                'current_page' => $page,
+                'last_page' => $historyLastPage,
+                'from' => $historyTotal === 0 ? 0 : (($page - 1) * $perPage) + 1,
+                'to' => min($historyTotal, $page * $perPage),
+                'search' => $search,
+            ],
+            'limits' => [
+                'max_amount' => self::MAX_CASH_AMOUNT,
+                'max_quantity' => self::MAX_DENOMINATION_QUANTITY,
             ],
             'recentTransactions' => $recentTransactions,
         ]);
@@ -376,10 +424,10 @@ class CashManagementController extends Controller
         $validated = $request->validate([
             'denominations' => 'required|array|min:1',
             'denominations.*.denomination_id' => 'required|exists:cash_denominations,id',
-            'denominations.*.quantity' => 'required|integer|min:0',
-            'denominations.*.expected_quantity' => 'nullable|integer|min:0',
+            'denominations.*.quantity' => 'required|integer|min:0|max:' . self::MAX_DENOMINATION_QUANTITY,
+            'denominations.*.expected_quantity' => 'nullable|integer|min:0|max:' . self::MAX_DENOMINATION_QUANTITY,
             'expected_quantities' => 'nullable|array',
-            'expected_quantities.*' => 'integer|min:0',
+            'expected_quantities.*' => 'integer|min:0|max:' . self::MAX_DENOMINATION_QUANTITY,
             'description' => 'nullable|string|max:500',
         ]);
 
@@ -496,12 +544,12 @@ class CashManagementController extends Controller
             'transaction_type' => 'required|in:income,expense',
             'category' => 'nullable|in:operational,owner_deposit,owner_withdrawal',
             'description' => 'nullable|string|max:500',
-            'amount' => 'nullable|integer|min:0',
-            'target_amount' => 'nullable|integer|min:0',
+            'amount' => 'nullable|integer|min:0|max:' . self::MAX_CASH_AMOUNT,
+            'target_amount' => 'nullable|integer|min:0|max:' . self::MAX_CASH_AMOUNT,
             'happened_at' => 'nullable|date',
             'denominations' => 'required|array|min:1',
             'denominations.*.denomination_id' => 'required|exists:cash_denominations,id',
-            'denominations.*.quantity' => 'required|integer|min:0',
+            'denominations.*.quantity' => 'required|integer|min:0|max:' . self::MAX_DENOMINATION_QUANTITY,
         ]);
 
         $category = $validated['category'] ?? 'operational';
@@ -528,6 +576,11 @@ class CashManagementController extends Controller
             if ($total <= 0) {
                 throw ValidationException::withMessages([
                     'denominations' => ['Transaksi kas Rp 0 tidak dicatat. Isi minimal satu pecahan.'],
+                ]);
+            }
+            if ($total > self::MAX_CASH_AMOUNT) {
+                throw ValidationException::withMessages([
+                    'amount' => ['Nominal kas melebihi batas Rp ' . number_format(self::MAX_CASH_AMOUNT, 0, ',', '.') . '. Periksa lagi nominal dan pecahannya.'],
                 ]);
             }
             $target = $validated['target_amount'] ?? $validated['amount'] ?? null;
@@ -584,6 +637,38 @@ class CashManagementController extends Controller
         });
 
         return $this->jsonOrRedirect(null, [], 'Transaksi kas berhasil dicatat.');
+    }
+
+    public function requestCorrection(Request $request, CashTransaction $transaction)
+    {
+        $validated = $request->validate([
+            'reason' => 'required|string|min:3|max:500',
+        ]);
+
+        DB::transaction(function () use ($validated, $request, $transaction) {
+            $original = CashTransaction::query()->lockForUpdate()->findOrFail($transaction->id);
+            $meta = is_array($original->meta) ? $original->meta : [];
+            if (!in_array($original->source, ['manual-entry', 'owner-deposit', 'owner-withdrawal'], true)
+                || !in_array($original->transaction_type, ['income', 'expense'], true)
+                || !empty($meta['reversed_by_transaction_id'])) {
+                throw ValidationException::withMessages([
+                    'reason' => ['Transaksi ini tidak bisa dimintakan koreksi dari Akuntansi Kas.'],
+                ]);
+            }
+            if (($meta['correction_request']['status'] ?? null) === 'pending') {
+                return;
+            }
+            $meta['correction_request'] = [
+                'status' => 'pending',
+                'reason' => trim($validated['reason']),
+                'requested_by_user_id' => $request->user()->id,
+                'requested_by_name' => $request->user()->name,
+                'requested_at' => Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s'),
+            ];
+            $original->update(['meta' => $meta]);
+        });
+
+        return $this->jsonOrRedirect(null, [], 'Permintaan koreksi tercatat untuk manajerial. Transaksi asal belum berubah.');
     }
 
     public function reverseTransaction(Request $request, CashTransaction $transaction)
@@ -690,6 +775,12 @@ class CashManagementController extends Controller
                 ]);
             }
 
+            if (($meta['correction_request']['status'] ?? null) === 'pending') {
+                $meta['correction_request']['status'] = 'fulfilled';
+                $meta['correction_request']['fulfilled_at'] = Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s');
+                $meta['correction_request']['fulfilled_by_user_id'] = $request->user()->id;
+                $meta['correction_request']['fulfilled_by_name'] = $request->user()->name;
+            }
             $meta['reversed_by_transaction_id'] = $correction->id;
             $meta['reversed_at'] = Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s');
             $meta['reversed_by_user_id'] = $request->user()->id;
@@ -707,10 +798,10 @@ class CashManagementController extends Controller
             'description' => 'nullable|string|max:500',
             'cash_out' => 'required|array|min:1',
             'cash_out.*.denomination_id' => 'required|exists:cash_denominations,id',
-            'cash_out.*.quantity' => 'required|integer|min:0',
+            'cash_out.*.quantity' => 'required|integer|min:0|max:' . self::MAX_DENOMINATION_QUANTITY,
             'cash_in' => 'required|array|min:1',
             'cash_in.*.denomination_id' => 'required|exists:cash_denominations,id',
-            'cash_in.*.quantity' => 'required|integer|min:0',
+            'cash_in.*.quantity' => 'required|integer|min:0|max:' . self::MAX_DENOMINATION_QUANTITY,
         ]);
 
         DB::transaction(function () use ($validated, $request) {
@@ -725,6 +816,11 @@ class CashManagementController extends Controller
             if ($totalOut <= 0 || $totalIn <= 0) {
                 throw ValidationException::withMessages([
                     'cash_out' => ['Isi minimal satu pecahan keluar dan satu pecahan masuk.'],
+                ]);
+            }
+            if ($totalOut > self::MAX_CASH_AMOUNT || $totalIn > self::MAX_CASH_AMOUNT) {
+                throw ValidationException::withMessages([
+                    'cash_out' => ['Nominal tukar pecahan melebihi batas Rp ' . number_format(self::MAX_CASH_AMOUNT, 0, ',', '.') . '.'],
                 ]);
             }
             if ($totalOut !== $totalIn) {
@@ -792,10 +888,10 @@ class CashManagementController extends Controller
     public function suggestChange(Request $request, CashChangeSuggestionService $service)
     {
         $validated = $request->validate([
-            'total_due' => 'required|integer|min:0',
+            'total_due' => 'required|integer|min:0|max:' . self::MAX_CASH_AMOUNT,
             'received' => 'required|array|min:1',
             'received.*.denomination_id' => 'required|exists:cash_denominations,id',
-            'received.*.quantity' => 'required|integer|min:0',
+            'received.*.quantity' => 'required|integer|min:0|max:' . self::MAX_DENOMINATION_QUANTITY,
         ]);
 
         $receivedBreakdown = collect($validated['received'])
@@ -879,11 +975,11 @@ class CashManagementController extends Controller
     public function settleSaleCash(Request $request, CashChangeSuggestionService $service)
     {
         $validated = $request->validate([
-            'total_due' => 'required|integer|min:0',
+            'total_due' => 'required|integer|min:0|max:' . self::MAX_CASH_AMOUNT,
             'description' => 'nullable|string|max:500',
             'received' => 'required|array|min:1',
             'received.*.denomination_id' => 'required|exists:cash_denominations,id',
-            'received.*.quantity' => 'required|integer|min:0',
+            'received.*.quantity' => 'required|integer|min:0|max:' . self::MAX_DENOMINATION_QUANTITY,
             'payable_type' => 'nullable|string|max:50',
             'payable_id' => 'nullable|integer|min:1',
             'service_order_id' => 'nullable|integer|min:1',
