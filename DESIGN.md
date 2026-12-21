@@ -759,8 +759,9 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   penerimaan sebagian dan baris tambahan jatuh tempo/retur;
   satu-satunya pengecualian helper format lokal).
 - SDMS: `SDMS/PkbCreateForm` (wizard PKB; payload dan logika simpan
-  jangan diubah sebagai perapihan), `SDMSAuthModal`,
-  `SDMSSessionStatus`.
+  jangan diubah sebagai perapihan; langkah per file di
+  `SDMS/PkbCreate/` bersama `shared.jsx`, `parsers.js`, dan `hooks.js`),
+  `SDMSAuthModal`, `SDMSSessionStatus`.
 - Booking: pola daftar/kalender/form satu bahasa Booking (bukan Appointment). Kalender klik tanggal memilih agenda beraksi, Buat Booking tombol dominan menuju formulir `?date=`; daftar saringan server status/tanggal/cari dengan tabel padat bawaan dan kartu pilihan tersimpan; pengaturan jam/kapasitas/hari tutup/libur di Profil Bisnis seksi Booking; check-in lewat Terima ke Penerimaan Cepat ter-prefill tanpa tombol Simpan & Buat Lagi.
 - WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard`,
   `WhatsApp/HealthBadge`.
