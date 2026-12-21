@@ -141,7 +141,7 @@ export default function QuickCreateServiceModal({
                         <button
                             type="submit"
                             disabled={processing}
-                            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white px-4 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <IconDeviceFloppy size={18} />
                             {processing ? 'Menyimpan...' : 'Simpan'}

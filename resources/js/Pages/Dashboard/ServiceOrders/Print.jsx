@@ -245,7 +245,7 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                             <button
                                 type="button"
                                 onClick={handlePrint}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-500 hover:bg-primary-600 text-sm font-semibold text-white shadow-lg shadow-primary-500/30 transition-colors"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white text-sm font-semibold shadow-xs transition-colors"
                             >
                                 <IconPrinter size={18} />
                                 Cetak

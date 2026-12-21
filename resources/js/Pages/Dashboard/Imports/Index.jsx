@@ -142,14 +142,30 @@ export default function Index({ datasets = [], selectedType = "", lastResult = n
                         </div>
 
                         <div>
-                            <label htmlFor="import-file" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">File Excel / CSV</label>
-                            <input
-                                id="import-file"
-                                type="file"
-                                accept=".xlsx,.xls,.csv"
-                                onChange={(e) => setData("file", e.target.files?.[0] || null)}
-                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                            />
+                            <span id="import-file-label" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">File Excel / CSV</span>
+                            <div className="flex min-h-11 flex-wrap items-center gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs dark:border-slate-700 dark:bg-slate-950">
+                                <input
+                                    id="import-file"
+                                    type="file"
+                                    accept=".xlsx,.xls,.csv"
+                                    aria-labelledby="import-file-label"
+                                    onChange={(e) => setData("file", e.target.files?.[0] || null)}
+                                    className="peer sr-only"
+                                />
+                                <label
+                                    htmlFor="import-file"
+                                    className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                >
+                                    <IconUpload size={16} aria-hidden="true" />
+                                    Pilih file
+                                </label>
+                                <span
+                                    className={`min-w-0 truncate text-sm ${data.file ? "text-slate-900 dark:text-slate-50" : "text-slate-500 dark:text-slate-400"}`}
+                                    title={data.file?.name || undefined}
+                                >
+                                    {data.file ? data.file.name : "Belum ada file dipilih"}
+                                </span>
+                            </div>
                             {errors.file && <p className="mt-1 text-xs text-danger-600 dark:text-danger-300">{errors.file}</p>}
                         </div>
 

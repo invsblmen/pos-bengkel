@@ -362,7 +362,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                                     type="button"
                                     onClick={handleCreateCustomer}
                                     disabled={creatingCustomer}
-                                    className="w-full h-10 bg-primary-500 hover:bg-primary-600 disabled:opacity-50 text-white rounded-lg font-medium text-sm transition-colors"
+                                    className="w-full h-10 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white disabled:opacity-50 rounded-lg font-medium text-sm transition-colors"
                                 >
                                     {creatingCustomer ? 'Membuat...' : 'Buat Pelanggan'}
                                 </button>
@@ -839,7 +839,7 @@ export default function QuickCreateVehicleModal({ isOpen, onClose, initialPlateN
                         <button
                             type="submit"
                             disabled={processing}
-                            className="flex-1 h-11 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+                            className="flex-1 h-11 rounded-lg bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
                         >
                             {processing ? (
                                 <>

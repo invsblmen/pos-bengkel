@@ -139,7 +139,7 @@ export default function Index({ suppliers, summary = {}, filters = {} }) {
                         value={search}
                         onChange={setSearch}
                         onEnter={() => visit({ q: search })}
-                        placeholder="Cari nama, telepon, email, PIC, atau alamat"
+                        placeholder="Cari nama / telepon / PIC"
                         ariaLabel="Cari supplier"
                     />
                 </div>
