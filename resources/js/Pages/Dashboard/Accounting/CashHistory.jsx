@@ -55,7 +55,7 @@ export default function CashHistory({
     filters,
     onFiltersChange,
     onResetFilters,
-    canManage,
+    canCorrect = false,
     onReverse,
 }) {
     const [search, setSearch] = useState("");
@@ -231,7 +231,7 @@ export default function CashHistory({
                                                         </p>
                                                     )}
                                                 </div>
-                                                {canManage && transaction.can_reverse && (
+                                                {canCorrect && transaction.can_reverse && (
                                                     <button
                                                         type="button"
                                                         onClick={() => onReverse(transaction)}

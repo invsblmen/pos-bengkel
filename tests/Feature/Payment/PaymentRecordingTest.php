@@ -45,7 +45,7 @@ class PaymentRecordingTest extends TestCase
             'service-orders-create', 'service-orders-update', 'service-orders-delete',
             'part-purchases-create', 'part-purchases-update',
             'part-sales-create', 'part-sales-edit',
-            'cash-management-access', 'cash-management-manage',
+            'cash-management-access', 'cash-management-manage', 'reports-access',
         ] as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }

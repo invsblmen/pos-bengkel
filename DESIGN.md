@@ -821,6 +821,13 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   riwayat berkelompok per hari dengan saldo sesudah transaksi.
   Setoran/pengambilan pemilik dipilih di dalam Uang Masuk/Keluar,
   bukan kartu kelima; non-tunai selalu terpisah dari saldo laci.
+  Ringkasan periode satu bahasa rekonsiliasi: saldo awal, operasional
+  tunai neto di luar pemilik, aliran pemilik neto koreksi, neto
+  periode, selisih Cocokkan Laci, lalu saldo akhir. Aliran pemilik,
+  koreksi kas, dan Cocokkan Laci manajerial saja (reports-access atau
+  super-admin); kasir dengan cash-management-manage tetap mencatat
+  kas operasional dan tukar pecahan. Cocokkan tanpa selisih tetap bisa
+  disimpan sebagai bukti audit.
   Komponen domainnya `CashSummary`, `CashDenominationEditor`, dan
   `CashHistory` tinggal di folder Accounting.
 - WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard` (tile KPI chip

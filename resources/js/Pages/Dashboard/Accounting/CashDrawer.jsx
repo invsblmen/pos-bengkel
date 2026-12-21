@@ -22,9 +22,14 @@ const quickNominals = [10000, 20000, 50000, 100000, 250000, 500000];
 
 
 
-export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], filters: filterProps = {} }) {
+export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], filters: filterProps = {}, abilities = {} }) {
     const { auth } = usePage().props;
-    const canManage = Boolean(auth?.super || auth?.permissions?.["cash-management-manage"]);
+    const canManage = abilities.can_manage !== undefined
+        ? Boolean(abilities.can_manage)
+        : Boolean(auth?.super || auth?.permissions?.["cash-management-manage"]);
+    const canManagerial = abilities.can_managerial !== undefined
+        ? Boolean(abilities.can_managerial)
+        : Boolean(auth?.super || auth?.permissions?.["reports-access"]);
     const [activeMode, setActiveMode] = useState("in");
     const [filters, setFilters] = useState({
         date_from: filterProps.date_from || "",
@@ -111,6 +116,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     };
 
     const chooseMode = (mode) => {
+        if (mode === "reconcile" && !canManagerial) return;
         setActiveMode(mode);
         setErrors({});
         if (mode === "in" || mode === "out") {
@@ -136,13 +142,19 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
     const transactionReason = () => {
         if (amount <= 0 || transactionTotal <= 0) return "Isi nominal lebih dari Rp 0.";
-        if (splitRemaining > 0) return `Pecahan di laci belum cukup; sisa ${formatCurrency(splitRemaining)} belum terpenuhi.`;
+        // Sisa susunan greedy hanya peringatan. Bila kasir menyusun
+        // pecahan manual sampai totalnya sama dengan nominal, simpan
+        // tidak boleh terhalang susunan otomatis yang gagal.
         if (transactionTotal !== amount) return "Total pecahan harus sama dengan nominal.";
         if ((activeMode === "out" || category !== "operational") && !description.trim()) {
             return category === "owner_deposit" ? "Keterangan setoran pemilik wajib diisi." : "Keterangan wajib diisi.";
         }
         return "";
     };
+
+    const splitWarning = splitRemaining > 0 && transactionTotal !== amount
+        ? `Susunan otomatis menyisakan ${formatCurrency(splitRemaining)}. Buka pecahan dan susun manual sampai totalnya sama dengan nominal.`
+        : "";
 
     const submitTransaction = () => {
         const reason = transactionReason();
@@ -190,11 +202,9 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         });
     };
 
-    const reconcileReasonText = reconcileDifference === 0
-        ? "Tidak ada perubahan dari catatan laci."
-        : !reconcileReason.trim()
-          ? "Alasan selisih wajib diisi sebelum menyimpan."
-          : "";
+    const reconcileReasonText = reconcileDifference !== 0 && !reconcileReason.trim()
+        ? "Alasan selisih wajib diisi sebelum menyimpan."
+        : "";
 
     const submitReconcile = () => {
         if (reconcileReasonText) {
@@ -208,7 +218,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 quantity: Number(stockInputs[denomination.id] || 0),
                 expected_quantity: Number(denomination.quantity || 0),
             })),
-            description: reconcileReason.trim(),
+            description: reconcileReason.trim() || null,
         }, "Cocokkan Laci tersimpan.", () => setReconcileReason(""));
     };
 
@@ -267,7 +277,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 filters={filters}
                 onFiltersChange={applyFilters}
                 onResetFilters={() => applyFilters({ date_from: "", date_to: "", transaction_type: "all" })}
-                canManage={canManage}
+                canCorrect={canManagerial}
                 onReverse={(transaction) => { setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }}
             />
         </div>
@@ -305,7 +315,12 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     </>
                 ) : (
                     <>
-                        <CashActionCards activeMode={activeMode} onChoose={chooseMode} />
+                        <CashActionCards activeMode={activeMode} onChoose={chooseMode} canManagerial={canManagerial} />
+                        {!canManagerial && (
+                            <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                                Kas operasional dan tukar pecahan bisa dicatat di sini. Aliran pemilik, koreksi kas, dan Cocokkan Laci hanya untuk manajerial.
+                            </p>
+                        )}
 
                         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
                             <section id="cash-work-panel" className="min-w-0 scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -323,10 +338,12 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
                                             <fieldset>
                                                 <legend className={labelClass}>Jenis</legend>
-                                                <div className="grid grid-cols-2 gap-2">
+                                                <div className={`grid gap-2 ${canManagerial ? "grid-cols-2" : "grid-cols-1"}`}>
                                                     {[
                                                         ["operational", "Operasional"],
-                                                        [activeMode === "in" ? "owner_deposit" : "owner_withdrawal", activeMode === "in" ? "Setoran pemilik" : "Pengambilan pemilik"],
+                                                        ...(canManagerial
+                                                            ? [[activeMode === "in" ? "owner_deposit" : "owner_withdrawal", activeMode === "in" ? "Setoran pemilik" : "Pengambilan pemilik"]]
+                                                            : []),
                                                     ].map(([value, label]) => (
                                                         <button
                                                             key={value}
@@ -405,6 +422,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 helper="Isi nominal, pecahan tersusun sendiri. Buka untuk mengubah manual."
                                                 limitToStock={activeMode === "out"}
                                             />
+                                            {splitWarning && (
+                                                <p role="status" className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                                                    {splitWarning}
+                                                </p>
+                                            )}
                                         </div>
                                         <SaveBar
                                             summary={`Saldo laci ${formatCurrency(summary.total_cash || 0)} → ${formatCurrency(Number(summary.total_cash || 0) + (activeMode === "in" ? transactionTotal : -transactionTotal))}`}
@@ -484,7 +506,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     </form>
                                 )}
 
-                                {activeMode === "reconcile" && (
+                                {activeMode === "reconcile" && canManagerial && (
                                     <form onSubmit={(event) => { event.preventDefault(); submitReconcile(); }} noValidate>
                                         <div className="space-y-5 p-4 sm:p-5">
                                             <div>
@@ -534,7 +556,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     className={`${inputClass} h-auto py-2.5`}
                                                 />
                                                 <p id="reconcile-reason-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                                                    Wajib bila hasil hitung berbeda dari catatan.
+                                                    Wajib bila hasil hitung berbeda dari catatan. Tanpa selisih pun hasil hitung tetap bisa disimpan sebagai bukti audit.
                                                 </p>
                                                 <FieldError id="reconcile-reason-error" message={errors.description} />
                                             </div>
@@ -554,7 +576,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             {history}
                         </div>
 
-                        <CashMobileActionBar activeMode={activeMode} onChoose={chooseMode} />
+                        <CashMobileActionBar activeMode={activeMode} onChoose={chooseMode} canManagerial={canManagerial} />
                     </>
                 )}
             </div>
