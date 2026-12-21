@@ -132,7 +132,13 @@ export default function ServiceRevenueReport({
 
                 <StatStrip
                     items={[
-                        { title: "Pendapatan Servis Selesai", value: summary.total_revenue ?? summary.revenue, tone: "primary", format: "currency" },
+                        {
+                            title: "Pendapatan Servis (siap diambil/selesai)",
+                            value: summary.total_revenue ?? summary.revenue,
+                            subtitle: `Periode ${toDisplayDateShort(filters.start_date)} - ${toDisplayDateShort(filters.end_date)}`,
+                            tone: "primary",
+                            format: "currency",
+                        },
                         { title: "Total Pesanan", value: summary.total_orders, tone: "slate" },
                         { title: "Nilai Jual Jasa", value: summary.nilai_jual_jasa ?? summary.total_labor_cost, tone: "accent", format: "currency" },
                         { title: "Nilai Jual Part", value: summary.nilai_jual_part ?? summary.total_material_cost, tone: "warning", format: "currency" },
