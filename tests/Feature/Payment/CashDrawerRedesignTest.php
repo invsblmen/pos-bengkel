@@ -1,0 +1,393 @@
+<?php
+
+namespace Tests\Feature\Payment;
+
+use App\Models\CashDenomination;
+use App\Models\CashDrawerDenomination;
+use App\Models\CashTransaction;
+use App\Models\PaymentRecord;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Permission;
+use Tests\TestCase;
+
+class CashDrawerRedesignTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow(Carbon::parse('2026-12-21 20:00:00', 'Asia/Jakarta'));
+        foreach (['cash-management-access', 'cash-management-manage', 'reports-access'] as $permission) {
+            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
+        }
+        $this->user = User::factory()->create(['name' => 'Kasir Dummy']);
+        $this->user->givePermissionTo(['cash-management-access', 'cash-management-manage', 'reports-access']);
+        $this->actingAs($this->user);
+        foreach ([100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000] as $value) {
+            $denomination = CashDenomination::firstOrCreate(['value' => $value], ['is_active' => true]);
+            DB::table('cash_drawer_denominations')->updateOrInsert(
+                ['denomination_id' => $denomination->id],
+                ['quantity' => 0, 'created_at' => now(), 'updated_at' => now()]
+            );
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function denomId(int $value): int
+    {
+        return (int) CashDenomination::where('value', $value)->value('id');
+    }
+
+    private function drawerQty(int $value): int
+    {
+        return (int) CashDrawerDenomination::where('denomination_id', $this->denomId($value))->value('quantity');
+    }
+
+    #[Test]
+    public function setoran_dan_pengambilan_pemilik_terpisah_dari_kas_operasional(): void
+    {
+        $this->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'income',
+            'category' => 'owner_deposit',
+            'description' => 'Setoran pemilik dummy',
+            'target_amount' => 100000,
+            'denominations' => [['denomination_id' => $this->denomId(100000), 'quantity' => 1]],
+        ])->assertOk();
+
+        $this->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'expense',
+            'category' => 'owner_withdrawal',
+            'description' => 'Pengambilan pemilik dummy',
+            'target_amount' => 50000,
+            'denominations' => [['denomination_id' => $this->denomId(100000), 'quantity' => 1]],
+        ])->assertUnprocessable();
+
+        CashDrawerDenomination::where('denomination_id', $this->denomId(50000))->update(['quantity' => 1]);
+        $this->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'expense',
+            'category' => 'owner_withdrawal',
+            'description' => 'Pengambilan pemilik dummy',
+            'target_amount' => 50000,
+            'denominations' => [['denomination_id' => $this->denomId(50000), 'quantity' => 1]],
+        ])->assertOk();
+
+        $this->assertDatabaseHas('cash_transactions', ['source' => 'owner-deposit', 'amount' => 100000]);
+        $this->assertDatabaseHas('cash_transactions', ['source' => 'owner-withdrawal', 'amount' => 50000]);
+        $this->assertSame('owner_deposit', CashTransaction::where('source', 'owner-deposit')->first()->meta['category']);
+    }
+
+    #[Test]
+    public function selisih_cocokkan_laci_memaksa_alasan(): void
+    {
+        CashDrawerDenomination::where('denomination_id', $this->denomId(50000))->update(['quantity' => 2]);
+
+        $this->postJson(route('cash-management.stock.update'), [
+            'denominations' => [[
+                'denomination_id' => $this->denomId(50000),
+                'quantity' => 1,
+                'expected_quantity' => 2,
+            ]],
+        ])->assertUnprocessable()->assertJsonValidationErrors('description');
+        $this->assertSame(2, $this->drawerQty(50000));
+
+        $this->postJson(route('cash-management.stock.update'), [
+            'denominations' => [[
+                'denomination_id' => $this->denomId(50000),
+                'quantity' => 1,
+                'expected_quantity' => 2,
+            ]],
+            'description' => 'Kurang satu lembar saat hitung dummy',
+        ])->assertOk();
+        $this->assertSame(1, $this->drawerQty(50000));
+    }
+
+    #[Test]
+    public function koreksi_kas_meninggalkan_jejak_dan_tidak_bisa_dua_kali(): void
+    {
+        $this->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'income',
+            'category' => 'operational',
+            'description' => 'Kas masuk dummy salah catat',
+            'target_amount' => 20000,
+            'denominations' => [['denomination_id' => $this->denomId(20000), 'quantity' => 1]],
+        ])->assertOk();
+        $original = CashTransaction::firstOrFail();
+        $this->assertSame(1, $this->drawerQty(20000));
+
+        $this->postJson(route('cash-management.transactions.reverse', $original), [
+            'reason' => 'Nominal dummy salah input',
+        ])->assertOk();
+
+        $this->assertSame(0, $this->drawerQty(20000));
+        $this->assertDatabaseHas('cash_transactions', ['id' => $original->id, 'source' => 'manual-entry']);
+        $correction = CashTransaction::where('source', 'cash-correction')->firstOrFail();
+        $this->assertSame($original->id, $correction->meta['reversal_of_transaction_id']);
+        $this->assertSame($correction->id, $original->fresh()->meta['reversed_by_transaction_id']);
+        $this->assertSame('Kasir Dummy', $original->fresh()->meta['reversed_by_name']);
+
+        $this->postJson(route('cash-management.transactions.reverse', $original), [
+            'reason' => 'Coba koreksi lagi',
+        ])->assertUnprocessable();
+        $this->assertSame(1, CashTransaction::where('source', 'cash-correction')->count());
+    }
+
+    #[Test]
+    public function props_memuat_saldo_per_baris_dan_non_tunai_terpisah(): void
+    {
+        CashDrawerDenomination::where('denomination_id', $this->denomId(100000))->update(['quantity' => 1]);
+        foreach ([
+            ['income', 100000, 'manual-entry', '2026-12-21 09:00:00'],
+            ['expense', 20000, 'manual-entry', '2026-12-21 10:00:00'],
+        ] as [$type, $amount, $source, $at]) {
+            CashTransaction::create([
+                'transaction_type' => $type, 'amount' => $amount, 'source' => $source,
+                'description' => 'Dummy', 'happened_at' => $at, 'created_by' => $this->user->id,
+            ]);
+        }
+        PaymentRecord::create([
+            'payable_type' => 'App\\Models\\ServiceOrder', 'payable_id' => 1,
+            'direction' => 'in', 'method' => 'credit', 'non_cash_method' => 'QRIS',
+            'applied_amount' => 50000, 'non_cash_amount' => 50000,
+            'paid_at' => '2026-12-21 11:00:00', 'created_by' => $this->user->id,
+        ]);
+
+        $this->get(route('cash-management.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/Accounting/CashDrawer')
+                ->where('summary.total_cash', 100000)
+                ->where('summary.period_non_cash_in', 50000)
+                ->where('recentTransactions.0.balance_after', 100000)
+                ->where('recentTransactions.1.balance_after', 120000)
+            );
+    }
+    #[Test]
+    public function rekonsiliasi_operasional_di_luar_pemilik_dan_pemilik_neto_koreksi(): void
+    {
+        $deposit = CashTransaction::create([
+            'transaction_type' => 'income', 'amount' => 100000, 'source' => 'owner-deposit',
+            'description' => 'Setoran dummy', 'meta' => ['category' => 'owner_deposit'],
+            'happened_at' => '2026-12-04 09:00:00', 'created_by' => $this->user->id,
+        ]);
+        foreach ([
+            ['income', 100000, 'manual-entry', null, '2026-12-02 09:00:00'],
+            ['expense', 20000, 'manual-entry', null, '2026-12-03 09:00:00'],
+            ['expense', 100000, 'cash-correction', [
+                'category' => 'correction',
+                'reversal_of_transaction_id' => $deposit->id,
+                'original_category' => 'owner_deposit',
+            ], '2026-12-04 10:00:00'],
+            ['expense', 50000, 'owner-withdrawal', ['category' => 'owner_withdrawal'], '2026-12-05 09:00:00'],
+            ['adjustment', 10000, 'manual-stock-adjustment', [
+                'net_adjustment' => -10000, 'direction' => 'out',
+            ], '2026-12-06 09:00:00'],
+            ['adjustment', 0, 'cash-denomination-exchange', [
+                'net_adjustment' => 0, 'direction' => 'none', 'exchange' => true,
+            ], '2026-12-07 09:00:00'],
+        ] as [$type, $amount, $source, $meta, $at]) {
+            CashTransaction::create([
+                'transaction_type' => $type, 'amount' => $amount, 'source' => $source,
+                'description' => 'Dummy rekonsiliasi', 'meta' => $meta,
+                'happened_at' => $at, 'created_by' => $this->user->id,
+            ]);
+        }
+        CashDrawerDenomination::where('denomination_id', $this->denomId(100000))->update(['quantity' => 1]);
+        CashDrawerDenomination::where('denomination_id', $this->denomId(20000))->update(['quantity' => 1]);
+
+        $this->get(route('cash-management.index', [
+            'date_from' => '2026-12-01', 'date_to' => '2026-12-31',
+        ]))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('summary.period_opening_balance', 100000)
+            ->where('summary.period_operational_income', 100000)
+            ->where('summary.period_operational_expense', 20000)
+            ->where('summary.period_operational_net', 80000)
+            ->where('summary.period_owner_deposit', 0)
+            ->where('summary.period_owner_withdrawal', 50000)
+            ->where('summary.period_owner_net', -50000)
+            ->where('summary.period_net', 30000)
+            ->where('summary.period_reconcile_difference', -10000)
+            ->where('summary.period_closing_balance', 120000)
+            ->where('abilities.can_managerial', true)
+        );
+    }
+
+    #[Test]
+    public function non_tunai_mengikuti_definisi_penerimaan_dan_reversal(): void
+    {
+        foreach ([
+            ['in', 'credit', 50000, 0],
+            ['in', 'mixed', 80000, 30000],
+            ['in', 'mixed', -20000, -10000],
+            ['out', 'credit', 40000, 0],
+            ['out', 'mixed', 60000, 25000],
+            ['out', 'mixed', -15000, -5000],
+        ] as [$direction, $method, $applied, $nonCash]) {
+            PaymentRecord::create([
+                'payable_type' => 'App\\Models\\ServiceOrder', 'payable_id' => 1,
+                'direction' => $direction, 'method' => $method, 'non_cash_method' => 'QRIS',
+                'applied_amount' => $applied, 'non_cash_amount' => $nonCash,
+                'paid_at' => '2026-12-21 11:00:00', 'created_by' => $this->user->id,
+            ]);
+        }
+
+        $this->get(route('cash-management.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('summary.period_non_cash_in', 70000)
+                ->where('summary.period_non_cash_out', 60000)
+                ->where('summary.period_non_cash_net', 10000)
+            );
+    }
+
+    #[Test]
+    public function aliran_pemilik_koreksi_dan_cocokkan_hanya_manajerial(): void
+    {
+        $cashier = User::factory()->create(['name' => 'Kasir Operasional Dummy']);
+        $cashier->givePermissionTo(['cash-management-access', 'cash-management-manage']);
+        $viewer = User::factory()->create(['name' => 'Lihat Kas Dummy']);
+        $viewer->givePermissionTo(['cash-management-access']);
+
+        $original = CashTransaction::create([
+            'transaction_type' => 'income', 'amount' => 20000, 'source' => 'manual-entry',
+            'description' => 'Kas masuk dummy', 'happened_at' => '2026-12-21 09:00:00',
+            'created_by' => $this->user->id,
+        ]);
+        \App\Models\CashTransactionItem::create([
+            'cash_transaction_id' => $original->id,
+            'denomination_id' => $this->denomId(20000),
+            'direction' => 'in', 'quantity' => 1, 'line_total' => 20000,
+        ]);
+        CashDrawerDenomination::where('denomination_id', $this->denomId(20000))->update(['quantity' => 1]);
+
+        $ownerPayload = [
+            'transaction_type' => 'income', 'category' => 'owner_deposit',
+            'description' => 'Setoran dummy', 'target_amount' => 10000,
+            'denominations' => [['denomination_id' => $this->denomId(10000), 'quantity' => 1]],
+        ];
+        $stockPayload = [
+            'denominations' => [[
+                'denomination_id' => $this->denomId(20000),
+                'quantity' => 1, 'expected_quantity' => 1,
+            ]],
+        ];
+
+        // Kasir dengan cash-management-manage tetap bisa kas operasional.
+        $this->actingAs($cashier)->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'income', 'category' => 'operational',
+            'description' => 'Kas operasional dummy', 'target_amount' => 10000,
+            'denominations' => [['denomination_id' => $this->denomId(10000), 'quantity' => 1]],
+        ])->assertOk();
+        $this->actingAs($cashier)->postJson(route('cash-management.transactions.store'), $ownerPayload)
+            ->assertForbidden();
+        $this->actingAs($cashier)->postJson(route('cash-management.stock.update'), $stockPayload)
+            ->assertForbidden();
+        $this->actingAs($cashier)->postJson(route('cash-management.transactions.reverse', $original), [
+            'reason' => 'Coba koreksi dummy',
+        ])->assertForbidden();
+        $this->actingAs($cashier)->get(route('cash-management.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('abilities.can_manage', true)
+                ->where('abilities.can_managerial', false)
+                ->where('recentTransactions.1.can_reverse', false)
+            );
+
+        // Tanpa cash-management-manage, semua tulis kas 403 di route.
+        $this->actingAs($viewer)->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'income', 'category' => 'operational',
+            'target_amount' => 10000,
+            'denominations' => [['denomination_id' => $this->denomId(10000), 'quantity' => 1]],
+        ])->assertForbidden();
+        $this->actingAs($viewer)->postJson(route('cash-management.transactions.store'), $ownerPayload)
+            ->assertForbidden();
+        $this->actingAs($viewer)->postJson(route('cash-management.stock.update'), $stockPayload)
+            ->assertForbidden();
+        $this->actingAs($viewer)->postJson(route('cash-management.transactions.reverse', $original), [
+            'reason' => 'Coba koreksi dummy',
+        ])->assertForbidden();
+    }
+
+    #[Test]
+    public function saldo_per_baris_tetap_benar_saat_saringan_aktif(): void
+    {
+        CashDrawerDenomination::where('denomination_id', $this->denomId(100000))->update(['quantity' => 1]);
+        CashDrawerDenomination::where('denomination_id', $this->denomId(20000))->update(['quantity' => 1]);
+        foreach ([
+            ['income', 100000, '2026-12-21 09:00:00'],
+            ['expense', 20000, '2026-12-21 10:00:00'],
+            ['income', 40000, '2026-12-21 11:00:00'],
+        ] as [$type, $amount, $at]) {
+            CashTransaction::create([
+                'transaction_type' => $type, 'amount' => $amount, 'source' => 'manual-entry',
+                'description' => 'Dummy saringan', 'happened_at' => $at,
+                'created_by' => $this->user->id,
+            ]);
+        }
+
+        $this->get(route('cash-management.index', ['transaction_type' => 'expense']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('recentTransactions', 1)
+                ->where('recentTransactions.0.amount_signed', -20000)
+                ->where('recentTransactions.0.balance_after', 80000)
+            );
+    }
+
+    #[Test]
+    public function cocokkan_tanpa_selisih_tersimpan_sebagai_bukti_audit(): void
+    {
+        CashDrawerDenomination::where('denomination_id', $this->denomId(50000))->update(['quantity' => 2]);
+
+        $this->postJson(route('cash-management.stock.update'), [
+            'denominations' => [[
+                'denomination_id' => $this->denomId(50000),
+                'quantity' => 2, 'expected_quantity' => 2,
+            ]],
+        ])->assertOk();
+
+        $audit = CashTransaction::where('source', 'manual-stock-adjustment')->firstOrFail();
+        $this->assertSame(0, (int) $audit->amount);
+        $this->assertSame(0, (int) $audit->meta['net_adjustment']);
+        $this->assertSame('Cocokkan Laci tanpa selisih', $audit->description);
+        $this->assertSame(2, $this->drawerQty(50000));
+    }
+
+    #[Test]
+    public function koreksi_ditolak_bila_rincian_pembalik_tidak_sama_nominal_atau_arah(): void
+    {
+        foreach ([
+            ['out', 20000],
+            ['in', 10000],
+        ] as [$direction, $lineTotal]) {
+            $original = CashTransaction::create([
+                'transaction_type' => 'income', 'amount' => 20000, 'source' => 'manual-entry',
+                'description' => 'Kas dummy rincian rusak', 'happened_at' => '2026-12-21 09:00:00',
+                'created_by' => $this->user->id,
+            ]);
+            \App\Models\CashTransactionItem::create([
+                'cash_transaction_id' => $original->id,
+                'denomination_id' => $this->denomId(20000),
+                'direction' => $direction, 'quantity' => 1, 'line_total' => $lineTotal,
+            ]);
+
+            $this->postJson(route('cash-management.transactions.reverse', $original), [
+                'reason' => 'Koreksi dummy',
+            ])->assertUnprocessable()->assertJsonValidationErrors('reason');
+        }
+
+        $this->assertSame(0, CashTransaction::where('source', 'cash-correction')->count());
+    }
+}

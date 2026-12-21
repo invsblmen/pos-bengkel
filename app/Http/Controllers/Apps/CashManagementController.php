@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Reports\FinancialReportDefinitions;
 use App\Models\CashDenomination;
 use App\Models\CashDrawerDenomination;
 use App\Models\CashTransaction;
 use App\Models\CashTransactionItem;
 use App\Services\CashChangeSuggestionService;
+use App\Support\JakartaTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +19,54 @@ use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
 
 class CashManagementController extends Controller
 {
+    use FinancialReportDefinitions;
     use RespondsWithJsonOrRedirect;
+
+    /**
+     * Manajerial mengikuti pola yang sudah hidup di dashboard/laporan:
+     * pemegang reports-access atau super-admin. Kasir tetap memegang
+     * cash-management-manage untuk kas operasional dan tukar pecahan.
+     */
+    private function isManagerial($user): bool
+    {
+        return $user && ($user->can('reports-access') || $user->isSuperAdmin());
+    }
+
+    private function ensureManagerial(Request $request): void
+    {
+        abort_unless(
+            $this->isManagerial($request->user()),
+            403,
+            'Aliran pemilik, koreksi kas, dan Cocokkan Laci hanya untuk manajerial.'
+        );
+    }
+
+    private function jsonNumberExpression(string $prefix, string $key): string
+    {
+        return "CAST(json_extract({$prefix}meta, '$.{$key}') AS SIGNED)";
+    }
+
+    private function jsonStringExpression(string $prefix, string $key): string
+    {
+        $extract = "json_extract({$prefix}meta, '$.{$key}')";
+
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? $extract
+            : "JSON_UNQUOTE({$extract})";
+    }
+
+    /** Nominal bertanda satu transaksi kas, portabel MySQL/SQLite. */
+    private function signedAmountExpression(string $prefix = ''): string
+    {
+        $netAdjustment = $this->jsonNumberExpression($prefix, 'net_adjustment');
+        $direction = $this->jsonStringExpression($prefix, 'direction');
+
+        return "(CASE WHEN {$prefix}transaction_type = 'income' THEN {$prefix}amount "
+            . "WHEN {$prefix}transaction_type IN ('expense', 'change_given') THEN -{$prefix}amount "
+            . "WHEN {$prefix}transaction_type = 'adjustment' THEN COALESCE({$netAdjustment}, "
+            . "CASE WHEN {$direction} = 'out' THEN -{$prefix}amount ELSE {$prefix}amount END) "
+            . "ELSE {$prefix}amount END)";
+    }
 
     /** Kunci baris laci untuk pecahan terlibat, urut id agar konsisten. */
     private function lockDrawerRows(array $denominationIds): array
@@ -71,6 +120,35 @@ class CashManagementController extends Controller
         return $total;
     }
 
+    private function signedAmount(CashTransaction $transaction): int
+    {
+        $meta = is_array($transaction->meta) ? $transaction->meta : [];
+
+        return match ($transaction->transaction_type) {
+            'income' => (int) $transaction->amount,
+            'expense', 'change_given' => -(int) $transaction->amount,
+            'adjustment' => isset($meta['net_adjustment'])
+                ? (int) $meta['net_adjustment']
+                : (($meta['direction'] ?? null) === 'out' ? -(int) $transaction->amount : (int) $transaction->amount),
+            default => (int) $transaction->amount,
+        };
+    }
+
+    private function transactionCategory(CashTransaction $transaction): string
+    {
+        $meta = is_array($transaction->meta) ? $transaction->meta : [];
+        if (!empty($meta['category'])) {
+            return (string) $meta['category'];
+        }
+
+        return match ($transaction->source) {
+            'owner-deposit' => 'owner_deposit',
+            'owner-withdrawal' => 'owner_withdrawal',
+            'cash-correction' => 'correction',
+            default => 'operational',
+        };
+    }
+
     public function index(Request $request)
     {
         $denominations = CashDenomination::query()
@@ -92,70 +170,93 @@ class CashManagementController extends Controller
             ->values();
 
         $totalCash = (int) $denominations->sum('subtotal');
+        $managerial = $this->isManagerial($request->user());
 
         $dateFrom = $request->query('date_from') ?: $request->query('start_date');
         $dateTo = $request->query('date_to') ?: $request->query('end_date');
         $type = $request->query('transaction_type') ?: $request->query('type');
-        $type = in_array($type, ['income', 'expense', 'change_given', 'adjustment'], true) ? $type : null;
+        $type = in_array($type, ['income', 'expense', 'change_given', 'adjustment', 'owner_deposit', 'owner_withdrawal', 'correction'], true) ? $type : null;
 
         $periodStart = Carbon::now('Asia/Jakarta')->startOfMonth();
-        $periodEnd = Carbon::now('Asia/Jakarta')->endOfMonth();
+        $periodEndExclusive = $periodStart->copy()->addMonth();
         $periodLabel = Carbon::now('Asia/Jakarta')->locale('id')->isoFormat('MMMM YYYY');
         try {
             if ($dateFrom && $dateTo) {
                 $periodStart = Carbon::parse($dateFrom, 'Asia/Jakarta')->startOfDay();
-                $periodEnd = Carbon::parse($dateTo, 'Asia/Jakarta')->endOfDay();
+                $periodEndExclusive = Carbon::parse($dateTo, 'Asia/Jakarta')->startOfDay()->addDay();
                 $periodLabel = $periodStart->locale('id')->isoFormat('D MMM YYYY')
-                    . ' – ' . $periodEnd->locale('id')->isoFormat('D MMM YYYY');
+                    . ' – ' . $periodEndExclusive->copy()->subDay()->locale('id')->isoFormat('D MMM YYYY');
             } elseif ($dateFrom) {
                 $periodStart = Carbon::parse($dateFrom, 'Asia/Jakarta')->startOfDay();
-                $periodEnd = Carbon::parse($dateFrom, 'Asia/Jakarta')->endOfDay();
+                $periodEndExclusive = $periodStart->copy()->addDay();
                 $periodLabel = $periodStart->locale('id')->isoFormat('D MMMM YYYY');
             } elseif ($dateTo) {
                 $periodStart = Carbon::parse($dateTo, 'Asia/Jakarta')->startOfDay();
-                $periodEnd = Carbon::parse($dateTo, 'Asia/Jakarta')->endOfDay();
+                $periodEndExclusive = $periodStart->copy()->addDay();
                 $periodLabel = $periodStart->locale('id')->isoFormat('D MMMM YYYY');
+            }
+            if ($periodEndExclusive->lte($periodStart)) {
+                throw new \InvalidArgumentException('Periode kas tidak valid.');
             }
         } catch (\Throwable $e) {
             $dateFrom = $dateTo = null;
             $periodStart = Carbon::now('Asia/Jakarta')->startOfMonth();
-            $periodEnd = Carbon::now('Asia/Jakarta')->endOfMonth();
+            $periodEndExclusive = $periodStart->copy()->addMonth();
             $periodLabel = Carbon::now('Asia/Jakarta')->locale('id')->isoFormat('MMMM YYYY');
         }
         $filtered = $dateFrom || $dateTo || $type;
 
+        $eventAt = JakartaTime::cashEventAtExpression('cash_transactions.');
+        $newerEventAt = JakartaTime::cashEventAtExpression('newer.');
+        $newerSigned = $this->signedAmountExpression('newer.');
+
+        // Saldo sesudah baris dihitung agregat SQL dari seluruh mutasi
+        // yang lebih baru, bukan hanya baris yang lolos saringan.
         $recentTransactions = CashTransaction::query()
             ->with(['items.denomination:id,value', 'user:id,name'])
-            ->when($dateFrom || $dateTo, fn ($query) => $query->whereBetween('happened_at', [$periodStart, $periodEnd]))
-            ->when($type, fn ($query) => $query->where('transaction_type', $type))
-            ->orderByDesc('happened_at')
-            ->orderByDesc('id')
+            ->select('cash_transactions.*')
+            ->selectRaw(
+                "? - COALESCE((SELECT SUM({$newerSigned}) FROM cash_transactions AS newer "
+                . "WHERE {$newerEventAt} > {$eventAt} "
+                . "OR ({$newerEventAt} = {$eventAt} AND newer.id > cash_transactions.id)), 0) AS balance_after",
+                [$totalCash]
+            )
+            ->when($dateFrom || $dateTo, fn ($query) => $query
+                ->whereRaw("{$eventAt} >= ?", [$periodStart])
+                ->whereRaw("{$eventAt} < ?", [$periodEndExclusive]))
+            ->when($type, function ($query) use ($type) {
+                if (in_array($type, ['owner_deposit', 'owner_withdrawal', 'correction'], true)) {
+                    $source = ['owner_deposit' => 'owner-deposit', 'owner_withdrawal' => 'owner-withdrawal', 'correction' => 'cash-correction'][$type];
+                    $query->where('cash_transactions.source', $source);
+                } else {
+                    $query->where('cash_transactions.transaction_type', $type);
+                }
+            })
+            ->orderByRaw("{$eventAt} DESC")
+            ->orderByDesc('cash_transactions.id')
             ->take($filtered ? 100 : 25)
             ->get()
-            ->map(function ($transaction) {
+            ->map(function ($transaction) use ($managerial) {
                 $meta = is_array($transaction->meta) ? $transaction->meta : [];
-                // amount adjustment lama selalu absolut (kolom unsigned);
-                // arah koreksi dibaca dari meta.net_adjustment/direction.
-                $amountSigned = match ($transaction->transaction_type) {
-                    'income' => (int) $transaction->amount,
-                    'expense', 'change_given' => -(int) $transaction->amount,
-                    'adjustment' => isset($meta['net_adjustment'])
-                        ? (int) $meta['net_adjustment']
-                        : (($meta['direction'] ?? null) === 'out' ? -(int) $transaction->amount : (int) $transaction->amount),
-                    default => (int) $transaction->amount,
-                };
+                $amountSigned = $this->signedAmount($transaction);
 
                 return [
                     'id' => $transaction->id,
                     'transaction_type' => $transaction->transaction_type,
                     'amount' => (int) $transaction->amount,
                     'amount_signed' => $amountSigned,
+                    'balance_after' => (int) $transaction->balance_after,
                     'direction' => $meta['direction'] ?? ($amountSigned < 0 ? 'out' : 'in'),
                     'source' => $transaction->source,
                     'description' => $transaction->description,
                     'meta' => $meta,
                     'happened_at' => optional($transaction->happened_at)->format('Y-m-d H:i:s'),
                     'created_by' => $transaction->user?->name,
+                    'category' => $this->transactionCategory($transaction),
+                    'can_reverse' => $managerial
+                        && in_array($transaction->source, ['manual-entry', 'owner-deposit', 'owner-withdrawal'], true)
+                        && in_array($transaction->transaction_type, ['income', 'expense'], true)
+                        && empty($meta['reversed_by_transaction_id']),
                     'items' => $transaction->items->map(function ($item) {
                         return [
                             'direction' => $item->direction,
@@ -168,29 +269,93 @@ class CashManagementController extends Controller
             })
             ->values();
 
-        $periodIncome = (int) CashTransaction::query()
-            ->whereIn('transaction_type', ['income'])
-            ->whereBetween('happened_at', [$periodStart, $periodEnd])
-            ->sum('amount');
+        // Satu bahasa rekonsiliasi periode. Koreksi mengikuti kategori
+        // transaksi asalnya, jadi aliran pemilik tampil neto koreksi dan
+        // operasional benar-benar di luar pemilik. Selisih Cocokkan
+        // Laci berdiri sendiri; tukar pecahan neto nol tetap operasional.
+        $signed = $this->signedAmountExpression('ct.');
+        $source = "COALESCE(ct.source, '')";
+        $originalSource = "COALESCE(original.source, '')";
+        $ownerDeposit = "({$source} = 'owner-deposit' OR ({$source} = 'cash-correction' AND {$originalSource} = 'owner-deposit'))";
+        $ownerWithdrawal = "({$source} = 'owner-withdrawal' OR ({$source} = 'cash-correction' AND {$originalSource} = 'owner-withdrawal'))";
+        $reconcile = "({$source} = 'manual-stock-adjustment')";
+        $operational = "(NOT {$ownerDeposit} AND NOT {$ownerWithdrawal} AND NOT {$reconcile})";
+        $periodEventAt = JakartaTime::cashEventAtExpression('ct.');
 
-        $periodExpense = (int) CashTransaction::query()
-            ->whereIn('transaction_type', ['expense', 'change_given'])
-            ->whereBetween('happened_at', [$periodStart, $periodEnd])
-            ->sum('amount');
+        $periodRow = DB::table('cash_transactions as ct')
+            ->leftJoin('cash_transactions as original', function ($join) {
+                $join->whereRaw("COALESCE(ct.source, '') = 'cash-correction'")
+                    ->whereRaw('original.id = ' . $this->jsonNumberExpression('ct.', 'reversal_of_transaction_id'));
+            })
+            ->whereRaw("{$periodEventAt} >= ?", [$periodStart])
+            ->whereRaw("{$periodEventAt} < ?", [$periodEndExclusive])
+            ->selectRaw("COALESCE(SUM(CASE WHEN {$operational} AND {$signed} > 0 THEN {$signed} ELSE 0 END), 0) AS operational_income")
+            ->selectRaw("COALESCE(SUM(CASE WHEN {$operational} AND {$signed} < 0 THEN -({$signed}) ELSE 0 END), 0) AS operational_expense")
+            ->selectRaw("COALESCE(SUM(CASE WHEN {$operational} THEN {$signed} ELSE 0 END), 0) AS operational_net")
+            ->selectRaw("COALESCE(SUM(CASE WHEN {$ownerDeposit} THEN {$signed} ELSE 0 END), 0) AS owner_deposit_net")
+            ->selectRaw("COALESCE(-SUM(CASE WHEN {$ownerWithdrawal} THEN {$signed} ELSE 0 END), 0) AS owner_withdrawal_net")
+            ->selectRaw("COALESCE(SUM(CASE WHEN {$ownerDeposit} OR {$ownerWithdrawal} THEN {$signed} ELSE 0 END), 0) AS owner_net")
+            ->selectRaw("COALESCE(SUM(CASE WHEN {$reconcile} THEN {$signed} ELSE 0 END), 0) AS reconcile_difference")
+            ->first();
+
+        $operationalIncome = (int) ($periodRow->operational_income ?? 0);
+        $operationalExpense = (int) ($periodRow->operational_expense ?? 0);
+        $operationalNet = (int) ($periodRow->operational_net ?? 0);
+        $ownerDepositNet = (int) ($periodRow->owner_deposit_net ?? 0);
+        $ownerWithdrawalNet = (int) ($periodRow->owner_withdrawal_net ?? 0);
+        $ownerNet = (int) ($periodRow->owner_net ?? 0);
+        $reconcileDifference = (int) ($periodRow->reconcile_difference ?? 0);
+        $periodNet = $operationalNet + $ownerNet;
+
+        // Saldo akhir periode diturunkan dari laci fisik kini dikurangi
+        // mutasi sesudah periode; saldo awal adalah sisanya, sehingga
+        // saldo awal + neto + selisih selalu sama dengan saldo akhir.
+        $afterPeriod = (int) DB::table('cash_transactions')
+            ->whereRaw(JakartaTime::cashEventAtExpression() . ' >= ?', [$periodEndExclusive])
+            ->sum(DB::raw($this->signedAmountExpression()));
+        $periodClosingBalance = $totalCash - $afterPeriod;
+        $periodOpeningBalance = $periodClosingBalance - $periodNet - $reconcileDifference;
+
+        $lastTransactionAt = DB::table('cash_transactions')
+            ->selectRaw('MAX(' . JakartaTime::cashEventAtExpression() . ') AS last_at')
+            ->value('last_at');
+
+        // Non-tunai memakai definisi laporan penerimaan yang sama,
+        // termasuk porsi metode campuran dan reversal bertanda negatif.
+        $penerimaan = $this->penerimaanSummary($periodStart, $periodEndExclusive);
+        $nonCashIn = (int) ($penerimaan['non_tunai'] ?? 0);
+        $nonCashOut = (int) ($penerimaan['non_tunai_keluar'] ?? 0);
 
         return Inertia::render('Dashboard/Accounting/CashDrawer', [
             'denominations' => $denominations,
+            'abilities' => [
+                'can_manage' => $request->user() && ($request->user()->can('cash-management-manage') || $request->user()->isSuperAdmin()),
+                'can_managerial' => $managerial,
+            ],
             'summary' => [
                 'total_cash' => $totalCash,
-                // Kunci month_* dipertahankan untuk UI lama; nilainya
-                // mengikuti periode terfilter dan diberi label period_label.
-                'month_income' => $periodIncome,
-                'month_expense' => $periodExpense,
-                'month_net' => $periodIncome - $periodExpense,
-                'period_income' => $periodIncome,
-                'period_expense' => $periodExpense,
-                'period_net' => $periodIncome - $periodExpense,
+                // Kunci month_*/period_income dipertahankan, tetapi kini
+                // berarti operasional tunai di luar aliran pemilik.
+                'month_income' => $operationalIncome,
+                'month_expense' => $operationalExpense,
+                'month_net' => $periodNet,
+                'period_income' => $operationalIncome,
+                'period_expense' => $operationalExpense,
+                'period_operational_income' => $operationalIncome,
+                'period_operational_expense' => $operationalExpense,
+                'period_operational_net' => $operationalNet,
+                'period_net' => $periodNet,
+                'period_opening_balance' => $periodOpeningBalance,
+                'period_closing_balance' => $periodClosingBalance,
+                'period_reconcile_difference' => $reconcileDifference,
                 'period_label' => $periodLabel,
+                'last_transaction_at' => $lastTransactionAt,
+                'period_non_cash_in' => $nonCashIn,
+                'period_non_cash_out' => $nonCashOut,
+                'period_non_cash_net' => $nonCashIn - $nonCashOut,
+                'period_owner_deposit' => $ownerDepositNet,
+                'period_owner_withdrawal' => $ownerWithdrawalNet,
+                'period_owner_net' => $ownerNet,
             ],
             'filters' => [
                 'date_from' => $dateFrom,
@@ -206,6 +371,8 @@ class CashManagementController extends Controller
 
     public function updateStock(Request $request)
     {
+        $this->ensureManagerial($request);
+
         $validated = $request->validate([
             'denominations' => 'required|array|min:1',
             'denominations.*.denomination_id' => 'required|exists:cash_denominations,id',
@@ -220,14 +387,14 @@ class CashManagementController extends Controller
             $ids = array_map(fn ($row) => (int) $row['denomination_id'], $validated['denominations']);
             if (count($ids) !== count(array_unique($ids))) {
                 throw ValidationException::withMessages([
-                    'denominations' => ['Pecahan yang sama tidak boleh diisi dua kali pada opname.'],
+                    'denominations' => ['Pecahan yang sama tidak boleh diisi dua kali pada Cocokkan Laci.'],
                 ]);
             }
             $drawer = $this->lockDrawerRows($ids);
             $values = $this->denominationValues($ids);
 
             // Opname wajib menyebut stok yang terakhir dilihat; bila
-            // laci berubah sejak halaman dimuat, opname basi ditolak
+            // laci berubah sejak halaman dimuat, hitungan basi ditolak
             // agar tidak menimpa mutasi kasir lain.
             foreach ($validated['denominations'] as $row) {
                 $denominationId = (int) $row['denomination_id'];
@@ -235,22 +402,34 @@ class CashManagementController extends Controller
                     ?? ($validated['expected_quantities'][$denominationId] ?? null);
                 if ($expected === null) {
                     throw ValidationException::withMessages([
-                        'denominations' => ['Stok terakhir (expected_quantity) wajib dikirim untuk opname. Muat ulang halaman kas lalu coba lagi.'],
+                        'denominations' => ['Stok terakhir (expected_quantity) wajib dikirim untuk Cocokkan Laci. Muat ulang halaman kas lalu coba lagi.'],
                     ]);
                 }
                 $current = (int) ($drawer[$denominationId]->quantity ?? 0);
                 if ((int) $expected !== $current) {
                     throw ValidationException::withMessages([
-                        'denominations' => ['Stok pecahan Rp ' . number_format($values[$denominationId] ?? 0, 0, ',', '.') . ' sudah berubah sejak halaman dimuat (sekarang ' . $current . '). Opname basi ditolak; muat ulang halaman kas.'],
+                        'denominations' => ['Stok pecahan Rp ' . number_format($values[$denominationId] ?? 0, 0, ',', '.') . ' sudah berubah sejak halaman dimuat (sekarang ' . $current . '). Hitungan basi ditolak; muat ulang halaman kas.'],
                     ]);
                 }
+            }
+
+            $plannedNet = 0;
+            foreach ($validated['denominations'] as $row) {
+                $denominationId = (int) $row['denomination_id'];
+                $plannedNet += ((int) $row['quantity'] - (int) ($drawer[$denominationId]->quantity ?? 0))
+                    * (int) ($values[$denominationId] ?? 0);
+            }
+            if ($plannedNet !== 0 && trim((string) ($validated['description'] ?? '')) === '') {
+                throw ValidationException::withMessages([
+                    'description' => ['Alasan selisih wajib diisi bila hasil Cocokkan Laci berbeda dari catatan.'],
+                ]);
             }
 
             $transaction = CashTransaction::create([
                 'transaction_type' => 'adjustment',
                 'amount' => 0,
                 'source' => 'manual-stock-adjustment',
-                'description' => $validated['description'] ?? 'Penyesuaian stok pecahan kas',
+                'description' => trim((string) ($validated['description'] ?? '')) ?: 'Cocokkan Laci tanpa selisih',
                 'happened_at' => Carbon::now('Asia/Jakarta'),
                 'created_by' => $request->user()->id,
             ]);
@@ -309,8 +488,13 @@ class CashManagementController extends Controller
 
     public function storeTransaction(Request $request)
     {
+        if (in_array($request->input('category'), ['owner_deposit', 'owner_withdrawal'], true)) {
+            $this->ensureManagerial($request);
+        }
+
         $validated = $request->validate([
             'transaction_type' => 'required|in:income,expense',
+            'category' => 'nullable|in:operational,owner_deposit,owner_withdrawal',
             'description' => 'nullable|string|max:500',
             'amount' => 'nullable|integer|min:0',
             'target_amount' => 'nullable|integer|min:0',
@@ -320,14 +504,23 @@ class CashManagementController extends Controller
             'denominations.*.quantity' => 'required|integer|min:0',
         ]);
 
-        if ($validated['transaction_type'] === 'expense'
+        $category = $validated['category'] ?? 'operational';
+        if ($category === 'owner_deposit' && $validated['transaction_type'] !== 'income') {
+            throw ValidationException::withMessages(['category' => ['Setoran pemilik harus dicatat sebagai uang masuk.']]);
+        }
+        if ($category === 'owner_withdrawal' && $validated['transaction_type'] !== 'expense') {
+            throw ValidationException::withMessages(['category' => ['Pengambilan pemilik harus dicatat sebagai uang keluar.']]);
+        }
+        if (($validated['transaction_type'] === 'expense' || $category !== 'operational')
             && trim((string) ($validated['description'] ?? '')) === '') {
             throw ValidationException::withMessages([
-                'description' => ['Keterangan pengeluaran kas wajib diisi.'],
+                'description' => [$category === 'owner_deposit'
+                    ? 'Keterangan setoran pemilik wajib diisi.'
+                    : 'Keterangan pengeluaran kas wajib diisi.'],
             ]);
         }
 
-        DB::transaction(function () use ($validated, $request) {
+        DB::transaction(function () use ($validated, $request, $category) {
             $rows = $this->mergeDenominationRows($validated['denominations']);
             $values = $this->denominationValues(array_keys($rows));
             $total = $this->rowsTotal($rows, $values);
@@ -359,8 +552,13 @@ class CashManagementController extends Controller
             $transaction = CashTransaction::create([
                 'transaction_type' => $validated['transaction_type'],
                 'amount' => $total,
-                'source' => 'manual-entry',
+                'source' => match ($category) {
+                    'owner_deposit' => 'owner-deposit',
+                    'owner_withdrawal' => 'owner-withdrawal',
+                    default => 'manual-entry',
+                },
                 'description' => $validated['description'] ?? null,
+                'meta' => ['category' => $category],
                 'happened_at' => isset($validated['happened_at']) ? Carbon::parse($validated['happened_at'], 'Asia/Jakarta') : Carbon::now('Asia/Jakarta'),
                 'created_by' => $request->user()->id,
             ]);
@@ -386,6 +584,121 @@ class CashManagementController extends Controller
         });
 
         return $this->jsonOrRedirect(null, [], 'Transaksi kas berhasil dicatat.');
+    }
+
+    public function reverseTransaction(Request $request, CashTransaction $transaction)
+    {
+        $this->ensureManagerial($request);
+
+        $validated = $request->validate([
+            'reason' => 'required|string|min:3|max:500',
+        ]);
+
+        DB::transaction(function () use ($validated, $request, $transaction) {
+            $original = CashTransaction::query()->lockForUpdate()->findOrFail($transaction->id);
+            $meta = is_array($original->meta) ? $original->meta : [];
+            if (!in_array($original->source, ['manual-entry', 'owner-deposit', 'owner-withdrawal'], true)
+                || !in_array($original->transaction_type, ['income', 'expense'], true)) {
+                throw ValidationException::withMessages([
+                    'reason' => ['Transaksi ini tidak bisa dikoreksi dari Akuntansi Kas karena terikat pembayaran atau penyesuaian lain.'],
+                ]);
+            }
+            if (!empty($meta['reversed_by_transaction_id'])) {
+                throw ValidationException::withMessages([
+                    'reason' => ['Transaksi ini sudah pernah dikoreksi dan tidak bisa dikoreksi dua kali.'],
+                ]);
+            }
+
+            $items = $original->items()->get();
+            if ($items->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'reason' => ['Rincian pecahan transaksi asal tidak ditemukan, koreksi tidak bisa dibuat aman.'],
+                ]);
+            }
+            // Rincian pembalik harus persis mencerminkan transaksi
+            // asal: arah sama, total pecahan sama dengan nominal.
+            // Data rusak ditolak, bukan ditebak menjadi koreksi baru.
+            $expectedDirection = $original->transaction_type === 'income' ? 'in' : 'out';
+            $values = $this->denominationValues($items->pluck('denomination_id')->unique()->all());
+            $itemsTotal = 0;
+            foreach ($items as $item) {
+                $value = (int) ($values[$item->denomination_id] ?? 0);
+                if ($item->direction !== $expectedDirection
+                    || (int) $item->quantity <= 0
+                    || $value <= 0
+                    || (int) $item->line_total !== $value * (int) $item->quantity) {
+                    throw ValidationException::withMessages([
+                        'reason' => ['Rincian pecahan transaksi asal tidak konsisten dengan arah atau nominalnya, koreksi tidak bisa dibuat aman.'],
+                    ]);
+                }
+                $itemsTotal += (int) $item->line_total;
+            }
+            if ((int) $original->amount <= 0 || $itemsTotal !== (int) $original->amount) {
+                throw ValidationException::withMessages([
+                    'reason' => ['Total rincian pecahan transaksi asal tidak sama dengan nominalnya, koreksi tidak bisa dibuat aman.'],
+                ]);
+            }
+
+            $rows = $this->mergeDenominationRows($items->map(fn ($item) => [
+                'denomination_id' => $item->denomination_id,
+                'quantity' => $item->quantity,
+            ])->all());
+            if ($this->rowsTotal($rows, $values) !== (int) $original->amount) {
+                throw ValidationException::withMessages([
+                    'reason' => ['Total rincian pecahan transaksi asal tidak sama dengan nominalnya, koreksi tidak bisa dibuat aman.'],
+                ]);
+            }
+            $drawer = $this->lockDrawerRows(array_keys($rows));
+            $reverseDirection = $original->transaction_type === 'income' ? 'out' : 'in';
+            if ($reverseDirection === 'out') {
+                foreach ($rows as $denominationId => $quantity) {
+                    if ($quantity > (int) ($drawer[$denominationId]->quantity ?? 0)) {
+                        throw ValidationException::withMessages([
+                            'reason' => ['Pecahan asal sudah tidak cukup di laci untuk membatalkan transaksi ini. Cocokkan Laci dulu.'],
+                        ]);
+                    }
+                }
+            }
+
+            $correction = CashTransaction::create([
+                'transaction_type' => $original->transaction_type === 'income' ? 'expense' : 'income',
+                'amount' => (int) $original->amount,
+                'source' => 'cash-correction',
+                'description' => 'Koreksi transaksi #' . $original->id . ': ' . trim($validated['reason']),
+                'meta' => [
+                    'category' => 'correction',
+                    'reversal_of_transaction_id' => $original->id,
+                    'reversal_reason' => trim($validated['reason']),
+                    'original_category' => $this->transactionCategory($original),
+                    'original_created_by' => $original->created_by,
+                ],
+                'happened_at' => Carbon::now('Asia/Jakarta'),
+                'created_by' => $request->user()->id,
+            ]);
+
+            foreach ($rows as $denominationId => $quantity) {
+                CashTransactionItem::create([
+                    'cash_transaction_id' => $correction->id,
+                    'denomination_id' => $denominationId,
+                    'direction' => $reverseDirection,
+                    'quantity' => $quantity,
+                    'line_total' => $values[$denominationId] * $quantity,
+                ]);
+                $drawer[$denominationId]->update([
+                    'quantity' => (int) $drawer[$denominationId]->quantity
+                        + ($reverseDirection === 'in' ? $quantity : -$quantity),
+                ]);
+            }
+
+            $meta['reversed_by_transaction_id'] = $correction->id;
+            $meta['reversed_at'] = Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s');
+            $meta['reversed_by_user_id'] = $request->user()->id;
+            $meta['reversed_by_name'] = $request->user()->name;
+            $meta['reversal_reason'] = trim($validated['reason']);
+            $original->update(['meta' => $meta]);
+        });
+
+        return $this->jsonOrRedirect(null, [], 'Koreksi kas tercatat dan transaksi asal tetap tersimpan sebagai jejak.');
     }
 
     public function exchangeDenominations(Request $request)

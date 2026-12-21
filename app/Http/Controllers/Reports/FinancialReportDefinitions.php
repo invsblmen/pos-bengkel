@@ -189,6 +189,7 @@ trait FinancialReportDefinitions
             ->where('paid_at', '<', $endExclusive)
             ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN {$cashPortion} ELSE 0 END), 0) as tunai")
             ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN {$nonCashPortion} ELSE 0 END), 0) as non_tunai")
+            ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'out' THEN {$nonCashPortion} ELSE 0 END), 0) as non_tunai_keluar")
             ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN COALESCE(applied_amount, 0) ELSE 0 END), 0) as total_applied")
             ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN COALESCE(cash_received, 0) ELSE 0 END), 0) as cash_received")
             ->selectRaw("COALESCE(SUM(CASE WHEN direction = 'in' THEN COALESCE(change_amount, 0) ELSE 0 END), 0) as kembalian")
@@ -200,6 +201,7 @@ trait FinancialReportDefinitions
         return [
             'tunai' => (int) ($row->tunai ?? 0),
             'non_tunai' => (int) ($row->non_tunai ?? 0),
+            'non_tunai_keluar' => (int) ($row->non_tunai_keluar ?? 0),
             'total' => (int) ($row->total_applied ?? 0),
             'cash_received' => (int) ($row->cash_received ?? 0),
             'kembalian' => (int) ($row->kembalian ?? 0),
@@ -356,6 +358,7 @@ trait FinancialReportDefinitions
             'pendapatan' => 'Grand total bersih service siap diambil/selesai (diakui saat siap diambil) dan part diserahkan pada periode itu, dibayar atau belum.',
             'penerimaan_tunai' => 'Porsi tunai payment_records direction in per paid_at (Asia/Jakarta), neto sesudah kembalian; kembalian dicatat terpisah.',
             'penerimaan_non_tunai' => 'Porsi non-tunai payment_records direction in per paid_at, termasuk DP.',
+            'pembayaran_non_tunai' => 'Porsi non-tunai payment_records direction out per paid_at dengan rumus porsi yang sama; reversal bertanda negatif mengurangi periodenya.',
             'penerimaan_lama_tak_terperinci' => 'paid_amount lama tanpa payment_records; tanggal dan metode tidak diketahui, tidak masuk penerimaan periode.',
             'saldo_laci_fisik' => 'Nilai lembar pecahan sebenarnya di laci saat ini.',
             'saldo_buku_penerimaan' => 'Saldo berjalan buku dari baris penerimaan, pembayaran, dan kas manual bertanggal; bukan isi laci fisik.',
