@@ -391,7 +391,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     return (
         <>
             <Head title="Akuntansi Kas" />
-            <div className="space-y-5 pb-24 md:pb-0">
+            <div className="space-y-2.5 pb-24 md:pb-0">
                 <PageHeader
                     title="Akuntansi Kas"
                     description="Saldo laci hanya uang tunai. Non-tunai dan aliran pemilik ditampilkan terpisah."
@@ -410,8 +410,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 {!canManage ? (
                     <>
                         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Lihat Saja</h2>
-                            <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                            <h2 className="text-[15.5px] font-bold text-slate-900 dark:text-slate-50">Lihat Saja</h2>
+                            <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
                                 Akun ini bisa melihat saldo dan riwayat, tetapi tidak punya izin mengelola kas.
                                 Minta izin <span className="font-medium text-slate-800 dark:text-slate-100">cash-management-manage</span> ke admin bila perlu mencatat kas.
                             </p>
@@ -427,16 +427,16 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             </p>
                         )}
 
-                        <div aria-busy={pending} className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,420px)]">
-                            <section id="cash-work-panel" className={`${activeMode === "reconcile" ? "order-2 xl:order-none" : ""} min-w-0 scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900`}>
+                        <div aria-busy={pending} className="grid grid-cols-[minmax(0,1fr)] items-start gap-2.5 xl:grid-cols-[minmax(0,1fr)_392px]">
+                            <section id="cash-work-panel" className={`${activeMode === "reconcile" ? "order-2 xl:order-none" : ""} min-w-0 scroll-mt-24 overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] dark:border-slate-800 dark:bg-slate-900`}>
                                 {(activeMode === "in" || activeMode === "out" || activeMode === "owner") && (
                                     <form onSubmit={(event) => { event.preventDefault(); submitTransaction(); }} noValidate>
-                                        <div className="space-y-5 p-4 sm:p-5">
+                                        <div className="space-y-3 px-4 pb-3.5 pt-3">
                                             <div>
-                                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                                                <h2 className="text-[15.5px] font-bold text-slate-900 dark:text-slate-50">
                                                     {activeMode === "owner" ? (ownerDirection === "deposit" ? "Setoran Pemilik" : "Pengambilan Pemilik") : activeMode === "in" ? "Uang Masuk" : "Uang Keluar"}
                                                 </h2>
-                                                <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                                                <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
                                                     {activeMode === "owner"
                                                         ? ownerDirection === "deposit"
                                                             ? "Setoran pemilik dicatat terpisah, tidak dicampur kas operasional."
@@ -445,7 +445,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                           ? "Tunai operasional yang benar-benar masuk ke laci."
                                                           : "Tunai operasional yang benar-benar keluar dari laci."}
                                                 </p>
-                                                <p className="mt-3 flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm font-medium leading-6 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                                                <p className="mt-2.5 flex items-start gap-2 rounded-[9px] border border-warning-200 bg-warning-50 px-3 py-2 text-[12.5px] font-medium leading-5 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
                                                     <IconAlertTriangle size={18} aria-hidden="true" className="mt-0.5 flex-none" />
                                                     <span>
                                                         {activeMode === "in" || (activeMode === "owner" && ownerDirection === "deposit")
@@ -473,7 +473,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                     setOwnerDirection(value);
                                                                     setErrors({});
                                                                 }}
-                                                                className={`min-h-14 rounded-lg border px-3 py-2 text-left transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                                className={`min-h-11 rounded-[9px] border px-3 py-1.5 text-left transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
                                                                     ownerDirection === value
                                                                         ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
                                                                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -502,7 +502,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                         aria-invalid={Boolean(errors.amount || errors.denominations)}
                                                         aria-describedby={errors.amount || errors.denominations ? "cash-amount-error" : undefined}
                                                         onChange={(event) => applyAmount(event.target.value.replace(/\D/g, ""))}
-                                                        className={`${inputClass} h-14 pl-11 pr-3 text-right text-2xl font-semibold tabular-nums`}
+                                                        className={`${inputClass} h-[46px] pl-11 pr-3 text-right text-[21px] font-bold tabular-nums`}
                                                     />
                                                 </div>
                                                 <FieldError id="cash-amount-error" message={errors.amount || errors.denominations} />
@@ -511,8 +511,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                         Nominal mengikuti total pecahan manual: {formatCurrency(amount)}. Ketik nominal atau tekan chip untuk kembali otomatis.
                                                     </p>
                                                 )}
-                                                <p className="mt-3 text-xs font-semibold text-slate-600 dark:text-slate-300">Tambah nominal cepat</p>
-                                                <div className="mt-1.5 flex flex-wrap gap-2">
+                                                <p className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">Tambah nominal cepat</p>
+                                                <div className="mt-1 flex flex-wrap gap-1.5">
                                                     {quickNominals.map((nominal) => (
                                                         <button
                                                             key={nominal}
@@ -520,7 +520,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                             disabled={pending || confirming}
                                                             aria-label={`Tambah ${formatCurrency(nominal)} ke nominal`}
                                                             onClick={() => applyAmount(amount + nominal)}
-                                                            className="min-h-11 rounded-full border border-slate-300 px-3 py-2 text-xs font-semibold tabular-nums text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            className="min-h-10 rounded-full border border-slate-300 px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         >
                                                             +{formatCurrency(nominal)}
                                                         </button>
@@ -588,27 +588,28 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
                                 {activeMode === "exchange" && (
                                     <form onSubmit={(event) => { event.preventDefault(); submitExchange(); }} noValidate>
-                                        <div className="space-y-5 p-4 sm:p-5">
+                                        <div className="space-y-3 px-4 pb-3.5 pt-3">
                                             <div>
-                                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Tukar Pecahan</h2>
-                                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                                <h2 className="text-[15.5px] font-bold text-slate-900 dark:text-slate-50">Tukar Pecahan</h2>
+                                                <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
                                                     Pecahan keluar dan masuk harus sama. Saldo laci tidak berubah.
                                                 </p>
                                             </div>
-                                            <div className="grid grid-cols-3 gap-2 text-center">
+                                            <div className="grid grid-cols-3 gap-2">
                                                 {[
                                                     ["Keluar", exchangeOutTotal],
                                                     ["Masuk", exchangeInTotal],
                                                     ["Selisih", exchangeDifference],
                                                 ].map(([label, value]) => (
-                                                    <div key={label} className="rounded-lg bg-slate-50 px-2 py-3 dark:bg-slate-950">
-                                                        <p className="text-xs text-slate-600 dark:text-slate-300">{label}</p>
-                                                        <p className={`mt-1 wrap-break-word text-sm font-semibold tabular-nums ${label === "Selisih" && value !== 0 ? "text-danger-700 dark:text-danger-300" : "text-slate-900 dark:text-slate-50"}`}>
+                                                    <div key={label} className="rounded-[9px] border border-slate-200 bg-slate-100 px-3 py-2 dark:border-slate-800 dark:bg-slate-950">
+                                                        <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{label}</p>
+                                                        <p className={`mt-px wrap-break-word text-[17px] font-extrabold tabular-nums ${label === "Selisih" && value !== 0 ? "text-danger-700 dark:text-danger-300" : "text-slate-900 dark:text-slate-50"}`}>
                                                             {label === "Selisih" ? signedCurrency(value) : formatCurrency(value)}
                                                         </p>
                                                     </div>
                                                 ))}
                                             </div>
+                                            <div className="grid items-start gap-3 lg:grid-cols-2">
                                             <CashDenominationEditor
                                                 idPrefix="exchange-out"
                                                 denominations={denominations}
@@ -628,6 +629,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 helper="Uang pengganti yang masuk laci"
                                                 disabled={pending || confirming}
                                             />
+                                            </div>
                                             <div>
                                                 <label htmlFor="exchange-description" className={labelClass}>Catatan</label>
                                                 <input
@@ -658,28 +660,28 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
                                 {activeMode === "reconcile" && canManagerial && (
                                     <form onSubmit={(event) => { event.preventDefault(); submitReconcile(); }} noValidate>
-                                        <div className="space-y-5 p-4 sm:p-5">
+                                        <div className="space-y-3 px-4 pb-3.5 pt-3">
                                             <div>
-                                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Cocokkan Laci</h2>
-                                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                                <h2 className="text-[15.5px] font-bold text-slate-900 dark:text-slate-50">Cocokkan Laci</h2>
+                                                <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
                                                     Samakan catatan dengan uang fisik. Selisih wajib diberi alasan.
                                                 </p>
                                             </div>
-                                            <div className="grid grid-cols-3 gap-2 text-center">
+                                            <div className="grid grid-cols-3 gap-2">
                                                 {[
                                                     ["Catatan", summary.total_cash || 0],
                                                     ["Hasil hitung", countedTotal],
                                                     ["Selisih", reconcileDifference],
                                                 ].map(([label, value]) => (
-                                                    <div key={label} className="rounded-lg bg-slate-50 px-2 py-3 dark:bg-slate-950">
-                                                        <p className="text-xs text-slate-600 dark:text-slate-300">{label}</p>
-                                                        <p className={`mt-1 wrap-break-word text-sm font-semibold tabular-nums ${label === "Selisih" && value !== 0 ? "text-warning-700 dark:text-warning-300" : "text-slate-900 dark:text-slate-50"}`}>
+                                                    <div key={label} className="rounded-[9px] border border-slate-200 bg-slate-100 px-3 py-2 dark:border-slate-800 dark:bg-slate-950">
+                                                        <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{label}</p>
+                                                        <p className={`mt-px wrap-break-word text-[17px] font-extrabold tabular-nums ${label === "Selisih" && value !== 0 ? "text-warning-700 dark:text-warning-300" : "text-slate-900 dark:text-slate-50"}`}>
                                                             {label === "Selisih" ? signedCurrency(value) : formatCurrency(value)}
                                                         </p>
                                                     </div>
                                                 ))}
                                             </div>
-                                            <p role="status" className={`rounded-lg border px-3 py-2 text-sm font-medium leading-6 ${reconcileDifference === 0 ? "border-success-200 bg-success-50 text-success-800 dark:border-success-800 dark:bg-success-950/40 dark:text-success-200" : "border-warning-200 bg-warning-50 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200"}`}>
+                                            <p role="status" className={`rounded-[9px] border px-3 py-2 text-[12.5px] font-medium leading-5 ${reconcileDifference === 0 ? "border-success-200 bg-success-50 text-success-800 dark:border-success-800 dark:bg-success-950/40 dark:text-success-200" : "border-warning-200 bg-warning-50 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200"}`}>
                                                 {reconcileDifference === 0
                                                     ? "Laci cocok. Hasil hitung bisa disimpan sebagai bukti audit."
                                                     : reconcileDifference < 0
@@ -687,6 +689,30 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                       : `Lebih ${formatCurrency(reconcileDifference)} dari catatan. Alasan selisih lebih wajib diisi.`}
                                                 {" "}Isi hasil hitung fisik pada panel <strong>Isi Laci</strong>.
                                             </p>
+                                            {(() => {
+                                                const changedRows = denominations
+                                                    .map((denomination) => ({ denomination, diff: Number(stockInputs[denomination.id] || 0) - Number(denomination.quantity || 0) }))
+                                                    .filter((row) => row.diff !== 0);
+                                                return (
+                                                    <div className="rounded-[9px] border border-slate-200 px-3 py-2.5 dark:border-slate-800">
+                                                        <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                                            Pecahan berselisih: {changedRows.length === 0 ? "tidak ada" : `${changedRows.length} pecahan`}
+                                                        </p>
+                                                        {changedRows.length > 0 && (
+                                                            <ul className="mt-1.5 divide-y divide-dashed divide-slate-200 text-[12.5px] tabular-nums dark:divide-slate-800">
+                                                                {changedRows.map(({ denomination, diff }) => (
+                                                                    <li key={denomination.id} className="flex items-baseline justify-between gap-3 py-1">
+                                                                        <span className="font-semibold text-slate-800 dark:text-slate-100">{formatCurrency(denomination.value)}</span>
+                                                                        <span className={diff > 0 ? "font-semibold text-success-700 dark:text-success-300" : "font-semibold text-danger-700 dark:text-danger-300"}>
+                                                                            {diff > 0 ? "+" : "−"}{formatNumber(Math.abs(diff))} ({signedCurrency(diff * denomination.value)})
+                                                                        </span>
+                                                                    </li>
+                                                                ))}
+                                                            </ul>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })()}
                                             <div>
                                                 <label htmlFor="reconcile-reason" className={labelClass}>
                                                     {reconcileDifference < 0 ? "Alasan selisih kurang" : reconcileDifference > 0 ? "Alasan selisih lebih" : "Alasan selisih"} {reconcileDifference !== 0 && <span className="text-danger-600">*</span>}
