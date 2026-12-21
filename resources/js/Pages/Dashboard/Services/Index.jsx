@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import Button from '@/Components/Dashboard/Button';
 import Pagination from '@/Components/Dashboard/Pagination';
@@ -9,7 +10,7 @@ import { PerPageSelect, SearchInput, ToolbarOverflow, useDebouncedSearch } from 
 import { RowActions, ViewToggle, useStoredView } from '@/Components/Dashboard/PartTransactionList';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
-import { IconCirclePlus, IconDatabaseOff, IconDownload, IconX } from '@tabler/icons-react';
+import { IconCirclePlus, IconDownload, IconX } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
 import { confirmAction } from '@/Utils/confirm';
 
@@ -332,17 +333,17 @@ export default function Index({ services, categories = [], summary = {}, filters
                     </div>
                 )
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-                        <IconDatabaseOff size={28} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
-                    </div>
-                    <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{hasFilter ? 'Tidak ada layanan yang cocok' : 'Belum ada layanan'}</h3>
-                    <p className="mb-5 max-w-md text-sm text-slate-500 dark:text-slate-400">{hasFilter ? 'Tidak ada layanan untuk filter ini. Reset filter untuk melihat semua layanan.' : 'Tambahkan layanan pertama agar bisa dipilih pada order servis.'}</p>
-                    {hasFilter ? (
-                        <button type="button" onClick={clearFilters} className={outlineClass}>Reset Filter</button>
-                    ) : canCreate ? (
-                        <Button type="link" href={route('services.create')} icon={<IconCirclePlus size={18} />} pressFeedback label="Tambah Layanan Pertama" />
-                    ) : null}
+                <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <EmptyState
+                        title={hasFilter ? 'Tidak ada layanan yang cocok' : 'Belum ada layanan'}
+                        description={hasFilter ? 'Tidak ada layanan untuk filter ini. Reset filter untuk melihat semua layanan.' : 'Tambahkan layanan pertama agar bisa dipilih pada order servis.'}
+                        className="py-10"
+                        action={hasFilter ? (
+                            <button type="button" onClick={clearFilters} className={outlineClass}>Reset Filter</button>
+                        ) : canCreate ? (
+                            <Button type="link" href={route('services.create')} icon={<IconCirclePlus size={18} />} pressFeedback label="Tambah Layanan Pertama" />
+                        ) : null}
+                    />
                 </div>
             )}
 

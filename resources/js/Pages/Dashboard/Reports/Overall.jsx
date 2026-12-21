@@ -5,6 +5,7 @@ import { IconChartInfographic, IconDownload, IconFilter } from "@tabler/icons-re
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { PageHeader, SummaryGroup } from "@/Components/Dashboard/PageHeader";
+import EmptyState from "@/Components/Dashboard/EmptyState";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 
@@ -489,9 +490,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                 <tbody className={tableBodyClass}>
                                     {transactionData.length === 0 ? (
                                         <tr>
-                                            <td colSpan={8} className="py-8 text-center text-slate-500 dark:text-slate-400">
-                                                Tidak ada data transaksi pada rentang {formatDateId(filters.start_date)} sampai {formatDateId(filters.end_date)}. Coba ubah filter atau reset.
-                                            </td>
+                                            <td colSpan={8}><EmptyState title="Tidak ada data transaksi" description={`Rentang ${formatDateId(filters.start_date)} sampai ${formatDateId(filters.end_date)}. Coba ubah filter atau reset.`} className="py-10" /></td>
                                         </tr>
                                     ) : (
                                         transactionData.map((item) => (

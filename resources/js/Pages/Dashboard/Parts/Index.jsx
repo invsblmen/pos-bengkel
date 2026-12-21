@@ -69,7 +69,7 @@ function PartsEmptyState({ hasFilters, onReset, canCreate }) {
             description={hasFilters
                 ? 'Tidak ada sparepart yang sesuai dengan filter. Atur ulang filter untuk melihat semua data.'
                 : 'Mulai dengan menambahkan sparepart pertama Anda.'}
-            className="py-16"
+            className="py-10"
             action={hasFilters ? (
                 <button
                     type="button"

@@ -405,8 +405,13 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   header laporan satu-dua baris terpotong rapi dengan
   tooltip utuh, panel rapat, aurora dipertahankan;
   strip lima kartu 2/3/5 kolom (sm/lg/xl) agar tidak ada
-  kartu yatim, tile tanpa subtitle padding lebih rapat
-  dan strip rata atas mengikuti isi; chip ikon laporan
+  kartu yatim; kartu KPI sebaris sama tinggi (grid stretch),
+  chip rata atas berukuran sama, area judul dan subjudul
+  masing-masing dicadangkan dua baris pada sm ke atas bila
+  strip yang sama punya judul/subjudul panjang agar chip,
+  angka, dan subjudul sejajar dan label tidak dielipsis
+  (strip berlabel pendek dan tile tanpa subjudul tetap rapat);
+  chip ikon laporan
   dan Performa Mekanik sama-sama berikon gradien per tone,
   keadaan nol hanya opacity tanpa desaturasi; header
   kolom angka Performa Mekanik rata tengah, catatan kaki
@@ -459,7 +464,10 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   meteors, sparkles, dan typewriter tidak dipakai di dashboard
   operasional. Badge status satu pola latar `bg-*-50` di terang dan
   `dark:bg-*-950/40` di gelap; keadaan kosong satu pola
-  `Dashboard/EmptyState`.
+  `Dashboard/EmptyState` (ikon lingkaran chip, judul,
+  deskripsi, satu aksi opsional milik halaman; padding
+  daftar/tabel `py-10`, kartu kecil `py-6`, bukan area
+  kosong sangat besar).
 - Semua animasi hanya hidup pada `prefers-reduced-motion:
   no-preference` dan mati pada reduce, termasuk transisi dekoratif
   spotlight dan card-hover serta animasi bawaan Tailwind dekoratif.
@@ -687,11 +695,11 @@ Aturan pakai:
 |---|---|---|
 | `Card` (root) | Kartu umum, kanonis | `children`, `className`; subkomponen `CardHeader`, `CardTitle`, `CardBody`. Paling banyak dipakai di dashboard. |
 | `Dashboard/Card` | Kartu form berheader ikon dan footer | `icon`, `title`, `footer`, `form` (bila diisi, kartu menjadi elemen form). Baru satu pemakai; jangan mencampur dua jenis Card dalam satu halaman. |
-| `Dashboard/Table` | Tabel daftar pola kanonis | Subkomponen `Table.Card` (radius xl, permukaan berlapis), header bertint gradien lembut teks slate-600/slate-300, hover baris tint primary tipis, `Table.Thead`, `Table.Tbody`, `Table.Th` (`align`, `ariaSort`, sudah `scope="col"`), `Table.Td` (`align`), `Table.Empty` (`colSpan`, `message`, aksi opsional sebagai `children`, memakai `Dashboard/EmptyState`); konstanta kelas `tableHeadClass(align)`, `tableCellClass(align)`, `tableNumericCellClass`, `tableHeadRowClass`, `tableBodyClass`, `tableRowClass`, `tableSortButtonClass(align)` untuk tabel manual daftar utama. |
+| `Dashboard/Table` | Tabel daftar pola kanonis | Subkomponen `Table.Card` (radius xl, permukaan berlapis), header bertint gradien lembut teks slate-600/slate-300, hover baris tint primary tipis, `Table.Thead`, `Table.Tbody`, `Table.Th` (`align`, `ariaSort`, sudah `scope="col"`), `Table.Td` (`align`), `Table.Empty` (`colSpan`, `message`, aksi opsional sebagai `children`, memakai `Dashboard/EmptyState` padding `py-10`); konstanta kelas `tableHeadClass(align)`, `tableCellClass(align)`, `tableNumericCellClass`, `tableHeadRowClass`, `tableBodyClass`, `tableRowClass`, `tableSortButtonClass(align)` untuk tabel manual daftar utama. |
 | `Dashboard/Pagination` | Navigasi halaman daftar | `links` dari paginator Laravel; tidak tampil bila halaman tunggal. Pill aktif chip gradien indigo ke cyan teks putih, fokus keyboard eksplisit ring primary. |
-| `Dashboard/EmptyState` | Keadaan kosong satu pola daftar dan kartu | `icon`, `title`, `description`, `action` (satu aksi opsional dari pemanggil), `className`. Ikon dalam lingkaran chip gradien indigo ke cyan; perilaku reset/buat tetap milik halaman. Dipakai `Table.Empty`, `PartTransactionList.EmptyList`, dashboard utama, dan daftar Order Service/Sparepart/Pelanggan/Kendaraan. |
+| `Dashboard/EmptyState` | Keadaan kosong satu pola daftar dan kartu | `icon`, `title`, `description`, `action` (satu aksi opsional dari pemanggil), `className`. Ikon dalam lingkaran chip gradien indigo ke cyan; perilaku reset/buat tetap milik halaman. Dipakai `Table.Empty`, `PartTransactionList.EmptyList`, dashboard utama, daftar utama, dan tabel laporan; padding daftar/tabel `py-10`, kartu kecil `py-6`. |
 | `Dashboard/Widget` | Kartu statistik dashboard utama | `title`, `icon`, `subtitle`, `total`, `color`. |
-| `Dashboard/PageHeader` | Panel header halaman modul ringkas beraurora, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, `wrapDescription` untuk kalimat penjelasan yang membungkus penuh tanpa elipsis seperti Laporan Gaji Mekanik, aksi sebagai `children` di kanan; panel header ringkas beraurora bergaris beam gradien, judul solid, dekorasi panel dan aurora shell mati saat cetak), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`, `icon` opsional; chip ikon gradien per tone meredup saat nol, angka di atas nol teks gradien AA di atas kartu solid, nol meredup, subtitle membungkus dua baris dan tidak terpotong agar rincian angka laporan tidak hilang, angka panjang solid dan nol AA, tile tanpa subtitle lebih rapat; tile interaktif terangkat 2px, spotlight pointer dengan padanan fokus, mati pada reduced-motion), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; tile antrean dashboard utama memakai bagian bersama `StatTileChip`/`StatTileNumber` dari file ini, kartu keuangan dan `EmptyState` bersama tetap seperti sebelumnya. |
+| `Dashboard/PageHeader` | Panel header halaman modul ringkas beraurora, strip statistik padat, dan ringkasan berkelompok | Ekspor `PageHeader` (`title`, `description`, `wrapDescription` untuk kalimat penjelasan yang membungkus penuh tanpa elipsis seperti Laporan Gaji Mekanik, aksi sebagai `children` di kanan; panel header ringkas beraurora bergaris beam gradien, judul solid, dekorasi panel dan aurora shell mati saat cetak), `StatStrip` (`items`, enam tile menjadi enam kolom di xl) dan `StatTile` (`title`, `value`, `subtitle`, `detail`, `tone` warning/primary/accent/success/danger/slate, `format` number/currency, `href`/`onClick`/`active`, `icon` opsional; chip ikon gradien per tone meredup saat nol, angka di atas nol teks gradien AA di atas kartu solid, nol meredup, judul membungkus dua baris tanpa elipsis dan area judul/subtitle masing-masing dicadangkan dua baris pada sm ke atas bila strip yang sama punya judul/subtitle panjang, kartu sebaris sama tinggi (strip grid stretch, tile `h-full`) dengan chip rata atas berukuran sama agar angka sejajar, subtitle tidak terpotong agar rincian angka laporan tidak hilang, angka panjang solid dan nol AA, tile tanpa subtitle rapat tanpa area subtitle; tile interaktif terangkat 2px, spotlight pointer dengan padanan fokus, mati pada reduced-motion), `SummaryGroup` (`title`, `rows`) dan `SummaryRow` (`label`, `hint`, `value`, `format`, `href`, `strong`; label kiri nilai tabular kanan, nol meredup). Pola dashboard utama yang digeneralisasi untuk halaman modul; tile antrean dashboard utama memakai bagian bersama `StatTileChip`/`StatTileNumber` dari file ini, kartu keuangan dan `EmptyState` bersama tetap seperti sebelumnya. |
 | `Dashboard/MechanicReportBreakdown` | Rincian gaji/produktivitas mekanik yang bisa diperiksa | Ekspor `EstimasiLamaBadge` (penanda order lama tanpa snapshot), `TarifSnapshotList` (tarif snapshot berkelompok per menit, entri estimasi tarif kini berlabel), dan `MechanicOrderBreakdown` (baris rincian per order: menit standar x tarif snapshot = upah menit, insentif per jasa beserta persen dan basisnya). Dipakai Laporan Gaji Mekanik dan Produktivitas Mekanik; angka datang dari server, komponen hanya menampilkan. |
 | `Dashboard/Barcode` | Render barcode part | `value` dan opsi jsbarcode. Dipakai halaman Parts. |
 | `Dashboard/Skeleton` | Placeholder loading | Ekspor `Skeleton`, `SkeletonText`, `SkeletonCard`, `SkeletonTable`, `SkeletonProductGrid`, `SkeletonStats`, `SkeletonList`, `SkeletonAvatar`. Belum dipakai halaman mana pun; periksa tampilan terang/gelap sebelum pemakaian pertama. |

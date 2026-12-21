@@ -98,6 +98,8 @@ export function StatTile({
     onClick,
     active = false,
     icon: Icon,
+    reserveTitle = false,
+    reserveSubtitle = false,
 }) {
     const count = Number(value) || 0;
     const display =
@@ -105,29 +107,36 @@ export function StatTile({
     const interactive = Boolean(href || onClick);
     const content = (
         <>
-            <span className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+            {/* Chip selalu rata atas; area judul/subjudul dicadangkan dua
+                baris (sm ke atas) hanya bila strip yang sama memang punya
+                judul/subjudul panjang, agar chip dan angka sejajar antar
+                kartu sebaris tanpa membuat strip pendek membengkak.
+                Judul membungkus, tidak dielipsis. */}
+            <span className="flex items-start justify-between gap-2">
+                <span className="flex min-w-0 items-start gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
                     <StatTileChip tone={tone} count={count} icon={Icon} />
-                    <span className="truncate">{title}</span>
+                    <span title={title} className={`line-clamp-2 pt-[7px] leading-tight ${reserveTitle ? "sm:min-h-[calc(2.5em+7px)]" : ""}`}>
+                        {title}
+                    </span>
                 </span>
                 {interactive && (
                     <IconArrowRight
                         size={16}
                         aria-hidden="true"
-                        className="flex-none text-slate-400"
+                        className="mt-2 flex-none text-slate-400"
                     />
                 )}
             </span>
             <StatTileNumber count={count} display={display} />
             {subtitle && (
-                <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300">
+                <span className={`mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300 ${reserveSubtitle ? "sm:min-h-10" : ""}`}>
                     {subtitle}
                     {detail ? ` · ${detail}` : ""}
                 </span>
             )}
         </>
     );
-    const className = `velora-layered block w-full rounded-xl border bg-white ${subtitle ? "p-4" : "p-3.5"} text-left dark:bg-slate-900 ${
+    const className = `velora-layered block h-full w-full rounded-xl border bg-white p-4 text-left dark:bg-slate-900 ${
         active
             ? "velora-active-pill border-primary-300 ring-1 ring-primary-500/40 dark:border-primary-700"
             : "border-slate-200 dark:border-slate-800"
@@ -169,10 +178,23 @@ export function StatStrip({ items }) {
             : items.length === 3
               ? "sm:grid-cols-3"
               : "sm:grid-cols-2 xl:grid-cols-4";
+    // Perkiraan karakter per baris pada lebar tile xl menurut jumlah
+    // kolom; reserve hanya bila ada judul/subjudul yang akan membungkus.
+    const titleChars = items.length >= 6 ? 14 : items.length === 5 ? 18 : items.length === 3 ? 34 : 22;
+    const subtitleChars = items.length >= 6 ? 20 : items.length === 5 ? 26 : items.length === 3 ? 48 : 32;
+    const reserveTitle = items.some((item) => String(item.title || "").length > titleChars);
+    const reserveSubtitle = items.some(
+        (item) => `${item.subtitle || ""}${item.detail ? ` · ${item.detail}` : ""}`.length > subtitleChars,
+    );
     return (
-        <div className={`grid items-start gap-3 ${columns}`}>
+        <div className={`grid gap-3 ${columns}`}>
             {items.map((item) => (
-                <StatTile key={item.title} {...item} />
+                <StatTile
+                    key={item.title}
+                    {...item}
+                    reserveTitle={reserveTitle}
+                    reserveSubtitle={reserveSubtitle}
+                />
             ))}
         </div>
     );

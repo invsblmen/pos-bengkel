@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import { IconChevronLeft, IconSearch } from '@tabler/icons-react';
 
@@ -92,7 +93,7 @@ export default function Usages() {
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                 {usages.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="px-4 py-6 text-center text-slate-500 dark:text-slate-400">Belum ada pemakaian untuk voucher ini pada filter yang dipilih.</td>
+                                        <td colSpan={6}><EmptyState title="Belum ada pemakaian voucher" description="Belum ada pemakaian untuk voucher ini pada filter yang dipilih." className="py-10" /></td>
                                     </tr>
                                 ) : (
                                     usages.data.map((u) => (

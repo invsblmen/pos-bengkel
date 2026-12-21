@@ -1,8 +1,8 @@
 import React, { useState } from "react";
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, useForm, usePage, Link } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
 import {
-    IconDatabaseOff,
     IconCirclePlus,
     IconTrash,
     IconPencilCog,
@@ -366,20 +366,8 @@ export default function Index() {
                     </Table.Card>
                 )
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
-                        <IconDatabaseOff
-                            size={24}
-                            strokeWidth={1.5}
-                        />
-                    </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum ada pengguna
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Tambahkan pengguna pertama, atau ubah kata kunci pencarian.
-                    </p>
-                    <Button
+                <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <EmptyState title="Belum ada pengguna" description="Tambahkan pengguna pertama, atau ubah kata kunci pencarian." className="py-10" action={<Button
                         type={"link"}
                         icon={<IconCirclePlus size={18} />}
                         className={
@@ -387,7 +375,7 @@ export default function Index() {
                         }
                         label={"Tambah Pengguna"}
                         href={route("users.create")}
-                    />
+                    />} />
                 </div>
             )}
 
