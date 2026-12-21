@@ -21,7 +21,7 @@ class NotificationController extends Controller
 
         if (!Schema::hasTable('notifications')) {
             return Inertia::render('Dashboard/Notifications/Index', [
-                'notifications' => [
+                'notificationList' => [
                     'data' => [],
                     'links' => [],
                     'current_page' => 1,
@@ -129,8 +129,10 @@ class NotificationController extends Controller
             ]
         );
 
+        // Nama notificationList disengaja: prop notifications adalah shared
+        // props badge/dropdown, paginator halaman tidak boleh menimpanya.
         return Inertia::render('Dashboard/Notifications/Index', [
-            'notifications' => $notifications,
+            'notificationList' => $notifications,
             'summary' => [
                 'total' => $user->notifications()->count() + ($canViewLowStock ? LowStockAlert::count() : 0),
                 'unread' => $user->unreadNotifications()->count() + ($canViewLowStock ? LowStockAlert::where('is_read', false)->count() : 0),
