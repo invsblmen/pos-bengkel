@@ -9,6 +9,7 @@ use App\Models\Part;
 use App\Models\PartSale;
 use App\Models\ServiceOrder;
 use App\Http\Controllers\Reports\FinancialReportDefinitions;
+use App\Support\JakartaTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -94,8 +95,8 @@ class DashboardController extends Controller
         // tanggal kejadiannya, dengan created_at sebagai cadangan data lama.
         $cashInToday = (int) CashTransaction::query()
             ->where('transaction_type', 'income')
-            ->whereRaw('COALESCE(happened_at, created_at) >= ?', [$today])
-            ->whereRaw('COALESCE(happened_at, created_at) < ?', [$tomorrow])
+            ->whereRaw(JakartaTime::cashEventAtExpression() . ' >= ?', [$today])
+            ->whereRaw(JakartaTime::cashEventAtExpression() . ' < ?', [$tomorrow])
             ->sum('amount');
 
         // Definisi keuangan bersama laporan: penerimaan hari ini dari

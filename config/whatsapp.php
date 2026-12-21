@@ -32,6 +32,8 @@ return [
         'service_order_updated' => env('WHATSAPP_NOTIFY_SERVICE_ORDER_UPDATED', false),
         'part_sale_order_ready' => env('WHATSAPP_NOTIFY_PART_SALE_ORDER_READY', true),
         'part_sale_auto_waiting_pickup' => env('WHATSAPP_NOTIFY_PART_SALE_AUTO_WAITING_PICKUP', true),
+        // Kabar booking otomatis mati sampai dinyalakan di Konfigurasi WhatsApp.
+        'appointment' => false,
     ],
 
     'monitoring' => [
