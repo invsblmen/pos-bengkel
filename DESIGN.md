@@ -736,7 +736,11 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   `MechanicPickerModal` untuk memilih mekanik saat Mulai Kerjakan),
   `Dashboard/QuickIntakeSearch` (pencarian hibrida lokal dan SDMS
   untuk Penerimaan Cepat dan formulir Order Service lewat varian
-  `compact`, degradasi rapi saat SDMS tidak terjangkau).
+  `compact`, degradasi rapi saat SDMS tidak terjangkau; kandidat SDMS
+  tampil sebelum detail pemilik selesai dengan keadaan memuat pada
+  kartu dan belum bisa dipilih, status pencarian per sumber, hasil
+  SDMS terperkaya di-cache 60 detik di memori sementara hasil lokal
+  selalu segar).
 - Katalog tipe motor: `Dashboard/VehicleTypePicker` (pemilih tipe
   motor pencarian server terbatas hasil, mode banyak berchip untuk
   kesesuaian dan mode satu untuk kendaraan) dan
@@ -785,6 +789,8 @@ Utilitas bersama di `resources/js/Utils/`: `veloraSpotlight.js` (handler spotlig
 `sdmsWilayah.js` (`resolveSdmsWilayah`, nama wilayah
 SDMS dari GUID lewat LOV wizard saat simpan data lokal),
 `sidebarShortcuts.js`,
+`quickIntakeSearch.js` (kunci/umur cache SDMS, penggabungan kandidat
+terperkaya, dan teks status per sumber untuk pencarian penerimaan),
 `socialMediaFormatter.js`. Jangan mendefinisikan helper format lokal
 baru. Hooks bersama: `Hooks/useRealtimeEvents`,
 `Hooks/useRealtimeReportHistoryReload`, `Hooks/useKeyboardShortcuts`.
