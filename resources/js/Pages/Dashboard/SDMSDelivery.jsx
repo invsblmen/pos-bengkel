@@ -402,7 +402,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                 <Card>
                     <CardHeader>
                         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                            <CardTitle>Pemesanan (DeliveryOrder)</CardTitle>
+                            <CardTitle>Pemesanan (Delivery Order)</CardTitle>
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <div className="relative min-w-0 sm:w-[340px]">
                                     <IconSearch size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

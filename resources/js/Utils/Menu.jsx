@@ -328,7 +328,7 @@ export default function Menu() {
                 {
                     title: "Autentikasi SDMS",
                     href: route("sdms.dashboard"),
-                    active: url.startsWith("/dashboard/sdms"),
+                    active: url === "/dashboard/sdms" || url === "/dashboard/sdms-auth",
                     icon: <IconExternalLink size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["sdms-access"]),
                 },

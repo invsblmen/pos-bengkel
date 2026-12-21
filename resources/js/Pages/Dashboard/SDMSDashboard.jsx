@@ -11,10 +11,10 @@ export default function SDMSDashboard({ sdms }) {
 
     return (
         <>
-            <Head title="SDMS Dashboard" />
+            <Head title="Autentikasi SDMS" />
 
             <div className="space-y-6">
-                <PageHeader title="SDMS Dashboard" description="Status koneksi dan token untuk SDMS Dealer API." />
+                <PageHeader title="Autentikasi SDMS" description="Status koneksi dan token untuk SDMS Dealer API." />
 
                 <SDMSSessionStatus sdms={sdms} />
 

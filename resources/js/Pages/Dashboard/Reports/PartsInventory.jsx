@@ -83,7 +83,7 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                 </CardBody></Card>
 
                 <Card className="velora-layered">
-                    <CardHeader><CardTitle>Sparepart mana yang stoknya perlu diperhatikan?</CardTitle></CardHeader>
+                    <CardHeader><CardTitle>Daftar Stok Sparepart Sesuai Saringan</CardTitle></CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">

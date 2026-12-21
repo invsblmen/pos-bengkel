@@ -7,6 +7,7 @@ import {
     MechanicOrderBreakdown,
 } from "@/Components/Dashboard/MechanicReportBreakdown";
 import { formatCurrency } from "@/Utils/format";
+import { toDisplayDateShort } from "@/Utils/datetime";
 import EmptyState from "@/Components/Dashboard/EmptyState";
 import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
@@ -53,7 +54,7 @@ export default function MechanicProductivityReport({
             <div className="space-y-4">
                 <PageHeader
                     title="Laporan Produktivitas Mekanik"
-                    description="Diurutkan dari nilai jasa, bukan pendapatan termasuk part, pada periode tanggal siap diambil."
+                    description="Peringkat mekanik dari nilai jasa order yang siap diambil pada periode ini, bukan pendapatan termasuk part."
                     wrapDescription
                 >
                     <button
@@ -132,7 +133,7 @@ export default function MechanicProductivityReport({
 
                 <Card className="velora-layered">
                     <CardHeader>
-                        <CardTitle>Mekanik mana yang paling produktif dari nilai jasanya?</CardTitle>
+                        <CardTitle>Produktivitas Mekanik dari Nilai Jasa · {toDisplayDateShort(filters.start_date)} sampai {toDisplayDateShort(filters.end_date)}</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">

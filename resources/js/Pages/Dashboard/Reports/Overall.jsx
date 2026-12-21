@@ -470,7 +470,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
 
                 <Card className="velora-layered">
                     <CardHeader>
-                        <CardTitle>Transaksi apa saja pada rentang ini?</CardTitle>
+                        <CardTitle>Daftar Transaksi · {formatDateId(filters.start_date)} sampai {formatDateId(filters.end_date)}</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">

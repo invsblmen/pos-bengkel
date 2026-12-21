@@ -12,7 +12,7 @@ import {
     IconWallet,
 } from "@tabler/icons-react";
 import { formatCurrency } from '@/Utils/format';
-import { toDisplayDateTime } from '@/Utils/datetime';
+import { toDisplayDateShort, toDisplayDateTime } from '@/Utils/datetime';
 import { PageHeader, StatStrip, SummaryGroup } from "@/Components/Dashboard/PageHeader";
 import EmptyState from "@/Components/Dashboard/EmptyState";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
@@ -201,7 +201,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
 
                 <Card className="velora-layered">
                     <CardHeader>
-                        <CardTitle>Dari sumber apa uang masuk dan keluar?</CardTitle>
+                        <CardTitle>Arus Uang per Sumber · {toDisplayDateShort(filters.date)}</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
@@ -239,7 +239,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
 
                 <Card className="velora-layered">
                     <CardHeader>
-                        <CardTitle>Transaksi apa saja yang menggerakkan saldo buku?</CardTitle>
+                        <CardTitle>Transaksi Saldo Buku · {toDisplayDateShort(filters.date)}</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">

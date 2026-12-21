@@ -58,7 +58,7 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
             <div className="space-y-4">
                 <PageHeader
                     title="Laporan Tertunggak"
-                    description="Sisa tagihan siap/selesai per saat ini, tertua dulu."
+                    description="Sisa tagihan order servis siap diambil dan penjualan part diserahkan yang belum lunas per saat ini, tertua dulu."
                 >
                     <a href={exportUrl} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                         <IconDownload size={18} aria-hidden="true" /> Ekspor CSV
@@ -103,7 +103,7 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
                 </CardBody></Card>
 
                 <Card className="velora-layered">
-                    <CardHeader><CardTitle>Order servis mana yang belum lunas?</CardTitle></CardHeader>
+                    <CardHeader><CardTitle>Order Servis Belum Lunas</CardTitle></CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
@@ -148,7 +148,7 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
                 </Card>
 
                 <Card className="velora-layered">
-                    <CardHeader><CardTitle>Penjualan part mana yang belum lunas?</CardTitle></CardHeader>
+                    <CardHeader><CardTitle>Penjualan Part Belum Lunas</CardTitle></CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
