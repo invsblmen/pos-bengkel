@@ -379,3 +379,24 @@ summary[class]:focus-visible,
     outline-offset: 2px;
 }
 
+/* Checkbox/radio tercentang selalu berisian indigo dengan tanda putih
+   dari @tailwindcss/forms. Di Tailwind 4 aturan forms tinggal di layer
+   base, jadi utilitas bg-white/dark:bg-* pada checkbox mengalahkan
+   background-color: currentColor saat :checked dan tanda putihnya
+   hilang di atas latar terang. Aturan tanpa layer ini menang atas
+   layer utilities; warna dipatok primary agar kotak tercentang tetap
+   terlihat di mode gelap walau teks pemanggilnya slate-50. */
+input[type='checkbox']:checked,
+input[type='checkbox']:indeterminate,
+input[type='radio']:checked {
+    color: #4f46e5; /* primary-600 */
+    background-color: currentColor;
+    border-color: transparent;
+}
+
+.dark input[type='checkbox']:checked,
+.dark input[type='checkbox']:indeterminate,
+.dark input[type='radio']:checked {
+    color: #6366f1; /* primary-500 */
+}
+
