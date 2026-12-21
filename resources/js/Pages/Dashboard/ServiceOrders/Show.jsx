@@ -24,6 +24,7 @@ import OdometerCheckInModal from '@/Components/ServiceOrder/OdometerCheckInModal
 import {
     MechanicPickerModal,
     NextActionButtons,
+    PAYMENT_PANEL_ID,
     PKB_STATUS_META,
     PaymentStatusBadge,
     PkbStatusBadge,
@@ -60,6 +61,17 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
     useEffect(() => {
         setLiveOrder(order);
     }, [order]);
+
+    // Tautan "Catat Bayar" dari daftar mendarat di panel pembayaran.
+    // Inertia menggulir ke anchor sesudah kunjungan; efek ini menutup
+    // muat langsung/refresh ber-hash yang direset shell ke atas.
+    useEffect(() => {
+        if (window.location.hash !== `#${PAYMENT_PANEL_ID}`) return;
+        const frame = requestAnimationFrame(() => {
+            document.getElementById(PAYMENT_PANEL_ID)?.scrollIntoView({ block: 'start' });
+        });
+        return () => cancelAnimationFrame(frame);
+    }, []);
 
     const currentOrder = liveOrder || order;
 
@@ -762,6 +774,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                 </div>
 
                 {remainingAmount > 0 && currentOrder.status !== 'cancelled' && (
+                    <div id={PAYMENT_PANEL_ID} className="scroll-mt-4">
                     <TransactionPaymentSection
                         title="Pembayaran"
                         paymentMethod={currentOrder.payment_method || 'cash'}
@@ -772,6 +785,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         onOpenPaymentModal={() => setShowPaymentModal(true)}
                         note="Tekan tombol terima pembayaran untuk mencatat pembayaran order service ini."
                     />
+                    </div>
                 )}
             </div>
 

@@ -2,10 +2,12 @@ import { Fragment, useEffect, useState } from 'react';
 import Modal from '@/Components/Dashboard/Modal';
 import { Link } from '@inertiajs/react';
 import { Menu, Transition } from '@headlessui/react';
+import { formatPrice } from '@/Utils/format';
 import {
     IconArrowBackUp,
     IconBan,
     IconBrandWhatsapp,
+    IconCash,
     IconCheck,
     IconClipboardList,
     IconDotsVertical,
@@ -166,16 +168,47 @@ export function waitingLabel(order) {
         : `Berjalan ${duration} sejak order dibuat`;
 }
 
+// Anchor panel pembayaran di halaman detail order. Tautan "Catat Bayar"
+// mengarah ke sana; panelnya sendiri tidak berubah.
+export const PAYMENT_PANEL_ID = 'panel-pembayaran';
+
+// Order selesai yang sisanya masih ada: tindakan berikutnya mencatat
+// pembayaran, bukan sekadar melihat detail. Sisa dibaca dari
+// remaining_amount yang sudah dikirim props daftar dan papan.
+export function needsRecordPayment(order) {
+    return order?.status === 'completed' && Number(order.remaining_amount || 0) > 0;
+}
+
 const primaryButtonClass =
     'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-xs transition-[background-color,transform] duration-150 hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
 const outlineButtonClass =
     'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-[background-color,transform] duration-150 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 
+// Tautan tindakan berikutnya order selesai belum lunas menuju panel
+// pembayaran di detail. Hanya dirender pemanggil berizin update, sama
+// dengan izin mencatat pembayaran di server.
+export function RecordPaymentLink({ order }) {
+    return (
+        <Link
+            href={`${route('service-orders.show', order.id)}#${PAYMENT_PANEL_ID}`}
+            aria-label={`Catat bayar order ${order.order_number}, sisa ${formatPrice(order.remaining_amount)}`}
+            className={primaryButtonClass}
+        >
+            <IconCash size={16} aria-hidden="true" />
+            Catat Bayar
+        </Link>
+    );
+}
+
 // Tombol tindakan berikutnya untuk satu order. Pemanggil menyediakan
 // onStatusChange(order, statusBaru) dan onNotify(order) untuk WhatsApp.
 export function NextActionButtons({ order, canUpdate, busy, busyKind, onStatusChange, onNotify }) {
-    if (!canUpdate || order.status === 'completed' || order.status === 'cancelled') {
+    if (!canUpdate || order.status === 'cancelled') {
         return null;
+    }
+
+    if (order.status === 'completed') {
+        return needsRecordPayment(order) ? <RecordPaymentLink order={order} /> : null;
     }
 
     if (order.status === 'ready_to_pickup') {

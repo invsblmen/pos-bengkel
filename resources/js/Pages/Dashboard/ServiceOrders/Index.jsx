@@ -21,6 +21,7 @@ import { toDisplayDateTime } from '@/Utils/datetime';
 import OdometerCheckInModal from '@/Components/ServiceOrder/OdometerCheckInModal';
 import {
     MechanicPickerModal,
+    needsRecordPayment,
     NextActionButtons,
     PaymentStatusBadge,
     PkbStatusBadge,
@@ -726,7 +727,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                         </td>
                                                         <td className="px-4 py-3 align-top">
                                                             <div className="flex items-center justify-end gap-1.5">
-                                                                {canUpdate && !['completed', 'cancelled'].includes(order.status) ? (
+                                                                {canUpdate && (needsRecordPayment(order) || !['completed', 'cancelled'].includes(order.status)) ? (
                                                                     <NextActionButtons
                                                                         order={order}
                                                                         canUpdate={canUpdate}
