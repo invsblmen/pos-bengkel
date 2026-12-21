@@ -139,7 +139,7 @@ export default function OdometerCheckInModal({
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 h-11 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+                            className="flex-1 h-11 rounded-lg bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
                         >
                             {isSubmitting ? (
                                 <>

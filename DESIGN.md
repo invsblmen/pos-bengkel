@@ -229,7 +229,24 @@ campur keluarga gray/zinc baru di halaman dashboard.
   radius lg, border slate-300/slate-700, latar putih/slate-950,
   shadow-sm, teks sm, fokus border primary + ring primary/25.
 - Label di atas input, error di bawah dan terhubung untuk pembaca
-  layar. Placeholder bukan label dan tidak membawa informasi penting.
+  layar. Placeholder bukan label dan tidak membawa informasi penting;
+  placeholder pencarian pendek dan utuh terlihat di lebar kolomnya
+  (petunjuk panjang pindah ke `aria-label`/`title`, bukan placeholder
+  yang terpotong). Nama panjang yang memang harus terpotong memakai
+  elipsis plus tooltip `title` utuh; slug hak akses membungkus penuh.
+- Select selalu berpadding kanan cukup (`pr-8`/`pr-9`) agar chevron
+  tidak menimpa teks pilihan terpanjang.
+- Pemilih file berbahasa Indonesia: input file native disembunyikan
+  (`sr-only`, tetap bisa fokus keyboard) di balik label tombol
+  "Pilih file" plus nama file terpilih atau "Belum ada file dipilih";
+  teks bawaan browser ("Choose File") tidak ditampilkan.
+- Input tanggal native `lang="id"`; kontras indikator kalender di mode
+  gelap dijaga `color-scheme` mengikuti tema aplikasi di `app.css`
+  (`light` di terang, `dark` pada `body.dark`).
+- Form pengaturan satu kolom `max-w-4xl` dengan bar simpan lengket
+  memakai kelas bersama `settings-sticky-form` (`app.css`): ruang
+  bawah konten dan `scroll-margin-bottom` field agar bar lengket
+  tidak menutupi label/input saat digulir atau difokuskan.
 - Checkbox dan radio tercentang berisian indigo primary-600 (gelap
   primary-500) dengan tanda putih, diatur sekali di `app.css` agar
   utilitas latar pemanggil tidak menimpa isian tercentang di

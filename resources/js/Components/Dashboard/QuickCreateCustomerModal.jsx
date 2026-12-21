@@ -84,7 +84,7 @@ export default function QuickCreateCustomerModal({ isOpen, onClose, initialName 
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white px-4 py-2 text-sm font-medium disabled:opacity-50"
                         >
                             <IconDeviceFloppy size={16} />
                             {processing ? 'Menyimpan...' : 'Simpan'}

@@ -44,14 +44,14 @@ export default function Index() {
                             key={permission.id || i}
                             className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
                         >
-                            <div className="flex items-center gap-2">
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
+                            <div className="flex items-start gap-2">
+                                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
                                     <IconShield
                                         size={16}
 
                                     />
                                 </div>
-                                <span title={permission.name} className="truncate text-sm font-medium text-slate-700 dark:text-slate-200">
+                                <span title={permission.name} className="min-w-0 break-words text-sm font-medium leading-snug text-slate-700 [overflow-wrap:anywhere] dark:text-slate-200">
                                     {permission.name}
                                 </span>
                             </div>

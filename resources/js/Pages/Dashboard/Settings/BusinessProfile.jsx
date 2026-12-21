@@ -67,7 +67,7 @@ export default function BusinessProfile({ profile }) {
                 </PageHeader>
             </div>
 
-            <form id="business-profile-form" onSubmit={handleSubmit} className="mx-auto w-full max-w-4xl space-y-6">
+            <form id="business-profile-form" onSubmit={handleSubmit} className="settings-sticky-form mx-auto w-full max-w-4xl space-y-6">
                 <div className="velora-layered space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Informasi Usaha</h2>
                     <Input

@@ -415,14 +415,16 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                                    setAppliedQuery(query); handleShipmentSearch(query);
                                             }
                                         }}
-                                        placeholder="Cari nomor INV (tekan Enter atau klik Search)..."
-                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-hidden transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-cyan-900/40"
+                                        placeholder="Cari nomor INV…"
+                                        aria-label="Cari nomor INV, tekan Enter atau klik Cari"
+                                        title="Cari nomor INV, tekan Enter atau klik Cari"
+                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-hidden transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
                                     />
                                 </div>
                                 <button
                                         onClick={() => { setAppliedQuery(query); handleShipmentSearch(query); }}
                                     disabled={loading}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-700 disabled:cursor-not-allowed disabled:opacity-70"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70"
                                 >
                                     <IconSearch size={16} />
                                     {loading ? 'Mencari...' : 'Cari'}
@@ -430,7 +432,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                 <button
                                     onClick={fetchDelivery}
                                     disabled={loading}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-700 disabled:cursor-not-allowed disabled:opacity-70"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900 px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70"
                                 >
                                     <IconRefresh size={16} className={loading ? 'animate-spin' : ''} />
                                     {loading ? 'Memuat...' : 'Refresh'}
@@ -506,7 +508,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleOpenSpg(it)}
-                                                                        className="inline-flex items-center gap-2 rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-2 text-sm font-semibold text-cyan-700 transition hover:border-cyan-300 hover:bg-cyan-100 dark:border-cyan-900/40 dark:bg-cyan-950/30 dark:text-cyan-200"
+                                                                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
                                                                     >
                                                                         SPG
                                                                     </button>
@@ -516,7 +518,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                                                                 setShowDetail(true);
                                                                                 fetchOrderItems(it);
                                                                             }}
-                                                                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+                                                                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
                                                                         >
                                                                             Detail
                                                                             <IconFileDescription size={16} />
@@ -601,7 +603,7 @@ export default function SDMSDelivery({ sdms, defaultSupplierId = '', defaultSupp
                                                 {lastFill && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">fill: {lastFill}</span>}
                                                 <button
                                                     onClick={() => fetchOrderItems(selected)}
-                                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+                                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
                                                 >
                                                     <IconRefresh size={16} /> Reload
                                                 </button>
