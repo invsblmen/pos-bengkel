@@ -1,6 +1,6 @@
 import React from "react";
 import { Head, router } from "@inertiajs/react";
-import { IconAlertTriangle, IconDownload } from "@tabler/icons-react";
+import { IconDownload } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { formatCurrency } from "@/Utils/format";
 import PartSearchPicker from "@/Components/Dashboard/PartSearchPicker";
@@ -53,7 +53,7 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                         { title: "Nilai Stok Harga Jual", value: summary.total_stock_value, tone: "primary", format: "currency" },
                         { title: "Nilai Modal FIFO Tercatat", value: summary.total_fifo_cost_value, subtitle: "Unit fisik dengan batch bermodal tercatat", tone: "accent", format: "currency" },
                         { title: "Modal Tidak Diketahui", value: summary.unknown_cost_qty ?? 0, subtitle: `unit · ${summary.unknown_cost_parts ?? 0} part · harga jual ${formatCurrency(summary.unknown_cost_sell_value)}`, tone: "warning" },
-                        { title: "Stok Rendah", value: summary.low_stock_items, tone: "danger", icon: IconAlertTriangle },
+                        { title: "Stok Rendah", value: summary.low_stock_items, tone: "danger" },
                     ]}
                 />
 

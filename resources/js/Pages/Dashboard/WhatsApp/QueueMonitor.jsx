@@ -8,10 +8,8 @@ import {
     IconAlertTriangle,
     IconBrandWhatsapp,
     IconCheck,
-    IconClockHour4,
     IconRefresh,
     IconSend,
-    IconShieldX,
 } from "@tabler/icons-react";
 import { confirmAction } from '@/Utils/confirm';
 
@@ -294,13 +292,12 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                 <StatCard
                     title="Status Worker Antrean"
                     value={monitoring?.worker_active ? "Aktif" : "Tidak aktif"}
-                    icon={<span className={`h-3 w-3 rounded-full ${workerBadge.dotClassName}`}></span>}
                     tone={monitoring?.worker_active ? "success" : "danger"}
                     helper={monitoring?.worker_active ? `Tanda hidup terakhir ${monitoring?.worker_last_heartbeat || "-"}` : "Tidak ada tanda hidup baru. Jalankan php artisan queue:work."}
                 />
-                <StatCard title="Pekerjaan Antre" value={summary?.queue_pending} icon={<IconClockHour4 size={18} />} tone="warning" helper="Masih antre di tabel jobs" />
-                <StatCard title="Pekerjaan Gagal" value={summary?.queue_failed} icon={<IconShieldX size={18} />} tone="danger" helper="Gagal diproses worker antrean" />
-                <StatCard title="Pesan Menunggu Kirim" value={summary?.outbound_queued} icon={<IconSend size={18} />} tone="primary" helper="Pesan WhatsApp yang menunggu kirim" />
+                <StatCard title="Pekerjaan Antre" value={summary?.queue_pending} tone="warning" helper="Masih antre di tabel jobs" />
+                <StatCard title="Pekerjaan Gagal" value={summary?.queue_failed} tone="danger" helper="Gagal diproses worker antrean" />
+                <StatCard title="Pesan Menunggu Kirim" value={summary?.outbound_queued} tone="primary" helper="Pesan WhatsApp yang menunggu kirim" />
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

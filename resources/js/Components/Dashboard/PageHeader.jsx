@@ -39,7 +39,7 @@ const tones = {
     slate: "bg-slate-400 dark:bg-slate-500",
 };
 
-// Chip ikon gradien per tone; stop cukup gelap untuk ikon putih.
+// Chip gradien per tone; stop cukup gelap untuk titik putih.
 const chipTones = {
     warning: "from-warning-600 to-warning-500",
     primary: "from-primary-600 to-accent-700 dark:from-primary-500 dark:to-accent-600",
@@ -50,19 +50,15 @@ const chipTones = {
 };
 
 // Bagian bersama StatTile dan tile antrean Dashboard utama:
-// chip ikon gradien per tone dan angka gradien di atas nol,
-// nol meredup. Kelas dipertahankan persis seperti salinan lama.
-export function StatTileChip({ tone = "slate", count = 0, icon: Icon, dimDot = true }) {
+// chip titik status gradien per tone (pola resmi tile KPI, tanpa
+// glyph ikon) dan angka gradien di atas nol, nol meredup.
+export function StatTileChip({ tone = "slate", count = 0, dimDot = true }) {
     return (
         <span
             aria-hidden="true"
             className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-linear-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count > 0 ? "" : "opacity-60"}`}
         >
-            {Icon ? (
-                <Icon size={17} strokeWidth={1.8} />
-            ) : (
-                <span className={`h-2 w-2 rounded-full bg-white ${dimDot && count <= 0 ? "opacity-70" : ""}`} />
-            )}
+            <span className={`h-2 w-2 rounded-full bg-white ${dimDot && count <= 0 ? "opacity-70" : ""}`} />
         </span>
     );
 }
@@ -97,7 +93,6 @@ export function StatTile({
     href,
     onClick,
     active = false,
-    icon: Icon,
     reserveTitle = false,
     reserveSubtitle = false,
 }) {
@@ -114,7 +109,7 @@ export function StatTile({
                 Judul membungkus, tidak dielipsis. */}
             <span className="flex items-start justify-between gap-2">
                 <span className="flex min-w-0 items-start gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
-                    <StatTileChip tone={tone} count={count} icon={Icon} />
+                    <StatTileChip tone={tone} count={count} />
                     <span title={title} className={`line-clamp-2 pt-[7px] leading-tight ${reserveTitle ? "sm:min-h-[calc(2.5em+7px)]" : ""}`}>
                         {title}
                     </span>

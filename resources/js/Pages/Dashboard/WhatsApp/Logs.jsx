@@ -5,11 +5,7 @@ import PageHeader from "@/Components/WhatsApp/PageHeader";
 import StatCard from "@/Components/WhatsApp/StatCard";
 import { toDisplayDateTime } from "@/Utils/datetime";
 import {
-    IconClockHour4,
     IconSend,
-    IconAlertTriangle,
-    IconWebhook,
-    IconShieldX,
     IconRefresh,
 } from "@tabler/icons-react";
 
@@ -211,14 +207,14 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
             </form>
 
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                <StatCard title="Total Pesan Keluar" value={summary?.outbound_total} icon={<IconSend size={18} />} tone="primary" />
-                <StatCard title="Sedang Antre" value={summary?.outbound_queued} icon={<IconClockHour4 size={18} />} tone="warning" />
-                <StatCard title="Terkirim" value={summary?.outbound_sent} icon={<IconSend size={18} />} tone="success" />
-                <StatCard title="Gagal" value={summary?.outbound_failed} icon={<IconAlertTriangle size={18} />} tone="danger" />
-                <StatCard title="Pekerjaan Antre" value={summary?.queue_pending} icon={<IconClockHour4 size={18} />} tone="warning" />
-                <StatCard title="Pekerjaan Gagal" value={summary?.queue_failed} icon={<IconShieldX size={18} />} tone="danger" />
-                <StatCard title="Total Webhook" value={summary?.webhook_total} icon={<IconWebhook size={18} />} tone="slate" />
-                <StatCard title="Tanda Tangan Tidak Valid" value={summary?.webhook_invalid_signature} icon={<IconShieldX size={18} />} tone="danger" />
+                <StatCard title="Total Pesan Keluar" value={summary?.outbound_total} tone="primary" />
+                <StatCard title="Sedang Antre" value={summary?.outbound_queued} tone="warning" />
+                <StatCard title="Terkirim" value={summary?.outbound_sent} tone="success" />
+                <StatCard title="Gagal" value={summary?.outbound_failed} tone="danger" />
+                <StatCard title="Pekerjaan Antre" value={summary?.queue_pending} tone="warning" />
+                <StatCard title="Pekerjaan Gagal" value={summary?.queue_failed} tone="danger" />
+                <StatCard title="Total Webhook" value={summary?.webhook_total} tone="slate" />
+                <StatCard title="Tanda Tangan Tidak Valid" value={summary?.webhook_invalid_signature} tone="danger" />
             </div>
 
             {(summary?.queue_pending ?? 0) > 0 && (

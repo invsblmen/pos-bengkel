@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
-import { IconClock, IconAlertCircle, IconDownload, IconSearch } from "@tabler/icons-react";
+import { IconDownload, IconSearch } from "@tabler/icons-react";
 import { toDisplayDate } from "@/Utils/datetime";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import { formatCurrency } from "@/Utils/format";
@@ -67,8 +67,8 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
 
                 <StatStrip
                     items={[
-                        { title: "Total Tertunggak per saat ini", value: summary.total_outstanding, subtitle: `Sesuai saringan · Order servis ${formatCurrency(summary.tertunggak?.service)} · Penjualan part ${formatCurrency(summary.tertunggak?.part)}`, tone: "danger", format: "currency", icon: IconAlertCircle },
-                        { title: "Jumlah Tagihan Tertunggak", value: summary.count_outstanding, subtitle: `Sesuai saringan · ${summary.tertunggak?.service_count ?? 0} order servis · ${summary.tertunggak?.part_count ?? 0} penjualan part`, tone: "warning", icon: IconClock },
+                        { title: "Total Tertunggak per saat ini", value: summary.total_outstanding, subtitle: `Sesuai saringan · Order servis ${formatCurrency(summary.tertunggak?.service)} · Penjualan part ${formatCurrency(summary.tertunggak?.part)}`, tone: "danger", format: "currency" },
+                        { title: "Jumlah Tagihan Tertunggak", value: summary.count_outstanding, subtitle: `Sesuai saringan · ${summary.tertunggak?.service_count ?? 0} order servis · ${summary.tertunggak?.part_count ?? 0} penjualan part`, tone: "warning" },
                         { title: "Uang Muka per saat ini", value: summary.uang_muka?.total, subtitle: `Terpisah · ${summary.uang_muka?.count ?? 0} transaksi, bukan tertunggak`, tone: "accent", format: "currency" },
                         { title: "Utang Supplier per saat ini", value: summary.utang_supplier?.total, subtitle: `Terpisah · ${summary.utang_supplier?.count ?? 0} transaksi pembelian belum lunas`, tone: "primary", format: "currency" },
                     ]}

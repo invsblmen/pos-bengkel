@@ -5,16 +5,11 @@ import StatCard from "@/Components/WhatsApp/StatCard";
 import HealthBadge from "@/Components/WhatsApp/HealthBadge";
 import { toDisplayDateTime } from "@/Utils/datetime";
 import {
-    IconAlertTriangle,
-    IconBellRinging,
     IconBrandWhatsapp,
-    IconCheck,
-    IconClockHour4,
     IconRefresh,
     IconSend,
     IconSettings,
     IconShieldX,
-    IconUsers,
 } from "@tabler/icons-react";
 
 export default function Overview({ summary = {}, monitoring = {}, recentFailed = [] }) {
@@ -87,12 +82,12 @@ export default function Overview({ summary = {}, monitoring = {}, recentFailed =
             )}
 
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                <StatCard title="Total Pesan Keluar" value={summary?.outbound_total} icon={<IconSend size={18} />} tone="primary" />
-                <StatCard title="Sedang Antre" value={summary?.outbound_queued} icon={<IconClockHour4 size={18} />} tone="warning" />
-                <StatCard title="Terkirim" value={summary?.outbound_sent} icon={<IconCheck size={18} />} tone="success" />
-                <StatCard title="Gagal" value={summary?.outbound_failed} icon={<IconAlertTriangle size={18} />} tone="danger" />
-                <StatCard title="Pelanggan Siap Kirim" value={summary?.customers} icon={<IconUsers size={18} />} tone="success" />
-                <StatCard title="Pengingat Mendatang" value={summary?.appointments} icon={<IconBellRinging size={18} />} tone="primary" />
+                <StatCard title="Total Pesan Keluar" value={summary?.outbound_total} tone="primary" />
+                <StatCard title="Sedang Antre" value={summary?.outbound_queued} tone="warning" />
+                <StatCard title="Terkirim" value={summary?.outbound_sent} tone="success" />
+                <StatCard title="Gagal" value={summary?.outbound_failed} tone="danger" />
+                <StatCard title="Pelanggan Siap Kirim" value={summary?.customers} tone="success" />
+                <StatCard title="Pengingat Mendatang" value={summary?.appointments} tone="primary" />
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-xs">
