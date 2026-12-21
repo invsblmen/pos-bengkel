@@ -56,13 +56,23 @@ export function CashSummary({ summary }) {
         {
             label: "Non-tunai",
             value: signedCurrency(summary.period_non_cash_net || 0),
-            note: `QRIS/transfer · tidak masuk laci`,
+            note: Number(summary.period_non_cash_in || 0) === 0 && Number(summary.period_non_cash_out || 0) === 0
+                ? "Belum ada QRIS/transfer"
+                : Number(summary.period_non_cash_net || 0) === 0
+                  ? "Masuk = keluar · tidak masuk laci"
+                  : "QRIS/transfer · tidak masuk laci",
             noteTitle: `Dari pembayaran, tidak masuk laci. Masuk ${formatCurrency(summary.period_non_cash_in || 0)}, keluar ${formatCurrency(summary.period_non_cash_out || 0)}`,
         },
         {
             label: "Pemilik",
             value: signedCurrency(ownerNet),
-            note: ownerNet < 0 ? "Pengambilan lebih besar" : ownerNet > 0 ? "Setoran lebih besar" : "Setoran dan pengambilan seimbang",
+            note: ownerNet < 0
+                ? "Pengambilan lebih besar"
+                : ownerNet > 0
+                  ? "Setoran lebih besar"
+                  : Number(summary.period_owner_deposit || 0) === 0 && Number(summary.period_owner_withdrawal || 0) === 0
+                    ? "Belum ada aliran pemilik"
+                    : "Setoran = pengambilan",
             noteTitle: `Setoran ${formatCurrency(summary.period_owner_deposit || 0)}, pengambilan ${formatCurrency(summary.period_owner_withdrawal || 0)}`,
         },
     ];
@@ -137,6 +147,7 @@ export function CashWorkTabs({ activeMode, onChoose, canManagerial = false, disa
                         type="button"
                         aria-pressed={active}
                         aria-label={draftModes.includes(action.id) ? `${action.label}, ada draf belum disimpan` : action.label}
+                        title={draftModes.includes(action.id) ? "Ada draf belum disimpan di pekerjaan ini" : undefined}
                         disabled={disabled}
                         onClick={() => onChoose(action.id)}
                         className={`flex min-h-[38px] flex-auto items-center justify-center gap-[7px] whitespace-nowrap rounded-lg px-3 py-1 text-[13px] font-semibold leading-tight transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
@@ -147,7 +158,7 @@ export function CashWorkTabs({ activeMode, onChoose, canManagerial = false, disa
                     >
                         <Icon size={17} aria-hidden="true" className={`flex-none ${active ? "text-primary-600 dark:text-primary-300" : ""}`} />
                         <span>{action.label}</span>
-                        {draftModes.includes(action.id) && <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full bg-warning-500" title="Draf belum disimpan" />}
+                        {draftModes.includes(action.id) && <span className="inline-flex flex-none items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-warning-700 dark:text-warning-300"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-warning-500 ring-2 ring-warning-100 dark:ring-warning-950" />Draf</span>}
                     </button>
                 );
             })}
@@ -173,6 +184,7 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
                         type="button"
                         aria-pressed={active}
                         aria-label={draftModes.includes(action.id) ? `${action.label}, ada draf belum disimpan` : action.label}
+                        title={draftModes.includes(action.id) ? "Ada draf belum disimpan di pekerjaan ini" : undefined}
                         disabled={disabled}
                         onClick={() => onChoose(action.id)}
                         className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-[9px] px-1 py-1 text-[10px] font-semibold leading-tight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
@@ -183,7 +195,7 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
                     >
                         <Icon size={19} aria-hidden="true" />
                         {action.shortLabel}
-                        {draftModes.includes(action.id) && <span aria-hidden="true" className="absolute right-2 top-2 h-2 w-2 rounded-full bg-warning-500" />}
+                        {draftModes.includes(action.id) && <span aria-hidden="true" title="Draf belum disimpan" className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-warning-100 px-1 py-px text-[8px] font-bold uppercase tracking-wide text-warning-800 dark:bg-warning-950 dark:text-warning-200"><span className="h-1.5 w-1.5 rounded-full bg-warning-500" />Draf</span>}
                     </button>
                 );
             })}

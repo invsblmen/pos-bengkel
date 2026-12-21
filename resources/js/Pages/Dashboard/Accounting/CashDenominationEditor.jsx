@@ -38,6 +38,7 @@ export default function CashDenominationEditor({
     idPrefix,
     disabled = false,
     manual = false,
+    compactRows = false,
 }) {
     const [open, setOpen] = useState(defaultOpen);
     const [stockMessage, setStockMessage] = useState("");
@@ -115,8 +116,8 @@ export default function CashDenominationEditor({
                                     changed ? "-mx-2 rounded-lg bg-warning-50 px-2 dark:bg-warning-950/30" : ""
                                 }`}
                             >
-                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                                    <label htmlFor={inputId} className="w-[104px] flex-none min-w-0">
+                                <div className={`grid items-center gap-x-2.5 gap-y-1 ${compactRows ? "grid-cols-[minmax(84px,1fr)_auto_64px]" : "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[104px_auto_96px] sm:justify-between"}`}>
+                                    <label htmlFor={inputId} className="min-w-0">
                                         <span className="block text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
                                             {formatCurrency(denomination.value)}
                                         </span>
@@ -126,10 +127,10 @@ export default function CashDenominationEditor({
                                                 : unitLabel(denomination.value)}
                                         </span>
                                     </label>
-                                    <span className="order-3 ml-auto w-24 flex-none text-right text-[12.5px] font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                    <span className={`text-right text-[12.5px] font-semibold tabular-nums text-slate-900 dark:text-slate-50 ${compactRows ? "order-3" : "sm:order-3"}`}>
                                         {formatCurrency(denomination.value * quantity)}
                                     </span>
-                                <div className="order-2 flex items-center gap-1.5">
+                                <div className={`flex items-center gap-1.5 ${compactRows ? "order-2" : "col-span-2 justify-self-end sm:col-span-1 sm:order-2 sm:justify-self-auto"}`}>
                                     <button
                                         type="button"
                                         aria-label={`Kurangi pecahan ${formatCurrency(denomination.value)}`}
@@ -148,7 +149,7 @@ export default function CashDenominationEditor({
                                         disabled={disabled}
                                         onChange={(event) => setQuantity(denomination, event.target.value)}
                                         aria-describedby={changed ? `${inputId}-diff` : undefined}
-                                        className="h-11 w-16 flex-none rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className={`h-11 ${compactRows ? "w-12" : "w-16"} flex-none rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 disabled:cursor-not-allowed disabled:opacity-60`}
                                     />
                                     <button
                                         type="button"

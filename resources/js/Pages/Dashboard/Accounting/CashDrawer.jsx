@@ -63,6 +63,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const [correctionRequestTarget, setCorrectionRequestTarget] = useState(null);
     const [reverseReason, setReverseReason] = useState("");
     const [reverseError, setReverseError] = useState("");
+    const [physicalNoteDismissed, setPhysicalNoteDismissed] = useState(false);
 
     useEffect(() => {
         setStockInputs(stockMap());
@@ -239,7 +240,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         const needsConfirm = activeMode !== "in" || amount >= 500000;
         if (needsConfirm && !await confirmSave({
             title: `Simpan ${label.toLowerCase()}?`,
-            text: `${label} ${formatCurrency(amount)}${description.trim() ? `, ${description.trim()}` : ""}. Saldo laci ${formatCurrency(totalCash)} menjadi ${formatCurrency(afterBalance)}.`,
+            text: `${label} ${formatCurrency(amount)}${description.trim() ? `, ${description.trim()}` : ""}. Pastikan ini uang fisik, bukan QRIS/transfer/kartu. Saldo laci ${formatCurrency(totalCash)} menjadi ${formatCurrency(afterBalance)}.`,
         })) return;
         const savedDraftKey = draftKey;
         post(route("cash-management.transactions.store"), {
@@ -445,14 +446,23 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                           ? "Tunai operasional yang benar-benar masuk ke laci."
                                                           : "Tunai operasional yang benar-benar keluar dari laci."}
                                                 </p>
-                                                <p className="mt-2.5 flex items-start gap-2 rounded-[9px] border border-warning-200 bg-warning-50 px-3 py-2 text-[12.5px] font-medium leading-5 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
-                                                    <IconAlertTriangle size={18} aria-hidden="true" className="mt-0.5 flex-none" />
-                                                    <span>
-                                                        {activeMode === "in" || (activeMode === "owner" && ownerDirection === "deposit")
-                                                            ? "Hanya uang fisik yang masuk laci. QRIS, transfer, dan kartu jangan dicatat di sini; penerimaan itu sudah masuk laporan non-tunai."
-                                                            : "Hanya uang fisik yang keluar dari laci. Pembayaran QRIS, transfer, dan kartu jangan dicatat di sini."}
-                                                    </span>
-                                                </p>
+                                                {!physicalNoteDismissed && (
+                                                    <p className="mt-1.5 flex items-center gap-1.5 text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
+                                                        <IconAlertTriangle size={14} aria-hidden="true" className="flex-none text-warning-600 dark:text-warning-300" />
+                                                        <span className="min-w-0 truncate" title="QRIS, transfer, dan kartu sudah tercatat sebagai non-tunai; jangan dicatat lagi di Akuntansi Kas.">
+                                                            Uang fisik saja. QRIS/transfer/kartu sudah masuk non-tunai.
+                                                        </span>
+                                                        <button
+                                                            type="button"
+                                                            aria-label="Tutup catatan uang fisik"
+                                                            title="Tutup catatan ini"
+                                                            onClick={() => setPhysicalNoteDismissed(true)}
+                                                            className="flex h-7 w-7 flex-none items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                                                        >
+                                                            <IconX size={14} aria-hidden="true" />
+                                                        </button>
+                                                    </p>
+                                                )}
                                             </div>
 
                                             {activeMode === "owner" && (
@@ -467,6 +477,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                 key={value}
                                                                 type="button"
                                                                 aria-pressed={ownerDirection === value}
+                                                                aria-label={`${label}${(drafts[`owner-${value}`].amount > 0 || drafts[`owner-${value}`].description.trim()) ? ", ada draf belum disimpan" : ""}`}
+                                                                title={(drafts[`owner-${value}`].amount > 0 || drafts[`owner-${value}`].description.trim()) ? "Draf arah ini tersimpan selama halaman terbuka" : undefined}
                                                                 disabled={pending || confirming}
                                                                 onClick={() => {
                                                                     if (pending || confirming) return;
@@ -479,7 +491,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                                 }`}
                                                             >
-                                                                <span className="block text-sm font-semibold">{label}</span>
+                                                                <span className="flex items-center gap-1.5 text-sm font-semibold">{label}{(drafts[`owner-${value}`].amount > 0 || drafts[`owner-${value}`].description.trim()) && <span className="inline-flex items-center gap-1 rounded-full bg-warning-100 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-warning-800 dark:bg-warning-950 dark:text-warning-200"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning-500" />Draf</span>}</span>
                                                                 <span className={`mt-0.5 block text-xs ${ownerDirection === value ? "text-slate-300 dark:text-slate-600" : "text-slate-500 dark:text-slate-400"}`}>{hint}</span>
                                                             </button>
                                                         ))}
@@ -548,7 +560,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             </div>
 
                                             <CashDenominationEditor
-                                                key={activeMode}
+                                                key={draftKey}
                                                 idPrefix="transaction-denomination"
                                                 denominations={denominations}
                                                 values={transactionDenoms}
@@ -618,6 +630,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 title="Pecahan keluar"
                                                 helper="Uang yang diserahkan dari laci"
                                                 limitToStock
+                                                compactRows
                                                 disabled={pending || confirming}
                                             />
                                             <CashDenominationEditor
@@ -627,6 +640,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 onChange={setExchangeIn}
                                                 title="Pecahan masuk"
                                                 helper="Uang pengganti yang masuk laci"
+                                                showStock={false}
+                                                compactRows
                                                 disabled={pending || confirming}
                                             />
                                             </div>
@@ -687,7 +702,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     : reconcileDifference < 0
                                                       ? `Kurang ${formatCurrency(Math.abs(reconcileDifference))} dari catatan. Alasan selisih kurang wajib diisi.`
                                                       : `Lebih ${formatCurrency(reconcileDifference)} dari catatan. Alasan selisih lebih wajib diisi.`}
-                                                {" "}Isi hasil hitung fisik pada panel <strong>Isi Laci</strong>.
                                             </p>
                                             {(() => {
                                                 const changedRows = denominations
@@ -747,7 +761,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 )}
                             </section>
 
-                            <div className={`${activeMode === "reconcile" ? "order-1 xl:order-none" : ""} min-w-0 xl:sticky xl:top-24`}>
+                            <div className={`${activeMode === "reconcile" ? "order-1 xl:order-none" : ""} min-w-0 xl:sticky xl:top-[5.5rem] xl:self-start`}>
                                 <CashDrawerPanel
                                     denominations={denominations}
                                     changes={previewChanges}
@@ -772,9 +786,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 title="Koreksi Transaksi Kas"
                 onClose={() => !pending && setReverseTarget(null)}
                 maxWidth="md"
+                scrollable={false}
             >
                 {reverseTarget && (
-                    <form onSubmit={(event) => { event.preventDefault(); submitReverse(); }} noValidate>
+                    <form onSubmit={(event) => { event.preventDefault(); submitReverse(); }} noValidate className="flex max-h-[calc(100dvh-9rem)] flex-col">
+                        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
                         <div className="flex items-start justify-between gap-3">
                             <div
                                 tabIndex={-1}
@@ -853,7 +869,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             </p>
                             <FieldError id="reverse-reason-error" message={reverseError} />
                         </div>
-                        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        </div>
+                        <div className="flex flex-none flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end sm:px-6">
                             <button
                                 type="button"
                                 onClick={() => setReverseTarget(null)}
@@ -879,9 +896,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 title="Minta Koreksi ke Manajerial"
                 onClose={() => setCorrectionRequestTarget(null)}
                 maxWidth="md"
+                scrollable={false}
             >
                 {correctionRequestTarget && (
-                    <div>
+                    <div className="flex max-h-[calc(100dvh-9rem)] flex-col">
+                        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
                         <div tabIndex={-1} autoFocus className="rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50">
                             <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
                                 Koreksi kas hanya bisa disimpan manajerial. Tunjukkan transaksi ini ke manajerial dan minta ia membuka tombol <strong>Koreksi</strong> pada baris yang sama. Permintaan ini tidak dikirim otomatis dari halaman ini.
@@ -905,7 +924,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 </div>
                             </dl>
                         </div>
-                        <div className="mt-5 flex justify-end">
+                        </div>
+                        <div className="flex flex-none justify-end border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
                             <button
                                 type="button"
                                 onClick={() => setCorrectionRequestTarget(null)}
