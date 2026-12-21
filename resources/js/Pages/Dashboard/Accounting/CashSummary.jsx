@@ -5,6 +5,7 @@ import {
     IconArrowUp,
     IconArrowsExchange,
     IconDeviceFloppy,
+    IconLoader2,
     IconScale,
     IconUserDollar,
 } from "@tabler/icons-react";
@@ -55,7 +56,7 @@ export function CashSummary({ summary }) {
         {
             label: `Non-tunai · ${periodLabel}`,
             value: signedCurrency(summary.period_non_cash_net || 0),
-            note: `Tidak masuk laci · masuk ${formatCurrency(summary.period_non_cash_in || 0)} · keluar ${formatCurrency(summary.period_non_cash_out || 0)}`,
+            note: `Dari pembayaran, tidak masuk laci · masuk ${formatCurrency(summary.period_non_cash_in || 0)} · keluar ${formatCurrency(summary.period_non_cash_out || 0)}`,
         },
         {
             label: `Pemilik · ${periodLabel}`,
@@ -89,14 +90,14 @@ export function CashSummary({ summary }) {
                 ))}
             </div>
             <details className="border-t border-slate-200 px-4 py-2.5 dark:border-slate-800">
-                <summary className="cursor-pointer text-sm font-semibold text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:text-slate-200">
+                <summary className="cursor-pointer rounded-lg px-1 py-1 text-sm font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 dark:text-slate-200">
                     Rekonsiliasi {periodLabel}: saldo awal + neto + selisih = saldo akhir
                 </summary>
                 <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-3">
                     {[
                         ["Saldo awal periode", formatCurrency(summary.period_opening_balance || 0)],
                         ["Operasional tunai neto", signedCurrency(operationalNet)],
-                        ["Aliran pemilik neto koreksi", signedCurrency(ownerNet)],
+                        ["Pemilik, neto sesudah koreksi", signedCurrency(ownerNet)],
                         ["Neto periode", signedCurrency(periodNet)],
                         ["Selisih Cocokkan Laci", signedCurrency(reconcileDifference)],
                         ["Saldo akhir periode", formatCurrency(summary.period_closing_balance || 0)],
@@ -118,7 +119,7 @@ export function CashSummary({ summary }) {
 const visibleActions = (canManagerial) =>
     cashActions.filter((action) => canManagerial || !action.managerial);
 
-export function CashWorkTabs({ activeMode, onChoose, canManagerial = false }) {
+export function CashWorkTabs({ activeMode, onChoose, canManagerial = false, disabled = false, draftModes = [] }) {
     const actions = visibleActions(canManagerial);
     return (
         <nav
@@ -133,15 +134,18 @@ export function CashWorkTabs({ activeMode, onChoose, canManagerial = false }) {
                         key={action.id}
                         type="button"
                         aria-pressed={active}
+                        aria-label={draftModes.includes(action.id) ? `${action.label}, ada draf belum disimpan` : action.label}
+                        disabled={disabled}
                         onClick={() => onChoose(action.id)}
-                        className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold leading-tight transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
+                        className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold leading-tight transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
                             active
                                 ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-300 dark:bg-slate-800 dark:text-slate-50 dark:ring-slate-700"
                                 : "text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-50"
                         }`}
                     >
-                        <Icon size={18} aria-hidden="true" className={active ? "text-primary-600 dark:text-primary-300" : ""} />
-                        {action.label}
+                        <Icon size={18} aria-hidden="true" className={`flex-none ${active ? "text-primary-600 dark:text-primary-300" : ""}`} />
+                        <span>{action.label}</span>
+                        {draftModes.includes(action.id) && <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full bg-warning-500" title="Draf belum disimpan" />}
                     </button>
                 );
             })}
@@ -149,7 +153,7 @@ export function CashWorkTabs({ activeMode, onChoose, canManagerial = false }) {
     );
 }
 
-export function CashMobileActionBar({ activeMode, onChoose, canManagerial = false }) {
+export function CashMobileActionBar({ activeMode, onChoose, canManagerial = false, disabled = false, draftModes = [] }) {
     const actions = visibleActions(canManagerial);
     // Portal ke body: animasi masuk halaman membuat fixed di dalam
     // konten menempel ke tinggi halaman, bukan viewport mobile.
@@ -165,10 +169,11 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
                     <button
                         key={action.id}
                         type="button"
-                        aria-label={action.label}
                         aria-pressed={active}
+                        aria-label={draftModes.includes(action.id) ? `${action.label}, ada draf belum disimpan` : action.label}
+                        disabled={disabled}
                         onClick={() => onChoose(action.id)}
-                        className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-semibold leading-tight focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
+                        className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-semibold leading-tight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
                             active
                                 ? "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900"
                                 : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -176,6 +181,7 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
                     >
                         <Icon size={19} aria-hidden="true" />
                         {action.shortLabel}
+                        {draftModes.includes(action.id) && <span aria-hidden="true" className="absolute right-2 top-2 h-2 w-2 rounded-full bg-warning-500" />}
                     </button>
                 );
             })}
@@ -184,7 +190,7 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
     );
 }
 
-export const inputClass = "h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50";
+export const inputClass = "h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400";
 export const labelClass = "mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-100";
 
 export function FieldError({ id, message }) {
@@ -204,9 +210,11 @@ export function SaveBar({ summary, reason, disabled, pending, label, onSubmit })
                     type="button"
                     onClick={onSubmit}
                     disabled={disabled || pending}
-                    className="inline-flex min-h-11 flex-none items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                    className="inline-flex min-h-11 flex-none items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                 >
-                    <IconDeviceFloppy size={17} aria-hidden="true" />
+                    {pending
+                        ? <IconLoader2 size={17} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+                        : <IconDeviceFloppy size={17} aria-hidden="true" />}
                     {pending ? "Menyimpan..." : label}
                 </button>
             </div>

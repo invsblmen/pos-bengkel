@@ -823,6 +823,15 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   Cocokkan Laci hasil hitung fisik diisi langsung pada panel laci.
   Bar simpan lengket beralasan nonaktif dan bar aksi bawah mobile
   dipertahankan; non-tunai selalu terpisah dari saldo laci.
+  Draf tiap pekerjaan dan arah pemilik dipertahankan selama halaman
+  terbuka dan ditandai titik pada tab; chip nominal cepat menambah
+  nominal, pecahan manual ditandai karena nominal mengikutinya.
+  Panel Isi Laci lengket di desktop, mode Cocokkan tanpa scroll
+  mendatar dengan stepper 44px. Simpan uang keluar, pemilik, tukar,
+  Cocokkan, dan uang masuk besar dikonfirmasi ringkas; pending
+  mengunci tab dan field. Pencarian riwayat menyebut cakupan baris
+  yang dimuat, modal koreksi mengulang identitas dan saldo sesudah
+  koreksi, kasir memakai jalan Minta koreksi ke manajerial.
   Ringkasan periode satu bahasa rekonsiliasi: saldo awal, operasional
   tunai neto di luar pemilik, aliran pemilik neto koreksi, neto
   periode, selisih Cocokkan Laci, lalu saldo akhir. Aliran pemilik,

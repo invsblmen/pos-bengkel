@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Head, router, usePage } from "@inertiajs/react";
-import { IconCash, IconX } from "@tabler/icons-react";
+import { IconAlertTriangle, IconCash, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import Modal from "@/Components/Dashboard/Modal";
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import CashDenominationEditor, { denominationTotal, splitAmount } from "./CashDenominationEditor";
 import CashHistory from "./CashHistory";
+import { confirmAction } from "@/Utils/confirm";
+import { toDisplayDateTime } from "@/Utils/datetime";
 import CashDrawerPanel from "./CashDrawerPanel";
 import {
     CashWorkTabs,
@@ -39,20 +41,26 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     });
     const [filterError, setFilterError] = useState("");
     const [pending, setPending] = useState(false);
+    const [confirming, setConfirming] = useState(false);
     const [errors, setErrors] = useState({});
 
     const zeroMap = () => Object.fromEntries(denominations.map((denomination) => [denomination.id, 0]));
     const stockMap = () => Object.fromEntries(denominations.map((denomination) => [denomination.id, denomination.quantity]));
-    const [amount, setAmount] = useState(0);
+    const emptyDraft = () => ({ amount: 0, description: "", denoms: zeroMap(), manual: false });
     const [ownerDirection, setOwnerDirection] = useState("deposit");
-    const [description, setDescription] = useState("");
-    const [transactionDenoms, setTransactionDenoms] = useState(zeroMap);
+    const [drafts, setDrafts] = useState(() => ({
+        in: emptyDraft(),
+        out: emptyDraft(),
+        "owner-deposit": emptyDraft(),
+        "owner-withdrawal": emptyDraft(),
+    }));
     const [exchangeDescription, setExchangeDescription] = useState("");
     const [exchangeOut, setExchangeOut] = useState(zeroMap);
     const [exchangeIn, setExchangeIn] = useState(zeroMap);
     const [stockInputs, setStockInputs] = useState(stockMap);
     const [reconcileReason, setReconcileReason] = useState("");
     const [reverseTarget, setReverseTarget] = useState(null);
+    const [correctionRequestTarget, setCorrectionRequestTarget] = useState(null);
     const [reverseReason, setReverseReason] = useState("");
     const [reverseError, setReverseError] = useState("");
 
@@ -62,6 +70,22 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [denominations]);
 
+    const draftKey = activeMode === "owner" ? `owner-${ownerDirection}` : activeMode;
+    const activeDraft = drafts[draftKey] || emptyDraft();
+    const amount = activeDraft.amount;
+    const description = activeDraft.description;
+    const transactionDenoms = activeDraft.denoms;
+    const manualDenoms = activeDraft.manual;
+    const updateDraft = (key, patch) => setDrafts((current) => ({
+        ...current,
+        [key]: { ...(current[key] || emptyDraft()), ...patch },
+    }));
+    const draftModes = [
+        ...(drafts.in.amount > 0 || drafts.in.description.trim() ? ["in"] : []),
+        ...(drafts.out.amount > 0 || drafts.out.description.trim() ? ["out"] : []),
+        ...(drafts["owner-deposit"].amount > 0 || drafts["owner-deposit"].description.trim()
+            || drafts["owner-withdrawal"].amount > 0 || drafts["owner-withdrawal"].description.trim() ? ["owner"] : []),
+    ];
     const transactionTotal = denominationTotal(denominations, transactionDenoms);
     const exchangeOutTotal = denominationTotal(denominations, exchangeOut);
     const exchangeInTotal = denominationTotal(denominations, exchangeIn);
@@ -95,13 +119,14 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     };
 
     const post = (url, data, successMessage, onSuccess) => {
+        if (pending) return;
         setPending(true);
         setErrors({});
         router.post(url, data, {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
-                toast.success(successMessage);
+                toast.success(successMessage, { duration: canManagerial ? 5000 : 9000 });
                 onSuccess?.();
                 reloadCash();
             },
@@ -117,35 +142,60 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     };
 
     const chooseMode = (mode) => {
+        if (pending || confirming) return;
         if ((mode === "reconcile" || mode === "owner") && !canManagerial) return;
         setActiveMode(mode);
         setErrors({});
-        if (mode === "in" || mode === "out" || mode === "owner") {
-            setAmount(0);
-            setDescription("");
-            setTransactionDenoms(zeroMap());
-        }
-        document.getElementById("cash-work-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        requestAnimationFrame(() => {
+            const panel = document.getElementById("cash-work-panel");
+            if (!panel) return;
+            const rect = panel.getBoundingClientRect();
+            if (rect.top < 80 || rect.top > window.innerHeight * 0.55) {
+                const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+            }
+        });
     };
 
     const applyAmount = (nextAmount) => {
+        if (pending) return;
         const value = Math.max(0, Number(nextAmount || 0));
-        setAmount(value);
-        setTransactionDenoms(splitAmount(denominations, value, activeMode === "out" || (activeMode === "owner" && ownerDirection === "withdrawal")).breakdown);
+        updateDraft(draftKey, {
+            amount: value,
+            manual: false,
+            denoms: splitAmount(denominations, value, activeMode === "out" || (activeMode === "owner" && ownerDirection === "withdrawal")).breakdown,
+        });
         setErrors((current) => ({ ...current, amount: undefined, denominations: undefined }));
     };
 
     const changeTransactionDenoms = (values) => {
-        setTransactionDenoms(values);
-        setAmount(denominationTotal(denominations, values));
+        if (pending) return;
+        updateDraft(draftKey, {
+            denoms: values,
+            amount: denominationTotal(denominations, values),
+            manual: true,
+        });
+        setErrors((current) => ({ ...current, amount: undefined, denominations: undefined }));
+    };
+
+    const clearActiveDraft = () => {
+        if (pending) return;
+        updateDraft(draftKey, emptyDraft());
+        setErrors({});
+        document.getElementById("cash-amount")?.focus();
     };
 
     const isCashOut = activeMode === "out" || (activeMode === "owner" && ownerDirection === "withdrawal");
     const transactionCategory = activeMode === "owner"
         ? (ownerDirection === "deposit" ? "owner_deposit" : "owner_withdrawal")
         : "operational";
+    const totalCash = Number(summary.total_cash || 0);
     const transactionReason = () => {
         if (amount <= 0 || transactionTotal <= 0) return "Isi nominal lebih dari Rp 0.";
+        if (amount % 100 !== 0) return "Nominal harus kelipatan Rp 100, pecahan terkecil di laci.";
+        if (isCashOut && amount > totalCash) {
+            return `Nominal melebihi saldo laci ${formatCurrency(totalCash)}. Kurangi nominal; menyusun pecahan manual tidak menambah uang laci.`;
+        }
         // Sisa susunan greedy hanya peringatan. Bila kasir menyusun
         // pecahan manual sampai totalnya sama dengan nominal, simpan
         // tidak boleh terhalang susunan otomatis yang gagal.
@@ -158,11 +208,23 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         return "";
     };
 
-    const splitWarning = splitRemaining > 0 && transactionTotal !== amount
-        ? `Susunan otomatis menyisakan ${formatCurrency(splitRemaining)}. Buka pecahan dan susun manual sampai totalnya sama dengan nominal.`
+    const splitWarning = amount > 0 && amount % 100 === 0 && !(isCashOut && amount > totalCash)
+        && splitRemaining > 0 && transactionTotal !== amount
+        ? `Pecahan yang tersedia belum bisa menyusun ${formatCurrency(amount)}; kurang susunan ${formatCurrency(splitRemaining)}. Buka pecahan dan susun manual, atau ubah nominal.`
         : "";
 
-    const submitTransaction = () => {
+    const confirmSave = async ({ title, text, confirmText = "Ya, simpan" }) => {
+        if (pending || confirming) return false;
+        setConfirming(true);
+        try {
+            return await confirmAction(text, { title, confirmText, cancelText: "Periksa lagi" });
+        } finally {
+            setConfirming(false);
+        }
+    };
+
+    const submitTransaction = async () => {
+        if (pending || confirming) return;
         const reason = transactionReason();
         if (reason) {
             const field = reason.includes("Keterangan") ? "description" : "amount";
@@ -170,18 +232,24 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             focusError(field);
             return;
         }
+        const label = activeMode === "owner"
+            ? (ownerDirection === "deposit" ? "Setoran pemilik" : "Pengambilan pemilik")
+            : activeMode === "in" ? "Uang masuk" : "Uang keluar";
+        const afterBalance = totalCash + (isCashOut ? -amount : amount);
+        const needsConfirm = activeMode !== "in" || amount >= 500000;
+        if (needsConfirm && !await confirmSave({
+            title: `Simpan ${label.toLowerCase()}?`,
+            text: `${label} ${formatCurrency(amount)}${description.trim() ? `, ${description.trim()}` : ""}. Saldo laci ${formatCurrency(totalCash)} menjadi ${formatCurrency(afterBalance)}.`,
+        })) return;
+        const savedDraftKey = draftKey;
         post(route("cash-management.transactions.store"), {
             transaction_type: isCashOut ? "expense" : "income",
             category: transactionCategory,
             description: description.trim() || null,
             target_amount: amount,
             denominations: payload(transactionDenoms),
-        }, activeMode === "owner"
-            ? (ownerDirection === "deposit" ? "Setoran pemilik tercatat." : "Pengambilan pemilik tercatat.")
-            : activeMode === "in" ? "Uang masuk tercatat." : "Uang keluar tercatat.", () => {
-            setAmount(0);
-            setDescription("");
-            setTransactionDenoms(zeroMap());
+        }, `${label} ${formatCurrency(amount)} tercatat. Saldo laci ${formatCurrency(afterBalance)}.${canManagerial ? "" : " Salah catat? Gunakan Minta koreksi pada riwayat agar manajerial membuka Koreksi."}`, () => {
+            updateDraft(savedDraftKey, emptyDraft());
         });
     };
 
@@ -192,17 +260,22 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
           ? `Selisih ${signedCurrency(exchangeDifference)}; kedua sisi harus sama.`
           : "";
 
-    const submitExchange = () => {
+    const submitExchange = async () => {
+        if (pending || confirming) return;
         if (exchangeReason) {
             setErrors({ cash_in: exchangeReason });
             focusError("cash_in");
             return;
         }
+        if (!await confirmSave({
+            title: "Simpan tukar pecahan?",
+            text: `Tukar pecahan ${formatCurrency(exchangeOutTotal)}${exchangeDescription.trim() ? `, ${exchangeDescription.trim()}` : ""}. Saldo laci tetap ${formatCurrency(totalCash)}.`,
+        })) return;
         post(route("cash-management.exchange"), {
             description: exchangeDescription.trim() || null,
             cash_out: payload(exchangeOut),
             cash_in: payload(exchangeIn),
-        }, "Tukar pecahan tercatat.", () => {
+        }, `Tukar pecahan ${formatCurrency(exchangeOutTotal)} tercatat. Saldo laci tetap ${formatCurrency(totalCash)}.${canManagerial ? "" : " Salah catat? Gunakan Minta koreksi pada riwayat agar manajerial membuka Koreksi."}`, () => {
             setExchangeDescription("");
             setExchangeOut(zeroMap());
             setExchangeIn(zeroMap());
@@ -213,12 +286,22 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         ? "Alasan selisih wajib diisi sebelum menyimpan."
         : "";
 
-    const submitReconcile = () => {
+    const submitReconcile = async () => {
+        if (pending || confirming) return;
         if (reconcileReasonText) {
             setErrors({ description: reconcileReasonText });
             focusError("description");
             return;
         }
+        const differenceLabel = reconcileDifference === 0
+            ? "Laci cocok"
+            : reconcileDifference < 0
+              ? `Kurang ${formatCurrency(Math.abs(reconcileDifference))}`
+              : `Lebih ${formatCurrency(reconcileDifference)}`;
+        if (!await confirmSave({
+            title: "Simpan Cocokkan Laci?",
+            text: `${differenceLabel}. Catatan ${formatCurrency(totalCash)} menjadi hasil hitung ${formatCurrency(countedTotal)}.${reconcileReason.trim() ? ` Alasan: ${reconcileReason.trim()}.` : " Disimpan sebagai bukti audit."}`,
+        })) return;
         post(route("cash-management.stock.update"), {
             denominations: denominations.map((denomination) => ({
                 denomination_id: denomination.id,
@@ -226,10 +309,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 expected_quantity: Number(denomination.quantity || 0),
             })),
             description: reconcileReason.trim() || null,
-        }, "Cocokkan Laci tersimpan.", () => setReconcileReason(""));
+        }, `Cocokkan Laci tersimpan. ${differenceLabel}; saldo laci ${formatCurrency(countedTotal)}.`, () => setReconcileReason(""));
     };
 
     const applyFilters = (next) => {
+        if (pending) return;
         setFilters(next);
         if (next.date_from && next.date_to && next.date_from > next.date_to) {
             setFilterError("Tanggal mulai tidak boleh sesudah tanggal selesai.");
@@ -249,6 +333,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     };
 
     const submitReverse = () => {
+        if (pending || !reverseTarget) return;
         if (reverseReason.trim().length < 3) {
             setReverseError("Alasan koreksi wajib diisi, minimal 3 karakter.");
             document.getElementById("reverse-reason")?.focus();
@@ -262,7 +347,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
-                toast.success("Koreksi kas tercatat. Transaksi asal tetap tersimpan.");
+                toast.success(`Koreksi kas tercatat. Saldo laci ${formatCurrency(totalCash - Number(reverseTarget.amount_signed || 0))}. Transaksi asal tetap tersimpan.`);
                 setReverseTarget(null);
                 setReverseReason("");
                 reloadCash();
@@ -295,7 +380,10 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 onFiltersChange={applyFilters}
                 onResetFilters={() => applyFilters({ date_from: "", date_to: "", transaction_type: "all" })}
                 canCorrect={canManagerial}
+                canRequestCorrection={canManage && !canManagerial}
+                disabled={pending || confirming}
                 onReverse={(transaction) => { setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }}
+                onRequestCorrection={setCorrectionRequestTarget}
             />
         </div>
     );
@@ -332,28 +420,38 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     </>
                 ) : (
                     <>
-                        <CashWorkTabs activeMode={activeMode} onChoose={chooseMode} canManagerial={canManagerial} />
+                        <CashWorkTabs activeMode={activeMode} onChoose={chooseMode} canManagerial={canManagerial} disabled={pending || confirming} draftModes={[...draftModes, ...(exchangeOutTotal > 0 || exchangeInTotal > 0 || exchangeDescription.trim() ? ["exchange"] : []), ...(reconcileDifference !== 0 || reconcileReason.trim() ? ["reconcile"] : [])]} />
                         {!canManagerial && (
                             <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                 Kas operasional dan tukar pecahan bisa dicatat di sini. Setoran dan pengambilan pemilik, koreksi kas, dan Cocokkan Laci hanya untuk manajerial.
                             </p>
                         )}
 
-                        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,420px)]">
+                        <div aria-busy={pending} className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,420px)]">
                             <section id="cash-work-panel" className={`${activeMode === "reconcile" ? "order-2 xl:order-none" : ""} min-w-0 scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900`}>
                                 {(activeMode === "in" || activeMode === "out" || activeMode === "owner") && (
                                     <form onSubmit={(event) => { event.preventDefault(); submitTransaction(); }} noValidate>
                                         <div className="space-y-5 p-4 sm:p-5">
                                             <div>
                                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
-                                                    {activeMode === "owner" ? "Setoran & Pengambilan Pemilik" : activeMode === "in" ? "Uang Masuk" : "Uang Keluar"}
+                                                    {activeMode === "owner" ? (ownerDirection === "deposit" ? "Setoran Pemilik" : "Pengambilan Pemilik") : activeMode === "in" ? "Uang Masuk" : "Uang Keluar"}
                                                 </h2>
                                                 <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
                                                     {activeMode === "owner"
-                                                        ? "Uang pemilik dicatat terpisah, tidak dicampur kas operasional."
+                                                        ? ownerDirection === "deposit"
+                                                            ? "Setoran pemilik dicatat terpisah, tidak dicampur kas operasional."
+                                                            : "Pengambilan pemilik dicatat terpisah, tidak dicampur kas operasional."
                                                         : activeMode === "in"
                                                           ? "Tunai operasional yang benar-benar masuk ke laci."
                                                           : "Tunai operasional yang benar-benar keluar dari laci."}
+                                                </p>
+                                                <p className="mt-3 flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm font-medium leading-6 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                                                    <IconAlertTriangle size={18} aria-hidden="true" className="mt-0.5 flex-none" />
+                                                    <span>
+                                                        {activeMode === "in" || (activeMode === "owner" && ownerDirection === "deposit")
+                                                            ? "Hanya uang fisik yang masuk laci. QRIS, transfer, dan kartu jangan dicatat di sini; penerimaan itu sudah masuk laporan non-tunai."
+                                                            : "Hanya uang fisik yang keluar dari laci. Pembayaran QRIS, transfer, dan kartu jangan dicatat di sini."}
+                                                    </span>
                                                 </p>
                                             </div>
 
@@ -369,12 +467,13 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                 key={value}
                                                                 type="button"
                                                                 aria-pressed={ownerDirection === value}
+                                                                disabled={pending || confirming}
                                                                 onClick={() => {
+                                                                    if (pending || confirming) return;
                                                                     setOwnerDirection(value);
-                                                                    setAmount(0);
-                                                                    setTransactionDenoms(zeroMap());
+                                                                    setErrors({});
                                                                 }}
-                                                                className={`min-h-14 rounded-lg border px-3 py-2 text-left transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
+                                                                className={`min-h-14 rounded-lg border px-3 py-2 text-left transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
                                                                     ownerDirection === value
                                                                         ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
                                                                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -399,6 +498,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                         autoComplete="off"
                                                         value={amount ? formatNumber(amount) : ""}
                                                         placeholder="0"
+                                                        disabled={pending || confirming}
                                                         aria-invalid={Boolean(errors.amount || errors.denominations)}
                                                         aria-describedby={errors.amount || errors.denominations ? "cash-amount-error" : undefined}
                                                         onChange={(event) => applyAmount(event.target.value.replace(/\D/g, ""))}
@@ -406,15 +506,23 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     />
                                                 </div>
                                                 <FieldError id="cash-amount-error" message={errors.amount || errors.denominations} />
-                                                <div className="mt-2 flex flex-wrap gap-2">
+                                                {manualDenoms && amount > 0 && (
+                                                    <p role="status" className="mt-1.5 text-sm font-medium text-warning-700 dark:text-warning-300">
+                                                        Nominal mengikuti total pecahan manual: {formatCurrency(amount)}. Ketik nominal atau tekan chip untuk kembali otomatis.
+                                                    </p>
+                                                )}
+                                                <p className="mt-3 text-xs font-semibold text-slate-600 dark:text-slate-300">Tambah nominal cepat</p>
+                                                <div className="mt-1.5 flex flex-wrap gap-2">
                                                     {quickNominals.map((nominal) => (
                                                         <button
                                                             key={nominal}
                                                             type="button"
-                                                            onClick={() => applyAmount(nominal)}
-                                                            className="min-h-10 rounded-full border border-slate-300 px-3 py-2 text-xs font-semibold tabular-nums text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            disabled={pending || confirming}
+                                                            aria-label={`Tambah ${formatCurrency(nominal)} ke nominal`}
+                                                            onClick={() => applyAmount(amount + nominal)}
+                                                            className="min-h-11 rounded-full border border-slate-300 px-3 py-2 text-xs font-semibold tabular-nums text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         >
-                                                            {formatCurrency(nominal)}
+                                                            +{formatCurrency(nominal)}
                                                         </button>
                                                     ))}
                                                 </div>
@@ -429,10 +537,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     type="text"
                                                     value={description}
                                                     maxLength={500}
-                                                    placeholder={activeMode === "owner" ? "Contoh: setoran modal pemilik" : activeMode === "out" ? "Contoh: beli bensin" : "Contoh: uang masuk lain"}
+                                                    disabled={pending || confirming}
+                                                    placeholder={activeMode === "owner" ? (ownerDirection === "deposit" ? "Contoh: setoran modal pemilik" : "Contoh: pengambilan pemilik untuk keperluan pribadi") : activeMode === "out" ? "Contoh: beli bensin" : "Contoh: uang masuk lain"}
                                                     aria-invalid={Boolean(errors.description)}
                                                     aria-describedby={errors.description ? "cash-description-error" : undefined}
-                                                    onChange={(event) => setDescription(event.target.value)}
+                                                    onChange={(event) => updateDraft(draftKey, { description: event.target.value })}
                                                     className={inputClass}
                                                 />
                                                 <FieldError id="cash-description-error" message={errors.description} />
@@ -447,7 +556,19 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 title="Pecahan otomatis"
                                                 helper="Isi nominal, pecahan tersusun sendiri. Buka untuk mengubah manual."
                                                 limitToStock={isCashOut}
+                                                disabled={pending || confirming}
+                                                manual={manualDenoms}
                                             />
+                                            {(amount > 0 || description.trim()) && (
+                                                <button
+                                                    type="button"
+                                                    disabled={pending || confirming}
+                                                    onClick={clearActiveDraft}
+                                                    className="min-h-11 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 underline-offset-4 hover:bg-slate-100 hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800"
+                                                >
+                                                    Kosongkan draf {activeMode === "owner" ? (ownerDirection === "deposit" ? "setoran" : "pengambilan") : activeMode === "in" ? "uang masuk" : "uang keluar"}
+                                                </button>
+                                            )}
                                             {splitWarning && (
                                                 <p role="status" className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
                                                     {splitWarning}
@@ -458,7 +579,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             summary={`Saldo laci ${formatCurrency(summary.total_cash || 0)} → ${formatCurrency(Number(summary.total_cash || 0) + (isCashOut ? -transactionTotal : transactionTotal))}`}
                                             reason={transactionReason()}
                                             disabled={Boolean(transactionReason())}
-                                            pending={pending}
+                                            pending={pending || confirming}
                                             label={activeMode === "owner" ? (ownerDirection === "deposit" ? "Simpan Setoran Pemilik" : "Simpan Pengambilan Pemilik") : activeMode === "in" ? "Simpan Uang Masuk" : "Simpan Uang Keluar"}
                                             onSubmit={submitTransaction}
                                         />
@@ -496,6 +617,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 title="Pecahan keluar"
                                                 helper="Uang yang diserahkan dari laci"
                                                 limitToStock
+                                                disabled={pending || confirming}
                                             />
                                             <CashDenominationEditor
                                                 idPrefix="exchange-in"
@@ -504,6 +626,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 onChange={setExchangeIn}
                                                 title="Pecahan masuk"
                                                 helper="Uang pengganti yang masuk laci"
+                                                disabled={pending || confirming}
                                             />
                                             <div>
                                                 <label htmlFor="exchange-description" className={labelClass}>Catatan</label>
@@ -512,6 +635,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     type="text"
                                                     value={exchangeDescription}
                                                     maxLength={500}
+                                                    disabled={pending || confirming}
                                                     placeholder="Contoh: tukar untuk kembalian"
                                                     aria-invalid={Boolean(errors.cash_in || errors.cash_out)}
                                                     aria-describedby={errors.cash_in || errors.cash_out ? "exchange-error" : undefined}
@@ -525,7 +649,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             summary={`Saldo laci tetap ${formatCurrency(summary.total_cash || 0)}`}
                                             reason={exchangeReason}
                                             disabled={Boolean(exchangeReason)}
-                                            pending={pending}
+                                            pending={pending || confirming}
                                             label="Simpan Tukar Pecahan"
                                             onSubmit={submitExchange}
                                         />
@@ -555,19 +679,25 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     </div>
                                                 ))}
                                             </div>
-                                            <p className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm leading-6 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
-                                                Hitung uang fisik, lalu isi jumlah tiap pecahan pada panel <strong>Isi Laci</strong>. Baris kuning berarti hasil hitung berbeda dari catatan.
+                                            <p role="status" className={`rounded-lg border px-3 py-2 text-sm font-medium leading-6 ${reconcileDifference === 0 ? "border-success-200 bg-success-50 text-success-800 dark:border-success-800 dark:bg-success-950/40 dark:text-success-200" : "border-warning-200 bg-warning-50 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200"}`}>
+                                                {reconcileDifference === 0
+                                                    ? "Laci cocok. Hasil hitung bisa disimpan sebagai bukti audit."
+                                                    : reconcileDifference < 0
+                                                      ? `Kurang ${formatCurrency(Math.abs(reconcileDifference))} dari catatan. Alasan selisih kurang wajib diisi.`
+                                                      : `Lebih ${formatCurrency(reconcileDifference)} dari catatan. Alasan selisih lebih wajib diisi.`}
+                                                {" "}Isi hasil hitung fisik pada panel <strong>Isi Laci</strong>.
                                             </p>
                                             <div>
                                                 <label htmlFor="reconcile-reason" className={labelClass}>
-                                                    Alasan selisih {reconcileDifference !== 0 && <span className="text-danger-600">*</span>}
+                                                    {reconcileDifference < 0 ? "Alasan selisih kurang" : reconcileDifference > 0 ? "Alasan selisih lebih" : "Alasan selisih"} {reconcileDifference !== 0 && <span className="text-danger-600">*</span>}
                                                 </label>
                                                 <textarea
                                                     id="reconcile-reason"
                                                     value={reconcileReason}
                                                     maxLength={500}
                                                     rows={3}
-                                                    placeholder="Contoh: kurang satu lembar saat hitung sore"
+                                                    disabled={pending || confirming}
+                                                    placeholder={reconcileDifference > 0 ? "Contoh: ada uang masuk belum tercatat" : "Contoh: kurang satu lembar saat hitung sore"}
                                                     aria-invalid={Boolean(errors.description)}
                                                     aria-describedby={errors.description ? "reconcile-reason-error" : "reconcile-reason-hint"}
                                                     onChange={(event) => setReconcileReason(event.target.value)}
@@ -583,7 +713,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             summary={`Saldo laci ${formatCurrency(summary.total_cash || 0)} → ${formatCurrency(countedTotal)}`}
                                             reason={reconcileReasonText}
                                             disabled={Boolean(reconcileReasonText)}
-                                            pending={pending}
+                                            pending={pending || confirming}
                                             label="Simpan Cocokkan Laci"
                                             onSubmit={submitReconcile}
                                         />
@@ -591,40 +721,89 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 )}
                             </section>
 
-                            <div className={activeMode === "reconcile" ? "order-1 xl:order-none" : ""}>
+                            <div className={`${activeMode === "reconcile" ? "order-1 xl:order-none" : ""} min-w-0 xl:sticky xl:top-24`}>
                                 <CashDrawerPanel
                                     denominations={denominations}
                                     changes={previewChanges}
                                     countedValues={stockInputs}
                                     onCountedChange={setStockInputs}
                                     reconcile={activeMode === "reconcile"}
+                                    disabled={pending || confirming}
+                                    previewNote={activeMode === "exchange" && exchangeDifference !== 0 ? "Pratinjau sementara, tukar pecahan belum seimbang." : ""}
                                 />
                             </div>
                         </div>
 
                         {history}
 
-                        <CashMobileActionBar activeMode={activeMode} onChoose={chooseMode} canManagerial={canManagerial} />
+                        <CashMobileActionBar activeMode={activeMode} onChoose={chooseMode} canManagerial={canManagerial} disabled={pending || confirming} draftModes={[...draftModes, ...(exchangeOutTotal > 0 || exchangeInTotal > 0 || exchangeDescription.trim() ? ["exchange"] : []), ...(reconcileDifference !== 0 || reconcileReason.trim() ? ["reconcile"] : [])]} />
                     </>
                 )}
             </div>
 
-            <Modal show={Boolean(reverseTarget)} onClose={() => !pending && setReverseTarget(null)} maxWidth="md">
+            <Modal
+                show={Boolean(reverseTarget)}
+                title="Koreksi Transaksi Kas"
+                onClose={() => !pending && setReverseTarget(null)}
+                maxWidth="md"
+            >
                 {reverseTarget && (
                     <form onSubmit={(event) => { event.preventDefault(); submitReverse(); }} noValidate>
                         <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Koreksi Transaksi Kas</h2>
-                                <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                                    Transaksi asal tidak dihapus. Sistem membuat transaksi lawan {formatCurrency(reverseTarget.amount)}
-                                    {" "}dan mencatat siapa serta kapan koreksi dilakukan.
+                            <div
+                                tabIndex={-1}
+                                autoFocus
+                                className="min-w-0 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
+                                aria-label="Ringkasan transaksi yang akan dikoreksi"
+                            >
+                                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+                                    Transaksi asal tidak dihapus. Sistem membuat transaksi lawan dan mencatat siapa serta kapan koreksi dilakukan.
                                 </p>
+                                <dl className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-950">
+                                    <div className="flex justify-between gap-4">
+                                        <dt className="text-slate-500 dark:text-slate-400">Keterangan</dt>
+                                        <dd className="text-right font-semibold text-slate-900 dark:text-slate-50">{reverseTarget.description || "Tanpa keterangan"}</dd>
+                                    </div>
+                                    <div className="flex justify-between gap-4">
+                                        <dt className="text-slate-500 dark:text-slate-400">Waktu</dt>
+                                        <dd className="text-right tabular-nums text-slate-900 dark:text-slate-50">{reverseTarget.happened_at ? `${toDisplayDateTime(reverseTarget.happened_at)} WIB` : "-"}</dd>
+                                    </div>
+                                    <div className="flex justify-between gap-4">
+                                        <dt className="text-slate-500 dark:text-slate-400">Jenis</dt>
+                                        <dd className="text-right text-slate-900 dark:text-slate-50">
+                                            {reverseTarget.category === "owner_deposit" ? "Setoran pemilik" : reverseTarget.category === "owner_withdrawal" ? "Pengambilan pemilik" : reverseTarget.transaction_type === "expense" ? "Uang keluar" : "Uang masuk"}
+                                        </dd>
+                                    </div>
+                                    <div className="flex justify-between gap-4">
+                                        <dt className="text-slate-500 dark:text-slate-400">Nominal asal</dt>
+                                        <dd className="text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">{signedCurrency(reverseTarget.amount_signed)}</dd>
+                                    </div>
+                                    <div className="flex justify-between gap-4">
+                                        <dt className="text-slate-500 dark:text-slate-400">Pencatat</dt>
+                                        <dd className="text-right text-slate-900 dark:text-slate-50">{reverseTarget.created_by || "Tanpa nama pencatat"}</dd>
+                                    </div>
+                                    {(reverseTarget.items || []).length > 0 && (
+                                        <div className="flex justify-between gap-4">
+                                            <dt className="text-slate-500 dark:text-slate-400">Pecahan asal</dt>
+                                            <dd className="text-right tabular-nums text-slate-900 dark:text-slate-50">
+                                                {reverseTarget.items.map((item) => `${item.direction === "in" ? "+" : "−"} ${formatCurrency(item.denomination_value)} × ${item.quantity}`).join(" · ")}
+                                            </dd>
+                                        </div>
+                                    )}
+                                    <div className="flex justify-between gap-4 border-t border-slate-200 pt-2 dark:border-slate-800">
+                                        <dt className="font-medium text-slate-700 dark:text-slate-200">Saldo sesudah koreksi</dt>
+                                        <dd className="text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                            {formatCurrency(totalCash)} → {formatCurrency(totalCash - Number(reverseTarget.amount_signed || 0))}
+                                        </dd>
+                                    </div>
+                                </dl>
                             </div>
                             <button
                                 type="button"
                                 aria-label="Tutup koreksi"
+                                disabled={pending}
                                 onClick={() => setReverseTarget(null)}
-                                className="flex h-10 w-10 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:text-slate-400 dark:hover:bg-slate-800"
+                                className="flex h-11 w-11 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800"
                             >
                                 <IconX size={18} />
                             </button>
@@ -636,13 +815,16 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 value={reverseReason}
                                 maxLength={500}
                                 rows={3}
-                                autoFocus
+                                disabled={pending}
                                 placeholder="Contoh: nominal salah input"
                                 aria-invalid={Boolean(reverseError)}
-                                aria-describedby={reverseError ? "reverse-reason-error" : undefined}
+                                aria-describedby={reverseError ? "reverse-reason-error" : "reverse-reason-hint"}
                                 onChange={(event) => setReverseReason(event.target.value)}
                                 className={`${inputClass} h-auto py-2.5`}
                             />
+                            <p id="reverse-reason-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                Wajib, minimal 3 karakter. Alasan ini menjadi jejak audit.
+                            </p>
                             <FieldError id="reverse-reason-error" message={reverseError} />
                         </div>
                         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -650,19 +832,63 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 type="button"
                                 onClick={() => setReverseTarget(null)}
                                 disabled={pending}
-                                className="min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 Batal
                             </button>
                             <button
                                 type="submit"
                                 disabled={pending || reverseReason.trim().length < 3}
-                                className="min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900"
+                                className="min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900"
                             >
                                 {pending ? "Menyimpan..." : "Simpan Koreksi"}
                             </button>
                         </div>
                     </form>
+                )}
+            </Modal>
+
+            <Modal
+                show={Boolean(correctionRequestTarget)}
+                title="Minta Koreksi ke Manajerial"
+                onClose={() => setCorrectionRequestTarget(null)}
+                maxWidth="md"
+            >
+                {correctionRequestTarget && (
+                    <div>
+                        <div tabIndex={-1} autoFocus className="rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50">
+                            <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+                                Koreksi kas hanya bisa disimpan manajerial. Tunjukkan transaksi ini ke manajerial dan minta ia membuka tombol <strong>Koreksi</strong> pada baris yang sama. Permintaan ini tidak dikirim otomatis dari halaman ini.
+                            </p>
+                            <dl className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-950">
+                                <div className="flex justify-between gap-4">
+                                    <dt className="text-slate-500 dark:text-slate-400">Keterangan</dt>
+                                    <dd className="text-right font-semibold text-slate-900 dark:text-slate-50">{correctionRequestTarget.description || "Tanpa keterangan"}</dd>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                    <dt className="text-slate-500 dark:text-slate-400">Waktu</dt>
+                                    <dd className="text-right tabular-nums text-slate-900 dark:text-slate-50">{correctionRequestTarget.happened_at ? `${toDisplayDateTime(correctionRequestTarget.happened_at)} WIB` : "-"}</dd>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                    <dt className="text-slate-500 dark:text-slate-400">Nominal</dt>
+                                    <dd className="text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">{signedCurrency(correctionRequestTarget.amount_signed)}</dd>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                    <dt className="text-slate-500 dark:text-slate-400">Saldo sesudah transaksi</dt>
+                                    <dd className="text-right tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(correctionRequestTarget.balance_after || 0)}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                        <div className="mt-5 flex justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setCorrectionRequestTarget(null)}
+                                className="min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 dark:bg-slate-50 dark:text-slate-900"
+                            >
+                                Mengerti
+                            </button>
+                        </div>
+                    </div>
                 )}
             </Modal>
         </>
