@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, router, Link } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
-import { IconFilter, IconSearch, IconX, IconCirclePlus, IconEye, IconDatabaseOff } from '@tabler/icons-react';
+import { IconFilter, IconSearch, IconX, IconCirclePlus, IconEye } from '@tabler/icons-react';
 import { toDisplayDate } from '@/Utils/datetime';
 import { formatCurrency } from '@/Utils/format';
 
@@ -227,23 +228,23 @@ export default function Index({ orders, customers, filters }) {
                         <Pagination links={orders.links} />
                     </>
                 ) : (
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center">
-                        <IconDatabaseOff size={48} className="mx-auto text-slate-400 dark:text-slate-500 mb-4" />
-                        <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-2">Sales order tidak ditemukan</h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                            {hasActiveFilters ? 'Tidak ada sales order yang cocok dengan filter ini. Atur ulang filter untuk melihat semua data.' : 'Belum ada sales order. Buat sales order pertama untuk memulai.'}
-                        </p>
-                        {hasActiveFilters ? (
-                            <button type="button" onClick={resetFilters} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang Filter</button>
-                        ) : (
-                            <Link
-                                href={route('part-sales-orders.create')}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
-                            >
-                                <IconCirclePlus size={16} />
-                                <span>Sales Order Baru</span>
-                            </Link>
-                        )}
+                    <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                        <EmptyState
+                            title="Sales order tidak ditemukan"
+                            description={hasActiveFilters ? 'Tidak ada sales order yang cocok dengan filter ini. Atur ulang filter untuk melihat semua data.' : 'Belum ada sales order. Buat sales order pertama untuk memulai.'}
+                            className="py-10"
+                            action={hasActiveFilters ? (
+                                <button type="button" onClick={resetFilters} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Atur Ulang Filter</button>
+                            ) : (
+                                <Link
+                                    href={route('part-sales-orders.create')}
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white transition-colors bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                >
+                                    <IconCirclePlus size={16} />
+                                    <span>Sales Order Baru</span>
+                                </Link>
+                            )}
+                        />
                     </div>
                 )}
         </>

@@ -182,7 +182,7 @@ export default function Notification() {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className='absolute rounded-lg w-[500px] max-w-[calc(100vw-2rem)] border border-slate-200 shadow-lg md:right-0 z-100 bg-white dark:bg-slate-900 dark:border-slate-800'>
+                        <Menu.Items className='absolute rounded-xl w-[500px] max-w-[calc(100vw-2rem)] border border-slate-200 shadow-lg md:right-0 z-100 bg-white dark:bg-slate-900 dark:border-slate-800'>
                             <div className='flex items-center gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-800'>
                                 <div className='text-base font-bold text-slate-700 dark:text-slate-200'>Notifikasi</div>
                             </div>

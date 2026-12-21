@@ -377,7 +377,7 @@ export default function Index({ customers }) {
                         description={hasActiveFilter
                             ? "Tidak ada pelanggan untuk pencarian ini. Reset filter untuk melihat semua pelanggan."
                             : "Tambahkan pelanggan pertama untuk mencatat kendaraan dan riwayat servisnya."}
-                        className="py-16"
+                        className="py-10"
                         action={hasActiveFilter ? (
                             <button
                                 type="button"

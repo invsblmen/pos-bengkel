@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { IconAlertTriangle, IconClipboardCheck, IconPlus } from '@tabler/icons-react';
@@ -68,9 +69,8 @@ export default function Index({ sessions, racks, summary, filters }) {
                         </Table>
                     </div>
                 ) : (
-                    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                        <p className="font-semibold text-slate-700 dark:text-slate-200">Belum ada sesi opname</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Mulai dari satu rak agar hitungan fisik tidak tercampur.</p>
+                    <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                        <EmptyState title="Belum ada sesi opname" description="Mulai dari satu rak agar hitungan fisik tidak tercampur." className="py-10" />
                     </div>
                 )}
                 <Pagination links={sessions.links} />

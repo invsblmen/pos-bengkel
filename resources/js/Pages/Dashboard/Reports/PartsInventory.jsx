@@ -6,6 +6,7 @@ import { formatCurrency } from "@/Utils/format";
 import PartSearchPicker from "@/Components/Dashboard/PartSearchPicker";
 import Pagination from "@/Components/Dashboard/Pagination";
 import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
+import EmptyState from "@/Components/Dashboard/EmptyState";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 const filterButton = (active, danger = false) =>
@@ -131,9 +132,7 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                                             </td>
                                         </tr>
                                     )) : (
-                                        <tr><td colSpan="8" className="px-4 py-6 text-center text-slate-500 dark:text-slate-400">
-                                            Tidak ada sparepart yang cocok dengan saringan ini.
-                                        </td></tr>
+                                        <tr><td colSpan="8"><EmptyState title="Tidak ada sparepart yang cocok" description="Coba ubah saringan untuk melihat sparepart lain." className="py-10" /></td></tr>
                                     )}
                                 </tbody>
                             </table>

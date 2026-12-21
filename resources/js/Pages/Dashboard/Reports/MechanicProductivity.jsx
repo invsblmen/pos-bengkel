@@ -7,6 +7,7 @@ import {
     MechanicOrderBreakdown,
 } from "@/Components/Dashboard/MechanicReportBreakdown";
 import { formatCurrency } from "@/Utils/format";
+import EmptyState from "@/Components/Dashboard/EmptyState";
 import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
@@ -52,7 +53,8 @@ export default function MechanicProductivityReport({
             <div className="space-y-4">
                 <PageHeader
                     title="Laporan Produktivitas Mekanik"
-                    description={`Diurutkan dari nilai jasa, bukan pendapatan termasuk part. ${summary.definisi || ""}`}
+                    description="Diurutkan dari nilai jasa, bukan pendapatan termasuk part, pada periode tanggal siap diambil."
+                    wrapDescription
                 >
                     <button
                         onClick={handleExport}
@@ -62,6 +64,15 @@ export default function MechanicProductivityReport({
                         Ekspor CSV
                     </button>
                 </PageHeader>
+
+                {summary.definisi && (
+                    <details className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 dark:border-slate-800 dark:bg-slate-950">
+                        <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-100">
+                            Definisi perhitungan produktivitas mekanik
+                        </summary>
+                        <p className="pb-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{summary.definisi}</p>
+                    </details>
+                )}
 
                 <Card className="velora-layered">
                     <CardBody>
@@ -176,7 +187,7 @@ export default function MechanicProductivityReport({
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan="9" className="py-6 text-center text-slate-500 dark:text-slate-400">Tidak ada data pada rentang {filters.start_date} sampai {filters.end_date}. Coba ubah filter tanggal.</td>
+                                            <td colSpan="9"><EmptyState title="Tidak ada data pada rentang ini" description={`Rentang ${filters.start_date} sampai ${filters.end_date}. Coba ubah filter tanggal.`} className="py-10" /></td>
                                         </tr>
                                     )}
                                 </tbody>

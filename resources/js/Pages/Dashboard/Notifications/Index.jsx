@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, Link, router } from '@inertiajs/react';
 import { IconBell, IconCheck, IconTrash, IconInbox } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
@@ -216,13 +217,7 @@ export default function NotificationsIndex({ notificationList, summary, filters 
 
                 <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     {list.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-                            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
-                                <IconInbox size={24} />
-                            </div>
-                            <h3 className="mb-1 text-lg font-semibold text-slate-900 dark:text-slate-50">Tidak ada notifikasi</h3>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">Tidak ada notifikasi untuk kategori dan status yang dipilih. Coba filter lain.</p>
-                        </div>
+                        <EmptyState icon={IconInbox} title="Tidak ada notifikasi" description="Tidak ada notifikasi untuk kategori dan status yang dipilih. Coba filter lain." className="py-10" />
                     ) : (
                         <div className="divide-y divide-slate-200 dark:divide-slate-800">
                             {list.map((item) => (

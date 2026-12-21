@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import { IconChevronLeft, IconSearch } from '@tabler/icons-react';
+import { formatCurrency } from '@/Utils/format';
 
 export default function Usages() {
     const { props } = usePage();
@@ -92,7 +94,7 @@ export default function Usages() {
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                 {usages.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="px-4 py-6 text-center text-slate-500 dark:text-slate-400">Belum ada pemakaian untuk voucher ini pada filter yang dipilih.</td>
+                                        <td colSpan={6}><EmptyState title="Belum ada pemakaian voucher" description="Belum ada pemakaian untuk voucher ini pada filter yang dipilih." className="py-10" /></td>
                                     </tr>
                                 ) : (
                                     usages.data.map((u) => (
@@ -101,7 +103,7 @@ export default function Usages() {
                                             <td className="px-4 py-3">{u.customer ? u.customer.name : '-'}</td>
                                             <td className="px-4 py-3">{u.source_type}</td>
                                             <td className="px-4 py-3">{u.source_id}</td>
-                                            <td className="px-4 py-3 text-right font-semibold tabular-nums">Rp {Number(u.discount_amount || 0).toLocaleString('id-ID')}</td>
+                                            <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatCurrency(u.discount_amount)}</td>
                                             <td className="px-4 py-3"><pre className="text-xs whitespace-pre-wrap">{JSON.stringify(u.metadata || {}, null, 2)}</pre></td>
                                         </tr>
                                     ))

@@ -49,7 +49,7 @@ Versi berikut diambil dari `composer.json` dan `package.json` saat ini:
 | Laravel | `^13` |
 | Inertia.js | `inertiajs/inertia-laravel ^3` + `@inertiajs/react ^3` |
 | React | `^19` |
-| Tailwind CSS | `^3` |
+| Tailwind CSS | `^4` |
 | Vite | `^6` |
 | Spatie Laravel Permission | `^8` |
 | Laravel Sanctum | `^4` |

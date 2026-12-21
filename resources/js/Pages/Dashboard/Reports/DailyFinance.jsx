@@ -14,6 +14,7 @@ import {
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateTime } from '@/Utils/datetime';
 import { PageHeader, StatStrip, SummaryGroup } from "@/Components/Dashboard/PageHeader";
+import EmptyState from "@/Components/Dashboard/EmptyState";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 
@@ -205,9 +206,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                     <CardBody>
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
                             {sourceSummary.length === 0 ? (
-                                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-sm text-slate-500 dark:text-slate-400 lg:col-span-4">
-                                    Belum ada arus uang pada tanggal {filters.date}. Coba pilih tanggal lain.
-                                </div>
+                                <div className="rounded-xl border border-slate-200 dark:border-slate-800 lg:col-span-4"><EmptyState title="Belum ada arus uang" description={`Pada tanggal ${filters.date}. Coba pilih tanggal lain.`} className="py-10" /></div>
                             ) : (
                                 sourceSummary.map((item) => (
                                     <div key={item.source} className="velora-layered rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
@@ -261,9 +260,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                                 <tbody className={tableBodyClass}>
                                     {transactionData.length === 0 ? (
                                         <tr>
-                                            <td colSpan={9} className="py-8 text-center text-slate-500 dark:text-slate-400">
-                                                Tidak ada transaksi pada tanggal {filters.date}.
-                                            </td>
+                                            <td colSpan={9}><EmptyState title="Tidak ada transaksi" description={`Pada tanggal ${filters.date}.`} className="py-10" /></td>
                                         </tr>
                                     ) : (
                                         transactionData.map((item) => (

@@ -5,6 +5,7 @@ import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
 import EmptyState from '@/Components/Dashboard/EmptyState';
 import { toDisplayDate } from '@/Utils/datetime';
 import { formatPlate } from '@/Utils/plate';
+import { formatCylinderVolume } from '@/Utils/format';
 import { RowActions, useStoredView } from '@/Components/Dashboard/PartTransactionList';
 import { PerPageSelect, SearchInput, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
 import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableSortButtonClass } from '@/Components/Dashboard/Table';
@@ -25,7 +26,7 @@ function VehiclesEmptyState({ hasFilters, onReset, canCreate }) {
             description={hasFilters
                 ? 'Tidak ada kendaraan yang sesuai dengan filter yang diterapkan.'
                 : 'Daftarkan kendaraan pertama untuk mencatat riwayat servisnya.'}
-            className="py-16"
+            className="py-10"
             action={hasFilters ? (
                 <button
                     type="button"
@@ -172,7 +173,7 @@ export default function Index({ vehicles, filters, stats }) {
                         <span className="text-slate-500 dark:text-slate-400">Mesin</span>
                         <div className="flex items-center gap-1">
                             {vehicle.engine_type && <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">{vehicle.engine_type}</span>}
-                            {vehicle.cylinder_volume && <span className="font-medium text-slate-900 dark:text-slate-50">{vehicle.cylinder_volume} cc</span>}
+                            {vehicle.cylinder_volume && <span className="font-medium text-slate-900 dark:text-slate-50">{formatCylinderVolume(vehicle.cylinder_volume)}</span>}
                         </div>
                     </div>
                     )}
@@ -353,7 +354,7 @@ export default function Index({ vehicles, filters, stats }) {
                                                     </td>
                                                     <td className="px-4 py-3 text-center text-xs text-slate-600 dark:text-slate-400">
                                                         {v.engine_type && <div>{v.engine_type}</div>}
-                                                        {v.cylinder_volume && <div>{v.cylinder_volume} cc</div>}
+                                                        {v.cylinder_volume && <div>{formatCylinderVolume(v.cylinder_volume)}</div>}
                                                         {v.transmission_type && <div className="capitalize">{v.transmission_type}</div>}
                                                         {v.km && <div className="font-medium mt-0.5">{v.km.toLocaleString('id-ID')} km</div>}
                                                     </td>

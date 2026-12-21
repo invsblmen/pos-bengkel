@@ -11,6 +11,7 @@ import {
 import { formatCurrency, formatNumber } from '@/Utils/format';
 import { toDisplayDateShort } from '@/Utils/datetime';
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
+import EmptyState from "@/Components/Dashboard/EmptyState";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
 
@@ -341,9 +342,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
-                                            Tidak ada transaksi part pada periode {period.label || 'Semua tanggal'}{filters.invoice ? ` dengan nomor ${filters.invoice}` : ''}.
-                                        </td>
+                                        <td colSpan="7"><EmptyState title="Tidak ada transaksi part" description={`Pada periode ${period.label || 'Semua tanggal'}${filters.invoice ? ` dengan nomor ${filters.invoice}` : ''}.`} className="py-10" /></td>
                                     </tr>
                                 )}
                             </tbody>
@@ -443,9 +442,7 @@ export default function PartSalesProfit({ transactions = { data: [] }, summary =
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
-                                            Tidak ada laba supplier pada periode {period.label || 'Semua tanggal'}.
-                                        </td>
+                                        <td colSpan="7"><EmptyState title="Tidak ada laba supplier" description={`Pada periode ${period.label || 'Semua tanggal'}.`} className="py-10" /></td>
                                     </tr>
                                 )}
                             </tbody>

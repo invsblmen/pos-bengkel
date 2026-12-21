@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, router, useHttp, usePage } from "@inertiajs/react";
 import {
     IconCash,
@@ -355,7 +356,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         if (pendingAction) return;
 
         if (transactionTotal <= 0) {
-            toast.error("Isi pecahan transaksi terlebih dahulu. Transaksi Rp0 tidak bisa disimpan.");
+            toast.error("Isi pecahan transaksi terlebih dahulu. Transaksi Rp 0 tidak bisa disimpan.");
             return;
         }
         if (Number(transactionAmount || 0) > 0 && Number(transactionAmount) !== transactionTotal) {
@@ -495,7 +496,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
     const settleSale = async () => {
         if (receivedTotal <= 0 || Number(dueAmount || 0) <= 0) {
-            setChangeMessage("Isi nominal tagihan dan pecahan diterima terlebih dahulu. Nilai Rp0 tidak bisa disimpan.");
+            setChangeMessage("Isi nominal tagihan dan pecahan diterima terlebih dahulu. Nilai Rp 0 tidak bisa disimpan.");
             return;
         }
         const ok = await confirmAction(
@@ -897,7 +898,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                         <div>
                                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Tukar Pecahan Kas</h2>
                                             <p className="text-sm text-slate-500 dark:text-slate-400">
-                                                Gunakan saat saldo total tetap sama, tetapi komposisi uang berubah. Contoh: keluar 1 x Rp2.000, masuk 2 x Rp1.000.
+                                                Gunakan saat saldo total tetap sama, tetapi komposisi uang berubah. Contoh: keluar 1 x Rp 2.000, masuk 2 x Rp 1.000.
                                             </p>
                                         </div>
                                         <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-950 dark:text-slate-300">
@@ -914,7 +915,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             type="text"
                                             value={exchangeDescription}
                                             onChange={(event) => setExchangeDescription(event.target.value)}
-                                            placeholder="Catatan opsional, misal: Tukar Rp2.000 menjadi 2 x Rp1.000 untuk kembalian"
+                                            placeholder="Catatan opsional, misal: Tukar Rp 2.000 menjadi 2 x Rp 1.000 untuk kembalian"
                                             className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs outline-hidden transition placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                                         />
 
@@ -1105,9 +1106,13 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
                             <div className="mt-4 max-h-[760px] space-y-3 overflow-y-auto pr-1">
                                 {recentTransactions.length === 0 ? (
-                                    <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
-                                        {historyFilterActive ? "Tidak ada transaksi kas untuk filter ini. Ubah tanggal/tipe atau reset filter." : "Belum ada transaksi kas. Transaksi yang disimpan akan muncul di sini."}
-                                    </p>
+                                    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-950">
+                                        <EmptyState
+                                            title={historyFilterActive ? "Tidak ada transaksi kas untuk filter ini" : "Belum ada transaksi kas"}
+                                            description={historyFilterActive ? "Ubah tanggal/tipe atau reset filter." : "Transaksi yang disimpan akan muncul di sini."}
+                                            className="py-6"
+                                        />
+                                    </div>
                                 ) : (
                                     recentTransactions.map((transaction) => (
                                         <div key={transaction.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">

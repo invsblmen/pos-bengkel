@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, Link, router } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import {
-    IconAlertCircle, IconDatabaseOff, IconPackage, IconMapPin, IconPencilCog,
+    IconAlertCircle, IconPackage, IconMapPin, IconPencilCog,
     IconArrowUpRight, IconBox, IconTrendingDown, IconArrowUp, IconArrowDown, IconArrowsSort
 } from '@tabler/icons-react';
 
@@ -220,12 +221,8 @@ export default function LowStock({ alerts, filters }) {
                     )}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-xl bg-white py-16 shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-                    <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
-                        <IconDatabaseOff size={28} className="text-slate-500" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Tidak ada stok minim</h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Semua stok sparepart aman.</p>
+                <div className="rounded-xl bg-white shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                    <EmptyState title="Tidak ada stok minim" description="Semua stok sparepart aman." className="py-10" />
                 </div>
             )}
         </>
