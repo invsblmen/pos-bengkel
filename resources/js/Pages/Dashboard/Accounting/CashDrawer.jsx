@@ -7,8 +7,9 @@ import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import CashDenominationEditor, { denominationTotal, splitAmount } from "./CashDenominationEditor";
 import CashHistory from "./CashHistory";
+import CashDrawerPanel from "./CashDrawerPanel";
 import {
-    CashActionCards,
+    CashWorkTabs,
     CashMobileActionBar,
     CashSummary,
     FieldError,
@@ -43,7 +44,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const zeroMap = () => Object.fromEntries(denominations.map((denomination) => [denomination.id, 0]));
     const stockMap = () => Object.fromEntries(denominations.map((denomination) => [denomination.id, denomination.quantity]));
     const [amount, setAmount] = useState(0);
-    const [category, setCategory] = useState("operational");
+    const [ownerDirection, setOwnerDirection] = useState("deposit");
     const [description, setDescription] = useState("");
     const [transactionDenoms, setTransactionDenoms] = useState(zeroMap);
     const [exchangeDescription, setExchangeDescription] = useState("");
@@ -68,8 +69,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const reconcileDifference = countedTotal - Number(summary.total_cash || 0);
     const splitRemaining = useMemo(() => {
         if (amount <= 0) return 0;
-        return splitAmount(denominations, amount, activeMode === "out").remaining;
-    }, [denominations, amount, activeMode]);
+        return splitAmount(denominations, amount, activeMode === "out" || (activeMode === "owner" && ownerDirection === "withdrawal")).remaining;
+    }, [denominations, amount, activeMode, ownerDirection]);
 
     const payload = (values) => denominations.map((denomination) => ({
         denomination_id: denomination.id,
@@ -116,11 +117,10 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     };
 
     const chooseMode = (mode) => {
-        if (mode === "reconcile" && !canManagerial) return;
+        if ((mode === "reconcile" || mode === "owner") && !canManagerial) return;
         setActiveMode(mode);
         setErrors({});
-        if (mode === "in" || mode === "out") {
-            setCategory("operational");
+        if (mode === "in" || mode === "out" || mode === "owner") {
             setAmount(0);
             setDescription("");
             setTransactionDenoms(zeroMap());
@@ -131,7 +131,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const applyAmount = (nextAmount) => {
         const value = Math.max(0, Number(nextAmount || 0));
         setAmount(value);
-        setTransactionDenoms(splitAmount(denominations, value, activeMode === "out").breakdown);
+        setTransactionDenoms(splitAmount(denominations, value, activeMode === "out" || (activeMode === "owner" && ownerDirection === "withdrawal")).breakdown);
         setErrors((current) => ({ ...current, amount: undefined, denominations: undefined }));
     };
 
@@ -140,14 +140,20 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         setAmount(denominationTotal(denominations, values));
     };
 
+    const isCashOut = activeMode === "out" || (activeMode === "owner" && ownerDirection === "withdrawal");
+    const transactionCategory = activeMode === "owner"
+        ? (ownerDirection === "deposit" ? "owner_deposit" : "owner_withdrawal")
+        : "operational";
     const transactionReason = () => {
         if (amount <= 0 || transactionTotal <= 0) return "Isi nominal lebih dari Rp 0.";
         // Sisa susunan greedy hanya peringatan. Bila kasir menyusun
         // pecahan manual sampai totalnya sama dengan nominal, simpan
         // tidak boleh terhalang susunan otomatis yang gagal.
         if (transactionTotal !== amount) return "Total pecahan harus sama dengan nominal.";
-        if ((activeMode === "out" || category !== "operational") && !description.trim()) {
-            return category === "owner_deposit" ? "Keterangan setoran pemilik wajib diisi." : "Keterangan wajib diisi.";
+        if ((isCashOut || activeMode === "owner") && !description.trim()) {
+            return activeMode === "owner"
+                ? "Keterangan aliran pemilik wajib diisi."
+                : "Keterangan uang keluar wajib diisi.";
         }
         return "";
     };
@@ -165,15 +171,16 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             return;
         }
         post(route("cash-management.transactions.store"), {
-            transaction_type: activeMode === "in" ? "income" : "expense",
-            category,
+            transaction_type: isCashOut ? "expense" : "income",
+            category: transactionCategory,
             description: description.trim() || null,
             target_amount: amount,
             denominations: payload(transactionDenoms),
-        }, activeMode === "in" ? "Uang masuk tercatat." : "Uang keluar tercatat.", () => {
+        }, activeMode === "owner"
+            ? (ownerDirection === "deposit" ? "Setoran pemilik tercatat." : "Pengambilan pemilik tercatat.")
+            : activeMode === "in" ? "Uang masuk tercatat." : "Uang keluar tercatat.", () => {
             setAmount(0);
             setDescription("");
-            setCategory("operational");
             setTransactionDenoms(zeroMap());
         });
     };
@@ -269,6 +276,16 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         });
     };
 
+    const previewChanges = Object.fromEntries(denominations.map((denomination) => {
+        let change = 0;
+        if (activeMode === "in" || activeMode === "out" || activeMode === "owner") {
+            change = Number(transactionDenoms[denomination.id] || 0) * (isCashOut ? -1 : 1);
+        } else if (activeMode === "exchange") {
+            change = Number(exchangeIn[denomination.id] || 0) - Number(exchangeOut[denomination.id] || 0);
+        }
+        return [denomination.id, change];
+    }));
+
     const history = (
         <div className="min-w-0">
             {filterError && <p role="alert" className="mb-3 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300">{filterError}</p>}
@@ -315,52 +332,61 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     </>
                 ) : (
                     <>
-                        <CashActionCards activeMode={activeMode} onChoose={chooseMode} canManagerial={canManagerial} />
+                        <CashWorkTabs activeMode={activeMode} onChoose={chooseMode} canManagerial={canManagerial} />
                         {!canManagerial && (
                             <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-                                Kas operasional dan tukar pecahan bisa dicatat di sini. Aliran pemilik, koreksi kas, dan Cocokkan Laci hanya untuk manajerial.
+                                Kas operasional dan tukar pecahan bisa dicatat di sini. Setoran dan pengambilan pemilik, koreksi kas, dan Cocokkan Laci hanya untuk manajerial.
                             </p>
                         )}
 
-                        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
-                            <section id="cash-work-panel" className="min-w-0 scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                                {(activeMode === "in" || activeMode === "out") && (
+                        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,420px)]">
+                            <section id="cash-work-panel" className={`${activeMode === "reconcile" ? "order-2 xl:order-none" : ""} min-w-0 scroll-mt-24 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900`}>
+                                {(activeMode === "in" || activeMode === "out" || activeMode === "owner") && (
                                     <form onSubmit={(event) => { event.preventDefault(); submitTransaction(); }} noValidate>
                                         <div className="space-y-5 p-4 sm:p-5">
                                             <div>
                                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
-                                                    {activeMode === "in" ? "Uang Masuk" : "Uang Keluar"}
+                                                    {activeMode === "owner" ? "Setoran & Pengambilan Pemilik" : activeMode === "in" ? "Uang Masuk" : "Uang Keluar"}
                                                 </h2>
-                                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                                                    {activeMode === "in" ? "Tunai yang benar-benar masuk ke laci." : "Tunai yang benar-benar keluar dari laci."}
+                                                <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                                                    {activeMode === "owner"
+                                                        ? "Uang pemilik dicatat terpisah, tidak dicampur kas operasional."
+                                                        : activeMode === "in"
+                                                          ? "Tunai operasional yang benar-benar masuk ke laci."
+                                                          : "Tunai operasional yang benar-benar keluar dari laci."}
                                                 </p>
                                             </div>
 
-                                            <fieldset>
-                                                <legend className={labelClass}>Jenis</legend>
-                                                <div className={`grid gap-2 ${canManagerial ? "grid-cols-2" : "grid-cols-1"}`}>
-                                                    {[
-                                                        ["operational", "Operasional"],
-                                                        ...(canManagerial
-                                                            ? [[activeMode === "in" ? "owner_deposit" : "owner_withdrawal", activeMode === "in" ? "Setoran pemilik" : "Pengambilan pemilik"]]
-                                                            : []),
-                                                    ].map(([value, label]) => (
-                                                        <button
-                                                            key={value}
-                                                            type="button"
-                                                            aria-pressed={category === value}
-                                                            onClick={() => setCategory(value)}
-                                                            className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-semibold transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
-                                                                category === value
-                                                                    ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
-                                                                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                                                            }`}
-                                                        >
-                                                            {label}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </fieldset>
+                                            {activeMode === "owner" && (
+                                                <fieldset>
+                                                    <legend className={labelClass}>Arah uang pemilik</legend>
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        {[
+                                                            ["deposit", "Setoran pemilik", "Pemilik menambah uang laci"],
+                                                            ["withdrawal", "Pengambilan pemilik", "Pemilik mengambil uang laci"],
+                                                        ].map(([value, label, hint]) => (
+                                                            <button
+                                                                key={value}
+                                                                type="button"
+                                                                aria-pressed={ownerDirection === value}
+                                                                onClick={() => {
+                                                                    setOwnerDirection(value);
+                                                                    setAmount(0);
+                                                                    setTransactionDenoms(zeroMap());
+                                                                }}
+                                                                className={`min-h-14 rounded-lg border px-3 py-2 text-left transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
+                                                                    ownerDirection === value
+                                                                        ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+                                                                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                                }`}
+                                                            >
+                                                                <span className="block text-sm font-semibold">{label}</span>
+                                                                <span className={`mt-0.5 block text-xs ${ownerDirection === value ? "text-slate-300 dark:text-slate-600" : "text-slate-500 dark:text-slate-400"}`}>{hint}</span>
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </fieldset>
+                                            )}
 
                                             <div>
                                                 <label htmlFor="cash-amount" className={labelClass}>Nominal</label>
@@ -396,14 +422,14 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
                                             <div>
                                                 <label htmlFor="cash-description" className={labelClass}>
-                                                    Keterangan {(activeMode === "out" || category !== "operational") && <span className="text-danger-600">*</span>}
+                                                    Keterangan {(isCashOut || activeMode === "owner") && <span className="text-danger-600">*</span>}
                                                 </label>
                                                 <input
                                                     id="cash-description"
                                                     type="text"
                                                     value={description}
                                                     maxLength={500}
-                                                    placeholder={activeMode === "out" ? "Contoh: beli bensin" : "Contoh: uang masuk lain"}
+                                                    placeholder={activeMode === "owner" ? "Contoh: setoran modal pemilik" : activeMode === "out" ? "Contoh: beli bensin" : "Contoh: uang masuk lain"}
                                                     aria-invalid={Boolean(errors.description)}
                                                     aria-describedby={errors.description ? "cash-description-error" : undefined}
                                                     onChange={(event) => setDescription(event.target.value)}
@@ -420,7 +446,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 onChange={changeTransactionDenoms}
                                                 title="Pecahan otomatis"
                                                 helper="Isi nominal, pecahan tersusun sendiri. Buka untuk mengubah manual."
-                                                limitToStock={activeMode === "out"}
+                                                limitToStock={isCashOut}
                                             />
                                             {splitWarning && (
                                                 <p role="status" className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
@@ -429,11 +455,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             )}
                                         </div>
                                         <SaveBar
-                                            summary={`Saldo laci ${formatCurrency(summary.total_cash || 0)} → ${formatCurrency(Number(summary.total_cash || 0) + (activeMode === "in" ? transactionTotal : -transactionTotal))}`}
+                                            summary={`Saldo laci ${formatCurrency(summary.total_cash || 0)} → ${formatCurrency(Number(summary.total_cash || 0) + (isCashOut ? -transactionTotal : transactionTotal))}`}
                                             reason={transactionReason()}
                                             disabled={Boolean(transactionReason())}
                                             pending={pending}
-                                            label={activeMode === "in" ? "Simpan Uang Masuk" : "Simpan Uang Keluar"}
+                                            label={activeMode === "owner" ? (ownerDirection === "deposit" ? "Simpan Setoran Pemilik" : "Simpan Pengambilan Pemilik") : activeMode === "in" ? "Simpan Uang Masuk" : "Simpan Uang Keluar"}
                                             onSubmit={submitTransaction}
                                         />
                                     </form>
@@ -512,7 +538,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             <div>
                                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Cocokkan Laci</h2>
                                                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                                                    Hitung uang fisik, lalu samakan jumlah tiap pecahan dengan isi laci.
+                                                    Samakan catatan dengan uang fisik. Selisih wajib diberi alasan.
                                                 </p>
                                             </div>
                                             <div className="grid grid-cols-3 gap-2 text-center">
@@ -529,17 +555,9 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     </div>
                                                 ))}
                                             </div>
-                                            <CashDenominationEditor
-                                                key="reconcile"
-                                                idPrefix="reconcile-denomination"
-                                                denominations={denominations}
-                                                values={stockInputs}
-                                                onChange={setStockInputs}
-                                                title="Hasil hitung fisik"
-                                                helper="Jumlah sebenarnya di laci"
-                                                defaultOpen
-                                                markChanged
-                                            />
+                                            <p className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm leading-6 text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                                                Hitung uang fisik, lalu isi jumlah tiap pecahan pada panel <strong>Isi Laci</strong>. Baris kuning berarti hasil hitung berbeda dari catatan.
+                                            </p>
                                             <div>
                                                 <label htmlFor="reconcile-reason" className={labelClass}>
                                                     Alasan selisih {reconcileDifference !== 0 && <span className="text-danger-600">*</span>}
@@ -573,8 +591,18 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 )}
                             </section>
 
-                            {history}
+                            <div className={activeMode === "reconcile" ? "order-1 xl:order-none" : ""}>
+                                <CashDrawerPanel
+                                    denominations={denominations}
+                                    changes={previewChanges}
+                                    countedValues={stockInputs}
+                                    onCountedChange={setStockInputs}
+                                    reconcile={activeMode === "reconcile"}
+                                />
+                            </div>
                         </div>
+
+                        {history}
 
                         <CashMobileActionBar activeMode={activeMode} onChoose={chooseMode} canManagerial={canManagerial} />
                     </>

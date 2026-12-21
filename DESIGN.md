@@ -813,14 +813,16 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   `SDMS/PkbCreate/` bersama `shared.jsx`, `parsers.js`, dan `hooks.js`),
   `SDMSAuthModal`, `SDMSSessionStatus`.
 - Booking: pola daftar/kalender/form satu bahasa Booking (bukan Appointment). Kalender klik tanggal memilih agenda beraksi, Buat Booking tombol dominan menuju formulir `?date=`; daftar saringan server status/tanggal/cari dengan tabel padat bawaan dan kartu pilihan tersimpan; pengaturan jam/kapasitas/hari tutup/libur di Profil Bisnis seksi Booking; check-in lewat Terima ke Penerimaan Cepat ter-prefill tanpa tombol Simpan & Buat Lagi.
-- Akuntansi Kas: `Accounting/CashDrawer` memakai saldo laci tunai
-  sebagai angka jangkar, empat kartu aksi berlabel penuh (Uang Masuk,
-  Uang Keluar, Tukar Pecahan, Cocokkan Laci), satu panel kerja, pecahan
-  ringkas yang bisa dibuka dan langsung terbuka saat Cocokkan Laci,
-  bar simpan lengket beralasan nonaktif, bar aksi bawah mobile, serta
-  riwayat berkelompok per hari dengan saldo sesudah transaksi.
-  Setoran/pengambilan pemilik dipilih di dalam Uang Masuk/Keluar,
-  bukan kartu kelima; non-tunai selalu terpisah dari saldo laci.
+- Akuntansi Kas: `Accounting/CashDrawer` memakai meja kerja dua kolom
+  alternatif pilihan Dany/Mek: strip ringkasan satu baris, lima tab
+  ringkas berlabel penuh (Uang Masuk, Uang Keluar, Setoran &
+  Pengambilan Pemilik, Tukar Pecahan, Cocokkan Laci), formulir di kiri,
+  panel Isi Laci dan pecahan selalu terlihat di kanan dengan pratinjau
+  Sesudah simpan, serta riwayat tabel penuh di bawah dengan saldo
+  sesudah transaksi. Pecahan formulir ringkas bisa dibuka; saat
+  Cocokkan Laci hasil hitung fisik diisi langsung pada panel laci.
+  Bar simpan lengket beralasan nonaktif dan bar aksi bawah mobile
+  dipertahankan; non-tunai selalu terpisah dari saldo laci.
   Ringkasan periode satu bahasa rekonsiliasi: saldo awal, operasional
   tunai neto di luar pemilik, aliran pemilik neto koreksi, neto
   periode, selisih Cocokkan Laci, lalu saldo akhir. Aliran pemilik,
@@ -828,8 +830,8 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   super-admin); kasir dengan cash-management-manage tetap mencatat
   kas operasional dan tukar pecahan. Cocokkan tanpa selisih tetap bisa
   disimpan sebagai bukti audit.
-  Komponen domainnya `CashSummary`, `CashDenominationEditor`, dan
-  `CashHistory` tinggal di folder Accounting.
+  Komponen domainnya `CashSummary`, `CashDrawerPanel`,
+  `CashDenominationEditor`, dan `CashHistory` tinggal di folder Accounting.
 - WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard` (tile KPI chip
   titik status gradien `StatTileChip` yang sama dengan modul lain,
   meredup hanya saat nol, tanpa glyph ikon dan tanpa kotak netral khusus),
