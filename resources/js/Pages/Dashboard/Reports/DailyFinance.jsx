@@ -2,14 +2,9 @@ import React, { useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
 import {
-    IconArrowDownRight,
-    IconArrowUpRight,
-    IconCalendar,
     IconDownload,
     IconExternalLink,
     IconFilter,
-    IconReportMoney,
-    IconWallet,
 } from "@tabler/icons-react";
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateShort, toDisplayDateTime } from '@/Utils/datetime';
@@ -174,11 +169,11 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
 
                 <StatStrip
                     items={[
-                        { title: "Saldo Awal Buku", value: summary.opening_balance, tone: "slate", format: "currency", icon: IconWallet },
-                        { title: "Uang Masuk (Buku)", value: summary.money_in, tone: "success", format: "currency", icon: IconArrowUpRight },
-                        { title: "Uang Keluar (Buku)", value: summary.money_out, tone: "danger", format: "currency", icon: IconArrowDownRight },
-                        { title: "Neto Buku Hari Ini", value: summary.net_movement, tone: "primary", format: "currency", icon: IconReportMoney },
-                        { title: "Saldo Akhir Buku", value: summary.closing_balance, tone: "accent", format: "currency", icon: IconCalendar },
+                        { title: "Saldo Awal Buku", value: summary.opening_balance, tone: "slate", format: "currency" },
+                        { title: "Uang Masuk (Buku)", value: summary.money_in, tone: "success", format: "currency" },
+                        { title: "Uang Keluar (Buku)", value: summary.money_out, tone: "danger", format: "currency" },
+                        { title: "Neto Buku Hari Ini", value: summary.net_movement, tone: "primary", format: "currency" },
+                        { title: "Saldo Akhir Buku", value: summary.closing_balance, tone: "accent", format: "currency" },
                     ]}
                 />
 

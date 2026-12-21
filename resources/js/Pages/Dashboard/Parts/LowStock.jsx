@@ -4,17 +4,16 @@ import { Head, Link, router } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import {
     IconAlertCircle, IconPackage, IconMapPin, IconPencilCog,
-    IconArrowUpRight, IconBox, IconTrendingDown, IconArrowUp, IconArrowDown, IconArrowsSort
+    IconArrowUpRight, IconArrowUp, IconArrowDown, IconArrowsSort
 } from '@tabler/icons-react';
+import { StatTileChip } from '@/Components/Dashboard/PageHeader';
 
-function StatCard({ title, value, subtitle, icon: Icon }) {
+function StatCard({ title, value, subtitle, tone = 'slate' }) {
     return (
         <div className="rounded-xl border border-slate-200 bg-white p-5 text-slate-900 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-50">
             <div>
                 <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-                        <Icon size={20} strokeWidth={1.5} />
-                    </div>
+                    <span className="flex h-10 items-center"><StatTileChip tone={tone} count={Number(value) || 0} /></span>
                     <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{title}</span>
                 </div>
                 <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
@@ -93,25 +92,25 @@ export default function LowStock({ alerts, filters }) {
                         title="Total Peringatan"
                         value={stats.total}
                         subtitle="Perlu perhatian"
-                        icon={IconAlertCircle}
+                        tone="warning"
                     />
                     <StatCard
                         title="Di Halaman Ini"
                         value={stats.pageCount}
                         subtitle="Item saat ini"
-                        icon={IconBox}
+                        tone="slate"
                     />
                     <StatCard
                         title="Stok Habis"
                         value={stats.outOfStock}
                         subtitle="Perlu stok ulang segera"
-                        icon={IconTrendingDown}
+                        tone="danger"
                     />
                     <StatCard
                         title="Stok Rendah"
                         value={stats.lowStock}
                         subtitle="Hampir habis"
-                        icon={IconPackage}
+                        tone="warning"
                     />
                 </div>
             </div>

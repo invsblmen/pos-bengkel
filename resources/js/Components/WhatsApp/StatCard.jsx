@@ -2,20 +2,21 @@ import React from "react";
 
 /**
  * Kartu statistik bersama area WhatsApp.
- * Permukaan selalu netral; warna tone hanya aksen kecil pada kotak ikon.
- * Nama tone lama (amber/emerald/red/blue) tetap diterima sebagai alias.
+ * Permukaan selalu netral; warna tone hanya titik status kecil
+ * (pola resmi tile KPI, tanpa glyph ikon). Nama tone lama
+ * (amber/emerald/red/blue) tetap diterima sebagai alias.
  */
-export default function StatCard({ title, value, icon, tone = "slate", helper }) {
-    const toneClass = {
-        slate: "text-slate-600 dark:text-slate-300",
-        primary: "text-primary-600 dark:text-primary-400",
-        success: "text-success-600 dark:text-success-400",
-        warning: "text-warning-600 dark:text-warning-400",
-        danger: "text-danger-600 dark:text-danger-400",
-        amber: "text-warning-600 dark:text-warning-400",
-        emerald: "text-success-600 dark:text-success-400",
-        red: "text-danger-600 dark:text-danger-400",
-        blue: "text-primary-600 dark:text-primary-400",
+export default function StatCard({ title, value, tone = "slate", helper }) {
+    const dotClass = {
+        slate: "bg-slate-400 dark:bg-slate-500",
+        primary: "bg-primary-500",
+        success: "bg-success-500",
+        warning: "bg-warning-500",
+        danger: "bg-danger-500",
+        amber: "bg-warning-500",
+        emerald: "bg-success-500",
+        red: "bg-danger-500",
+        blue: "bg-primary-500",
     };
 
     return (
@@ -26,14 +27,12 @@ export default function StatCard({ title, value, icon, tone = "slate", helper })
                     <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{value ?? 0}</p>
                     {helper ? <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{helper}</p> : null}
                 </div>
-                {icon ? (
-                    <span
-                        aria-hidden="true"
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 ${toneClass[tone] ?? toneClass.slate}`}
-                    >
-                        {icon}
-                    </span>
-                ) : null}
+                <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
+                >
+                    <span className={`h-2.5 w-2.5 rounded-full ${dotClass[tone] ?? dotClass.slate}`} />
+                </span>
             </div>
         </div>
     );
