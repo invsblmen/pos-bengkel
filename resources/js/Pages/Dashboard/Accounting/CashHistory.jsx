@@ -175,78 +175,94 @@ export default function CashHistory({
                     ) : null}
                 />
             ) : (
-                <div>
-                    {groups.map(([day, rows]) => (
-                        <div key={day}>
-                            <h3 className="bg-slate-50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 sm:px-5 dark:bg-slate-950 dark:text-slate-300">
-                                {day === "tanpa-tanggal" ? "Tanpa tanggal" : toDisplayDateLong(day)}
-                            </h3>
-                            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {rows.map((transaction) => {
-                                    const meta = transactionMeta(transaction);
-                                    const Icon = meta.icon;
-                                    const signed = Number(transaction.amount_signed ?? transaction.amount ?? 0);
-                                    const reversed = transaction.meta?.reversed_by_transaction_id;
-                                    return (
-                                        <li key={transaction.id} className="px-4 py-3 sm:px-5">
-                                            <div className="flex items-start gap-3">
-                                                <span className={`mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-full ring-1 ${toneClasses[meta.tone]}`}>
-                                                    <Icon size={17} aria-hidden="true" />
-                                                </span>
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                                        <p className="font-semibold text-slate-900 dark:text-slate-50">{meta.label}</p>
-                                                        <p className={`text-right font-semibold tabular-nums ${
-                                                            signed > 0
-                                                                ? "text-success-700 dark:text-success-300"
-                                                                : signed < 0
-                                                                  ? "text-danger-700 dark:text-danger-300"
-                                                                  : "text-slate-600 dark:text-slate-300"
-                                                        }`}>
-                                                            {signedLabel(signed)}
-                                                        </p>
-                                                    </div>
-                                                    {transaction.description && (
-                                                        <p className="mt-0.5 wrap-break-word text-sm text-slate-600 dark:text-slate-300">
-                                                            {transaction.description}
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                        <thead>
+                            <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                                <th scope="col" className="px-4 py-2.5 text-left font-semibold sm:px-5">Waktu</th>
+                                <th scope="col" className="px-3 py-2.5 text-left font-semibold">Keterangan</th>
+                                <th scope="col" className="hidden px-3 py-2.5 text-left font-semibold lg:table-cell">Jenis</th>
+                                <th scope="col" className="px-3 py-2.5 text-right font-semibold">Nominal</th>
+                                <th scope="col" className="hidden px-3 py-2.5 text-right font-semibold sm:table-cell">Saldo sesudahnya</th>
+                                <th scope="col" className="px-4 py-2.5 text-right font-semibold sm:px-5"><span className="sr-only">Aksi</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {groups.map(([day, rows]) => (
+                                <React.Fragment key={day}>
+                                    <tr className="bg-slate-50 dark:bg-slate-950">
+                                        <th scope="colgroup" colSpan={6} className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 sm:px-5 dark:text-slate-300">
+                                            {day === "tanpa-tanggal" ? "Tanpa tanggal" : toDisplayDateLong(day)}
+                                        </th>
+                                    </tr>
+                                    {rows.map((transaction) => {
+                                        const meta = transactionMeta(transaction);
+                                        const Icon = meta.icon;
+                                        const signed = Number(transaction.amount_signed ?? transaction.amount ?? 0);
+                                        const reversed = transaction.meta?.reversed_by_transaction_id;
+                                        return (
+                                            <tr key={transaction.id} className="border-t border-slate-100 align-top hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
+                                                <td className="whitespace-nowrap px-3 py-3 text-xs tabular-nums text-slate-600 sm:px-5 sm:text-sm dark:text-slate-300">
+                                                    {toDisplayTime(transaction.happened_at || "")} WIB
+                                                </td>
+                                                <td className="min-w-0 px-2 py-3 sm:px-3">
+                                                    <p className={`font-semibold text-slate-900 dark:text-slate-50 ${reversed ? "line-through decoration-warning-500" : ""}`}>
+                                                        {transaction.description || meta.label}
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                                                        <span className="lg:hidden">{meta.label} · </span>
+                                                        {transaction.created_by ? `oleh ${transaction.created_by}` : "tanpa nama pencatat"}
+                                                        <span className="sm:hidden"> · saldo {formatCurrency(transaction.balance_after || 0)}</span>
+                                                    </p>
+                                                    {reversed && (
+                                                        <p className="mt-0.5 text-xs font-medium text-warning-700 dark:text-warning-300">
+                                                            Sudah dikoreksi{transaction.meta?.reversed_by_name ? ` oleh ${transaction.meta.reversed_by_name}` : ""}
+                                                            {transaction.meta?.reversed_at ? ` · ${transaction.meta.reversed_at}` : ""}
                                                         </p>
                                                     )}
-                                                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                                                        <span>{toDisplayTime(transaction.happened_at || "")} WIB</span>
-                                                        {transaction.created_by && <span>oleh {transaction.created_by}</span>}
-                                                        <span className="tabular-nums">
-                                                            Saldo sesudahnya <strong className="font-semibold text-slate-700 dark:text-slate-200">{formatCurrency(transaction.balance_after || 0)}</strong>
-                                                        </span>
-                                                        {reversed && (
-                                                            <span className="font-medium text-warning-700 dark:text-warning-300">
-                                                                Sudah dikoreksi{transaction.meta?.reversed_by_name ? ` oleh ${transaction.meta.reversed_by_name}` : ""}
-                                                            </span>
-                                                        )}
-                                                    </div>
                                                     {(transaction.items || []).length > 0 && (
-                                                        <p className="mt-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                                                        <p className="mt-0.5 text-xs tabular-nums text-slate-500 dark:text-slate-400">
                                                             {transaction.items.map((item) =>
                                                                 `${item.direction === "in" ? "+" : "−"} ${formatCurrency(item.denomination_value)} × ${item.quantity}`,
                                                             ).join(" · ")}
                                                         </p>
                                                     )}
-                                                </div>
-                                                {canCorrect && transaction.can_reverse && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => onReverse(transaction)}
-                                                        className="min-h-10 flex-none rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                                                    >
-                                                        Koreksi
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </div>
-                    ))}
+                                                </td>
+                                                <td className="hidden px-3 py-3 lg:table-cell">
+                                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${toneClasses[meta.tone]}`}>
+                                                        <Icon size={14} aria-hidden="true" /> {meta.label}
+                                                    </span>
+                                                </td>
+                                                <td className={`whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums ${
+                                                    signed > 0
+                                                        ? "text-success-700 dark:text-success-300"
+                                                        : signed < 0
+                                                          ? "text-danger-700 dark:text-danger-300"
+                                                          : "text-slate-600 dark:text-slate-300"
+                                                }`}>
+                                                    {signedLabel(signed)}
+                                                </td>
+                                                <td className="hidden whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums text-slate-800 sm:table-cell dark:text-slate-100">
+                                                    {formatCurrency(transaction.balance_after || 0)}
+                                                </td>
+                                                <td className="px-4 py-3 text-right sm:px-5">
+                                                    {canCorrect && transaction.can_reverse && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => onReverse(transaction)}
+                                                            className="min-h-10 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                        >
+                                                            Koreksi
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </React.Fragment>
+                            ))}
+                        </tbody>
+                    </table>
                     {filtered.length > 12 && (
                         <div className="border-t border-slate-200 p-3 text-center dark:border-slate-800">
                             <button
