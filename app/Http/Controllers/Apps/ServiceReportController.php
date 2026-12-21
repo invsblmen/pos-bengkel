@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\JakartaTime;
 use App\Http\Controllers\Reports\FinancialReportDefinitions;
 use App\Models\CashTransaction;
 use App\Models\Mechanic;
@@ -313,9 +314,9 @@ class ServiceReportController extends Controller
     {
         $cashRows = DB::table('cash_transactions')
             ->whereNotIn('cash_transactions.source', self::PAYMENT_CASH_SOURCES)
-            ->whereRaw('COALESCE(cash_transactions.happened_at, cash_transactions.created_at) >= ?', [$startDate])
-            ->whereRaw('COALESCE(cash_transactions.happened_at, cash_transactions.created_at) < ?', [$endExclusive])
-            ->selectRaw("COALESCE(cash_transactions.happened_at, cash_transactions.created_at) as event_at, 'cash_transaction' as source, cash_transactions.id as source_id, {$this->cashReferenceExpression()} as reference, cash_transactions.description as description, CASE WHEN cash_transactions.transaction_type = 'income' THEN 'in' WHEN cash_transactions.transaction_type IN ('expense','change_given') THEN 'out' ELSE 'neutral' END as flow, cash_transactions.amount as amount, cash_transactions.transaction_type as status");
+            ->whereRaw(JakartaTime::cashEventAtExpression('cash_transactions.') . ' >= ?', [$startDate])
+            ->whereRaw(JakartaTime::cashEventAtExpression('cash_transactions.') . ' < ?', [$endExclusive])
+            ->selectRaw(JakartaTime::cashEventAtExpression('cash_transactions.') . " as event_at, 'cash_transaction' as source, cash_transactions.id as source_id, {$this->cashReferenceExpression()} as reference, cash_transactions.description as description, CASE WHEN cash_transactions.transaction_type = 'income' THEN 'in' WHEN cash_transactions.transaction_type IN ('expense','change_given') THEN 'out' ELSE 'neutral' END as flow, cash_transactions.amount as amount, cash_transactions.transaction_type as status");
 
         if (! $this->paymentRecordsAvailable()) {
             return $cashRows;
@@ -350,8 +351,8 @@ class ServiceReportController extends Controller
     {
         $base = CashTransaction::query()
             ->whereNotIn('source', self::PAYMENT_CASH_SOURCES)
-            ->whereRaw('COALESCE(happened_at, created_at) >= ?', [$startDate])
-            ->whereRaw('COALESCE(happened_at, created_at) < ?', [$endExclusive]);
+            ->whereRaw(JakartaTime::cashEventAtExpression() . ' >= ?', [$startDate])
+            ->whereRaw(JakartaTime::cashEventAtExpression() . ' < ?', [$endExclusive]);
 
         return [
             'masuk' => (int) (clone $base)->where('transaction_type', 'income')->sum('amount'),

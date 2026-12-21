@@ -110,8 +110,8 @@ class ServiceOrder extends Model
     ];
 
     protected $casts = [
-        'estimated_start_at' => 'datetime',
-        'estimated_finish_at' => 'datetime',
+        'estimated_start_at' => 'datetime:Y-m-d H:i:s',
+        'estimated_finish_at' => 'datetime:Y-m-d H:i:s',
         'actual_start_at' => 'datetime',
         'ready_to_pickup_at' => 'datetime',
         'actual_finish_at' => 'datetime',

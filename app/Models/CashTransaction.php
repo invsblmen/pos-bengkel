@@ -22,7 +22,7 @@ class CashTransaction extends Model
     protected $casts = [
         'amount' => 'integer',
         'meta' => 'array',
-        'happened_at' => 'datetime',
+        'happened_at' => 'datetime:Y-m-d H:i:s',
     ];
 
     public function items()

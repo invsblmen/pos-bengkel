@@ -98,29 +98,29 @@ class CashManagementController extends Controller
         $type = $request->query('transaction_type') ?: $request->query('type');
         $type = in_array($type, ['income', 'expense', 'change_given', 'adjustment'], true) ? $type : null;
 
-        $periodStart = now()->startOfMonth();
-        $periodEnd = now()->endOfMonth();
-        $periodLabel = now()->locale('id')->isoFormat('MMMM YYYY');
+        $periodStart = Carbon::now('Asia/Jakarta')->startOfMonth();
+        $periodEnd = Carbon::now('Asia/Jakarta')->endOfMonth();
+        $periodLabel = Carbon::now('Asia/Jakarta')->locale('id')->isoFormat('MMMM YYYY');
         try {
             if ($dateFrom && $dateTo) {
-                $periodStart = Carbon::parse($dateFrom)->startOfDay();
-                $periodEnd = Carbon::parse($dateTo)->endOfDay();
+                $periodStart = Carbon::parse($dateFrom, 'Asia/Jakarta')->startOfDay();
+                $periodEnd = Carbon::parse($dateTo, 'Asia/Jakarta')->endOfDay();
                 $periodLabel = $periodStart->locale('id')->isoFormat('D MMM YYYY')
                     . ' – ' . $periodEnd->locale('id')->isoFormat('D MMM YYYY');
             } elseif ($dateFrom) {
-                $periodStart = Carbon::parse($dateFrom)->startOfDay();
-                $periodEnd = Carbon::parse($dateFrom)->endOfDay();
+                $periodStart = Carbon::parse($dateFrom, 'Asia/Jakarta')->startOfDay();
+                $periodEnd = Carbon::parse($dateFrom, 'Asia/Jakarta')->endOfDay();
                 $periodLabel = $periodStart->locale('id')->isoFormat('D MMMM YYYY');
             } elseif ($dateTo) {
-                $periodStart = Carbon::parse($dateTo)->startOfDay();
-                $periodEnd = Carbon::parse($dateTo)->endOfDay();
+                $periodStart = Carbon::parse($dateTo, 'Asia/Jakarta')->startOfDay();
+                $periodEnd = Carbon::parse($dateTo, 'Asia/Jakarta')->endOfDay();
                 $periodLabel = $periodStart->locale('id')->isoFormat('D MMMM YYYY');
             }
         } catch (\Throwable $e) {
             $dateFrom = $dateTo = null;
-            $periodStart = now()->startOfMonth();
-            $periodEnd = now()->endOfMonth();
-            $periodLabel = now()->locale('id')->isoFormat('MMMM YYYY');
+            $periodStart = Carbon::now('Asia/Jakarta')->startOfMonth();
+            $periodEnd = Carbon::now('Asia/Jakarta')->endOfMonth();
+            $periodLabel = Carbon::now('Asia/Jakarta')->locale('id')->isoFormat('MMMM YYYY');
         }
         $filtered = $dateFrom || $dateTo || $type;
 
@@ -251,7 +251,7 @@ class CashManagementController extends Controller
                 'amount' => 0,
                 'source' => 'manual-stock-adjustment',
                 'description' => $validated['description'] ?? 'Penyesuaian stok pecahan kas',
-                'happened_at' => now(),
+                'happened_at' => Carbon::now('Asia/Jakarta'),
                 'created_by' => $request->user()->id,
             ]);
 
@@ -361,7 +361,7 @@ class CashManagementController extends Controller
                 'amount' => $total,
                 'source' => 'manual-entry',
                 'description' => $validated['description'] ?? null,
-                'happened_at' => isset($validated['happened_at']) ? Carbon::parse($validated['happened_at']) : now(),
+                'happened_at' => isset($validated['happened_at']) ? Carbon::parse($validated['happened_at'], 'Asia/Jakarta') : Carbon::now('Asia/Jakarta'),
                 'created_by' => $request->user()->id,
             ]);
 
@@ -441,7 +441,7 @@ class CashManagementController extends Controller
                     'direction' => 'none',
                     'exchange' => true,
                 ],
-                'happened_at' => now(),
+                'happened_at' => Carbon::now('Asia/Jakarta'),
                 'created_by' => $request->user()->id,
             ]);
 

@@ -576,7 +576,7 @@ class AppointmentPackagesTest extends TestCase
     #[Test]
     public function whatsapp_created_rescheduled_cancelled_manual_and_h_minus_one_dedupe(): void
     {
-        config(['whatsapp.enabled' => true]);
+        config(['whatsapp.enabled' => true, 'whatsapp.notifications.appointment' => true]);
         Queue::fake();
 
         $response = $this->storeGuest(['complaint' => 'Rem bunyi'])->assertOk();
@@ -649,6 +649,8 @@ class AppointmentPackagesTest extends TestCase
     #[Test]
     public function whatsapp_disabled_never_blocks_booking_and_records_failed(): void
     {
+        // Toggle kabar booking menyala, WhatsApp global mati.
+        config(['whatsapp.notifications.appointment' => true]);
         $this->storeGuest()->assertOk()
             ->assertJsonPath('data.whatsapp.status', 'failed');
         $outbound = WhatsAppOutboundMessage::firstOrFail();

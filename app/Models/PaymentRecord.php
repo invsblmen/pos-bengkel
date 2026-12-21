@@ -35,7 +35,7 @@ class PaymentRecord extends Model
         'change_amount' => 'integer',
         'non_cash_amount' => 'integer',
         'manual_rounding_amount' => 'integer',
-        'paid_at' => 'datetime',
+        'paid_at' => 'datetime:Y-m-d H:i:s',
         'meta' => 'array',
     ];
 

@@ -93,6 +93,7 @@ class AppServiceProvider extends ServiceProvider
                 'whatsapp.notifications.service_order_updated' => $setting->notify_service_order_updated,
                 'whatsapp.notifications.part_sale_order_ready' => $setting->notify_part_sale_order_ready,
                 'whatsapp.notifications.part_sale_auto_waiting_pickup' => $setting->part_sale_auto_waiting_pickup,
+                'whatsapp.notifications.appointment' => $setting->notify_appointment,
             ];
 
             foreach ($overrides as $key => $value) {

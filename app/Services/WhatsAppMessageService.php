@@ -107,6 +107,13 @@ class WhatsAppMessageService
      */
     public function queueAppointmentMessage(Appointment $appointment, string $kind): ?WhatsAppOutboundMessage
     {
+        // Kabar booking otomatis hanya bila toggle-nya dinyalakan
+        // (bawaan mati). Pengingat manual adalah aksi eksplisit kasir,
+        // jadi tetap jalan.
+        if ($kind !== 'manual' && ! config('whatsapp.notifications.appointment', false)) {
+            return null;
+        }
+
         $appointment->loadMissing(['customer', 'vehicle', 'service']);
         $phone = trim((string) $appointment->contactPhone());
         if ($phone === '') {

@@ -643,8 +643,8 @@ class ServiceOrderController extends Controller
             'mechanic_id' => $validated['mechanic_id'] ?? null,
             'status' => 'pending',
             'odometer_km' => $validated['odometer_km'],
-            'estimated_start_at' => now(),
-            'estimated_finish_at' => now(),
+            'estimated_start_at' => now('Asia/Jakarta'),
+            'estimated_finish_at' => now('Asia/Jakarta'),
             'notes' => $this->quickIntakeNotes(
                 $validated['complaint'] ?? null,
                 null,
@@ -748,8 +748,8 @@ class ServiceOrderController extends Controller
                 'mechanic_id' => $validated['mechanic_id'] ?? null,
                 'status' => 'pending',
                 'odometer_km' => $validated['odometer_km'],
-                'estimated_start_at' => now(),
-                'estimated_finish_at' => now(),
+                'estimated_start_at' => now('Asia/Jakarta'),
+                'estimated_finish_at' => now('Asia/Jakarta'),
                 'notes' => $this->quickIntakeNotes(
                     ($validated['complaint'] ?? null) ?: $appointment->complaint,
                     $service?->title,

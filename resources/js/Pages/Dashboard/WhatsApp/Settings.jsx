@@ -84,6 +84,7 @@ export default function Settings({ setting }) {
         notify_service_order_updated: setting?.notify_service_order_updated ?? false,
         notify_part_sale_order_ready: setting?.notify_part_sale_order_ready ?? true,
         part_sale_auto_waiting_pickup: setting?.part_sale_auto_waiting_pickup ?? true,
+        notify_appointment: setting?.notify_appointment ?? false,
         service_follow_up_1_enabled: setting?.service_follow_up_1_enabled ?? true,
         service_follow_up_1_days: setting?.service_follow_up_1_days ?? 5,
         service_follow_up_2_enabled: setting?.service_follow_up_2_enabled ?? true,
@@ -271,6 +272,12 @@ export default function Settings({ setting }) {
                         description="Beritahu konsumen lewat WhatsApp saat pesanan sparepart-nya sudah datang dan siap diambil."
                         checked={data.notify_part_sale_order_ready}
                         onChange={(value) => setData("notify_part_sale_order_ready", value)}
+                    />
+                    <ToggleRow
+                        title="Kabar booking"
+                        description="Kirim WhatsApp otomatis saat booking dibuat, jadwal berubah, dibatalkan, dan pengingat H-1. Mati berarti tidak ada kabar booking otomatis; pengingat manual tetap bisa dikirim."
+                        checked={data.notify_appointment}
+                        onChange={(value) => setData("notify_appointment", value)}
                     />
                     <ToggleRow
                         title="Otomatis Menunggu Diambil"
