@@ -24,28 +24,33 @@ function QueueTile({ title, value, display, subtitle, detail, tone = "slate", hr
     const count = Number(value) || 0;
     const content = (
         <>
-            <span className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+            {/* Sama seperti StatTile: chip rata atas, area judul dua baris
+                dicadangkan (sm ke atas) dan subjudul dua baris, agar kartu
+                sebaris sama tinggi dan angkanya sejajar. */}
+            <span className="flex items-start justify-between gap-2">
+                <span className="flex min-w-0 items-start gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
                     <StatTileChip tone={tone} count={count} dimDot={false} />
-                    <span className="leading-tight">{title}</span>
+                    <span className="line-clamp-2 pt-[7px] leading-tight sm:min-h-[calc(2.5em+7px)]">
+                        {title}
+                    </span>
                 </span>
                 {href && (
                     <IconArrowRight
                         size={16}
                         aria-hidden="true"
-                        className="flex-none text-slate-400"
+                        className="mt-2 flex-none text-slate-400"
                     />
                 )}
             </span>
             <StatTileNumber count={count} display={display ?? formatNumber(count)} truncate={false} />
-            <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">
+            <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300 sm:min-h-10">
                 {subtitle}
                 {detail ? ` · ${detail}` : ""}
             </span>
         </>
     );
     const className =
-        "velora-layered block rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900";
+        "velora-layered block h-full rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900";
     if (!href) return <div className={className}>{content}</div>;
     return (
         <Link
@@ -1024,7 +1029,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                     </div>
                     <section
                         aria-label={`KPI ${dashboardTabs.find((tab) => tab.id === activeTab)?.label}`}
-                        className="mt-3 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+                        className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
                     >
                         {kpiByTab[activeTab].map((tile) => (
                             <QueueTile key={tile.title} {...tile} />

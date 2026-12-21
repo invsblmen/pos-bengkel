@@ -26,7 +26,7 @@ function VehiclesEmptyState({ hasFilters, onReset, canCreate }) {
             description={hasFilters
                 ? 'Tidak ada kendaraan yang sesuai dengan filter yang diterapkan.'
                 : 'Daftarkan kendaraan pertama untuk mencatat riwayat servisnya.'}
-            className="py-16"
+            className="py-10"
             action={hasFilters ? (
                 <button
                     type="button"

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import Button from '@/Components/Dashboard/Button';
 import Pagination from '@/Components/Dashboard/Pagination';
@@ -7,7 +8,7 @@ import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
 import { PerPageSelect, SearchInput, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
 import { RowActions, ViewToggle, useStoredView } from '@/Components/Dashboard/PartTransactionList';
 import Swal from 'sweetalert2';
-import { IconCirclePlus, IconDatabaseOff, IconTool, IconX } from '@tabler/icons-react';
+import { IconCirclePlus, IconTool, IconX } from '@tabler/icons-react';
 import { confirmAction } from '@/Utils/confirm';
 
 const sortOptions = [
@@ -188,17 +189,17 @@ export default function Index({ categories, summary = {}, filters = {} }) {
                     </div>
                 )
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-                        <IconDatabaseOff size={28} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
-                    </div>
-                    <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{hasFilter ? 'Tidak ada kategori yang cocok' : 'Belum ada kategori layanan'}</h3>
-                    <p className="mb-5 max-w-md text-sm text-slate-500 dark:text-slate-400">{hasFilter ? 'Ubah kata pencarian atau reset filter untuk melihat kategori lain.' : 'Buat kategori pertama agar jasa bengkel mudah dikelompokkan.'}</p>
-                    {hasFilter ? (
-                        <button type="button" onClick={clearFilters} className={outlineClass}>Reset Filter</button>
-                    ) : canCreate ? (
-                        <Button type="link" href={route('service-categories.create')} icon={<IconCirclePlus size={18} />} pressFeedback label="Tambah Kategori Pertama" />
-                    ) : null}
+                <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <EmptyState
+                        title={hasFilter ? 'Tidak ada kategori yang cocok' : 'Belum ada kategori layanan'}
+                        description={hasFilter ? 'Ubah kata pencarian atau reset filter untuk melihat kategori lain.' : 'Buat kategori pertama agar jasa bengkel mudah dikelompokkan.'}
+                        className="py-10"
+                        action={hasFilter ? (
+                            <button type="button" onClick={clearFilters} className={outlineClass}>Reset Filter</button>
+                        ) : canCreate ? (
+                            <Button type="link" href={route('service-categories.create')} icon={<IconCirclePlus size={18} />} pressFeedback label="Tambah Kategori Pertama" />
+                        ) : null}
+                    />
                 </div>
             )}
 

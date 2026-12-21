@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import toast from 'react-hot-toast';
-import { IconArrowDown, IconArrowUp, IconMinus, IconClipboardCheck, IconDatabaseOff, IconDownload, IconFilter } from '@tabler/icons-react';
+import { IconArrowDown, IconArrowUp, IconMinus, IconClipboardCheck, IconDownload, IconFilter } from '@tabler/icons-react';
 import Pagination from '@/Components/Dashboard/Pagination';
 import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
 import { PageHeader } from '@/Components/Dashboard/PageHeader';
@@ -125,11 +126,13 @@ export default function Index({ movements, summary, sources, selectedPart = null
                         </Table>
                     </div>
                 ) : (
-                    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                        <IconDatabaseOff className="mx-auto mb-3 text-slate-400" size={40} />
-                        <p className="font-semibold text-slate-700 dark:text-slate-200">Belum ada mutasi yang cocok</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Mutasi dari pembelian, penjualan, order service, manual, dan opname tampil di sini.</p>
-                        {hasFilters && <button type="button" onClick={reset} className={`${btnOutline} mt-4`}>Reset Filter</button>}
+                    <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                        <EmptyState
+                            title="Belum ada mutasi yang cocok"
+                            description="Mutasi dari pembelian, penjualan, order service, manual, dan opname tampil di sini."
+                            className="py-10"
+                            action={hasFilters ? <button type="button" onClick={reset} className={btnOutline}>Reset Filter</button> : null}
+                        />
                     </div>
                 )}
                 <Pagination links={movements.links} />
