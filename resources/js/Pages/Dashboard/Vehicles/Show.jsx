@@ -19,7 +19,7 @@ import {
     IconArrowRight,
 } from '@tabler/icons-react';
 import { toDisplayDate, toDisplayDateTime } from '@/Utils/datetime';
-import { formatPrice } from '@/Utils/format';
+import { formatCylinderVolume, formatPrice } from '@/Utils/format';
 import Modal from '@/Components/Dashboard/Modal';
 import PartySearchPicker from '@/Components/Dashboard/PartySearchPicker';
 
@@ -241,7 +241,7 @@ export default function Show({ vehicle, service_orders, ownership_histories = []
                             </div>
                             <div className="flex items-center justify-between gap-4">
                                 <span className="text-slate-500 dark:text-slate-400">Kapasitas Mesin</span>
-                                <span className="text-right font-medium tabular-nums text-slate-900 dark:text-slate-50">{vehicle.cylinder_volume ? `${vehicle.cylinder_volume} cc` : '-'}</span>
+                                <span className="text-right font-medium tabular-nums text-slate-900 dark:text-slate-50">{vehicle.cylinder_volume ? formatCylinderVolume(vehicle.cylinder_volume) : '-'}</span>
                             </div>
                             <div className="flex items-center justify-between gap-4">
                                 <span className="text-slate-500 dark:text-slate-400">Kilometer</span>

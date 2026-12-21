@@ -88,7 +88,7 @@ const modules = [
     "Role & Permission",
 ];
 
-const techStack = ["Laravel 13", "React 19", "Inertia 3", "Tailwind CSS 3", "MySQL", "Tabler Icons"];
+const techStack = ["Laravel 13", "React 19", "Inertia 3", "Tailwind CSS 4", "MySQL", "Tabler Icons"];
 
 const previewRows = [
     ["Budi Santoso", "Beat Deluxe · Servis berkala", "Selesai", "bg-success-50 text-success-700 border-success-200 dark:bg-success-950/40 dark:text-success-400 dark:border-success-900"],
@@ -215,7 +215,7 @@ export default function Welcome() {
                                             <IconWallet size={16} />
                                         </div>
                                         <div className="velora-gradient-text mt-2 text-[26px] font-semibold tracking-tight">
-                                            Rp4.850.000
+                                            Rp 4.850.000
                                         </div>
                                         <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                             <span className="font-semibold text-success-600 dark:text-success-400">

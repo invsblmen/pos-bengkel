@@ -567,7 +567,7 @@ export default function PaymentReceiptModal({
                                                 <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Pembulatan Manual Pembayaran</p>
                                                 <p className="mt-1 max-w-xl text-xs leading-5 text-slate-500 dark:text-slate-400">
                                                     Satu-satunya pembulatan pembayaran: tagihan dibulatkan turun ke kelipatan {formatCurrency(MANUAL_ROUNDING_DENOMINATION)} bila pecahan kecil tidak tersedia.
-                                                    Ini berbeda dari pembulatan tagihan Rp100 yang sudah termasuk di total tagihan.
+                                                    Ini berbeda dari pembulatan tagihan Rp 100 yang sudah termasuk di total tagihan.
                                                 </p>
                                             </div>
                                         </div>
@@ -623,10 +623,10 @@ export default function PaymentReceiptModal({
 
                                     <div className="mb-4 flex flex-wrap gap-2">
                                         <button type="button" onClick={() => addQuickCash(50000)} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                                            Tambah Rp50.000
+                                            Tambah Rp 50.000
                                         </button>
                                         <button type="button" onClick={() => addQuickCash(100000)} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                                            Tambah Rp100.000
+                                            Tambah Rp 100.000
                                         </button>
                                         <button type="button" onClick={fillExactCash} disabled={cashDueAmount - cashReceivedTotal <= 0} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                             Pas Tagihan Cash
@@ -800,7 +800,7 @@ export default function PaymentReceiptModal({
                                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                     {manualRoundingDiscount > 0
                                         ? `Asli ${formatCurrency(totalAmount)}, pembulatan manual -${formatCurrency(manualRoundingDiscount)}.`
-                                        : 'Sudah termasuk pembulatan tagihan Rp100 bila ada.'}
+                                        : 'Sudah termasuk pembulatan tagihan Rp 100 bila ada.'}
                                 </p>
                             </div>
 

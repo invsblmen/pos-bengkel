@@ -314,7 +314,7 @@ export default function PartTransactionForm({
             return;
         }
         if (itemPrice === '' || Number(itemPrice) < 0 || (!isSale && Number(itemPrice) <= 0)) {
-            toast.error(isSale ? 'Harga wajib diisi dan tidak boleh negatif' : 'Harga beli harus lebih dari Rp0. Periksa faktur supplier.');
+            toast.error(isSale ? 'Harga wajib diisi dan tidak boleh negatif' : 'Harga beli harus lebih dari Rp 0. Periksa faktur supplier.');
             return;
         }
         if (isSale && Number(itemQty) > Number(selectedPart.stock ?? 0)) {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import { IconChevronLeft, IconSearch } from '@tabler/icons-react';
+import { formatCurrency } from '@/Utils/format';
 
 export default function Usages() {
     const { props } = usePage();
@@ -101,7 +102,7 @@ export default function Usages() {
                                             <td className="px-4 py-3">{u.customer ? u.customer.name : '-'}</td>
                                             <td className="px-4 py-3">{u.source_type}</td>
                                             <td className="px-4 py-3">{u.source_id}</td>
-                                            <td className="px-4 py-3 text-right font-semibold tabular-nums">Rp {Number(u.discount_amount || 0).toLocaleString('id-ID')}</td>
+                                            <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatCurrency(u.discount_amount)}</td>
                                             <td className="px-4 py-3"><pre className="text-xs whitespace-pre-wrap">{JSON.stringify(u.metadata || {}, null, 2)}</pre></td>
                                         </tr>
                                     ))

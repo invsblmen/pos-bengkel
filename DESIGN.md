@@ -81,7 +81,11 @@ Diekstrak 2026-12-12 dari source code `invsblmen/pos-bengkel` commit `4e39029`
 `extract-design-md`. Sumber utama: `tailwind.config.js`,
 `resources/css/design-tokens.css`, `resources/js/Layouts/DashboardLayout.jsx`,
 dan pemakaian nyata di 185 file JSX. Angka pemakaian kelas di bawah dihitung
-dari seluruh `resources/js/**/*.jsx`.
+dari seluruh `resources/js/**/*.jsx`. Keadaan kini: Tailwind CSS 4 lewat
+plugin Vite, token tunggal di `@theme inline` pada `resources/css/app.css`;
+`tailwind.config.js` sudah tidak ada dan `design-tokens.css` tinggal penanda
+deprecated. Sebutan Tailwind CSS 3 dan dua file lama di paragraf ekstraksi
+di atas adalah konteks historis saat dokumen ini dibuat.
 
 ## 1. Visual Theme & Atmosphere
 
@@ -97,14 +101,16 @@ kontras netral, serta border halus. Suasananya alat kerja kasir/admin
 yang modern dan tenang, bukan landing page.
 
 Token `slate` sengaja dipertahankan namanya, tetapi nilainya kini skala
-zinc netral di `tailwind.config.js`: 50 `#fafafa`, 100 `#f4f4f5`, 200
+zinc netral di `@theme inline` pada
+`resources/css/app.css`: 50 `#fafafa`, 100 `#f4f4f5`, 200
 `#e4e4e7`, 300 `#d4d4d8`, 400 `#a1a1aa`, 500 `#71717a`, 600 `#52525b`,
 700 `#3f3f46`, 800 `#27272a`, 900 `#18181b`, 950 `#09090b`. Jangan
 menambah keluarga `zinc-*` atau `gray-*` baru; tulis tetap `slate-*`.
 
-Mode gelap adalah warga kelas satu, bukan tempelan: strategi
-`darkMode: "class"` dan toggle tema di navbar. Setiap halaman/komponen
-baru wajib punya pasangan dark-nya.
+Mode gelap adalah warga kelas satu, bukan tempelan: varian gelap berbasis
+class (`@custom-variant dark` di `resources/css/app.css`) dan toggle tema
+di navbar. Setiap halaman/komponen baru
+wajib punya pasangan dark-nya.
 
 ## 2. Color Palette & Roles
 
@@ -671,7 +677,7 @@ Aturan pakai:
 | `Dashboard/SupplierForm` | Formulir bersama tambah dan edit supplier | `mode` (`create`/`edit`), `supplier` untuk edit. Satu kolom terpusat `max-w-4xl`, seksi Identitas Supplier, Kontak Supplier, lalu Alamat dan Status. Nama sama persis diperingatkan seperti tambah cepat dan hanya tersimpan sesudah konfirmasi sadar; edit diri sendiri tidak memperingatkan. Halaman Create/Edit hanya pembungkus tipis. |
 | `Dashboard/VoucherForm` | Formulir bersama tambah dan edit voucher | `mode` (`create`/`edit`), `voucher` untuk edit. Satu kolom terpusat `max-w-4xl`, seksi Identitas Voucher, Potongan (dengan estimasi), Masa Berlaku dan Kuota, lalu Kelayakan Item pada cakupan item. Picker part/jasa/kategori pencarian server terbatas 20 hasil berchip, pilihan lama tampil utuh; tanpa saklar gabung diskon karena voucher boleh bertumpuk. Halaman Create/Edit hanya pembungkus tipis. |
 | `Dashboard/AppointmentForm` | Formulir bersama buat dan edit booking | `mode` (`create`/`edit`), `appointment` untuk edit, `settings`, `selectedDate`. Satu kolom terpusat `max-w-4xl`, seksi Jadwal Kedatangan (tanggal plus slot dari server dengan sisa kapasitas, keadaan memuat/gagal/libur/kosong, slot lama edit tetap terlihat), Pelanggan dan Kendaraan (mode tercatat mencari pelanggan server dan memilih kendaraan miliknya, mode baru nama/telepon/plat), Pengantar opsional terpisah dari pemilik, lalu Jasa Awal pencarian server terbatas dengan harga/durasi, keluhan, dan catatan. Tanpa mekanik: booking janji jam kedatangan, mekanik ditentukan saat mulai dikerjakan. Error per field memfokuskan field pertama, Batal isian kotor minta konfirmasi, tombol simpan berlabel akibat. Halaman Create/Edit hanya pembungkus tipis. |
-| `Dashboard/AppointmentBooking` | Status dan aksi baris booking bersama daftar dan kalender | Ekspor `BOOKING_STATUS` (Terjadwal/Dikonfirmasi/Sudah Datang/Tidak Datang/Dibatalkan/Selesai dengan titik status tenang), `BookingStatus` (status, status WhatsApp terakhir, alasan batal), helper nama/telepon/plat berspasi, dan hook `useBookingActions(can)` yang menghasilkan satu aksi utama kontekstual (tombol Sudah Datang terlihat langsung untuk booking Terjadwal/Dikonfirmasi yang berhak: menuju check-in Penerimaan Cepat pada hari kedatangan, nonaktif beralasan di luar hari itu karena backend hanya menerima check-in hari kedatangan; atau Buka Order), penanda Lewat Jadwal pada status booking aktif bertanggal lampau plus kartu penanda Lewat Jadwal di Daftar dan Kalender Booking dari hitungan baca-saja `stats.overdue` plus menu titik tiga Konfirmasi/Tidak Datang/Edit/Pengingat WhatsApp/Ekspor ICS/Batal beralasan sesuai status dan permission. Tanpa Hapus dan tanpa mekanik. |
+| `Dashboard/AppointmentBooking` | Status dan aksi baris booking bersama daftar dan kalender | Ekspor `BOOKING_STATUS` (Terjadwal/Dikonfirmasi/Sudah Datang/Tidak Datang/Dibatalkan/Selesai dengan titik status tenang), `BookingStatus` (status, status WhatsApp terakhir, alasan batal), helper nama/telepon kontak (pengantar didahulukan, lalu tamu, lalu pelanggan tercatat, sama seperti `contactName()`/`contactPhone()` backend) dan plat berspasi, dan hook `useBookingActions(can)` yang menghasilkan satu aksi utama kontekstual (tombol Sudah Datang terlihat langsung untuk booking Terjadwal/Dikonfirmasi yang berhak: menuju check-in Penerimaan Cepat pada hari kedatangan, nonaktif beralasan di luar hari itu karena backend hanya menerima check-in hari kedatangan; atau Buka Order), penanda Lewat Jadwal pada status booking aktif bertanggal lampau plus kartu penanda Lewat Jadwal di Daftar dan Kalender Booking dari hitungan baca-saja `stats.overdue` plus menu titik tiga Konfirmasi/Tidak Datang/Edit/Pengingat WhatsApp/Ekspor ICS/Batal beralasan sesuai status dan permission. Tanpa Hapus dan tanpa mekanik. |
 | `Dashboard/SdmsPriceCheck` | Cek harga SDMS satu part | `partNumber`, `buyPrice`, `sellPrice`, `onUseAsSellPrice` opsional, `variant` (`panel` bawaan untuk detail, `embedded` menyatu berdivider di seksi harga formulir). Harga SDMS acuan HET berdampingan harga jual/beli lokal dan selisih, waktu cek, keadaan memuat/gagal/lambat, part generik tanpa part number dijelaskan tidak bisa dicek. Tidak pernah menimpa harga lokal kecuali tombol pakai diklik. Dipakai detail, buat, dan edit sparepart. |
 | `Dashboard/PartSaleModals` | Modal detail penjualan sparepart | Modal ubah status (mengikuti matriks transisi server, pengingat DP pemesanan, Selesai berarti barang diserahkan boleh belum lunas, alasan pembatalan) dan pilihan cetak invoice/POS. State dan logika tetap di halaman detail penjualan; komponen ini hanya tampilan. |
 | `Dashboard/PartPurchaseModals` | Modal detail pembelian sparepart | Modal ubah status dan terima barang sebagian per item (tanggal penerimaan aktual, jumlah diterima kini per item, sisa tetap ditunggu; edit/pembatalan tertutup sesudah penerimaan sebagian) serta retur/koreksi item khusus super admin beralasan wajib. State dan logika tetap di halaman detail pembelian; komponen ini hanya tampilan. |
@@ -782,7 +788,8 @@ dan permission di `Utils/Menu.jsx`; state sidebar/tema di
 service order, `Layouts/AuthenticatedLayout` warisan Breeze.
 
 Utilitas bersama di `resources/js/Utils/`: `veloraSpotlight.js` (handler spotlight pointer tile, mati pada reduced-motion), `format.js`
-(`formatCurrency`, alias `formatPrice`/`formatRupiah`, `formatNumber`),
+(`formatCurrency`, alias `formatPrice`/`formatRupiah`, `formatNumber`,
+`formatCylinderVolume` untuk kapasitas mesin satu satuan cc),
 `datetime.js` (format dan nilai input tanggal/waktu), `confirm.js`
 (`confirmAction`), `cashRounding.js` (`roundToCashDenomination`),
 `formError.js` (`focusFirstError`), `plate.js` (`compactPlate`,
@@ -821,8 +828,9 @@ dengan persetujuan pemilik.
 ## Catatan inkonsistensi (temuan ekstraksi)
 
 1. ~~Token terdefinisi dua kali~~ — `design-tokens.css` sudah dikosongkan
-   (Fase 4 beres-beres): token tunggal di `tailwind.config.js`, gaya dasar
-   dan utilitas scrollbar yang masih hidup dipindah ke `app.css`. File
+   (Fase 4 beres-beres, kini Tailwind CSS 4): token tunggal di
+   `@theme inline` pada `resources/css/app.css`, gaya dasar dan utilitas
+   scrollbar yang masih hidup juga di `app.css`. File
    lama tinggal penanda deprecated dan aman dihapus.
 2. ~~Dua bahasa visual~~ — komponen warisan Breeze (tombol, Card, input,
    GuestLayout) sudah disamakan ke slate+primary pada Fase 2 beres-beres.
@@ -832,6 +840,6 @@ dengan persetujuan pemilik.
    ke token success/primary (Fase 3 beres-beres, nilai hex identik).
 4. ~~JetBrains Mono tidak dimuat; tabular-nums jarang~~ — font sudah
    dimuat dan tabel memakai tabular-nums global sejak Fase 1 beres-beres.
-5. Token target sentuh 44/48px terdefinisi di config tetapi utilitasnya
+5. Token target sentuh 44/48px terdefinisi di `@theme inline` tetapi utilitasnya
    belum dipakai; `.glass`/`.touch-target` lama sudah dibuang bersama
    `design-tokens.css`.
