@@ -87,6 +87,43 @@ export const getActiveSidebarHref = (menuItems = [], currentPath = "") => {
     return activeHref;
 };
 
+// Judul topbar per halaman: peta eksplisit untuk subhalaman SDMS yang
+// tidak punya item menu sendiri, lalu item menu dengan href terpanjang
+// yang cocok (pola penanda aktif sidebar di atas). Tanpa ini, halaman
+// List PKB/List Pemesanan/Buat PKB berjudul "Autentikasi SDMS" karena
+// item menu itu yang pertama cocok. Mengembalikan null bila tidak ada
+// item menu yang cocok, supaya pemanggil memakai fallback lamanya.
+const explicitPageTitles = [
+    [/^\/dashboard\/sdms\/pkb\/create$/, "Buat PKB"],
+    [/^\/dashboard\/sdms\/pkb\/[^/]+\/edit$/, "Edit PKB"],
+    [/^\/dashboard\/sdms\/spg$/, "Penerimaan Sparepart (SPG)"],
+    [/^\/dashboard\/sdms-auth$/, "Autentikasi SDMS"],
+    // Menu Mutasi Stok href-nya berganti menurut permission, jadi
+    // subhalaman stok/opname dipetakan eksplisit agar tidak tertangkap
+    // href Sparepart (/dashboard/parts) yang lebih panjang cocoknya.
+    [/^\/dashboard\/parts\/stock(\/|$)/, "Mutasi Stok"],
+    [/^\/dashboard\/part-stock-opname(\/|$)/, "Mutasi Stok"],
+];
+
+export const getPageTitle = (menuItems = [], currentPath = "") => {
+    const path = String(currentPath || "").split(/[?#]/)[0];
+
+    for (const [pattern, title] of explicitPageTitles) {
+        if (pattern.test(path)) return title;
+    }
+
+    const activeHref = getActiveSidebarHref(menuItems, path);
+    if (!activeHref) return null;
+
+    const item = flattenSidebarItems(menuItems).find(
+        (candidate) =>
+            getComparableSidebarHref(candidate.href).split(/[?#]/)[0] ===
+            activeHref,
+    );
+
+    return item ? item.title : null;
+};
+
 export const getSidebarShortcutMap = (menuItems = []) => {
     const map = {};
 

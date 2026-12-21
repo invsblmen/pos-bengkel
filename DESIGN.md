@@ -444,7 +444,11 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   kolom angka Performa Mekanik rata tengah, catatan kaki
   13px slate-600/slate-300; label submenu sidebar
   membungkus dua baris dengan tooltip nama penuh, bukan
-  elipsis dan bukan melebarkan sidebar.
+  elipsis dan bukan melebarkan sidebar. Judul kartu laporan
+  bahasa polos menyebut isi dan periodenya (mis. Pendapatan
+  Servis Siap Diambil per Harian beserta rentang tanggal),
+  bukan judul pertanyaan template; deskripsi header menyebut
+  basis pengakuan angkanya dengan kalimat utuh.
 - Toolbar daftar satu pola (`Dashboard/Toolbar`): pencarian teks
   ikon di kiri dan otomatis ter-debounce sekitar 400ms tanpa tombol
   Terapkan, Enter menerapkan pencarian yang sama, mengosongkan kata
@@ -823,7 +827,11 @@ sebagai saudara tautan, bukan bersarang di dalam `<a>`, sejajar tengah
 vertikal target 24px terlihat saat hover/focus; penanda aktif dari
 href menu terpanjang yang cocok lewat `getActiveSidebarHref` di
 `Utils/sidebarShortcuts.js`, sehingga menu bersarang seperti Garansi
-tidak menyalakan Penjualan), `Dashboard/SidebarSearch`; definisi menu
+tidak menyalakan Penjualan; judul topbar `Dashboard/Navbar` dari
+`getPageTitle` di util yang sama: peta eksplisit subhalaman SDMS tanpa
+item menu sendiri (Buat/Edit PKB, SPG, Autentikasi SDMS) lalu item menu
+href terpanjang yang cocok, sehingga List PKB, List Pemesanan, dan
+Proxy Lab SDMS tidak lagi berjudul Autentikasi SDMS), `Dashboard/SidebarSearch`; definisi menu
 dan permission di `Utils/Menu.jsx`; state sidebar/tema di
 `Context/SidebarContext` dan `Context/ThemeSwitcherContext`.
 `Layouts/GuestLayout` untuk Auth, `Layouts/ServiceOrderLayout` untuk

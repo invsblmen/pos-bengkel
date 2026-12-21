@@ -4,10 +4,12 @@ import { IconMenu2, IconMoon, IconSun, IconSearch } from "@tabler/icons-react";
 import AppLogo from "@/Components/AppLogo";
 import AuthDropdown from "@/Components/Dashboard/AuthDropdown";
 import Menu from "@/Utils/Menu";
+import { getPageTitle } from "@/Utils/sidebarShortcuts";
 import Notification from "@/Components/Dashboard/Notification";
 
 export default function Navbar({ toggleSidebar, themeSwitcher, darkMode, onOpenSearch }) {
     const { auth } = usePage().props;
+    const { url } = usePage();
     // PC bengkel Windows: label Ctrl+K, bukan simbol Command macOS.
     const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
     const shortcutLabel = isMac ? "⌘K" : "Ctrl+K";
@@ -20,6 +22,11 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode, onOpenS
         .flatMap((item) => item.subdetails);
 
     const getCurrentTitle = () => {
+        // Judul eksplisit per route/href menu terpanjang lebih dulu;
+        // urutan menu tidak lagi menentukan judul subhalaman SDMS.
+        const pageTitle = getPageTitle(menuNavigation, url);
+        if (pageTitle) return pageTitle;
+
         for (const link of links) {
             if (link.hasOwnProperty("subdetails")) {
                 const activeSublink = sublinks.find((s) => s.active);

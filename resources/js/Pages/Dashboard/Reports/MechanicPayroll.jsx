@@ -8,6 +8,7 @@ import {
     TarifSnapshotList,
 } from "@/Components/Dashboard/MechanicReportBreakdown";
 import { formatCurrency } from "@/Utils/format";
+import { toDisplayDateShort } from "@/Utils/datetime";
 import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
 import EmptyState from "@/Components/Dashboard/EmptyState";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
@@ -45,7 +46,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
             <Head title="Laporan Gaji Mekanik" />
 
             <div className="space-y-4">
-                <PageHeader title="Laporan Gaji Mekanik" description="Upah menit standar dan insentif jasa per mekanik pada periode tanggal siap diambil. Total upah + insentif bukan gaji tetap dan tidak ada potongan di laporan ini." wrapDescription>
+                <PageHeader title="Laporan Gaji Mekanik" description="Upah menit standar dan insentif jasa per mekanik untuk order yang siap diambil pada periode ini. Total upah dan insentif bukan gaji tetap, dan laporan ini tidak memuat potongan." wrapDescription>
                     <button
                         onClick={handleExport}
                         className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -109,7 +110,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
 
                 <Card className="velora-layered">
                     <CardHeader>
-                        <CardTitle>Berapa upah menit standar dan insentif tiap mekanik?</CardTitle>
+                        <CardTitle>Upah dan Insentif per Mekanik · {toDisplayDateShort(filters.start_date)} sampai {toDisplayDateShort(filters.end_date)}</CardTitle>
                     </CardHeader>
                     <CardBody>
                         <div className="overflow-x-auto">

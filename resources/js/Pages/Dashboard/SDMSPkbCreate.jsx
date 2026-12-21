@@ -78,7 +78,7 @@ export default function SDMSPkbCreate({ sdms, pkb = null, localContext = {}, qrA
 
     return (
         <>
-            <Head title={pkb ? 'Edit PKB' : 'Create PKB'} />
+            <Head title={pkb ? 'Edit PKB' : 'Buat PKB'} />
             <PkbCreateForm
                 initialValue={initialValue}
                 mode={pkb ? 'edit' : 'create'}

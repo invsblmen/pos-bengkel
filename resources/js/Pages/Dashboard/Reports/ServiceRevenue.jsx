@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import { IconDownload } from "@tabler/icons-react";
 import { Card, CardBody, CardHeader, CardTitle } from "@/Components/Card";
-import { toDisplayDate } from "@/Utils/datetime";
+import { toDisplayDate, toDisplayDateShort } from "@/Utils/datetime";
 import { formatCurrency } from "@/Utils/format";
 import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
 import EmptyState from "@/Components/Dashboard/EmptyState";
@@ -56,7 +56,7 @@ export default function ServiceRevenueReport({
             <div className="space-y-4">
                 <PageHeader
                     title="Laporan Pendapatan Servis"
-                    description="Pendapatan saat order siap diambil; uang muka dan tertunggak terpisah."
+                    description="Pendapatan order servis diakui saat siap diambil pada periode ini; uang muka dan sisa tertunggak tidak termasuk pendapatan."
                 >
                     <button
                         onClick={handleExport}
@@ -144,7 +144,7 @@ export default function ServiceRevenueReport({
                 <Card className="velora-layered">
                     <CardHeader>
                         <CardTitle>
-                            Pendapatan siap diambil apa per {periodLabels[filters.period].toLowerCase()}?
+                            Pendapatan Servis Siap Diambil per {periodLabels[filters.period]} · {toDisplayDateShort(filters.start_date)} sampai {toDisplayDateShort(filters.end_date)}
                         </CardTitle>
                     </CardHeader>
                     <CardBody>

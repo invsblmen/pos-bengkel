@@ -157,10 +157,10 @@ export default function SDMSProxyLab() {
 
     return (
         <>
-            <Head title="SDMS Proxy Lab" />
+            <Head title="Proxy Lab SDMS" />
             <div className="space-y-5">
                 <PageHeader
-                    title="SDMS Proxy Lab"
+                    title="Proxy Lab SDMS"
                     description="Halaman diagnostik lokal. Request diteruskan lewat proxy aplikasi ke SDMS asli dengan sesi yang sedang aktif, dan respons mentahnya ditampilkan apa adanya. Hanya endpoint yang sudah masuk allowlist /api/docs-proxy yang bisa dipanggil, di luar itu hasilnya 404. Hati-hati: endpoint tulis (POST/PUT/DELETE) benar-benar dijalankan di SDMS."
                 />
 
