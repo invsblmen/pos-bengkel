@@ -767,7 +767,9 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   `MechanicSelect` (pemilih dengan pencarian dan buat cepat),
   `ServiceOrder/DiscountModeToggle`,
   `Dashboard/ServiceOrderStatus` (badge status kerja, pembayaran, dan
-  PKB SDMS, tombol tindakan berikutnya, menu aksi sekunder order,
+  PKB SDMS, tombol tindakan berikutnya termasuk tautan hitam "Catat
+  Bayar" order selesai bersisa menuju anchor panel pembayaran detail
+  bagi pemegang izin update, menu aksi sekunder order,
   `MechanicPickerModal` untuk memilih mekanik saat Mulai Kerjakan),
   `Dashboard/QuickIntakeSearch` (pencarian hibrida lokal dan SDMS
   untuk Penerimaan Cepat dan formulir Order Service lewat varian
