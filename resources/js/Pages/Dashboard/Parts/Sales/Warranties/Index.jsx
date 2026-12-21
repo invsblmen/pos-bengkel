@@ -163,14 +163,14 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                     <div className="flex flex-wrap items-center gap-2">
                         <Link
                             href={route('part-sales.index')}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconReceipt size={16} aria-hidden="true" /> Penjualan Sparepart
                         </Link>
                         <button
                             type="button"
                             onClick={handleExport}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconDownload size={16} aria-hidden="true" /> Ekspor CSV
                         </button>
@@ -179,7 +179,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
 
                 <QueueCards items={queueItems} activeKey={values.warranty_status} onSelect={selectQueue} />
 
-                <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan garansi">
+                <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900" aria-label="Saringan garansi">
                     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_220px_auto] md:items-end">
                         <SearchField
                             id="warranty-search"
@@ -206,7 +206,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                 type="button"
                                 onClick={() => setAdvancedOpen((open) => !open)}
                                 aria-expanded={advancedOpen}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 <IconFilter size={16} aria-hidden="true" />
                                 Saringan Lanjutan
@@ -216,7 +216,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                 <button
                                     type="button"
                                     onClick={reset}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-300 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-300 dark:hover:bg-slate-800"
                                 >
                                     <IconX size={16} aria-hidden="true" /> Atur Ulang
                                 </button>
@@ -261,7 +261,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                     id="warranty-from"
                                     value={values.date_from}
                                     onChange={(event) => change('date_from', event.target.value, true)}
-                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
@@ -272,7 +272,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                     id="warranty-to"
                                     value={values.date_to}
                                     onChange={(event) => change('date_to', event.target.value, true)}
-                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                         </div>
@@ -280,7 +280,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                 </section>
 
                 {warranties?.data?.length > 0 ? (
-                    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Daftar garansi">
+                    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900" aria-label="Daftar garansi">
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[980px] text-sm">
                                 <thead className="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50">
@@ -339,7 +339,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                                         <button
                                                             type="button"
                                                             onClick={() => openClaim(item)}
-                                                            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                                            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                                         >
                                                             <IconShieldCheck size={15} aria-hidden="true" /> Klaim
                                                         </button>
@@ -382,7 +382,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                 <div>
                                     <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">Sisa unit {claimItem.remaining_quantity ?? 0} dari {claimItem.quantity ?? 1}. Unit pengganti mengurangi stok FIFO.</p>
                                     <label htmlFor="warranty-claim-quantity" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Jumlah Unit Diklaim</label>
-                                    <input id="warranty-claim-quantity" type="number" min="1" max={claimItem.remaining_quantity || 1} step="1" value={claimQuantity} onChange={(event) => setClaimQuantity(event.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                                    <input id="warranty-claim-quantity" type="number" min="1" max={claimItem.remaining_quantity || 1} step="1" value={claimQuantity} onChange={(event) => setClaimQuantity(event.target.value)} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                                 </div>
                             )}
                             <label htmlFor="warranty-claim-notes" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -395,7 +395,7 @@ export default function Index({ warranties, summary, filters, customers = [], ve
                                 rows={3}
                                 maxLength={1000}
                                 placeholder="Keluhan atau keterangan klaim"
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
                         <div className="flex justify-end gap-2">

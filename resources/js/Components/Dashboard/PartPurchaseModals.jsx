@@ -24,7 +24,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                         id="purchase-new-status"
                                         value={newStatus}
                                         onChange={(e) => setNewStatus(e.target.value)}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     >
                                         <option value="pending">Menunggu</option>
                                         <option value="ordered">Dipesan</option>
@@ -43,7 +43,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                                 type="date" lang="id-ID"
                                                 value={actualDeliveryDate}
                                                 onChange={(e) => setActualDeliveryDate(e.target.value)}
-                                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                             />
                                             <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
                                                 Isi jumlah yang benar-benar datang per item. Sisa tetap ditunggu, stok masuk hanya yang diterima, dan utang supplier hanya dari nilai yang diterima.
@@ -73,7 +73,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                                                 value={receiveQuantities[detail.id] ?? remaining}
                                                                 onChange={(event) => setReceiveQuantities?.((previous) => ({ ...previous, [detail.id]: event.target.value }))}
                                                                 aria-label={`Terima kini ${detail.part?.name || 'sparepart'}`}
-                                                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-right font-semibold tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-right font-semibold tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                             />
                                                         </div>
                                                     );
@@ -89,7 +89,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                     type="button"
                                     onClick={() => setShowStatusModal(false)}
                                     disabled={updating}
-                                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                 >
                                     Batal
                                 </button>
@@ -97,7 +97,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                     type="button"
                                     onClick={updateStatus}
                                     disabled={updating || (newStatus === 'received' && receiveTotal <= 0)}
-                                    className="min-h-10 rounded-lg px-4 py-2 font-medium text-white shadow-sm transition-colors disabled:opacity-50 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                    className="min-h-10 rounded-lg px-4 py-2 font-medium text-white shadow-xs transition-colors disabled:opacity-50 bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     {updating ? 'Menyimpan...' : newStatus === 'received' ? 'Catat Penerimaan' : 'Simpan Status'}
                                 </button>
@@ -137,7 +137,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                         onChange={(event) => setCorrectionForm((form) => ({ ...form, quantity: event.target.value }))}
                                         aria-invalid={Boolean(correctionErrors.quantity)}
                                         aria-describedby={correctionErrors.quantity ? 'correction-quantity-error' : undefined}
-                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {correctionErrors.quantity && (
                                         <p id="correction-quantity-error" className="mt-1 text-sm text-danger-700 dark:text-danger-300">{correctionErrors.quantity[0]}</p>
@@ -157,7 +157,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                             onChange={(event) => setCorrectionForm((form) => ({ ...form, unit_price: event.target.value }))}
                                             aria-invalid={Boolean(correctionErrors.unit_price)}
                                             aria-describedby={correctionErrors.unit_price ? 'correction-unit-price-error' : undefined}
-                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         />
                                         {correctionErrors.unit_price && (
                                             <p id="correction-unit-price-error" className="mt-1 text-sm text-danger-700 dark:text-danger-300">{correctionErrors.unit_price[0]}</p>
@@ -177,7 +177,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                         aria-invalid={Boolean(correctionErrors.reason)}
                                         aria-describedby={correctionErrors.reason ? 'correction-reason-error' : undefined}
                                         placeholder={correctionModal.mode === 'return' ? 'Contoh: barang rusak saat diterima' : 'Contoh: faktur supplier terkoreksi'}
-                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {correctionErrors.reason && (
                                         <p id="correction-reason-error" className="mt-1 text-sm text-danger-700 dark:text-danger-300">{correctionErrors.reason[0]}</p>
@@ -192,7 +192,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                     type="button"
                                     onClick={() => setCorrectionModal(null)}
                                     disabled={submittingCorrection}
-                                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                 >
                                     Batal
                                 </button>
@@ -200,7 +200,7 @@ export default function PartPurchaseModals({ purchase, receiveQuantities = {}, s
                                     type="button"
                                     onClick={submitCorrection}
                                     disabled={submittingCorrection || correctionForm.reason.trim() === '' || correctionForm.quantity === ''}
-                                    className="min-h-10 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                    className="min-h-10 rounded-lg bg-slate-900 px-4 py-2 font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     {submittingCorrection ? 'Menyimpan...' : correctionModal.mode === 'return' ? 'Catat Retur' : 'Simpan Koreksi'}
                                 </button>

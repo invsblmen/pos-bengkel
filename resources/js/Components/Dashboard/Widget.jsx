@@ -3,7 +3,7 @@ import React from 'react'
 
 export default function Widget({ title, icon, subtitle, className, total, color }) {
     return (
-        <div className={`${className} border border-slate-200 p-4 rounded-lg bg-white shadow-sm dark:bg-slate-900 dark:border-slate-800`}>
+        <div className={`${className} border border-slate-200 p-4 rounded-lg bg-white shadow-xs dark:bg-slate-900 dark:border-slate-800`}>
             <div className='flex justify-between items-center gap-4'>
                 <div className='flex items-center gap-3'>
                     <div className={`p-2 rounded-lg ${color}`}>

@@ -3,8 +3,8 @@ import VehicleTypePicker from '@/Components/Dashboard/VehicleTypePicker';
 import { formatCurrency } from '@/Utils/format';
 import { IconPlus, IconTrash } from '@tabler/icons-react';
 
-const sectionClass = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900';
-const inputClass = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50';
+const sectionClass = 'rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900';
+const inputClass = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50';
 
 function typeLabel(type) {
     return type?.label || `${type?.brand || ''} ${type?.model || ''}${type?.variant ? ` ${type.variant}` : ''}`.trim();
@@ -56,7 +56,7 @@ export function PartCatalogFields({ data, setData, errors = {}, initialTypes = [
                                 type="button"
                                 onClick={() => setData('aliases', aliases.filter((_, i) => i !== index))}
                                 aria-label={`Hapus alias ${alias || index + 1}`}
-                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 text-danger-700 transition-colors hover:bg-danger-100 focus:outline-none focus:ring-2 focus:ring-danger-500/25 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300"
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 text-danger-700 transition-colors hover:bg-danger-100 focus:outline-hidden focus:ring-2 focus:ring-danger-500/25 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300"
                             >
                                 <IconTrash size={17} aria-hidden="true" />
                             </button>
@@ -66,7 +66,7 @@ export function PartCatalogFields({ data, setData, errors = {}, initialTypes = [
                 <button
                     type="button"
                     onClick={() => setData('aliases', [...aliases, ''])}
-                    className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconPlus size={17} aria-hidden="true" /> Tambah Alias
                 </button>
@@ -139,7 +139,7 @@ export function ServiceCatalogFields({ data, setData, errors = {}, initialTypes 
                                 type="button"
                                 onClick={() => syncPrices(priceRows.filter((_, i) => i !== index))}
                                 aria-label={`Hapus harga khusus ${typeLabel(row.vehicle_type)}`}
-                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 text-danger-700 transition-colors hover:bg-danger-100 focus:outline-none focus:ring-2 focus:ring-danger-500/25 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300"
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 text-danger-700 transition-colors hover:bg-danger-100 focus:outline-hidden focus:ring-2 focus:ring-danger-500/25 dark:border-danger-800 dark:bg-danger-950/40 dark:text-danger-300"
                             >
                                 <IconTrash size={17} aria-hidden="true" />
                             </button>

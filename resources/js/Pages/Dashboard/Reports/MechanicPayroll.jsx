@@ -47,7 +47,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                 <PageHeader title="Laporan Gaji Mekanik" description="Upah menit standar dan insentif jasa per mekanik pada periode tanggal siap diambil. Total upah + insentif bukan gaji tetap dan tidak ada potongan di laporan ini." wrapDescription>
                     <button
                         onClick={handleExport}
-                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         <IconDownload size={18} aria-hidden="true" />
                         Ekspor CSV
@@ -56,7 +56,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
 
                 {summary.definisi && (
                     <details className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 dark:border-slate-800 dark:bg-slate-950">
-                        <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-100">
+                        <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-100">
                             Definisi perhitungan gaji mekanik
                         </summary>
                         <p className="pb-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{summary.definisi}</p>
@@ -74,7 +74,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                                     name="start_date"
                                     value={formData.start_date}
                                     onChange={handleFilterChange}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div>
@@ -85,11 +85,11 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                                     name="end_date"
                                     value={formData.end_date}
                                     onChange={handleFilterChange}
-                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
                             <div className="flex items-end">
-                                <button type="submit" className="min-h-10 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                                <button type="submit" className="min-h-10 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                                     Terapkan
                                 </button>
                             </div>
@@ -149,7 +149,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                                                         aria-expanded={expandedId === mechanic.id}
                                                         aria-label={`Rincian order ${mechanic.name}`}
                                                         onClick={() => setExpandedId(expandedId === mechanic.id ? null : mechanic.id)}
-                                                        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                                        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                                                     >
                                                         {expandedId === mechanic.id
                                                             ? <IconChevronDown size={18} aria-hidden="true" />

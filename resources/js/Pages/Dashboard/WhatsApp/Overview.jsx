@@ -56,21 +56,21 @@ export default function Overview({ summary = {}, monitoring = {}, recentFailed =
                 description="Satu tempat untuk menjawab: apakah WhatsApp sehat?"
                 icon={<IconBrandWhatsapp size={26} className="text-success-600 dark:text-success-400" />}
             >
-                <Link href={route("whatsapp.settings.edit")} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                <Link href={route("whatsapp.settings.edit")} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                     <IconSettings size={16} aria-hidden="true" />
                     Konfigurasi
                 </Link>
-                <button type="button" onClick={reloadPage} disabled={refreshing} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                <button type="button" onClick={reloadPage} disabled={refreshing} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                     <IconRefresh size={16} aria-hidden="true" className={refreshing ? "animate-spin" : ""} />
                     {refreshing ? "Memuat..." : "Muat Ulang"}
                 </button>
-                <Link href={route("whatsapp.messages.index")} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950">
+                <Link href={route("whatsapp.messages.index")} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950">
                     <IconSend size={16} aria-hidden="true" />
                     Kirim Pesan
                 </Link>
             </PageHeader>
 
-            <div className="mb-6 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
+            <div className="mb-6 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-xs">
                 <HealthBadge monitoring={monitoring} showWorker detail />
             </div>
 
@@ -95,7 +95,7 @@ export default function Overview({ summary = {}, monitoring = {}, recentFailed =
                 <StatCard title="Pengingat Mendatang" value={summary?.appointments} icon={<IconBellRinging size={18} />} tone="primary" />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-sm">
+            <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4 shadow-xs">
                 <div className="flex items-center justify-between mb-3">
                     <div>
                         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Pesan Gagal Terbaru</h2>
@@ -103,7 +103,7 @@ export default function Overview({ summary = {}, monitoring = {}, recentFailed =
                     </div>
                     <Link
                         href={route("whatsapp.logs.index")}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         <IconShieldX size={16} aria-hidden="true" />
                         Semua Catatan
@@ -128,13 +128,13 @@ export default function Overview({ summary = {}, monitoring = {}, recentFailed =
                                         <td className="px-3 py-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">{toDisplayDateTime(row.created_at)}</td>
                                         <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">{row.event_type}</td>
                                         <td className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-100">{row.phone}</td>
-                                        <td className="px-3 py-2.5 text-danger-600 dark:text-danger-400 max-w-[320px] break-words">{row.error_message || "-"}</td>
+                                        <td className="px-3 py-2.5 text-danger-600 dark:text-danger-400 max-w-[320px] wrap-break-word">{row.error_message || "-"}</td>
                                         <td className="px-3 py-2.5">
                                             <button
                                                 type="button"
                                                 onClick={() => retryOutbound(row.id)}
                                                 disabled={pendingActions.has(`${row.id}:retry`)}
-                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-warning-300 bg-warning-50 px-3 py-2 text-xs font-medium text-warning-700 hover:bg-warning-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400 dark:hover:bg-warning-900/50"
+                                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-warning-300 bg-warning-50 px-3 py-2 text-xs font-medium text-warning-700 hover:bg-warning-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400 dark:hover:bg-warning-900/50"
                                             >
                                                 <IconRefresh size={14} aria-hidden="true" />
                                                 {pendingActions.has(`${row.id}:retry`) ? "Memproses..." : "Coba Lagi"}

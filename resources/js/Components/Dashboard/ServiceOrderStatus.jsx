@@ -167,9 +167,9 @@ export function waitingLabel(order) {
 }
 
 const primaryButtonClass =
-    'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-sm transition-[background-color,transform] duration-150 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
+    'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-xs transition-[background-color,transform] duration-150 hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
 const outlineButtonClass =
-    'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-[background-color,transform] duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+    'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-[background-color,transform] duration-150 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 
 // Tombol tindakan berikutnya untuk satu order. Pemanggil menyediakan
 // onStatusChange(order, statusBaru) dan onNotify(order) untuk WhatsApp.
@@ -226,7 +226,7 @@ export function NextActionButtons({ order, canUpdate, busy, busyKind, onStatusCh
 }
 
 const menuItemClass =
-    'flex min-h-10 w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 focus:bg-slate-100 focus:outline-none dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:bg-slate-800';
+    'flex min-h-10 w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 focus:bg-slate-100 focus:outline-hidden dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:bg-slate-800';
 
 // Menu aksi sekunder satu order: detail, edit, cetak, transisi cadangan,
 // dan batal (hanya dari Menunggu, sesuai transisi yang sah).
@@ -243,7 +243,7 @@ export function SecondaryActionsMenu({
             <Menu.Button
                 disabled={busy}
                 aria-label={`Aksi lain untuk order ${order.order_number}`}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
                 <IconDotsVertical size={18} aria-hidden="true" />
             </Menu.Button>
@@ -258,7 +258,7 @@ export function SecondaryActionsMenu({
             >
                 <Menu.Items
                     anchor="bottom end"
-                    className="z-30 w-56 origin-top-right rounded-xl border border-slate-200 bg-white py-1 shadow-lg focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+                    className="z-30 w-56 origin-top-right rounded-xl border border-slate-200 bg-white py-1 shadow-lg focus:outline-hidden dark:border-slate-700 dark:bg-slate-900"
                 >
                     {showDetail && (
                         <Menu.Item>
@@ -356,7 +356,7 @@ export function MechanicPickerModal({ order, mechanics = [], busy = false, onClo
                         id="mechanic-picker"
                         value={mechanicId}
                         onChange={(e) => setMechanicId(e.target.value)}
-                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                     >
                         <option value="">Pilih mekanik...</option>
                         {mechanics.map((mechanic) => (

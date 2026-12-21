@@ -160,7 +160,7 @@ export default function Index({ appointments, stats = {}, filters = {} }) {
         appointment.service_order?.id ? (
             <Link
                 href={route("service-orders.show", appointment.service_order.id)}
-                className="font-medium text-primary-700 underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300"
+                className="font-medium text-primary-700 underline-offset-2 hover:underline focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300"
             >
                 {appointment.service_order.order_number || "Buka order"}
             </Link>
@@ -201,14 +201,14 @@ export default function Index({ appointments, stats = {}, filters = {} }) {
                     <button
                         type="button"
                         onClick={() => applyStat({ date_to: new Date(Date.now() - 86400000).toLocaleDateString("en-CA") })}
-                        className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-left text-sm text-warning-900 transition-colors hover:bg-warning-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-100 dark:hover:bg-warning-950/60"
+                        className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-left text-sm text-warning-900 transition-colors hover:bg-warning-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-100 dark:hover:bg-warning-950/60"
                     >
                         <span className="font-semibold">Lewat Jadwal: {stats.overdue} booking</span>
                         <span>terjadwal atau dikonfirmasi yang tanggalnya sudah lewat dan belum ditindaklanjuti. Klik untuk melihatnya.</span>
                     </button>
                 )}
 
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_200px_170px_170px_auto] xl:items-end">
                         <div>
                             <label htmlFor="booking-search" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -245,7 +245,7 @@ export default function Index({ appointments, stats = {}, filters = {} }) {
                                 type="date"
                                 value={values.date_from}
                                 onChange={(event) => change("date_from", event.target.value)}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
                         <div>
@@ -258,7 +258,7 @@ export default function Index({ appointments, stats = {}, filters = {} }) {
                                 value={values.date_to}
                                 min={values.date_from || undefined}
                                 onChange={(event) => change("date_to", event.target.value)}
-                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                             />
                         </div>
                         <div className="flex items-center gap-2">
@@ -275,7 +275,7 @@ export default function Index({ appointments, stats = {}, filters = {} }) {
                         <button
                             type="button"
                             onClick={reset}
-                            className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50"
+                            className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50"
                         >
                             <IconX size={16} aria-hidden="true" /> Atur Ulang Saringan
                         </button>
@@ -297,7 +297,7 @@ export default function Index({ appointments, stats = {}, filters = {} }) {
                         {items.map((appointment) => (
                             <article
                                 key={appointment.id}
-                                className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                                className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">{customerCell(appointment)}</div>

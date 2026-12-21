@@ -81,7 +81,7 @@ export default function Register() {
                                 href="/"
                                 className="inline-flex items-center gap-3 mb-6"
                             >
-                                <AppLogo variant="solid" boxClass="h-12 w-12 rounded-lg shadow-sm" iconSize={24} textClass="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50" className="gap-3" />
+                                <AppLogo variant="solid" boxClass="h-12 w-12 rounded-lg shadow-xs" iconSize={24} textClass="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50" className="gap-3" />
                             </Link>
                             <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                                 Buat Akun Baru
@@ -119,7 +119,7 @@ export default function Register() {
                                             errors.name
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
+                                        } bg-white text-slate-900 shadow-xs placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
                                     />
                                 </div>
                                 {errors.name && (
@@ -155,7 +155,7 @@ export default function Register() {
                                             errors.email
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
+                                        } bg-white text-slate-900 shadow-xs placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
                                     />
                                 </div>
                                 {errors.email && (
@@ -193,7 +193,7 @@ export default function Register() {
                                             errors.password
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
+                                        } bg-white text-slate-900 shadow-xs placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
                                     />
                                     <button
                                         type="button"
@@ -203,7 +203,7 @@ export default function Register() {
                                         aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                                         title={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                                         aria-pressed={showPassword}
-                                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-200"
+                                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-200"
                                     >
                                         {showPassword ? (
                                             <IconEyeOff size={20} />
@@ -252,7 +252,7 @@ export default function Register() {
                                             errors.password_confirmation
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
+                                        } bg-white text-slate-900 shadow-xs placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-400`}
                                     />
                                     <button
                                         type="button"
@@ -264,7 +264,7 @@ export default function Register() {
                                         aria-label={showConfirmPassword ? "Sembunyikan konfirmasi password" : "Tampilkan konfirmasi password"}
                                         title={showConfirmPassword ? "Sembunyikan konfirmasi password" : "Tampilkan konfirmasi password"}
                                         aria-pressed={showConfirmPassword}
-                                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-200"
+                                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-200"
                                     >
                                         {showConfirmPassword ? (
                                             <IconEyeOff size={20} />
@@ -284,7 +284,7 @@ export default function Register() {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
+                                className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                             >
                                 {processing ? (
                                     <>
@@ -304,7 +304,7 @@ export default function Register() {
                                 Sudah punya akun?{" "}
                                 <Link
                                     href="/login"
-                                    className="font-medium text-primary-600 underline-offset-4 hover:text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-400"
+                                    className="font-medium text-primary-600 underline-offset-4 hover:text-primary-700 hover:underline focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-primary-400"
                                 >
                                     Masuk di sini
                                 </Link>

@@ -88,7 +88,7 @@ export default function Login({ status, canResetPassword }) {
                                             errors.email
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 placeholder-slate-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors`}
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 placeholder-slate-500 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 transition-colors`}
                                     />
                                 </div>
                                 {errors.email && (
@@ -126,7 +126,7 @@ export default function Login({ status, canResetPassword }) {
                                             errors.password
                                                 ? "border-danger-500 focus:border-danger-500"
                                                 : "border-slate-300 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 placeholder-slate-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 transition-colors`}
+                                        } bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 placeholder-slate-500 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 transition-colors`}
                                     />
                                     <button
                                         type="button"
@@ -136,7 +136,7 @@ export default function Login({ status, canResetPassword }) {
                                         aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                                         title={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                                         aria-pressed={showPassword}
-                                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-200"
+                                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-200"
                                     >
                                         {showPassword ? (
                                             <IconEyeOff size={20} />
@@ -164,7 +164,7 @@ export default function Login({ status, canResetPassword }) {
                                                 e.target.checked
                                             )
                                         }
-                                        className="h-4 w-4 rounded border-slate-400 text-slate-900 focus:ring-primary-500/25 dark:border-slate-600 dark:text-slate-50"
+                                        className="h-4 w-4 rounded-sm border-slate-400 text-slate-900 focus:ring-primary-500/25 dark:border-slate-600 dark:text-slate-50"
                                     />
                                     <span className="text-sm text-slate-600 dark:text-slate-400">
                                         Ingat saya
@@ -174,7 +174,7 @@ export default function Login({ status, canResetPassword }) {
                                 {canResetPassword && (
                                     <Link
                                         href={route("password.request")}
-                                        className="inline-flex min-h-10 items-center rounded-lg px-1 text-sm font-medium text-primary-600 underline-offset-4 hover:text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-400"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-1 text-sm font-medium text-primary-600 underline-offset-4 hover:text-primary-700 hover:underline focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-primary-400"
                                     >
                                         Lupa password?
                                     </Link>
@@ -185,7 +185,7 @@ export default function Login({ status, canResetPassword }) {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full h-12 rounded-lg bg-slate-900 text-white font-medium shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+                                className="w-full h-12 rounded-lg bg-slate-900 text-white font-medium shadow-xs hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
                             >
                                 {processing ? (
                                     <>

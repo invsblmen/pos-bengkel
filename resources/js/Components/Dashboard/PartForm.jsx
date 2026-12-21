@@ -15,9 +15,9 @@ import SdmsPriceCheck from '@/Components/Dashboard/SdmsPriceCheck';
 import { formatCurrency } from '@/Utils/format';
 import { focusFirstError } from '@/Utils/formError';
 
-const sectionClass = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6';
-const smallButtonClass = 'inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
-const selectClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
+const sectionClass = 'rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-6';
+const smallButtonClass = 'inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+const selectClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
 
 function Section({ title, description, children }) {
     return (
@@ -212,7 +212,7 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
                 <div className="mb-6">
                     <Link
                         href={route('parts.index')}
-                        className="mb-2 inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-50"
+                        className="mb-2 inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-slate-50"
                     >
                         <IconArrowLeft size={16} aria-hidden="true" />
                         Kembali ke Sparepart
@@ -308,7 +308,7 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
                                                     type="button"
                                                     onClick={() => removeAlternativeSupplier(supplier.id)}
                                                     aria-label={`Hapus supplier alternatif ${supplier.name}`}
-                                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800"
+                                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800"
                                                 >
                                                     <IconX size={16} aria-hidden="true" />
                                                 </button>
@@ -346,7 +346,7 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
                                                         type="checkbox"
                                                         checked={selected}
                                                         onChange={() => handleCategoryToggle(category.id)}
-                                                        className="h-4 w-4 shrink-0 rounded border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                                        className="h-4 w-4 shrink-0 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                                     />
                                                     <span className="min-w-0 truncate" title={category.name}>{category.name}</span>
                                                     {selected && <IconCheck size={15} className="ml-auto shrink-0" aria-hidden="true" />}
@@ -497,7 +497,7 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
                             type="button"
                             onClick={() => setOtherOpen((open) => !open)}
                             aria-expanded={otherOpen}
-                            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left focus:outline-none focus:ring-2 focus:ring-primary-500/25"
+                            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left focus:outline-hidden focus:ring-2 focus:ring-primary-500/25"
                         >
                             <span>
                                 <span className="block text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">Garansi dan Deskripsi</span>
@@ -524,7 +524,7 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
                                                 setData('has_warranty', e.target.checked);
                                                 if (!e.target.checked) setData('warranty_duration_days', '');
                                             }}
-                                            className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                            className="h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                         />
                                         Sparepart ini memiliki garansi
                                     </label>
@@ -560,7 +560,7 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
                         )}
                     </section>
 
-                    <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
+                    <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
                         <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 sm:mr-auto" aria-live="polite">
                             {hasChanges ? (
                                 <>
@@ -573,14 +573,14 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
                         </p>
                         <Link
                             href={route('parts.index')}
-                            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             Batal
                         </Link>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconDeviceFloppy size={17} aria-hidden="true" />
                             {processing ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan Sparepart' : 'Simpan Sparepart Baru')}

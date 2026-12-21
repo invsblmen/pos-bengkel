@@ -93,7 +93,7 @@ function OrderEmptyState({ hasFilters, canCreate, onReset }) {
                 <button
                     type="button"
                     onClick={onReset}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors duration-150 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconX size={18} aria-hidden="true" />
                     Reset Filter
@@ -101,7 +101,7 @@ function OrderEmptyState({ hasFilters, canCreate, onReset }) {
             ) : canCreate ? (
                 <Link
                     href={route('service-orders.create')}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors duration-150 hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                 >
                     <IconPlus size={18} aria-hidden="true" />
                     Buat Order Service Pertama
@@ -486,7 +486,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
         [order.vehicle?.brand, order.vehicle?.model].filter(Boolean).join(' ') || 'Tanpa kendaraan';
 
     const inputClass =
-        'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
+        'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
     const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200';
 
     return (
@@ -505,7 +505,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                             aria-label="Tampilan tabel"
                             title="Tampilan tabel"
                             aria-pressed={viewMode === 'table'}
-                            className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${viewMode === 'table' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+                            className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${viewMode === 'table' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                         >
                             <IconList size={18} aria-hidden="true" /> Tabel
                         </button>
@@ -515,7 +515,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                             aria-label="Tampilan kanban"
                             title="Tampilan kanban"
                             aria-pressed={viewMode === 'kanban'}
-                            className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${viewMode === 'kanban' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+                            className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${viewMode === 'kanban' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                         >
                             <IconLayoutKanban size={18} aria-hidden="true" /> Kanban
                         </button>
@@ -523,7 +523,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                     {canCreate && (
                         <Link
                             href={route('service-orders.create')}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconPlus size={18} aria-hidden="true" />
                             Order Service Baru
@@ -545,7 +545,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                     ]}
                 />
 
-                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status kerja">
                         {statusChips.map((key) => {
                             const label = key === 'all' ? 'Semua' : WORK_STATUS_META[key].label;
@@ -556,7 +556,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                     type="button"
                                     onClick={() => handleQuickStatusFilter(key)}
                                     aria-pressed={active}
-                                    className={`min-h-10 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                                    className={`min-h-10 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
                                         active
                                             ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900'
                                             : key === 'all'
@@ -577,7 +577,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                             type="button"
                             onClick={() => setShowFilters((prev) => !prev)}
                             aria-expanded={showFilters}
-                            className={`relative inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${
+                            className={`relative inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
                                 showFilters || activeFiltersCount > 0
                                     ? 'border-primary-300 bg-primary-50 text-primary-700 dark:border-primary-700 dark:bg-primary-950/40 dark:text-primary-300'
                                     : 'border-slate-300 bg-white text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300'
@@ -636,14 +636,14 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                 <button
                                     type="button"
                                     onClick={handleReset}
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-200 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                                 >
                                     <IconX size={16} aria-hidden="true" /> Reset Filter
                                 </button>
                                 <button
                                     type="button"
                                     onClick={handleFilter}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     <IconFilter size={16} aria-hidden="true" /> Terapkan Filter
                                 </button>
@@ -652,7 +652,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                     )}
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     {viewMode === 'kanban' || (liveServiceOrders && liveServiceOrders.length > 0) ? (
                         <>
                             {viewMode === 'table' ? (
@@ -680,7 +680,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                         <td className="px-4 py-3 align-top">
                                                             <Link
                                                                 href={route('service-orders.show', order.id)}
-                                                                className="whitespace-nowrap text-sm font-semibold text-slate-900 hover:text-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-100 dark:hover:text-primary-300"
+                                                                className="whitespace-nowrap text-sm font-semibold text-slate-900 hover:text-primary-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-100 dark:hover:text-primary-300"
                                                             >
                                                                 {order.order_number}
                                                             </Link>
@@ -738,7 +738,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                                 ) : (
                                                                     <Link
                                                                         href={route('service-orders.show', order.id)}
-                                                                        className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                                        className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                                     >
                                                                         Lihat Detail
                                                                     </Link>
@@ -836,7 +836,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                                 id="kanban-completed-limit"
                                                                 value={completedLimit}
                                                                 onChange={(e) => changeCompletedLimit(e.target.value)}
-                                                                className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                                                className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                                                             >
                                                                 <option value="5">5 terbaru</option>
                                                                 <option value="10">10 terbaru</option>
@@ -870,7 +870,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                                             setDragOverStatus(null);
                                                                         }}
                                                                         aria-label={`Order ${order.order_number}, ${WORK_STATUS_META[order.status]?.label || order.status}`}
-                                                                        className={`rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-[opacity,transform,box-shadow] duration-150 ease-out motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 ${
+                                                                        className={`rounded-xl border border-slate-200 bg-white p-3 shadow-xs transition-[opacity,transform,box-shadow] duration-150 ease-out motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 ${
                                                                             draggable ? 'cursor-grab active:cursor-grabbing' : ''
                                                                         } ${dragOrder?.id === order.id ? 'scale-[0.98] opacity-60 shadow-md motion-reduce:scale-100' : ''} ${
                                                                             isBusy(order.id) ? 'opacity-70' : ''
@@ -880,7 +880,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                                             <Link
                                                                                 href={route('service-orders.show', order.id)}
                                                                                 draggable={false}
-                                                                                className="text-xs font-semibold tabular-nums text-slate-500 hover:text-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-primary-300"
+                                                                                className="text-xs font-semibold tabular-nums text-slate-500 hover:text-primary-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:text-primary-300"
                                                                             >
                                                                                 {order.order_number}
                                                                             </Link>
@@ -895,7 +895,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                                                     onPointerUp={() => endTouchDrag(true)}
                                                                                     onPointerCancel={() => endTouchDrag(false)}
                                                                                     onContextMenu={(e) => e.preventDefault()}
-                                                                                    className="-my-2 -mr-2 flex h-10 w-10 shrink-0 touch-none cursor-grab items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500/25 active:cursor-grabbing dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+                                                                                    className="-my-2 -mr-2 flex h-10 w-10 shrink-0 touch-none cursor-grab items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 active:cursor-grabbing dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-300"
                                                                                 >
                                                                                     <IconGripVertical size={20} aria-hidden="true" />
                                                                                 </button>
@@ -952,7 +952,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                             <button
                                                                 type="button"
                                                                 onClick={() => changeCompletedLimit('all')}
-                                                                className="min-h-10 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+                                                                className="min-h-10 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-white focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
                                                             >
                                                                 +{hiddenCompleted} selesai lainnya, tampilkan semua
                                                             </button>

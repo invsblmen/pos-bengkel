@@ -8,9 +8,9 @@ import Textarea from '@/Components/Dashboard/TextArea';
 import { formatCurrency, formatNumber } from '@/Utils/format';
 import { focusFirstError } from '@/Utils/formError';
 
-const sectionClass = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6';
-const outlineClass = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
-const primaryClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
+const sectionClass = 'rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-6';
+const outlineClass = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+const primaryClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
 
 function Section({ title, description, children }) {
     return (
@@ -143,7 +143,7 @@ function EligibilityPicker({ label, type, selected, onChange, error, placeholder
                         }
                     }}
                     placeholder={placeholder}
-                    className={`h-11 w-full rounded-lg border bg-white pl-9 pr-3 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 dark:bg-slate-950 dark:text-slate-50 ${error ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20' : 'border-slate-300 focus:border-primary-500 focus:ring-primary-500/25 dark:border-slate-700'}`}
+                    className={`h-11 w-full rounded-lg border bg-white pl-9 pr-3 text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 dark:bg-slate-950 dark:text-slate-50 ${error ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/20' : 'border-slate-300 focus:border-primary-500 focus:ring-primary-500/25 dark:border-slate-700'}`}
                 />
                 {open && (
                     <div id={listId} role="listbox" aria-label={`Hasil pencarian ${label}`} className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
@@ -187,7 +187,7 @@ function EligibilityPicker({ label, type, selected, onChange, error, placeholder
                             <button
                                 type="button"
                                 onClick={() => remove(item)}
-                                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                                 aria-label={`Hapus ${item.label} dari kelayakan`}
                                 title="Hapus pilihan"
                             >

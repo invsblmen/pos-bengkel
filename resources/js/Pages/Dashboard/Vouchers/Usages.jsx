@@ -38,45 +38,45 @@ export default function Usages() {
                     <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Transaksi yang memakai voucher ini, beserta nilai diskonnya.</p>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-4 gap-3">
                         <div>
                             <label htmlFor="usage-q" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Cari</label>
                             <div className="relative">
-                                <input id="usage-q" value={q} onChange={(e) => setQ(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="Cari data tambahan atau jumlah" />
+                                <input id="usage-q" value={q} onChange={(e) => setQ(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="Cari data tambahan atau jumlah" />
                                 <IconSearch className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" size={16} />
                             </div>
                         </div>
 
                         <div>
                             <label htmlFor="usage-customer" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">ID Pelanggan</label>
-                            <input id="usage-customer" value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="ID pelanggan" />
+                            <input id="usage-customer" value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="ID pelanggan" />
                         </div>
 
                         <div>
                             <label htmlFor="usage-source" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Sumber</label>
-                            <input id="usage-source" value={sourceType} onChange={(e) => setSourceType(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="App\\Models\\PartSale" />
+                            <input id="usage-source" value={sourceType} onChange={(e) => setSourceType(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="App\\Models\\PartSale" />
                         </div>
 
                         <div>
                             <label htmlFor="usage-from" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Dari</label>
-                            <input id="usage-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            <input id="usage-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
 
                         <div>
                             <label htmlFor="usage-to" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Sampai</label>
-                            <input id="usage-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            <input id="usage-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
 
                         <div className="flex items-end gap-2">
-                            <button type="submit" className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold bg-slate-900 text-white shadow-sm transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">Terapkan</button>
-                            <button type="button" onClick={() => applyFilter({ q: '', customer_id: '', source_type: '', from: '', to: '' })} className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Reset</button>
-                            <a href={route('vouchers.usages.export', { voucher: voucher.id, q, customer_id: customerId, source_type: sourceType, from, to })} className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Ekspor CSV</a>
+                            <button type="submit" className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold bg-slate-900 text-white shadow-xs transition hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">Terapkan</button>
+                            <button type="button" onClick={() => applyFilter({ q: '', customer_id: '', source_type: '', from: '', to: '' })} className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Reset</button>
+                            <a href={route('vouchers.usages.export', { voucher: voucher.id, q, customer_id: customerId, source_type: sourceType, from, to })} className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-medium border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">Ekspor CSV</a>
                         </div>
                     </form>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="overflow-x-auto">
                         <table className="min-w-full text-sm">
                             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
@@ -114,7 +114,7 @@ export default function Usages() {
                         <div className="text-sm text-slate-500 dark:text-slate-400">Menampilkan {usages.from || 0} - {usages.to || 0} dari {usages.total || 0}</div>
                         <div>
                             {usages.links && usages.links.map((l, idx) => (
-                                <Link key={idx} href={l.url || '#'} dangerouslySetInnerHTML={{ __html: l.label }} className={`ml-1 inline-flex min-h-10 items-center rounded-lg px-3 py-1 text-sm font-medium ${l.active ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'}`} />
+                                <Link key={idx} href={l.url || '#'} dangerouslySetInnerHTML={{ __html: l.label }} className={`ml-1 inline-flex min-h-10 items-center rounded-lg px-3 py-1 text-sm font-medium ${l.active ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'border border-slate-300 bg-white text-slate-700 shadow-xs hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'}`} />
                             ))}
                         </div>
                     </div>

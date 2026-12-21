@@ -975,7 +975,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                             <button
                                 onClick={() => setMobileView('summary')}
                                 aria-label={`Buka ringkasan - ${itemCount} item`}
-                                className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-slate-900 px-4 py-3 text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-slate-900 px-4 py-3 text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                             >
                                 <div className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-sm font-semibold tabular-nums text-slate-900 dark:bg-slate-900 dark:text-slate-50">
                                     {itemCount}
@@ -1034,7 +1034,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                         </button>
                     </div>
 
-                    <div className={`${mobileView === 'identity' ? 'flex' : 'hidden'} lg:flex velora-layered flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:max-h-[calc(100vh-100px)] lg:self-start lg:overflow-y-auto`}>
+                    <div className={`${mobileView === 'identity' ? 'flex' : 'hidden'} lg:flex velora-layered flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:max-h-[calc(100vh-100px)] lg:self-start lg:overflow-y-auto`}>
                         <div className="space-y-3">
                             {showIdentityCard ? (
                                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
@@ -1056,14 +1056,14 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     <button
                                         type="button"
                                         onClick={handleChangeIdentity}
-                                        className="mt-2 inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="mt-2 inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Ganti
                                     </button>
                                     {activeOrderBlocking && (
                                         <p role="alert" className="mt-2 rounded-lg border border-warning-200 bg-warning-50 px-2.5 py-2 text-xs font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
                                             Motor ini masih punya order aktif {activeOrder.orderNumber} ({activeOrder.statusText}), order baru tidak bisa dibuat.{' '}
-                                            <Link href={route('service-orders.show', activeOrder.id)} className="font-semibold underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-warning-500/40">
+                                            <Link href={route('service-orders.show', activeOrder.id)} className="font-semibold underline underline-offset-2 focus:outline-hidden focus:ring-2 focus:ring-warning-500/40">
                                                 Buka order aktif
                                             </Link>
                                         </p>
@@ -1098,7 +1098,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                     type="text"
                                                     value={field === 'plate_number' ? formatPlate(identityDraft[field]) : identityDraft[field]}
                                                     onChange={(e) => setIdentityDraft((prev) => ({ ...prev, [field]: field === 'plate_number' ? e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase() : e.target.value }))}
-                                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                                 />
                                             </div>
                                         ))}
@@ -1124,14 +1124,14 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                 type="button"
                                                 onClick={saveIdentityDraft}
                                                 disabled={savingIdentity}
-                                                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-slate-900 px-3 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/40 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                                className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-slate-900 px-3 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                             >
                                                 {savingIdentity ? 'Menyimpan...' : 'Simpan sebagai Data Lokal'}
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setIdentityDraft(null)}
-                                                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                                             >
                                                 Batal
                                             </button>
@@ -1142,7 +1142,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         type="button"
                                         aria-expanded={manualOpen}
                                         onClick={() => setManualOpen((open) => !open)}
-                                        className="mt-2 inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
+                                        className="mt-2 inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
                                     >
                                         {manualOpen ? 'Sembunyikan isi manual' : 'Isi manual'}
                                     </button>
@@ -1176,7 +1176,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                         {formatPlate(v.plate_number)} - {v.brand} {v.model}
                                                     </span>
                                                     {isDisabled && statusInfo && (
-                                                        <span className={`text-xs px-2 py-0.5 rounded-md flex-shrink-0 ${
+                                                        <span className={`text-xs px-2 py-0.5 rounded-md shrink-0 ${
      statusInfo.status === 'pending'
      ? 'bg-warning-100 border border-warning-200 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400 dark:border-warning-800'
      : 'bg-primary-100 border border-primary-200 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400 dark:border-primary-800'
@@ -1215,7 +1215,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     <button
                                         type="button"
                                         onClick={() => setManualOpen(false)}
-                                        className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-3 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                        className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-3 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         Pakai data ini
                                     </button>
@@ -1233,7 +1233,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     onChange={(e) => setData('notes', e.target.value)}
                                     rows="2"
                                     placeholder="Keluhan pelanggan..."
-                                    className="min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                    className="min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                 />
                             </section>
 
@@ -1253,7 +1253,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     value={data.odometer_km || ''}
                                     onChange={(e) => setData('odometer_km', e.target.value)}
                                     placeholder={data.vehicle_id ? 'Contoh: 50000' : 'Pilih kendaraan dulu'}
-                                    className={`h-10 w-full rounded-lg border bg-white px-3 text-sm tabular-nums focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:bg-slate-900 dark:disabled:bg-slate-950 ${odometerTooLow || errors?.odometer_km ? 'border-danger-400 focus:border-danger-500 focus:ring-danger-500/25 dark:border-danger-700' : 'border-slate-200 focus:border-primary-500 focus:ring-primary-500/25 dark:border-slate-700'}`}
+                                    className={`h-10 w-full rounded-lg border bg-white px-3 text-sm tabular-nums focus:outline-hidden focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:bg-slate-900 dark:disabled:bg-slate-950 ${odometerTooLow || errors?.odometer_km ? 'border-danger-400 focus:border-danger-500 focus:ring-danger-500/25 dark:border-danger-700' : 'border-slate-200 focus:border-primary-500 focus:ring-primary-500/25 dark:border-slate-700'}`}
                                 />
                                 <p id="service-order-odometer-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                                     {!data.vehicle_id && prevKm == null
@@ -1336,7 +1336,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         {getVehicleServiceStatus(selectedVehicle.id) && (
                                             <p role="alert" className="rounded-lg border border-warning-200 bg-warning-50 px-2.5 py-2 font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
                                                 Motor ini masih punya order aktif {getVehicleServiceStatus(selectedVehicle.id).orderNumber} ({getVehicleServiceStatus(selectedVehicle.id).statusText}).{' '}
-                                                <Link href={route('service-orders.show', getVehicleServiceStatus(selectedVehicle.id).id)} className="font-semibold underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-warning-500/40">
+                                                <Link href={route('service-orders.show', getVehicleServiceStatus(selectedVehicle.id).id)} className="font-semibold underline underline-offset-2 focus:outline-hidden focus:ring-2 focus:ring-warning-500/40">
                                                     Buka order aktif
                                                 </Link>
                                             </p>
@@ -1356,7 +1356,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
  : 'flex'
  }`}>
 
-                        <section id="service-order-catalog" aria-label="Katalog jasa dan sparepart" className="velora-layered w-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <section id="service-order-catalog" aria-label="Katalog jasa dan sparepart" className="velora-layered w-full rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Jenis katalog">
                                 {[
                                     ['services', 'Jasa', IconTools],
@@ -1374,7 +1374,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             const next = value === 'services' ? 'parts' : 'services';
                                             setCatalogTab(next);
                                         }}
-                                        className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${catalogTab === value ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'}`}
+                                        className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${catalogTab === value ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'}`}
                                     >
                                         <Icon size={16} aria-hidden="true" /> {label}
                                     </button>
@@ -1387,7 +1387,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         onChange={(e) => setCatalogSearch(e.target.value)}
                                         placeholder={catalogTab === 'services' ? 'Cari jasa...' : 'Ketik kode part, nama, atau nama pasaran...'}
                                         aria-label={catalogTab === 'services' ? 'Cari jasa' : 'Cari sparepart'}
-                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                     />
                                 </div>
                             </div>
@@ -1403,7 +1403,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             type="checkbox"
                                             checked={showAllCatalog}
                                             onChange={(e) => setShowAllCatalog(e.target.checked)}
-                                            className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                            className="h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                         />
                                         Tampilkan semua, termasuk yang tercatat untuk tipe lain
                                     </label>
@@ -1418,7 +1418,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         <button
                                             type="button"
                                             onClick={() => setCatalogTab('services')}
-                                            className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-3 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                            className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-3 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                         >
                                             Pilih Jasa
                                         </button>
@@ -1432,7 +1432,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             id="part-target-service"
                                             value={effectiveTargetIndex}
                                             onChange={(e) => setTargetItemIndex(Number(e.target.value))}
-                                            className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                            className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                         >
                                             {data.items.map((item, index) => (
                                                 <option key={index} value={index}>
@@ -1497,7 +1497,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                 disabled={disabled}
                                                 aria-label={`${entryName}${isSelected ? (isService ? ', sudah di pesanan, satu jenis jasa hanya satu kali' : `, sudah ${selectedCount} di pesanan`) : ''}${disabled && !isService && data.items.length === 0 ? ', pilih jasa terlebih dahulu' : ''}`}
                                                 onClick={() => (isService ? handleCatalogAddService(entry) : handleCatalogAddPart(entry))}
-                                                className={`min-h-10 rounded-lg border p-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50 ${isSelected ? 'border-primary-300 bg-primary-50 hover:border-primary-400 dark:border-primary-700 dark:bg-primary-950/40 dark:hover:border-primary-600' : 'border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700 dark:hover:bg-slate-900'}`}
+                                                className={`min-h-10 rounded-lg border p-3 text-left transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50 ${isSelected ? 'border-primary-300 bg-primary-50 hover:border-primary-400 dark:border-primary-700 dark:bg-primary-950/40 dark:hover:border-primary-600' : 'border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700 dark:hover:bg-slate-900'}`}
                                             >
                                                 <span className="flex items-start justify-between gap-2">
                                                     <span className="min-w-0">
@@ -1559,14 +1559,14 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         setPartSearchTerm(catalogSearch.trim());
                                         setShowPartModal(true);
                                     }}
-                                    className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-300 dark:hover:bg-primary-950/40"
+                                    className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-300 dark:hover:bg-primary-950/40"
                                 >
                                     <IconPlus size={16} aria-hidden="true" /> Tambah sparepart baru
                                 </button>
                             )}
                         </section>
 
-                        <section aria-label="Item terpilih" className="velora-layered w-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <section aria-label="Item terpilih" className="velora-layered w-full rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex items-center justify-between gap-2">
                                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Item Terpilih</h2>
                                 {data.items.length > 0 && (
@@ -1598,7 +1598,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                         type="button"
                                                         aria-expanded={expanded}
                                                         onClick={() => setExpandedItemIndex(expanded ? null : itemIndex)}
-                                                        className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800"
+                                                        className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800"
                                                     >
                                                         <IconChevronDown size={16} aria-hidden="true" className={`shrink-0 text-slate-400 transition-transform motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} />
                                                         <span className="min-w-0 flex-1">
@@ -1620,7 +1620,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                         aria-label={`Hapus jasa ${service.title}`}
                                                         title="Hapus jasa"
                                                         onClick={() => handleRemoveItem(itemIndex)}
-                                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-danger-50 hover:text-danger-700 focus:outline-none focus:ring-2 focus:ring-danger-500/30 dark:text-slate-400 dark:hover:bg-danger-900/20 dark:hover:text-danger-300"
+                                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-danger-50 hover:text-danger-700 focus:outline-hidden focus:ring-2 focus:ring-danger-500/30 dark:text-slate-400 dark:hover:bg-danger-900/20 dark:hover:text-danger-300"
                                                     >
                                                         <IconTrash size={16} aria-hidden="true" />
                                                     </button>
@@ -1639,7 +1639,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                                     inputMode="numeric"
                                                                     value={item.service_discount_value || 0}
                                                                     onChange={(e) => handleServiceDiscountChange(itemIndex, 'value', parseFloat(e.target.value) || 0)}
-                                                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-right text-sm tabular-nums focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                                                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-right text-sm tabular-nums focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                                                 />
                                                             </div>
                                                             <DiscountModeToggle
@@ -1681,7 +1681,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                                                     aria-label={`Hapus sparepart ${partName} dari ${service.title}`}
                                                                                     title="Hapus sparepart"
                                                                                     onClick={() => handleRemovePart(itemIndex, partIndex)}
-                                                                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-danger-50 hover:text-danger-700 focus:outline-none focus:ring-2 focus:ring-danger-500/30 dark:text-slate-400 dark:hover:bg-danger-900/20 dark:hover:text-danger-300"
+                                                                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-danger-50 hover:text-danger-700 focus:outline-hidden focus:ring-2 focus:ring-danger-500/30 dark:text-slate-400 dark:hover:bg-danger-900/20 dark:hover:text-danger-300"
                                                                                 >
                                                                                     <IconTrash size={16} aria-hidden="true" />
                                                                                 </button>
@@ -1696,7 +1696,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                                                         inputMode="numeric"
                                                                                         value={part.qty}
                                                                                         onChange={(e) => handlePartChange(itemIndex, partIndex, 'qty', e.target.value)}
-                                                                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-center text-sm tabular-nums focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                                                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-center text-sm tabular-nums focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                                                                     />
                                                                                 </div>
                                                                                 <div>
@@ -1708,7 +1708,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                                                         inputMode="numeric"
                                                                                         value={part.price || 0}
                                                                                         onChange={(e) => handlePartChange(itemIndex, partIndex, 'price', e.target.value)}
-                                                                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-right text-sm tabular-nums focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                                                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-right text-sm tabular-nums focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                                                                     />
                                                                                 </div>
                                                                                 <div className="col-span-2 sm:col-span-1">
@@ -1725,7 +1725,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                                                             inputMode="numeric"
                                                                                             value={part.discount_value || 0}
                                                                                             onChange={(e) => handlePartChange(itemIndex, partIndex, 'discount_value', e.target.value)}
-                                                                                            className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-right text-sm tabular-nums focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                                                                            className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-right text-sm tabular-nums focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
                                                                                         />
                                                                                     </div>
                                                                                 </div>
@@ -1743,7 +1743,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                                 setCatalogCategory('all');
                                                                 document.getElementById('service-order-catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                                             }}
-                                                            className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         >
                                                             <IconPlus size={16} aria-hidden="true" /> Tambah sparepart ke jasa ini
                                                         </button>
@@ -1758,7 +1758,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                     </div>
 
                     <div
-                        className={`w-full lg:w-auto self-start flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:max-h-[calc(100vh-100px)] lg:min-h-0 ${
+                        className={`w-full lg:w-auto self-start flex flex-col rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-6 lg:max-h-[calc(100vh-100px)] lg:min-h-0 ${
  mobileView !== 'summary' ? 'hidden lg:flex' : 'flex'
  }`}
                     >
@@ -1783,7 +1783,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     aria-expanded={adjustmentsOpen}
                                     aria-controls="service-order-adjustments"
                                     onClick={() => setAdjustmentsOpen((open) => !open)}
-                                    className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-1 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-1 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     <span>Penyesuaian</span>
                                     <span className="flex items-center gap-2 text-xs font-normal tabular-nums text-slate-500 dark:text-slate-400">
@@ -1919,7 +1919,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                 type="button"
                                                 onClick={() => setShowPaymentModal(true)}
                                                 title={formReady ? undefined : 'Lengkapi pelanggan, kendaraan, dan jasa dulu'}
-                                                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/25 ${formReady ? 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800' : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:bg-slate-800'}`}
+                                                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${formReady ? 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800' : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:bg-slate-800'}`}
                                             >
                                                 <IconReceipt size={16} aria-hidden="true" />
                                                 {paidAmount > 0 ? 'Ubah Pembayaran' : 'Terima Pembayaran / DP'}
@@ -1935,7 +1935,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                         </div>
 
                     {/* Summary & Submit - Fixed at bottom */}
-                    <div className="flex-shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-3 pb-4 space-y-3">
+                    <div className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-3 pb-4 space-y-3">
                         {/* Summary Row */}
                         {Object.keys(errors || {}).length > 0 && (
                             <div role="alert" className="rounded-lg border border-danger-200 bg-danger-50 p-3 dark:border-danger-800 dark:bg-danger-950/40">
@@ -1949,7 +1949,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                     if (['customer_id', 'vehicle_id', 'odometer_km', 'mechanic_id'].includes(field)) setMobileView('identity');
                                                     document.getElementById(field === 'odometer_km' ? 'service-order-odometer' : '')?.focus();
                                                 }}
-                                                className="text-left text-xs font-medium text-danger-700 underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-danger-500/30 dark:text-danger-300"
+                                                className="text-left text-xs font-medium text-danger-700 underline-offset-2 hover:underline focus:outline-hidden focus:ring-2 focus:ring-danger-500/30 dark:text-danger-300"
                                             >
                                                 {Array.isArray(message) ? message[0] : message}
                                             </button>
@@ -1983,7 +1983,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         type="button"
                                         onClick={(e) => handleSubmit(e, 'pending')}
                                         disabled={busy || !ready}
-                                        className={`flex h-12 w-full items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${ready && !busy ? 'bg-slate-900 text-white shadow-sm hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white' : 'cursor-not-allowed bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}
+                                        className={`flex h-12 w-full items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${ready && !busy ? 'bg-slate-900 text-white shadow-xs hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white' : 'cursor-not-allowed bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}
                                     >
                                         {busy && submitStatus === 'pending' ? (
                                             <span className="h-5 w-5 animate-spin rounded-full border-2 border-current/30 border-t-current" aria-hidden="true" />
@@ -1998,7 +1998,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             onClick={(e) => handleSubmit(e, 'in_progress')}
                                             disabled={busy || !ready || !data.mechanic_id}
                                             title={!data.mechanic_id ? 'Pilih mekanik dulu untuk langsung dikerjakan' : undefined}
-                                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                         >
                                             {busy && submitStatus === 'in_progress' ? (
                                                 <span className="h-5 w-5 animate-spin rounded-full border-2 border-current/30 border-t-current" aria-hidden="true" />
@@ -2011,7 +2011,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     {isEdit && (
                                         <Link
                                             href={route('service-orders.show', order.id)}
-                                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                         >
                                             <IconArrowLeft size={18} aria-hidden="true" /> Kembali ke Detail
                                         </Link>

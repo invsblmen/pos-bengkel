@@ -28,8 +28,8 @@ const sortOptions = [
     { key: 'duration-short', label: 'Durasi Tersingkat' },
 ];
 
-const selectClass = 'h-11 rounded-lg border border-slate-300 bg-white px-3 pr-8 text-sm text-slate-700 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300';
-const outlineClass = 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+const selectClass = 'h-11 rounded-lg border border-slate-300 bg-white px-3 pr-8 text-sm text-slate-700 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300';
+const outlineClass = 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 
 function StatusBadge({ status }) {
     return (
@@ -161,7 +161,7 @@ export default function Index({ services, categories = [], summary = {}, filters
             checked={selectedIds.includes(service.id)}
             onChange={() => toggleSelect(service.id)}
             aria-label={`Pilih layanan ${service.name}`}
-            className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+            className="h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500"
         />
     );
 
@@ -191,7 +191,7 @@ export default function Index({ services, categories = [], summary = {}, filters
                 ]} />
             </div>
 
-            <div className="mb-6 mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-6 mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                 <div className="w-full sm:w-80">
                     <SearchInput
                         id="service-search"
@@ -234,16 +234,16 @@ export default function Index({ services, categories = [], summary = {}, filters
             </div>
 
             {canSelect && selectedIds.length > 0 && (
-                <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-live="polite">
+                <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900" aria-live="polite">
                     <span className="px-1 text-sm font-medium text-slate-700 dark:text-slate-200">{selectedIds.length} layanan terpilih di halaman ini</span>
                     {canEdit && (
                         <>
-                            <button type="button" onClick={() => runBulkStatus('active')} disabled={!!pendingAction} className="inline-flex min-h-10 items-center rounded-lg bg-success-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-50">{pendingAction === 'bulk-active' ? 'Memproses...' : 'Set Aktif'}</button>
-                            <button type="button" onClick={() => runBulkStatus('inactive')} disabled={!!pendingAction} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">{pendingAction === 'bulk-inactive' ? 'Memproses...' : 'Set Nonaktif'}</button>
+                            <button type="button" onClick={() => runBulkStatus('active')} disabled={!!pendingAction} className="inline-flex min-h-10 items-center rounded-lg bg-success-600 px-3 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-success-700 disabled:cursor-not-allowed disabled:opacity-50">{pendingAction === 'bulk-active' ? 'Memproses...' : 'Set Aktif'}</button>
+                            <button type="button" onClick={() => runBulkStatus('inactive')} disabled={!!pendingAction} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">{pendingAction === 'bulk-inactive' ? 'Memproses...' : 'Set Nonaktif'}</button>
                         </>
                     )}
                     {canDelete && (
-                        <button type="button" onClick={runBulkDelete} disabled={!!pendingAction} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-danger-700 shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-slate-800">{pendingAction === 'bulk-delete' ? 'Menghapus...' : 'Hapus Terpilih'}</button>
+                        <button type="button" onClick={runBulkDelete} disabled={!!pendingAction} className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-danger-700 shadow-xs transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-slate-800">{pendingAction === 'bulk-delete' ? 'Menghapus...' : 'Hapus Terpilih'}</button>
                     )}
                     <button type="button" onClick={() => setSelectedIds([])} className="inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200">Batal Pilih</button>
                 </div>
@@ -254,13 +254,13 @@ export default function Index({ services, categories = [], summary = {}, filters
                     <>
                         {canSelect && (
                             <label className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                                <input type="checkbox" checked={allPageSelected} onChange={toggleSelectPage} className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
+                                <input type="checkbox" checked={allPageSelected} onChange={toggleSelectPage} className="h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500" />
                                 Pilih semua di halaman ini
                             </label>
                         )}
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {items.map((service) => (
-                                <div key={service.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+                                <div key={service.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="flex min-w-0 items-start gap-3">
                                             {canSelect && <span className="pt-1">{checkbox(service)}</span>}
@@ -287,13 +287,13 @@ export default function Index({ services, categories = [], summary = {}, filters
                         </div>
                     </>
                 ) : (
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <Table>
                             <Table.Thead>
                                 <tr>
                                     {canSelect && (
                                         <Table.Th>
-                                            <input type="checkbox" aria-label="Pilih semua layanan di halaman ini" checked={allPageSelected} onChange={toggleSelectPage} className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
+                                            <input type="checkbox" aria-label="Pilih semua layanan di halaman ini" checked={allPageSelected} onChange={toggleSelectPage} className="h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500" />
                                         </Table.Th>
                                     )}
                                     <Table.Th>No</Table.Th>
@@ -332,7 +332,7 @@ export default function Index({ services, categories = [], summary = {}, filters
                     </div>
                 )
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
                         <IconDatabaseOff size={28} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                     </div>
@@ -370,7 +370,7 @@ export default function Index({ services, categories = [], summary = {}, filters
                         </div>
                         <div>
                             <label htmlFor="quick-description" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Deskripsi</label>
-                            <textarea id="quick-description" value={quickData.description} onChange={(e) => setQuickData('description', e.target.value)} rows={2} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
+                            <textarea id="quick-description" value={quickData.description} onChange={(e) => setQuickData('description', e.target.value)} rows={2} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" />
                         </div>
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                             <div>
@@ -393,7 +393,7 @@ export default function Index({ services, categories = [], summary = {}, filters
                         </div>
                         <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
                             <button type="button" onClick={() => setShowQuickCreate(false)} className={outlineClass}>Batal</button>
-                            <button type="submit" disabled={quickProcessing} className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                            <button type="submit" disabled={quickProcessing} className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                                 {quickProcessing ? 'Menyimpan...' : 'Simpan Layanan'}
                             </button>
                         </div>

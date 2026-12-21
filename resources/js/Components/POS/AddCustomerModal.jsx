@@ -123,7 +123,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                         aria-label="Tutup form pelanggan baru"
                         title="Tutup form pelanggan baru"
                         onClick={handleClose}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50"
                     >
                         <IconX size={18} aria-hidden="true" />
                     </button>
@@ -152,7 +152,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                                 errors.name
                                     ? "border-danger-500"
                                     : "border-slate-300 dark:border-slate-700"
-                            } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`}
+                            } bg-white text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`}
                             autoFocus
                         />
                         {errors.name && (
@@ -184,7 +184,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                                 errors.phone
                                     ? "border-danger-500"
                                     : "border-slate-300 dark:border-slate-700"
-                            } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`}
+                            } bg-white text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`}
                         />
                         <p id="customer-phone-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                             Nomor ini dipakai untuk notifikasi WhatsApp.
@@ -208,7 +208,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                             aria-describedby={errors.identity_type ? "customer-identity-type-error" : undefined}
                             value={form.identity_type}
                             onChange={handleChange}
-                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                         >
                             <option value="">Pilih tipe identitas</option>
                             <option value="KTP">KTP</option>
@@ -236,7 +236,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                             value={form.identity_number}
                             onChange={handleChange}
                             placeholder="Nomor KTP / SIM / Passport"
-                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                         />
                         {errors.identity_number && (
                             <p id="customer-identity-number-error" role="alert" className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
@@ -264,7 +264,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                                 errors.email
                                     ? "border-danger-500"
                                     : "border-slate-300 dark:border-slate-700"
-                            } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`}
+                            } bg-white text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`}
                         />
                         {errors.email && (
                             <p id="customer-email-error" role="alert" className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
@@ -293,7 +293,7 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                                 errors.address
                                     ? "border-danger-500"
                                     : "border-slate-300 dark:border-slate-700"
-                            } bg-white text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400 resize-none`}
+                            } bg-white text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400 resize-none`}
                         />
                         {errors.address && (
                             <p id="customer-address-error" role="alert" className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">
@@ -307,14 +307,14 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-slate-900 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
+                            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-slate-900 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                         >
                             {isSubmitting ? (
                                 <>
@@ -347,7 +347,7 @@ export function AddCustomerButton({ onClick, className = "" }) {
         <button
             type="button"
             onClick={onClick}
-            className={`flex h-12 items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-slate-50 ${className}`}
+            className={`flex h-12 items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-slate-50 ${className}`}
             title="Tambah pelanggan baru"
             aria-label="Tambah pelanggan baru"
         >

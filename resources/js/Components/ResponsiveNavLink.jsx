@@ -8,7 +8,7 @@ export default function ResponsiveNavLink({ active = false, className = '', chil
                 active
                     ? 'border-primary-400 text-primary-700 bg-primary-50 focus:text-primary-800 focus:bg-primary-100 focus:border-primary-700'
                     : 'border-transparent text-slate-600 hover:text-slate-800 hover:bg-slate-50 hover:border-slate-300 focus:text-slate-800 focus:bg-slate-50 focus:border-slate-300'
-            } text-base font-medium focus:outline-none transition duration-150 ease-in-out ${className}`}
+            } text-base font-medium focus:outline-hidden transition duration-150 ease-in-out ${className}`}
         >
             {children}
         </Link>

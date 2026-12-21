@@ -49,7 +49,7 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
     const chip = (active) =>
         `min-h-10 rounded-lg px-4 py-2 text-sm font-medium transition ${active
             ? "bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-900"
-            : "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`;
+            : "border border-slate-300 bg-white text-slate-700 shadow-xs hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"}`;
 
     return (
         <>
@@ -59,7 +59,7 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
                     title="Laporan Tertunggak"
                     description="Sisa tagihan siap/selesai per saat ini, tertua dulu."
                 >
-                    <a href={exportUrl} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                    <a href={exportUrl} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                         <IconDownload size={18} aria-hidden="true" /> Ekspor CSV
                     </a>
                 </PageHeader>

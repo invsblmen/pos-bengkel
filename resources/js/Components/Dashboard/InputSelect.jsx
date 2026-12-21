@@ -14,7 +14,7 @@ export default function InputSelect({ selected, data, setSelected, label, errors
         <div className='flex flex-col gap-2'>
             <Listbox value={selected} onChange={setSelected} multiple={multiple} by="id">
                 {label && <Listbox.Label className='text-slate-600 dark:text-slate-300 text-sm'>{label}</Listbox.Label>}
-                <Listbox.Button aria-invalid={errors ? true : undefined} aria-describedby={errors ? errorId : undefined} className={'w-full px-3 py-1.5 border text-sm rounded-md focus:outline-none focus:ring-0 flex justify-between items-center gap-8 bg-white text-slate-700 focus:border-slate-200 border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:focus:border-slate-700 dark:border-slate-800'}>
+                <Listbox.Button aria-invalid={errors ? true : undefined} aria-describedby={errors ? errorId : undefined} className={'w-full px-3 py-1.5 border text-sm rounded-md focus:outline-hidden focus:ring-0 flex justify-between items-center gap-8 bg-white text-slate-700 focus:border-slate-200 border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:focus:border-slate-700 dark:border-slate-800'}>
                     {multiple ? (
                         selected.length > 0 ? selected.map(item => item[displayKey]).join(', ') : placeholder
                     ) : (
@@ -29,7 +29,7 @@ export default function InputSelect({ selected, data, setSelected, label, errors
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Cari..." aria-label="Cari pilihan"
-                            className="w-full px-3 py-1.5 mb-2 text-sm border rounded-md bg-white text-slate-700 border-slate-200 focus:outline-none focus:border-slate-300 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800 dark:focus:border-slate-700"
+                            className="w-full px-3 py-1.5 mb-2 text-sm border rounded-md bg-white text-slate-700 border-slate-200 focus:outline-hidden focus:border-slate-300 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800 dark:focus:border-slate-700"
                         />
                     )}
                     {filteredData.map((item) => (

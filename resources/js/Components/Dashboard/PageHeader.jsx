@@ -15,7 +15,7 @@ export function PageHeader({ title, description, wrapDescription = false, childr
                     {title}
                 </h1>
                 {description && (
-                    <p title={description} className={`mt-0.5 max-w-3xl text-[13px] leading-5 text-slate-600 dark:text-slate-300 ${wrapDescription ? "break-words" : "line-clamp-2"}`}>
+                    <p title={description} className={`mt-0.5 max-w-3xl text-[13px] leading-5 text-slate-600 dark:text-slate-300 ${wrapDescription ? "wrap-break-word" : "line-clamp-2"}`}>
                         {description}
                     </p>
                 )}
@@ -56,7 +56,7 @@ export function StatTileChip({ tone = "slate", count = 0, icon: Icon, dimDot = t
     return (
         <span
             aria-hidden="true"
-            className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count > 0 ? "" : "opacity-60"}`}
+            className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-linear-to-br text-white shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] ${chipTones[tone] || chipTones.slate} ${count > 0 ? "" : "opacity-60"}`}
         >
             {Icon ? (
                 <Icon size={17} strokeWidth={1.8} />
@@ -137,7 +137,7 @@ export function StatTile({
             <Link
                 href={href}
                 onPointerMove={handleSpotlightMove}
-                className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/40`}
+                className={`${className} velora-card-hover velora-spotlight focus:outline-hidden focus:ring-2 focus:ring-primary-500/40`}
                 aria-label={`${title}: ${display}${subtitle ? `. ${subtitle}` : ""}`}
             >
                 {content}
@@ -151,7 +151,7 @@ export function StatTile({
                 onClick={onClick}
                 onPointerMove={handleSpotlightMove}
                 aria-pressed={active}
-                className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/40`}
+                className={`${className} velora-card-hover velora-spotlight focus:outline-hidden focus:ring-2 focus:ring-primary-500/40`}
             >
                 {content}
             </button>
@@ -221,7 +221,7 @@ export function SummaryRow({ label, hint, value, format = "currency", href, stro
     return (
         <Link
             href={href}
-            className={`${className} rounded-lg transition-colors duration-150 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60`}
+            className={`${className} rounded-lg transition-colors duration-150 hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60`}
         >
             {content}
         </Link>

@@ -135,7 +135,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
             >
                 <Link
                     href={route("whatsapp.messages.index")}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950"
                 >
                     <IconSend size={16} aria-hidden="true" />
                     Kirim Pesan
@@ -152,7 +152,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                 </div>
             )}
 
-            <form onSubmit={submitFilterForm} className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <form onSubmit={submitFilterForm} className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div>
                         <label htmlFor="outbound-q" className="block text-sm font-medium text-slate-700 dark:text-slate-300">Cari pesan keluar (nomor, isi, atau kejadian)</label>
@@ -161,7 +161,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                             type="search"
                             value={outboundQueryText}
                             onChange={(e) => setOutboundQueryText(e.target.value)}
-                            className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                            className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                             placeholder="Contoh: 62812"
                         />
                     </div>
@@ -172,7 +172,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                             type="search"
                             value={webhookQueryText}
                             onChange={(e) => setWebhookQueryText(e.target.value)}
-                            className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                            className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                             placeholder="Contoh: message.ack"
                         />
                     </div>
@@ -184,7 +184,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                                 type="date"
                                 value={dateFrom}
                                 onChange={(e) => setDateFrom(e.target.value)}
-                                className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                                className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                             />
                         </div>
                         <div>
@@ -194,17 +194,17 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                                 type="date"
                                 value={dateTo}
                                 onChange={(e) => setDateTo(e.target.value)}
-                                className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                                className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                             />
                         </div>
                     </div>
                 </div>
 
                 <div className="mt-4 flex items-center gap-2">
-                    <button type="submit" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950">
+                    <button type="submit" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:focus:ring-offset-slate-950">
                         Terapkan Filter
                     </button>
-                    <button type="button" onClick={clearFilters} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                    <button type="button" onClick={clearFilters} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                         Atur Ulang Filter
                     </button>
                 </div>
@@ -234,7 +234,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-3">
                         <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pesan Keluar</h2>
                         <span className="text-xs text-slate-500 dark:text-slate-400">{outboundCountLabel} tercatat</span>
@@ -244,7 +244,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                         <label htmlFor="outbound-status" className="block text-sm font-medium text-slate-700 dark:text-slate-300">Filter status pesan</label>
                         <select
                             id="outbound-status"
-                            className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                            className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                             value={outboundStatusValue}
                             onChange={(e) => applyFilters({
                                 ...currentFilters,
@@ -283,14 +283,14 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                                                 </span>
                                             </td>
                                             <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{row.external_message_id || "-"}</td>
-                                            <td className="px-3 py-2.5 text-danger-600 dark:text-danger-400 max-w-[280px] break-words">{row.error_message || "-"}</td>
+                                            <td className="px-3 py-2.5 text-danger-600 dark:text-danger-400 max-w-[280px] wrap-break-word">{row.error_message || "-"}</td>
                                             <td className="px-3 py-2.5">
                                                 {row.status === "failed" ? (
                                                     <button
                                                         type="button"
                                                         onClick={() => retryOutbound(row.id)}
                                                         disabled={pendingActions.has(`${row.id}:retry`)}
-                                                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-warning-300 bg-warning-50 px-3 py-2 text-xs font-medium text-warning-700 hover:bg-warning-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400 dark:hover:bg-warning-900/50"
+                                                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-warning-300 bg-warning-50 px-3 py-2 text-xs font-medium text-warning-700 hover:bg-warning-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400 dark:hover:bg-warning-900/50"
                                                     >
                                                         <IconRefresh size={14} aria-hidden="true" />
                                                         {pendingActions.has(`${row.id}:retry`) ? "Memproses..." : "Coba Lagi"}
@@ -315,7 +315,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-3">
                         <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">Kejadian Webhook</h2>
                         <span className="text-xs text-slate-500 dark:text-slate-400">{webhookCountLabel} tercatat</span>
@@ -325,7 +325,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                         <label htmlFor="webhook-event" className="block text-sm font-medium text-slate-700 dark:text-slate-300">Filter kejadian webhook</label>
                         <select
                             id="webhook-event"
-                            className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
+                            className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400"
                             value={webhookEventValue}
                             onChange={(e) => applyFilters({
                                 ...currentFilters,
@@ -364,7 +364,7 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                                                 )}
                                             </td>
                                             <td className="px-3 py-2.5 text-slate-600 dark:text-slate-400 max-w-[320px]">
-                                                <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] leading-4 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                                                <pre className="max-h-28 overflow-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] leading-4 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                                                     {JSON.stringify(row.payload, null, 2)}
                                                 </pre>
                                             </td>

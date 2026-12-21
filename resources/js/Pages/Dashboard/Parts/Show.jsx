@@ -194,14 +194,14 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                     <div className="flex flex-wrap gap-3">
                         <Link
                             href={route('parts.index')}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-xs transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconArrowLeft size={18} />
                             Kembali
                         </Link>
                         {can?.update && <Link
                             href={route('parts.edit', part.id)}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconPencil size={18} />
                             Edit Sparepart
@@ -211,7 +211,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
 
                 {/* Kartu ringkasan */}
                 <div className="grid gap-4 md:grid-cols-4">
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Stok Saat Ini</p>
                             <IconPackage size={18} className="text-slate-500 dark:text-slate-400" />
@@ -219,7 +219,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                         <p className={`mt-3 text-2xl font-semibold tracking-tight tabular-nums ${stockStatusColor()}`}>{part.stock || 0}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Stok minimal: {part.minimal_stock || 0}</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Harga Beli</p>
                             <span aria-hidden="true" className="text-sm font-semibold text-slate-500 dark:text-slate-400">Rp</span>
@@ -227,7 +227,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                         <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(part.buy_price)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Per unit</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Harga Jual</p>
                             <span aria-hidden="true" className="text-sm font-semibold text-slate-500 dark:text-slate-400">Rp</span>
@@ -235,7 +235,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                         <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(part.sell_price)}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Per unit</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Mutasi Stok</p>
                             <IconHistory size={18} className="text-slate-500 dark:text-slate-400" />
@@ -254,7 +254,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                 {/* Informasi */}
                 <div className="grid gap-6 lg:grid-cols-2">
                     {/* Informasi dasar */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconBox size={20} className="text-slate-500 dark:text-slate-400" />
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Informasi Dasar</h2>
@@ -293,7 +293,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
 
                     <div className="space-y-6">
                     {/* Supplier */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconTruck size={20} className="text-slate-500 dark:text-slate-400" />
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Supplier</h2>
@@ -326,7 +326,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                     </div>
 
                     {/* Deskripsi */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconFileText size={20} className="text-slate-500 dark:text-slate-400" />
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Deskripsi</h2>
@@ -339,7 +339,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                 </div>
 
                 {/* Riwayat stok */}
-                <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="border-b border-slate-200 p-6 dark:border-slate-800">
                         <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
@@ -377,7 +377,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     aria-label="Cari riwayat stok" placeholder="Cari catatan, pengguna..."
-                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-sm text-slate-900 shadow-xs transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 />
                             </div>
 
@@ -387,7 +387,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                                 <select
                                     aria-label="Arah mutasi" value={directionFilter}
                                     onChange={(e) => setDirectionFilter(e.target.value)}
-                                    className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-xs transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Arah</option>
                                     <option value="in">Masuk</option>
@@ -401,7 +401,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                                 <select
                                     aria-label="Jenis mutasi" value={typeFilter}
                                     onChange={(e) => setTypeFilter(e.target.value)}
-                                    className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-xs transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Jenis</option>
                                     <option value="service_order">Order Service</option>
@@ -421,7 +421,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                                 <select
                                     aria-label="Rentang tanggal" value={dateFilter}
                                     onChange={(e) => setDateFilter(e.target.value)}
-                                    className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                    className="h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-8 text-sm text-slate-900 shadow-xs transition-colors focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="all">Semua Waktu</option>
                                     <option value="today">Hari Ini</option>
@@ -442,7 +442,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
 
                                     const content = (
                                         <>
-                                            <div className="flex-shrink-0">
+                                            <div className="shrink-0">
                                                 {getMovementIcon(movement)}
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -474,7 +474,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                                                     </p>
                                                 )}
                                             </div>
-                                            <div className="flex-shrink-0 text-right">
+                                            <div className="shrink-0 text-right">
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">Stok Akhir</p>
                                                 <p className="font-semibold text-slate-900 dark:text-slate-50">
                                                     {movement.after_stock}
@@ -518,7 +518,7 @@ export default function Show({ part, supplier_options = [], stock_history, can }
                                         href={link.url || '#'}
                                         className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg px-3 py-1.5 text-sm transition-colors ${
                                             link.active
-                                                ? 'bg-slate-900 text-white shadow-sm dark:bg-slate-50 dark:text-slate-900'
+                                                ? 'bg-slate-900 text-white shadow-xs dark:bg-slate-50 dark:text-slate-900'
                                                 : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
                                         } ${!link.url && 'cursor-not-allowed opacity-50'}`}
                                         dangerouslySetInnerHTML={{ __html: link.label }}

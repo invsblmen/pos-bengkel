@@ -12,7 +12,7 @@ export function Field({ label, required, error, className = '', children }) {
     );
 }
 
-export const inputClass = 'mt-0 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
+export const inputClass = 'mt-0 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-hidden transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
 
 export const Input = ({ className = '', ...props }) => <input className={`${inputClass} ${className}`} {...props} />;
 export const Select = ({ className = '', children, ...props }) => <select className={`${inputClass} ${className}`} {...props}>{children}</select>;

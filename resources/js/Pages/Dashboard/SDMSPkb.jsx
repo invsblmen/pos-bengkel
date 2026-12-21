@@ -183,7 +183,7 @@ export default function SDMSPkb({ sdms }) {
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <Link
                                     href={route('sdms.pkb.create')}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-success-700"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-success-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-success-700"
                                 >
                                     <IconPlus size={17} />
                                     Buat PKB
@@ -194,7 +194,7 @@ export default function SDMSPkb({ sdms }) {
                                         value={query}
                                         onChange={(e) => setQuery(e.target.value)}
                                         placeholder="Cari nomor, customer, kendaraan, status..."
-                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
+                                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-hidden transition focus:border-success-400 focus:ring-2 focus:ring-success-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-success-900/40"
                                     />
                                 </div>
                                 <button

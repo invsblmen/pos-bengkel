@@ -51,7 +51,7 @@ function QueueTile({ title, value, display, subtitle, detail, tone = "slate", hr
         <Link
             href={href}
             onPointerMove={handleSpotlightMove}
-            className={`${className} velora-card-hover velora-spotlight focus:outline-none focus:ring-2 focus:ring-primary-500/40`}
+            className={`${className} velora-card-hover velora-spotlight focus:outline-hidden focus:ring-2 focus:ring-primary-500/40`}
             aria-label={`${title}: ${display ?? formatNumber(count)}. ${subtitle}`}
         >
             {content}
@@ -124,7 +124,7 @@ function FinanceRow({ label, hint, value, format = "currency", href, strong = fa
     return (
         <Link
             href={href}
-            className={`${className} rounded-lg transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60`}
+            className={`${className} rounded-lg transition-colors hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60`}
         >
             {content}
         </Link>
@@ -350,9 +350,9 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
     }, [chartData, activeTab]);
 
     const primaryButtonClass =
-        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white";
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white";
     const secondaryButtonClass =
-        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
 
     // Pendapatan hanya manajerial; server tidak mengirim angkanya ke
     // kasir, jadi grupnya tidak dirender sama sekali untuk kasir.
@@ -730,7 +730,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                 {href ? (
                                     <Link
                                         href={href}
-                                        className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
+                                        className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
                                     >
                                         {row}
                                     </Link>
@@ -759,7 +759,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                 can("appointments-access") && today ? (
                     <Link
                         href={route("appointments.calendar", { date: today })}
-                        className="inline-flex min-h-10 flex-none items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
+                        className="inline-flex min-h-10 flex-none items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
                     >
                         Kalender
                         <IconArrowRight size={16} aria-hidden="true" />
@@ -798,7 +798,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                 {href ? (
                                     <Link
                                         href={href}
-                                        className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
+                                        className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
                                     >
                                         {row}
                                     </Link>
@@ -883,7 +883,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                 {can("parts-access") ? (
                                     <Link
                                         href={route("parts.index", { filter: "low_stock", q: part.name })}
-                                        className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
+                                        className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:hover:bg-slate-800/60"
                                     >
                                         {row}
                                     </Link>
@@ -919,7 +919,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                         <Link
                             key={routeName}
                             href={route(routeName)}
-                            className="velora-card-hover min-h-20 rounded-lg border border-slate-200 p-4 transition-colors duration-150 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                            className="velora-card-hover min-h-20 rounded-lg border border-slate-200 p-4 transition-colors duration-150 hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-800 dark:hover:bg-slate-800/60"
                         >
                             <span className="block text-sm font-medium text-slate-900 dark:text-slate-50">
                                 {title}
@@ -1012,7 +1012,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                 aria-controls={`dashboard-panel-${tab.id}`}
                                 tabIndex={activeTab === tab.id ? 0 : -1}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`min-h-11 min-w-0 flex-1 whitespace-nowrap rounded-lg px-2 text-[13px] font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/40 sm:px-4 sm:text-sm ${
+                                className={`min-h-11 min-w-0 flex-1 whitespace-nowrap rounded-lg px-2 text-[13px] font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 sm:px-4 sm:text-sm ${
                                     activeTab === tab.id
                                         ? "velora-active-pill text-slate-900 dark:text-slate-50"
                                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50"
@@ -1114,7 +1114,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             {can("mechanics-access") && (
                                 <Link
                                     href={route("mechanics.performance.dashboard")}
-                                    className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
+                                    className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-950/40"
                                 >
                                     Papan Performa Mekanik
                                     <IconArrowRight size={16} aria-hidden="true" />

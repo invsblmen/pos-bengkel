@@ -85,7 +85,7 @@ export default function Edit({ vehicle, customers }) {
             <div className="mx-auto w-full max-w-4xl space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                                 <IconCar size={20} aria-hidden="true" />
                             </div>
                             <div>
@@ -99,7 +99,7 @@ export default function Edit({ vehicle, customers }) {
                         </div>
                         <Link
                             href={route('vehicles.index')}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconArrowLeft size={18} />
                             Kembali
@@ -109,7 +109,7 @@ export default function Edit({ vehicle, customers }) {
                 {/* Form */}
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Informasi Dasar */}
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
@@ -161,7 +161,7 @@ export default function Edit({ vehicle, customers }) {
  errors.plate_number
  ? 'border-danger-500 focus:ring-danger-500/20'
  : 'border-slate-300 dark:border-slate-700 focus:ring-primary-500/25'
- } bg-white text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:border-primary-500 transition-colors font-mono text-base tracking-wider dark:bg-slate-950 dark:text-slate-50`}
+ } bg-white text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:border-primary-500 transition-colors font-mono text-base tracking-wider dark:bg-slate-950 dark:text-slate-50`}
                                         required
                                     />
                                     {errors.plate_number ? (
@@ -187,7 +187,7 @@ export default function Edit({ vehicle, customers }) {
  errors.brand
  ? 'border-danger-500'
  : 'border-slate-300 dark:border-slate-700'
- } bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50`}
+ } bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50`}
                                         required
                                     />
                                     {errors.brand && (
@@ -209,7 +209,7 @@ export default function Edit({ vehicle, customers }) {
  errors.model
  ? 'border-danger-500'
  : 'border-slate-300 dark:border-slate-700'
- } bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50`}
+ } bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50`}
                                         required
                                     />
                                     {errors.model && (
@@ -229,7 +229,7 @@ export default function Edit({ vehicle, customers }) {
                                         placeholder="2024"
                                         min="1900"
                                         max={new Date().getFullYear() + 1}
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.year && (
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.year}</p>
@@ -246,7 +246,7 @@ export default function Edit({ vehicle, customers }) {
                                         value={data.color}
                                         onChange={(e) => setData('color', e.target.value)}
                                         placeholder="Contoh: Hitam"
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.color && (
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.color}</p>
@@ -257,7 +257,7 @@ export default function Edit({ vehicle, customers }) {
                     </div>
 
                     {/* Spesifikasi Teknis */}
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
@@ -285,7 +285,7 @@ export default function Edit({ vehicle, customers }) {
                                     value={data.engine_type}
                                     onChange={(e) => setData('engine_type', e.target.value)}
                                     placeholder="Contoh: 4-tak"
-                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                 />
                                 {errors.engine_type && (
                                     <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.engine_type}</p>
@@ -300,7 +300,7 @@ export default function Edit({ vehicle, customers }) {
                                 <select
                                     value={data.transmission_type}
                                     onChange={(e) => setData('transmission_type', e.target.value)}
-                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                 >
                                     <option value="">Pilih transmisi</option>
                                     <option value="manual">Manual</option>
@@ -323,7 +323,7 @@ export default function Edit({ vehicle, customers }) {
                                     onChange={(e) => setData('cylinder_volume', e.target.value)}
                                     placeholder="150"
                                     min="50"
-                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                    className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                 />
                                 {errors.cylinder_volume && (
                                     <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.cylinder_volume}</p>
@@ -334,7 +334,7 @@ export default function Edit({ vehicle, customers }) {
                     </div>
 
                     {/* Data STNK */}
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
@@ -362,7 +362,7 @@ export default function Edit({ vehicle, customers }) {
                                         value={data.chassis_number}
                                         onChange={(e) => setData('chassis_number', e.target.value)}
                                         placeholder="Nomor rangka kendaraan"
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.chassis_number && (
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.chassis_number}</p>
@@ -379,7 +379,7 @@ export default function Edit({ vehicle, customers }) {
                                         value={data.engine_number}
                                         onChange={(e) => setData('engine_number', e.target.value)}
                                         placeholder="Nomor mesin kendaraan"
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.engine_number && (
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.engine_number}</p>
@@ -398,7 +398,7 @@ export default function Edit({ vehicle, customers }) {
                                         placeholder="2024"
                                         min="1900"
                                         max={new Date().getFullYear()}
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.manufacture_year && (
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.manufacture_year}</p>
@@ -415,7 +415,7 @@ export default function Edit({ vehicle, customers }) {
                                         value={data.registration_number}
                                         onChange={(e) => setData('registration_number', e.target.value)}
                                         placeholder="Nomor registrasi STNK"
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.registration_number && (
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.registration_number}</p>
@@ -431,7 +431,7 @@ export default function Edit({ vehicle, customers }) {
                                         type="date"
                                         value={data.registration_date}
                                         onChange={(e) => setData('registration_date', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.registration_date && (
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.registration_date}</p>
@@ -447,7 +447,7 @@ export default function Edit({ vehicle, customers }) {
                                         type="date"
                                         value={data.stnk_expiry_date}
                                         onChange={(e) => setData('stnk_expiry_date', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.stnk_expiry_date && (
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.stnk_expiry_date}</p>
@@ -464,7 +464,7 @@ export default function Edit({ vehicle, customers }) {
                                         value={data.previous_owner}
                                         onChange={(e) => setData('previous_owner', e.target.value)}
                                         placeholder="Nama pemilik sebelumnya (opsional)"
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                     />
                                     {errors.previous_owner && (
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.previous_owner}</p>
@@ -475,7 +475,7 @@ export default function Edit({ vehicle, customers }) {
                     </div>
 
                     {/* Features */}
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
@@ -505,12 +505,12 @@ export default function Edit({ vehicle, customers }) {
                                     }}
                                     aria-label="Fitur atau kondisi kendaraan"
                                     placeholder="Contoh: ABS, smart key, lampu LED"
-                                    className="flex-1 h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
+                                    className="flex-1 h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50"
                                 />
                                 <button
                                     type="button"
                                     onClick={addFeature}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                 >
                                     <IconPlus size={18} />
                                     <span className="hidden sm:inline">Tambah</span>
@@ -553,7 +553,7 @@ export default function Edit({ vehicle, customers }) {
                     </div>
 
                     {/* Notes */}
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
@@ -576,7 +576,7 @@ export default function Edit({ vehicle, customers }) {
                                 rows="4"
                                 aria-label="Catatan tambahan kendaraan"
                                 placeholder="Contoh: ban belakang baru diganti"
-                                className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50 resize-none"
+                                className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white text-sm text-slate-900 shadow-xs focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors dark:bg-slate-950 dark:text-slate-50 resize-none"
                             />
                             {errors.notes && (
                                 <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.notes}</p>
@@ -584,7 +584,7 @@ export default function Edit({ vehicle, customers }) {
                         </div>
                     </div>
 
-                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-label="Tipe motor kendaraan">
+                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900" aria-label="Tipe motor kendaraan">
                         <VehicleTypePicker
                             selected={selectedVehicleType}
                             multiple={false}
@@ -605,18 +605,18 @@ export default function Edit({ vehicle, customers }) {
                     </section>
 
                     {/* Submit Buttons */}
-                    <div className="sticky bottom-0 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end">
+                    <div className="sticky bottom-0 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end">
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white sm:order-2 sm:min-w-48"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white sm:order-2 sm:min-w-48"
                         >
                             <IconDeviceFloppy size={20} />
                             {processing ? 'Menyimpan...' : 'Simpan Perubahan'}
                         </button>
                         <Link
                             href={route('vehicles.index')}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:order-1"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:order-1"
                         >
                             Batal
                         </Link>

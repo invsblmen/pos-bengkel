@@ -733,7 +733,7 @@ export default function PkbCreateForm({
                     {steps.map((step, index) => (
                         <li key={step.title}>
                             <button type="button" onClick={() => goToStep(index)} aria-current={index === activeStep ? 'step' : undefined}
-                                className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${index === activeStep ? 'bg-success-600 text-white shadow-sm' : index < activeStep ? 'bg-success-50 text-success-700 dark:bg-success-950/30 dark:text-success-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-900'}`}>
+                                className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${index === activeStep ? 'bg-success-600 text-white shadow-xs' : index < activeStep ? 'bg-success-50 text-success-700 dark:bg-success-950/30 dark:text-success-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-900'}`}>
                                 <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] ${index === activeStep ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-800'}`}>{index < activeStep ? <IconCheck size={12} /> : index + 1}</span>
                                 {step.title}
                             </button>
@@ -764,7 +764,7 @@ export default function PkbCreateForm({
                 </div>
             </div>}
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
                 <div className="mb-5 flex items-center justify-between">
                     <div><p className="text-xs font-semibold uppercase tracking-wider text-success-600">Langkah {activeStep + 1}</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{mode === 'edit' ? 'Edit' : 'Buat'} PKB - {steps[activeStep].title}</h2></div>
                     {activeStep === 5 && <button type="button" onClick={saveCadAndPrint} disabled={cadSaving} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-60 dark:border-slate-700"><IconPrinter size={16} /> {cadSaving ? 'Menyimpan...' : 'Simpan & Cetak CAD'}</button>}

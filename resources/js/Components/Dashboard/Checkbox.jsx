@@ -14,7 +14,7 @@ export default function Checkbox({ label, errors, id, ...props }) {
                     type="checkbox"
                     aria-invalid={errors ? true : undefined}
                     aria-describedby={errors ? errorId : props['aria-describedby']}
-                    className={'h-4 w-4 rounded border-slate-400 bg-white text-slate-900 focus:ring-primary-500/25 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-50 dark:checked:bg-slate-50'}
+                    className={'h-4 w-4 rounded-sm border-slate-400 bg-white text-slate-900 focus:ring-primary-500/25 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-50 dark:checked:bg-slate-50'}
                 />
                 <label htmlFor={inputId} className="text-sm text-slate-700 dark:text-slate-200">{label}</label>
             </div>

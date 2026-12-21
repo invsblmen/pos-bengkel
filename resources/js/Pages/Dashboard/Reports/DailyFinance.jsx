@@ -122,7 +122,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                     title="Monitoring Keuangan Harian"
                     description="Saldo buku, bukan saldo laci fisik. Penerimaan per tanggal terima termasuk DP; kembalian terpisah."
                 >
-                    <button type="button" onClick={handleExport} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                    <button type="button" onClick={handleExport} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                         <IconDownload size={16} aria-hidden="true" /> Ekspor CSV
                     </button>
                 </PageHeader>
@@ -138,13 +138,13 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                                         type="date"
                                         value={formData.date}
                                         onChange={(event) => setFormData((prev) => ({ ...prev, date: event.target.value }))}
-                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
                                     />
                                 </div>
                                 <div className="flex items-end">
                                     <button
                                         type="submit"
-                                        className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                                        className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-xs transition bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                                     >
                                         <IconFilter size={16} />
                                         Tampilkan
@@ -155,14 +155,14 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                                 <button
                                     type="button"
                                     onClick={() => applyDate(today)}
-                                    className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Hari Ini
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => applyDate(yesterday)}
-                                    className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Kemarin
                                 </button>
@@ -299,7 +299,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                                                     {item.detail_url ? (
                                                         <a
                                                             href={item.detail_url}
-                                                            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                         >
                                                             <IconExternalLink size={14} />
                                                             Buka
@@ -325,7 +325,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                                         type="button"
                                         onClick={() => handlePaginate(transactions.current_page - 1)}
                                         disabled={transactions.current_page <= 1}
-                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Sebelumnya
                                     </button>
@@ -333,7 +333,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                                         type="button"
                                         onClick={() => handlePaginate(transactions.current_page + 1)}
                                         disabled={transactions.current_page >= transactions.last_page}
-                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                     >
                                         Berikutnya
                                     </button>

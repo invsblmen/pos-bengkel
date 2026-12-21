@@ -100,7 +100,7 @@ export default function CustomerSelect({
                     >
                         <div
                             className={`
-                            w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+                            w-8 h-8 rounded-lg flex items-center justify-center shrink-0
                             ${
                                 selected
                                     ? "bg-primary-100 dark:bg-primary-900/50"
@@ -277,7 +277,7 @@ export default function CustomerSelect({
                                             >
                                                 <div
                                                     className={`
-                                                    w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0
+                                                    w-9 h-9 rounded-lg flex items-center justify-center shrink-0
                                                     ${
                                                         selected?.id ===
                                                         customer.id

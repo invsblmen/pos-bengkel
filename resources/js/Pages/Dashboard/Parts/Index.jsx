@@ -74,14 +74,14 @@ function PartsEmptyState({ hasFilters, onReset, canCreate }) {
                 <button
                     type="button"
                     onClick={onReset}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-2.5 font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-2.5 font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconX size={18} aria-hidden="true" /> Atur Ulang Filter
                 </button>
             ) : canCreate ? (
                 <Link
                     href={route('parts.create')}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 font-medium text-white shadow-sm transition-colors duration-150 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-6 py-2.5 font-medium text-white shadow-xs transition-colors duration-150 hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                 >
                     <IconCirclePlus size={18} aria-hidden="true" /> Tambah Sparepart Pertama
                 </Link>
@@ -325,7 +325,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                     {can?.categories && <Link href={route('part-categories.index')} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                         <IconCategory size={16} /> Kategori
                     </Link>}
-                    {can?.create && <Link href={route('parts.create')} className="inline-flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-lg transition-colors shadow-sm text-sm bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
+                    {can?.create && <Link href={route('parts.create')} className="inline-flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-lg transition-colors shadow-xs text-sm bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
                         <IconCirclePlus size={18} /> Tambah Sparepart
                     </Link>}
                 </PageHeader>
@@ -340,7 +340,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                 />
 
                 {(sdmsPriceLoading || sdmsPriceError || hasSdmsResults) && (
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 md:p-5 shadow-sm">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 md:p-5 shadow-xs">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                             <div>
                                 <div className="flex items-center gap-2">
@@ -445,7 +445,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                             <button
                                 key={key} type="button"
                                 onClick={() => handleQuickStockFilter(key)}
-                                aria-pressed={stockStatus === key} className={`min-h-10 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${stockStatus === key ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900' : stockMeta[key].chip}`}
+                                aria-pressed={stockStatus === key} className={`min-h-10 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${stockStatus === key ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900' : stockMeta[key].chip}`}
                             >
                                 {stockMeta[key].label}
                             </button>
@@ -467,14 +467,14 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                     { label: 'Cetak Daftar', icon: <IconPrinter size={16} aria-hidden="true" />, onClick: () => window.print() },
                                 ]} />
                                 {showColumnToggle && (
-                                    <div className="absolute right-0 top-full mt-2 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 shadow-lg z-20 min-w-[11rem]">
+                                    <div className="absolute right-0 top-full mt-2 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 shadow-lg z-20 min-w-44">
                                         <div className="p-3 border-b border-slate-200 dark:border-slate-700">
                                             <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Tampilkan Kolom</p>
                                         </div>
                                         <div className="p-3 space-y-1.5 max-h-64 overflow-y-auto">
                                             {Object.entries(colLabels).map(([col, label]) => (
-                                                <label key={col} className="flex items-center gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 p-1.5 rounded">
-                                                    <input type="checkbox" checked={visibleColumns[col]} onChange={() => toggleColumn(col)} className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900" />
+                                                <label key={col} className="flex items-center gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 p-1.5 rounded-sm">
+                                                    <input type="checkbox" checked={visibleColumns[col]} onChange={() => toggleColumn(col)} className="h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900" />
                                                     <span className="text-sm text-slate-700 dark:text-slate-300">{label}</span>
                                                 </label>
                                             ))}
@@ -501,21 +501,21 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-slate-200 dark:border-slate-700">
                             <div>
                                 <label htmlFor="parts-filter-1" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300"><IconCategory size={14} /> Kategori</label>
-                                <select id="parts-filter-1" value={activeFilters.category_id} onChange={(e) => { setActiveFilters(prev => ({ ...prev, category_id: e.target.value })); applyFiltersNow({ category_id: e.target.value || undefined }); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select id="parts-filter-1" value={activeFilters.category_id} onChange={(e) => { setActiveFilters(prev => ({ ...prev, category_id: e.target.value })); applyFiltersNow({ category_id: e.target.value || undefined }); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Kategori</option>
                                     {categories?.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                                 </select>
                             </div>
                             <div>
                                 <label htmlFor="parts-filter-2" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300"><IconTruck size={14} /> Supplier</label>
-                                <select id="parts-filter-2" value={activeFilters.supplier_id} onChange={(e) => { setActiveFilters(prev => ({ ...prev, supplier_id: e.target.value })); applyFiltersNow({ supplier_id: e.target.value || undefined }); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select id="parts-filter-2" value={activeFilters.supplier_id} onChange={(e) => { setActiveFilters(prev => ({ ...prev, supplier_id: e.target.value })); applyFiltersNow({ supplier_id: e.target.value || undefined }); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Supplier</option>
                                     {suppliers?.map(sup => <option key={sup.id} value={sup.id}>{sup.name}</option>)}
                                 </select>
                             </div>
                             <div>
                                 <label htmlFor="parts-filter-3" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300"><IconPackage size={14} /> Status Stok</label>
-                                <select id="parts-filter-3" value={stockStatus !== 'all' ? stockStatus : ''} onChange={(e) => { const v = e.target.value; setStockStatus(v || 'all'); applyFiltersNow({ stock_status: v || undefined }); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <select id="parts-filter-3" value={stockStatus !== 'all' ? stockStatus : ''} onChange={(e) => { const v = e.target.value; setStockStatus(v || 'all'); applyFiltersNow({ stock_status: v || undefined }); }} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Status</option>
                                     <option value="normal">Normal</option>
                                     <option value="low">Stok Rendah</option>
@@ -530,7 +530,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                 </div>
 
                 {/* Tabel / kartu data */}
-                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
                     {liveItems && liveItems.length > 0 ? (
                         <>
                             {viewMode === 'table' ? (
@@ -610,10 +610,10 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                                                                     <IconDotsVertical size={16} aria-hidden="true" />
                                                                                 </MenuButton>
                                                                                 <Transition as={Fragment} enter="transition duration-150 ease-out motion-reduce:transition-none" enterFrom="opacity-0 scale-95" enterTo="opacity-100 scale-100" leave="transition duration-100 ease-out motion-reduce:transition-none" leaveFrom="opacity-100 scale-100" leaveTo="opacity-0 scale-95">
-                                                                                    <MenuItems anchor={{ to: 'bottom end', gap: 8, padding: 8 }} className="z-50 max-h-[calc(100vh-1rem)] w-44 origin-top-right overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg focus:outline-none data-[anchor~=top]:origin-bottom-right dark:border-slate-700 dark:bg-slate-900">
+                                                                                    <MenuItems anchor={{ to: 'bottom end', gap: 8, padding: 8 }} className="z-50 max-h-[calc(100vh-1rem)] w-44 origin-top-right overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg focus:outline-hidden data-[anchor~=top]:origin-bottom-right dark:border-slate-700 dark:bg-slate-900">
                                                                             {can?.update && (
                                                                                 <MenuItem>
-                                                                                    <Link href={route('parts.edit', p.id)} className="flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 data-[focus]:bg-slate-100 dark:text-slate-200 dark:data-[focus]:bg-slate-800">
+                                                                                    <Link href={route('parts.edit', p.id)} className="flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 data-focus:bg-slate-100 dark:text-slate-200 dark:data-focus:bg-slate-800">
                                                                                         <IconPencilCog size={15} /> Edit
                                                                                     </Link>
                                                                                 </MenuItem>
@@ -643,7 +643,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                     {liveItems.map((p) => {
                                         const { cls: stockCls, label: stockLabel } = getStockBadge(p);
                                         return (
-                                            <div key={p.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+                                            <div key={p.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="min-w-0">
                                                         <p className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">{p.name}</p>

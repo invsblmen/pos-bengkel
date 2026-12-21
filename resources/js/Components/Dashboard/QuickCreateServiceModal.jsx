@@ -75,7 +75,7 @@ export default function QuickCreateServiceModal({
                                 placeholder="Contoh: Service Berkala"
                                 className={`block w-full rounded-lg border ${
                                     errors.title ? 'border-danger-300' : 'border-slate-300'
-                                } bg-white px-4 py-2.5 text-slate-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
+                                } bg-white px-4 py-2.5 text-slate-900 shadow-xs transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
                                 autoFocus
                             />
                             {errors.title && (
@@ -97,7 +97,7 @@ export default function QuickCreateServiceModal({
                                 rows="3"
                                 className={`block w-full rounded-lg border ${
                                     errors.description ? 'border-danger-300' : 'border-slate-300'
-                                } bg-white px-4 py-2.5 text-slate-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
+                                } bg-white px-4 py-2.5 text-slate-900 shadow-xs transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
                             />
                             {errors.description && (
                                 <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">
@@ -119,7 +119,7 @@ export default function QuickCreateServiceModal({
                                 placeholder="0"
                                 className={`block w-full rounded-lg border ${
                                     errors.price ? 'border-danger-300' : 'border-slate-300'
-                                } bg-white px-4 py-2.5 text-slate-900 shadow-sm transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
+                                } bg-white px-4 py-2.5 text-slate-900 shadow-xs transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100`}
                             />
                             {errors.price && (
                                 <p className="mt-1 text-xs text-danger-600 dark:text-danger-400">

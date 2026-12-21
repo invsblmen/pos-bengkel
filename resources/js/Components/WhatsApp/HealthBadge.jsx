@@ -122,7 +122,7 @@ export default function HealthBadge({ monitoring = null, showWorker = false, det
                     type="button"
                     onClick={checkHealth}
                     disabled={isCheckingHealth}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                     <IconRefresh size={16} aria-hidden="true" className={isCheckingHealth ? "animate-spin" : ""} />
                     <span>{isCheckingHealth ? "Memeriksa..." : "Periksa Layanan Go"}</span>
@@ -153,7 +153,7 @@ export default function HealthBadge({ monitoring = null, showWorker = false, det
                 </div>
                 <details className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     <summary className="cursor-pointer font-medium">Detail teknis</summary>
-                    <div className="mt-1 break-words">{serviceHealth.message}</div>
+                    <div className="mt-1 wrap-break-word">{serviceHealth.message}</div>
                     <div className="mt-1">
                         HTTP: {serviceHealth.http_status ?? "-"} | Latensi: {serviceHealth.latency_ms ?? "-"} ms
                         {lastHealthCheckedAt ? ` | Terakhir diperiksa: ${lastHealthCheckedAt.toLocaleTimeString("id-ID")}` : ""}

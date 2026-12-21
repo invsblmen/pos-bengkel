@@ -111,7 +111,7 @@ export default function Index({ orders, customers, filters }) {
                                         placeholder="Nomor pesanan, catatan..."
                                         value={filterData.q}
                                         onChange={(e) => handleChange('q', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     />
                                 </div>
                                 <div>
@@ -119,7 +119,7 @@ export default function Index({ orders, customers, filters }) {
                                     <select id="field-index-2"
                                         value={filterData.customer_id}
                                         onChange={(e) => handleChange('customer_id', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     >
                                         <option value="">Semua Pelanggan</option>
                                         {customers.map(c => (
@@ -132,7 +132,7 @@ export default function Index({ orders, customers, filters }) {
                                     <select id="field-index-3"
                                         value={filterData.status}
                                         onChange={(e) => handleChange('status', e.target.value)}
-                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                        className="w-full h-11 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                     >
                                         <option value="">Semua Status</option>
                                         <option value="pending">Menunggu</option>

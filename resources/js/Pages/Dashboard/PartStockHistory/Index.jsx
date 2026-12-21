@@ -12,7 +12,7 @@ import { toDisplayDateTime } from '@/Utils/datetime';
 import { formatCurrency, formatNumber } from '@/Utils/format';
 
 const defaults = { q: '', part_id: '', source: '', direction: '', rack: '', date_from: '', date_to: '', per_page: 25 };
-const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
 const btnPrimary = 'inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white';
 const btnOutline = 'inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 
@@ -54,7 +54,7 @@ export default function Index({ movements, summary, sources, selectedPart = null
                     ]} />
                 </PageHeader>
 
-                <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                     Hasil filter: <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatNumber(summary.total)} mutasi</strong>
                     {' · '}masuk <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatNumber(summary.qty_in)}</span>
                     {' · '}keluar <span className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatNumber(summary.qty_out)}</span>
@@ -79,7 +79,7 @@ export default function Index({ movements, summary, sources, selectedPart = null
                     ].map((chip) => (
                         <button key={chip.value || 'semua'} type="button" aria-pressed={data.direction === chip.value}
                             onClick={() => apply({ direction: chip.value })}
-                            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${data.direction === chip.value
+                            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${data.direction === chip.value
                                 ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900'
                                 : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'}`}>
                             {chip.icon}{chip.label}
@@ -88,7 +88,7 @@ export default function Index({ movements, summary, sources, selectedPart = null
                 </div>
 
                 {showFilters && (
-                    <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:grid-cols-2 xl:grid-cols-4">
+                    <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:grid-cols-2 xl:grid-cols-4">
                         <PartSearchPicker label="Sparepart" selectedPart={filterPart} placeholder="Semua sparepart..."
                             onSelect={(part) => { setFilterPart(part); apply({ part_id: part?.id || '' }); }} />
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Sumber
@@ -108,7 +108,7 @@ export default function Index({ movements, summary, sources, selectedPart = null
                 )}
 
                 {movements.data.length > 0 ? (
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <Table>
                             <Table.Thead><tr>
                                 <Table.Th>Tanggal</Table.Th><Table.Th>Sparepart</Table.Th><Table.Th>Sumber</Table.Th>
@@ -125,7 +125,7 @@ export default function Index({ movements, summary, sources, selectedPart = null
                         </Table>
                     </div>
                 ) : (
-                    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
                         <IconDatabaseOff className="mx-auto mb-3 text-slate-400" size={40} />
                         <p className="font-semibold text-slate-700 dark:text-slate-200">Belum ada mutasi yang cocok</p>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Mutasi dari pembelian, penjualan, order service, manual, dan opname tampil di sini.</p>
@@ -208,7 +208,7 @@ function TableRow({ m, can, onReverse }) {
                 {m.reference_url
                     ? <Link href={m.reference_url} className="font-medium text-primary-700 hover:underline dark:text-primary-300">{m.reference_label}</Link>
                     : (m.reference_label || '-')}
-                {referenceContext && <span className="block max-w-56 break-words text-xs text-slate-500 dark:text-slate-400" title={m.notes || referenceContext}>{referenceContext}</span>}
+                {referenceContext && <span className="block max-w-56 wrap-break-word text-xs text-slate-500 dark:text-slate-400" title={m.notes || referenceContext}>{referenceContext}</span>}
             </Table.Td>
             {can.view_cost && (
                 <td className={tableNumericCellClass}>
