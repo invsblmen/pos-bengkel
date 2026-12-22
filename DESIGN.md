@@ -826,10 +826,8 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   Draf tiap pekerjaan dan arah pemilik dipertahankan selama halaman
   terbuka dan ditandai titik pada tab; chip nominal cepat menambah
   nominal, pecahan manual ditandai karena nominal mengikutinya.
-  Panel Isi Laci lengket di dalam kontainer gulir shell desktop
-  (pembungkus grid meregang, panel sticky di dalamnya), tingginya
-  dibatasi viewport dengan kepala/kaki tetap dan daftar pecahan
-  bergulir internal pada semua mode termasuk Cocokkan, stepper 44px. Simpan uang keluar, pemilik, tukar,
+  Panel Isi Laci lengket di desktop, mode Cocokkan tanpa scroll
+  mendatar dengan stepper 44px. Simpan uang keluar, pemilik, tukar,
   Cocokkan, dan uang masuk besar dikonfirmasi ringkas; pending
   mengunci tab dan field. Pencarian riwayat menyebut cakupan baris
   yang dimuat, modal koreksi mengulang identitas dan saldo sesudah
@@ -839,7 +837,7 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   konfirmasi simpan. Titik draf berlabel Draf dengan tooltip, termasuk
   arah pemilik. Modal koreksi berkepala dan berkaki tetap dengan isi
   bergulir. Editor Tukar Pecahan baris ringkas simetris tanpa jarak
-  mati, panel Cocokkan tanpa duplikasi
+  mati, panel Cocokkan tanpa scrollbar internal dan tanpa duplikasi
   kata Catatan, kolom Aksi riwayat lengket dan selalu terlihat.
   Ukuran visual mengikuti prototipe alternatif Mek: strip ringkasan
   padat satu baris di desktop dengan aksen gradien tipis, tab lebar

@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Head, router, usePage } from "@inertiajs/react";
 import { IconAlertTriangle, IconCash, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import Modal from "@/Components/Dashboard/Modal";
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import { formatCurrency, formatNumber } from "@/Utils/format";
-import CashDenominationEditor, { denominationTotal, parseCashInteger, splitAmount, MAX_CASH_AMOUNT } from "./CashDenominationEditor";
+import CashDenominationEditor, { denominationTotal, splitAmount } from "./CashDenominationEditor";
 import CashHistory from "./CashHistory";
 import { confirmAction } from "@/Utils/confirm";
 import { toDisplayDateTime } from "@/Utils/datetime";
@@ -25,7 +25,7 @@ const quickNominals = [10000, 20000, 50000, 100000, 250000, 500000];
 
 
 
-export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], historyMeta = {}, filters: filterProps = {}, abilities = {}, limits = {} }) {
+export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], filters: filterProps = {}, abilities = {} }) {
     const { auth } = usePage().props;
     const canManage = abilities.can_manage !== undefined
         ? Boolean(abilities.can_manage)
@@ -38,15 +38,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         date_from: filterProps.date_from || "",
         date_to: filterProps.date_to || "",
         transaction_type: filterProps.transaction_type || "all",
-        search: filterProps.search || "",
-        page: filterProps.page || 1,
-        per_page: filterProps.per_page || 25,
     });
     const [filterError, setFilterError] = useState("");
-    const [filterLoading, setFilterLoading] = useState(false);
-    const filterRequest = useRef(0);
-    const drawerReady = denominations.length > 0 && summary.drawer_ready !== false;
-    const maxAmount = Number(limits.max_amount || MAX_CASH_AMOUNT);
     const [pending, setPending] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const [errors, setErrors] = useState({});
@@ -68,8 +61,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const [reconcileReason, setReconcileReason] = useState("");
     const [reverseTarget, setReverseTarget] = useState(null);
     const [correctionRequestTarget, setCorrectionRequestTarget] = useState(null);
-    const [correctionRequestReason, setCorrectionRequestReason] = useState("");
-    const [correctionRequestError, setCorrectionRequestError] = useState("");
     const [reverseReason, setReverseReason] = useState("");
     const [reverseError, setReverseError] = useState("");
     const [physicalNoteDismissed, setPhysicalNoteDismissed] = useState(false);
@@ -112,7 +103,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     }));
 
     const reloadCash = () => router.reload({
-        only: ["denominations", "summary", "recentTransactions", "historyMeta", "filters", "limits"],
+        only: ["denominations", "summary", "recentTransactions"],
         preserveScroll: true,
         preserveState: true,
     });
@@ -170,10 +161,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const applyAmount = (nextAmount) => {
         if (pending) return;
         const value = Math.max(0, Number(nextAmount || 0));
-        if (value > maxAmount) {
-            setErrors((current) => ({ ...current, amount: `Nominal melebihi batas ${formatCurrency(maxAmount)}. Periksa lagi nominalnya.` }));
-            return;
-        }
         updateDraft(draftKey, {
             amount: value,
             manual: false,
@@ -205,8 +192,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         : "operational";
     const totalCash = Number(summary.total_cash || 0);
     const transactionReason = () => {
-        if (!drawerReady) return "Pecahan laci belum diatur. Minta manajerial memeriksa master pecahan kas.";
-        if (amount > maxAmount) return `Nominal melebihi batas ${formatCurrency(maxAmount)}.`;
         if (amount <= 0 || transactionTotal <= 0) return "Isi nominal lebih dari Rp 0.";
         if (amount % 100 !== 0) return "Nominal harus kelipatan Rp 100, pecahan terkecil di laci.";
         if (isCashOut && amount > totalCash) {
@@ -270,7 +255,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     };
 
     const exchangeDifference = exchangeInTotal - exchangeOutTotal;
-    const exchangeReason = !drawerReady ? "Pecahan laci belum diatur. Minta manajerial memeriksa master pecahan kas." : exchangeOutTotal > maxAmount || exchangeInTotal > maxAmount ? `Nominal tukar pecahan melebihi batas ${formatCurrency(maxAmount)}.` : exchangeOutTotal <= 0 || exchangeInTotal <= 0
+    const exchangeReason = exchangeOutTotal <= 0 || exchangeInTotal <= 0
         ? "Isi pecahan keluar dan pecahan masuk."
         : exchangeDifference !== 0
           ? `Selisih ${signedCurrency(exchangeDifference)}; kedua sisi harus sama.`
@@ -298,7 +283,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         });
     };
 
-    const reconcileReasonText = !drawerReady ? "Pecahan laci belum diatur. Minta manajerial memeriksa master pecahan kas." : reconcileDifference !== 0 && !reconcileReason.trim()
+    const reconcileReasonText = reconcileDifference !== 0 && !reconcileReason.trim()
         ? "Alasan selisih wajib diisi sebelum menyimpan."
         : "";
 
@@ -329,32 +314,22 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     };
 
     const applyFilters = (next) => {
-        if (pending || filterLoading) return;
-        const normalized = { search: "", page: 1, per_page: 25, ...next };
-        setFilters(normalized);
-        if (normalized.date_from && normalized.date_to && normalized.date_from > normalized.date_to) {
+        if (pending) return;
+        setFilters(next);
+        if (next.date_from && next.date_to && next.date_from > next.date_to) {
             setFilterError("Tanggal mulai tidak boleh sesudah tanggal selesai.");
             return;
         }
         setFilterError("");
-        const params = { page: normalized.page || 1, per_page: normalized.per_page || 25 };
-        if (normalized.date_from) params.date_from = normalized.date_from;
-        if (normalized.date_to) params.date_to = normalized.date_to;
-        if (normalized.transaction_type !== "all") params.transaction_type = normalized.transaction_type;
-        if (normalized.search) params.search = normalized.search;
-        const requestId = ++filterRequest.current;
-        setFilterLoading(true);
+        const params = {};
+        if (next.date_from) params.date_from = next.date_from;
+        if (next.date_to) params.date_to = next.date_to;
+        if (next.transaction_type !== "all") params.transaction_type = next.transaction_type;
         router.get(route("cash-management.index"), params, {
-            only: ["recentTransactions", "historyMeta", "summary", "filters"],
+            only: ["recentTransactions", "summary", "filters"],
             preserveScroll: true,
             preserveState: true,
             replace: true,
-            onError: () => {
-                if (filterRequest.current === requestId) setFilterError("Saringan riwayat gagal dimuat. Hasil sebelumnya tetap ditampilkan; coba lagi.");
-            },
-            onFinish: () => {
-                if (filterRequest.current === requestId) setFilterLoading(false);
-            },
         });
     };
 
@@ -387,35 +362,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         });
     };
 
-    const submitCorrectionRequest = () => {
-        if (pending || !correctionRequestTarget) return;
-        if (correctionRequestReason.trim().length < 3) {
-            setCorrectionRequestError("Alasan permintaan koreksi wajib diisi, minimal 3 karakter.");
-            document.getElementById("correction-request-reason")?.focus();
-            return;
-        }
-        setPending(true);
-        setCorrectionRequestError("");
-        router.post(route("cash-management.transactions.correction-request", correctionRequestTarget.id), {
-            reason: correctionRequestReason.trim(),
-        }, {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                toast.success("Permintaan koreksi tercatat untuk manajerial. Transaksi asal belum berubah.");
-                setCorrectionRequestTarget(null);
-                setCorrectionRequestReason("");
-                reloadCash();
-            },
-            onError: (serverErrors) => {
-                const message = serverErrors?.reason;
-                setCorrectionRequestError(Array.isArray(message) ? message[0] : message || "Permintaan koreksi gagal disimpan.");
-                document.getElementById("correction-request-reason")?.focus();
-            },
-            onFinish: () => setPending(false),
-        });
-    };
-
     const previewChanges = Object.fromEntries(denominations.map((denomination) => {
         let change = 0;
         if (activeMode === "in" || activeMode === "out" || activeMode === "owner") {
@@ -433,14 +379,12 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 transactions={recentTransactions}
                 filters={filters}
                 onFiltersChange={applyFilters}
-                onResetFilters={() => applyFilters({ date_from: "", date_to: "", transaction_type: "all", search: "", page: 1, per_page: filters.per_page || 25 })}
+                onResetFilters={() => applyFilters({ date_from: "", date_to: "", transaction_type: "all" })}
                 canCorrect={canManagerial}
                 canRequestCorrection={canManage && !canManagerial}
                 disabled={pending || confirming}
-                loading={filterLoading}
-                historyMeta={historyMeta}
                 onReverse={(transaction) => { setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }}
-                onRequestCorrection={(transaction) => { setCorrectionRequestTarget(transaction); setCorrectionRequestReason(""); setCorrectionRequestError(""); }}
+                onRequestCorrection={setCorrectionRequestTarget}
             />
         </div>
     );
@@ -462,12 +406,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     </button>
                 </PageHeader>
 
-                <CashSummary summary={summary} loading={filterLoading} />
-                {!drawerReady && (
-                    <p role="alert" className="rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm font-medium text-warning-900 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-100">
-                        Pecahan laci belum diatur, jadi saldo belum bisa dipastikan dan pencatatan kas ditahan. Minta manajerial memeriksa master pecahan kas.
-                    </p>
-                )}
+                <CashSummary summary={summary} />
 
                 {!canManage ? (
                     <>
@@ -489,7 +428,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             </p>
                         )}
 
-                        <div aria-busy={pending} className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-2.5 xl:grid-cols-[minmax(0,1fr)_392px]">
+                        <div aria-busy={pending} className="grid grid-cols-[minmax(0,1fr)] items-start gap-2.5 xl:grid-cols-[minmax(0,1fr)_392px]">
                             <section id="cash-work-panel" className={`${activeMode === "reconcile" ? "order-2 xl:order-none" : ""} min-w-0 scroll-mt-24 overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] dark:border-slate-800 dark:bg-slate-900`}>
                                 {(activeMode === "in" || activeMode === "out" || activeMode === "owner") && (
                                     <form onSubmit={(event) => { event.preventDefault(); submitTransaction(); }} noValidate>
@@ -574,14 +513,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                         disabled={pending || confirming}
                                                         aria-invalid={Boolean(errors.amount || errors.denominations)}
                                                         aria-describedby={errors.amount || errors.denominations ? "cash-amount-error" : undefined}
-                                                        onChange={(event) => {
-                                                            const parsed = parseCashInteger(event.target.value, { max: maxAmount });
-                                                            if (parsed.error || parsed.value === null) {
-                                                                setErrors((current) => ({ ...current, amount: parsed.error }));
-                                                                return;
-                                                            }
-                                                            applyAmount(parsed.value);
-                                                        }}
+                                                        onChange={(event) => applyAmount(event.target.value.replace(/\D/g, ""))}
                                                         className={`${inputClass} h-[46px] pl-11 pr-3 text-right text-[21px] font-bold tabular-nums`}
                                                     />
                                                 </div>
@@ -829,8 +761,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 )}
                             </section>
 
-                            <div className={`${activeMode === "reconcile" ? "order-1 xl:order-none" : ""} min-w-0 xl:relative`}>
-                                <div className="xl:sticky xl:top-4">
+                            <div className={`${activeMode === "reconcile" ? "order-1 xl:order-none" : ""} min-w-0 xl:sticky xl:top-[5.5rem] xl:self-start`}>
                                 <CashDrawerPanel
                                     denominations={denominations}
                                     changes={previewChanges}
@@ -840,7 +771,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     disabled={pending || confirming}
                                     previewNote={activeMode === "exchange" && exchangeDifference !== 0 ? "Pratinjau sementara, tukar pecahan belum seimbang." : ""}
                                 />
-                                </div>
                             </div>
                         </div>
 
@@ -964,16 +894,16 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             <Modal
                 show={Boolean(correctionRequestTarget)}
                 title="Minta Koreksi ke Manajerial"
-                onClose={() => !pending && setCorrectionRequestTarget(null)}
+                onClose={() => setCorrectionRequestTarget(null)}
                 maxWidth="md"
                 scrollable={false}
             >
                 {correctionRequestTarget && (
-                    <form onSubmit={(event) => { event.preventDefault(); submitCorrectionRequest(); }} noValidate className="flex max-h-[calc(100dvh-9rem)] flex-col">
+                    <div className="flex max-h-[calc(100dvh-9rem)] flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
                         <div tabIndex={-1} autoFocus className="rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50">
                             <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
-                                Permintaan ini tersimpan sebagai antrean berjejak untuk manajerial. Transaksi asal belum berubah sampai manajerial membuka <strong>Koreksi</strong> dan menyimpannya.
+                                Koreksi kas hanya bisa disimpan manajerial. Tunjukkan transaksi ini ke manajerial dan minta ia membuka tombol <strong>Koreksi</strong> pada baris yang sama. Permintaan ini tidak dikirim otomatis dari halaman ini.
                             </p>
                             <dl className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-950">
                                 <div className="flex justify-between gap-4">
@@ -993,19 +923,18 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     <dd className="text-right tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(correctionRequestTarget.balance_after || 0)}</dd>
                                 </div>
                             </dl>
-                            <div className="mt-5">
-                                <label htmlFor="correction-request-reason" className={labelClass}>Alasan minta koreksi <span className="text-danger-600">*</span></label>
-                                <textarea id="correction-request-reason" value={correctionRequestReason} maxLength={500} rows={3} disabled={pending} placeholder="Contoh: nominal salah input, seharusnya Rp 20.000" aria-invalid={Boolean(correctionRequestError)} aria-describedby={correctionRequestError ? "correction-request-error" : "correction-request-hint"} onChange={(event) => setCorrectionRequestReason(event.target.value)} className={`${inputClass} h-auto py-2.5`} />
-                                <p id="correction-request-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Wajib, minimal 3 karakter. Nama peminta dan waktu permintaan ikut tercatat.</p>
-                                <FieldError id="correction-request-error" message={correctionRequestError} />
-                            </div>
                         </div>
                         </div>
-                        <div className="flex flex-none flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end sm:px-6">
-                            <button type="button" disabled={pending} onClick={() => setCorrectionRequestTarget(null)} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Batal</button>
-                            <button type="submit" disabled={pending || correctionRequestReason.trim().length < 3} className="min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900">{pending ? "Mengirim..." : "Kirim Permintaan Koreksi"}</button>
+                        <div className="flex flex-none justify-end border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+                            <button
+                                type="button"
+                                onClick={() => setCorrectionRequestTarget(null)}
+                                className="min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 dark:bg-slate-50 dark:text-slate-900"
+                            >
+                                Mengerti
+                            </button>
                         </div>
-                    </form>
+                    </div>
                 )}
             </Modal>
         </>
