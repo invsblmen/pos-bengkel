@@ -480,4 +480,83 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertSame('fulfilled', $original->fresh()->meta['correction_request']['status']);
         $this->assertSame(0, $this->drawerQty(20000));
     }
+    #[Test]
+    public function manajerial_menolak_minta_koreksi_berjejak_dan_kasir_bisa_mengajukan_lagi(): void
+    {
+        $cashier = User::factory()->create(['name' => 'Kasir Tolak Koreksi Dummy']);
+        $cashier->givePermissionTo(['cash-management-access', 'cash-management-manage']);
+        $this->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'income', 'category' => 'operational',
+            'description' => 'Kas dummy ditolak koreksinya', 'target_amount' => 20000,
+            'denominations' => [['denomination_id' => $this->denomId(20000), 'quantity' => 1]],
+        ])->assertOk();
+        $original = CashTransaction::firstOrFail();
+
+        $this->actingAs($cashier)->postJson(route('cash-management.transactions.correction-request', $original), [
+            'reason' => 'Nominal dummy terasa salah',
+        ])->assertOk();
+
+        $this->actingAs($this->user)->get(route('cash-management.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('recentTransactions.0.correction_request.status', 'pending')
+                ->where('recentTransactions.0.can_close_correction_request', true)
+            );
+
+        // Kasir bukan manajerial, dan alasan penolakan wajib.
+        $this->actingAs($cashier)->postJson(route('cash-management.transactions.correction-request.reject', $original), [
+            'reason' => 'Coba menolak sendiri',
+        ])->assertForbidden();
+        $this->actingAs($this->user)->postJson(route('cash-management.transactions.correction-request.reject', $original), [
+            'reason' => '  ',
+        ])->assertUnprocessable()->assertJsonValidationErrors('reason');
+        $this->assertSame('pending', $original->fresh()->meta['correction_request']['status']);
+
+        $this->actingAs($this->user)->postJson(route('cash-management.transactions.correction-request.reject', $original), [
+            'reason' => 'Nominal dummy sudah sesuai bukti',
+        ])->assertOk();
+
+        $closed = $original->fresh()->meta['correction_request'];
+        $this->assertSame('rejected', $closed['status']);
+        $this->assertSame('Kasir Dummy', $closed['closed_by_name']);
+        $this->assertSame($this->user->id, $closed['closed_by_user_id']);
+        $this->assertSame('2026-12-21 20:00:00', $closed['closed_at']);
+        $this->assertSame('Nominal dummy sudah sesuai bukti', $closed['closure_reason']);
+        $this->assertSame(1, $this->drawerQty(20000));
+        $this->assertSame(1, CashTransaction::count());
+
+        // Penutupan kedua ditolak dan jejak pertama tidak berubah.
+        $this->actingAs($this->user)->postJson(route('cash-management.transactions.correction-request.reject', $original), [
+            'reason' => 'Tolak lagi dummy',
+        ])->assertUnprocessable()->assertJsonValidationErrors('reason');
+        $this->assertSame('Nominal dummy sudah sesuai bukti', $original->fresh()->meta['correction_request']['closure_reason']);
+
+        // Kasir melihat status/alasan penutupan dan jalan mengajukan lagi.
+        $this->actingAs($cashier)->get(route('cash-management.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('recentTransactions.0.correction_request.status', 'rejected')
+                ->where('recentTransactions.0.correction_request.closure_reason', 'Nominal dummy sudah sesuai bukti')
+                ->where('recentTransactions.0.can_request_correction', true)
+                ->where('recentTransactions.0.can_close_correction_request', false)
+            );
+
+        $this->actingAs($cashier)->postJson(route('cash-management.transactions.correction-request', $original), [
+            'reason' => 'Bukti dummy baru ditemukan',
+        ])->assertOk();
+        $meta = $original->fresh()->meta;
+        $this->assertSame('pending', $meta['correction_request']['status']);
+        $this->assertSame('Bukti dummy baru ditemukan', $meta['correction_request']['reason']);
+        $this->assertCount(1, $meta['correction_request_history']);
+        $this->assertSame('rejected', $meta['correction_request_history'][0]['status']);
+        $this->assertSame('Nominal dummy sudah sesuai bukti', $meta['correction_request_history'][0]['closure_reason']);
+
+        // Koreksi normal sesudah pengajuan ulang tetap menyelesaikan antrean.
+        $this->actingAs($this->user)->postJson(route('cash-management.transactions.reverse', $original), [
+            'reason' => 'Koreksi dummy sesudah bukti baru',
+        ])->assertOk();
+        $this->assertSame('fulfilled', $original->fresh()->meta['correction_request']['status']);
+        $this->assertSame(0, $this->drawerQty(20000));
+    }
+
 }

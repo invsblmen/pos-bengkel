@@ -70,6 +70,9 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const [correctionRequestTarget, setCorrectionRequestTarget] = useState(null);
     const [correctionRequestReason, setCorrectionRequestReason] = useState("");
     const [correctionRequestError, setCorrectionRequestError] = useState("");
+    const [rejectCorrectionTarget, setRejectCorrectionTarget] = useState(null);
+    const [rejectCorrectionReason, setRejectCorrectionReason] = useState("");
+    const [rejectCorrectionError, setRejectCorrectionError] = useState("");
     const [reverseReason, setReverseReason] = useState("");
     const [reverseError, setReverseError] = useState("");
     const [physicalNoteDismissed, setPhysicalNoteDismissed] = useState(false);
@@ -416,6 +419,35 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         });
     };
 
+    const submitRejectCorrectionRequest = () => {
+        if (pending || !rejectCorrectionTarget) return;
+        if (rejectCorrectionReason.trim().length < 3) {
+            setRejectCorrectionError("Alasan penolakan wajib diisi, minimal 3 karakter.");
+            document.getElementById("reject-correction-reason")?.focus();
+            return;
+        }
+        setPending(true);
+        setRejectCorrectionError("");
+        router.post(route("cash-management.transactions.correction-request.reject", rejectCorrectionTarget.id), {
+            reason: rejectCorrectionReason.trim(),
+        }, {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                toast.success("Permintaan koreksi ditolak dan selesai tanpa koreksi. Transaksi asal tidak berubah.");
+                setRejectCorrectionTarget(null);
+                setRejectCorrectionReason("");
+                reloadCash();
+            },
+            onError: (serverErrors) => {
+                const message = serverErrors?.reason;
+                setRejectCorrectionError(Array.isArray(message) ? message[0] : message || "Penolakan permintaan koreksi gagal disimpan.");
+                document.getElementById("reject-correction-reason")?.focus();
+            },
+            onFinish: () => setPending(false),
+        });
+    };
+
     const previewChanges = Object.fromEntries(denominations.map((denomination) => {
         let change = 0;
         if (activeMode === "in" || activeMode === "out" || activeMode === "owner") {
@@ -441,6 +473,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 historyMeta={historyMeta}
                 onReverse={(transaction) => { setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }}
                 onRequestCorrection={(transaction) => { setCorrectionRequestTarget(transaction); setCorrectionRequestReason(""); setCorrectionRequestError(""); }}
+                onRejectCorrectionRequest={(transaction) => { setRejectCorrectionTarget(transaction); setRejectCorrectionReason(""); setRejectCorrectionError(""); }}
             />
         </div>
     );
@@ -1004,6 +1037,54 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                         <div className="flex flex-none flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end sm:px-6">
                             <button type="button" disabled={pending} onClick={() => setCorrectionRequestTarget(null)} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Batal</button>
                             <button type="submit" disabled={pending || correctionRequestReason.trim().length < 3} className="min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900">{pending ? "Mengirim..." : "Kirim Permintaan Koreksi"}</button>
+                        </div>
+                    </form>
+                )}
+            </Modal>
+
+            <Modal
+                show={Boolean(rejectCorrectionTarget)}
+                title="Tolak Permintaan Koreksi"
+                onClose={() => !pending && setRejectCorrectionTarget(null)}
+                maxWidth="md"
+                scrollable={false}
+            >
+                {rejectCorrectionTarget && (
+                    <form onSubmit={(event) => { event.preventDefault(); submitRejectCorrectionRequest(); }} noValidate className="flex max-h-[calc(100dvh-9rem)] flex-col">
+                        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+                            <div tabIndex={-1} autoFocus className="rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50">
+                                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+                                    Permintaan ini ditutup sebagai <strong>ditolak, selesai tanpa koreksi</strong>. Transaksi dan saldo laci tidak berubah. Kasir melihat alasan penolakan dan bisa mengajukan lagi bila perlu.
+                                </p>
+                                <dl className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-950">
+                                    <div className="flex justify-between gap-4">
+                                        <dt className="text-slate-500 dark:text-slate-400">Keterangan</dt>
+                                        <dd className="text-right font-semibold text-slate-900 dark:text-slate-50">{rejectCorrectionTarget.description || "Tanpa keterangan"}</dd>
+                                    </div>
+                                    <div className="flex justify-between gap-4">
+                                        <dt className="text-slate-500 dark:text-slate-400">Nominal</dt>
+                                        <dd className="text-right font-semibold tabular-nums text-slate-900 dark:text-slate-50">{signedCurrency(rejectCorrectionTarget.amount_signed)}</dd>
+                                    </div>
+                                    <div className="flex justify-between gap-4">
+                                        <dt className="text-slate-500 dark:text-slate-400">Diminta oleh</dt>
+                                        <dd className="text-right text-slate-900 dark:text-slate-50">{rejectCorrectionTarget.correction_request?.requested_by_name || "Tanpa nama peminta"}</dd>
+                                    </div>
+                                    <div className="flex justify-between gap-4">
+                                        <dt className="text-slate-500 dark:text-slate-400">Alasan permintaan</dt>
+                                        <dd className="text-right text-slate-900 dark:text-slate-50">{rejectCorrectionTarget.correction_request?.reason || "-"}</dd>
+                                    </div>
+                                </dl>
+                                <div className="mt-5">
+                                    <label htmlFor="reject-correction-reason" className={labelClass}>Alasan penolakan <span className="text-danger-600">*</span></label>
+                                    <textarea id="reject-correction-reason" value={rejectCorrectionReason} maxLength={500} rows={3} disabled={pending} placeholder="Contoh: nominal sudah sesuai bukti kas" aria-invalid={Boolean(rejectCorrectionError)} aria-describedby={rejectCorrectionError ? "reject-correction-error" : "reject-correction-hint"} onChange={(event) => setRejectCorrectionReason(event.target.value)} className={`${inputClass} h-auto py-2.5`} />
+                                    <p id="reject-correction-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Wajib, minimal 3 karakter. Nama penolak, waktu, dan alasan ini menjadi jejak audit.</p>
+                                    <FieldError id="reject-correction-error" message={rejectCorrectionError} />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex flex-none flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end sm:px-6">
+                            <button type="button" disabled={pending} onClick={() => setRejectCorrectionTarget(null)} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Batal</button>
+                            <button type="submit" disabled={pending || rejectCorrectionReason.trim().length < 3} className="min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900">{pending ? "Menyimpan..." : "Tolak, Selesai Tanpa Koreksi"}</button>
                         </div>
                     </form>
                 )}
