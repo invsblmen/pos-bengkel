@@ -26,7 +26,8 @@ export const signedCurrency = (value) => {
     return `${amount > 0 ? "+" : "−"}${formatCurrency(Math.abs(amount))}`;
 };
 
-export function CashSummary({ summary }) {
+export function CashSummary({ summary, loading = false }) {
+    const drawerReady = summary.drawer_ready !== false && summary.total_cash !== null && summary.total_cash !== undefined;
     const periodLabel = summary.period_label || "Bulan berjalan";
     const operationalNet = Number(summary.period_operational_net ?? 0);
     const ownerNet = Number(summary.period_owner_net ?? 0);
@@ -35,10 +36,12 @@ export function CashSummary({ summary }) {
     const cells = [
         {
             label: "Saldo laci sekarang",
-            value: formatCurrency(summary.total_cash || 0),
-            note: summary.last_transaction_at
-                ? `Terakhir berubah ${toDisplayDateTime(summary.last_transaction_at)}`
-                : "Hanya uang tunai di laci",
+            value: drawerReady ? formatCurrency(summary.total_cash || 0) : "Belum siap",
+            note: !drawerReady
+                ? "Pecahan laci belum diatur"
+                : summary.last_transaction_at
+                  ? `Terakhir berubah ${toDisplayDateTime(summary.last_transaction_at)}`
+                  : "Hanya uang tunai di laci",
             primary: true,
         },
         {
@@ -78,7 +81,7 @@ export function CashSummary({ summary }) {
     ];
 
     return (
-        <section aria-label="Ringkasan kas" className="relative overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-linear-to-r before:from-primary-600 before:to-accent-500 dark:border-slate-800 dark:bg-slate-900">
+        <section aria-label="Ringkasan kas" aria-busy={loading} className="relative overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-linear-to-r before:from-primary-600 before:to-accent-500 dark:border-slate-800 dark:bg-slate-900">
             <div className="grid grid-cols-2 pt-[3px] xl:flex xl:flex-nowrap xl:items-stretch">
                 {cells.map((cell, index) => (
                     <div
@@ -101,6 +104,7 @@ export function CashSummary({ summary }) {
                     </div>
                 ))}
             </div>
+            {loading && <p role="status" className="border-t border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-300">Memuat saringan riwayat dan angka periode {periodLabel}...</p>}
             <details className="border-t border-slate-200 px-4 py-1.5 dark:border-slate-800">
                 <summary className="cursor-pointer rounded-lg px-1 py-1 text-[13px] font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 dark:text-slate-200">
                     Rekonsiliasi {periodLabel}: saldo awal + neto + selisih = saldo akhir

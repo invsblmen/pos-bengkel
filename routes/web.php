@@ -471,6 +471,9 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/cash-management/transactions', [CashManagementController::class, 'storeTransaction'])
         ->middleware('permission:cash-management-manage')
         ->name('cash-management.transactions.store');
+    Route::post('/cash-management/transactions/{transaction}/correction-request', [CashManagementController::class, 'requestCorrection'])
+        ->middleware('permission:cash-management-manage')
+        ->name('cash-management.transactions.correction-request');
     Route::post('/cash-management/transactions/{transaction}/reverse', [CashManagementController::class, 'reverseTransaction'])
         ->middleware('permission:cash-management-manage')
         ->name('cash-management.transactions.reverse');

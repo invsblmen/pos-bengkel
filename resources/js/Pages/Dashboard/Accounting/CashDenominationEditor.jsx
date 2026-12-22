@@ -4,6 +4,28 @@ import { formatCurrency, formatNumber } from "@/Utils/format";
 
 const unitLabel = (value) => (Number(value) < 1000 ? "keping" : "lembar");
 
+export const MAX_CASH_AMOUNT = 1000000000;
+export const MAX_DENOMINATION_QUANTITY = 100000;
+
+// Terima format Indonesia yang wajar (100000, 100.000, Rp 100.000).
+// Desimal, tanda negatif, dan huruf ditolak terang-terangan, bukan
+// dibuang diam-diam menjadi angka lain.
+export function parseCashInteger(raw, { max = MAX_CASH_AMOUNT, label = "Nominal" } = {}) {
+    const text = String(raw ?? "").trim();
+    if (text === "") return { value: 0, error: "" };
+    const normalized = text.replace(/^rp\.?\s*/i, "").replace(/\s+/g, "");
+    if (/^-/.test(normalized)) return { value: null, error: `${label} tidak boleh negatif.` };
+    if (normalized.includes(",")) return { value: null, error: `${label} harus bilangan bulat rupiah, tanpa desimal koma.` };
+    if (!/^\d{1,3}(\.\d{3})*$|^\d+$/.test(normalized)) {
+        return { value: null, error: `${label} hanya boleh berisi angka dan pemisah ribuan titik.` };
+    }
+    const value = Number(normalized.replace(/\./g, ""));
+    if (!Number.isSafeInteger(value) || value > max) {
+        return { value: null, error: `${label} melebihi batas ${formatCurrency(max)}. Periksa lagi isianmu.` };
+    }
+    return { value, error: "" };
+}
+
 export function denominationTotal(denominations, values) {
     return denominations.reduce(
         (total, denomination) => total + denomination.value * Number(values[denomination.id] || 0),
@@ -42,6 +64,7 @@ export default function CashDenominationEditor({
 }) {
     const [open, setOpen] = useState(defaultOpen);
     const [stockMessage, setStockMessage] = useState("");
+    const [inputErrors, setInputErrors] = useState({});
     const sorted = useMemo(
         () => [...denominations].sort((left, right) => right.value - left.value),
         [denominations],
@@ -55,7 +78,15 @@ export default function CashDenominationEditor({
 
     const setQuantity = (denomination, raw) => {
         if (disabled) return;
-        let quantity = Math.max(0, Number(String(raw).replace(/\D/g, "")) || 0);
+        const parsed = typeof raw === "number"
+            ? { value: Math.max(0, raw), error: raw > MAX_DENOMINATION_QUANTITY ? `Jumlah pecahan melebihi batas ${formatNumber(MAX_DENOMINATION_QUANTITY)}.` : "" }
+            : parseCashInteger(raw, { max: MAX_DENOMINATION_QUANTITY, label: "Jumlah pecahan" });
+        if (parsed.error || parsed.value === null) {
+            setInputErrors((current) => ({ ...current, [denomination.id]: parsed.error }));
+            return;
+        }
+        setInputErrors((current) => ({ ...current, [denomination.id]: undefined }));
+        let quantity = parsed.value;
         if (limitToStock && quantity > Number(denomination.quantity || 0)) {
             quantity = Number(denomination.quantity || 0);
             setStockMessage(`Stok laci ${formatCurrency(denomination.value)} hanya ${formatNumber(quantity)} ${unitLabel(denomination.value)}. Jumlah disesuaikan ke stok itu.`);
@@ -121,11 +152,18 @@ export default function CashDenominationEditor({
                                         <span className="block text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
                                             {formatCurrency(denomination.value)}
                                         </span>
-                                        <span className="block text-[11px] text-slate-500 dark:text-slate-400">
-                                            {showStock
-                                                ? `Stok laci ${formatNumber(denomination.quantity)} ${unitLabel(denomination.value)}`
-                                                : unitLabel(denomination.value)}
-                                        </span>
+                                        {!compactRows && (
+                                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                                                {showStock
+                                                    ? `Stok laci ${formatNumber(denomination.quantity)} ${unitLabel(denomination.value)}`
+                                                    : unitLabel(denomination.value)}
+                                            </span>
+                                        )}
+                                        {compactRows && showStock && (
+                                            <span className="block truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                                stok {formatNumber(denomination.quantity)}
+                                            </span>
+                                        )}
                                     </label>
                                     <span className={`text-right text-[12.5px] font-semibold tabular-nums text-slate-900 dark:text-slate-50 ${compactRows ? "order-3" : "sm:order-3"}`}>
                                         {formatCurrency(denomination.value * quantity)}
@@ -148,7 +186,8 @@ export default function CashDenominationEditor({
                                         placeholder="0"
                                         disabled={disabled}
                                         onChange={(event) => setQuantity(denomination, event.target.value)}
-                                        aria-describedby={changed ? `${inputId}-diff` : undefined}
+                                        aria-invalid={Boolean(inputErrors[denomination.id])}
+                                        aria-describedby={inputErrors[denomination.id] ? `${inputId}-error` : changed ? `${inputId}-diff` : undefined}
                                         className={`h-11 ${compactRows ? "w-12" : "w-16"} flex-none rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 disabled:cursor-not-allowed disabled:opacity-60`}
                                     />
                                     <button
@@ -162,6 +201,9 @@ export default function CashDenominationEditor({
                                     </button>
                                 </div>
                                 </div>
+                                {inputErrors[denomination.id] && (
+                                    <p id={`${inputId}-error`} role="alert" className="mt-1 text-xs font-medium text-danger-700 dark:text-danger-300">{inputErrors[denomination.id]}</p>
+                                )}
                                 {changed && (
                                     <p id={`${inputId}-diff`} className="mt-1 text-xs font-medium text-warning-700 dark:text-warning-300">
                                         Berubah {difference > 0 ? "+" : "−"}{formatNumber(Math.abs(difference))} {unitLabel(denomination.value)}

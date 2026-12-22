@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
     IconArrowDown,
     IconArrowUp,
@@ -60,21 +60,15 @@ export default function CashHistory({
     onReverse,
     onRequestCorrection,
     disabled = false,
+    loading = false,
+    historyMeta = {},
 }) {
-    const [search, setSearch] = useState("");
-    const [showAll, setShowAll] = useState(false);
-    const filtered = useMemo(() => {
-        const needle = search.trim().toLowerCase();
-        if (!needle) return transactions;
-        return transactions.filter((transaction) =>
-            [transaction.description, transaction.created_by, transactionMeta(transaction).label, transaction.source]
-                .filter(Boolean)
-                .join(" ")
-                .toLowerCase()
-                .includes(needle),
-        );
-    }, [transactions, search]);
-    const visible = showAll ? filtered : filtered.slice(0, 12);
+    const [search, setSearch] = useState(filters.search || "");
+    const searchTimer = useRef(null);
+    useEffect(() => { setSearch(filters.search || ""); }, [filters.search]);
+    useEffect(() => () => window.clearTimeout(searchTimer.current), []);
+    const filtered = transactions;
+    const visible = filtered;
     const groups = useMemo(() => {
         const map = new Map();
         visible.forEach((transaction) => {
@@ -84,7 +78,17 @@ export default function CashHistory({
         });
         return [...map.entries()];
     }, [visible]);
-    const hasServerFilter = Boolean(filters.date_from || filters.date_to || filters.transaction_type !== "all");
+    const hasServerFilter = Boolean(filters.date_from || filters.date_to || filters.transaction_type !== "all" || filters.search);
+    const total = Number(historyMeta.total ?? transactions.length);
+    const currentPage = Number(historyMeta.current_page ?? filters.page ?? 1);
+    const lastPage = Number(historyMeta.last_page ?? 1);
+    const changeSearch = (value) => {
+        setSearch(value);
+        window.clearTimeout(searchTimer.current);
+        searchTimer.current = window.setTimeout(() => {
+            onFiltersChange({ ...filters, search: value.trim(), page: 1 });
+        }, 350);
+    };
 
     return (
         <section className="min-w-0 overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] dark:border-slate-800 dark:bg-slate-900">
@@ -97,15 +101,17 @@ export default function CashHistory({
                         <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
                             Saldo sesudah transaksi membantu menelusuri selisih laci.
                         </p>
-                        <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                            Pencarian memeriksa {transactions.length} transaksi yang dimuat di halaman ini, bukan seluruh riwayat. Gunakan tanggal atau jenis untuk memuat cakupan lain.
+                        <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400" aria-live="polite">
+                            {loading
+                                ? "Mencari di seluruh riwayat sesuai saringan..."
+                                : `Menampilkan ${historyMeta.from ?? (transactions.length ? 1 : 0)}-${historyMeta.to ?? transactions.length} dari ${total} transaksi. Pencarian memeriksa seluruh riwayat sesuai saringan tanggal dan jenis.`}
                         </p>
                     </div>
                     {(hasServerFilter || search) && (
                         <button
                             type="button"
                             disabled={disabled}
-                            onClick={() => { setSearch(""); onResetFilters(); }}
+                            onClick={() => { window.clearTimeout(searchTimer.current); setSearch(""); onResetFilters(); }}
                             className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             Reset saringan
@@ -118,33 +124,33 @@ export default function CashHistory({
                         <span className="sr-only">Cari riwayat kas</span>
                         <IconSearch size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                         <input
-                            disabled={disabled}
+                            disabled={disabled || loading}
                             type="search"
                             value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Cari keterangan, pencatat, atau jenis"
+                            onChange={(event) => changeSearch(event.target.value)}
+                            placeholder="Cari keterangan, pencatat, nomor, atau nominal"
                             className="h-[38px] w-full rounded-[9px] border border-slate-300 bg-white pl-9 pr-3 text-[13.5px] text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         />
                     </label>
                     <label className="block">
                         <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Dari tanggal</span>
                         <input
-                            disabled={disabled}
+                            disabled={disabled || loading}
                             type="date"
                             value={filters.date_from || ""}
                             max={filters.date_to || undefined}
-                            onChange={(event) => onFiltersChange({ ...filters, date_from: event.target.value })}
+                            onChange={(event) => onFiltersChange({ ...filters, date_from: event.target.value, page: 1 })}
                             className="h-[38px] w-full rounded-[9px] border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         />
                     </label>
                     <label className="block">
                         <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Sampai tanggal</span>
                         <input
-                            disabled={disabled}
+                            disabled={disabled || loading}
                             type="date"
                             value={filters.date_to || ""}
                             min={filters.date_from || undefined}
-                            onChange={(event) => onFiltersChange({ ...filters, date_to: event.target.value })}
+                            onChange={(event) => onFiltersChange({ ...filters, date_to: event.target.value, page: 1 })}
                             className="h-[38px] w-full rounded-[9px] border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                         />
                     </label>
@@ -156,8 +162,8 @@ export default function CashHistory({
                             key={value}
                             type="button"
                             aria-pressed={filters.transaction_type === value}
-                            disabled={disabled}
-                            onClick={() => onFiltersChange({ ...filters, transaction_type: value })}
+                            disabled={disabled || loading}
+                            onClick={() => onFiltersChange({ ...filters, transaction_type: value, page: 1 })}
                             className={`min-h-9 flex-none rounded-full border px-2.5 py-1 text-xs font-semibold transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
                                 filters.transaction_type === value
                                     ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
@@ -173,13 +179,13 @@ export default function CashHistory({
             {groups.length === 0 ? (
                 <EmptyState
                     icon={IconCash}
-                    title="Tidak ditemukan pada transaksi yang dimuat"
-                    description="Transaksi di luar cakupan yang dimuat mungkin masih ada. Ubah kata pencarian, tanggal, atau jenis transaksi."
+                    title="Tidak ditemukan di seluruh riwayat sesuai saringan"
+                    description="Ubah kata pencarian, tanggal, atau jenis transaksi."
                     action={(hasServerFilter || search) ? (
                         <button
                             type="button"
                             disabled={disabled}
-                            onClick={() => { setSearch(""); onResetFilters(); }}
+                            onClick={() => { window.clearTimeout(searchTimer.current); setSearch(""); onResetFilters(); }}
                             className="min-h-11 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900"
                         >
                             Reset saringan
@@ -226,6 +232,11 @@ export default function CashHistory({
                                                         {transaction.created_by ? `oleh ${transaction.created_by}` : "tanpa nama pencatat"}
                                                         <span className="sm:hidden"> · saldo {formatCurrency(transaction.balance_after || 0)}</span>
                                                     </p>
+                                                    {transaction.correction_request?.status === "pending" && (
+                                                        <p className="mt-0.5 text-xs font-semibold text-warning-700 dark:text-warning-300">
+                                                            Koreksi diminta{transaction.correction_request.requested_by_name ? ` oleh ${transaction.correction_request.requested_by_name}` : ""}: {transaction.correction_request.reason}
+                                                        </p>
+                                                    )}
                                                     {reversed && (
                                                         <p className="mt-0.5 text-xs font-medium text-warning-700 dark:text-warning-300">
                                                             Sudah dikoreksi{transaction.meta?.reversed_by_name ? ` oleh ${transaction.meta.reversed_by_name}` : ""}
@@ -268,7 +279,9 @@ export default function CashHistory({
                                                         >
                                                             Koreksi
                                                         </button>
-                                                    ) : canRequestCorrection && ["manual-entry", "owner-deposit", "owner-withdrawal"].includes(transaction.source) && ["income", "expense"].includes(transaction.transaction_type) && !reversed ? (
+                                                    ) : transaction.correction_request?.status === "pending" ? (
+                                                        <span className="inline-flex min-h-10 items-center rounded-[7px] bg-warning-50 px-2.5 py-1 text-xs font-semibold text-warning-800 ring-1 ring-warning-200 dark:bg-warning-950/40 dark:text-warning-200 dark:ring-warning-800">Diminta</span>
+                                                    ) : canRequestCorrection && transaction.can_request_correction !== false && ["manual-entry", "owner-deposit", "owner-withdrawal"].includes(transaction.source) && ["income", "expense"].includes(transaction.transaction_type) && !reversed ? (
                                                         <button
                                                             type="button"
                                                             disabled={disabled}
@@ -289,16 +302,12 @@ export default function CashHistory({
                             ))}
                         </tbody>
                     </table>
-                    {filtered.length > 12 && (
-                        <div className="border-t border-slate-200 p-3 text-center dark:border-slate-800">
-                            <button
-                                type="button"
-                                onClick={() => setShowAll((value) => !value)}
-                                className="min-h-11 rounded-lg px-4 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-50 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:text-primary-300 dark:hover:bg-primary-950/30"
-                            >
-                                {showAll ? "Tampilkan lebih sedikit" : `Tampilkan ${filtered.length - 12} baris lain yang sudah dimuat`}
-                            </button>
-                        </div>
+                    {lastPage > 1 && (
+                        <nav aria-label="Halaman riwayat kas" className="flex items-center justify-between gap-3 border-t border-slate-200 p-3 dark:border-slate-800">
+                            <button type="button" disabled={disabled || loading || currentPage <= 1} onClick={() => onFiltersChange({ ...filters, page: currentPage - 1 })} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Sebelumnya</button>
+                            <span className="text-sm tabular-nums text-slate-600 dark:text-slate-300">Halaman {currentPage} dari {lastPage}</span>
+                            <button type="button" disabled={disabled || loading || currentPage >= lastPage} onClick={() => onFiltersChange({ ...filters, page: currentPage + 1 })} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Berikutnya</button>
+                        </nav>
                     )}
                 </div>
             )}
