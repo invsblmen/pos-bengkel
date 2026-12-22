@@ -11,7 +11,7 @@ import {
 } from "@tabler/icons-react";
 import EmptyState from "@/Components/Dashboard/EmptyState";
 import { formatCurrency } from "@/Utils/format";
-import { toDisplayDateLong, toDisplayTime } from "@/Utils/datetime";
+import { toDisplayDateLong, toDisplayDateTime, toDisplayTime } from "@/Utils/datetime";
 
 const filterOptions = [
     ["all", "Semua"],
@@ -59,6 +59,7 @@ export default function CashHistory({
     canRequestCorrection = false,
     onReverse,
     onRequestCorrection,
+    onRejectCorrectionRequest,
     disabled = false,
     loading = false,
     historyMeta = {},
@@ -234,9 +235,27 @@ export default function CashHistory({
                                                     </p>
                                                     {transaction.correction_request?.status === "pending" && (
                                                         <p className="mt-0.5 text-xs font-semibold text-warning-700 dark:text-warning-300">
-                                                            Koreksi diminta{transaction.correction_request.requested_by_name ? ` oleh ${transaction.correction_request.requested_by_name}` : ""}: {transaction.correction_request.reason}
+                                                            Koreksi diminta{transaction.correction_request.requested_by_name ? ` oleh ${transaction.correction_request.requested_by_name}` : ""}
+                                                            {transaction.correction_request.requested_at ? ` · ${toDisplayDateTime(transaction.correction_request.requested_at)} WIB` : ""}: {transaction.correction_request.reason}
                                                         </p>
                                                     )}
+                                                    {transaction.correction_request?.status === "rejected" && (
+                                                        <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                                                            Permintaan koreksi ditolak, selesai tanpa koreksi
+                                                            {transaction.correction_request.closed_by_name ? ` oleh ${transaction.correction_request.closed_by_name}` : ""}
+                                                            {transaction.correction_request.closed_at ? ` · ${toDisplayDateTime(transaction.correction_request.closed_at)} WIB` : ""}
+                                                            {transaction.correction_request.closure_reason ? `: ${transaction.correction_request.closure_reason}` : ""}
+                                                            {". Kasir bisa mengajukan lagi bila perlu."}
+                                                        </p>
+                                                    )}
+                                                    {(transaction.correction_request_history || []).map((request, index) => (
+                                                        <p key={`${request.requested_at || "permintaan"}-${index}`} className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                                            Jejak permintaan sebelumnya: {request.status === "rejected" ? "ditolak, selesai tanpa koreksi" : request.status === "fulfilled" ? "selesai dengan koreksi" : request.status}
+                                                            {request.closed_by_name || request.fulfilled_by_name ? ` oleh ${request.closed_by_name || request.fulfilled_by_name}` : ""}
+                                                            {(request.closed_at || request.fulfilled_at) ? ` · ${toDisplayDateTime(request.closed_at || request.fulfilled_at)} WIB` : ""}
+                                                            {request.closure_reason ? `: ${request.closure_reason}` : ""}
+                                                        </p>
+                                                    ))}
                                                     {reversed && (
                                                         <p className="mt-0.5 text-xs font-medium text-warning-700 dark:text-warning-300">
                                                             Sudah dikoreksi{transaction.meta?.reversed_by_name ? ` oleh ${transaction.meta.reversed_by_name}` : ""}
@@ -270,15 +289,28 @@ export default function CashHistory({
                                                 </td>
                                                 <td className="sticky right-0 border-l border-slate-100 bg-white px-3 py-1.5 text-right shadow-[-8px_0_12px_-12px_rgba(24,24,27,0.45)] group-hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:group-hover:bg-slate-800">
                                                     {canCorrect && transaction.can_reverse ? (
-                                                        <button
-                                                            type="button"
-                                                            disabled={disabled}
-                                                            aria-label={`Koreksi transaksi ${transaction.description || meta.label}`}
-                                                            onClick={() => onReverse(transaction)}
-                                                            className="min-h-10 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                                                        >
-                                                            Koreksi
-                                                        </button>
+                                                        <span className="flex flex-col items-end gap-1">
+                                                            <button
+                                                                type="button"
+                                                                disabled={disabled}
+                                                                aria-label={`Koreksi transaksi ${transaction.description || meta.label}`}
+                                                                onClick={() => onReverse(transaction)}
+                                                                className="min-h-10 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            >
+                                                                Koreksi
+                                                            </button>
+                                                            {transaction.can_close_correction_request && (
+                                                                <button
+                                                                    type="button"
+                                                                    disabled={disabled}
+                                                                    aria-label={`Tolak permintaan koreksi transaksi ${transaction.description || meta.label}, selesai tanpa koreksi`}
+                                                                    onClick={() => onRejectCorrectionRequest?.(transaction)}
+                                                                    className="min-h-10 rounded-[7px] px-2.5 py-1 text-xs font-semibold text-danger-700 transition hover:bg-danger-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-danger-300 dark:hover:bg-danger-950/40"
+                                                                >
+                                                                    Tolak permintaan
+                                                                </button>
+                                                            )}
+                                                        </span>
                                                     ) : transaction.correction_request?.status === "pending" ? (
                                                         <span className="inline-flex min-h-10 items-center rounded-[7px] bg-warning-50 px-2.5 py-1 text-xs font-semibold text-warning-800 ring-1 ring-warning-200 dark:bg-warning-950/40 dark:text-warning-200 dark:ring-warning-800">Diminta</span>
                                                     ) : canRequestCorrection && transaction.can_request_correction !== false && ["manual-entry", "owner-deposit", "owner-withdrawal"].includes(transaction.source) && ["income", "expense"].includes(transaction.transaction_type) && !reversed ? (

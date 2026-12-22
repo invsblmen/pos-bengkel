@@ -833,7 +833,7 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   Cocokkan, dan uang masuk besar dikonfirmasi ringkas; pending
   mengunci tab dan field. Pencarian riwayat menyebut cakupan baris
   yang dimuat, modal koreksi mengulang identitas dan saldo sesudah
-  koreksi, kasir memakai jalan Minta koreksi ke manajerial.
+  koreksi, kasir memakai jalan Minta koreksi ke manajerial; manajerial bisa menolak permintaan itu sebagai selesai tanpa koreksi dengan alasan wajib, jejak penolak/waktu/alasan tampil di riwayat, dan kasir bisa mengajukan lagi sesudah ditutup.
   Catatan uang fisik cukup satu baris redup yang bisa ditutup selama
   halaman terbuka, pencegahan QRIS/transfer/kartu tetap disebut pada
   konfirmasi simpan. Titik draf berlabel Draf dengan tooltip, termasuk

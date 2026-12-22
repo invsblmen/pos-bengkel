@@ -278,6 +278,9 @@ class CashManagementController extends Controller
                     'created_by' => $transaction->user?->name,
                     'category' => $this->transactionCategory($transaction),
                     'correction_request' => $meta['correction_request'] ?? null,
+                    'correction_request_history' => $meta['correction_request_history'] ?? [],
+                    'can_close_correction_request' => $managerial
+                        && (($meta['correction_request']['status'] ?? null) === 'pending'),
                     'can_request_correction' => !$managerial
                         && in_array($transaction->source, ['manual-entry', 'owner-deposit', 'owner-withdrawal'], true)
                         && in_array($transaction->transaction_type, ['income', 'expense'], true)
@@ -658,6 +661,12 @@ class CashManagementController extends Controller
             if (($meta['correction_request']['status'] ?? null) === 'pending') {
                 return;
             }
+            if (!empty($meta['correction_request']['status'])) {
+                $history = is_array($meta['correction_request_history'] ?? null)
+                    ? $meta['correction_request_history'] : [];
+                $history[] = $meta['correction_request'];
+                $meta['correction_request_history'] = $history;
+            }
             $meta['correction_request'] = [
                 'status' => 'pending',
                 'reason' => trim($validated['reason']),
@@ -669,6 +678,38 @@ class CashManagementController extends Controller
         });
 
         return $this->jsonOrRedirect(null, [], 'Permintaan koreksi tercatat untuk manajerial. Transaksi asal belum berubah.');
+    }
+
+    public function rejectCorrectionRequest(Request $request, CashTransaction $transaction)
+    {
+        $this->ensureManagerial($request);
+
+        $validated = $request->validate([
+            'reason' => 'required|string|min:3|max:500',
+        ], [
+            'reason.required' => 'Alasan penolakan permintaan koreksi wajib diisi.',
+            'reason.min' => 'Alasan penolakan permintaan koreksi minimal 3 karakter.',
+            'reason.max' => 'Alasan penolakan permintaan koreksi maksimal 500 karakter.',
+        ]);
+
+        DB::transaction(function () use ($validated, $request, $transaction) {
+            $original = CashTransaction::query()->lockForUpdate()->findOrFail($transaction->id);
+            $meta = is_array($original->meta) ? $original->meta : [];
+            if (($meta['correction_request']['status'] ?? null) !== 'pending') {
+                throw ValidationException::withMessages([
+                    'reason' => ['Permintaan koreksi ini sudah ditutup dan tidak bisa ditolak lagi.'],
+                ]);
+            }
+
+            $meta['correction_request']['status'] = 'rejected';
+            $meta['correction_request']['closed_at'] = Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s');
+            $meta['correction_request']['closed_by_user_id'] = $request->user()->id;
+            $meta['correction_request']['closed_by_name'] = $request->user()->name;
+            $meta['correction_request']['closure_reason'] = trim($validated['reason']);
+            $original->update(['meta' => $meta]);
+        });
+
+        return $this->jsonOrRedirect(null, [], 'Permintaan koreksi ditolak dan selesai tanpa koreksi. Transaksi asal tidak berubah.');
     }
 
     public function reverseTransaction(Request $request, CashTransaction $transaction)
