@@ -216,7 +216,7 @@ export function FieldError({ id, message }) {
     return <p id={id} role="alert" className="mt-1.5 text-sm font-medium text-danger-700 dark:text-danger-300">{message}</p>;
 }
 
-export function SaveBar({ summary, reason, disabled, pending, label, onSubmit }) {
+export function SaveBar({ summary, reason, disabled, pending, confirming = false, label, onSubmit }) {
     return (
         <div className="sticky bottom-24 z-20 mx-2.5 mb-2.5 rounded-[10px] border border-slate-300 bg-white/95 px-3 py-2.5 shadow-[0_12px_32px_rgba(24,24,27,0.18)] backdrop-blur md:bottom-2.5 dark:border-slate-700 dark:bg-slate-900/95">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -227,13 +227,13 @@ export function SaveBar({ summary, reason, disabled, pending, label, onSubmit })
                 <button
                     type="button"
                     onClick={onSubmit}
-                    disabled={disabled || pending}
+                    disabled={disabled || pending || confirming}
                     className="inline-flex min-h-[42px] flex-none items-center justify-center gap-2 rounded-[9px] bg-slate-900 px-[18px] py-2 text-[13.5px] font-bold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                 >
                     {pending
                         ? <IconLoader2 size={17} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
                         : <IconDeviceFloppy size={17} aria-hidden="true" />}
-                    {pending ? "Menyimpan..." : label}
+                    {pending ? "Menyimpan..." : confirming ? "Menunggu konfirmasi..." : label}
                 </button>
             </div>
         </div>

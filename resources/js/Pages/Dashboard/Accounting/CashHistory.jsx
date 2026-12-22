@@ -20,6 +20,7 @@ const filterOptions = [
     ["owner_deposit", "Setoran pemilik"],
     ["owner_withdrawal", "Pengambilan pemilik"],
     ["correction", "Koreksi"],
+    ["exchange", "Tukar Pecahan"],
     ["adjustment", "Cocokkan Laci"],
     ["change_given", "Kembalian"],
 ];

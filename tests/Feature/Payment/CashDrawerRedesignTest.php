@@ -559,4 +559,71 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertSame(0, $this->drawerQty(20000));
     }
 
+
+    #[Test]
+    public function antrean_pending_terlihat_manajerial_dan_filter_tukar_cocokkan(): void
+    {
+        $cashier = User::factory()->create(['name' => 'Kasir Antrean Dummy']);
+        $cashier->givePermissionTo(['cash-management-access', 'cash-management-manage']);
+        $this->postJson(route('cash-management.transactions.store'), [
+            'transaction_type' => 'income', 'category' => 'operational',
+            'description' => 'Kas dummy antrean terlihat', 'target_amount' => 20000,
+            'denominations' => [['denomination_id' => $this->denomId(20000), 'quantity' => 1]],
+        ])->assertOk();
+        $original = CashTransaction::firstOrFail();
+        $this->actingAs($cashier)->postJson(route('cash-management.transactions.correction-request', $original), [
+            'reason' => 'Nominal dummy perlu diperiksa',
+        ])->assertOk();
+
+        CashTransaction::create([
+            'transaction_type' => 'adjustment', 'amount' => 0, 'source' => 'cash-denomination-exchange',
+            'description' => 'Tukar dummy', 'happened_at' => '2026-12-21 19:00:00', 'created_by' => $this->user->id,
+            'meta' => ['exchange' => true, 'net_adjustment' => 0],
+        ]);
+        CashTransaction::create([
+            'transaction_type' => 'adjustment', 'amount' => 0, 'source' => 'manual-stock-adjustment',
+            'description' => 'Cocokkan dummy', 'happened_at' => '2026-12-21 19:30:00', 'created_by' => $this->user->id,
+            'meta' => ['net_adjustment' => 0],
+        ]);
+
+        // Saringan riwayat lain tidak menyembunyikan antrean manajerial.
+        $this->actingAs($this->user)->get(route('cash-management.index', ['transaction_type' => 'exchange']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('recentTransactions', 1)
+                ->where('recentTransactions.0.description', 'Tukar dummy')
+                ->has('pendingCorrectionRequests', 1)
+                ->where('pendingCorrectionRequests.0.id', $original->id)
+                ->where('pendingCorrectionRequests.0.correction_request.status', 'pending')
+                ->where('pendingCorrectionRequests.0.can_close_correction_request', true)
+            );
+        $this->actingAs($this->user)->get(route('cash-management.index', ['transaction_type' => 'adjustment']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('recentTransactions', 1)
+                ->where('recentTransactions.0.description', 'Cocokkan dummy')
+            );
+        // Kasir tidak menerima antrean manajerial.
+        $this->actingAs($cashier)->get(route('cash-management.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('pendingCorrectionRequests', 0));
+
+        // Penolakan dari antrean terbukti dan mengosongkannya.
+        $this->actingAs($this->user)->postJson(route('cash-management.transactions.correction-request.reject', $original), [
+            'reason' => 'Nominal dummy sudah sesuai bukti',
+        ])->assertOk();
+        $this->actingAs($this->user)->get(route('cash-management.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('pendingCorrectionRequests', 0));
+    }
+
+    #[Test]
+    public function simpan_kas_tidak_mengirim_flash_sukses_kedua(): void
+    {
+        $this->post(route('cash-management.transactions.store'), [
+            'transaction_type' => 'income', 'category' => 'operational',
+            'description' => 'Kas dummy toast tunggal', 'target_amount' => 10000,
+            'denominations' => [['denomination_id' => $this->denomId(10000), 'quantity' => 1]],
+        ])->assertRedirect()->assertSessionMissing('success');
+    }
 }
