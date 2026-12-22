@@ -832,6 +832,13 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   mengunci tab dan field. Pencarian riwayat menyebut cakupan baris
   yang dimuat, modal koreksi mengulang identitas dan saldo sesudah
   koreksi, kasir memakai jalan Minta koreksi ke manajerial.
+  Catatan uang fisik cukup satu baris redup yang bisa ditutup selama
+  halaman terbuka, pencegahan QRIS/transfer/kartu tetap disebut pada
+  konfirmasi simpan. Titik draf berlabel Draf dengan tooltip, termasuk
+  arah pemilik. Modal koreksi berkepala dan berkaki tetap dengan isi
+  bergulir. Editor Tukar Pecahan baris ringkas simetris tanpa jarak
+  mati, panel Cocokkan tanpa scrollbar internal dan tanpa duplikasi
+  kata Catatan, kolom Aksi riwayat lengket dan selalu terlihat.
   Ukuran visual mengikuti prototipe alternatif Mek: strip ringkasan
   padat satu baris di desktop dengan aksen gradien tipis, tab lebar
   mengikuti label tanpa membungkus, meja formulir dan panel Isi Laci

@@ -196,7 +196,7 @@ export default function CashHistory({
                                 <th scope="col" className="hidden px-3 py-1.5 text-left font-bold lg:table-cell">Jenis</th>
                                 <th scope="col" className="px-3 py-1.5 text-right font-bold">Nominal</th>
                                 <th scope="col" className="hidden px-3 py-1.5 text-right font-bold sm:table-cell">Saldo sesudahnya</th>
-                                <th scope="col" className="px-3 py-1.5 text-right font-bold sm:px-3">Aksi</th>
+                                <th scope="col" className="sticky right-0 z-10 min-w-[96px] border-l border-slate-200 bg-white px-3 py-1.5 text-right font-bold shadow-[-8px_0_12px_-12px_rgba(24,24,27,0.45)] dark:border-slate-800 dark:bg-slate-900">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -213,11 +213,11 @@ export default function CashHistory({
                                         const signed = Number(transaction.amount_signed ?? transaction.amount ?? 0);
                                         const reversed = transaction.meta?.reversed_by_transaction_id;
                                         return (
-                                            <tr key={transaction.id} className="border-t border-slate-100 align-top hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
-                                                <td className="whitespace-nowrap px-3 py-2 text-xs tabular-nums text-slate-600 sm:px-3 sm:text-[13px] dark:text-slate-300">
+                                            <tr key={transaction.id} className="group border-t border-slate-100 align-top hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
+                                                <td className="whitespace-nowrap px-3 py-1.5 text-xs tabular-nums text-slate-600 sm:px-3 sm:text-[13px] dark:text-slate-300">
                                                     {toDisplayTime(transaction.happened_at || "")} WIB
                                                 </td>
-                                                <td className="min-w-0 px-2 py-2 sm:px-3">
+                                                <td className="min-w-0 px-2 py-1.5 sm:px-3">
                                                     <p className={`text-[13px] font-semibold text-slate-900 dark:text-slate-50 ${reversed ? "line-through decoration-warning-500" : ""}`}>
                                                         {transaction.description || meta.label}
                                                     </p>
@@ -240,12 +240,12 @@ export default function CashHistory({
                                                         </p>
                                                     )}
                                                 </td>
-                                                <td className="hidden px-3 py-2 lg:table-cell">
+                                                <td className="hidden px-3 py-1.5 lg:table-cell">
                                                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${toneClasses[meta.tone]}`}>
                                                         <Icon size={14} aria-hidden="true" /> {meta.label}
                                                     </span>
                                                 </td>
-                                                <td className={`whitespace-nowrap px-3 py-2 text-right text-[13.5px] font-bold tabular-nums ${
+                                                <td className={`whitespace-nowrap px-3 py-1.5 text-right text-[13.5px] font-bold tabular-nums ${
                                                     signed > 0
                                                         ? "text-success-700 dark:text-success-300"
                                                         : signed < 0
@@ -254,10 +254,10 @@ export default function CashHistory({
                                                 }`}>
                                                     {signedLabel(signed)}
                                                 </td>
-                                                <td className="hidden whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums text-slate-800 sm:table-cell dark:text-slate-100">
+                                                <td className="hidden whitespace-nowrap px-3 py-1.5 text-right font-semibold tabular-nums text-slate-800 sm:table-cell dark:text-slate-100">
                                                     {formatCurrency(transaction.balance_after || 0)}
                                                 </td>
-                                                <td className="px-3 py-2 text-right sm:px-3">
+                                                <td className="sticky right-0 border-l border-slate-100 bg-white px-3 py-1.5 text-right shadow-[-8px_0_12px_-12px_rgba(24,24,27,0.45)] group-hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:group-hover:bg-slate-800">
                                                     {canCorrect && transaction.can_reverse ? (
                                                         <button
                                                             type="button"
@@ -278,7 +278,9 @@ export default function CashHistory({
                                                         >
                                                             Minta koreksi
                                                         </button>
-                                                    ) : null}
+                                                    ) : (
+                                                        <span title="Transaksi ini tidak bisa dikoreksi dari Akuntansi Kas" aria-label="Tidak ada aksi koreksi untuk transaksi ini" className="inline-flex min-h-10 items-center px-2.5 text-slate-400 dark:text-slate-500">—</span>
+                                                    )}
                                                 </td>
                                             </tr>
                                         );
