@@ -856,6 +856,12 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   disimpan sebagai bukti audit.
   Komponen domainnya `CashSummary`, `CashDrawerPanel`,
   `CashDenominationEditor`, dan `CashHistory` tinggal di folder Accounting.
+  Semantik keyboard kas: tab pekerjaan desktop tablist sungguhan
+  (roving tabindex, panah/Home/End aktivasi otomatis, panel tabpanel),
+  bar mobile tetap nav aria-pressed agar ID tidak ganda, arah pemilik
+  radiogroup berpanah, chip nominal dan chip saringan riwayat satu
+  pemberhentian Tab dengan panah/Home/End, daerah gulir panel dan
+  tabel riwayat region berlabel yang dapat difokuskan.
 - WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard` (tile KPI chip
   titik status gradien `StatTileChip` yang sama dengan modul lain,
   meredup hanya saat nol, tanpa glyph ikon dan tanpa kotak netral khusus),

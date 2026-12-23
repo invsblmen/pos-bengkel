@@ -158,14 +158,25 @@ export default function CashHistory({
                     </label>
                 </div>
 
-                <div className="mt-2 flex gap-1.5 overflow-x-auto pb-2" aria-label="Saringan jenis transaksi">
-                    {filterOptions.map(([value, label]) => (
+                <div role="group" className="mt-2 flex gap-1.5 overflow-x-auto pb-2" aria-label="Saringan jenis transaksi">
+                    {filterOptions.map(([value, label], chipIndex) => (
                         <button
                             key={value}
                             type="button"
                             aria-pressed={filters.transaction_type === value}
+                            tabIndex={filters.transaction_type === value ? 0 : -1}
                             disabled={disabled || loading}
-                            onClick={() => onFiltersChange({ ...filters, transaction_type: value, page: 1 })}
+                            onKeyDown={(event) => {
+                                const buttons = [...event.currentTarget.parentElement.querySelectorAll("button:not(:disabled)")];
+                                const at = buttons.indexOf(event.currentTarget);
+                                const keys = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 };
+                                if (!(event.key in keys)) return;
+                                event.preventDefault();
+                                const next = buttons[(keys[event.key] + buttons.length) % buttons.length];
+                                next?.focus();
+                                next?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+                            }}
+                            onClick={(event) => { event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); onFiltersChange({ ...filters, transaction_type: value, page: 1 }); }}
                             className={`min-h-9 flex-none rounded-full border px-2.5 py-1 text-xs font-semibold transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
                                 filters.transaction_type === value
                                     ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
@@ -195,7 +206,7 @@ export default function CashHistory({
                     ) : null}
                 />
             ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/60" tabIndex={0} role="region" aria-label="Tabel riwayat kas, dapat digulir mendatar">
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b border-slate-200 text-[10.5px] uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
@@ -337,9 +348,9 @@ export default function CashHistory({
                     </table>
                     {lastPage > 1 && (
                         <nav aria-label="Halaman riwayat kas" className="flex items-center justify-between gap-3 border-t border-slate-200 p-3 dark:border-slate-800">
-                            <button type="button" disabled={disabled || loading || currentPage <= 1} onClick={() => onFiltersChange({ ...filters, page: currentPage - 1 })} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Sebelumnya</button>
+                            <button type="button" disabled={disabled || loading || currentPage <= 1} onClick={() => onFiltersChange({ ...filters, page: currentPage - 1 })} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Sebelumnya</button>
                             <span className="text-sm tabular-nums text-slate-600 dark:text-slate-300">Halaman {currentPage} dari {lastPage}</span>
-                            <button type="button" disabled={disabled || loading || currentPage >= lastPage} onClick={() => onFiltersChange({ ...filters, page: currentPage + 1 })} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Berikutnya</button>
+                            <button type="button" disabled={disabled || loading || currentPage >= lastPage} onClick={() => onFiltersChange({ ...filters, page: currentPage + 1 })} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Berikutnya</button>
                         </nav>
                     )}
                 </div>

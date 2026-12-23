@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { createPortal } from "react-dom";
 import {
     IconArrowDown,
@@ -137,19 +137,35 @@ const visibleActions = (canManagerial) =>
 
 export function CashWorkTabs({ activeMode, onChoose, canManagerial = false, disabled = false, draftModes = [] }) {
     const actions = visibleActions(canManagerial);
+    const tabRefs = useRef({});
+    const onKeyDown = (event, index) => {
+        const keys = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: actions.length - 1 };
+        if (!(event.key in keys) || disabled) return;
+        event.preventDefault();
+        const next = actions[(keys[event.key] + actions.length) % actions.length];
+        onChoose(next.id);
+        tabRefs.current[next.id]?.focus();
+    };
     return (
-        <nav
+        <div
+            role="tablist"
             aria-label="Pekerjaan kas"
             className="hidden flex-wrap gap-1 rounded-[10px] border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950 md:flex"
         >
-            {actions.map((action) => {
+            {actions.map((action, index) => {
                 const Icon = action.icon;
                 const active = activeMode === action.id;
                 return (
                     <button
                         key={action.id}
+                        ref={(node) => { tabRefs.current[action.id] = node; }}
                         type="button"
-                        aria-pressed={active}
+                        role="tab"
+                        id={`cash-tab-${action.id}`}
+                        aria-selected={active}
+                        aria-controls="cash-work-panel"
+                        tabIndex={active ? 0 : -1}
+                        onKeyDown={(event) => onKeyDown(event, index)}
                         aria-label={draftModes.includes(action.id) ? `${action.label}, ada draf belum disimpan` : action.label}
                         title={draftModes.includes(action.id) ? "Ada draf belum disimpan di pekerjaan ini" : undefined}
                         disabled={disabled}
@@ -166,7 +182,7 @@ export function CashWorkTabs({ activeMode, onChoose, canManagerial = false, disa
                     </button>
                 );
             })}
-        </nav>
+        </div>
     );
 }
 
@@ -191,7 +207,7 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
                         title={draftModes.includes(action.id) ? "Ada draf belum disimpan di pekerjaan ini" : undefined}
                         disabled={disabled}
                         onClick={() => onChoose(action.id)}
-                        className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-[9px] px-1 py-1 text-[10px] font-semibold leading-tight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
+                        className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-[9px] px-1 py-1 text-[11px] font-semibold leading-tight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
                             active
                                 ? "bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300"
                                 : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -199,7 +215,7 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
                     >
                         <Icon size={19} aria-hidden="true" />
                         {action.shortLabel}
-                        {draftModes.includes(action.id) && <span aria-hidden="true" title="Draf belum disimpan" className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-warning-100 px-1 py-px text-[8px] font-bold uppercase tracking-wide text-warning-800 dark:bg-warning-950 dark:text-warning-200"><span className="h-1.5 w-1.5 rounded-full bg-warning-500" />Draf</span>}
+                        {draftModes.includes(action.id) && <span aria-hidden="true" title="Draf belum disimpan" className="absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-warning-100 px-1 py-px text-[10px] font-bold uppercase tracking-wide text-warning-800 dark:bg-warning-950 dark:text-warning-200"><span className="h-1.5 w-1.5 rounded-full bg-warning-500" />Draf</span>}
                     </button>
                 );
             })}
