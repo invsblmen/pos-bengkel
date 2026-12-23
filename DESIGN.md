@@ -885,6 +885,21 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   keyboard tidak hilang sesudah chip diaktifkan; tombol Reset
   saringan yang hilang sesudah diaktifkan (termasuk dari keadaan
   kosong) memindahkan fokus sengaja ke input cari riwayat.
+  Modal koreksi, minta koreksi, dan tolak permintaan: fokus awal
+  ringkasan akibat, tombol X 44px berlabel Tutup di kepala lengket,
+  Escape/klik latar hanya saat tidak pending, formulir aria-busy
+  saat pending, fokus kembali ke tombol pemicu baris/antrean asal
+  atau judul Riwayat Kas bila pemicu hilang sesudah reload.
+  Konfirmasi simpan kas fokus awal ke tombol aman Periksa lagi,
+  tombol konfirmasi menyebut tindakan dan nominal, Escape/klik luar
+  membatalkan dan fokus kembali ke SaveBar, animasi dialog mati
+  pada reduced motion. Toast kas sukses polite berdurasi baca
+  5 detik manajerial/9 detik kasir, lebar toast dibatasi viewport
+  320px, pengumuman loading/saring riwayat tunggal lewat cakupan
+  hasil. Keadaan kosong riwayat ringkas di area tabel: kosong
+  saringan menyebut cakupan pencarian dan Reset saringan 44px,
+  kosong total berbunyi belum ada transaksi kas, ikon dekoratif
+  aria-hidden, tanpa fokus otomatis.
 - WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard` (tile KPI chip
   titik status gradien `StatTileChip` yang sama dengan modul lain,
   meredup hanya saat nol, tanpa glyph ikon dan tanpa kotak netral khusus),

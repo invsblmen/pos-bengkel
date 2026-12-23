@@ -10,7 +10,6 @@ import {
     IconScale,
     IconSearch,
 } from "@tabler/icons-react";
-import EmptyState from "@/Components/Dashboard/EmptyState";
 import { formatCurrency } from "@/Utils/format";
 import { toDisplayDateLong, toDisplayDateTime, toDisplayTime } from "@/Utils/datetime";
 
@@ -107,7 +106,7 @@ export default function CashHistory({
             <div className="px-4 pt-3 dark:border-slate-800">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h2 className="flex items-center gap-2 text-[15px] font-bold text-slate-900 dark:text-slate-50">
+                        <h2 id="cash-history-heading" tabIndex={-1} className="flex items-center gap-2 rounded-lg focus:outline-hidden focus-visible:ring-1 focus-visible:ring-primary-500/40 text-[15px] font-bold text-slate-900 dark:text-slate-50">
                             <IconHistory size={17} aria-hidden="true" /> Riwayat Kas
                         </h2>
                         <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
@@ -208,21 +207,27 @@ export default function CashHistory({
             </div>
 
             {groups.length === 0 ? (
-                <EmptyState
-                    icon={IconCash}
-                    title="Tidak ditemukan di seluruh riwayat sesuai saringan"
-                    description="Ubah kata pencarian, tanggal, atau jenis transaksi."
-                    action={(hasServerFilter || search) ? (
+                <div className="px-4 py-6 text-center">
+                    <IconCash size={24} strokeWidth={1.5} aria-hidden="true" className="mx-auto text-slate-400 dark:text-slate-500" />
+                    <h3 className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
+                        {(hasServerFilter || search) ? "Tidak ditemukan di seluruh riwayat sesuai saringan" : "Belum ada transaksi kas"}
+                    </h3>
+                    <p className="mx-auto mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
+                        {(hasServerFilter || search)
+                            ? `Tidak ada hasil untuk saringan${search ? ` \u201c${search}\u201d` : ""}${filters.date_from || filters.date_to ? " pada rentang tanggal terpilih" : ""}${filters.transaction_type !== "all" ? " dengan jenis terpilih" : ""}. Ubah kata pencarian, tanggal, atau jenis transaksi.`
+                            : "Transaksi kas yang dicatat akan tampil di sini beserta saldo sesudahnya."}
+                    </p>
+                    {(hasServerFilter || search) && (
                         <button
                             type="button"
                             disabled={disabled}
                             onClick={resetFilters}
-                            className={`min-h-11 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900`}
+                            className={`mt-3 min-h-11 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900`}
                         >
                             Reset saringan
                         </button>
-                    ) : null}
-                />
+                    )}
+                </div>
             ) : (
                 <div className={`overflow-x-auto ${cashFocusInsetClass}`} tabIndex={0} role="region" aria-label="Tabel riwayat kas, dapat digulir mendatar">
                     <table className="w-full text-sm">
@@ -325,7 +330,7 @@ export default function CashHistory({
                                                                 type="button"
                                                                 disabled={disabled}
                                                                 aria-label={`Koreksi transaksi ${transaction.description || meta.label}`}
-                                                                onClick={() => onReverse(transaction)}
+                                                                onClick={(event) => onReverse(transaction, event.currentTarget)}
                                                                 className={`min-h-11 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                                             >
                                                                 Koreksi
@@ -335,7 +340,7 @@ export default function CashHistory({
                                                                     type="button"
                                                                     disabled={disabled}
                                                                     aria-label={`Tolak permintaan koreksi transaksi ${transaction.description || meta.label}, selesai tanpa koreksi`}
-                                                                    onClick={() => onRejectCorrectionRequest?.(transaction)}
+                                                                    onClick={(event) => onRejectCorrectionRequest?.(transaction, event.currentTarget)}
                                                                     className={`min-h-11 rounded-[7px] px-2.5 py-1 text-xs font-semibold text-danger-700 transition hover:bg-danger-50 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:text-danger-300 dark:hover:bg-danger-950/40`}
                                                                 >
                                                                     Tolak permintaan
@@ -349,7 +354,7 @@ export default function CashHistory({
                                                             type="button"
                                                             disabled={disabled}
                                                             aria-label={`Minta koreksi transaksi ${transaction.description || meta.label} ke manajerial`}
-                                                            onClick={() => onRequestCorrection?.(transaction)}
+                                                            onClick={(event) => onRequestCorrection?.(transaction, event.currentTarget)}
                                                             className={`min-h-11 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                                         >
                                                             Minta koreksi

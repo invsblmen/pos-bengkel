@@ -662,6 +662,46 @@ class CashDrawerRedesignTest extends TestCase
     }
 
     #[Test]
+    public function subset_d_modal_konfirmasi_toast_dan_empty_state_aksesibel(): void
+    {
+        $drawer = file_get_contents(resource_path('js/Pages/Dashboard/Accounting/CashDrawer.jsx'));
+        $history = file_get_contents(resource_path('js/Pages/Dashboard/Accounting/CashHistory.jsx'));
+        $confirm = file_get_contents(resource_path('js/Utils/confirm.js'));
+        $toaster = file_get_contents(resource_path('js/Components/Dashboard/MotionToaster.jsx'));
+        $summary = file_get_contents(resource_path('js/Pages/Dashboard/Accounting/CashSummary.jsx'));
+
+        // Modal: X berlabel di ketiga modal, pending mengunci penutupan,
+        // fokus kembali ke pemicu atau judul riwayat.
+        $this->assertStringContainsString('aria-label="Tutup koreksi"', $drawer);
+        $this->assertStringContainsString('aria-label="Tutup permintaan koreksi"', $drawer);
+        $this->assertStringContainsString('aria-label="Tutup penolakan permintaan koreksi"', $drawer);
+        $this->assertSame(3, substr_count($drawer, 'closeable={!pending}'));
+        $this->assertGreaterThanOrEqual(3, substr_count($drawer, 'aria-busy={pending}'));
+        $this->assertStringContainsString('restoreModalFocus', $drawer);
+        $this->assertStringContainsString('cash-history-heading', $drawer);
+        $this->assertStringContainsString('id="cash-history-heading"', $history);
+
+        // Konfirmasi kas: fokus aman, tombol menyebut nominal, Escape
+        // membatalkan, reduced motion tanpa animasi dialog.
+        $this->assertStringContainsString('focusCancel: true', $drawer);
+        $this->assertStringContainsString('confirmText: `Ya, simpan ${label.toLowerCase()} ${formatCurrency(amount)}`', $drawer);
+        $this->assertStringContainsString('focusCancel,', $confirm);
+        $this->assertStringContainsString('allowEscapeKey: true', $confirm);
+        $this->assertStringContainsString('returnFocus: true', $confirm);
+        $this->assertStringContainsString('prefers-reduced-motion: reduce', $confirm);
+
+        // Toast dan live region: lebar aman 320px, pengumuman saring tunggal.
+        $this->assertStringContainsString('max-w-[min(350px,calc(100vw-2rem))]', $toaster);
+        $this->assertStringContainsString('aria-live="polite"', $history);
+        $this->assertStringNotContainsString('role="status"', $summary);
+
+        // Empty state ringkas membedakan kosong saringan dan kosong total.
+        $this->assertStringContainsString('Belum ada transaksi kas', $history);
+        $this->assertStringContainsString('Tidak ditemukan di seluruh riwayat sesuai saringan', $history);
+        $this->assertStringNotContainsString('EmptyState', $history);
+    }
+
+    #[Test]
     public function simpan_kas_tidak_mengirim_flash_sukses_kedua(): void
     {
         $this->post(route('cash-management.transactions.store'), [
