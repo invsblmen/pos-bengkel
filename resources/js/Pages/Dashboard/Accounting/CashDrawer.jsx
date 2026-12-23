@@ -548,7 +548,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                         )}
 
                         <div aria-busy={pending} className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-2.5 xl:grid-cols-[minmax(0,1fr)_392px]">
-                            <section id="cash-work-panel" className={`${activeMode === "reconcile" ? "order-2 xl:order-none" : ""} min-w-0 scroll-mt-24 overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] dark:border-slate-800 dark:bg-slate-900`}>
+                            <section id="cash-work-panel" role="tabpanel" aria-labelledby={`cash-tab-${activeMode}`} className={`${activeMode === "reconcile" ? "order-2 xl:order-none" : ""} min-w-0 scroll-mt-24 overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] dark:border-slate-800 dark:bg-slate-900`}>
                                 {(activeMode === "in" || activeMode === "out" || activeMode === "owner") && (
                                     <form onSubmit={(event) => { event.preventDefault(); submitTransaction(); }} noValidate>
                                         <div className="space-y-3 px-4 pb-3.5 pt-3">
@@ -586,8 +586,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
                                             {activeMode === "owner" && (
                                                 <fieldset>
-                                                    <legend className={labelClass}>Arah uang pemilik</legend>
-                                                    <div className="grid grid-cols-2 gap-2">
+                                                    <legend id="cash-owner-direction-label" className={labelClass}>Arah uang pemilik</legend>
+                                                    <div role="radiogroup" aria-labelledby="cash-owner-direction-label" className="grid grid-cols-2 gap-2">
                                                         {[
                                                             ["deposit", "Setoran pemilik", "Pemilik menambah uang laci"],
                                                             ["withdrawal", "Pengambilan pemilik", "Pemilik mengambil uang laci"],
@@ -595,8 +595,19 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                             <button
                                                                 key={value}
                                                                 type="button"
-                                                                aria-pressed={ownerDirection === value}
-                                                                aria-label={`${label}${(drafts[`owner-${value}`].amount > 0 || drafts[`owner-${value}`].description.trim()) ? ", ada draf belum disimpan" : ""}`}
+                                                                role="radio"
+                                                                aria-checked={ownerDirection === value}
+                                                                tabIndex={ownerDirection === value ? 0 : -1}
+                                                                onKeyDown={(event) => {
+                                                                    if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) || pending || confirming) return;
+                                                                    event.preventDefault();
+                                                                    const next = event.key === "Home" ? "deposit" : event.key === "End" ? "withdrawal" : value === "deposit" ? "withdrawal" : "deposit";
+                                                                    setOwnerDirection(next);
+                                                                    setErrors({});
+                                                                    event.currentTarget.parentElement?.querySelector(`[data-owner-direction="${next}"]`)?.focus();
+                                                                }}
+                                                                data-owner-direction={value}
+                                                                aria-label={`${label}. ${hint}${(drafts[`owner-${value}`].amount > 0 || drafts[`owner-${value}`].description.trim()) ? ", ada draf belum disimpan" : ""}`}
                                                                 title={(drafts[`owner-${value}`].amount > 0 || drafts[`owner-${value}`].description.trim()) ? "Draf arah ini tersimpan selama halaman terbuka" : undefined}
                                                                 disabled={pending || confirming}
                                                                 onClick={() => {
@@ -610,7 +621,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                                 }`}
                                                             >
-                                                                <span className="flex items-center gap-1.5 text-sm font-semibold">{label}{(drafts[`owner-${value}`].amount > 0 || drafts[`owner-${value}`].description.trim()) && <span className="inline-flex items-center gap-1 rounded-full bg-warning-100 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-warning-800 dark:bg-warning-950 dark:text-warning-200"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning-500" />Draf</span>}</span>
+                                                                <span className="flex items-center gap-1.5 text-sm font-semibold">{label}{(drafts[`owner-${value}`].amount > 0 || drafts[`owner-${value}`].description.trim()) && <span className="inline-flex items-center gap-1 rounded-full bg-warning-100 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-warning-800 dark:bg-warning-950 dark:text-warning-200"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning-500" />Draf</span>}</span>
                                                                 <span className={`mt-0.5 block text-xs ${ownerDirection === value ? "text-slate-300 dark:text-slate-600" : "text-slate-500 dark:text-slate-400"}`}>{hint}</span>
                                                             </button>
                                                         ))}
@@ -649,12 +660,21 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                         Nominal mengikuti total pecahan manual: {formatCurrency(amount)}. Ketik nominal atau tekan chip untuk kembali otomatis.
                                                     </p>
                                                 )}
-                                                <p className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">Tambah nominal cepat</p>
-                                                <div className="mt-1 flex flex-wrap gap-1.5">
-                                                    {quickNominals.map((nominal) => (
+                                                <p id="cash-quick-nominal-label" className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">Tambah nominal cepat</p>
+                                                <div role="group" aria-labelledby="cash-quick-nominal-label" className="mt-1 flex flex-wrap gap-1.5">
+                                                    {quickNominals.map((nominal, chipIndex) => (
                                                         <button
                                                             key={nominal}
                                                             type="button"
+                                                            tabIndex={chipIndex === 0 ? 0 : -1}
+                                                            onKeyDown={(event) => {
+                                                                const buttons = [...event.currentTarget.parentElement.querySelectorAll("button:not(:disabled)")];
+                                                                const at = buttons.indexOf(event.currentTarget);
+                                                                const keys = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 };
+                                                                if (!(event.key in keys)) return;
+                                                                event.preventDefault();
+                                                                buttons[(keys[event.key] + buttons.length) % buttons.length]?.focus();
+                                                            }}
                                                             disabled={pending || confirming}
                                                             aria-label={`Tambah ${formatCurrency(nominal)} ke nominal`}
                                                             onClick={() => applyAmount(amount + nominal)}
