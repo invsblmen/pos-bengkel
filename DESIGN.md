@@ -866,8 +866,8 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   daerah gulir/editor, varian input untuk field): cincin primary
   `focus-visible` dengan offset surface terang/gelap dan
   scroll-margin agar tidak tertutup SaveBar lengket, bar mobile,
-  atau header shell; ringkasan modal yang menerima fokus awal
-  memakai cincin halus, bukan kotak field. Target berulang
+  atau header shell; ringkasan modal minta/tolak yang menerima
+  fokus awal memakai cincin halus, bukan kotak field. Target berulang
   permukaan kas minimal 44px: tab desktop, chip nominal dan
   saringan, SaveBar, input umum, Buka Laporan, tutup catatan uang
   fisik (area 44px, ikon tetap kecil), header editor pecahan,
@@ -885,11 +885,15 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   keyboard tidak hilang sesudah chip diaktifkan; tombol Reset
   saringan yang hilang sesudah diaktifkan (termasuk dari keadaan
   kosong) memindahkan fokus sengaja ke input cari riwayat.
-  Modal koreksi, minta koreksi, dan tolak permintaan: fokus awal
-  ringkasan akibat, tombol X 44px berlabel Tutup di kepala lengket,
+  Modal koreksi fokus awal langsung ke kolom alasan koreksi;
+  modal minta koreksi dan tolak permintaan fokus awal ringkasan
+  akibat. Ketiganya tombol X 44px berlabel Tutup di kepala lengket,
   Escape/klik latar hanya saat tidak pending, formulir aria-busy
   saat pending, fokus kembali ke tombol pemicu baris/antrean asal
   atau judul Riwayat Kas bila pemicu hilang sesudah reload.
+  Sesudah simpan transaksi kas berhasil dan draf bersih, fokus
+  berpindah ke input nominal untuk catatan berikutnya, bukan hilang
+  bersama SaveBar yang menjadi nonaktif.
   Konfirmasi simpan kas fokus awal ke tombol aman Periksa lagi,
   tombol konfirmasi menyebut tindakan dan nominal, Escape/klik luar
   membatalkan dan fokus kembali ke SaveBar, animasi dialog mati

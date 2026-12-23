@@ -662,6 +662,21 @@ class CashDrawerRedesignTest extends TestCase
     }
 
     #[Test]
+    public function fokus_modal_koreksi_dan_sesudah_simpan_transaksi_bermakna(): void
+    {
+        // Verifikasi live: fokus awal modal koreksi jangan berhenti di
+        // ringkasan, dan fokus sesudah simpan jangan hilang bersama
+        // SaveBar yang menjadi nonaktif saat draf bersih.
+        $source = file_get_contents(resource_path('js/Pages/Dashboard/Accounting/CashDrawer.jsx'));
+
+        $this->assertMatchesRegularExpression('/id="reverse-reason"\s+autoFocus/', $source);
+        $this->assertStringNotContainsString('aria-label="Ringkasan transaksi yang akan dikoreksi"', $source);
+        $this->assertStringContainsString('focusAfterSuccessId', $source);
+        $this->assertStringContainsString('document.getElementById(focusAfterSuccessId)?.focus()', $source);
+        $this->assertStringContainsString('}, "cash-amount");', $source);
+    }
+
+    #[Test]
     public function subset_d_modal_konfirmasi_toast_dan_empty_state_aksesibel(): void
     {
         $drawer = file_get_contents(resource_path('js/Pages/Dashboard/Accounting/CashDrawer.jsx'));
