@@ -174,7 +174,7 @@ export function CashWorkTabs({ activeMode, onChoose, canManagerial = false, disa
                         title={draftModes.includes(action.id) ? "Ada draf belum disimpan di pekerjaan ini" : undefined}
                         disabled={disabled}
                         onClick={() => onChoose(action.id)}
-                        className={`flex min-h-11 flex-auto items-center justify-center gap-[7px] whitespace-nowrap rounded-lg px-3 py-1 text-[13px] font-semibold leading-tight transition ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 ${
+                        className={`flex min-h-11 flex-auto items-center justify-center gap-[7px] whitespace-nowrap rounded-lg px-3 py-1 text-[13px] font-semibold leading-tight transition motion-reduce:transition-none ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 ${
                             active
                                 ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-300 dark:bg-slate-800 dark:text-slate-50 dark:ring-slate-700"
                                 : "text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-50"
@@ -248,7 +248,7 @@ export function SaveBar({ summary, reason, disabled, pending, confirming = false
                     type="button"
                     onClick={onSubmit}
                     disabled={disabled || pending || confirming}
-                    className={`inline-flex min-h-11 flex-none items-center justify-center gap-2 rounded-[9px] bg-slate-900 px-[18px] py-2 text-[13.5px] font-bold text-white shadow-xs transition hover:bg-slate-800 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white`}
+                    className={`inline-flex min-h-11 flex-none items-center justify-center gap-2 rounded-[9px] bg-slate-900 px-[18px] py-2 text-[13.5px] font-bold text-white shadow-xs transition motion-reduce:transition-none hover:bg-slate-800 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white`}
                 >
                     {pending
                         ? <IconLoader2 size={17} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />

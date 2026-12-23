@@ -81,7 +81,7 @@ export default function CashDrawerPanel({
                         className={`flex min-h-11 items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-700 ${cashFocusClass} xl:hidden dark:border-slate-700 dark:text-slate-200`}
                     >
                         {open ? "Tutup pecahan" : "Lihat pecahan"}
-                        <IconChevronDown size={15} aria-hidden="true" className={open ? "rotate-180" : ""} />
+                        <IconChevronDown size={15} aria-hidden="true" className={open ? "rotate-180 motion-reduce:rotate-0" : ""} />
                     </button>
                 </div>
             </div>

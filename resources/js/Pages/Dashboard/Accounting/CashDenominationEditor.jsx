@@ -131,7 +131,7 @@ export default function CashDenominationEditor({
                     <IconChevronDown
                         size={18}
                         aria-hidden="true"
-                        className={`text-slate-500 transition-transform ${open ? "rotate-180" : ""}`}
+                        className={`text-slate-500 transition-transform motion-reduce:transition-none ${open ? "rotate-180 motion-reduce:rotate-0" : ""}`}
                     />
                 </span>
             </button>
@@ -178,7 +178,7 @@ export default function CashDenominationEditor({
                                         aria-label={`Kurangi pecahan ${formatCurrency(denomination.value)}`}
                                         onClick={() => setQuantity(denomination, quantity - 1)}
                                         disabled={disabled || quantity <= 0}
-                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
+                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                     >
                                         <IconMinus size={16} />
                                     </button>
@@ -199,7 +199,7 @@ export default function CashDenominationEditor({
                                         aria-label={`Tambah pecahan ${formatCurrency(denomination.value)}`}
                                         onClick={() => setQuantity(denomination, quantity + 1)}
                                         disabled={disabled || (limitToStock && quantity >= Number(denomination.quantity || 0))}
-                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
+                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                     >
                                         <IconPlus size={16} />
                                     </button>

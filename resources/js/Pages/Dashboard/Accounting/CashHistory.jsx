@@ -123,7 +123,7 @@ export default function CashHistory({
                             type="button"
                             disabled={disabled}
                             onClick={resetFilters}
-                            className={`min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
+                            className={`min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${cashFocusClass} dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                         >
                             Reset saringan
                         </button>
@@ -193,8 +193,8 @@ export default function CashHistory({
                                 next?.focus();
                                 next?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
                             }}
-                            onClick={(event) => { if (loading) return; event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); onFiltersChange({ ...filters, transaction_type: value, page: 1 }); }}
-                            className={`min-h-11 flex-none rounded-full border px-2.5 py-1 text-xs font-semibold transition ${cashFocusClass} ${loading ? "cursor-wait opacity-60" : ""} ${
+                            onClick={(event) => { if (loading) return; event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); onFiltersChange({ ...filters, transaction_type: value, page: 1 }); }}
+                            className={`min-h-11 flex-none rounded-full border px-2.5 py-1 text-xs font-semibold transition motion-reduce:transition-none ${cashFocusClass} ${loading ? "cursor-wait opacity-60" : ""} ${
                                 filters.transaction_type === value
                                     ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
                                     : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -331,7 +331,7 @@ export default function CashHistory({
                                                                 disabled={disabled}
                                                                 aria-label={`Koreksi transaksi ${transaction.description || meta.label}`}
                                                                 onClick={(event) => onReverse(transaction, event.currentTarget)}
-                                                                className={`min-h-11 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
+                                                                className={`min-h-11 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                                             >
                                                                 Koreksi
                                                             </button>
@@ -341,7 +341,7 @@ export default function CashHistory({
                                                                     disabled={disabled}
                                                                     aria-label={`Tolak permintaan koreksi transaksi ${transaction.description || meta.label}, selesai tanpa koreksi`}
                                                                     onClick={(event) => onRejectCorrectionRequest?.(transaction, event.currentTarget)}
-                                                                    className={`min-h-11 rounded-[7px] px-2.5 py-1 text-xs font-semibold text-danger-700 transition hover:bg-danger-50 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:text-danger-300 dark:hover:bg-danger-950/40`}
+                                                                    className={`min-h-11 rounded-[7px] px-2.5 py-1 text-xs font-semibold text-danger-700 transition motion-reduce:transition-none hover:bg-danger-50 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:text-danger-300 dark:hover:bg-danger-950/40`}
                                                                 >
                                                                     Tolak permintaan
                                                                 </button>
@@ -355,7 +355,7 @@ export default function CashHistory({
                                                             disabled={disabled}
                                                             aria-label={`Minta koreksi transaksi ${transaction.description || meta.label} ke manajerial`}
                                                             onClick={(event) => onRequestCorrection?.(transaction, event.currentTarget)}
-                                                            className={`min-h-11 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
+                                                            className={`min-h-11 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                                         >
                                                             Minta koreksi
                                                         </button>
