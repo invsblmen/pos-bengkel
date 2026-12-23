@@ -77,6 +77,18 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const [reverseReason, setReverseReason] = useState("");
     const [reverseError, setReverseError] = useState("");
     const [physicalNoteDismissed, setPhysicalNoteDismissed] = useState(false);
+    const modalTriggerRef = useRef(null);
+    const rememberModalTrigger = (element) => { modalTriggerRef.current = element || document.activeElement; };
+    const restoreModalFocus = () => {
+        requestAnimationFrame(() => {
+            const trigger = modalTriggerRef.current;
+            if (trigger?.isConnected && !trigger.disabled) { trigger.focus(); return; }
+            document.getElementById("cash-history-heading")?.focus();
+        });
+    };
+    const closeReverse = () => { if (pending) return; setReverseTarget(null); restoreModalFocus(); };
+    const closeCorrectionRequest = () => { if (pending) return; setCorrectionRequestTarget(null); restoreModalFocus(); };
+    const closeRejectCorrection = () => { if (pending) return; setRejectCorrectionTarget(null); restoreModalFocus(); };
 
     useEffect(() => {
         setStockInputs(stockMap());
@@ -115,10 +127,11 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         quantity: Number(values[denomination.id] || 0),
     }));
 
-    const reloadCash = () => router.reload({
+    const reloadCash = (onFinish) => router.reload({
         only: ["denominations", "summary", "recentTransactions", "pendingCorrectionRequests", "historyMeta", "filters", "limits"],
         preserveScroll: true,
         preserveState: true,
+        onFinish,
     });
 
     const focusError = (field) => {
@@ -237,7 +250,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         if (pending || confirming) return false;
         setConfirming(true);
         try {
-            return await confirmAction(text, { title, confirmText, cancelText: "Periksa lagi" });
+            return await confirmAction(text, { title, confirmText, cancelText: "Periksa lagi", focusCancel: true });
         } finally {
             setConfirming(false);
         }
@@ -259,6 +272,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         const needsConfirm = activeMode !== "in" || amount >= 500000;
         if (needsConfirm && !await confirmSave({
             title: `Simpan ${label.toLowerCase()}?`,
+            confirmText: `Ya, simpan ${label.toLowerCase()} ${formatCurrency(amount)}`,
             text: `${label} ${formatCurrency(amount)}${description.trim() ? `, ${description.trim()}` : ""}. Pastikan ini uang fisik, bukan QRIS/transfer/kartu. Saldo laci ${formatCurrency(totalCash)} menjadi ${formatCurrency(afterBalance)}.`,
         })) return;
         const savedDraftKey = draftKey;
@@ -289,6 +303,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         }
         if (!await confirmSave({
             title: "Simpan tukar pecahan?",
+            confirmText: `Ya, simpan tukar pecahan ${formatCurrency(exchangeOutTotal)}`,
             text: `Tukar pecahan ${formatCurrency(exchangeOutTotal)}${exchangeDescription.trim() ? `, ${exchangeDescription.trim()}` : ""}. Saldo laci tetap ${formatCurrency(totalCash)}.`,
         })) return;
         post(route("cash-management.exchange"), {
@@ -320,6 +335,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
               : `Lebih ${formatCurrency(reconcileDifference)}`;
         if (!await confirmSave({
             title: "Simpan Cocokkan Laci?",
+            confirmText: `Ya, simpan Cocokkan Laci ${formatCurrency(countedTotal)}`,
             text: `${differenceLabel}. Catatan ${formatCurrency(totalCash)} menjadi hasil hitung ${formatCurrency(countedTotal)}.${reconcileReason.trim() ? ` Alasan: ${reconcileReason.trim()}.` : " Disimpan sebagai bukti audit."}`,
         })) return;
         post(route("cash-management.stock.update"), {
@@ -380,7 +396,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 toast.success(`Koreksi kas tercatat. Saldo laci ${formatCurrency(totalCash - Number(reverseTarget.amount_signed || 0))}. Transaksi asal tetap tersimpan.`);
                 setReverseTarget(null);
                 setReverseReason("");
-                reloadCash();
+                reloadCash(restoreModalFocus);
             },
             onError: (serverErrors) => {
                 const message = serverErrors?.reason;
@@ -409,7 +425,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 toast.success("Permintaan koreksi tercatat untuk manajerial. Transaksi asal belum berubah.");
                 setCorrectionRequestTarget(null);
                 setCorrectionRequestReason("");
-                reloadCash();
+                reloadCash(restoreModalFocus);
             },
             onError: (serverErrors) => {
                 const message = serverErrors?.reason;
@@ -438,7 +454,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 toast.success("Permintaan koreksi ditolak dan selesai tanpa koreksi. Transaksi asal tidak berubah.");
                 setRejectCorrectionTarget(null);
                 setRejectCorrectionReason("");
-                reloadCash();
+                reloadCash(restoreModalFocus);
             },
             onError: (serverErrors) => {
                 const message = serverErrors?.reason;
@@ -477,9 +493,9 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     </div>
                                     <span className="flex gap-1.5">
                                         {transaction.can_reverse && (
-                                            <button type="button" disabled={pending || confirming} onClick={() => { setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }} className={`min-h-11 rounded-[7px] border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 ${cashFocusClass}`}>Koreksi</button>
+                                            <button type="button" disabled={pending || confirming} onClick={(event) => { rememberModalTrigger(event.currentTarget); setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }} className={`min-h-11 rounded-[7px] border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 ${cashFocusClass}`}>Koreksi</button>
                                         )}
-                                        <button type="button" disabled={pending || confirming} onClick={() => { setRejectCorrectionTarget(transaction); setRejectCorrectionReason(""); setRejectCorrectionError(""); }} className={`min-h-11 rounded-[7px] px-2.5 py-1 text-xs font-semibold text-danger-700 disabled:opacity-50 dark:text-danger-300 ${cashFocusClass}`}>Tolak permintaan</button>
+                                        <button type="button" disabled={pending || confirming} onClick={(event) => { rememberModalTrigger(event.currentTarget); setRejectCorrectionTarget(transaction); setRejectCorrectionReason(""); setRejectCorrectionError(""); }} className={`min-h-11 rounded-[7px] px-2.5 py-1 text-xs font-semibold text-danger-700 disabled:opacity-50 dark:text-danger-300 ${cashFocusClass}`}>Tolak permintaan</button>
                                     </span>
                                 </li>
                             ))}
@@ -497,9 +513,9 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 disabled={pending || confirming}
                 loading={filterLoading}
                 historyMeta={historyMeta}
-                onReverse={(transaction) => { setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }}
-                onRequestCorrection={(transaction) => { setCorrectionRequestTarget(transaction); setCorrectionRequestReason(""); setCorrectionRequestError(""); }}
-                onRejectCorrectionRequest={(transaction) => { setRejectCorrectionTarget(transaction); setRejectCorrectionReason(""); setRejectCorrectionError(""); }}
+                onReverse={(transaction, trigger) => { rememberModalTrigger(trigger); setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }}
+                onRequestCorrection={(transaction, trigger) => { rememberModalTrigger(trigger); setCorrectionRequestTarget(transaction); setCorrectionRequestReason(""); setCorrectionRequestError(""); }}
+                onRejectCorrectionRequest={(transaction, trigger) => { rememberModalTrigger(trigger); setRejectCorrectionTarget(transaction); setRejectCorrectionReason(""); setRejectCorrectionError(""); }}
             />
         </div>
     );
@@ -936,12 +952,13 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             <Modal
                 show={Boolean(reverseTarget)}
                 title="Koreksi Transaksi Kas"
-                onClose={() => !pending && setReverseTarget(null)}
+                closeable={!pending}
+                onClose={closeReverse}
                 maxWidth="md"
                 scrollable={false}
             >
                 {reverseTarget && (
-                    <form onSubmit={(event) => { event.preventDefault(); submitReverse(); }} noValidate className="flex max-h-[calc(100dvh-9rem)] flex-col">
+                    <form onSubmit={(event) => { event.preventDefault(); submitReverse(); }} noValidate aria-busy={pending} className="flex max-h-[calc(100dvh-9rem)] flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
                         <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-white px-4 pt-4 dark:bg-slate-900 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
                             <div
@@ -996,7 +1013,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 type="button"
                                 aria-label="Tutup koreksi"
                                 disabled={pending}
-                                onClick={() => setReverseTarget(null)}
+                                onClick={closeReverse}
                                 className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800`}
                             >
                                 <IconX size={18} />
@@ -1025,7 +1042,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                         <div className="flex flex-none flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end sm:px-6">
                             <button
                                 type="button"
-                                onClick={() => setReverseTarget(null)}
+                                onClick={closeReverse}
                                 disabled={pending}
                                 className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                             >
@@ -1046,14 +1063,16 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             <Modal
                 show={Boolean(correctionRequestTarget)}
                 title="Minta Koreksi ke Manajerial"
-                onClose={() => !pending && setCorrectionRequestTarget(null)}
+                closeable={!pending}
+                onClose={closeCorrectionRequest}
                 maxWidth="md"
                 scrollable={false}
             >
                 {correctionRequestTarget && (
-                    <form onSubmit={(event) => { event.preventDefault(); submitCorrectionRequest(); }} noValidate className="flex max-h-[calc(100dvh-9rem)] flex-col">
+                    <form onSubmit={(event) => { event.preventDefault(); submitCorrectionRequest(); }} noValidate aria-busy={pending} className="flex max-h-[calc(100dvh-9rem)] flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-                        <div tabIndex={-1} autoFocus className="rounded-lg focus:outline-hidden focus-visible:ring-1 focus-visible:ring-primary-500/40">
+                        <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-white px-4 pt-4 dark:bg-slate-900 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+                        <div tabIndex={-1} autoFocus aria-label="Ringkasan transaksi yang diminta koreksinya" className="min-w-0 rounded-lg focus:outline-hidden focus-visible:ring-1 focus-visible:ring-primary-500/40">
                             <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
                                 Permintaan ini tersimpan sebagai antrean berjejak untuk manajerial. Transaksi asal belum berubah sampai manajerial membuka <strong>Koreksi</strong> dan menyimpannya.
                             </p>
@@ -1075,6 +1094,9 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     <dd className="text-right tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(correctionRequestTarget.balance_after || 0)}</dd>
                                 </div>
                             </dl>
+                        </div>
+                            <button type="button" aria-label="Tutup permintaan koreksi" disabled={pending} onClick={closeCorrectionRequest} className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800`}><IconX size={18} /></button>
+                        </div>
                             <div className="mt-5">
                                 <label htmlFor="correction-request-reason" className={labelClass}>Alasan minta koreksi <span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></label>
                                 <textarea id="correction-request-reason" value={correctionRequestReason} maxLength={500} rows={3} disabled={pending} placeholder="Contoh: nominal salah input, seharusnya Rp 20.000" aria-invalid={Boolean(correctionRequestError)} aria-describedby={correctionRequestError ? "correction-request-error" : "correction-request-hint"} onChange={(event) => setCorrectionRequestReason(event.target.value)} className={`${inputClass} h-auto py-2.5`} />
@@ -1082,9 +1104,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 <FieldError id="correction-request-error" message={correctionRequestError} />
                             </div>
                         </div>
-                        </div>
                         <div className="flex flex-none flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end sm:px-6">
-                            <button type="button" disabled={pending} onClick={() => setCorrectionRequestTarget(null)} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 ${cashFocusClass}`}>Batal</button>
+                            <button type="button" disabled={pending} onClick={closeCorrectionRequest} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 ${cashFocusClass}`}>Batal</button>
                             <button type="submit" disabled={pending || correctionRequestReason.trim().length < 3} className={`min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900`}>{pending ? "Mengirim..." : "Kirim Permintaan Koreksi"}</button>
                         </div>
                     </form>
@@ -1094,14 +1115,16 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             <Modal
                 show={Boolean(rejectCorrectionTarget)}
                 title="Tolak Permintaan Koreksi"
-                onClose={() => !pending && setRejectCorrectionTarget(null)}
+                closeable={!pending}
+                onClose={closeRejectCorrection}
                 maxWidth="md"
                 scrollable={false}
             >
                 {rejectCorrectionTarget && (
-                    <form onSubmit={(event) => { event.preventDefault(); submitRejectCorrectionRequest(); }} noValidate className="flex max-h-[calc(100dvh-9rem)] flex-col">
+                    <form onSubmit={(event) => { event.preventDefault(); submitRejectCorrectionRequest(); }} noValidate aria-busy={pending} className="flex max-h-[calc(100dvh-9rem)] flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-                            <div tabIndex={-1} autoFocus className="rounded-lg focus:outline-hidden focus-visible:ring-1 focus-visible:ring-primary-500/40">
+                        <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-white px-4 pt-4 dark:bg-slate-900 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+                            <div tabIndex={-1} autoFocus aria-label="Ringkasan permintaan koreksi yang akan ditolak" className="min-w-0 rounded-lg focus:outline-hidden focus-visible:ring-1 focus-visible:ring-primary-500/40">
                                 <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
                                     Permintaan ini ditutup sebagai <strong>ditolak, selesai tanpa koreksi</strong>. Transaksi dan saldo laci tidak berubah. Kasir melihat alasan penolakan dan bisa mengajukan lagi bila perlu.
                                 </p>
@@ -1123,16 +1146,18 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                         <dd className="text-right text-slate-900 dark:text-slate-50">{rejectCorrectionTarget.correction_request?.reason || "-"}</dd>
                                     </div>
                                 </dl>
+                            </div>
+                            <button type="button" aria-label="Tutup penolakan permintaan koreksi" disabled={pending} onClick={closeRejectCorrection} className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800`}><IconX size={18} /></button>
+                        </div>
                                 <div className="mt-5">
                                     <label htmlFor="reject-correction-reason" className={labelClass}>Alasan penolakan <span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></label>
                                     <textarea id="reject-correction-reason" value={rejectCorrectionReason} maxLength={500} rows={3} disabled={pending} placeholder="Contoh: nominal sudah sesuai bukti kas" aria-invalid={Boolean(rejectCorrectionError)} aria-describedby={rejectCorrectionError ? "reject-correction-error" : "reject-correction-hint"} onChange={(event) => setRejectCorrectionReason(event.target.value)} className={`${inputClass} h-auto py-2.5`} />
                                     <p id="reject-correction-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Wajib, minimal 3 karakter. Nama penolak, waktu, dan alasan ini menjadi jejak audit.</p>
                                     <FieldError id="reject-correction-error" message={rejectCorrectionError} />
                                 </div>
-                            </div>
                         </div>
                         <div className="flex flex-none flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:justify-end sm:px-6">
-                            <button type="button" disabled={pending} onClick={() => setRejectCorrectionTarget(null)} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 ${cashFocusClass}`}>Batal</button>
+                            <button type="button" disabled={pending} onClick={closeRejectCorrection} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200 ${cashFocusClass}`}>Batal</button>
                             <button type="submit" disabled={pending || rejectCorrectionReason.trim().length < 3} className={`min-h-11 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900`}>{pending ? "Menyimpan..." : "Tolak, Selesai Tanpa Koreksi"}</button>
                         </div>
                     </form>

@@ -20,7 +20,7 @@ function MotionToast({ toast: item, darkMode }) {
     return (
         <div
             {...item.ariaProps}
-            className={`${item.visible ? "motion-toast-enter" : "motion-toast-exit"} pointer-events-auto flex max-w-[350px] items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm shadow-[0_8px_24px_rgba(9,9,11,0.12)] ${
+            className={`${item.visible ? "motion-toast-enter" : "motion-toast-exit"} pointer-events-auto flex max-w-[min(350px,calc(100vw-2rem))] items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm shadow-[0_8px_24px_rgba(9,9,11,0.12)] ${
                 darkMode
                     ? "border-slate-800 bg-slate-900 text-slate-50"
                     : "border-slate-200 bg-white text-slate-900"

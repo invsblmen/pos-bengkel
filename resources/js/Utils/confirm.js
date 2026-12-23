@@ -8,8 +8,9 @@ import Swal from 'sweetalert2';
 // if (!ok) return;
 export async function confirmAction(
     text,
-    { title = 'Konfirmasi', confirmText = 'Ya', cancelText = 'Batal', danger = false } = {},
+    { title = 'Konfirmasi', confirmText = 'Ya', cancelText = 'Batal', danger = false, focusCancel = false } = {},
 ) {
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const result = await Swal.fire({
         title,
         text,
@@ -20,6 +21,13 @@ export async function confirmAction(
         confirmButtonText: confirmText,
         cancelButtonText: cancelText,
         reverseButtons: true,
+        // Aksi keuangan berisiko: fokus awal ke tombol aman, Escape dan
+        // klik luar membatalkan, fokus kembali ke pemicu sesudah dialog.
+        focusCancel,
+        allowEscapeKey: true,
+        allowOutsideClick: true,
+        returnFocus: true,
+        ...(reducedMotion ? { showClass: { popup: '' }, hideClass: { popup: '' } } : {}),
     });
 
     return result.isConfirmed;

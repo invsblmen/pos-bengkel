@@ -108,7 +108,7 @@ export function CashSummary({ summary, loading = false }) {
                     </div>
                 ))}
             </div>
-            {loading && <p role="status" className="border-t border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-300">Memuat saringan riwayat dan angka periode {periodLabel}...</p>}
+            {loading && <p aria-hidden="true" className="border-t border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-300">Memuat saringan riwayat dan angka periode {periodLabel}...</p>}
             <details className="border-t border-slate-200 px-4 py-1.5 dark:border-slate-800">
                 <summary className={`flex min-h-11 cursor-pointer items-center rounded-lg px-1 py-2 text-[13px] font-semibold text-slate-700 ${cashFocusClass} dark:text-slate-200`}>
                     Rekonsiliasi {periodLabel}: saldo awal + neto + selisih = saldo akhir
