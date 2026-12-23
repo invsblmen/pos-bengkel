@@ -596,6 +596,7 @@ class CashDrawerRedesignTest extends TestCase
                 ->where('pendingCorrectionRequests.0.id', $original->id)
                 ->where('pendingCorrectionRequests.0.correction_request.status', 'pending')
                 ->where('pendingCorrectionRequests.0.can_close_correction_request', true)
+                ->where('pendingCorrectionRequests.0.can_reverse', true)
             );
         $this->actingAs($this->user)->get(route('cash-management.index', ['transaction_type' => 'adjustment']))
             ->assertOk()
@@ -615,6 +616,37 @@ class CashDrawerRedesignTest extends TestCase
         $this->actingAs($this->user)->get(route('cash-management.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->has('pendingCorrectionRequests', 0));
+    }
+
+    #[Test]
+    public function antrean_pending_yang_tidak_bisa_dikoreksi_hanya_bisa_ditolak(): void
+    {
+        // Pending lama pada transaksi penyesuaian tidak bisa dibalik dari
+        // Akuntansi Kas; antrean tetap menampilkannya agar manajerial
+        // bisa menutupnya lewat Tolak permintaan, tanpa tombol Koreksi.
+        CashTransaction::create([
+            'transaction_type' => 'adjustment', 'amount' => 5000, 'source' => 'manual-stock-adjustment',
+            'description' => 'Cocokkan dummy pending lama', 'happened_at' => '2026-12-21 20:00:00',
+            'created_by' => $this->user->id,
+            'meta' => [
+                'net_adjustment' => 5000,
+                'correction_request' => [
+                    'status' => 'pending',
+                    'reason' => 'Selisih dummy perlu diperiksa',
+                    'requested_by_name' => 'Kasir Dummy',
+                    'requested_at' => '2026-12-21 20:05:00',
+                ],
+            ],
+        ]);
+
+        $this->actingAs($this->user)->get(route('cash-management.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('pendingCorrectionRequests', 1)
+                ->where('pendingCorrectionRequests.0.correction_request.status', 'pending')
+                ->where('pendingCorrectionRequests.0.can_reverse', false)
+                ->where('pendingCorrectionRequests.0.can_close_correction_request', true)
+            );
     }
 
     #[Test]

@@ -475,7 +475,9 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                         <p className="text-slate-600 dark:text-slate-300">Diminta{transaction.correction_request?.requested_by_name ? ` oleh ${transaction.correction_request.requested_by_name}` : ""}: {transaction.correction_request?.reason}</p>
                                     </div>
                                     <span className="flex gap-1.5">
-                                        <button type="button" disabled={pending || confirming} onClick={() => { setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }} className="min-h-10 rounded-[7px] border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Koreksi</button>
+                                        {transaction.can_reverse && (
+                                            <button type="button" disabled={pending || confirming} onClick={() => { setReverseTarget(transaction); setReverseReason(""); setReverseError(""); }} className="min-h-10 rounded-[7px] border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Koreksi</button>
+                                        )}
                                         <button type="button" disabled={pending || confirming} onClick={() => { setRejectCorrectionTarget(transaction); setRejectCorrectionReason(""); setRejectCorrectionError(""); }} className="min-h-10 rounded-[7px] px-2.5 py-1 text-xs font-semibold text-danger-700 disabled:opacity-50 dark:text-danger-300">Tolak permintaan</button>
                                     </span>
                                 </li>
