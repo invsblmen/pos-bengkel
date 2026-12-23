@@ -14,7 +14,7 @@ function MotionToast({ toast: item, darkMode }) {
         ) : item.type === "error" ? (
             <IconAlertCircle size={20} strokeWidth={1.8} className="shrink-0 text-danger-600 dark:text-danger-400" aria-hidden="true" />
         ) : item.type === "loading" ? (
-            <IconLoader2 size={20} strokeWidth={1.8} className="shrink-0 animate-spin text-slate-500 dark:text-slate-400" aria-hidden="true" />
+            <IconLoader2 size={20} strokeWidth={1.8} className="shrink-0 animate-spin motion-reduce:animate-none text-slate-500 dark:text-slate-400" aria-hidden="true" />
         ) : null;
 
     return (

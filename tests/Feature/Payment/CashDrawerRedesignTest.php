@@ -702,6 +702,49 @@ class CashDrawerRedesignTest extends TestCase
     }
 
     #[Test]
+    public function subset_e_reduced_motion_menyeluruh_permukaan_kas(): void
+    {
+        $files = [
+            'CashSummary.jsx', 'CashDrawer.jsx', 'CashDenominationEditor.jsx',
+            'CashDrawerPanel.jsx', 'CashHistory.jsx',
+        ];
+        $sources = [];
+        foreach ($files as $file) {
+            $sources[$file] = file_get_contents(resource_path('js/Pages/Dashboard/Accounting/'.$file));
+        }
+        $toaster = file_get_contents(resource_path('js/Components/Dashboard/MotionToaster.jsx'));
+        $motionCss = file_get_contents(resource_path('css/motion.css'));
+
+        // Setiap transisi kontrol kas mati pada reduced motion.
+        foreach ($sources as $file => $source) {
+            $paired = substr_count($source, 'motion-reduce:transition-none');
+            $this->assertSame(
+                $paired,
+                substr_count(str_replace('motion-reduce:transition-none', '', $source), 'transition'),
+                "Transisi tanpa padanan reduced motion di {$file}",
+            );
+        }
+
+        // Chevron tidak berputar; keadaan terbuka dari teks dan aria-expanded.
+        $this->assertStringContainsString('rotate-180 motion-reduce:rotate-0', $sources['CashDenominationEditor.jsx']);
+        $this->assertStringContainsString('rotate-180 motion-reduce:rotate-0', $sources['CashDrawerPanel.jsx']);
+        $this->assertStringContainsString('aria-expanded', $sources['CashDenominationEditor.jsx']);
+        $this->assertStringContainsString('aria-expanded', $sources['CashDrawerPanel.jsx']);
+
+        // Spinner SaveBar dan toast loading berhenti berputar.
+        $this->assertStringContainsString('animate-spin motion-reduce:animate-none', $sources['CashSummary.jsx']);
+        $this->assertStringContainsString('animate-spin motion-reduce:animate-none', $toaster);
+
+        // Scroll chip saringan (panah dan klik) dan panel auto pada reduced motion.
+        $this->assertSame(2, substr_count($sources['CashHistory.jsx'], 'prefers-reduced-motion: reduce'));
+        $this->assertStringContainsString('behavior: reduced ? "auto" : "smooth"', $sources['CashDrawer.jsx']);
+
+        // Modal dan toast hanya fade pendek pada reduced motion.
+        $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $motionCss);
+        $this->assertStringContainsString('animation: motion-fade-in 120ms ease both', $motionCss);
+    }
+
+    #[Test]
     public function simpan_kas_tidak_mengirim_flash_sukses_kedua(): void
     {
         $this->post(route('cash-management.transactions.store'), [

@@ -899,7 +899,16 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   hasil. Keadaan kosong riwayat ringkas di area tabel: kosong
   saringan menyebut cakupan pencarian dan Reset saringan 44px,
   kosong total berbunyi belum ada transaksi kas, ikon dekoratif
-  aria-hidden, tanpa fokus otomatis.
+  aria-hidden, tanpa fokus otomatis. Reduced motion permukaan kas
+  menyeluruh: transisi kontrol kas mati
+  (`motion-reduce:transition-none`), chevron editor dan panel tidak
+  berputar (keadaan terbuka tetap jelas dari teks Tutup/Ubah atau
+  Tutup/Lihat pecahan dan `aria-expanded`), spinner SaveBar dan
+  toast loading berhenti berputar dengan teks Menyimpan/Memuat
+  sebagai sinyal, scroll chip saringan dan panel memakai perilaku
+  auto, modal dan toast hanya fade pendek dari `motion.css` tanpa
+  scale/translate, dan tidak ada animasi saldo, baris tabel, atau
+  panel; hover tidak menggeser layout.
 - WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard` (tile KPI chip
   titik status gradien `StatTileChip` yang sama dengan modul lain,
   meredup hanya saat nol, tanpa glyph ikon dan tanpa kotak netral khusus),
