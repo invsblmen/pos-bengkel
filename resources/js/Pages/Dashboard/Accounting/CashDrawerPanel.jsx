@@ -62,7 +62,7 @@ export default function CashDrawerPanel({
                         <IconCash size={17} aria-hidden="true" className="text-primary-600 dark:text-primary-300" />
                         Isi Laci
                     </h2>
-                    <p className="mt-0.5 whitespace-nowrap text-[11.5px] leading-4 text-slate-600 dark:text-slate-300">
+                    <p className="mt-0.5 whitespace-nowrap text-xs leading-4 text-slate-600 dark:text-slate-300">
                         {reconcile ? "Isi hitung fisik di kolom kanan." : "Pecahan berubah sebelum simpan."}
                     </p>
                 </div>
@@ -71,7 +71,7 @@ export default function CashDrawerPanel({
                         <p className="text-base font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatCurrency(currentTotal)}
                         </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">saldo catatan</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">saldo catatan</p>
                     </div>
                     <button
                         type="button"
@@ -101,7 +101,7 @@ export default function CashDrawerPanel({
                 <div tabIndex={0} role="region" className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${cashFocusInsetClass}`} aria-label={reconcile ? "Daftar pecahan Cocokkan Laci, dapat digulir untuk pecahan berikutnya" : "Daftar pecahan Isi Laci, dapat digulir"}>
                     {reconcile ? (
                         <div>
-                            <div className="grid grid-cols-[minmax(0,1fr)_64px_auto] gap-3 border-b border-slate-200 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                            <div className="grid grid-cols-[minmax(0,1fr)_64px_auto] gap-3 border-b border-slate-200 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-normal text-slate-600 dark:border-slate-800 dark:text-slate-300">
                                 <span>Pecahan</span><span className="text-right">Tercatat</span>
                                 <span>Hitung fisik</span>
                             </div>
@@ -171,8 +171,9 @@ export default function CashDrawerPanel({
                         </div>
                     ) : (
                         <table className="w-full text-[12.5px]">
+                            <caption className="sr-only">Isi laci per pecahan, jumlah lembar atau keping, perubahan, dan saldo sesudah simpan dalam rupiah</caption>
                             <thead>
-                                <tr className="border-b border-slate-200 text-[10.5px] uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                                <tr className="border-b border-slate-200 text-xs uppercase tracking-normal text-slate-600 dark:border-slate-800 dark:text-slate-300">
                                     <th scope="col" className="px-2.5 py-1 text-left font-bold">Pecahan</th>
                                     <th scope="col" className="px-2.5 py-1 text-right font-bold">Di laci</th>
                                     <th scope="col" className="px-2.5 py-1 text-right font-bold">Berubah</th>
@@ -212,7 +213,7 @@ export default function CashDrawerPanel({
                     <strong className="text-sm font-bold tabular-nums text-slate-900 dark:text-slate-50">
                         {formatCurrency(afterTotal)}
                     </strong>
-                    <span className="w-full text-[11.5px] text-slate-500 dark:text-slate-400">
+                    <span className="w-full text-xs text-slate-500 dark:text-slate-400">
                         {previewNote || (reconcile
                             ? "Baris berwarna = hitung fisik beda dari tercatat."
                             : "Kolom Berubah mengikuti formulir.")}

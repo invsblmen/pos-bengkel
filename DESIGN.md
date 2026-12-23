@@ -874,6 +874,15 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   search/tanggal riwayat, aksi Koreksi/Minta koreksi/Diminta dan
   antrean, serta summary rekonsiliasi; kepadatan dijaga lewat
   padding seksi, bukan target atau teks yang dikecilkan lagi.
+  Teks informasi kerja kas minimum 12px (badge Draf pendek boleh
+  10px dengan nama aksesibel lengkap), catatan penting tidak
+  dipotong truncate, kontras dihitung terang/gelap (teks stok di
+  slate-100 memakai slate-600, nol masuk/keluar netral bukan
+  hijau/merah), tanda wajib dibacakan sebagai kata wajib, dan
+  tabel panel/riwayat bercaption dengan header scope yang benar.
+  Kontrol saringan riwayat tidak menjadi disabled saat loading
+  (chip/pagination aria-disabled, input readOnly) agar fokus
+  keyboard tidak hilang sesudah chip diaktifkan.
 - WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard` (tile KPI chip
   titik status gradien `StatTileChip` yang sama dengan modul lain,
   meredup hanya saat nol, tanpa glyph ikon dan tanpa kotak netral khusus),

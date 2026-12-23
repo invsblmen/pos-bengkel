@@ -127,7 +127,9 @@ export default function CashHistory({
                         <span className="sr-only">Cari riwayat kas</span>
                         <IconSearch size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                         <input
-                            disabled={disabled || loading}
+                            disabled={disabled}
+                            readOnly={loading}
+                            aria-busy={loading}
                             type="search"
                             value={search}
                             onChange={(event) => changeSearch(event.target.value)}
@@ -138,7 +140,9 @@ export default function CashHistory({
                     <label className="block">
                         <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Dari tanggal</span>
                         <input
-                            disabled={disabled || loading}
+                            disabled={disabled}
+                            readOnly={loading}
+                            aria-busy={loading}
                             type="date"
                             value={filters.date_from || ""}
                             max={filters.date_to || undefined}
@@ -149,7 +153,9 @@ export default function CashHistory({
                     <label className="block">
                         <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Sampai tanggal</span>
                         <input
-                            disabled={disabled || loading}
+                            disabled={disabled}
+                            readOnly={loading}
+                            aria-busy={loading}
                             type="date"
                             value={filters.date_to || ""}
                             min={filters.date_from || undefined}
@@ -165,8 +171,9 @@ export default function CashHistory({
                             key={value}
                             type="button"
                             aria-pressed={filters.transaction_type === value}
+                            aria-disabled={disabled || loading}
                             tabIndex={filters.transaction_type === value ? 0 : -1}
-                            disabled={disabled || loading}
+                            disabled={disabled}
                             onKeyDown={(event) => {
                                 const buttons = [...event.currentTarget.parentElement.querySelectorAll("button:not(:disabled)")];
                                 const at = buttons.indexOf(event.currentTarget);
@@ -177,8 +184,8 @@ export default function CashHistory({
                                 next?.focus();
                                 next?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
                             }}
-                            onClick={(event) => { event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); onFiltersChange({ ...filters, transaction_type: value, page: 1 }); }}
-                            className={`min-h-11 flex-none rounded-full border px-2.5 py-1 text-xs font-semibold transition ${cashFocusClass} ${
+                            onClick={(event) => { if (loading) return; event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); onFiltersChange({ ...filters, transaction_type: value, page: 1 }); }}
+                            className={`min-h-11 flex-none rounded-full border px-2.5 py-1 text-xs font-semibold transition ${cashFocusClass} ${loading ? "cursor-wait opacity-60" : ""} ${
                                 filters.transaction_type === value
                                     ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
                                     : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -209,8 +216,9 @@ export default function CashHistory({
             ) : (
                 <div className={`overflow-x-auto ${cashFocusInsetClass}`} tabIndex={0} role="region" aria-label="Tabel riwayat kas, dapat digulir mendatar">
                     <table className="w-full text-sm">
+                        <caption className="sr-only">Riwayat transaksi kas per hari, nominal dan saldo sesudahnya dalam rupiah</caption>
                         <thead>
-                            <tr className="border-b border-slate-200 text-[10.5px] uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                            <tr className="border-b border-slate-200 text-xs uppercase tracking-normal text-slate-500 dark:border-slate-800 dark:text-slate-400">
                                 <th scope="col" className="px-3 py-1.5 text-left font-bold sm:px-3">Waktu</th>
                                 <th scope="col" className="px-3 py-1.5 text-left font-bold">Keterangan</th>
                                 <th scope="col" className="hidden px-3 py-1.5 text-left font-bold lg:table-cell">Jenis</th>
@@ -223,7 +231,7 @@ export default function CashHistory({
                             {groups.map(([day, rows]) => (
                                 <React.Fragment key={day}>
                                     <tr className="bg-slate-100 dark:bg-slate-950">
-                                        <th scope="colgroup" colSpan={6} className="px-3 py-[5px] text-left text-[11px] font-bold uppercase tracking-wide text-slate-600 sm:px-3 dark:text-slate-300">
+                                        <th scope="rowgroup" colSpan={6} className="px-3 py-[5px] text-left text-xs font-bold uppercase tracking-wide text-slate-600 sm:px-3 dark:text-slate-300">
                                             {day === "tanpa-tanggal" ? "Tanpa tanggal" : toDisplayDateLong(day)}
                                         </th>
                                     </tr>
@@ -241,7 +249,7 @@ export default function CashHistory({
                                                     <p className={`text-[13px] font-semibold text-slate-900 dark:text-slate-50 ${reversed ? "line-through decoration-warning-500" : ""}`}>
                                                         {transaction.description || meta.label}
                                                     </p>
-                                                    <p className="mt-px text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
+                                                    <p className="mt-px text-xs leading-4 text-slate-500 dark:text-slate-400">
                                                         <span className="lg:hidden">{meta.label} · </span>
                                                         {transaction.created_by ? `oleh ${transaction.created_by}` : "tanpa nama pencatat"}
                                                         <span className="sm:hidden"> · saldo {formatCurrency(transaction.balance_after || 0)}</span>
@@ -349,9 +357,9 @@ export default function CashHistory({
                     </table>
                     {lastPage > 1 && (
                         <nav aria-label="Halaman riwayat kas" className="flex items-center justify-between gap-3 border-t border-slate-200 p-3 dark:border-slate-800">
-                            <button type="button" disabled={disabled || loading || currentPage <= 1} onClick={() => onFiltersChange({ ...filters, page: currentPage - 1 })} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200`}>Sebelumnya</button>
+                            <button type="button" disabled={disabled} aria-disabled={loading || currentPage <= 1} onClick={() => { if (loading || currentPage <= 1) return; onFiltersChange({ ...filters, page: currentPage - 1 }); }} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 ${loading || currentPage <= 1 ? "cursor-not-allowed opacity-45" : ""} dark:border-slate-700 dark:text-slate-200`}>Sebelumnya</button>
                             <span className="text-sm tabular-nums text-slate-600 dark:text-slate-300">Halaman {currentPage} dari {lastPage}</span>
-                            <button type="button" disabled={disabled || loading || currentPage >= lastPage} onClick={() => onFiltersChange({ ...filters, page: currentPage + 1 })} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200`}>Berikutnya</button>
+                            <button type="button" disabled={disabled} aria-disabled={loading || currentPage >= lastPage} onClick={() => { if (loading || currentPage >= lastPage) return; onFiltersChange({ ...filters, page: currentPage + 1 }); }} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 ${loading || currentPage >= lastPage ? "cursor-not-allowed opacity-45" : ""} dark:border-slate-700 dark:text-slate-200`}>Berikutnya</button>
                         </nav>
                     )}
                 </div>
