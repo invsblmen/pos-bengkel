@@ -882,7 +882,9 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   tabel panel/riwayat bercaption dengan header scope yang benar.
   Kontrol saringan riwayat tidak menjadi disabled saat loading
   (chip/pagination aria-disabled, input readOnly) agar fokus
-  keyboard tidak hilang sesudah chip diaktifkan.
+  keyboard tidak hilang sesudah chip diaktifkan; tombol Reset
+  saringan yang hilang sesudah diaktifkan (termasuk dari keadaan
+  kosong) memindahkan fokus sengaja ke input cari riwayat.
 - WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard` (tile KPI chip
   titik status gradien `StatTileChip` yang sama dengan modul lain,
   meredup hanya saat nol, tanpa glyph ikon dan tanpa kotak netral khusus),

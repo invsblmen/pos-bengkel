@@ -68,6 +68,7 @@ export default function CashHistory({
 }) {
     const [search, setSearch] = useState(filters.search || "");
     const searchTimer = useRef(null);
+    const searchInputRef = useRef(null);
     useEffect(() => { setSearch(filters.search || ""); }, [filters.search]);
     useEffect(() => () => window.clearTimeout(searchTimer.current), []);
     const filtered = transactions;
@@ -85,6 +86,14 @@ export default function CashHistory({
     const total = Number(historyMeta.total ?? transactions.length);
     const currentPage = Number(historyMeta.current_page ?? filters.page ?? 1);
     const lastPage = Number(historyMeta.last_page ?? 1);
+    // Tombol Reset hilang begitu saringan bersih, jadi fokus dipindah
+    // sengaja ke input cari agar tidak jatuh ke body.
+    const resetFilters = () => {
+        window.clearTimeout(searchTimer.current);
+        setSearch("");
+        onResetFilters();
+        searchInputRef.current?.focus();
+    };
     const changeSearch = (value) => {
         setSearch(value);
         window.clearTimeout(searchTimer.current);
@@ -114,7 +123,7 @@ export default function CashHistory({
                         <button
                             type="button"
                             disabled={disabled}
-                            onClick={() => { window.clearTimeout(searchTimer.current); setSearch(""); onResetFilters(); }}
+                            onClick={resetFilters}
                             className={`min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                         >
                             Reset saringan
@@ -127,6 +136,7 @@ export default function CashHistory({
                         <span className="sr-only">Cari riwayat kas</span>
                         <IconSearch size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                         <input
+                            ref={searchInputRef}
                             disabled={disabled}
                             readOnly={loading}
                             aria-busy={loading}
@@ -206,7 +216,7 @@ export default function CashHistory({
                         <button
                             type="button"
                             disabled={disabled}
-                            onClick={() => { window.clearTimeout(searchTimer.current); setSearch(""); onResetFilters(); }}
+                            onClick={resetFilters}
                             className={`min-h-11 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900`}
                         >
                             Reset saringan
