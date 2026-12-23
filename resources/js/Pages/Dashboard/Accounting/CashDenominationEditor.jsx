@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { cashFocusClass, cashFocusInsetClass, cashInputFocusClass } from "./CashSummary";
 import { IconChevronDown, IconMinus, IconPlus } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 
@@ -106,7 +107,7 @@ export default function CashDenominationEditor({
                 onClick={() => setOpen((value) => !value)}
                 aria-expanded={open}
                 aria-controls={`${idPrefix}-panel`}
-                className="flex min-h-[42px] w-full items-center justify-between gap-3 px-3 py-2 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/50"
+                className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left ${cashFocusInsetClass}`}
             >
                 <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2 text-[12.5px] font-semibold text-slate-900 dark:text-slate-50">
@@ -177,7 +178,7 @@ export default function CashDenominationEditor({
                                         aria-label={`Kurangi pecahan ${formatCurrency(denomination.value)}`}
                                         onClick={() => setQuantity(denomination, quantity - 1)}
                                         disabled={disabled || quantity <= 0}
-                                        className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                     >
                                         <IconMinus size={16} />
                                     </button>
@@ -191,14 +192,14 @@ export default function CashDenominationEditor({
                                         onChange={(event) => setQuantity(denomination, event.target.value)}
                                         aria-invalid={Boolean(inputErrors[denomination.id])}
                                         aria-describedby={inputErrors[denomination.id] ? `${inputId}-error` : changed ? `${inputId}-diff` : undefined}
-                                        className={`h-11 ${compactRows ? "w-12" : "w-16"} flex-none rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 disabled:cursor-not-allowed disabled:opacity-60`}
+                                        className={`h-11 ${compactRows ? "w-12" : "w-16"} flex-none rounded-lg border border-slate-300 bg-white px-3 text-center text-sm font-semibold tabular-nums text-slate-900 shadow-xs ${cashInputFocusClass} dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 disabled:cursor-not-allowed disabled:opacity-60`}
                                     />
                                     <button
                                         type="button"
                                         aria-label={`Tambah pecahan ${formatCurrency(denomination.value)}`}
                                         onClick={() => setQuantity(denomination, quantity + 1)}
                                         disabled={disabled || (limitToStock && quantity >= Number(denomination.quantity || 0))}
-                                        className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                     >
                                         <IconPlus size={16} />
                                     </button>

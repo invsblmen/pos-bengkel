@@ -862,6 +862,18 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   radiogroup berpanah, chip nominal dan chip saringan riwayat satu
   pemberhentian Tab dengan panah/Home/End, daerah gulir panel dan
   tabel riwayat region berlabel yang dapat difokuskan.
+  Fokus kas satu kelas bersama (`cashFocusClass`, varian inset untuk
+  daerah gulir/editor, varian input untuk field): cincin primary
+  `focus-visible` dengan offset surface terang/gelap dan
+  scroll-margin agar tidak tertutup SaveBar lengket, bar mobile,
+  atau header shell; ringkasan modal yang menerima fokus awal
+  memakai cincin halus, bukan kotak field. Target berulang
+  permukaan kas minimal 44px: tab desktop, chip nominal dan
+  saringan, SaveBar, input umum, Buka Laporan, tutup catatan uang
+  fisik (area 44px, ikon tetap kecil), header editor pecahan,
+  search/tanggal riwayat, aksi Koreksi/Minta koreksi/Diminta dan
+  antrean, serta summary rekonsiliasi; kepadatan dijaga lewat
+  padding seksi, bukan target atau teks yang dikecilkan lagi.
 - WhatsApp: `WhatsApp/PageHeader`, `WhatsApp/StatCard` (tile KPI chip
   titik status gradien `StatTileChip` yang sama dengan modul lain,
   meredup hanya saat nol, tanpa glyph ikon dan tanpa kotak netral khusus),
