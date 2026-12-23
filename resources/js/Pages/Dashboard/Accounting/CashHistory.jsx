@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { cashFocusClass, cashFocusInsetClass, cashInputFocusClass } from "./CashSummary";
 import {
     IconArrowDown,
     IconArrowUp,
@@ -114,7 +115,7 @@ export default function CashHistory({
                             type="button"
                             disabled={disabled}
                             onClick={() => { window.clearTimeout(searchTimer.current); setSearch(""); onResetFilters(); }}
-                            className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                            className={`min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                         >
                             Reset saringan
                         </button>
@@ -131,7 +132,7 @@ export default function CashHistory({
                             value={search}
                             onChange={(event) => changeSearch(event.target.value)}
                             placeholder="Cari keterangan, pencatat, nomor, atau nominal"
-                            className="h-[38px] w-full rounded-[9px] border border-slate-300 bg-white pl-9 pr-3 text-[13.5px] text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            className={`h-11 w-full rounded-[9px] border border-slate-300 bg-white pl-9 pr-3 text-[13.5px] text-slate-900 shadow-xs ${cashInputFocusClass} dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50`}
                         />
                     </label>
                     <label className="block">
@@ -142,7 +143,7 @@ export default function CashHistory({
                             value={filters.date_from || ""}
                             max={filters.date_to || undefined}
                             onChange={(event) => onFiltersChange({ ...filters, date_from: event.target.value, page: 1 })}
-                            className="h-[38px] w-full rounded-[9px] border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            className={`h-11 w-full rounded-[9px] border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs ${cashInputFocusClass} dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50`}
                         />
                     </label>
                     <label className="block">
@@ -153,7 +154,7 @@ export default function CashHistory({
                             value={filters.date_to || ""}
                             min={filters.date_from || undefined}
                             onChange={(event) => onFiltersChange({ ...filters, date_to: event.target.value, page: 1 })}
-                            className="h-[38px] w-full rounded-[9px] border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                            className={`h-11 w-full rounded-[9px] border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs ${cashInputFocusClass} dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50`}
                         />
                     </label>
                 </div>
@@ -177,7 +178,7 @@ export default function CashHistory({
                                 next?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
                             }}
                             onClick={(event) => { event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); onFiltersChange({ ...filters, transaction_type: value, page: 1 }); }}
-                            className={`min-h-9 flex-none rounded-full border px-2.5 py-1 text-xs font-semibold transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 ${
+                            className={`min-h-11 flex-none rounded-full border px-2.5 py-1 text-xs font-semibold transition ${cashFocusClass} ${
                                 filters.transaction_type === value
                                     ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
                                     : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -199,14 +200,14 @@ export default function CashHistory({
                             type="button"
                             disabled={disabled}
                             onClick={() => { window.clearTimeout(searchTimer.current); setSearch(""); onResetFilters(); }}
-                            className="min-h-11 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900"
+                            className={`min-h-11 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900`}
                         >
                             Reset saringan
                         </button>
                     ) : null}
                 />
             ) : (
-                <div className="overflow-x-auto focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/60" tabIndex={0} role="region" aria-label="Tabel riwayat kas, dapat digulir mendatar">
+                <div className={`overflow-x-auto ${cashFocusInsetClass}`} tabIndex={0} role="region" aria-label="Tabel riwayat kas, dapat digulir mendatar">
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b border-slate-200 text-[10.5px] uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
@@ -307,7 +308,7 @@ export default function CashHistory({
                                                                 disabled={disabled}
                                                                 aria-label={`Koreksi transaksi ${transaction.description || meta.label}`}
                                                                 onClick={() => onReverse(transaction)}
-                                                                className="min-h-10 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                                className={`min-h-11 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                                             >
                                                                 Koreksi
                                                             </button>
@@ -317,26 +318,26 @@ export default function CashHistory({
                                                                     disabled={disabled}
                                                                     aria-label={`Tolak permintaan koreksi transaksi ${transaction.description || meta.label}, selesai tanpa koreksi`}
                                                                     onClick={() => onRejectCorrectionRequest?.(transaction)}
-                                                                    className="min-h-10 rounded-[7px] px-2.5 py-1 text-xs font-semibold text-danger-700 transition hover:bg-danger-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-danger-300 dark:hover:bg-danger-950/40"
+                                                                    className={`min-h-11 rounded-[7px] px-2.5 py-1 text-xs font-semibold text-danger-700 transition hover:bg-danger-50 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:text-danger-300 dark:hover:bg-danger-950/40`}
                                                                 >
                                                                     Tolak permintaan
                                                                 </button>
                                                             )}
                                                         </span>
                                                     ) : transaction.correction_request?.status === "pending" ? (
-                                                        <span className="inline-flex min-h-10 items-center rounded-[7px] bg-warning-50 px-2.5 py-1 text-xs font-semibold text-warning-800 ring-1 ring-warning-200 dark:bg-warning-950/40 dark:text-warning-200 dark:ring-warning-800">Diminta</span>
+                                                        <span className="inline-flex min-h-11 items-center rounded-[7px] bg-warning-50 px-2.5 py-1 text-xs font-semibold text-warning-800 ring-1 ring-warning-200 dark:bg-warning-950/40 dark:text-warning-200 dark:ring-warning-800">Diminta</span>
                                                     ) : canRequestCorrection && transaction.can_request_correction !== false && ["manual-entry", "owner-deposit", "owner-withdrawal"].includes(transaction.source) && ["income", "expense"].includes(transaction.transaction_type) && !reversed ? (
                                                         <button
                                                             type="button"
                                                             disabled={disabled}
                                                             aria-label={`Minta koreksi transaksi ${transaction.description || meta.label} ke manajerial`}
                                                             onClick={() => onRequestCorrection?.(transaction)}
-                                                            className="min-h-10 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            className={`min-h-11 rounded-[7px] border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
                                                         >
                                                             Minta koreksi
                                                         </button>
                                                     ) : (
-                                                        <span title="Transaksi ini tidak bisa dikoreksi dari Akuntansi Kas" aria-label="Tidak ada aksi koreksi untuk transaksi ini" className="inline-flex min-h-10 items-center px-2.5 text-slate-400 dark:text-slate-500">—</span>
+                                                        <span title="Transaksi ini tidak bisa dikoreksi dari Akuntansi Kas" aria-label="Tidak ada aksi koreksi untuk transaksi ini" className="inline-flex min-h-11 items-center px-2.5 text-slate-400 dark:text-slate-500">—</span>
                                                     )}
                                                 </td>
                                             </tr>
@@ -348,9 +349,9 @@ export default function CashHistory({
                     </table>
                     {lastPage > 1 && (
                         <nav aria-label="Halaman riwayat kas" className="flex items-center justify-between gap-3 border-t border-slate-200 p-3 dark:border-slate-800">
-                            <button type="button" disabled={disabled || loading || currentPage <= 1} onClick={() => onFiltersChange({ ...filters, page: currentPage - 1 })} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Sebelumnya</button>
+                            <button type="button" disabled={disabled || loading || currentPage <= 1} onClick={() => onFiltersChange({ ...filters, page: currentPage - 1 })} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200`}>Sebelumnya</button>
                             <span className="text-sm tabular-nums text-slate-600 dark:text-slate-300">Halaman {currentPage} dari {lastPage}</span>
-                            <button type="button" disabled={disabled || loading || currentPage >= lastPage} onClick={() => onFiltersChange({ ...filters, page: currentPage + 1 })} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200">Berikutnya</button>
+                            <button type="button" disabled={disabled || loading || currentPage >= lastPage} onClick={() => onFiltersChange({ ...filters, page: currentPage + 1 })} className={`min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:text-slate-200`}>Berikutnya</button>
                         </nav>
                     )}
                 </div>

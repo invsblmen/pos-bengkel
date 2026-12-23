@@ -26,6 +26,10 @@ export const signedCurrency = (value) => {
     return `${amount > 0 ? "+" : "−"}${formatCurrency(Math.abs(amount))}`;
 };
 
+export const cashFocusClass = "scroll-mt-24 scroll-mb-28 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900";
+export const cashFocusInsetClass = "scroll-mt-24 scroll-mb-28 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/60";
+export const cashInputFocusClass = "scroll-mt-24 scroll-mb-28 focus:border-primary-500 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40";
+
 export function CashSummary({ summary, loading = false }) {
     const drawerReady = summary.drawer_ready !== false && summary.total_cash !== null && summary.total_cash !== undefined;
     const periodLabel = summary.period_label || "Bulan berjalan";
@@ -106,7 +110,7 @@ export function CashSummary({ summary, loading = false }) {
             </div>
             {loading && <p role="status" className="border-t border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-300">Memuat saringan riwayat dan angka periode {periodLabel}...</p>}
             <details className="border-t border-slate-200 px-4 py-1.5 dark:border-slate-800">
-                <summary className="cursor-pointer rounded-lg px-1 py-1 text-[13px] font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 dark:text-slate-200">
+                <summary className={`flex min-h-11 cursor-pointer items-center rounded-lg px-1 py-2 text-[13px] font-semibold text-slate-700 ${cashFocusClass} dark:text-slate-200`}>
                     Rekonsiliasi {periodLabel}: saldo awal + neto + selisih = saldo akhir
                 </summary>
                 <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-3">
@@ -170,7 +174,7 @@ export function CashWorkTabs({ activeMode, onChoose, canManagerial = false, disa
                         title={draftModes.includes(action.id) ? "Ada draf belum disimpan di pekerjaan ini" : undefined}
                         disabled={disabled}
                         onClick={() => onChoose(action.id)}
-                        className={`flex min-h-[38px] flex-auto items-center justify-center gap-[7px] whitespace-nowrap rounded-lg px-3 py-1 text-[13px] font-semibold leading-tight transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
+                        className={`flex min-h-11 flex-auto items-center justify-center gap-[7px] whitespace-nowrap rounded-lg px-3 py-1 text-[13px] font-semibold leading-tight transition ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 ${
                             active
                                 ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-300 dark:bg-slate-800 dark:text-slate-50 dark:ring-slate-700"
                                 : "text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-50"
@@ -207,7 +211,7 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
                         title={draftModes.includes(action.id) ? "Ada draf belum disimpan di pekerjaan ini" : undefined}
                         disabled={disabled}
                         onClick={() => onChoose(action.id)}
-                        className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-[9px] px-1 py-1 text-[11px] font-semibold leading-tight focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50 ${
+                        className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-[9px] px-1 py-1 text-[11px] font-semibold leading-tight ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 ${
                             active
                                 ? "bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300"
                                 : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -224,7 +228,7 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
     );
 }
 
-export const inputClass = "h-10 w-full min-w-0 rounded-[9px] border border-slate-300 bg-white px-3 text-[13.5px] text-slate-900 shadow-xs placeholder:text-slate-500 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400";
+export const inputClass = `h-11 w-full min-w-0 rounded-[9px] border border-slate-300 bg-white px-3 text-[13.5px] text-slate-900 shadow-xs placeholder:text-slate-500 ${cashInputFocusClass} disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:placeholder:text-slate-400`;
 export const labelClass = "mb-[5px] block text-xs font-semibold text-slate-800 dark:text-slate-100";
 
 export function FieldError({ id, message }) {
@@ -244,7 +248,7 @@ export function SaveBar({ summary, reason, disabled, pending, confirming = false
                     type="button"
                     onClick={onSubmit}
                     disabled={disabled || pending || confirming}
-                    className="inline-flex min-h-[42px] flex-none items-center justify-center gap-2 rounded-[9px] bg-slate-900 px-[18px] py-2 text-[13.5px] font-bold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                    className={`inline-flex min-h-11 flex-none items-center justify-center gap-2 rounded-[9px] bg-slate-900 px-[18px] py-2 text-[13.5px] font-bold text-white shadow-xs transition hover:bg-slate-800 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-45 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white`}
                 >
                     {pending
                         ? <IconLoader2 size={17} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />

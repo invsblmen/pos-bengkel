@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { cashFocusClass, cashFocusInsetClass, cashInputFocusClass } from "./CashSummary";
 import { IconCash, IconChevronDown, IconMinus, IconPlus } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import { denominationTotal, parseCashInteger, MAX_DENOMINATION_QUANTITY } from "./CashDenominationEditor";
@@ -77,7 +78,7 @@ export default function CashDrawerPanel({
                         aria-expanded={open}
                         aria-controls="cash-drawer-panel-body"
                         onClick={() => setOpen((value) => !value)}
-                        className="flex min-h-11 items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 xl:hidden dark:border-slate-700 dark:text-slate-200"
+                        className={`flex min-h-11 items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-700 ${cashFocusClass} xl:hidden dark:border-slate-700 dark:text-slate-200`}
                     >
                         {open ? "Tutup pecahan" : "Lihat pecahan"}
                         <IconChevronDown size={15} aria-hidden="true" className={open ? "rotate-180" : ""} />
@@ -97,7 +98,7 @@ export default function CashDrawerPanel({
                 </p>
             )}
             <div id="cash-drawer-panel-body" className={`${open ? "flex" : "hidden"} min-h-0 flex-1 flex-col xl:flex`}>
-                <div tabIndex={0} role="region" className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/60" aria-label={reconcile ? "Daftar pecahan Cocokkan Laci, dapat digulir untuk pecahan berikutnya" : "Daftar pecahan Isi Laci, dapat digulir"}>
+                <div tabIndex={0} role="region" className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${cashFocusInsetClass}`} aria-label={reconcile ? "Daftar pecahan Cocokkan Laci, dapat digulir untuk pecahan berikutnya" : "Daftar pecahan Isi Laci, dapat digulir"}>
                     {reconcile ? (
                         <div>
                             <div className="grid grid-cols-[minmax(0,1fr)_64px_auto] gap-3 border-b border-slate-200 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:text-slate-300">
@@ -132,7 +133,7 @@ export default function CashDrawerPanel({
                                                         aria-label={`Kurangi hasil hitung ${formatCurrency(denomination.value)}`}
                                                         onClick={() => setCounted(denomination, after - 1)}
                                                         disabled={disabled || after <= 0}
-                                                        className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+                                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200`}
                                                     >
                                                         <IconMinus size={16} />
                                                     </button>
@@ -147,14 +148,14 @@ export default function CashDrawerPanel({
                                                         aria-invalid={Boolean(inputErrors[denomination.id])}
                                                         aria-describedby={inputErrors[denomination.id] ? `${inputId}-error` : undefined}
                                                         onChange={(event) => setCounted(denomination, event.target.value)}
-                                                        className="h-11 w-16 rounded-lg border border-slate-300 bg-white px-2 text-center text-sm font-semibold tabular-nums text-slate-900 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                        className={`h-11 w-16 rounded-lg border border-slate-300 bg-white px-2 text-center text-sm font-semibold tabular-nums text-slate-900 ${cashInputFocusClass} disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50`}
                                                     />
                                                     <button
                                                         type="button"
                                                         aria-label={`Tambah hasil hitung ${formatCurrency(denomination.value)}`}
                                                         onClick={() => setCounted(denomination, after + 1)}
                                                         disabled={disabled}
-                                                        className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+                                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 text-slate-700 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200`}
                                                     >
                                                         <IconPlus size={16} />
                                                     </button>
