@@ -123,7 +123,7 @@ export default function CashDenominationEditor({
                         <span className="block text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
                             {formatCurrency(total)}
                         </span>
-                        <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="block text-xs text-slate-600 dark:text-slate-300">
                             {formatNumber(pieces)} lembar/keping
                         </span>
                     </span>
@@ -157,14 +157,14 @@ export default function CashDenominationEditor({
                                             {formatCurrency(denomination.value)}
                                         </span>
                                         {!compactRows && (
-                                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                                            <span className="block text-xs text-slate-600 dark:text-slate-300">
                                                 {showStock
                                                     ? `Stok laci ${formatNumber(denomination.quantity)} ${unitLabel(denomination.value)}`
                                                     : unitLabel(denomination.value)}
                                             </span>
                                         )}
                                         {compactRows && showStock && (
-                                            <span className="block truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                            <span className="block text-xs text-slate-600 dark:text-slate-300">
                                                 stok {formatNumber(denomination.quantity)}
                                             </span>
                                         )}

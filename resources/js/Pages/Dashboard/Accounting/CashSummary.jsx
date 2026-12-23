@@ -52,13 +52,13 @@ export function CashSummary({ summary, loading = false }) {
             label: "Masuk tunai",
             value: signedCurrency(summary.period_operational_income || 0),
             note: `${periodLabel} · operasional`,
-            className: "text-success-700 dark:text-success-300",
+            className: Number(summary.period_operational_income || 0) === 0 ? "text-slate-600 dark:text-slate-300" : "text-success-700 dark:text-success-300",
         },
         {
             label: "Keluar tunai",
             value: signedCurrency(-Math.abs(Number(summary.period_operational_expense || 0))),
             note: `${periodLabel} · operasional`,
-            className: "text-danger-700 dark:text-danger-300",
+            className: Number(summary.period_operational_expense || 0) === 0 ? "text-slate-600 dark:text-slate-300" : "text-danger-700 dark:text-danger-300",
         },
         {
             label: "Non-tunai",
@@ -96,7 +96,7 @@ export function CashSummary({ summary, loading = false }) {
                             index === 2 || index === 4 ? "border-l xl:border-l" : ""
                         } ${index > 2 ? "border-t xl:border-t-0" : ""}`}
                     >
-                        <p className="whitespace-nowrap text-[11px] font-semibold leading-4 text-slate-600 dark:text-slate-300">{cell.label}</p>
+                        <p className="whitespace-nowrap text-xs font-semibold leading-4 text-slate-600 dark:text-slate-300">{cell.label}</p>
                         <p className={`mt-0.5 whitespace-nowrap font-bold tabular-nums ${
                             cell.primary
                                 ? "text-[26px] font-extrabold leading-[1.15] tracking-tight text-slate-900 dark:text-slate-50"
@@ -104,7 +104,7 @@ export function CashSummary({ summary, loading = false }) {
                         }`}>
                             {cell.value}
                         </p>
-                        <p title={cell.noteTitle || cell.note} className="text-[11px] sm:truncate leading-4 text-slate-500 dark:text-slate-400">{cell.note}</p>
+                        <p title={cell.noteTitle || cell.note} className="text-xs leading-4 text-slate-500 dark:text-slate-400">{cell.note}</p>
                     </div>
                 ))}
             </div>
@@ -211,7 +211,7 @@ export function CashMobileActionBar({ activeMode, onChoose, canManagerial = fals
                         title={draftModes.includes(action.id) ? "Ada draf belum disimpan di pekerjaan ini" : undefined}
                         disabled={disabled}
                         onClick={() => onChoose(action.id)}
-                        className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-[9px] px-1 py-1 text-[11px] font-semibold leading-tight ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 ${
+                        className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-[9px] px-1 py-1 text-xs font-semibold leading-tight ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 ${
                             active
                                 ? "bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300"
                                 : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"

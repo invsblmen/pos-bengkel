@@ -650,6 +650,18 @@ class CashDrawerRedesignTest extends TestCase
     }
 
     #[Test]
+    public function reset_saringan_memindahkan_fokus_ke_input_cari(): void
+    {
+        // Tombol Reset hilang begitu saringan bersih; tanpa pemindahan
+        // fokus sengaja, fokus keyboard jatuh ke body.
+        $source = file_get_contents(resource_path('js/Pages/Dashboard/Accounting/CashHistory.jsx'));
+
+        $this->assertStringContainsString('searchInputRef.current?.focus()', $source);
+        $this->assertStringContainsString('ref={searchInputRef}', $source);
+        $this->assertSame(2, substr_count($source, 'onClick={resetFilters}'));
+    }
+
+    #[Test]
     public function simpan_kas_tidak_mengirim_flash_sukses_kedua(): void
     {
         $this->post(route('cash-management.transactions.store'), [

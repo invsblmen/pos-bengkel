@@ -567,9 +567,9 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                           : "Tunai operasional yang benar-benar keluar dari laci."}
                                                 </p>
                                                 {!physicalNoteDismissed && (
-                                                    <p className="mt-1.5 flex items-center gap-1.5 text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
+                                                    <p className="mt-1.5 flex items-center gap-1.5 text-xs leading-4 text-slate-500 dark:text-slate-400">
                                                         <IconAlertTriangle size={14} aria-hidden="true" className="flex-none text-warning-600 dark:text-warning-300" />
-                                                        <span className="min-w-0 truncate" title="QRIS, transfer, dan kartu sudah tercatat sebagai non-tunai; jangan dicatat lagi di Akuntansi Kas.">
+                                                        <span className="min-w-0" title="QRIS, transfer, dan kartu sudah tercatat sebagai non-tunai; jangan dicatat lagi di Akuntansi Kas.">
                                                             Uang fisik saja. QRIS/transfer/kartu sudah masuk non-tunai.
                                                         </span>
                                                         <button
@@ -661,7 +661,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                         Nominal mengikuti total pecahan manual: {formatCurrency(amount)}. Ketik nominal atau tekan chip untuk kembali otomatis.
                                                     </p>
                                                 )}
-                                                <p id="cash-quick-nominal-label" className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">Tambah nominal cepat</p>
+                                                <p id="cash-quick-nominal-label" className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">Tambah nominal cepat</p>
                                                 <div role="group" aria-labelledby="cash-quick-nominal-label" className="mt-1 flex flex-wrap gap-1.5">
                                                     {quickNominals.map((nominal, chipIndex) => (
                                                         <button
@@ -689,7 +689,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
 
                                             <div>
                                                 <label htmlFor="cash-description" className={labelClass}>
-                                                    Keterangan {(isCashOut || activeMode === "owner") && <span className="text-danger-600">*</span>}
+                                                    Keterangan {(isCashOut || activeMode === "owner") && <><span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></>}
                                                 </label>
                                                 <input
                                                     id="cash-description"
@@ -762,7 +762,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     ["Selisih", exchangeDifference],
                                                 ].map(([label, value]) => (
                                                     <div key={label} className="rounded-[9px] border border-slate-200 bg-slate-100 px-3 py-2 dark:border-slate-800 dark:bg-slate-950">
-                                                        <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{label}</p>
+                                                        <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{label}</p>
                                                         <p className={`mt-px wrap-break-word text-[17px] font-extrabold tabular-nums ${label === "Selisih" && value !== 0 ? "text-danger-700 dark:text-danger-300" : "text-slate-900 dark:text-slate-50"}`}>
                                                             {label === "Selisih" ? signedCurrency(value) : formatCurrency(value)}
                                                         </p>
@@ -838,7 +838,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     ["Selisih", reconcileDifference],
                                                 ].map(([label, value]) => (
                                                     <div key={label} className="rounded-[9px] border border-slate-200 bg-slate-100 px-3 py-2 dark:border-slate-800 dark:bg-slate-950">
-                                                        <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{label}</p>
+                                                        <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{label}</p>
                                                         <p className={`mt-px wrap-break-word text-[17px] font-extrabold tabular-nums ${label === "Selisih" && value !== 0 ? "text-warning-700 dark:text-warning-300" : "text-slate-900 dark:text-slate-50"}`}>
                                                             {label === "Selisih" ? signedCurrency(value) : formatCurrency(value)}
                                                         </p>
@@ -878,7 +878,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                             })()}
                                             <div>
                                                 <label htmlFor="reconcile-reason" className={labelClass}>
-                                                    {reconcileDifference < 0 ? "Alasan selisih kurang" : reconcileDifference > 0 ? "Alasan selisih lebih" : "Alasan selisih"} {reconcileDifference !== 0 && <span className="text-danger-600">*</span>}
+                                                    {reconcileDifference < 0 ? "Alasan selisih kurang" : reconcileDifference > 0 ? "Alasan selisih lebih" : "Alasan selisih"} {reconcileDifference !== 0 && <><span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></>}
                                                 </label>
                                                 <textarea
                                                     id="reconcile-reason"
@@ -1003,7 +1003,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             </button>
                         </div>
                         <div className="mt-5">
-                            <label htmlFor="reverse-reason" className={labelClass}>Alasan koreksi <span className="text-danger-600">*</span></label>
+                            <label htmlFor="reverse-reason" className={labelClass}>Alasan koreksi <span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></label>
                             <textarea
                                 id="reverse-reason"
                                 value={reverseReason}
@@ -1076,7 +1076,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 </div>
                             </dl>
                             <div className="mt-5">
-                                <label htmlFor="correction-request-reason" className={labelClass}>Alasan minta koreksi <span className="text-danger-600">*</span></label>
+                                <label htmlFor="correction-request-reason" className={labelClass}>Alasan minta koreksi <span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></label>
                                 <textarea id="correction-request-reason" value={correctionRequestReason} maxLength={500} rows={3} disabled={pending} placeholder="Contoh: nominal salah input, seharusnya Rp 20.000" aria-invalid={Boolean(correctionRequestError)} aria-describedby={correctionRequestError ? "correction-request-error" : "correction-request-hint"} onChange={(event) => setCorrectionRequestReason(event.target.value)} className={`${inputClass} h-auto py-2.5`} />
                                 <p id="correction-request-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Wajib, minimal 3 karakter. Nama peminta dan waktu permintaan ikut tercatat.</p>
                                 <FieldError id="correction-request-error" message={correctionRequestError} />
@@ -1124,7 +1124,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     </div>
                                 </dl>
                                 <div className="mt-5">
-                                    <label htmlFor="reject-correction-reason" className={labelClass}>Alasan penolakan <span className="text-danger-600">*</span></label>
+                                    <label htmlFor="reject-correction-reason" className={labelClass}>Alasan penolakan <span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></label>
                                     <textarea id="reject-correction-reason" value={rejectCorrectionReason} maxLength={500} rows={3} disabled={pending} placeholder="Contoh: nominal sudah sesuai bukti kas" aria-invalid={Boolean(rejectCorrectionError)} aria-describedby={rejectCorrectionError ? "reject-correction-error" : "reject-correction-hint"} onChange={(event) => setRejectCorrectionReason(event.target.value)} className={`${inputClass} h-auto py-2.5`} />
                                     <p id="reject-correction-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Wajib, minimal 3 karakter. Nama penolak, waktu, dan alasan ini menjadi jejak audit.</p>
                                     <FieldError id="reject-correction-error" message={rejectCorrectionError} />
