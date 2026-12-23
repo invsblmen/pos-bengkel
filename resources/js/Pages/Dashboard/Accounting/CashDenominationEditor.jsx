@@ -16,7 +16,10 @@ export function parseCashInteger(raw, { max = MAX_CASH_AMOUNT, label = "Nominal"
     const normalized = text.replace(/^rp\.?\s*/i, "").replace(/\s+/g, "");
     if (/^-/.test(normalized)) return { value: null, error: `${label} tidak boleh negatif.` };
     if (normalized.includes(",")) return { value: null, error: `${label} harus bilangan bulat rupiah, tanpa desimal koma.` };
-    if (!/^\d{1,3}(\.\d{3})*$|^\d+$/.test(normalized)) {
+    // Nilai tampil terformat ribuan (1.700); mengetik digit berikutnya
+    // menghasilkan 1.7000 sebelum diformat ulang menjadi 17.000.
+    const typedAfterFormatted = /^\d{1,3}(\.\d{3})*\.\d{4}$/.test(normalized);
+    if (!typedAfterFormatted && !/^\d{1,3}(\.\d{3})*$|^\d+$/.test(normalized)) {
         return { value: null, error: `${label} hanya boleh berisi angka dan pemisah ribuan titik.` };
     }
     const value = Number(normalized.replace(/\./g, ""));
@@ -110,7 +113,7 @@ export default function CashDenominationEditor({
                         {title}
                         {manual && <span className="rounded-full bg-warning-100 px-2 py-0.5 text-xs font-semibold text-warning-800 dark:bg-warning-950/50 dark:text-warning-200">Manual, nominal mengikuti pecahan</span>}
                     </span>
-                    <span className="mt-px block truncate text-xs text-slate-600 dark:text-slate-300" title={summary || helper}>
+                    <span className="mt-px block text-xs leading-4 text-slate-600 dark:text-slate-300" title={summary || helper}>
                         {summary || helper || "Belum ada pecahan dipilih"}
                     </span>
                 </span>

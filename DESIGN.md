@@ -833,7 +833,7 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   Cocokkan, dan uang masuk besar dikonfirmasi ringkas; pending
   mengunci tab dan field. Pencarian riwayat menyebut cakupan baris
   yang dimuat, modal koreksi mengulang identitas dan saldo sesudah
-  koreksi, kasir memakai jalan Minta koreksi ke manajerial; manajerial bisa menolak permintaan itu sebagai selesai tanpa koreksi dengan alasan wajib, jejak penolak/waktu/alasan tampil di riwayat, dan kasir bisa mengajukan lagi sesudah ditutup.
+  koreksi, kasir memakai jalan Minta koreksi ke manajerial; manajerial bisa menolak permintaan itu sebagai selesai tanpa koreksi dengan alasan wajib, jejak penolak/waktu/alasan tampil di riwayat, dan kasir bisa mengajukan lagi sesudah ditutup. Antrean pending tampil sebagai seksi tersendiri untuk manajerial di atas riwayat, lepas dari saringan riwayat; saringan jenis memuat Tukar Pecahan dan Cocokkan Laci; umpan balik simpan kas satu toast kaya saldo dari halaman kas, bukan flash layout kedua; tombol simpan di belakang dialog konfirmasi berbunyi Menunggu konfirmasi, bukan Menyimpan.
   Catatan uang fisik cukup satu baris redup yang bisa ditutup selama
   halaman terbuka, pencegahan QRIS/transfer/kartu tetap disebut pada
   konfirmasi simpan. Titik draf berlabel Draf dengan tooltip, termasuk

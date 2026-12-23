@@ -183,7 +183,7 @@ class CashManagementController extends Controller
         $dateFrom = $request->query('date_from') ?: $request->query('start_date');
         $dateTo = $request->query('date_to') ?: $request->query('end_date');
         $type = $request->query('transaction_type') ?: $request->query('type');
-        $type = in_array($type, ['income', 'expense', 'change_given', 'adjustment', 'owner_deposit', 'owner_withdrawal', 'correction'], true) ? $type : null;
+        $type = in_array($type, ['income', 'expense', 'change_given', 'adjustment', 'owner_deposit', 'owner_withdrawal', 'correction', 'exchange', 'adjustment'], true) ? $type : null;
 
         $periodStart = Carbon::now('Asia/Jakarta')->startOfMonth();
         $periodEndExclusive = $periodStart->copy()->addMonth();
@@ -233,8 +233,8 @@ class CashManagementController extends Controller
                 ->whereRaw("{$eventAt} >= ?", [$periodStart])
                 ->whereRaw("{$eventAt} < ?", [$periodEndExclusive]))
             ->when($type, function ($query) use ($type) {
-                if (in_array($type, ['owner_deposit', 'owner_withdrawal', 'correction'], true)) {
-                    $source = ['owner_deposit' => 'owner-deposit', 'owner_withdrawal' => 'owner-withdrawal', 'correction' => 'cash-correction'][$type];
+                if (in_array($type, ['owner_deposit', 'owner_withdrawal', 'correction', 'exchange', 'adjustment'], true)) {
+                    $source = ['owner_deposit' => 'owner-deposit', 'owner_withdrawal' => 'owner-withdrawal', 'correction' => 'cash-correction', 'exchange' => 'cash-denomination-exchange', 'adjustment' => 'manual-stock-adjustment'][$type];
                     $query->where('cash_transactions.source', $source);
                 } else {
                     $query->where('cash_transactions.transaction_type', $type);
@@ -359,6 +359,38 @@ class CashManagementController extends Controller
         $nonCashIn = (int) ($penerimaan['non_tunai'] ?? 0);
         $nonCashOut = (int) ($penerimaan['non_tunai_keluar'] ?? 0);
 
+
+        // Antrean pending harus terlihat manajerial tanpa bergantung
+        // saringan/pagination riwayat yang sedang dibuka.
+        $pendingCorrectionRequests = $managerial
+            ? CashTransaction::query()
+                ->with('user:id,name')
+                ->whereRaw($this->jsonStringExpression('', 'correction_request.status') . " = 'pending'")
+                ->orderBy('id')
+                ->get()
+                ->map(function ($transaction) {
+                    $meta = is_array($transaction->meta) ? $transaction->meta : [];
+                    return [
+                        'id' => $transaction->id,
+                        'transaction_type' => $transaction->transaction_type,
+                        'amount' => (int) $transaction->amount,
+                        'amount_signed' => $this->signedAmount($transaction),
+                        'source' => $transaction->source,
+                        'description' => $transaction->description,
+                        'meta' => $meta,
+                        'happened_at' => optional($transaction->happened_at)->format('Y-m-d H:i:s'),
+                        'created_by' => $transaction->user?->name,
+                        'category' => $this->transactionCategory($transaction),
+                        'correction_request' => $meta['correction_request'] ?? null,
+                        'can_close_correction_request' => true,
+                        'can_reverse' => in_array($transaction->source, ['manual-entry', 'owner-deposit', 'owner-withdrawal'], true)
+                            && in_array($transaction->transaction_type, ['income', 'expense'], true)
+                            && empty($meta['reversed_by_transaction_id']),
+                        'items' => [],
+                    ];
+                })->values()
+            : collect();
+
         return Inertia::render('Dashboard/Accounting/CashDrawer', [
             'denominations' => $denominations,
             'abilities' => [
@@ -417,6 +449,7 @@ class CashManagementController extends Controller
                 'max_quantity' => self::MAX_DENOMINATION_QUANTITY,
             ],
             'recentTransactions' => $recentTransactions,
+            'pendingCorrectionRequests' => $pendingCorrectionRequests,
         ]);
     }
 
@@ -534,7 +567,7 @@ class CashManagementController extends Controller
             ]);
         });
 
-        return $this->jsonOrRedirect(null, [], 'Stok pecahan kas berhasil diperbarui.');
+        return $this->jsonOrRedirect(null, [], null); // Toast tunggal dari halaman kas.
     }
 
     public function storeTransaction(Request $request)
@@ -639,7 +672,7 @@ class CashManagementController extends Controller
             }
         });
 
-        return $this->jsonOrRedirect(null, [], 'Transaksi kas berhasil dicatat.');
+        return $this->jsonOrRedirect(null, [], null); // Toast tunggal dari halaman kas.
     }
 
     public function requestCorrection(Request $request, CashTransaction $transaction)
@@ -677,7 +710,7 @@ class CashManagementController extends Controller
             $original->update(['meta' => $meta]);
         });
 
-        return $this->jsonOrRedirect(null, [], 'Permintaan koreksi tercatat untuk manajerial. Transaksi asal belum berubah.');
+        return $this->jsonOrRedirect(null, [], null); // Toast tunggal dari halaman kas.
     }
 
     public function rejectCorrectionRequest(Request $request, CashTransaction $transaction)
@@ -709,7 +742,7 @@ class CashManagementController extends Controller
             $original->update(['meta' => $meta]);
         });
 
-        return $this->jsonOrRedirect(null, [], 'Permintaan koreksi ditolak dan selesai tanpa koreksi. Transaksi asal tidak berubah.');
+        return $this->jsonOrRedirect(null, [], null); // Toast tunggal dari halaman kas.
     }
 
     public function reverseTransaction(Request $request, CashTransaction $transaction)
@@ -830,7 +863,7 @@ class CashManagementController extends Controller
             $original->update(['meta' => $meta]);
         });
 
-        return $this->jsonOrRedirect(null, [], 'Koreksi kas tercatat dan transaksi asal tetap tersimpan sebagai jejak.');
+        return $this->jsonOrRedirect(null, [], null); // Toast tunggal dari halaman kas.
     }
 
     public function exchangeDenominations(Request $request)
@@ -923,7 +956,7 @@ class CashManagementController extends Controller
             }
         });
 
-        return $this->jsonOrRedirect(null, [], 'Tukar pecahan kas berhasil dicatat.');
+        return $this->jsonOrRedirect(null, [], null); // Toast tunggal dari halaman kas.
     }
 
     public function suggestChange(Request $request, CashChangeSuggestionService $service)
