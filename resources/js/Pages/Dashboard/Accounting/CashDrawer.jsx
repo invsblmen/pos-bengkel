@@ -145,14 +145,16 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         document.getElementById(ids[field] || "cash-amount")?.focus();
     };
 
-    const post = (url, data, successMessage, onSuccess) => {
+    const post = (url, data, successMessage, onSuccess, focusAfterSuccessId) => {
         if (pending) return;
         setPending(true);
         setErrors({});
+        let succeeded = false;
         router.post(url, data, {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
+                succeeded = true;
                 toast.success(successMessage, { duration: canManagerial ? 5000 : 9000 });
                 onSuccess?.();
                 reloadCash();
@@ -164,7 +166,14 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 setErrors(normalized);
                 focusError(Object.keys(normalized)[0]);
             },
-            onFinish: () => setPending(false),
+            onFinish: () => {
+                setPending(false);
+                // SaveBar menjadi nonaktif sesudah draf bersih; fokus
+                // dipindah sesudah pending lepas agar target tidak disabled.
+                if (succeeded && focusAfterSuccessId) {
+                    requestAnimationFrame(() => document.getElementById(focusAfterSuccessId)?.focus());
+                }
+            },
         });
     };
 
@@ -284,7 +293,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             denominations: payload(transactionDenoms),
         }, `${label} ${formatCurrency(amount)} tercatat. Saldo laci ${formatCurrency(afterBalance)}.${canManagerial ? "" : " Salah catat? Gunakan Minta koreksi pada riwayat agar manajerial membuka Koreksi."}`, () => {
             updateDraft(savedDraftKey, emptyDraft());
-        });
+        }, "cash-amount");
     };
 
     const exchangeDifference = exchangeInTotal - exchangeOutTotal;
@@ -961,12 +970,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                     <form onSubmit={(event) => { event.preventDefault(); submitReverse(); }} noValidate aria-busy={pending} className="flex max-h-[calc(100dvh-9rem)] flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
                         <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-white px-4 pt-4 dark:bg-slate-900 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
-                            <div
-                                tabIndex={-1}
-                                autoFocus
-                                className="min-w-0 rounded-lg focus:outline-hidden focus-visible:ring-1 focus-visible:ring-primary-500/40"
-                                aria-label="Ringkasan transaksi yang akan dikoreksi"
-                            >
+                            <div className="min-w-0">
                                 <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
                                     Transaksi asal tidak dihapus. Sistem membuat transaksi lawan dan mencatat siapa serta kapan koreksi dilakukan.
                                 </p>
@@ -1023,6 +1027,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             <label htmlFor="reverse-reason" className={labelClass}>Alasan koreksi <span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></label>
                             <textarea
                                 id="reverse-reason"
+                                autoFocus
                                 value={reverseReason}
                                 maxLength={500}
                                 rows={3}
