@@ -10,6 +10,8 @@ import {
     IconChartDonut,
     IconClock,
     IconCoin,
+    IconEye,
+    IconEyeOff,
     IconLayoutGrid,
     IconPackage,
     IconTool,
@@ -247,6 +249,27 @@ const dashboardPeriods = [
     { id: "tahun-berjalan", label: "Tahun Berjalan" },
 ];
 
+// Label rentang tegas per periode dari props start/end server, agar KPI
+// periode tidak tertukar dengan banner yang tetap angka hari ini dan
+// angka keadaan saat ini. Kuartal/tahun terbaca sampai hari ini.
+const monthShort = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+function formatRangeDate(iso, withMonth = true) {
+    const [year, month, day] = String(iso ?? "").split("-").map(Number);
+    if (!year || !month || !day) return "";
+    return withMonth ? `${day} ${monthShort[month - 1]} ${year}` : `${day}`;
+}
+function periodRangeLabel(periodKey, start, end) {
+    if (!start || !end) return "";
+    if (start === end) return formatRangeDate(end);
+    const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+    const range = sameMonth
+        ? `${formatRangeDate(start, false)}–${formatRangeDate(end)}`
+        : `${formatRangeDate(start).replace(/ \d{4}$/, "")}–${formatRangeDate(end)}`;
+    return periodKey === "kuartal-ini" || periodKey === "tahun-berjalan"
+        ? `${range} · sampai hari ini`
+        : range;
+}
+
 const dashboardWidgets = [
     { id: "priority", label: "Antrean Prioritas" },
     { id: "booking", label: "Booking Hari Ini" },
@@ -280,7 +303,7 @@ function storeValue(key, value) {
 
 // Donut komposisi penerimaan periode terpilih. Legenda adalah tombol:
 // hover/fokus mengubah label fokus di tengah, warna token fungsional.
-function ReceiptDonut({ tunai, nonTunai, periodLabel }) {
+function ReceiptDonut({ tunai, nonTunai, periodLabel, centerLabel }) {
     const segments = [
         { id: "tunai", label: "Tunai", value: Number(tunai) || 0, color: "#059669" },
         { id: "non-tunai", label: "Non-Tunai", value: Number(nonTunai) || 0, color: "#4f46e5" },
@@ -301,7 +324,7 @@ function ReceiptDonut({ tunai, nonTunai, periodLabel }) {
         return (
             <EmptyState
                 title="Belum ada penerimaan"
-                description={`Penerimaan tunai dan non-tunai ${periodLabel.toLowerCase()} belum tercatat.`}
+                description={`Penerimaan tunai dan non-tunai ${periodLabel.toLowerCase()} belum tercatat. Donut ini penerimaan uang, bukan pendapatan atau laba.`}
             />
         );
     }
@@ -309,7 +332,7 @@ function ReceiptDonut({ tunai, nonTunai, periodLabel }) {
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
             <div className="relative h-36 w-36 flex-none">
                 <svg viewBox="0 0 140 140" className="h-full w-full -rotate-90" role="img"
-                    aria-label={`Komposisi penerimaan ${periodLabel}: tunai ${formatCurrency(segments[0].value)}, non-tunai ${formatCurrency(segments[1].value)}`}>
+                    aria-label={`Komposisi penerimaan uang ${periodLabel}, bukan pendapatan atau laba: tunai ${formatCurrency(segments[0].value)}, non-tunai ${formatCurrency(segments[1].value)}`}>
                     <circle cx="70" cy="70" r={radius} fill="none" strokeWidth="18" className="stroke-slate-100 dark:stroke-slate-800" />
                     {arcs.map((arc) => (
                         <circle key={arc.id} cx="70" cy="70" r={radius} fill="none" strokeWidth="18" stroke={arc.color}
@@ -318,12 +341,12 @@ function ReceiptDonut({ tunai, nonTunai, periodLabel }) {
                     ))}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{focused ? focused.label : "Total"}</span>
+                    <span className="max-w-20 text-center text-[11px] font-medium leading-tight text-slate-500 dark:text-slate-400">{focused ? focused.label : "Total Penerimaan"}</span>
                     <span className="max-w-24 truncate text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50" title={formatCurrency(focused ? focused.value : total)}>
                         {formatCurrency(focused ? focused.value : total)}
                     </span>
-                    <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                        {focused ? `${Math.round((focused.value / total) * 100)}% dari total` : periodLabel}
+                    <span className="max-w-20 text-center text-[11px] leading-tight tabular-nums text-slate-500 dark:text-slate-400">
+                        {focused ? `${Math.round((focused.value / total) * 100)}% dari total` : centerLabel ?? periodLabel}
                     </span>
                 </div>
             </div>
@@ -394,6 +417,8 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
         kembalian: financeValue("kembalianHariIni"),
     };
     const periodLabel = dashboardPeriods.find((period) => period.id === periodKey)?.label ?? "Hari Ini";
+    const periodRange = periodRangeLabel(periodKey, periodData.start ?? today, periodData.end ?? today);
+    const periodTitle = periodRange ? `${periodLabel} · ${periodRange}` : periodLabel;
     const choosePeriod = (id) => {
         setPeriodKey(id);
         storeValue(PERIOD_STORAGE_KEY, id);
@@ -405,6 +430,16 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
         storeValue(WIDGET_STORAGE_KEY, next);
     };
     const widgetVisible = (id) => !hiddenWidgets.includes(id);
+    const showAllWidgets = () => {
+        setHiddenWidgets([]);
+        storeValue(WIDGET_STORAGE_KEY, []);
+    };
+    const hiddenWidgetLabels = dashboardWidgets
+        .filter((widget) => hiddenWidgets.includes(widget.id))
+        .map((widget) => widget.label);
+    // Panel inti tidak boleh hilang tanpa jejak di PC bersama: antrean
+    // prioritas dan keuangan (tertunggak) ditandai khusus pada indikator.
+    const hiddenCoreWidgets = ["priority", "finance"].filter((id) => hiddenWidgets.includes(id));
 
     useEffect(() => {
         // Canvas berada di panel Keuangan yang tersembunyi di tab lain;
@@ -517,7 +552,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
             rows: [
                 {
                     label: `Pendapatan ${periodLabel}`,
-                    hint: "Service siap diambil + part diserahkan, bukan uang diterima",
+                    hint: `${periodRange} · service siap diambil + part diserahkan, bukan uang diterima`,
                     value: periodData.revenue,
                     strong: true,
                     href:
@@ -529,6 +564,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                 { label: "Sparepart", value: periodData.partRevenue },
                 {
                     label: `Order Selesai ${periodLabel}`,
+                    hint: periodRange,
                     value: periodData.completedOrders,
                     format: "number",
                     href: can("service-orders-access")
@@ -546,6 +582,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
             rows: [
                 {
                     label: `Order Selesai ${periodLabel}`,
+                    hint: periodRange,
                     value: periodData.completedOrders,
                     format: "number",
                     href: can("service-orders-access")
@@ -555,49 +592,49 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
             ],
         }]),
         {
-            title: "Penerimaan",
+            title: `Penerimaan · ${periodRange}`,
             rows: [
                 {
                     label: "Tunai",
-                    hint: `Cash masuk laci ${periodLabel.toLowerCase()}, termasuk DP`,
+                    hint: `${periodRange} · cash masuk laci, termasuk DP`,
                     value: periodData.penerimaanTunai ?? workshop.cashInToday,
                     href: can("cash-management-access") ? route("cash-management.index") : undefined,
                 },
                 {
                     label: "Non-Tunai",
-                    hint: `QRIS, transfer, EDC ${periodLabel.toLowerCase()}, termasuk DP`,
+                    hint: `${periodRange} · QRIS, transfer, EDC, termasuk DP`,
                     value: periodData.penerimaanNonTunai,
                 },
                 {
                     label: "Kembalian",
-                    hint: "Tercatat terpisah dari penerimaan",
+                    hint: `${periodRange} · tercatat terpisah dari penerimaan`,
                     value: periodData.kembalian,
                 },
             ],
         },
         {
-            title: "Laci & Kewajiban",
+            title: "Laci & Kewajiban · Saat ini",
             rows: [
                 ...(canSeeManagerial ? [{
                     label: "Saldo Laci Fisik",
-                    hint: "Uang tunai di laci dari jumlah tiap pecahan",
+                    hint: "Saat ini · uang tunai di laci dari jumlah tiap pecahan",
                     value: financeValue("saldoLaciFisik", "drawerBalance", "cashDrawerBalance"),
                     href: can("cash-management-access") ? route("cash-management.index") : undefined,
                 }] : []),
                 {
                     label: "Tertunggak",
-                    hint: `${formatNumber(workshop.outstandingCount)} order siap/selesai belum lunas, di luar uang muka`,
+                    hint: `Saat ini · ${formatNumber(workshop.outstandingCount)} order siap/selesai belum lunas, di luar uang muka`,
                     value: workshop.outstandingAmount,
                     href: canSeeManagerial ? route("reports.outstanding-payments.index") : undefined,
                 },
                 {
                     label: "Uang Muka",
-                    hint: "DP tercatat terpisah dari pendapatan",
+                    hint: "Saat ini · DP tercatat terpisah dari pendapatan",
                     value: financeValue("uangMukaAmount", "downPayments", "down_payment"),
                 },
                 ...(canSeeManagerial ? [{
                     label: "Utang Supplier",
-                    hint: "Barang diterima yang belum lunas ke supplier",
+                    hint: "Saat ini · barang diterima yang belum lunas ke supplier",
                     value: financeValue("utangSupplierAmount", "supplierDebt", "supplier_debt"),
                 }] : []),
             ],
@@ -624,21 +661,21 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
             {
                 title: "Order Menunggu",
                 value: workshop.pendingOrders,
-                subtitle: "Belum mulai dikerjakan",
+                subtitle: "Saat ini · belum mulai dikerjakan",
                 tone: "warning",
                 href: can("service-orders-access") ? route("service-orders.index", { status: "pending" }) : undefined,
             },
             {
                 title: "Sedang Dikerjakan",
                 value: workshop.inProgressOrders,
-                subtitle: "Order Service sedang dikerjakan",
+                subtitle: "Saat ini · Order Service sedang dikerjakan",
                 tone: "primary",
                 href: can("service-orders-access") ? route("service-orders.index", { status: "in_progress" }) : undefined,
             },
             {
                 title: "Siap Diambil / Diingatkan",
                 value: workshop.readyPickupTotal ?? workshop.readyPickupSales,
-                subtitle: "Menunggu diambil pelanggan",
+                subtitle: "Saat ini · menunggu diambil pelanggan",
                 detail:
                     workshop.readyPickupOrders !== undefined
                         ? `Order ${formatNumber(workshop.readyPickupOrders)} · Part ${formatNumber(workshop.readyPickupSales)}`
@@ -653,14 +690,14 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
             {
                 title: `Booking ${periodLabel}`,
                 value: periodData.appointments,
-                subtitle: "Booking terjadwal atau terkonfirmasi pada periode",
+                subtitle: `${periodRange} · terjadwal atau terkonfirmasi`,
                 tone: "slate",
                 href: can("appointments-access") && today ? route("appointments.calendar", { date: today }) : undefined,
             },
             {
                 title: `Order Selesai ${periodLabel}`,
                 value: periodData.completedOrders,
-                subtitle: "Selesai pada periode terpilih",
+                subtitle: `${periodRange} · selesai pada periode ini`,
                 tone: "success",
                 href: can("service-orders-access") ? route("service-orders.index", { status: "completed" }) : undefined,
             },
@@ -670,35 +707,35 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                   currencyTile(
                       `Pendapatan ${periodLabel}`,
                       periodData.revenue,
-                      "Service siap diambil + part diserahkan",
+                      `${periodRange} · service siap diambil + part diserahkan`,
                       "primary",
                       today ? route("reports.overall.index", { start_date: periodData.start ?? today, end_date: today }) : undefined,
                   ),
                   currencyTile(
                       `Penerimaan ${periodLabel}`,
                       periodData.penerimaan,
-                      "Uang diterima pada periode, termasuk DP",
+                      `${periodRange} · uang diterima, termasuk DP`,
                       "success",
                       can("cash-management-access") ? route("cash-management.index") : undefined,
                   ),
                   currencyTile(
                       "Saldo Laci Fisik",
                       financeValue("saldoLaciFisik", "drawerBalance", "cashDrawerBalance"),
-                      "Tunai di laci dari jumlah tiap pecahan",
+                      "Saat ini · tunai di laci dari jumlah tiap pecahan",
                       "slate",
                       can("cash-management-access") ? route("cash-management.index") : undefined,
                   ),
                   currencyTile(
                       "Tertunggak",
                       workshop.outstandingAmount,
-                      `${formatNumber(workshop.outstandingCount)} order belum lunas, di luar uang muka`,
+                      `Saat ini · ${formatNumber(workshop.outstandingCount)} order belum lunas, di luar uang muka`,
                       "warning",
                       route("reports.outstanding-payments.index"),
                   ),
                   currencyTile(
                       "Utang Supplier",
                       financeValue("utangSupplierAmount", "supplierDebt", "supplier_debt"),
-                      "Barang diterima yang belum lunas",
+                      "Saat ini · barang diterima yang belum lunas",
                       "danger",
                   ),
               ]
@@ -706,63 +743,63 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                   currencyTile(
                       "Penerimaan Tunai",
                       periodData.penerimaanTunai ?? workshop.cashInToday,
-                      `Cash masuk laci ${periodLabel.toLowerCase()}, termasuk DP`,
+                      `${periodRange} · cash masuk laci, termasuk DP`,
                       "success",
                       can("cash-management-access") ? route("cash-management.index") : undefined,
                   ),
                   currencyTile(
                       "Penerimaan Non-Tunai",
                       periodData.penerimaanNonTunai,
-                      `QRIS, transfer, EDC ${periodLabel.toLowerCase()}, termasuk DP`,
+                      `${periodRange} · QRIS, transfer, EDC, termasuk DP`,
                       "primary",
                   ),
                   currencyTile(
                       "Tertunggak",
                       workshop.outstandingAmount,
-                      `${formatNumber(workshop.outstandingCount)} order belum lunas, di luar uang muka`,
+                      `Saat ini · ${formatNumber(workshop.outstandingCount)} order belum lunas, di luar uang muka`,
                       "warning",
                   ),
                   currencyTile(
                       "Uang Muka",
                       financeValue("uangMukaAmount", "downPayments", "down_payment"),
-                      "DP tercatat terpisah dari pendapatan",
+                      "Saat ini · DP tercatat terpisah dari pendapatan",
                       "accent",
                   ),
-                  currencyTile("Kembalian", periodData.kembalian, `Tercatat terpisah dari penerimaan ${periodLabel.toLowerCase()}`, "slate"),
+                  currencyTile("Kembalian", periodData.kembalian, `${periodRange} · tercatat terpisah dari penerimaan`, "slate"),
               ],
         operasional: [
             {
                 title: "Order Menunggu",
                 value: workshop.pendingOrders,
-                subtitle: "Belum mulai dikerjakan",
+                subtitle: "Saat ini · belum mulai dikerjakan",
                 tone: "warning",
                 href: can("service-orders-access") ? route("service-orders.index", { status: "pending" }) : undefined,
             },
             {
                 title: "Sedang Dikerjakan",
                 value: workshop.inProgressOrders,
-                subtitle: "Order Service sedang dikerjakan",
+                subtitle: "Saat ini · Order Service sedang dikerjakan",
                 tone: "primary",
                 href: can("service-orders-access") ? route("service-orders.index", { status: "in_progress" }) : undefined,
             },
             {
                 title: `Booking ${periodLabel}`,
                 value: periodData.appointments,
-                subtitle: "Booking terjadwal atau terkonfirmasi pada periode",
+                subtitle: `${periodRange} · terjadwal atau terkonfirmasi`,
                 tone: "slate",
                 href: can("appointments-access") && today ? route("appointments.calendar", { date: today }) : undefined,
             },
             {
                 title: "Penjualan Menunggu Stok",
                 value: workshop.waitingStockSales,
-                subtitle: "Penjualan part menunggu stok tersedia",
+                subtitle: "Saat ini · penjualan part menunggu stok tersedia",
                 tone: "danger",
                 href: can("part-sales-access") ? route("part-sales.index", { status: "waiting_stock" }) : undefined,
             },
             {
                 title: "Stok Mendesak",
                 value: urgentLowStockParts.length,
-                subtitle: "Dari daftar lima stok paling mendesak",
+                subtitle: "Saat ini · dari daftar lima stok paling mendesak",
                 tone: "warning",
                 href: can("parts-access") ? route("parts.index", { filter: "low_stock" }) : undefined,
             },
@@ -772,7 +809,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                 title: "Aktif dari Total",
                 value: activeMechanics,
                 display: `${formatNumber(activeMechanics)} dari ${formatNumber(totalMechanics)}`,
-                subtitle: "Mekanik berstatus aktif dari seluruh tercatat",
+                subtitle: "Saat ini · mekanik berstatus aktif dari seluruh tercatat",
                 tone: "success",
                 href: can("mechanics-access") ? route("mechanics.index") : undefined,
             },
@@ -785,29 +822,29 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                         : "-",
                 subtitle:
                     activeMechanics > 0
-                        ? "Rata-rata order menunggu + dikerjakan per mekanik aktif"
-                        : "Belum ada mekanik aktif",
+                        ? "Saat ini · rata-rata order menunggu + dikerjakan per mekanik aktif"
+                        : "Saat ini · belum ada mekanik aktif",
                 tone: "slate",
                 href: can("service-orders-access") ? route("service-orders.index") : undefined,
             },
             {
                 title: "Sedang Dikerjakan",
                 value: workshop.inProgressOrders,
-                subtitle: "Order yang sedang dikerjakan bengkel",
+                subtitle: "Saat ini · order yang sedang dikerjakan bengkel",
                 tone: "primary",
                 href: can("service-orders-access") ? route("service-orders.index", { status: "in_progress" }) : undefined,
             },
             {
                 title: "Order Menunggu",
                 value: workshop.pendingOrders,
-                subtitle: "Belum mulai dikerjakan",
+                subtitle: "Saat ini · belum mulai dikerjakan",
                 tone: "warning",
                 href: can("service-orders-access") ? route("service-orders.index", { status: "pending" }) : undefined,
             },
             {
                 title: `Order Selesai ${periodLabel}`,
                 value: periodData.completedOrders,
-                subtitle: "Selesai pada periode terpilih",
+                subtitle: `${periodRange} · selesai pada periode ini`,
                 tone: "accent",
                 href: can("service-orders-access") ? route("service-orders.index", { status: "completed" }) : undefined,
             },
@@ -973,7 +1010,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
 
     const financePanel = (
         <ListCard
-            title={`Keuangan ${periodLabel}`}
+            title={`Keuangan ${periodTitle}`}
             subtitle={canSeeManagerial ? "Pendapatan, penerimaan, dan kewajiban dalam satu ringkasan" : "Penerimaan dan kewajiban dalam satu ringkasan"}
             icon={IconCoin}
         >
@@ -993,10 +1030,10 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
     const donutPanel = (
         <ListCard
             title="Komposisi Penerimaan"
-            subtitle={`Tunai dan non-tunai ${periodLabel.toLowerCase()}, termasuk DP`}
+            subtitle={`Penerimaan uang ${periodRange}, termasuk DP — bukan pendapatan atau laba`}
             icon={IconChartDonut}
         >
-            <ReceiptDonut tunai={periodData.penerimaanTunai} nonTunai={periodData.penerimaanNonTunai} periodLabel={periodLabel} />
+            <ReceiptDonut tunai={periodData.penerimaanTunai} nonTunai={periodData.penerimaanNonTunai} periodLabel={periodTitle} centerLabel={periodRange} />
         </ListCard>
     );
 
@@ -1126,6 +1163,7 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                 />
                                 <FinanceRow
                                     label={`Order Selesai ${periodLabel}`}
+                                    hint={periodRange}
                                     value={periodData.completedOrders}
                                     format="number"
                                     href={can("service-orders-access") ? route("service-orders.index", { status: "completed" }) : undefined}
@@ -1161,9 +1199,15 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                 title="Semua widget disembunyikan"
                 description="Panel pada tab ini sedang disembunyikan dari Atur Widget."
                 action={
-                    <button type="button" onClick={() => setManageOpen(true)} className={secondaryButtonClass}>
-                        Atur Widget
-                    </button>
+                    <span className="flex flex-wrap justify-center gap-2">
+                        <button type="button" onClick={showAllWidgets} className={primaryButtonClass}>
+                            <IconEye size={16} aria-hidden="true" />
+                            Tampilkan semua
+                        </button>
+                        <button type="button" onClick={() => setManageOpen(true)} className={secondaryButtonClass}>
+                            Atur Widget
+                        </button>
+                    </span>
                 }
             />
         </div>
@@ -1226,11 +1270,21 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                                     </button>
                                 ))}
                             </div>
-                            <button type="button" onClick={() => setManageOpen(true)} className={secondaryButtonClass}>
+                            <button type="button" onClick={() => setManageOpen(true)} className={secondaryButtonClass}
+                                aria-label={hiddenWidgets.length ? `Atur Widget, ${hiddenWidgets.length} widget disembunyikan` : "Atur Widget"}>
                                 <IconLayoutGrid size={18} aria-hidden="true" />
                                 Atur Widget
+                                {hiddenWidgets.length > 0 && (
+                                    <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-amber-100 px-1 text-xs font-semibold tabular-nums text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                                        {hiddenWidgets.length}
+                                    </span>
+                                )}
                             </button>
                         </div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 lg:text-right" aria-live="polite">
+                            KPI periode: <span className="font-semibold text-slate-900 dark:text-slate-50">{periodTitle}</span>.
+                            Banner tetap angka hari ini; antrean, saldo, dan tertunggak selalu saat ini.
+                        </p>
                         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
                         {can("service-orders-create") && (
                             <Link href={route("service-orders.create")} className={primaryButtonClass}>
@@ -1292,6 +1346,23 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             </button>
                         ))}
                     </div>
+                    {hiddenWidgets.length > 0 && (
+                        <div role="status"
+                            className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-4 py-3 text-sm ${hiddenCoreWidgets.length ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100" : "border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"}`}>
+                            <span className="inline-flex items-center gap-2 font-medium">
+                                <IconEyeOff size={18} aria-hidden="true" />
+                                {hiddenWidgets.length} widget disembunyikan: {hiddenWidgetLabels.join(", ")}
+                            </span>
+                            {hiddenCoreWidgets.length > 0 && (
+                                <span>Termasuk panel inti{hiddenCoreWidgets.includes("priority") ? " Antrean Prioritas" : ""}{hiddenCoreWidgets.length === 2 ? " dan" : ""}{hiddenCoreWidgets.includes("finance") ? " Keuangan (tertunggak)" : ""} — periksa sebelum bekerja di PC bersama.</span>
+                            )}
+                            <button type="button" onClick={showAllWidgets}
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-current px-3 font-medium transition-colors hover:bg-white/60 focus:outline-hidden focus:ring-2 focus:ring-primary-500/40 dark:hover:bg-slate-800/60">
+                                <IconEye size={16} aria-hidden="true" />
+                                Tampilkan semua
+                            </button>
+                        </div>
+                    )}
                     {shortcuts.length > 0 && (
                         <nav aria-label="Pintasan dashboard" className="mt-3 flex flex-wrap gap-2">
                             {shortcuts.map((shortcut) => (
@@ -1361,6 +1432,8 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
             <Modal show={manageOpen} onClose={() => setManageOpen(false)} title="Atur Widget" maxWidth="md">
                 <p className="text-sm text-slate-600 dark:text-slate-300">
                     Pilih panel yang tampil di dashboard. Pilihan tersimpan di perangkat ini.
+                    Panel yang disembunyikan tetap ditandai indikator di dashboard, termasuk
+                    panel inti Antrean Prioritas dan Keuangan (tertunggak).
                 </p>
                 <div className="mt-4 space-y-3">
                     {dashboardWidgets.map((widget) => (
@@ -1368,7 +1441,13 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                             onChange={(event) => toggleWidget(widget.id, event.target.checked)} />
                     ))}
                 </div>
-                <div className="mt-6 flex justify-end">
+                <div className="mt-6 flex flex-wrap justify-end gap-2">
+                    {hiddenWidgets.length > 0 && (
+                        <button type="button" onClick={showAllWidgets} className={secondaryButtonClass}>
+                            <IconEye size={16} aria-hidden="true" />
+                            Tampilkan semua ({hiddenWidgets.length})
+                        </button>
+                    )}
                     <button type="button" onClick={() => setManageOpen(false)} className={primaryButtonClass}>Selesai</button>
                 </div>
             </Modal>
