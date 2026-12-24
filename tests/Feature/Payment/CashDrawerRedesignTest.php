@@ -674,6 +674,24 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertStringContainsString('focusAfterSuccessId', $source);
         $this->assertStringContainsString('document.getElementById(focusAfterSuccessId)?.focus()', $source);
         $this->assertStringContainsString('}, "cash-amount");', $source);
+        $this->assertStringContainsString('}, "exchange-description");', $source);
+        $this->assertStringContainsString('"reconcile-reason");', $source);
+
+        // Uji tulis Herd: fokus yang dipindah saat post selesai hilang
+        // lagi oleh reload props berikutnya. Fokus dan pelepasan
+        // pending harus menunggu callback reload selesai.
+        $this->assertStringContainsString('reloadCash(() => {', $source);
+        $this->assertMatchesRegularExpression(
+            '/reloadCash\(\(\) => \{\s+setPending\(false\);\s+if \(focusAfterSuccessId\)/s',
+            $source,
+        );
+        $this->assertStringContainsString('if (!succeeded) setPending(false);', $source);
+
+        // Toast sukses kas satu ID stabil agar simpan berikutnya
+        // mengganti toast yang masih tampil, bukan menumpuk dobel.
+        $this->assertSame(1, substr_count($source, 'toast.success('));
+        $this->assertStringContainsString('id: "cash-save-success"', $source);
+        $this->assertGreaterThanOrEqual(4, substr_count($source, 'showCashSuccessToast('));
     }
 
     #[Test]
@@ -706,7 +724,15 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertStringContainsString('prefers-reduced-motion: reduce', $confirm);
 
         // Toast dan live region: lebar aman 320px, pengumuman saring tunggal.
+        // Peran diturunkan dari tipe toast di renderer bersama karena
+        // ariaProps bawaan react-hot-toast selalu status/polite dan
+        // menimpa opsi per tipe, sehingga error tidak menjadi alert.
         $this->assertStringContainsString('max-w-[min(350px,calc(100vw-2rem))]', $toaster);
+        $this->assertStringContainsString('item.type === "error"', $toaster);
+        $this->assertStringContainsString('{ role: "alert", "aria-live": "assertive" }', $toaster);
+        $this->assertStringContainsString('{ role: "status", "aria-live": "polite" }', $toaster);
+        $this->assertStringContainsString('{...ariaProps}', $toaster);
+        $this->assertStringNotContainsString('ariaProps: { role:', $toaster);
         $this->assertStringContainsString('aria-live="polite"', $history);
         $this->assertStringNotContainsString('role="status"', $summary);
 

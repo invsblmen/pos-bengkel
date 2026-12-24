@@ -591,7 +591,11 @@ dan drift mati, hanya fade pendek yang tersisa.
 - Toast dirender sendiri oleh `Dashboard/MotionToaster`
   bersama untuk `DashboardLayout` dan `ServiceOrderLayout`:
   masuk 220ms fade dan turun 6px, keluar 160ms, isi/durasi/
-  urutan/klik tidak berubah. Animasi bawaan react-hot-toast
+  urutan/klik tidak berubah. Peran live region diturunkan dari
+  tipe toast di renderer itu (sukses/loading `role=status`
+  polite, error `role=alert` assertive), bukan dari opsi per
+  tipe react-hot-toast yang tertimpa ariaProps bawaannya.
+  Animasi bawaan react-hot-toast
   (masuk 350ms skala 0.6, keluar 400ms) tidak dipakai. Badge
   status beralih warna 180ms (`motion-status`) tanpa bergerak.
 - Satu-satunya gerak berulang: drift aurora sangat pelan di
@@ -893,12 +897,18 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   atau judul Riwayat Kas bila pemicu hilang sesudah reload.
   Sesudah simpan transaksi kas berhasil dan draf bersih, fokus
   berpindah ke input nominal untuk catatan berikutnya, bukan hilang
-  bersama SaveBar yang menjadi nonaktif.
+  bersama SaveBar yang menjadi nonaktif; perpindahan itu menunggu
+  reload props kas selesai dan pending lepas, karena fokus yang
+  dipindah saat post selesai hilang lagi oleh reload berikutnya.
+  Tukar pecahan berakhir fokus di catatan, Cocokkan Laci di alasan
+  selisih, dengan urutan yang sama.
   Konfirmasi simpan kas fokus awal ke tombol aman Periksa lagi,
   tombol konfirmasi menyebut tindakan dan nominal, Escape/klik luar
   membatalkan dan fokus kembali ke SaveBar, animasi dialog mati
   pada reduced motion. Toast kas sukses polite berdurasi baca
-  5 detik manajerial/9 detik kasir, lebar toast dibatasi viewport
+  5 detik manajerial/9 detik kasir dan satu ID stabil, sehingga
+  simpan berikutnya mengganti toast kas yang masih tampil, bukan
+  menumpuk dobel; lebar toast dibatasi viewport
   320px, pengumuman loading/saring riwayat tunggal lewat cakupan
   hasil. Keadaan kosong riwayat ringkas di area tabel: kosong
   saringan menyebut cakupan pencarian dan Reset saringan 44px,

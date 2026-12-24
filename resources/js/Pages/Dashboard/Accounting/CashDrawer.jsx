@@ -145,6 +145,12 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         document.getElementById(ids[field] || "cash-amount")?.focus();
     };
 
+    // ID stabil: simpan kas berikutnya mengganti toast sukses kas
+    // yang masih tampil, bukan menumpuk toast dobel.
+    const showCashSuccessToast = (message, duration) => {
+        toast.success(message, { id: "cash-save-success", duration });
+    };
+
     const post = (url, data, successMessage, onSuccess, focusAfterSuccessId) => {
         if (pending) return;
         setPending(true);
@@ -155,9 +161,21 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             preserveState: true,
             onSuccess: () => {
                 succeeded = true;
-                toast.success(successMessage, { duration: canManagerial ? 5000 : 9000 });
+                showCashSuccessToast(successMessage, canManagerial ? 5000 : 9000);
                 onSuccess?.();
-                reloadCash();
+                // Fokus hanya sesudah reload props selesai: fokus yang
+                // dipindah saat post selesai bisa hilang lagi ketika
+                // reload berikutnya me-render ulang halaman dan target
+                // masih disabled oleh pending. Pola yang sama dengan
+                // restoreModalFocus pada modal koreksi.
+                reloadCash(() => {
+                    setPending(false);
+                    if (focusAfterSuccessId) {
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => document.getElementById(focusAfterSuccessId)?.focus());
+                        });
+                    }
+                });
             },
             onError: (serverErrors) => {
                 const normalized = Object.fromEntries(
@@ -167,12 +185,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 focusError(Object.keys(normalized)[0]);
             },
             onFinish: () => {
-                setPending(false);
-                // SaveBar menjadi nonaktif sesudah draf bersih; fokus
-                // dipindah sesudah pending lepas agar target tidak disabled.
-                if (succeeded && focusAfterSuccessId) {
-                    requestAnimationFrame(() => document.getElementById(focusAfterSuccessId)?.focus());
-                }
+                // Sukses: pending dilepas di callback reload di atas.
+                if (!succeeded) setPending(false);
             },
         });
     };
@@ -323,7 +337,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             setExchangeDescription("");
             setExchangeOut(zeroMap());
             setExchangeIn(zeroMap());
-        });
+        }, "exchange-description");
     };
 
     const reconcileReasonText = !drawerReady ? "Pecahan laci belum diatur. Minta manajerial memeriksa master pecahan kas." : reconcileDifference !== 0 && !reconcileReason.trim()
@@ -354,7 +368,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 expected_quantity: Number(denomination.quantity || 0),
             })),
             description: reconcileReason.trim() || null,
-        }, `Cocokkan Laci tersimpan. ${differenceLabel}; saldo laci ${formatCurrency(countedTotal)}.`, () => setReconcileReason(""));
+        }, `Cocokkan Laci tersimpan. ${differenceLabel}; saldo laci ${formatCurrency(countedTotal)}.`, () => setReconcileReason(""), "reconcile-reason");
     };
 
     const applyFilters = (next) => {
@@ -402,7 +416,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
-                toast.success(`Koreksi kas tercatat. Saldo laci ${formatCurrency(totalCash - Number(reverseTarget.amount_signed || 0))}. Transaksi asal tetap tersimpan.`);
+                showCashSuccessToast(`Koreksi kas tercatat. Saldo laci ${formatCurrency(totalCash - Number(reverseTarget.amount_signed || 0))}. Transaksi asal tetap tersimpan.`);
                 setReverseTarget(null);
                 setReverseReason("");
                 reloadCash(restoreModalFocus);
@@ -431,7 +445,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
-                toast.success("Permintaan koreksi tercatat untuk manajerial. Transaksi asal belum berubah.");
+                showCashSuccessToast("Permintaan koreksi tercatat untuk manajerial. Transaksi asal belum berubah.");
                 setCorrectionRequestTarget(null);
                 setCorrectionRequestReason("");
                 reloadCash(restoreModalFocus);
@@ -460,7 +474,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
-                toast.success("Permintaan koreksi ditolak dan selesai tanpa koreksi. Transaksi asal tidak berubah.");
+                showCashSuccessToast("Permintaan koreksi ditolak dan selesai tanpa koreksi. Transaksi asal tidak berubah.");
                 setRejectCorrectionTarget(null);
                 setRejectCorrectionReason("");
                 reloadCash(restoreModalFocus);
