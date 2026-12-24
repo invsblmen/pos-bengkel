@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import { IconBolt, IconDeviceFloppy, IconInfoCircle } from "@tabler/icons-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Head, Link, useForm, useHttp, usePage } from "@inertiajs/react";
+import { IconAlertTriangle, IconBolt, IconDeviceFloppy, IconInfoCircle } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import QuickIntakeSearch from "@/Components/Dashboard/QuickIntakeSearch";
 import { compactPlate, formatPlate } from "@/Utils/plate";
@@ -48,12 +48,29 @@ function appointmentForm(appointment) {
 
 const normalizePlateInput = (value) => compactPlate(value).slice(0, 9);
 
-export default function QuickIntake({ mechanics = [], appointment = null, active_order = null }) {
+// Samakan cara banding dengan server: nama tanpa beda huruf/spasi,
+// telepon Indonesia +62/62/8... menjadi 08...
+const normalizeName = (value) => String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+const normalizePhone = (value) => {
+    const digits = String(value || "").replace(/\D/g, "");
+    if (digits.startsWith("62")) return `0${digits.slice(2)}`;
+    if (digits.startsWith("8")) return `0${digits}`;
+    return digits;
+};
+
+export default function QuickIntake({ mechanics = [], appointment = null, active_order = null, registered_owner = null }) {
     const { data, setData, post, processing, errors } = useForm(appointmentForm(appointment));
     const { auth } = usePage().props;
     // Gerbang yang sama dengan middleware proxy SDMS di server, jadi UI
     // tidak menawarkan pencarian yang pasti ditolak 403.
     const canSearchSdms = Boolean(auth?.permissions?.["sdms-pkb-manage"]);
+    const canViewVehicle = Boolean(auth?.super || auth?.permissions?.["vehicles-access"]);
+    // Pemilik tercatat plat yang sedang diisi. Order memang menempel
+    // ke pemilik ini (dedup), jadi perbedaan nama/telepon diperingatkan
+    // sebelum simpan, tanpa menghalangi kasir yang sudah sadar.
+    const [registeredOwner, setRegisteredOwner] = useState(registered_owner);
+    const ownerHttp = useHttp({});
+    const ownerSequenceRef = useRef(0);
     const [selectedSource, setSelectedSource] = useState(null);
     const [activeOrder, setActiveOrder] = useState(
         active_order
@@ -67,6 +84,45 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
     const [previousOdometer, setPreviousOdometer] = useState("");
     const [identityExtras, setIdentityExtras] = useState(null);
     const [editedFields, setEditedFields] = useState([]);
+
+    useEffect(() => {
+        const plate = normalizePlateInput(data.plate_number);
+        const sequence = ++ownerSequenceRef.current;
+        ownerHttp.cancel();
+        if (plate.length < 4) {
+            setRegisteredOwner(null);
+            return undefined;
+        }
+        if (registeredOwner && normalizePlateInput(registeredOwner.plate_number) !== plate) {
+            setRegisteredOwner(null);
+        }
+        const timer = setTimeout(() => {
+            const params = new URLSearchParams({ plate });
+            ownerHttp.get(`${route("service-orders.plate-owner")}?${params}`)
+                .then((response) => {
+                    if (sequence !== ownerSequenceRef.current) return;
+                    setRegisteredOwner(response?.data || null);
+                })
+                .catch(() => {
+                    // Gagal cek pemilik tidak menghalangi penerimaan;
+                    // peringatan hanya tidak tampil kali ini.
+                    if (sequence === ownerSequenceRef.current) setRegisteredOwner(null);
+                });
+        }, 350);
+        return () => clearTimeout(timer);
+        // ownerHttp dan registeredOwner sengaja tidak jadi dependensi:
+        // pemicunya hanya perubahan plat.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [data.plate_number]);
+
+    const ownerMismatch = Boolean(registeredOwner) && (
+        (normalizeName(data.customer_name) !== ""
+            && normalizeName(registeredOwner.owner_name) !== ""
+            && normalizeName(data.customer_name) !== normalizeName(registeredOwner.owner_name))
+        || (normalizePhone(data.customer_phone) !== ""
+            && normalizePhone(registeredOwner.owner_phone) !== ""
+            && normalizePhone(data.customer_phone) !== normalizePhone(registeredOwner.owner_phone))
+    );
 
     // Hasil pencarian hanya mengisi awal formulir. Field yang tidak ada
     // datanya di kandidat tidak dikosongkan, supaya isian manual yang
@@ -150,6 +206,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                     });
                     setSelectedSource(null);
                     setActiveOrder(null);
+                    setRegisteredOwner(null);
                     setPreviousOdometer("");
                     setIdentityExtras(null);
                     setEditedFields([]);
@@ -224,6 +281,28 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                             </Link>
                         </p>
                     )}
+                    {ownerMismatch && (
+                        <p id="quick-owner-mismatch" role="alert" className="flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3.5 py-2.5 text-sm text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                            <IconAlertTriangle size={17} className="mt-px shrink-0" aria-hidden="true" />
+                            <span>
+                                Plat {formatPlate(registeredOwner.plate_number)} terdaftar atas nama{" "}
+                                <strong>{registeredOwner.owner_name}</strong>
+                                {registeredOwner.owner_phone ? ` (${registeredOwner.owner_phone})` : ""}.
+                                Nama atau telepon yang diisi berbeda, jadi order akan tercatat atas
+                                pemilik terdaftar itu, bukan nama yang diisi. Periksa lagi sebelum
+                                disimpan: bila motor sudah pindah tangan,{" "}
+                                {canViewVehicle ? (
+                                    <Link href={route("vehicles.show", registeredOwner.vehicle_id)} className="font-semibold underline underline-offset-2 focus:outline-hidden focus:ring-2 focus:ring-warning-500/40">
+                                        gunakan Pindah Pemilik di detail kendaraan
+                                    </Link>
+                                ) : (
+                                    "pindah pemilik lewat detail kendaraan oleh yang berhak"
+                                )}
+                                ; bila hanya diantar orang lain, isi nama pengantar di bawah.
+                                Tetap bisa disimpan bila memang benar.
+                            </span>
+                        </p>
+                    )}
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 md:col-span-2">Pelanggan dan Kendaraan</h2>
                         <div>
@@ -237,7 +316,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 placeholder="Nama lengkap"
                                 autoComplete="name"
                                 aria-invalid={Boolean(errors.customer_name)}
-                                aria-describedby={errors.customer_name ? "quick-customer-name-error" : undefined}
+                                aria-describedby={[errors.customer_name ? "quick-customer-name-error" : null, ownerMismatch ? "quick-owner-mismatch" : null].filter(Boolean).join(" ") || undefined}
                                 required
                             />
                             {errors.customer_name && <p id="quick-customer-name-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.customer_name}</p>}
@@ -255,7 +334,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 autoComplete="tel"
                                 inputMode="tel"
                                 aria-invalid={Boolean(errors.customer_phone)}
-                                aria-describedby={errors.customer_phone ? "quick-customer-phone-error" : undefined}
+                                aria-describedby={[errors.customer_phone ? "quick-customer-phone-error" : null, ownerMismatch ? "quick-owner-mismatch" : null].filter(Boolean).join(" ") || undefined}
                                 required
                             />
                             {errors.customer_phone && <p id="quick-customer-phone-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.customer_phone}</p>}
@@ -273,7 +352,7 @@ export default function QuickIntake({ mechanics = [], appointment = null, active
                                 placeholder="B 1234 XYZ"
                                 autoComplete="off"
                                 aria-invalid={Boolean(errors.plate_number)}
-                                aria-describedby={errors.plate_number ? "quick-plate-number-error" : undefined}
+                                aria-describedby={[errors.plate_number ? "quick-plate-number-error" : null, ownerMismatch ? "quick-owner-mismatch" : null].filter(Boolean).join(" ") || undefined}
                                 required
                             />
                             {errors.plate_number && <p id="quick-plate-number-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.plate_number}</p>}

@@ -218,6 +218,7 @@ class ServiceOrderController extends Controller
     {
         $appointmentPayload = null;
         $activeOrder = null;
+        $registeredOwner = null;
 
         if ($request->filled('appointment_id')) {
             $validated = $request->validate([
@@ -238,12 +239,19 @@ class ServiceOrderController extends Controller
 
             $appointmentPayload = $appointment->payload();
             $activeOrder = $this->activeOrderForAppointment($appointment);
+            // Pemilik tercatat plat booking, agar kasir langsung sadar
+            // bila nama/telepon tamu berbeda sebelum order menempel ke
+            // pemilik lama (dedup memang mempertahankan pemilik plat).
+            $registeredOwner = $this->registeredOwnerForPlate(
+                $appointment->vehicle?->plate_number ?: $appointment->plate_number
+            );
         }
 
         return inertia('Dashboard/ServiceOrders/QuickIntake', [
             'mechanics' => $this->mechanicOptions(null, true),
             'appointment' => $appointmentPayload,
             'active_order' => $activeOrder,
+            'registered_owner' => $registeredOwner,
         ]);
     }
 
@@ -274,6 +282,51 @@ class ServiceOrderController extends Controller
             'order_number' => $order->order_number,
             'status' => $order->status,
         ] : null;
+    }
+
+    /**
+     * Pemilik tercatat untuk plat persis (ternormalisasi), untuk
+     * peringatan Penerimaan Cepat bila nama/telepon yang diisi berbeda.
+     * Hanya nama dan telepon pemilik, sama seperti yang sudah tampil
+     * di pencarian lokal penerimaan.
+     */
+    private function registeredOwnerForPlate(?string $plate): ?array
+    {
+        $normalized = self::normalizePlate($plate);
+        if ($normalized === '') {
+            return null;
+        }
+
+        $vehicle = \App\Models\Vehicle::query()
+            ->with('customer:id,name,phone')
+            ->whereRaw(self::normalizedPlateSql('plate_number').' = ?', [$normalized])
+            ->first(['id', 'customer_id', 'plate_number']);
+
+        if (! $vehicle || ! $vehicle->customer) {
+            return null;
+        }
+
+        return [
+            'vehicle_id' => $vehicle->id,
+            'plate_number' => $vehicle->plate_number,
+            'owner_name' => $vehicle->customer->name,
+            'owner_phone' => $vehicle->customer->phone,
+        ];
+    }
+
+    public function plateOwner(Request $request)
+    {
+        $validated = $request->validate([
+            'plate' => 'required|string|max:20',
+        ], [
+            'plate.required' => 'Nomor polisi wajib diisi.',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pemilik tercatat nomor polisi.',
+            'data' => $this->registeredOwnerForPlate($validated['plate']),
+        ]);
     }
 
     public function edit($id)
