@@ -205,6 +205,61 @@ class DashboardController extends Controller
             ->groupBy('date')
             ->pluck('total', 'date') : collect();
 
+        // Pemilih periode dashboard: rentang kalender Asia/Jakarta yang
+        // selalu berakhir besok (hari ini ikut terhitung sebagian).
+        // Definisi angkanya sama persis dengan angka hari ini di atas;
+        // pendapatan tetap hanya dihitung untuk manajerial.
+        $periodStarts = [
+            'hari-ini' => ['Hari Ini', $today],
+            'bulan-ini' => ['Bulan Ini', $today->copy()->startOfMonth()],
+            'kuartal-ini' => ['Kuartal Ini', $today->copy()->startOfQuarter()],
+            'tahun-berjalan' => ['Tahun Berjalan', $today->copy()->startOfYear()],
+        ];
+        $periods = [];
+        foreach ($periodStarts as $key => [$label, $start]) {
+            $penerimaan = $this->penerimaanSummary($start, $tomorrow);
+            $serviceRevenue = $managerial ? (int) ServiceOrder::query()
+                ->whereIn('status', $this->serviceRevenueStatuses())
+                ->whereRaw("{$serviceRevenueAt} >= ?", [$start])
+                ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
+                ->sum(DB::raw($serviceRevenueAmount)) : null;
+            $partRevenue = $managerial ? (int) PartSale::query()
+                ->where('status', 'completed')
+                ->whereRaw("{$partSaleDate} >= ?", [$start->toDateString()])
+                ->whereRaw("{$partSaleDate} < ?", [$tomorrow->toDateString()])
+                ->sum(DB::raw($partRevenueAmount)) : null;
+            $periods[$key] = [
+                'key' => $key,
+                'label' => $label,
+                'start' => $start->toDateString(),
+                'end' => $today->toDateString(),
+                'completedOrders' => ServiceOrder::query()
+                    ->where('status', 'completed')
+                    ->whereRaw('COALESCE(actual_finish_at, updated_at) >= ?', [$start])
+                    ->whereRaw('COALESCE(actual_finish_at, updated_at) < ?', [$tomorrow])
+                    ->count(),
+                'appointments' => Appointment::query()
+                    ->whereIn('status', Appointment::CAPACITY_STATUSES)
+                    ->where('scheduled_at', '>=', $start)
+                    ->where('scheduled_at', '<', $tomorrow)
+                    ->count(),
+                'cashIn' => (int) CashTransaction::query()
+                    ->where('transaction_type', 'income')
+                    ->whereRaw(JakartaTime::cashEventAtExpression() . ' >= ?', [$start])
+                    ->whereRaw(JakartaTime::cashEventAtExpression() . ' < ?', [$tomorrow])
+                    ->sum('amount'),
+                'penerimaanTunai' => $penerimaan['tunai'] ?? null,
+                'penerimaanNonTunai' => $penerimaan['non_tunai'] ?? null,
+                'penerimaan' => $penerimaan['total'] ?? null,
+                'kembalian' => $penerimaan['kembalian'] ?? null,
+                ...($managerial ? [
+                    'serviceRevenue' => $serviceRevenue,
+                    'partRevenue' => $partRevenue,
+                    'revenue' => $serviceRevenue + $partRevenue,
+                ] : []),
+            ];
+        }
+
         $revenueTrend = $managerial ? collect(range(0, 13))
             ->map(function (int $offset) use ($trendStart, $serviceRevenueByDate, $partRevenueByDate) {
                 $date = $trendStart->copy()->addDays($offset);
@@ -264,6 +319,7 @@ class DashboardController extends Controller
                 'totalMechanics' => Mechanic::count(),
                 'priorityQueue' => $priorityQueue,
                 'urgentLowStockParts' => $urgentLowStockParts,
+                'periods' => $periods,
             ],
         ]);
     }
