@@ -317,6 +317,30 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   memerah kuning bila menunggu lebih dari 2 jam atau lewat sehari.
   Angka dashboard tampil langsung final tanpa number ticker atau
   animasi masuk, karena halaman ini dibuka berkali-kali sehari.
+  Penyempurnaan blueprint Vaultly (NeedMCP, arahan Dany 2026-12-24):
+  strip KPI kaca (`velora-glass-bar`) menimpa bawah banner
+  (`-mt-10 sm:-mt-12`), panel tersusun grid bento 12 kolom
+  (7/5 dan 5/7, gap-5), pemilih periode Hari Ini / Bulan Ini /
+  Kuartal Ini / Tahun Berjalan di banner mengganti preset KPI dan
+  baris keuangan yang berdimensi waktu saja (pendapatan, penerimaan,
+  kembalian, order selesai, booking; definisi angka sama persis,
+  rentang kalender Asia/Jakarta berakhir hari ini, pendapatan tetap
+  hanya manajerial), donut komposisi penerimaan tunai/non-tunai
+  dengan legenda tombol yang mengubah label fokus tengah, dialog
+  Atur Widget (`Dashboard/Modal` + checkbox) menyembunyikan panel
+  dan tersimpan lokal per perangkat, serta baris pintasan aksi cepat
+  per permission di bawah tab. Pilihan periode juga tersimpan lokal;
+  ganti periode memberi toast konfirmasi. Penegasan label (penilaian
+  lapangan Mek): KPI/baris periode selalu membawa label rentang tegas
+  (mis. "Bulan Ini · 1–24 Des 2026", kuartal/tahun "sampai hari
+  ini"), angka keadaan saat ini berpenanda "Saat ini", banner tetap
+  angka hari ini dan dinyatakan begitu di bawah pemilih periode;
+  donut dilabeli penerimaan uang, bukan pendapatan/laba. Widget
+  tersembunyi tidak hilang tanpa jejak: indikator terlihat menyebut
+  jumlah dan nama panelnya dengan tombol "Tampilkan semua" (badge
+  jumlah pada tombol Atur Widget), dan panel inti Antrean Prioritas
+  serta Keuangan (tertunggak) yang tersembunyi ditandai peringatan
+  kuning untuk PC bersama.
 - Halaman modul mengikuti pola yang sama (Paket A): panel header
   ringkas (`Dashboard/PageHeader`: judul text-2xl solid, satu
   kalimat konteks, aksi halaman di kanan), lalu strip statistik

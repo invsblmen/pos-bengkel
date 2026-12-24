@@ -233,6 +233,69 @@ class DashboardQueueTest extends TestCase
             );
     }
 
+    #[Test]
+    public function dashboard_periods_use_calendar_ranges_and_same_definitions(): void
+    {
+        // Hari ini 2026-12-13: bulan mulai 1 Des, kuartal mulai 1 Okt,
+        // tahun berjalan mulai 1 Jan.
+        foreach ([
+            ['SO-PERIOD-TODAY', '2026-12-13 09:00:00', 100000],
+            ['SO-PERIOD-MONTH', '2026-12-02 09:00:00', 50000],
+            ['SO-PERIOD-QUARTER', '2026-11-15 09:00:00', 30000],
+            ['SO-PERIOD-YEAR', '2026-03-10 09:00:00', 20000],
+            ['SO-PERIOD-LAST-YEAR', '2025-12-20 09:00:00', 999000],
+        ] as [$number, $finishedAt, $total]) {
+            $this->insertServiceOrder($number, 'completed', [
+                'actual_finish_at' => $finishedAt,
+                'grand_total' => $total,
+                'total' => $total,
+                'paid_amount' => $total,
+                'created_at' => $finishedAt,
+                'updated_at' => $finishedAt,
+            ]);
+        }
+        $this->insertAppointment('2026-12-13 09:00:00', 'confirmed');
+        $this->insertAppointment('2026-12-05 09:00:00', 'scheduled');
+        $this->insertAppointment('2026-10-05 09:00:00', 'scheduled');
+
+        $this->actingAs($this->user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('workshop.periods.hari-ini.start', '2026-12-13')
+                ->where('workshop.periods.hari-ini.revenue', 100000)
+                ->where('workshop.periods.hari-ini.completedOrders', 1)
+                ->where('workshop.periods.hari-ini.appointments', 1)
+                ->where('workshop.periods.bulan-ini.start', '2026-12-01')
+                ->where('workshop.periods.bulan-ini.revenue', 150000)
+                ->where('workshop.periods.bulan-ini.completedOrders', 2)
+                ->where('workshop.periods.bulan-ini.appointments', 2)
+                ->where('workshop.periods.kuartal-ini.start', '2026-10-01')
+                ->where('workshop.periods.kuartal-ini.revenue', 180000)
+                ->where('workshop.periods.kuartal-ini.appointments', 3)
+                ->where('workshop.periods.tahun-berjalan.start', '2026-01-01')
+                ->where('workshop.periods.tahun-berjalan.revenue', 200000)
+                ->where('workshop.periods.tahun-berjalan.completedOrders', 4)
+            );
+    }
+
+    #[Test]
+    public function dashboard_periods_never_send_revenue_to_cashier(): void
+    {
+        $cashier = User::factory()->create();
+        $cashier->givePermissionTo('dashboard-access');
+
+        $this->actingAs($cashier)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->missing('workshop.periods.hari-ini.revenue')
+                ->missing('workshop.periods.bulan-ini.serviceRevenue')
+                ->missing('workshop.periods.tahun-berjalan.partRevenue')
+                ->has('workshop.periods.bulan-ini.penerimaan')
+            );
+    }
+
     private function insertServiceOrder(string $number, string $status, array $overrides = []): void
     {
         DB::table('service_orders')->insert(array_merge([
