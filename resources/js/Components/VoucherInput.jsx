@@ -81,7 +81,9 @@ export default function VoucherInput({
                     status: 'error',
                     discount_amount: 0,
                     eligible_subtotal: 0,
-                    subtotal: Number(data.subtotal || 0),
+                    // Tanpa subtotal server (mis. koneksi gagal) jangan
+                    // mengarang 0; induk menandai pratinjau belum pasti.
+                    subtotal: data.subtotal === undefined ? null : Number(data.subtotal || 0),
                     voucher: null,
                     reason: reason || 'Voucher tidak bisa diperiksa. Periksa koneksi lalu coba lagi.',
                 };

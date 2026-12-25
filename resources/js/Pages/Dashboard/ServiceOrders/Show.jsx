@@ -278,15 +278,31 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
     };
     const details = currentOrder.details || [];
     const totalItems = details.reduce((sum, detail) => sum + Number(detail.qty || 0), 0);
-    const grossSubtotal = details.reduce(
-        (sum, detail) => sum + normalizeMoney(detail.amount ?? detail.price * (detail.qty || 0) ?? 0),
+    // Harga dasar sebelum potongan otomatis: base_amount tersimpan;
+    // data lama base_amount-nya 0 (default migration lama, tanpa
+    // backfill) atau kosong, jadi nilai tidak positif diturunkan dari
+    // amount sesudah potongan + auto_discount_amount. Jasa yang memang
+    // harga dasarnya 0 tetap 0 karena amount dan auto discount-nya
+    // juga 0. discount_amount hanya diskon manual item, jadi total
+    // tersimpan tidak dihitung dobel.
+    const detailBaseAmount = (detail) => {
+        const storedBaseAmount = normalizeMoney(detail.base_amount);
+
+        return storedBaseAmount > 0
+            ? storedBaseAmount
+            : normalizeMoney(detail.amount ?? detail.price * (detail.qty || 0) ?? 0)
+                + normalizeMoney(detail.auto_discount_amount || 0);
+    };
+    const grossSubtotal = details.reduce((sum, detail) => sum + detailBaseAmount(detail), 0);
+    const autoDiscountTotal = details.reduce(
+        (sum, detail) => sum + normalizeMoney(detail.auto_discount_amount || 0),
         0
     );
     const itemDiscountTotal = details.reduce(
         (sum, detail) => sum + Math.max(0, normalizeMoney(detail.amount ?? 0) - normalizeMoney(detail.final_amount ?? detail.amount ?? 0)),
         0
     );
-    const itemNetSubtotal = Math.max(0, grossSubtotal - itemDiscountTotal);
+    const itemNetSubtotal = Math.max(0, grossSubtotal - autoDiscountTotal - itemDiscountTotal);
     const serviceCost = details.reduce(
         (sum, detail) => sum + (detail.service_id ? normalizeMoney(detail.final_amount ?? detail.amount ?? 0) : 0),
         0
@@ -633,29 +649,32 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                 )}
                                 {details.map((detail) => {
                                     const warranty = getWarrantyMeta(detail);
-                                    const itemBaseAmount = normalizeMoney(detail.amount ?? detail.price * (detail.qty || 0) ?? 0);
-                                    const itemFinalAmount = normalizeMoney(detail.final_amount ?? itemBaseAmount);
+                                    const itemBaseAmount = detailBaseAmount(detail);
+                                    const itemFinalAmount = normalizeMoney(detail.final_amount ?? detail.amount ?? itemBaseAmount);
                                     const detailDiscount = Math.max(0, itemBaseAmount - itemFinalAmount);
                                     const autoDiscount = normalizeMoney(detail.auto_discount_amount || 0);
-                                    const manualDiscount = Math.max(0, normalizeMoney(detail.discount_amount || 0) - autoDiscount);
+                                    const manualDiscount = normalizeMoney(detail.discount_amount || 0);
                                     return (
                                         <tr key={detail.id}>
                                             <td className="px-4 py-3 text-sm">
                                                 <div className="font-medium text-slate-900 dark:text-slate-50">{detail.service?.title || detail.part?.name || '-'}</div>
                                                 <div className="text-sm text-slate-500 dark:text-slate-400">{detail.service ? 'Layanan' : detail.part ? 'Sparepart' : '-'}</div>
-                                                {detailDiscount > 0 && (
+                                                {(autoDiscount > 0 || manualDiscount > 0) && (
                                                     <div className="mt-1 flex flex-wrap gap-1 text-[11px] font-medium">
                                                         {autoDiscount > 0 && (
-                                                            <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-                                                                Diskon otomatis {formatPrice(autoDiscount)}
+                                                            <span className="rounded-md whitespace-nowrap bg-slate-100 border border-slate-200 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                                                                Potongan otomatis -{formatPrice(autoDiscount)}
                                                             </span>
                                                         )}
                                                         {manualDiscount > 0 && (
-                                                            <span className="rounded-md bg-danger-50 border border-danger-200 px-2 py-0.5 text-danger-700 dark:bg-danger-900/30 dark:text-danger-300 dark:border-danger-800">
-                                                                Diskon item {formatPrice(manualDiscount)}
+                                                            <span className="rounded-md whitespace-nowrap bg-danger-50 border border-danger-200 px-2 py-0.5 text-danger-700 dark:bg-danger-900/30 dark:text-danger-300 dark:border-danger-800">
+                                                                Diskon manual -{formatPrice(manualDiscount)}
                                                             </span>
                                                         )}
                                                     </div>
+                                                )}
+                                                {detail.auto_discount_notes && (
+                                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Potongan otomatis: {detail.auto_discount_notes}</p>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3 text-center text-sm tabular-nums text-slate-700 dark:text-slate-200">{detail.qty}</td>
@@ -700,10 +719,18 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                     <td colSpan="5" className="px-4 py-2 text-right text-sm text-slate-500 dark:text-slate-400">Subtotal bruto</td>
                                     <td className="px-4 py-2 text-right text-sm font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatPrice(grossSubtotal)}</td>
                                 </tr>
+                                {autoDiscountTotal > 0 && (
+                                    <tr>
+                                        <td colSpan="5" className="px-4 py-2 text-right text-sm text-slate-500 dark:text-slate-400">
+                                            Potongan otomatis jasa
+                                        </td>
+                                        <td className="px-4 py-2 text-right text-sm font-medium tabular-nums text-danger-600 dark:text-danger-400">-{formatPrice(autoDiscountTotal)}</td>
+                                    </tr>
+                                )}
                                 {itemDiscountTotal > 0 && (
                                     <tr>
                                         <td colSpan="5" className="px-4 py-2 text-right text-sm text-slate-500 dark:text-slate-400">
-                                            Diskon item
+                                            Diskon manual item
                                         </td>
                                         <td className="px-4 py-2 text-right text-sm font-medium tabular-nums text-danger-600 dark:text-danger-400">-{formatPrice(itemDiscountTotal)}</td>
                                     </tr>
