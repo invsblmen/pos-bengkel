@@ -374,7 +374,13 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     // Subtotal server sudah sesudah potongan otomatis jasa, basis
     // yang sama dengan simpan; selisihnya ditampilkan sebagai
     // potongan otomatis agar total sebelum simpan tidak menipu.
-    const effectiveSubtotal = previewMatches ? Number(voucherPreview.subtotal || 0) : itemsSubtotal;
+    // Selama pratinjau konteks terbaru belum kembali (debounce/race
+    // ditangani VoucherInput), total ditandai sementara, bukan pasti.
+    const previewPending = data.items.some((item) => item.service_id) && !previewMatches;
+    const previewUnavailable = previewMatches && voucherPreview.subtotal === null;
+    const effectiveSubtotal = previewMatches && voucherPreview.subtotal !== null
+        ? Number(voucherPreview.subtotal || 0)
+        : itemsSubtotal;
     const autoDiscountAmount = Math.max(0, Math.round(itemsSubtotal - effectiveSubtotal));
     const transactionDiscount = Math.min(effectiveSubtotal, discountMode === 'percent'
         ? effectiveSubtotal * (data.discount_value / 100)
@@ -981,8 +987,8 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     {itemCount}
                                 </div>
                                 <div className="flex flex-col text-right">
-                                    <div className="text-xs">Total</div>
-                                    <div className="text-sm font-semibold">{formatCurrency(grandTotal)}</div>
+                                    <div className="text-xs">Total{previewPending ? ' sementara' : ''}</div>
+                                    <div className={`text-sm font-semibold tabular-nums ${previewPending ? 'opacity-60' : ''}`}>{formatCurrency(grandTotal)}</div>
                                 </div>
                             </button>
                         </div>
@@ -1795,8 +1801,11 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         <IconChevronDown size={16} aria-hidden="true" className={`transition-transform motion-reduce:transition-none ${adjustmentsOpen ? 'rotate-180' : ''}`} />
                                     </span>
                                 </button>
-                                {adjustmentsOpen && (
-                                    <div id="service-order-adjustments" className="space-y-3 px-1 pb-2 pt-1">
+                                {/* VoucherInput selalu terpasang agar pratinjau server
+                                    (potongan otomatis jasa) jalan walau panel tertutup;
+                                    yang disembunyikan hanya tampilannya. */}
+                                <div id="service-order-adjustments" className={adjustmentsOpen ? 'space-y-3 px-1 pb-2 pt-1' : 'hidden'}>
+                                    <div className={adjustmentsOpen ? undefined : 'hidden'} aria-hidden={!adjustmentsOpen || undefined}>
                                         <VoucherInput
                                             value={data.voucher_code}
                                             onChange={(v) => setData('voucher_code', v)}
@@ -1809,6 +1818,8 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             errors={errors.voucher_code}
                                             onPreviewChange={setVoucherPreview}
                                         />
+                                    </div>
+                                    {adjustmentsOpen && (<>
                                         <div>
                                             <label htmlFor="service-order-discount" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Diskon</label>
                                             <div className="flex items-center gap-2">
@@ -1845,10 +1856,16 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             </div>
                                             {errors.tax_value && <p id="service-order-tax-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.tax_value}</p>}
                                         </div>
-                                    </div>
-                                )}
+                                    </>)}
+                                </div>
                             </div>
 
+                            {previewPending && (
+                                <p aria-live="polite" className="text-xs text-slate-500 dark:text-slate-400">Menghitung potongan otomatis… total di bawah masih sementara.</p>
+                            )}
+                            {previewUnavailable && (
+                                <p role="status" className="text-xs text-warning-700 dark:text-warning-300">Pratinjau potongan otomatis belum bisa dihitung; total di bawah belum termasuk potongan itu. Periksa koneksi, total akhir tetap dihitung server saat simpan.</p>
+                            )}
                             {(autoDiscountAmount > 0 || transactionDiscount > 0 || voucherDiscountAmount > 0 || taxAmount > 0 || roundingAdjustment !== 0) && (
                                 <dl className="space-y-2 text-sm">
                                     {autoDiscountAmount > 0 && (
@@ -1891,8 +1908,8 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                             )}
 
                             <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-800">
-                                <span className="font-semibold text-slate-900 dark:text-slate-50">Total</span>
-                                <span className="text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(grandTotal)}</span>
+                                <span className="font-semibold text-slate-900 dark:text-slate-50">Total{previewPending ? ' sementara' : ''}</span>
+                                <span aria-live="polite" className={`text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50 ${previewPending ? 'opacity-60' : ''}`}>{formatCurrency(grandTotal)}</span>
                             </div>
 
                             {(() => {

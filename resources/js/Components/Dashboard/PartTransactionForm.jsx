@@ -218,7 +218,7 @@ export default function PartTransactionForm({
         && voucherPreview?.context_key === JSON.stringify(voucherContext);
     // Subtotal server adalah basis simpan; klien hanya cadangan
     // sebelum pratinjau pertama kembali.
-    const effectiveSubtotal = previewMatches ? Number(voucherPreview.subtotal || 0) : itemsSubtotal;
+    const effectiveSubtotal = previewMatches && voucherPreview.subtotal !== null ? Number(voucherPreview.subtotal || 0) : itemsSubtotal;
     const transactionDiscount = (() => {
         const value = Number(data.discount_value) || 0;
         if (!value) return 0;

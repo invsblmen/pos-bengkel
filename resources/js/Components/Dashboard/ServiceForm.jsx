@@ -31,7 +31,7 @@ function TriggerServicePicker({ rule, onPick, excludeId }) {
     if (rule.trigger_service_id) {
         return (
             <div className="flex h-11 items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
-                <span className="truncate">{rule.trigger_service_name || 'Layanan pemicu terpilih'}</span>
+                <span className="truncate">{rule.trigger_service_name || 'Jasa pemicu terpilih'}</span>
                 <button type="button" onClick={() => onPick('', '')} className="shrink-0 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-50">Ganti</button>
             </div>
         );
@@ -46,8 +46,8 @@ function TriggerServicePicker({ rule, onPick, excludeId }) {
                 onFocus={() => setOpen(true)}
                 onBlur={() => setTimeout(() => setOpen(false), 150)}
                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                placeholder="Cari layanan pemicu"
-                aria-label="Layanan pemicu potongan"
+                placeholder="Cari jasa pemicu"
+                aria-label="Jasa pemicu: harga jasa ini dipotong bila jasa pemicu ada di order yang sama"
             />
             {open && options.length > 0 && (
                 <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-800 dark:bg-slate-900">
@@ -621,11 +621,16 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         Tambah Aturan
                                     </button>
                                 </div>
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
+                                    Harga jasa ini yang dipotong, bukan harga jasa pemicu. Potongan berlaku bila jasa pemicu ada di order yang sama; tanpa jasa pemicu, harga jasa ini normal.
+                                </p>
                                 {data.price_adjustments.length === 0 && (
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">Belum ada aturan potongan. Tambahkan bila layanan ini memberi potongan saat digabung layanan lain.</p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">Belum ada aturan. Tambahkan bila harga jasa ini ingin dipotong saat digabung jasa lain dalam satu order.</p>
                                 )}
                                 {data.price_adjustments.map((rule, index) => (
                                     <div key={index} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                                        <div>
+                                            <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Bila jasa ini ada di order sama</span>
                                         <TriggerServicePicker
                                             rule={rule}
                                             excludeId={service?.id}
@@ -634,15 +639,21 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                                 updatePriceAdjustment(index, 'trigger_service_name', title);
                                             }}
                                         />
+                                        </div>
+                                        <div>
+                                            <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Harga jasa ini dipotong</span>
                                         <select
-                                            aria-label="Jenis potongan"
+                                            aria-label="Jenis potongan harga jasa ini"
                                             value={rule.discount_type}
                                             onChange={(e) => updatePriceAdjustment(index, 'discount_type', e.target.value)}
-                                            className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                         >
-                                            <option value="fixed">Nominal</option>
-                                            <option value="percent">Persen</option>
+                                            <option value="fixed">Potong nominal (Rp)</option>
+                                            <option value="percent">Potong persen (%)</option>
                                         </select>
+                                        </div>
+                                        <div>
+                                            <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Sebesar</span>
                                         <input
                                             type="number"
                                             min="0"
@@ -650,10 +661,11 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                             step="0.01"
                                             value={rule.discount_value}
                                             onChange={(e) => updatePriceAdjustment(index, 'discount_value', e.target.value)}
-                                            className="h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                            aria-label="Nilai potongan"
-                                            placeholder="Nilai potongan"
+                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                            aria-label="Nilai potongan harga jasa ini"
+                                            placeholder="Nilai potongan harga jasa ini"
                                         />
+                                        </div>
                                         <button type="button" onClick={() => removePriceAdjustment(index)} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 transition-colors hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-900/20 dark:text-danger-300 dark:hover:bg-danger-900/40">
                                             Hapus
                                         </button>
