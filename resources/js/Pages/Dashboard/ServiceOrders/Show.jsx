@@ -279,13 +279,20 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
     const details = currentOrder.details || [];
     const totalItems = details.reduce((sum, detail) => sum + Number(detail.qty || 0), 0);
     // Harga dasar sebelum potongan otomatis: base_amount tersimpan;
-    // data lama tanpa base_amount diturunkan dari amount sesudah
-    // potongan + auto_discount_amount. discount_amount hanya diskon
-    // manual item, jadi total tersimpan tidak dihitung dobel.
-    const detailBaseAmount = (detail) => normalizeMoney(
-        detail.base_amount
-        ?? (normalizeMoney(detail.amount ?? detail.price * (detail.qty || 0) ?? 0) + normalizeMoney(detail.auto_discount_amount || 0)),
-    );
+    // data lama base_amount-nya 0 (default migration lama, tanpa
+    // backfill) atau kosong, jadi nilai tidak positif diturunkan dari
+    // amount sesudah potongan + auto_discount_amount. Jasa yang memang
+    // harga dasarnya 0 tetap 0 karena amount dan auto discount-nya
+    // juga 0. discount_amount hanya diskon manual item, jadi total
+    // tersimpan tidak dihitung dobel.
+    const detailBaseAmount = (detail) => {
+        const storedBaseAmount = normalizeMoney(detail.base_amount);
+
+        return storedBaseAmount > 0
+            ? storedBaseAmount
+            : normalizeMoney(detail.amount ?? detail.price * (detail.qty || 0) ?? 0)
+                + normalizeMoney(detail.auto_discount_amount || 0);
+    };
     const grossSubtotal = details.reduce((sum, detail) => sum + detailBaseAmount(detail), 0);
     const autoDiscountTotal = details.reduce(
         (sum, detail) => sum + normalizeMoney(detail.auto_discount_amount || 0),
