@@ -234,12 +234,12 @@ export default function CashHistory({
                         <caption className="sr-only">Riwayat transaksi kas per hari, nominal dan saldo sesudahnya dalam rupiah</caption>
                         <thead>
                             <tr className="border-b border-slate-200 text-xs uppercase tracking-normal text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                                <th scope="col" className="px-3 py-1.5 text-left font-bold sm:px-3">Waktu</th>
-                                <th scope="col" className="px-3 py-1.5 text-left font-bold">Keterangan</th>
+                                <th scope="col" className="px-2 py-1.5 text-left font-bold sm:px-3">Waktu</th>
+                                <th scope="col" className="px-2 py-1.5 text-left font-bold sm:px-3">Keterangan</th>
                                 <th scope="col" className="hidden px-3 py-1.5 text-left font-bold lg:table-cell">Jenis</th>
-                                <th scope="col" className="px-3 py-1.5 text-right font-bold">Nominal</th>
+                                <th scope="col" className="whitespace-nowrap px-2 py-1.5 text-right font-bold sm:px-3">Nominal</th>
                                 <th scope="col" className="hidden px-3 py-1.5 text-right font-bold sm:table-cell">Saldo sesudahnya</th>
-                                <th scope="col" className="sticky right-0 z-10 min-w-[96px] border-l border-slate-200 bg-white px-3 py-1.5 text-right font-bold shadow-[-8px_0_12px_-12px_rgba(24,24,27,0.45)] dark:border-slate-800 dark:bg-slate-900">Aksi</th>
+                                <th scope="col" className="sticky right-0 z-10 min-w-[76px] border-l border-slate-200 bg-white px-2 py-1.5 text-right font-bold sm:min-w-[96px] sm:px-3 shadow-[-8px_0_12px_-12px_rgba(24,24,27,0.45)] dark:border-slate-800 dark:bg-slate-900">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -257,7 +257,7 @@ export default function CashHistory({
                                         const reversed = transaction.meta?.reversed_by_transaction_id;
                                         return (
                                             <tr key={transaction.id} className="group border-t border-slate-100 align-top hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
-                                                <td className="whitespace-nowrap px-3 py-1.5 text-xs tabular-nums text-slate-600 sm:px-3 sm:text-[13px] dark:text-slate-300">
+                                                <td className="whitespace-nowrap px-2 py-1.5 text-xs tabular-nums text-slate-600 sm:px-3 sm:text-[13px] dark:text-slate-300">
                                                     {toDisplayTime(transaction.happened_at || "")} WIB
                                                 </td>
                                                 <td className="min-w-0 px-2 py-1.5 sm:px-3">
@@ -311,7 +311,7 @@ export default function CashHistory({
                                                         <Icon size={14} aria-hidden="true" /> {meta.label}
                                                     </span>
                                                 </td>
-                                                <td className={`whitespace-nowrap px-3 py-1.5 text-right text-[13.5px] font-bold tabular-nums ${
+                                                <td className={`whitespace-nowrap px-2 py-1.5 text-right text-[13.5px] font-bold tabular-nums sm:px-3 ${
                                                     signed > 0
                                                         ? "text-success-700 dark:text-success-300"
                                                         : signed < 0
@@ -323,7 +323,7 @@ export default function CashHistory({
                                                 <td className="hidden whitespace-nowrap px-3 py-1.5 text-right font-semibold tabular-nums text-slate-800 sm:table-cell dark:text-slate-100">
                                                     {formatCurrency(transaction.balance_after || 0)}
                                                 </td>
-                                                <td className="sticky right-0 border-l border-slate-100 bg-white px-3 py-1.5 text-right shadow-[-8px_0_12px_-12px_rgba(24,24,27,0.45)] group-hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:group-hover:bg-slate-800">
+                                                <td className="sticky right-0 border-l border-slate-100 bg-white px-2 py-1.5 text-right shadow-[-8px_0_12px_-12px_rgba(24,24,27,0.45)] group-hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:group-hover:bg-slate-800 sm:px-3">
                                                     {canCorrect && transaction.can_reverse ? (
                                                         <span className="flex flex-col items-end gap-1">
                                                             <button
