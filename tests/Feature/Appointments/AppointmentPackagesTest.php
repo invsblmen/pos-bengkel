@@ -659,6 +659,34 @@ class AppointmentPackagesTest extends TestCase
     }
 
     #[Test]
+    public function fresh_profile_defaults_match_workshop_hours_and_slots(): void
+    {
+        // Instalasi baru/reset: bawaan selaras jam bengkel di website.
+        $this->profile->delete();
+        $profile = BusinessProfile::current();
+        $this->assertSame('07:30', $profile->appointment_open_time);
+        $this->assertSame('16:30', $profile->appointment_close_time);
+        $this->assertSame(60, $profile->appointment_slot_minutes);
+        $this->assertSame(2, $profile->appointment_capacity_per_slot);
+        $this->assertSame([], $profile->appointment_closed_weekdays);
+        $this->assertSame([], $profile->appointment_holidays);
+
+        // Kolom lama yang kosong memakai bawaan yang sama.
+        $profile->appointment_open_time = '';
+        $profile->appointment_close_time = '';
+        $settings = $profile->appointmentSettings();
+        $this->assertSame('07:30', $settings['appointment_open_time']);
+        $this->assertSame('16:30', $settings['appointment_close_time']);
+
+        $slots = $this->actingAs($this->user)
+            ->getJson(route('appointments.available-slots', ['date' => '2026-12-17']))
+            ->assertOk()
+            ->json('data.slots');
+        $this->assertSame('07:30', $slots[0]['time']);
+        $this->assertSame('15:30', $slots[array_key_last($slots)]['time']);
+    }
+
+    #[Test]
     public function appointment_settings_validation_and_profile_payload(): void
     {
         $this->actingAs($this->user)->get(route('settings.business-profile.edit'))

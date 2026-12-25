@@ -43,8 +43,8 @@ class BusinessProfile extends Model
     {
         return static::firstOrCreate([], [
             'business_name' => 'Nama Usaha Anda',
-            'appointment_open_time' => '09:00',
-            'appointment_close_time' => '17:00',
+            'appointment_open_time' => '07:30',
+            'appointment_close_time' => '16:30',
             'appointment_slot_minutes' => 60,
             'appointment_capacity_per_slot' => 2,
             'appointment_closed_weekdays' => [],
@@ -68,8 +68,8 @@ class BusinessProfile extends Model
             ->unique()->sort()->values()->all();
 
         return [
-            'appointment_open_time' => $this->appointment_open_time ?: '09:00',
-            'appointment_close_time' => $this->appointment_close_time ?: '17:00',
+            'appointment_open_time' => $this->appointment_open_time ?: '07:30',
+            'appointment_close_time' => $this->appointment_close_time ?: '16:30',
             'appointment_slot_minutes' => (int) ($this->appointment_slot_minutes ?: 60),
             'appointment_capacity_per_slot' => (int) ($this->appointment_capacity_per_slot ?: 2),
             'appointment_closed_weekdays' => $weekdays,
