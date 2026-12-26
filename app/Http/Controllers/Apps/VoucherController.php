@@ -341,6 +341,7 @@ class VoucherController extends Controller
             'items.*.base_amount' => 'nullable|numeric|min:0',
             'items.*.discount_type' => 'nullable|in:none,percent,fixed',
             'items.*.discount_value' => 'nullable|numeric|min:0',
+            'items.*.auto_discount_override_reason' => 'nullable|string|max:255',
             'part_ids' => 'nullable|array',
             'part_ids.*' => 'integer',
             'part_category_ids' => 'nullable|array',
@@ -412,17 +413,22 @@ class VoucherController extends Controller
     private function previewItems(array $items): array
     {
         $serviceIds = collect($items)->where('type', 'service')->pluck('id')->map(fn ($id) => (int) $id)->all();
-        $services = Service::query()->with('priceAdjustments.triggerService')
+        $services = Service::query()->with(['priceAdjustments.triggerService', 'priceAdjustments.triggerCategory'])
             ->whereIn('id', $serviceIds)->get()->keyBy('id');
         $partIds = collect($items)->where('type', 'part')->pluck('id')->map(fn ($id) => (int) $id)->all();
         $parts = Part::query()->whereIn('id', $partIds)->get(['id', 'part_category_id'])->keyBy('id');
 
-        return collect($items)->map(function ($item) use ($services, $parts, $serviceIds) {
+        $selectedServiceCategoryIds = $services
+            ->map(fn ($svc) => $svc->service_category_id ? (int) $svc->service_category_id : null)
+            ->all();
+
+        return collect($items)->map(function ($item) use ($services, $parts, $serviceIds, $selectedServiceCategoryIds) {
             if ($item['type'] === 'service') {
                 $service = $services->get((int) $item['id']);
                 $base = (int) round((float) ($item['base_amount'] ?? $item['amount'] ?? 0));
-                $adjusted = $service
-                    ? (int) WorkshopPricingService::calculateAutoDiscount($service, $base, $serviceIds)['adjusted_price']
+                $overrideReason = trim((string) ($item['auto_discount_override_reason'] ?? ''));
+                $adjusted = $service && $overrideReason === ''
+                    ? (int) WorkshopPricingService::calculateAutoDiscount($service, $base, $serviceIds, $selectedServiceCategoryIds)['adjusted_price']
                     : $base;
 
                 return [

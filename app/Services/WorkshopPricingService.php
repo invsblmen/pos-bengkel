@@ -7,38 +7,62 @@ use App\Models\Service;
 
 class WorkshopPricingService
 {
-    public static function calculateAutoDiscount(Service $service, int $basePrice, array $selectedServiceIds): array
+    /**
+     * Potongan otomatis paket jasa (keputusan Dany 2026-12-26):
+     * pemicu jasa tertentu atau kategori/paket, hasil gratis/persen/
+     * nominal/harga akhir khusus, beberapa pemicu mengenai jasa yang
+     * sama ambil potongan terbesar saja. Pemicu kategori butuh jasa
+     * LAIN berkategori itu di order yang sama, jasa ini tidak memicu
+     * dirinya sendiri. Override kasir beralasan ditangani pemanggil:
+     * bila override, fungsi ini tidak dipakai dan potongan nol.
+     *
+     * @param  array<int>  $selectedServiceIds
+     * @param  array<int, ?int>  $selectedServiceCategoryIds  peta id jasa => id kategori
+     */
+    public static function calculateAutoDiscount(Service $service, int $basePrice, array $selectedServiceIds, array $selectedServiceCategoryIds = []): array
     {
-        $adjustments = $service->priceAdjustments
-            ->whereIn('trigger_service_id', $selectedServiceIds)
-            ->values();
+        $bestDiscount = 0;
+        $bestNote = null;
 
-        $totalAutoDiscount = 0;
-        $notes = [];
-
-        foreach ($adjustments as $adjustment) {
-            $rawValue = (float) $adjustment->discount_value;
-            $discount = $adjustment->discount_type === 'percent'
-                ? (int) round($basePrice * ($rawValue / 100))
-                : (int) round($rawValue);
-
-            if ($discount <= 0) {
+        foreach ($service->priceAdjustments as $adjustment) {
+            $triggerLabel = null;
+            if ($adjustment->trigger_service_id) {
+                if (! in_array((int) $adjustment->trigger_service_id, $selectedServiceIds, true)) {
+                    continue;
+                }
+                $triggerLabel = $adjustment->triggerService?->title;
+            } elseif ($adjustment->trigger_service_category_id) {
+                $categoryId = (int) $adjustment->trigger_service_category_id;
+                $hasOtherInCategory = collect($selectedServiceCategoryIds)
+                    ->contains(fn ($catId, $serviceId) => (int) $serviceId !== (int) $service->id && (int) $catId === $categoryId);
+                if (! $hasOtherInCategory) {
+                    continue;
+                }
+                $triggerLabel = $adjustment->triggerCategory?->name
+                    ? 'paket '.$adjustment->triggerCategory->name
+                    : 'paket servis';
+            } else {
                 continue;
             }
 
-            $totalAutoDiscount += $discount;
+            $rawValue = (float) $adjustment->discount_value;
+            $discount = match ($adjustment->discount_type) {
+                'percent' => (int) round($basePrice * (min(100, $rawValue) / 100)),
+                'fixed_price' => max(0, $basePrice - (int) round($rawValue)),
+                default => (int) round($rawValue),
+            };
+            $discount = min($basePrice, max(0, $discount));
 
-            if ($adjustment->triggerService) {
-                $notes[] = $adjustment->triggerService->title;
+            if ($discount > $bestDiscount) {
+                $bestDiscount = $discount;
+                $bestNote = $triggerLabel;
             }
         }
 
-        $totalAutoDiscount = min($basePrice, $totalAutoDiscount);
-
         return [
-            'discount_amount' => $totalAutoDiscount,
-            'adjusted_price' => max(0, $basePrice - $totalAutoDiscount),
-            'notes' => empty($notes) ? null : 'Auto diskon karena: ' . implode(', ', array_unique($notes)),
+            'discount_amount' => $bestDiscount,
+            'adjusted_price' => max(0, $basePrice - $bestDiscount),
+            'notes' => $bestDiscount > 0 && $bestNote ? 'Auto diskon karena: '.$bestNote : null,
         ];
     }
 

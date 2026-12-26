@@ -168,4 +168,78 @@ class ServiceOrderAutoDiscountTest extends TestCase
         $this->assertNull($kampas->auto_discount_notes);
         $this->assertSame(20000, (int) $order->fresh()->grand_total);
     }
+
+    #[Test]
+    public function category_trigger_fixed_price_and_largest_discount_only(): void
+    {
+        $now = '2026-12-26 08:00:00';
+        $categoryId = DB::table('service_categories')->insertGetId([
+            'name' => 'Servis Berkala Dummy', 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        $servisId = DB::table('services')->insertGetId([
+            'code' => 'SVC-SERVIS-DUMMY', 'title' => 'Servis Dummy', 'price' => 100000,
+            'service_category_id' => $categoryId, 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        // Kampas Rp20.000: paket kategori membuat harga akhir Rp5.000
+        // (potongan Rp15.000). Aturan Ban 100% (Rp20.000) lebih besar,
+        // jadi yang menang Ban saja, tidak ditumpuk.
+        DB::table('service_price_adjustments')->insert([
+            'service_id' => $this->kampasId,
+            'trigger_service_id' => null,
+            'trigger_service_category_id' => $categoryId,
+            'discount_type' => 'fixed_price',
+            'discount_value' => 5000,
+            'created_at' => $now, 'updated_at' => $now,
+        ]);
+
+        $item = fn (int $id) => ['service_id' => $id, 'service_discount_type' => 'none', 'service_discount_value' => 0, 'parts' => []];
+
+        // Dua pemicu sekaligus: Ban 50% (Rp10.000) vs paket harga
+        // akhir Rp5.000 (Rp15.000). Terbesar saja menang, pratinjau
+        // Ban 30.000 + Servis 100.000 + Kampas 5.000 = 135.000;
+        // bila ditumpuk Kampas akan Rp0 dan subtotal Rp130.000.
+        DB::table('service_price_adjustments')->where('service_id', $this->kampasId)
+            ->where('trigger_service_id', $this->banId)->update(['discount_value' => 50]);
+        $this->actingAs($this->user)->postJson(route('vouchers.preview'), [
+            'customer_id' => $this->customerId,
+            'items' => [
+                ['type' => 'service', 'id' => $this->banId, 'base_amount' => 30000, 'discount_type' => 'none', 'discount_value' => 0],
+                ['type' => 'service', 'id' => $servisId, 'base_amount' => 100000, 'discount_type' => 'none', 'discount_value' => 0],
+                ['type' => 'service', 'id' => $this->kampasId, 'base_amount' => 20000, 'discount_type' => 'none', 'discount_value' => 0],
+            ],
+        ])->assertOk()->assertJsonPath('subtotal', 135000);
+
+        // Hanya paket kategori: Kampas jadi Rp5.000.
+        $this->actingAs($this->user)->postJson(route('service-orders.store'), [
+            'submission_token' => 'token-'.uniqid(), 'customer_id' => $this->customerId,
+            'vehicle_id' => $this->vehicleId, 'odometer_km' => 15000, 'status' => 'pending',
+            'items' => [$item($servisId), $item($this->kampasId)],
+        ])->assertOk();
+        $kampas = ServiceOrder::firstOrFail()->details()->where('service_id', $this->kampasId)->firstOrFail();
+        $this->assertSame(15000, (int) $kampas->auto_discount_amount);
+        $this->assertSame(5000, (int) $kampas->final_amount);
+        $this->assertStringContainsString('paket Servis Berkala Dummy', (string) $kampas->auto_discount_notes);
+    }
+
+    #[Test]
+    public function cashier_override_with_reason_cancels_auto_discount_and_is_traced(): void
+    {
+        $items = $this->items(true);
+        $items[1]['auto_discount_override_reason'] = 'Pekerjaan tambahan berat';
+
+        $this->actingAs($this->user)->postJson(route('service-orders.store'), [
+            'submission_token' => 'token-'.uniqid(), 'customer_id' => $this->customerId,
+            'vehicle_id' => $this->vehicleId, 'odometer_km' => 15000, 'status' => 'pending',
+            'items' => $items,
+        ])->assertOk();
+
+        $order = ServiceOrder::firstOrFail();
+        $kampas = $order->details()->where('service_id', $this->kampasId)->firstOrFail();
+        $this->assertSame(0, (int) $kampas->auto_discount_amount);
+        $this->assertSame(20000, (int) $kampas->final_amount);
+        $this->assertSame('Pekerjaan tambahan berat', $kampas->auto_discount_override_reason);
+        $this->assertSame($this->user->id, (int) $kampas->auto_discount_override_by);
+        $this->assertNotNull($kampas->auto_discount_override_at);
+        $this->assertSame(50000, (int) $order->grand_total);
+    }
 }

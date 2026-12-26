@@ -241,11 +241,13 @@ class ServiceController extends Controller
             'warranty_terms' => $service->warranty_terms,
             'incentive_mode' => $service->incentive_mode ?? 'same',
             'default_incentive_percentage' => (float) ($service->default_incentive_percentage ?? 0),
-            'price_adjustments' => $service->priceAdjustments()->with('triggerService:id,title')->get()->map(function ($adjustment) {
+            'price_adjustments' => $service->priceAdjustments()->with(['triggerService:id,title', 'triggerCategory:id,name'])->get()->map(function ($adjustment) {
                 return [
                     'id' => $adjustment->id,
                     'trigger_service_id' => $adjustment->trigger_service_id,
                     'trigger_service_name' => $adjustment->triggerService?->title,
+                    'trigger_service_category_id' => $adjustment->trigger_service_category_id,
+                    'trigger_category_name' => $adjustment->triggerCategory?->name,
                     'discount_type' => $adjustment->discount_type,
                     'discount_value' => (float) $adjustment->discount_value,
                 ];
@@ -377,8 +379,9 @@ class ServiceController extends Controller
             'incentive_mode' => 'required|in:same,by_mechanic',
             'default_incentive_percentage' => 'nullable|numeric|min:0|max:100',
             'price_adjustments' => 'nullable|array',
-            'price_adjustments.*.trigger_service_id' => 'required|exists:services,id',
-            'price_adjustments.*.discount_type' => 'required|in:percent,fixed',
+            'price_adjustments.*.trigger_service_id' => 'nullable|exists:services,id',
+            'price_adjustments.*.trigger_service_category_id' => 'nullable|exists:service_categories,id',
+            'price_adjustments.*.discount_type' => 'required|in:percent,fixed,fixed_price',
             'price_adjustments.*.discount_value' => 'required|numeric|min:0',
             'mechanic_incentives' => 'nullable|array',
             'mechanic_incentives.*.mechanic_id' => 'required|exists:mechanics,id',
@@ -417,6 +420,13 @@ class ServiceController extends Controller
         }
 
         foreach (($validated['price_adjustments'] ?? []) as $i => $adjustment) {
+            $hasServiceTrigger = ! empty($adjustment['trigger_service_id']);
+            $hasCategoryTrigger = ! empty($adjustment['trigger_service_category_id']);
+            if ($hasServiceTrigger === $hasCategoryTrigger) {
+                throw ValidationException::withMessages([
+                    "price_adjustments.{$i}.trigger_service_id" => 'Pilih tepat satu pemicu: jasa tertentu atau kategori/paket.',
+                ]);
+            }
             if (($adjustment['discount_type'] ?? '') === 'percent' && (float) $adjustment['discount_value'] > 100) {
                 throw ValidationException::withMessages([
                     "price_adjustments.{$i}.discount_value" => 'Potongan persen tidak boleh lebih dari 100%.',
@@ -591,12 +601,13 @@ class ServiceController extends Controller
         $service->mechanicIncentives()->delete();
 
         foreach (($validated['price_adjustments'] ?? []) as $adjustment) {
-            if ((int) $adjustment['trigger_service_id'] === (int) $service->id) {
+            if (! empty($adjustment['trigger_service_id']) && (int) $adjustment['trigger_service_id'] === (int) $service->id) {
                 continue;
             }
 
             $service->priceAdjustments()->create([
-                'trigger_service_id' => $adjustment['trigger_service_id'],
+                'trigger_service_id' => $adjustment['trigger_service_id'] ?? null,
+                'trigger_service_category_id' => $adjustment['trigger_service_category_id'] ?? null,
                 'discount_type' => $adjustment['discount_type'],
                 'discount_value' => $adjustment['discount_value'],
             ]);

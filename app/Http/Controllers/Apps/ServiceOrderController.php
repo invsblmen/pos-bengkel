@@ -351,6 +351,7 @@ class ServiceOrderController extends Controller
                     'service_price' => (int) $detail->price,
                     'service_discount_type' => $detail->discount_type,
                     'service_discount_value' => $detail->discount_value,
+                    'auto_discount_override_reason' => $detail->auto_discount_override_reason,
                     'parts' => [],
                 ];
             }
@@ -501,6 +502,7 @@ class ServiceOrderController extends Controller
             'items.*.qty' => 'nullable|integer|in:1',
             'items.*.service_discount_type' => 'nullable|in:none,percent,fixed',
             'items.*.service_discount_value' => 'nullable|numeric|min:0',
+            'items.*.auto_discount_override_reason' => 'nullable|string|max:255',
             'items.*.parts' => 'nullable|array',
             'items.*.parts.*.part_id' => 'nullable|exists:parts,id',
             'items.*.parts.*.qty' => 'required|integer|min:1',
@@ -925,6 +927,7 @@ class ServiceOrderController extends Controller
             'items.*.qty' => 'nullable|integer|in:1',
             'items.*.service_discount_type' => 'nullable|in:none,percent,fixed',
             'items.*.service_discount_value' => 'nullable|numeric|min:0',
+            'items.*.auto_discount_override_reason' => 'nullable|string|max:255',
             'items.*.parts' => 'nullable|array',
             'items.*.parts.*.part_id' => 'nullable|exists:parts,id',
             'items.*.parts.*.qty' => 'required|integer|min:1',
@@ -1827,6 +1830,7 @@ class ServiceOrderController extends Controller
 
         $servicesById = \App\Models\Service::with([
                 'priceAdjustments.triggerService',
+                'priceAdjustments.triggerCategory',
                 'mechanicIncentives',
                 'vehiclePrices' => fn ($prices) => $prices->when(
                     $vehicleTypeId,
@@ -1838,6 +1842,9 @@ class ServiceOrderController extends Controller
             ->keyBy('id');
 
         $mechanic = $order->mechanic_id ? Mechanic::find($order->mechanic_id) : null;
+        $selectedServiceCategoryIds = $servicesById
+            ->map(fn ($svc) => $svc->service_category_id ? (int) $svc->service_category_id : null)
+            ->all();
 
         foreach ($items as $item) {
             // Add service if exists
@@ -1845,12 +1852,13 @@ class ServiceOrderController extends Controller
                 $service = $servicesById->get((int) $item['service_id']);
                 $servicePrice = $service ? $service->priceForVehicleType($vehicleTypeId ? (int) $vehicleTypeId : null) : 0;
 
-                $autoDiscount = $service
-                    ? WorkshopPricingService::calculateAutoDiscount($service, $servicePrice, $selectedServiceIds)
+                $overrideReason = trim((string) ($item['auto_discount_override_reason'] ?? ''));
+                $autoDiscount = $service && $overrideReason === ''
+                    ? WorkshopPricingService::calculateAutoDiscount($service, $servicePrice, $selectedServiceIds, $selectedServiceCategoryIds)
                     : [
                         'discount_amount' => 0,
                         'adjusted_price' => $servicePrice,
-                        'notes' => null,
+                        'notes' => $overrideReason !== '' ? 'Potongan otomatis dibatalkan kasir: '.$overrideReason : null,
                     ];
 
                 $serviceAmount = (int) ($autoDiscount['adjusted_price'] ?? $servicePrice);
@@ -1879,6 +1887,9 @@ class ServiceOrderController extends Controller
                     'base_amount' => $servicePrice,
                     'auto_discount_amount' => (int) ($autoDiscount['discount_amount'] ?? 0),
                     'auto_discount_notes' => $autoDiscount['notes'] ?? null,
+                    'auto_discount_override_reason' => $overrideReason !== '' ? $overrideReason : null,
+                    'auto_discount_override_by' => $overrideReason !== '' ? Auth::id() : null,
+                    'auto_discount_override_at' => $overrideReason !== '' ? now() : null,
                     'discount_type' => $serviceDiscountType,
                     'discount_value' => $serviceDiscountValue,
                     'discount_amount' => $serviceDiscountAmount,
@@ -2221,6 +2232,9 @@ class ServiceOrderController extends Controller
     private function recalculateIncentives(ServiceOrder $order): void
     {
         $mechanic = $order->mechanic_id ? Mechanic::find($order->mechanic_id) : null;
+        $selectedServiceCategoryIds = $servicesById
+            ->map(fn ($svc) => $svc->service_category_id ? (int) $svc->service_category_id : null)
+            ->all();
         $details = $order->details()->whereNotNull('service_id')
             ->with('service.mechanicIncentives')->get();
         foreach ($details as $detail) {

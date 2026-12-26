@@ -14,6 +14,7 @@ class ServiceOrderDetail extends Model
         'service_order_id', 'service_id', 'part_id', 'source_purchase_detail_id',
         'cost_price', 'selling_price', 'qty', 'price', 'notes', 'amount',
         'base_amount', 'auto_discount_amount', 'auto_discount_notes',
+        'auto_discount_override_reason', 'auto_discount_override_by', 'auto_discount_override_at',
         'discount_type', 'discount_value', 'discount_amount', 'final_amount',
         'incentive_percentage', 'incentive_amount', 'incentive_basis',
         'standard_minutes_snapshot'
@@ -29,6 +30,7 @@ class ServiceOrderDetail extends Model
         'final_amount' => 'integer',
         'incentive_percentage' => 'decimal:2',
         'incentive_amount' => 'integer',
+        'auto_discount_override_at' => 'datetime',
     ];
 
     public function serviceOrder()
