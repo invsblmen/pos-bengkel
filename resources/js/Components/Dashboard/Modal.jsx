@@ -9,6 +9,7 @@ export default function Modal({
     closeable = true,
     scrollable = true,
     panelClassName,
+    headerAction,
     onClose = () => { },
 }) {
     const close = () => {
@@ -61,9 +62,12 @@ export default function Modal({
                         className={`relative mb-10 max-h-[calc(100vh-5rem)] w-full sm:mx-auto transition-[opacity,transform] ${maxWidthClass} ${panelClassName ?? 'velora-layered overflow-hidden border border-primary-200/60 bg-white dark:border-primary-800/50 dark:bg-slate-900 rounded-xl'}`}
                     >
                         {title ? (
-                            <Dialog.Title className={'border-b border-primary-100 bg-linear-to-r from-primary-50/70 to-accent-50/50 px-5 py-4 dark:border-slate-800 dark:from-primary-950/40 dark:to-accent-950/25 ' + ' font-semibold tracking-tight text-base flex items-center gap-2 text-slate-900 dark:border-slate-800 dark:text-slate-50'}>
-                                {title}
-                            </Dialog.Title>
+                            <div className={'flex items-center gap-2 border-b border-primary-100 bg-linear-to-r from-primary-50/70 to-accent-50/50 px-5 dark:border-slate-800 dark:from-primary-950/40 dark:to-accent-950/25 ' + (headerAction ? 'py-2.5' : 'py-4')}>
+                                <Dialog.Title className="min-w-0 flex-1 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+                                    {title}
+                                </Dialog.Title>
+                                {headerAction}
+                            </div>
                         ) : null}
                         <div className={scrollable ? 'max-h-[calc(100vh-9rem)] overflow-y-auto p-4 sm:p-6' : ''}>
                             {children}

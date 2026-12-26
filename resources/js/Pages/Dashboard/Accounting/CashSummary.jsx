@@ -26,9 +26,9 @@ export const signedCurrency = (value) => {
     return `${amount > 0 ? "+" : "−"}${formatCurrency(Math.abs(amount))}`;
 };
 
-export const cashFocusClass = "scroll-mt-24 scroll-mb-28 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900";
-export const cashFocusInsetClass = "scroll-mt-24 scroll-mb-28 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/60";
-export const cashInputFocusClass = "scroll-mt-24 scroll-mb-28 focus:border-primary-500 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40";
+export const cashFocusClass = "scroll-mt-24 scroll-mb-28 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900";
+export const cashFocusInsetClass = "scroll-mt-24 scroll-mb-28 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500";
+export const cashInputFocusClass = "scroll-mt-24 scroll-mb-28 focus:border-primary-500 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500";
 
 export function CashSummary({ summary, loading = false }) {
     const drawerReady = summary.drawer_ready !== false && summary.total_cash !== null && summary.total_cash !== undefined;

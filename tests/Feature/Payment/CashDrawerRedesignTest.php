@@ -705,9 +705,18 @@ class CashDrawerRedesignTest extends TestCase
 
         // Modal: X berlabel di ketiga modal, pending mengunci penutupan,
         // fokus kembali ke pemicu atau judul riwayat.
-        $this->assertStringContainsString('aria-label="Tutup koreksi"', $drawer);
-        $this->assertStringContainsString('aria-label="Tutup permintaan koreksi"', $drawer);
-        $this->assertStringContainsString('aria-label="Tutup penolakan permintaan koreksi"', $drawer);
+        $this->assertStringContainsString('modalCloseButton("Tutup koreksi"', $drawer);
+        $this->assertStringContainsString('modalCloseButton("Tutup permintaan koreksi"', $drawer);
+        $this->assertStringContainsString('modalCloseButton("Tutup penolakan permintaan koreksi"', $drawer);
+        // P1 audit modal: X di baris judul lewat headerAction, ringkasan
+        // tidak lagi sticky, cincin fokus kas solid tanpa alpha.
+        $modal = file_get_contents(resource_path('js/Components/Dashboard/Modal.jsx'));
+        $this->assertSame(3, substr_count($drawer, 'headerAction={modalCloseButton('));
+        $this->assertStringContainsString('headerAction', $modal);
+        $this->assertStringNotContainsString('sticky top-0 z-10 -mx-4 -mt-4', $drawer);
+        $this->assertStringContainsString('focus-visible:ring-primary-500 focus-visible:ring-offset-2', $summary);
+        $this->assertStringNotContainsString('ring-primary-500/', $summary);
+        $this->assertStringNotContainsString('ring-primary-500/', $drawer);
         $this->assertSame(3, substr_count($drawer, 'closeable={!pending}'));
         $this->assertGreaterThanOrEqual(3, substr_count($drawer, 'aria-busy={pending}'));
         $this->assertStringContainsString('restoreModalFocus', $drawer);
