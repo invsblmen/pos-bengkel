@@ -776,7 +776,7 @@ Aturan pakai:
 
 | Komponen | Pakai untuk | Props kunci dan catatan |
 |---|---|---|
-| `Dashboard/Modal` | Wadah modal, kanonis | `show`, `onClose`, `title`, `maxWidth` (`sm` sampai `5xl`), `closeable`, `scrollable`, `panelClassName`. Panel selalu `relative` agar di atas backdrop; permukaan berlapis bertint brand, judul modal bertint gradien lembut, backdrop blur; isi modal tidak perlu mengulang `relative` untuk menerima klik. |
+| `Dashboard/Modal` | Wadah modal, kanonis | `show`, `onClose`, `title`, `maxWidth` (`sm` sampai `5xl`), `closeable`, `scrollable`, `panelClassName`, `headerAction` (aksi di baris judul, di luar isi bergulir). Panel selalu `relative` agar di atas backdrop; permukaan berlapis bertint brand, judul modal bertint gradien lembut, backdrop blur; isi modal tidak perlu mengulang `relative` untuk menerima klik. |
 | `Dashboard/AddSupplierModal`, `Dashboard/AddPartCategoryModal` | Tambah cepat supplier/kategori part | `isOpen`, `onClose`, `onSuccess`. |
 | `Dashboard/QuickCreatePartModal`, `Dashboard/QuickCreateVehicleModal` | Buat cepat part/kendaraan dari form lain; kendaraan bisa memilih tipe motor dari master lintas merek, merek/model manual tetap bisa | `isOpen`, `onClose`, `initialName`/`initialPlateNumber`, `onSuccess`. |
 | `POS/AddCustomerModal` | Tambah pelanggan di kasir | `isOpen`, `onClose`, `onSuccess`. |
@@ -865,7 +865,7 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   Catatan uang fisik cukup satu baris redup yang bisa ditutup selama
   halaman terbuka, pencegahan QRIS/transfer/kartu tetap disebut pada
   konfirmasi simpan. Titik draf berlabel Draf dengan tooltip, termasuk
-  arah pemilik. Modal koreksi berkepala dan berkaki tetap dengan isi
+  arah pemilik. Modal koreksi berjudul dan berkaki tetap dengan isi
   bergulir. Editor Tukar Pecahan baris ringkas simetris tanpa jarak
   mati, panel Cocokkan tanpa duplikasi
   kata Catatan, kolom Aksi riwayat lengket dan selalu terlihat.
@@ -891,11 +891,12 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   pemberhentian Tab dengan panah/Home/End, daerah gulir panel dan
   tabel riwayat region berlabel yang dapat difokuskan.
   Fokus kas satu kelas bersama (`cashFocusClass`, varian inset untuk
-  daerah gulir/editor, varian input untuk field): cincin primary
-  `focus-visible` dengan offset surface terang/gelap dan
+  daerah gulir/editor, varian input untuk field): cincin primary-500
+  solid `focus-visible` (tanpa alpha, kontras indikator minimal 3:1
+  terang/gelap) dengan offset surface terang/gelap dan
   scroll-margin agar tidak tertutup SaveBar lengket, bar mobile,
   atau header shell; ringkasan modal minta/tolak yang menerima
-  fokus awal memakai cincin halus, bukan kotak field. Target berulang
+  fokus awal memakai cincin solid yang sama, bukan kotak field. Target berulang
   permukaan kas minimal 44px: tab desktop, chip nominal dan
   saringan, SaveBar, input umum, Buka Laporan, tutup catatan uang
   fisik (area 44px, ikon tetap kecil), header editor pecahan,
@@ -915,7 +916,10 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   kosong) memindahkan fokus sengaja ke input cari riwayat.
   Modal koreksi fokus awal langsung ke kolom alasan koreksi;
   modal minta koreksi dan tolak permintaan fokus awal ringkasan
-  akibat. Ketiganya tombol X 44px berlabel Tutup di kepala lengket,
+  akibat. Ketiganya tombol X 44px berlabel Tutup di baris judul
+  modal (lewat `headerAction`, di luar isi bergulir); hanya judul
+  dan kaki modal yang tetap, penjelasan dan ringkasan ikut bergulir
+  agar layar pendek/keyboard mobile tidak kehilangan ruang alasan.
   Escape/klik latar hanya saat tidak pending, formulir aria-busy
   saat pending, fokus kembali ke tombol pemicu baris/antrean asal
   atau judul Riwayat Kas bila pemicu hilang sesudah reload.

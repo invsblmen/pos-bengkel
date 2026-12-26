@@ -20,6 +20,7 @@ import {
     labelClass,
     signedCurrency,
     cashFocusClass,
+    cashFocusInsetClass,
 } from "./CashSummary";
 
 const quickNominals = [10000, 20000, 50000, 100000, 250000, 500000];
@@ -89,6 +90,9 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const closeReverse = () => { if (pending) return; setReverseTarget(null); restoreModalFocus(); };
     const closeCorrectionRequest = () => { if (pending) return; setCorrectionRequestTarget(null); restoreModalFocus(); };
     const closeRejectCorrection = () => { if (pending) return; setRejectCorrectionTarget(null); restoreModalFocus(); };
+    const modalCloseButton = (label, onClose) => (
+        <button type="button" aria-label={label} disabled={pending} onClick={onClose} className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-white/70 hover:text-slate-800 ${cashFocusInsetClass} disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100`}><IconX size={18} /></button>
+    );
 
     useEffect(() => {
         setStockInputs(stockMap());
@@ -975,6 +979,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             <Modal
                 show={Boolean(reverseTarget)}
                 title="Koreksi Transaksi Kas"
+                headerAction={modalCloseButton("Tutup koreksi", closeReverse)}
                 closeable={!pending}
                 onClose={closeReverse}
                 maxWidth="md"
@@ -983,7 +988,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 {reverseTarget && (
                     <form onSubmit={(event) => { event.preventDefault(); submitReverse(); }} noValidate aria-busy={pending} className="flex max-h-[calc(100dvh-9rem)] flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-                        <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-white px-4 pt-4 dark:bg-slate-900 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
                             <div className="min-w-0">
                                 <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
                                     Transaksi asal tidak dihapus. Sistem membuat transaksi lawan dan mencatat siapa serta kapan koreksi dilakukan.
@@ -1027,16 +1031,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     </div>
                                 </dl>
                             </div>
-                            <button
-                                type="button"
-                                aria-label="Tutup koreksi"
-                                disabled={pending}
-                                onClick={closeReverse}
-                                className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800`}
-                            >
-                                <IconX size={18} />
-                            </button>
-                        </div>
                         <div className="mt-5">
                             <label htmlFor="reverse-reason" className={labelClass}>Alasan koreksi <span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></label>
                             <textarea
@@ -1082,6 +1076,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             <Modal
                 show={Boolean(correctionRequestTarget)}
                 title="Minta Koreksi ke Manajerial"
+                headerAction={modalCloseButton("Tutup permintaan koreksi", closeCorrectionRequest)}
                 closeable={!pending}
                 onClose={closeCorrectionRequest}
                 maxWidth="md"
@@ -1090,8 +1085,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 {correctionRequestTarget && (
                     <form onSubmit={(event) => { event.preventDefault(); submitCorrectionRequest(); }} noValidate aria-busy={pending} className="flex max-h-[calc(100dvh-9rem)] flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-                        <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-white px-4 pt-4 dark:bg-slate-900 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
-                        <div tabIndex={-1} autoFocus aria-label="Ringkasan transaksi yang diminta koreksinya" className="min-w-0 rounded-lg focus:outline-hidden focus-visible:ring-1 focus-visible:ring-primary-500/40">
+                        <div tabIndex={-1} autoFocus aria-label="Ringkasan transaksi yang diminta koreksinya" className="min-w-0 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                             <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
                                 Permintaan ini tersimpan sebagai antrean berjejak untuk manajerial. Transaksi asal belum berubah sampai manajerial membuka <strong>Koreksi</strong> dan menyimpannya.
                             </p>
@@ -1114,8 +1108,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 </div>
                             </dl>
                         </div>
-                            <button type="button" aria-label="Tutup permintaan koreksi" disabled={pending} onClick={closeCorrectionRequest} className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800`}><IconX size={18} /></button>
-                        </div>
                             <div className="mt-5">
                                 <label htmlFor="correction-request-reason" className={labelClass}>Alasan minta koreksi <span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></label>
                                 <textarea id="correction-request-reason" value={correctionRequestReason} maxLength={500} rows={3} disabled={pending} placeholder="Contoh: nominal salah input, seharusnya Rp 20.000" aria-invalid={Boolean(correctionRequestError)} aria-describedby={correctionRequestError ? "correction-request-error" : "correction-request-hint"} onChange={(event) => setCorrectionRequestReason(event.target.value)} className={`${inputClass} h-auto py-2.5`} />
@@ -1134,6 +1126,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             <Modal
                 show={Boolean(rejectCorrectionTarget)}
                 title="Tolak Permintaan Koreksi"
+                headerAction={modalCloseButton("Tutup penolakan permintaan koreksi", closeRejectCorrection)}
                 closeable={!pending}
                 onClose={closeRejectCorrection}
                 maxWidth="md"
@@ -1142,8 +1135,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                 {rejectCorrectionTarget && (
                     <form onSubmit={(event) => { event.preventDefault(); submitRejectCorrectionRequest(); }} noValidate aria-busy={pending} className="flex max-h-[calc(100dvh-9rem)] flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-                        <div className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-white px-4 pt-4 dark:bg-slate-900 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
-                            <div tabIndex={-1} autoFocus aria-label="Ringkasan permintaan koreksi yang akan ditolak" className="min-w-0 rounded-lg focus:outline-hidden focus-visible:ring-1 focus-visible:ring-primary-500/40">
+                            <div tabIndex={-1} autoFocus aria-label="Ringkasan permintaan koreksi yang akan ditolak" className="min-w-0 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                                 <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
                                     Permintaan ini ditutup sebagai <strong>ditolak, selesai tanpa koreksi</strong>. Transaksi dan saldo laci tidak berubah. Kasir melihat alasan penolakan dan bisa mengajukan lagi bila perlu.
                                 </p>
@@ -1166,8 +1158,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                     </div>
                                 </dl>
                             </div>
-                            <button type="button" aria-label="Tutup penolakan permintaan koreksi" disabled={pending} onClick={closeRejectCorrection} className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800`}><IconX size={18} /></button>
-                        </div>
                                 <div className="mt-5">
                                     <label htmlFor="reject-correction-reason" className={labelClass}>Alasan penolakan <span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></label>
                                     <textarea id="reject-correction-reason" value={rejectCorrectionReason} maxLength={500} rows={3} disabled={pending} placeholder="Contoh: nominal sudah sesuai bukti kas" aria-invalid={Boolean(rejectCorrectionError)} aria-describedby={rejectCorrectionError ? "reject-correction-error" : "reject-correction-hint"} onChange={(event) => setRejectCorrectionReason(event.target.value)} className={`${inputClass} h-auto py-2.5`} />
