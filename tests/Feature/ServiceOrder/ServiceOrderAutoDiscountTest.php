@@ -242,4 +242,41 @@ class ServiceOrderAutoDiscountTest extends TestCase
         $this->assertNotNull($kampas->auto_discount_override_at);
         $this->assertSame(50000, (int) $order->grand_total);
     }
+
+    #[Test]
+    public function edit_keeps_override_reason_and_preview_matches_save(): void
+    {
+        $items = $this->items(true);
+        $items[1]['auto_discount_override_reason'] = 'Pekerjaan tambahan berat';
+
+        // Pratinjau dengan override: Kampas kembali Rp20.000 penuh.
+        $this->actingAs($this->user)->postJson(route('vouchers.preview'), [
+            'customer_id' => $this->customerId,
+            'items' => [
+                ['type' => 'service', 'id' => $this->banId, 'base_amount' => 30000, 'discount_type' => 'none', 'discount_value' => 0],
+                ['type' => 'service', 'id' => $this->kampasId, 'base_amount' => 20000, 'discount_type' => 'none', 'discount_value' => 0, 'auto_discount_override_reason' => 'Pekerjaan tambahan berat'],
+            ],
+        ])->assertOk()->assertJsonPath('subtotal', 50000);
+
+        $this->actingAs($this->user)->postJson(route('service-orders.store'), [
+            'submission_token' => 'token-'.uniqid(), 'customer_id' => $this->customerId,
+            'vehicle_id' => $this->vehicleId, 'odometer_km' => 15000, 'status' => 'pending',
+            'items' => $items,
+        ])->assertOk();
+
+        $order = ServiceOrder::firstOrFail();
+
+        // Form edit membawa alasan lama agar tidak hilang saat disimpan ulang.
+        $this->actingAs($this->user)->get(route('service-orders.edit', $order->id))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('order.items.1.auto_discount_override_reason', 'Pekerjaan tambahan berat'));
+
+        // Detail menampilkan jejak siapa yang membatalkan.
+        $this->actingAs($this->user)->get(route('service-orders.show', $order->id))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('order.details.1.auto_discount_override_reason', 'Pekerjaan tambahan berat')
+                ->where('order.details.1.auto_discount_override_user.name', $this->user->name));
+    }
 }

@@ -401,7 +401,7 @@ class ServiceOrderController extends Controller
 
     public function show($id)
     {
-        $order = ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part')
+        $order = ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part', 'details.autoDiscountOverrideUser:id,name')
             ->findOrFail($id);
 
         $warrantyRegistrations = WarrantyRegistration::query()
@@ -2232,9 +2232,6 @@ class ServiceOrderController extends Controller
     private function recalculateIncentives(ServiceOrder $order): void
     {
         $mechanic = $order->mechanic_id ? Mechanic::find($order->mechanic_id) : null;
-        $selectedServiceCategoryIds = $servicesById
-            ->map(fn ($svc) => $svc->service_category_id ? (int) $svc->service_category_id : null)
-            ->all();
         $details = $order->details()->whereNotNull('service_id')
             ->with('service.mechanicIncentives')->get();
         foreach ($details as $detail) {

@@ -48,6 +48,11 @@ class ServiceOrderDetail extends Model
         return $this->belongsTo(Part::class);
     }
 
+    public function autoDiscountOverrideUser()
+    {
+        return $this->belongsTo(User::class, 'auto_discount_override_by');
+    }
+
     public function sourcePurchaseDetail()
     {
         return $this->belongsTo(PartPurchaseDetail::class, 'source_purchase_detail_id');

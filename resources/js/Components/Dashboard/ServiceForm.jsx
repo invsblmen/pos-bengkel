@@ -87,7 +87,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
         warranty_terms: service?.warranty_terms || '',
         incentive_mode: service?.incentive_mode || 'same',
         default_incentive_percentage: service?.default_incentive_percentage || 0,
-        price_adjustments: service?.price_adjustments || [],
+        price_adjustments: (service?.price_adjustments || []).map((rule) => ({ ...rule, trigger_mode: rule.trigger_service_category_id ? 'category' : 'service' })),
         mechanic_incentives: service?.mechanic_incentives || [],
         vehicle_type_ids: (service?.vehicle_types || []).map((type) => type.id),
         vehicle_prices: (service?.vehicle_prices || []).map((row) => ({ vehicle_type_id: row.vehicle_type_id, price: row.price })),
@@ -119,7 +119,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
     const addPriceAdjustment = () => {
         setData('price_adjustments', [
             ...data.price_adjustments,
-            { trigger_service_id: '', discount_type: 'fixed', discount_value: 0 },
+            { trigger_mode: 'service', trigger_service_id: '', trigger_service_name: '', trigger_service_category_id: '', trigger_category_name: '', discount_type: 'fixed', discount_value: 0 },
         ]);
     };
 
@@ -127,10 +127,8 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
         setData('price_adjustments', data.price_adjustments.filter((_, i) => i !== index));
     };
 
-    const updatePriceAdjustment = (index, field, value) => {
-        const next = [...data.price_adjustments];
-        next[index][field] = value;
-        setData('price_adjustments', next);
+    const updatePriceAdjustment = (index, patch) => {
+        setData('price_adjustments', data.price_adjustments.map((rule, i) => (i === index ? { ...rule, ...patch } : rule)));
     };
 
     const addMechanicIncentive = () => {
@@ -163,7 +161,15 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
             required_tools: pendingTool && !formData.required_tools.includes(pendingTool)
                 ? [...formData.required_tools, pendingTool]
                 : formData.required_tools,
-            price_adjustments: formData.price_adjustments.filter((item) => item.trigger_service_id),
+            // Tepat satu pemicu per aturan; nama pemicu hanya tampilan.
+            price_adjustments: formData.price_adjustments
+                .filter((item) => item.trigger_service_id || item.trigger_service_category_id)
+                .map((item) => ({
+                    trigger_service_id: item.trigger_service_id || null,
+                    trigger_service_category_id: item.trigger_service_category_id || null,
+                    discount_type: item.discount_type,
+                    discount_value: item.discount_value,
+                })),
             mechanic_incentives: formData.incentive_mode === 'by_mechanic'
                 ? formData.mechanic_incentives.filter((item) => item.mechanic_id)
                 : [],
@@ -622,55 +628,129 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                     </button>
                                 </div>
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Harga jasa ini yang dipotong, bukan harga jasa pemicu. Potongan berlaku bila jasa pemicu ada di order yang sama; tanpa jasa pemicu, harga jasa ini normal.
+                                    Harga jasa ini yang dipotong, bukan harga pemicu. Pemicu bisa jasa tertentu atau jasa lain dari kategori/paket, di order yang sama. Bila beberapa aturan kena sekaligus, yang dipakai potongan terbesar saja, tidak ditumpuk, dan alasan di order menyebut aturan yang menang.
                                 </p>
                                 {data.price_adjustments.length === 0 && (
                                     <p className="text-sm text-slate-500 dark:text-slate-400">Belum ada aturan. Tambahkan bila harga jasa ini ingin dipotong saat digabung jasa lain dalam satu order.</p>
                                 )}
-                                {data.price_adjustments.map((rule, index) => (
-                                    <div key={index} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-                                        <div>
-                                            <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Bila jasa ini ada di order sama</span>
-                                        <TriggerServicePicker
-                                            rule={rule}
-                                            excludeId={service?.id}
-                                            onPick={(id, title) => {
-                                                updatePriceAdjustment(index, 'trigger_service_id', id);
-                                                updatePriceAdjustment(index, 'trigger_service_name', title);
-                                            }}
-                                        />
+                                {data.price_adjustments.map((rule, index) => {
+                                    const triggerMode = rule.trigger_mode || (rule.trigger_service_category_id ? 'category' : 'service');
+                                    const outcome = rule.discount_type === 'percent' && Number(rule.discount_value) === 100
+                                        ? 'free'
+                                        : rule.discount_type;
+                                    const ruleError = errors[`price_adjustments.${index}.trigger_service_id`]
+                                        || errors[`price_adjustments.${index}.trigger_service_category_id`]
+                                        || errors[`price_adjustments.${index}.discount_value`];
+                                    return (
+                                    <div key={index} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div role="group" aria-label="Jenis pemicu potongan" className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+                                                {[['service', 'Jasa tertentu'], ['category', 'Kategori/paket']].map(([value, label]) => (
+                                                    <button
+                                                        key={value}
+                                                        type="button"
+                                                        aria-pressed={triggerMode === value}
+                                                        onClick={() => updatePriceAdjustment(index, value === 'category'
+                                                            ? { trigger_mode: 'category', trigger_service_id: '', trigger_service_name: '' }
+                                                            : { trigger_mode: 'service', trigger_service_category_id: '', trigger_category_name: '' })}
+                                                        className={`min-h-10 rounded-md px-3 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-primary-500 ${triggerMode === value ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}
+                                                    >
+                                                        {label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <button type="button" onClick={() => removePriceAdjustment(index)} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 transition-colors hover:bg-danger-100 focus:outline-hidden focus:ring-2 focus:ring-danger-500 dark:border-danger-800 dark:bg-danger-900/20 dark:text-danger-300 dark:hover:bg-danger-900/40">
+                                                Hapus aturan
+                                            </button>
                                         </div>
-                                        <div>
-                                            <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Harga jasa ini dipotong</span>
-                                        <select
-                                            aria-label="Jenis potongan harga jasa ini"
-                                            value={rule.discount_type}
-                                            onChange={(e) => updatePriceAdjustment(index, 'discount_type', e.target.value)}
-                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                        >
-                                            <option value="fixed">Potong nominal (Rp)</option>
-                                            <option value="percent">Potong persen (%)</option>
-                                        </select>
+                                        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                            <div>
+                                                <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                                    {triggerMode === 'category' ? 'Bila jasa lain dari kategori ini ada di order sama' : 'Bila jasa ini ada di order sama'}
+                                                </span>
+                                                {triggerMode === 'category' ? (
+                                                    <select
+                                                        aria-label="Kategori atau paket pemicu potongan"
+                                                        value={rule.trigger_service_category_id || ''}
+                                                        onChange={(e) => {
+                                                            const category = categories.find((item) => String(item.id) === e.target.value);
+                                                            updatePriceAdjustment(index, {
+                                                                trigger_service_category_id: e.target.value,
+                                                                trigger_category_name: category?.name || '',
+                                                                trigger_service_id: '',
+                                                                trigger_service_name: '',
+                                                            });
+                                                        }}
+                                                        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                    >
+                                                        <option value="">Pilih kategori/paket</option>
+                                                        {rule.trigger_service_category_id && !categories.some((item) => String(item.id) === String(rule.trigger_service_category_id)) && (
+                                                            <option value={rule.trigger_service_category_id}>{rule.trigger_category_name || 'Kategori pemicu terpilih'}</option>
+                                                        )}
+                                                        {categories.map((category) => (
+                                                            <option key={category.id} value={category.id}>{category.name}</option>
+                                                        ))}
+                                                    </select>
+                                                ) : (
+                                                    <TriggerServicePicker
+                                                        rule={rule}
+                                                        excludeId={service?.id}
+                                                        onPick={(id, title) => updatePriceAdjustment(index, {
+                                                            trigger_service_id: id,
+                                                            trigger_service_name: title,
+                                                            trigger_service_category_id: '',
+                                                            trigger_category_name: '',
+                                                        })}
+                                                    />
+                                                )}
+                                                {triggerMode === 'category' && String(rule.trigger_service_category_id) === String(data.service_category_id) && rule.trigger_service_category_id && (
+                                                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Kategori sama dengan jasa ini: potongan hanya jalan bila ada jasa lain dari kategori ini, jasa ini tidak memicu dirinya sendiri.</p>
+                                                )}
+                                            </div>
+                                            <div>
+                                                <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Harga jasa ini menjadi</span>
+                                                <select
+                                                    aria-label="Hasil potongan harga jasa ini"
+                                                    value={outcome}
+                                                    onChange={(e) => {
+                                                        const value = e.target.value;
+                                                        updatePriceAdjustment(index, value === 'free'
+                                                            ? { discount_type: 'percent', discount_value: 100 }
+                                                            : { discount_type: value, discount_value: outcome === 'free' ? 0 : rule.discount_value });
+                                                    }}
+                                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
+                                                >
+                                                    <option value="fixed">Potong nominal (Rp)</option>
+                                                    <option value="percent">Potong persen (%)</option>
+                                                    <option value="fixed_price">Harga akhir khusus (Rp)</option>
+                                                    <option value="free">Gratis</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                                                    {outcome === 'fixed_price' ? 'Harga akhir sebesar' : outcome === 'free' ? 'Potongan' : 'Sebesar'}
+                                                </span>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max={outcome === 'percent' || outcome === 'free' ? 100 : undefined}
+                                                    step={outcome === 'percent' ? '0.01' : '1'}
+                                                    value={rule.discount_value}
+                                                    disabled={outcome === 'free'}
+                                                    onChange={(e) => updatePriceAdjustment(index, { discount_value: e.target.value })}
+                                                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500 disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50 dark:disabled:bg-slate-800"
+                                                    aria-label={outcome === 'fixed_price' ? 'Harga akhir khusus jasa ini dalam rupiah' : 'Nilai potongan harga jasa ini'}
+                                                    placeholder={outcome === 'fixed_price' ? 'Contoh: 5000' : 'Nilai potongan'}
+                                                />
+                                                {outcome === 'fixed_price' && (
+                                                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Harga akhir di atas harga dasar tidak menaikkan harga; potongannya nol.</p>
+                                                )}
+                                            </div>
                                         </div>
-                                        <div>
-                                            <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Sebesar</span>
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max={rule.discount_type === 'percent' ? 100 : undefined}
-                                            step="0.01"
-                                            value={rule.discount_value}
-                                            onChange={(e) => updatePriceAdjustment(index, 'discount_value', e.target.value)}
-                                            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                            aria-label="Nilai potongan harga jasa ini"
-                                            placeholder="Nilai potongan harga jasa ini"
-                                        />
-                                        </div>
-                                        <button type="button" onClick={() => removePriceAdjustment(index)} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm font-medium text-danger-700 transition-colors hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-900/20 dark:text-danger-300 dark:hover:bg-danger-900/40">
-                                            Hapus
-                                        </button>
+                                        {ruleError && <p role="alert" className="text-xs text-danger-600 dark:text-danger-400">{ruleError}</p>}
                                     </div>
-                                ))}
+                                    );
+                                })}
                             </div>
 
                             {data.incentive_mode === 'by_mechanic' && (

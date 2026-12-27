@@ -673,7 +673,18 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                                         )}
                                                     </div>
                                                 )}
-                                                {detail.auto_discount_notes && (
+                                                {detail.auto_discount_override_reason ? (
+                                                    <div className="mt-1.5 space-y-0.5">
+                                                        <span className="inline-block rounded-md whitespace-nowrap bg-warning-50 border border-warning-200 px-2 py-0.5 text-[11px] font-medium text-warning-700 dark:bg-warning-900/30 dark:text-warning-300 dark:border-warning-800">
+                                                            Potongan otomatis dibatalkan kasir
+                                                        </span>
+                                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                            Alasan: {detail.auto_discount_override_reason}
+                                                            {detail.auto_discount_override_user?.name ? ` · oleh ${detail.auto_discount_override_user.name}` : ''}
+                                                            {detail.auto_discount_override_at ? ` · ${formatDate(detail.auto_discount_override_at)}` : ''}
+                                                        </p>
+                                                    </div>
+                                                ) : detail.auto_discount_notes && (
                                                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Potongan otomatis: {detail.auto_discount_notes}</p>
                                                 )}
                                             </td>
