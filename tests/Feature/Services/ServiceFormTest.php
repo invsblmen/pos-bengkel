@@ -4,6 +4,7 @@ namespace Tests\Feature\Services;
 
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Models\ServicePriceAdjustment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -212,5 +213,50 @@ class ServiceFormTest extends TestCase
         $ids = collect($response->json('data'))->pluck('id');
         $this->assertCount(20, $ids);
         $this->assertNotContains($self->id, $ids->all());
+    }
+
+    #[Test]
+    public function category_trigger_fixed_price_rule_is_saved_and_shown_on_edit(): void
+    {
+        $this->actingAs($this->user)->post(route('services.store'), $this->payload([
+            'price_adjustments' => [[
+                'trigger_service_id' => null,
+                'trigger_service_category_id' => $this->category->id,
+                'discount_type' => 'fixed_price',
+                'discount_value' => 5000,
+            ]],
+        ]))->assertRedirect()->assertSessionHasNoErrors();
+
+        $service = Service::firstOrFail();
+        $rule = ServicePriceAdjustment::firstOrFail();
+        $this->assertNull($rule->trigger_service_id);
+        $this->assertSame($this->category->id, (int) $rule->trigger_service_category_id);
+        $this->assertSame('fixed_price', $rule->discount_type);
+
+        $this->actingAs($this->user)->get(route('services.edit', $service))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('service.price_adjustments.0.trigger_service_category_id', $this->category->id)
+                ->where('service.price_adjustments.0.trigger_category_name', 'Servis Berkala')
+                ->where('service.price_adjustments.0.discount_type', 'fixed_price'));
+    }
+
+    #[Test]
+    public function rule_with_both_triggers_is_rejected(): void
+    {
+        $trigger = Service::create([
+            'code' => 'SVC-TRIGGER2', 'title' => 'Pemicu Dua', 'price' => 10000,
+            'est_time_minutes' => 15, 'status' => 'active', 'incentive_mode' => 'same',
+        ]);
+
+        $this->actingAs($this->user)->post(route('services.store'), $this->payload([
+            'price_adjustments' => [[
+                'trigger_service_id' => $trigger->id,
+                'trigger_service_category_id' => $this->category->id,
+                'discount_type' => 'percent',
+                'discount_value' => 10,
+            ]],
+        ]))->assertSessionHasErrors('price_adjustments.0.trigger_service_id');
+        $this->assertSame(0, ServicePriceAdjustment::count());
     }
 }

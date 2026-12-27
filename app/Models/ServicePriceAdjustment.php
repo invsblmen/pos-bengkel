@@ -12,6 +12,7 @@ class ServicePriceAdjustment extends Model
     protected $fillable = [
         'service_id',
         'trigger_service_id',
+        'trigger_service_category_id',
         'discount_type',
         'discount_value',
     ];
@@ -28,5 +29,10 @@ class ServicePriceAdjustment extends Model
     public function triggerService()
     {
         return $this->belongsTo(Service::class, 'trigger_service_id');
+    }
+
+    public function triggerCategory()
+    {
+        return $this->belongsTo(ServiceCategory::class, 'trigger_service_category_id');
     }
 }

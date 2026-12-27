@@ -89,6 +89,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             service_price: Number(item.service_price || 0),
             service_discount_type: item.service_discount_type || 'none',
             service_discount_value: item.service_discount_value || 0,
+            auto_discount_override_reason: item.auto_discount_override_reason || '',
             parts: (item.parts || []).map((part) => ({
                 part_id: part.part_id,
                 qty: part.qty,
@@ -169,6 +170,11 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     const [searchKey, setSearchKey] = useState(0);
     const [submitStatus, setSubmitStatus] = useState(null);
     const [voucherPreview, setVoucherPreview] = useState(null);
+    // Override potongan otomatis per jasa (id jasa unik per order):
+    // terbuka bila alasan tersimpan ada; alasan kosong berarti aturan jalan.
+    const [overrideOpenIds, setOverrideOpenIds] = useState(() => new Set(
+        (order?.items || []).filter((item) => String(item.auto_discount_override_reason || '').trim()).map((item) => item.service_id),
+    ));
 
     useEffect(() => {
         if (errors?.voucher_code || errors?.discount_value || errors?.tax_value) setAdjustmentsOpen(true);
@@ -360,6 +366,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                 base_amount: Number(item.service_price || 0),
                 discount_type: item.service_discount_type || 'none',
                 discount_value: Number(item.service_discount_value || 0),
+                auto_discount_override_reason: String(item.auto_discount_override_reason || '').trim(),
             }] : []),
             ...(item.parts || []).filter((part) => part.part_id).map((part) => ({
                 type: 'part',
@@ -531,6 +538,26 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                 newItems[itemIndex].service_discount_type = 'fixed';
             }
         }
+        setData('items', newItems);
+    };
+
+    const handleOverrideToggle = (itemIndex, open) => {
+        const item = data.items[itemIndex];
+        setOverrideOpenIds((prev) => {
+            const next = new Set(prev);
+            if (open) next.add(item.service_id); else next.delete(item.service_id);
+            return next;
+        });
+        if (!open) {
+            const newItems = cloneItems();
+            newItems[itemIndex].auto_discount_override_reason = '';
+            setData('items', newItems);
+        }
+    };
+
+    const handleOverrideReasonChange = (itemIndex, value) => {
+        const newItems = cloneItems();
+        newItems[itemIndex].auto_discount_override_reason = value.slice(0, 255);
         setData('items', newItems);
     };
 
@@ -802,6 +829,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             service_price: Number(service.price || 0),
             service_discount_type: 'none',
             service_discount_value: 0,
+            auto_discount_override_reason: '',
             parts: [],
         }]);
         setTargetItemIndex(nextIndex);
@@ -888,6 +916,14 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             setMobileView('services');
             return;
         }
+        const overrideMissingIndex = data.items.findIndex((item) => overrideOpenIds.has(item.service_id)
+            && !String(item.auto_discount_override_reason || '').trim());
+        if (overrideMissingIndex !== -1) {
+            toast.error('Alasan membatalkan potongan otomatis wajib diisi');
+            setMobileView('services');
+            setExpandedItemIndex(overrideMissingIndex);
+            return;
+        }
         if (!data.odometer_km) {
             toast.error('Isi odometer (km) kendaraan terlebih dahulu');
             setMobileView('identity');
@@ -907,6 +943,10 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
 
         const finalData = {
             ...data,
+            items: data.items.map((item) => ({
+                ...item,
+                auto_discount_override_reason: String(item.auto_discount_override_reason || '').trim(),
+            })),
             status: isEdit ? data.status : initialStatus,
             discount_type: data.discount_value > 0 ? (discountMode === 'nominal' ? 'fixed' : discountMode) : 'none',
             tax_type: data.tax_value > 0 ? (taxMode === 'nominal' ? 'fixed' : taxMode) : 'none',
@@ -1615,6 +1655,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                                 {formatCurrency(service.price)}
                                                                 {item.parts.length > 0 ? ` · ${item.parts.length} sparepart` : ' · belum ada sparepart'}
                                                                 {effectiveTargetIndex === itemIndex ? ' · tujuan sparepart' : ''}
+                                                                {String(item.auto_discount_override_reason || '').trim() ? ' · potongan otomatis dibatalkan' : ''}
                                                             </span>
                                                         </span>
                                                         <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
@@ -1656,6 +1697,46 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                                 <p className="pb-2 text-xs font-medium tabular-nums text-success-700 dark:text-success-400">
                                                                     -{formatCurrency(serviceDiscount)}
                                                                 </p>
+                                                            )}
+                                                        </div>
+
+                                                        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+                                                            <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={overrideOpenIds.has(item.service_id)}
+                                                                    onChange={(e) => handleOverrideToggle(itemIndex, e.target.checked)}
+                                                                    className="h-4 w-4 shrink-0 rounded-sm border-slate-300 text-primary-600 focus:ring-2 focus:ring-primary-500"
+                                                                />
+                                                                <span>Batalkan potongan otomatis jasa ini</span>
+                                                            </label>
+                                                            {overrideOpenIds.has(item.service_id) ? (
+                                                                <div className="mt-2">
+                                                                    <label htmlFor={`auto-discount-override-${itemIndex}`} className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                                                                        Alasan pembatalan <span className="text-danger-600 dark:text-danger-400">wajib</span>
+                                                                    </label>
+                                                                    <input
+                                                                        id={`auto-discount-override-${itemIndex}`}
+                                                                        type="text"
+                                                                        maxLength={255}
+                                                                        value={item.auto_discount_override_reason || ''}
+                                                                        onChange={(e) => handleOverrideReasonChange(itemIndex, e.target.value)}
+                                                                        aria-invalid={!String(item.auto_discount_override_reason || '').trim()}
+                                                                        aria-describedby={`auto-discount-override-help-${itemIndex}`}
+                                                                        placeholder="Contoh: pekerjaan tambahan berat"
+                                                                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                                                                    />
+                                                                    <p id={`auto-discount-override-help-${itemIndex}`} className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                                                        {String(item.auto_discount_override_reason || '').trim()
+                                                                            ? 'Potongan otomatis jasa ini tidak berlaku. Alasan, nama kasir, dan waktunya tercatat di detail order.'
+                                                                            : 'Isi alasan dulu; selama kosong, potongan otomatis tetap berlaku dan order belum bisa disimpan.'}
+                                                                    </p>
+                                                                    {errors?.[`items.${itemIndex}.auto_discount_override_reason`] && (
+                                                                        <p role="alert" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors[`items.${itemIndex}.auto_discount_override_reason`]}</p>
+                                                                    )}
+                                                                </div>
+                                                            ) : (
+                                                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Tanpa pembatalan, aturan paket harga jasa berlaku seperti biasa.</p>
                                                             )}
                                                         </div>
 
@@ -1777,6 +1858,14 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                     <dt className="text-slate-500 dark:text-slate-400">Subtotal Jasa</dt>
                                     <dd className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(serviceSubtotal)}</dd>
                                 </div>
+                                {data.items.some((item) => String(item.auto_discount_override_reason || '').trim()) && (
+                                    <div className="flex items-center justify-between gap-3">
+                                        <dt className="text-slate-500 dark:text-slate-400">Potongan otomatis dibatalkan</dt>
+                                        <dd className="font-medium tabular-nums text-slate-900 dark:text-slate-50">
+                                            {data.items.filter((item) => String(item.auto_discount_override_reason || '').trim()).length} jasa
+                                        </dd>
+                                    </div>
+                                )}
                                 <div className="flex items-center justify-between gap-3">
                                     <dt className="text-slate-500 dark:text-slate-400">Subtotal Sparepart</dt>
                                     <dd className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(partsSubtotal)}</dd>
