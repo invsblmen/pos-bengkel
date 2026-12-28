@@ -91,9 +91,9 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
                         <div>
                             <p className="mb-2 text-sm font-medium">Kelompok umur</p>
                             <div className="flex flex-wrap gap-2">
-                                <button onClick={() => apply({ q: filters.q, age_group: "all" })} className={chip(filters.age_group === "all")}>Semua</button>
+                                <button type="button" aria-pressed={filters.age_group === "all"} onClick={() => apply({ q: filters.q, age_group: "all" })} className={chip(filters.age_group === "all")}>Semua</button>
                                 {(summary.age_groups || []).map((group) => (
-                                    <button key={group.value} onClick={() => apply({ q: filters.q, age_group: group.value })} className={chip(filters.age_group === group.value)}>
+                                    <button type="button" aria-pressed={filters.age_group === group.value} key={group.value} onClick={() => apply({ q: filters.q, age_group: group.value })} className={chip(filters.age_group === group.value)}>
                                         {group.label} · {group.count} · {formatCurrency(group.total)}
                                     </button>
                                 ))}

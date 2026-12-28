@@ -50,7 +50,7 @@ class StockOpnameController extends Controller
             'notes' => 'nullable|string|max:500',
         ], ['rack_location.required' => 'Pilih rak dulu. Opname dikerjakan per rak, hitung bebas tanpa rak ditutup.']);
         $session = StockOpnameSession::create([
-            'opname_number' => 'OPN-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(4)),
+            'opname_number' => 'OPN-' . now()->setTimezone('Asia/Jakarta')->format('YmdHis') . '-' . Str::upper(Str::random(4)),
             'rack_location' => $data['rack_location'],
             'status' => 'counting',
             'notes' => $data['notes'] ?? null,

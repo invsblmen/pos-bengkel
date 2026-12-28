@@ -15,7 +15,7 @@ trait RespondsWithJsonOrRedirect
      * @param string $flashType
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
      */
-    protected function jsonOrRedirect(?string $routeName = null, array $routeParams = [], ?string $message = null, $data = null, int $status = 200, string $flashType = 'success')
+    protected function jsonOrRedirect(?string $routeName = null, array $routeParams = [], ?string $message = null, $data = null, int $status = 200, string $flashType = 'success', ?string $fallbackRoute = null)
     {
         // If this is an Inertia request, prefer redirects/Inertia responses
         // instead of returning plain JSON (Inertia expects an Inertia response).
@@ -52,7 +52,7 @@ trait RespondsWithJsonOrRedirect
             return $redirect;
         }
 
-        return back()->with($flashType, $message);
+        return redirect()->back(fallback: $fallbackRoute ? route($fallbackRoute) : false)->with($flashType, $message);
     }
 
     /**

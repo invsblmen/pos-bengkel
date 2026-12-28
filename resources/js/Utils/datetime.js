@@ -1,4 +1,18 @@
 // Centralized datetime helpers (no timezone surprises)
+// Bengkel berjalan di Asia/Jakarta: string naif dari server adalah jam
+// dinding Jakarta, string ber-offset adalah instant yang ditampilkan
+// kembali ke Jakarta, apa pun zona waktu browser.
+
+const JAKARTA = 'Asia/Jakarta';
+
+function parseJakarta(s) {
+  if (!s) return null;
+  const str = String(s).includes('T') ? String(s) : String(s).replace(' ', 'T');
+  const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/.test(str);
+  const normalized = hasOffset ? str : `${str.length === 10 ? `${str}T00:00:00` : str}+07:00`;
+  const d = new Date(normalized);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
 
 // Accepts 'YYYY-MM-DD HH:mm[:ss]' or 'YYYY-MM-DDTHH:mm[:ss]' strings
 export function toInputValue(s) {
@@ -8,17 +22,21 @@ export function toInputValue(s) {
 }
 
 export function toDisplayTime(s) {
-  if (!s) return '';
-  if (s.includes('T')) return s.substring(11, 16);
-  const parts = s.split(' ');
-  return (parts[1] || '').substring(0, 5);
+  const d = parseJakarta(s);
+  if (!d) return '';
+  return d.toLocaleTimeString('id-ID', {
+    timeZone: JAKARTA,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).replace('.', ':');
 }
 
 export function toDisplayDate(s, locale = 'id-ID') {
-  if (!s) return '';
-  const str = s.includes('T') ? s : s.replace(' ', 'T');
-  const d = new Date(str);
+  const d = parseJakarta(s);
+  if (!d) return '';
   return d.toLocaleDateString(locale, {
+    timeZone: JAKARTA,
     weekday: 'short',
     day: '2-digit',
     month: 'short',
@@ -28,10 +46,10 @@ export function toDisplayDate(s, locale = 'id-ID') {
 
 // "14 Des 2026" tanpa nama hari, untuk tabel padat.
 export function toDisplayDateShort(s, locale = 'id-ID') {
-  if (!s) return '';
-  const str = s.includes('T') ? s : s.replace(' ', 'T');
-  const d = new Date(str);
+  const d = parseJakarta(s);
+  if (!d) return '';
   return d.toLocaleDateString(locale, {
+    timeZone: JAKARTA,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -39,10 +57,10 @@ export function toDisplayDateShort(s, locale = 'id-ID') {
 }
 
 export function toDisplayDateLong(s, locale = 'id-ID') {
-  if (!s) return '';
-  const str = s.includes('T') ? s : s.replace(' ', 'T');
-  const d = new Date(str);
+  const d = parseJakarta(s);
+  if (!d) return '';
   return d.toLocaleDateString(locale, {
+    timeZone: JAKARTA,
     weekday: 'long',
     day: '2-digit',
     month: 'long',
@@ -51,22 +69,23 @@ export function toDisplayDateLong(s, locale = 'id-ID') {
 }
 
 export function isPast(s) {
-  if (!s) return false;
-  const str = s.includes('T') ? s : s.replace(' ', 'T');
-  return new Date(str) < new Date();
+  const d = parseJakarta(s);
+  return d ? d < new Date() : false;
 }
 
-// Full date-time display using local locale safely
+// Full date-time display in Asia/Jakarta (cetak dan antrean WhatsApp
+// tidak boleh bocor UTC mengikuti zona waktu browser).
 export function toDisplayDateTime(s, locale = 'id-ID') {
-  if (!s) return '';
-  const str = s.includes('T') ? s : s.replace(' ', 'T');
-  const d = new Date(str);
+  const d = parseJakarta(s);
+  if (!d) return '';
   return d.toLocaleString(locale, {
+    timeZone: JAKARTA,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    hourCycle: 'h23',
   });
 }
 
