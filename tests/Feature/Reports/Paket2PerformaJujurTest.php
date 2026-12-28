@@ -288,4 +288,25 @@ class Paket2PerformaJujurTest extends TestCase
         $this->actingAs($outsider)->getJson(route('mechanics.performance.show', $this->mechanicIds['a']))->assertForbidden();
         $this->actingAs($outsider)->getJson(route('mechanics.performance.export'))->assertForbidden();
     }
+
+    #[Test]
+    public function spesialisasi_skalar_hasil_impor_tidak_membuat_500(): void
+    {
+        // Data impor lama bisa menyimpan specialization sebagai skalar JSON
+        // (mis. 5), bukan array; papan dan detail harus tetap tampil.
+        $id = DB::table('mechanics')->insertGetId([
+            'name' => 'Mekanik Skalar', 'phone' => '0811000000000', 'status' => 'active',
+            'specialization' => '5',
+            'hourly_rate' => 0, 'commission_percentage' => 0,
+            'created_at' => '2026-12-01 08:00:00', 'updated_at' => '2026-12-01 08:00:00',
+        ]);
+
+        $this->actingAs($this->staff)->get(route('mechanics.performance.dashboard'))
+            ->assertOk();
+        $this->actingAs($this->staff)->get(route('mechanics.performance.show', $id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('mechanic.specialization', []));
+        $this->actingAs($this->staff)->get(route('mechanics.performance.export'))
+            ->assertOk();
+    }
 }
