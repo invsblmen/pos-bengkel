@@ -63,7 +63,10 @@ class HandleInertiaRequests extends Middleware
                 return [
                     'count' => (int) ($totals->unread_count ?? 0),
                     'total_count' => (int) ($totals->total_count ?? 0),
+                    // Belum dibaca didahulukan agar yang terbaca tidak
+                    // menggeser alert baru dari panel; definisi badge sama.
                     'items' => LowStockAlert::with('part:id,name,part_number,rack_location')
+                        ->orderBy('is_read')
                         ->latest()
                         ->take(5)
                         ->get()
@@ -92,7 +95,11 @@ class HandleInertiaRequests extends Middleware
             'notifications' => fn () => $request->user()
                 ? [
                     'count' => $request->user()->unreadNotifications()->count(),
+                    // reorder: relasi bawaan sudah latest(), belum dibaca
+                    // harus menjadi urutan pertama.
                     'items' => $request->user()->notifications()
+                        ->reorder()
+                        ->orderByRaw('read_at IS NOT NULL')
                         ->latest()
                         ->take(5)
                         ->get()
