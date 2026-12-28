@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link, useForm, useHttp, usePage, router } from '@inertiajs/react';
 import QuickIntakeSearch from '@/Components/Dashboard/QuickIntakeSearch';
 import ServiceOrderLayout from '@/Layouts/ServiceOrderLayout';
@@ -153,6 +153,39 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     const [catalogError, setCatalogError] = useState('');
     const [showAllCatalog, setShowAllCatalog] = useState(false);
     const identityHttp = useHttp({});
+    const pickerHttp = useHttp({});
+
+    // Pencarian pemilih manual ke server berbatas; hasil digabung ke
+    // daftar lokal agar kartu identitas dan pemilik kendaraan terbaca.
+    const mergeLive = useCallback((setter, rows) => {
+        setter((prev) => {
+            const byId = new Map(prev.filter((row) => row?.id).map((row) => [Number(row.id), row]));
+            rows.forEach((row) => { if (row?.id) byId.set(Number(row.id), { ...byId.get(Number(row.id)), ...row }); });
+            return [...byId.values()];
+        });
+    }, []);
+    const searchCustomers = useCallback(async (keyword) => {
+        const response = await pickerHttp.get(`${route('customers.search')}?${new URLSearchParams({ q: keyword, limit: '20' })}`);
+        const rows = response?.data || [];
+        mergeLive(setLiveCustomers, rows);
+        mergeLive(setLiveVehicles, rows.flatMap((row) => row.vehicles || []));
+        return rows;
+    }, [mergeLive]);
+    const searchVehicles = useCallback(async (keyword) => {
+        const response = await pickerHttp.get(`${route('service-orders.local-search')}?${new URLSearchParams({ q: keyword })}`);
+        const rows = (response?.data || []).filter((row) => row.vehicle_id).map((row) => ({
+            id: row.vehicle_id,
+            customer_id: row.customer_id,
+            plate_number: row.plate_number,
+            brand: row.brand,
+            model: row.model,
+            vehicle_type_id: row.vehicle_type_id,
+            customer: row.customer_id ? { id: row.customer_id, name: row.customer_name, phone: row.customer_phone } : null,
+        }));
+        mergeLive(setLiveVehicles, rows);
+        mergeLive(setLiveCustomers, rows.filter((row) => row.customer).map((row) => ({ ...row.customer, vehicles: [row] })));
+        return rows;
+    }, [mergeLive]);
     const catalogHttp = useHttp({});
     const catalogSeq = useRef(0);
     // Draf identitas dari hasil SDMS: bisa dikoreksi, lalu disimpan
@@ -1208,6 +1241,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                         onSelect={(vehicleId) => { setCandidatePrevKm(null); handleVehicleChange(vehicleId); }}
                                         onClear={() => setData('vehicle_id', '')}
                                         onViewDetails={handleViewVehicleDetails}
+                                        onSearch={customerVehicles.length > 0 ? undefined : searchVehicles}
                                         onVehicleAdded={handleVehicleCreated}
                                         placeholder="Pilih kendaraan..."
                                         error={errors?.vehicle_id}
@@ -1251,6 +1285,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             setCustomerVehicles([]);
                                         }}
                                         onViewDetails={handleViewCustomerDetails}
+                                        onSearch={searchCustomers}
                                         placeholder="Pilih pelanggan..."
                                         error={errors?.customer_id}
                                         /* label removed to avoid duplicate title */

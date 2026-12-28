@@ -119,7 +119,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middlewareFor('destroy', 'permission:users-delete');
 
     // customers search (AJAX) - MUST be before resource route to avoid conflict
-    Route::get('/customers/search', [CustomerController::class, 'search'])->middleware('permission:customers-access|appointments-create|appointments-update|vehicles-edit')->name('customers.search');
+    Route::get('/customers/search', [CustomerController::class, 'search'])->middleware('permission:customers-access|appointments-create|appointments-update|vehicles-edit|service-orders-create|service-orders-update')->name('customers.search');
 
     Route::resource('customers', CustomerController::class)
         ->middlewareFor(['index', 'show'], 'permission:customers-access')
@@ -414,7 +414,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/service-orders/create', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'create'])->middleware('permission:service-orders-create')->name('service-orders.create');
     Route::get('/service-orders/quick-intake', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'createQuick'])->middleware('permission:service-orders-create')->name('service-orders.quick-intake.create');
     Route::post('/service-orders/quick-intake', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'storeQuick'])->middleware('permission:service-orders-create')->name('service-orders.quick-intake.store');
-    Route::get('/service-orders/local-search', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'localSearch'])->middleware('permission:service-orders-create')->name('service-orders.local-search');
+    Route::get('/service-orders/local-search', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'localSearch'])->middleware('permission:service-orders-create|service-orders-update')->name('service-orders.local-search');
     Route::get('/service-orders/plate-owner', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'plateOwner'])->middleware('permission:service-orders-create')->name('service-orders.plate-owner');
     Route::post('/service-orders/identity', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'saveIdentity'])->middleware('permission:service-orders-create|service-orders-update')->name('service-orders.save-identity');
     Route::get('/service-orders/{id}/print', [\App\Http\Controllers\Apps\ServiceOrderController::class, 'print'])->middleware('permission:service-orders-access')->name('service-orders.print');
