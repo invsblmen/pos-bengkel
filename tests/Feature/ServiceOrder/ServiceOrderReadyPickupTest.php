@@ -123,7 +123,7 @@ class ServiceOrderReadyPickupTest extends TestCase
 
         $completed = $this->insertOrder('SO-D', 'completed', '2026-12-10 11:00:00');
         $this->actingAs($this->user)
-            ->postJson(route('service-orders.update-status', $completed), ['status' => 'cancelled'])
+            ->postJson(route('service-orders.update-status', $completed), ['status' => 'cancelled', 'view' => 'kanban'])
             ->assertUnprocessable();
     }
 
@@ -173,7 +173,7 @@ class ServiceOrderReadyPickupTest extends TestCase
         // Pembatalan tidak mengarang waktu selesai.
         $cancelId = $this->insertOrder('SO-TIME-CANCEL', 'pending', '2026-12-13 08:00:00');
         $this->actingAs($this->user)
-            ->postJson(route('service-orders.update-status', $cancelId), ['status' => 'cancelled'])
+            ->postJson(route('service-orders.update-status', $cancelId), ['status' => 'cancelled', 'view' => 'kanban'])
             ->assertOk();
         $cancelled = ServiceOrder::find($cancelId);
         $this->assertNull($cancelled->actual_start_at);
@@ -249,7 +249,7 @@ class ServiceOrderReadyPickupTest extends TestCase
         ];
 
         $this->actingAs($this->user)
-            ->get(route('service-orders.index'))
+            ->get(route('service-orders.index', ['view' => 'kanban']))
             ->assertOk()
             ->assertInertia(function (Assert $page) use ($expectedQueue) {
                 $page->component('Dashboard/ServiceOrders/Index')
@@ -397,7 +397,7 @@ class ServiceOrderReadyPickupTest extends TestCase
         $cancelled = $this->insertOrder('SO-X1', 'cancelled', '2026-12-10 12:00:00');
 
         $this->actingAs($this->user)
-            ->get(route('service-orders.index'))
+            ->get(route('service-orders.index', ['view' => 'kanban']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard/ServiceOrders/Index')
@@ -414,7 +414,7 @@ class ServiceOrderReadyPickupTest extends TestCase
 
         // Filter pencarian ikut membatasi papan.
         $this->actingAs($this->user)
-            ->get(route('service-orders.index', ['search' => 'SO-P2']))
+            ->get(route('service-orders.index', ['search' => 'SO-P2', 'view' => 'kanban']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('board.counts.pending', 1)
@@ -424,7 +424,7 @@ class ServiceOrderReadyPickupTest extends TestCase
 
         // Filter batal: papan kosong, batal hanya di tabel.
         $this->actingAs($this->user)
-            ->get(route('service-orders.index', ['status' => 'cancelled']))
+            ->get(route('service-orders.index', ['status' => 'cancelled', 'view' => 'kanban']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('board.counts.pending', 0)

@@ -42,9 +42,17 @@ class HandleInertiaRequests extends Middleware
             'auth' => function () use ($request) {
                 $user = $request->user();
 
+                // Hanya field yang dipakai UI: model utuh ikut memuat
+                // relasi roles+permissions (±40 KB tiap navigasi).
+                // permissions tetap peta nama => true seperti sebelumnya.
                 return [
-                    'user' => $user,
-                    // getPermissions memuat relasi roles, isSuperAdmin sesudahnya tanpa query baru.
+                    'user' => $user ? [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                        'avatar' => $user->avatar,
+                        'roles' => $user->roles->map(fn ($role) => ['name' => $role->name])->values(),
+                    ] : null,
                     'permissions' => $user ? $user->getPermissions() : [],
                     'super' => $user ? $user->isSuperAdmin() : false,
                 ];

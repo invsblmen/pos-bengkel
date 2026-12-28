@@ -56,33 +56,33 @@ class ServiceOrderController extends Controller
 
     public function index(Request $request)
     {
-        $query = $this->applyIndexFilters(
-            ServiceOrder::with($this->indexRelations()),
-            $request
-        );
-
-        // Urutan bawaan antrean kerja: siap diambil tertua, menunggu
-        // tertua, dikerjakan tertua, lalu selesai/batal terbaru.
-        // sort=latest mengembalikan urutan terbaru seperti sebelumnya.
         $sort = $request->input('sort') === 'latest' ? 'latest' : 'queue';
-        if ($sort === 'latest') {
-            $query->orderByDesc('created_at')->orderByDesc('id');
-        } else {
-            $query->orderByRaw("CASE status WHEN 'ready_to_pickup' THEN 0 WHEN 'pending' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'completed' THEN 3 WHEN 'cancelled' THEN 4 ELSE 5 END")
-                ->orderByRaw("CASE WHEN status IN ('completed', 'cancelled') THEN created_at END DESC")
-                ->orderByRaw("CASE WHEN status IN ('completed', 'cancelled') THEN NULL ELSE created_at END ASC")
-                ->orderBy('id');
+
+        // Partial reload papan kanban saja: jangan bayar query daftar.
+        $partial = array_filter(explode(',', (string) $request->header('X-Inertia-Partial-Data', '')));
+        if ($partial === ['board']) {
+            return inertia('Dashboard/ServiceOrders/Index', [
+                'board' => $this->kanbanBoard($request),
+            ]);
         }
 
-        $orders = $query->paginate(15)->withQueryString();
-
-        $stats = $this->indexStats();
+        $orders = $sort === 'latest'
+            ? $this->applyIndexFilters(ServiceOrder::with($this->indexRelations()), $request)
+                ->orderByDesc('created_at')->orderByDesc('id')
+                ->paginate(15)->withQueryString()
+            : $this->queueOrders($request);
 
         $payload = [
             'orders' => $orders,
-            'board' => $this->kanbanBoard($request),
-            'stats' => $stats,
-            'mechanics' => \App\Models\Mechanic::all(['id', 'name']),
+            // Papan hanya dihitung saat mode kanban diminta; mode tabel
+            // bawaan tidak membayar 4 kolom x count+relasi.
+            'board' => $request->input('view') === 'kanban' ? $this->kanbanBoard($request) : null,
+            'stats' => $this->indexStats(),
+            'mechanics' => Cache::remember(
+                'service-orders:mechanics',
+                60,
+                fn () => \App\Models\Mechanic::all(['id', 'name'])
+            ),
             'filters' => array_merge(
                 $request->only(['search', 'status', 'date_from', 'date_to', 'mechanic_id', 'payment_status']),
                 ['sort' => $sort]
@@ -90,6 +90,96 @@ class ServiceOrderController extends Controller
         ];
 
         return inertia('Dashboard/ServiceOrders/Index', $payload);
+    }
+
+    // Urutan antrean tanpa filesort riwayat penuh: tiap kelompok status
+    // diambil lewat indeks (status, created_at) hanya sebanyak yang
+    // dibutuhkan halaman ini, lalu digabung sesuai prioritas antrean.
+    // Urutan terlihat sama persis: siap diambil tertua, menunggu
+    // tertua, dikerjakan tertua, selesai terbaru, batal terbaru.
+    private function queueOrders(Request $request): \Illuminate\Pagination\LengthAwarePaginator
+    {
+        $perPage = 15;
+        $page = max(1, (int) $request->input('page', 1));
+        $offset = ($page - 1) * $perPage;
+        $need = $offset + $perPage;
+
+        $groups = [
+            [ServiceOrder::STATUS_READY_TO_PICKUP, 'asc'],
+            [ServiceOrder::STATUS_PENDING, 'asc'],
+            [ServiceOrder::STATUS_IN_PROGRESS, 'asc'],
+            [ServiceOrder::STATUS_COMPLETED, 'desc'],
+            [ServiceOrder::STATUS_CANCELLED, 'desc'],
+        ];
+
+        $statusFilter = $request->input('status');
+        // Satu agregat untuk total per kelompok, bukan count per status.
+        $counts = $this->applyIndexFilters(ServiceOrder::query(), $request, includeStatus: false)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+        $total = 0;
+        $ids = [];
+        $skip = $offset;
+
+        foreach ($groups as [$status, $direction]) {
+            if ($statusFilter && $statusFilter !== 'all' && $statusFilter !== $status) {
+                continue;
+            }
+            $base = $this->applyIndexFilters(
+                ServiceOrder::query()->where('status', $status),
+                $request,
+                includeStatus: false
+            );
+            $count = (int) ($counts[$status] ?? 0);
+            $total += $count;
+            if (count($ids) >= $perPage || $skip >= $count) {
+                $skip = max(0, $skip - $count);
+                continue;
+            }
+            $take = min($perPage - count($ids), $count - $skip);
+            $ids = array_merge($ids, $base
+                ->orderBy('created_at', $direction)
+                ->orderBy('id')
+                ->offset($skip)
+                ->limit($take)
+                ->pluck('id')
+                ->all());
+            $skip = 0;
+        }
+
+        // Status di luar daftar dikenal tetap tampil paling akhir.
+        if (! $statusFilter || $statusFilter === 'all') {
+            $base = $this->applyIndexFilters(
+                ServiceOrder::query()->whereNotIn('status', array_column($groups, 0)),
+                $request,
+                includeStatus: false
+            );
+            $count = (int) $counts->except(array_column($groups, 0))->sum();
+            $total += $count;
+            if (count($ids) < $perPage && $skip < $count) {
+                $ids = array_merge($ids, $base
+                    ->orderBy('created_at')->orderBy('id')
+                    ->offset($skip)
+                    ->limit($perPage - count($ids))
+                    ->pluck('id')
+                    ->all());
+            }
+        }
+
+        $orders = ServiceOrder::with($this->indexRelations())
+            ->whereIn('id', $ids)
+            ->get()
+            ->sortBy(fn ($order) => array_search($order->id, $ids))
+            ->values();
+
+        return new \Illuminate\Pagination\LengthAwarePaginator(
+            $orders,
+            $total,
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
     }
 
     // Filter daftar bersama tabel dan papan kanban. Filter status bisa

@@ -83,7 +83,7 @@ class ServiceOrderRecordPaymentLabelTest extends TestCase
         $ready = $this->insertOrder('SO-DUMMY-READY', 'ready_to_pickup', 275000, 0, 'unpaid');
 
         $this->actingAs($this->user)
-            ->get(route('service-orders.index'))
+            ->get(route('service-orders.index', ['view' => 'kanban']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard/ServiceOrders/Index')

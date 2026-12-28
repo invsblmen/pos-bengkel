@@ -132,8 +132,18 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
             return 'table';
         }
     });
+    // Papan kanban dimuat malas: server hanya menghitungnya saat
+    // diminta, mode tabel tidak membayar query papan.
+    const loadBoard = () => {
+        router.reload({ only: ['board'], data: { view: 'kanban' } });
+    };
+    useEffect(() => {
+        if (viewMode === 'kanban' && !board) loadBoard();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const changeViewMode = (mode) => {
         setViewMode(mode);
+        if (mode === 'kanban' && !board) loadBoard();
         try {
             window.localStorage.setItem('pos-bengkel:service-orders-view', mode);
         } catch {
@@ -194,6 +204,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
         date_to: dateTo || undefined,
         mechanic_id: mechanicId !== 'all' ? mechanicId : undefined,
         payment_status: paymentStatus !== 'all' ? paymentStatus : undefined,
+        view: viewMode === 'kanban' ? 'kanban' : undefined,
     });
 
     // Pencarian otomatis memakai filter terapan lain dari server;

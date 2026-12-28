@@ -11,6 +11,7 @@ use App\Models\ServiceOrder;
 use App\Http\Controllers\Reports\FinancialReportDefinitions;
 use App\Support\JakartaTime;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
@@ -23,15 +24,6 @@ class DashboardController extends Controller
         $managerial = $request->user() && ($request->user()->can('reports-access') || $request->user()->isSuperAdmin());
         $today = $this->jakartaToday();
         $tomorrow = $today->copy()->addDay();
-        $trendStart = $today->copy()->subDays(13);
-
-        // Definisi bersama laporan: pendapatan service diakui saat siap
-        // diambil, part saat diserahkan (delivered_at).
-        $serviceRevenueAt = $this->serviceRevenueAtExpression('service_orders');
-        $serviceRevenueAmount = $this->grandTotalExpression('service_orders', 'total');
-        $partSaleDate = $this->partSaleDeliveredAtExpression('part_sales');
-        $partRevenueAmount = $this->grandTotalExpression('part_sales', 'subtotal');
-
         $pendingOrders = ServiceOrder::where('status', 'pending')->count();
         $inProgressOrders = ServiceOrder::where('status', 'in_progress')->count();
         // Kartu Siap Diambil/Diingatkan: motor selesai menunggu diambil
@@ -72,41 +64,34 @@ class DashboardController extends Controller
             ])
             ->values();
 
+        // Bentuk rentang agar indeks (status, actual_finish_at) dan
+        // (status, updated_at) terpakai, bukan COALESCE di WHERE.
         $completedOrdersToday = ServiceOrder::query()
             ->where('status', 'completed')
-            ->whereRaw('COALESCE(actual_finish_at, updated_at) >= ?', [$today])
-            ->whereRaw('COALESCE(actual_finish_at, updated_at) < ?', [$tomorrow])
+            ->where(fn ($q) => $q
+                ->where(fn ($w) => $w->where('actual_finish_at', '>=', $today)->where('actual_finish_at', '<', $tomorrow))
+                ->orWhere(fn ($w) => $w->whereNull('actual_finish_at')
+                    ->where('updated_at', '>=', $today)->where('updated_at', '<', $tomorrow)))
             ->count();
-        // Pendapatan hanya manajerial (keputusan Dany 2026-12-17): untuk
-        // kasir angkanya tidak dihitung dan tidak dikirim ke browser.
-        $todayServiceRevenue = $managerial ? (int) ServiceOrder::query()
-            ->whereIn('status', $this->serviceRevenueStatuses())
-            ->whereRaw("{$serviceRevenueAt} >= ?", [$today])
-            ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
-            ->sum(DB::raw($serviceRevenueAmount)) : 0;
-
-        $todayPartRevenue = $managerial ? (int) PartSale::query()
-            ->where('status', 'completed')
-            ->whereRaw("{$partSaleDate} >= ?", [$today->toDateString()])
-            ->whereRaw("{$partSaleDate} < ?", [$tomorrow->toDateString()])
-            ->sum(DB::raw($partRevenueAmount)) : 0;
-
-        // Mengikuti ringkasan modul kas: semua transaksi bertipe income pada
-        // tanggal kejadiannya, dengan created_at sebagai cadangan data lama.
-        $cashInToday = (int) CashTransaction::query()
-            ->where('transaction_type', 'income')
-            ->whereRaw(JakartaTime::cashEventAtExpression() . ' >= ?', [$today])
-            ->whereRaw(JakartaTime::cashEventAtExpression() . ' < ?', [$tomorrow])
-            ->sum('amount');
-
-        // Definisi keuangan bersama laporan: penerimaan hari ini dari
-        // payment_records (null jujur bila tabel belum ada), tertunggak
-        // siap diambil/diserahkan, uang muka, dan utang supplier terpisah.
-        $penerimaanHariIni = $this->penerimaanSummary($today, $tomorrow);
-        $tertunggak = $this->tertunggakSummary();
-        $uangMuka = $this->uangMukaSummary();
-        $utangSupplier = $this->utangSupplierSummary();
-        $penerimaanLama = $this->penerimaanLamaTakTerperinci();
+        // Agregat keuangan memindai riwayat penuh (169 ribu order) dan
+        // hasilnya kecil; cache 60 detik per tanggal Jakarta + peran,
+        // pola sama seperti stats list order servis. Hitungan
+        // operasional di atas/bawah tetap live. Definisi tidak berubah.
+        $financial = Cache::remember(
+            'dashboard:financial:' . $today->toDateString() . ':' . ($managerial ? 'manajerial' : 'kasir'),
+            60,
+            fn () => $this->dashboardFinancial($managerial, $today)
+        );
+        $todayServiceRevenue = $financial['todayServiceRevenue'];
+        $todayPartRevenue = $financial['todayPartRevenue'];
+        $cashInToday = $financial['cashInToday'];
+        $penerimaanHariIni = $financial['penerimaanHariIni'];
+        $tertunggak = $financial['tertunggak'];
+        $uangMuka = $financial['uangMuka'];
+        $utangSupplier = $financial['utangSupplier'];
+        $penerimaanLama = $financial['penerimaanLama'];
+        $periods = $financial['periods'];
+        $revenueTrend = $financial['revenueTrend'];
 
         $priorityServiceOrders = ServiceOrder::query()
             ->with(['customer:id,name', 'vehicle:id,plate_number,brand,model', 'mechanic:id,name'])
@@ -188,6 +173,94 @@ class DashboardController extends Controller
                 'reorder_level' => (int) $part->reorder_level,
             ])
             ->values();
+
+        return Inertia::render('Dashboard/Index', [
+            ...($managerial ? ['revenueTrend' => $revenueTrend] : []),
+            'workshop' => [
+                'date' => $today->toDateString(),
+                'pendingOrders' => $pendingOrders,
+                'inProgressOrders' => $inProgressOrders,
+                'readyPickupOrders' => $readyPickupOrders,
+                'readyPickupSales' => $readyPickupSales,
+                'readyPickupTotal' => $readyPickupTotal,
+                'waitingStockSales' => $waitingStockSales,
+                'appointmentsToday' => $appointmentsToday,
+                'todayAppointments' => $todayAppointments,
+                'completedOrdersToday' => $completedOrdersToday,
+                ...($managerial ? [
+                    'todayServiceRevenue' => $todayServiceRevenue,
+                    'todayPartRevenue' => $todayPartRevenue,
+                    'todayRevenue' => $todayServiceRevenue + $todayPartRevenue,
+                ] : []),
+                'cashInToday' => $cashInToday,
+                'manualCashInToday' => $cashInToday,
+                'paymentRecordsAvailable' => $penerimaanHariIni !== null,
+                'penerimaanTunaiHariIni' => $penerimaanHariIni['tunai'] ?? null,
+                'penerimaanNonTunaiHariIni' => $penerimaanHariIni['non_tunai'] ?? null,
+                'penerimaanHariIni' => $penerimaanHariIni['total'] ?? null,
+                'kembalianHariIni' => $penerimaanHariIni['kembalian'] ?? null,
+                'tunaiDiterimaHariIni' => $penerimaanHariIni['cash_received'] ?? null,
+                'pembayaranSupplierHariIni' => $penerimaanHariIni['pembayaran_supplier'] ?? null,
+                'penerimaanLamaTakTerperinci' => $penerimaanLama['total_masuk'],
+                'saldoLaciFisik' => $managerial ? $financial['saldoLaciFisik'] : null,
+                'canViewManagerial' => $managerial,
+                'outstandingAmount' => $tertunggak['total'],
+                'outstandingCount' => $tertunggak['count'],
+                'tertunggak' => $tertunggak,
+                'uangMuka' => $uangMuka,
+                'uangMukaAmount' => $uangMuka['total'],
+                'utangSupplier' => $managerial ? $utangSupplier : null,
+                'utangSupplierAmount' => $managerial ? $utangSupplier['total'] : null,
+                'definisiKeuangan' => $this->definisiKeuangan(),
+                'activeMechanics' => Mechanic::where('status', 'active')->count(),
+                'totalMechanics' => Mechanic::count(),
+                'priorityQueue' => $priorityQueue,
+                'urgentLowStockParts' => $urgentLowStockParts,
+                'periods' => $periods,
+            ],
+        ]);
+    }
+
+    // Seluruh agregat keuangan dashboard dalam satu hasil cache.
+    private function dashboardFinancial(bool $managerial, Carbon $today): array
+    {
+        $tomorrow = $today->copy()->addDay();
+        $trendStart = $today->copy()->subDays(13);
+        $serviceRevenueAt = $this->serviceRevenueAtExpression('service_orders');
+        $serviceRevenueAmount = $this->grandTotalExpression('service_orders', 'total');
+        $partSaleDate = $this->partSaleDeliveredAtExpression('part_sales');
+        $partRevenueAmount = $this->grandTotalExpression('part_sales', 'subtotal');
+
+        // Pendapatan hanya manajerial (keputusan Dany 2026-12-17): untuk
+        // kasir angkanya tidak dihitung dan tidak dikirim ke browser.
+        $todayServiceRevenue = $managerial ? (int) ServiceOrder::query()
+            ->whereIn('status', $this->serviceRevenueStatuses())
+            ->whereRaw("{$serviceRevenueAt} >= ?", [$today])
+            ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
+            ->sum(DB::raw($serviceRevenueAmount)) : 0;
+
+        $todayPartRevenue = $managerial ? (int) PartSale::query()
+            ->where('status', 'completed')
+            ->whereRaw("{$partSaleDate} >= ?", [$today->toDateString()])
+            ->whereRaw("{$partSaleDate} < ?", [$tomorrow->toDateString()])
+            ->sum(DB::raw($partRevenueAmount)) : 0;
+
+        // Mengikuti ringkasan modul kas: semua transaksi bertipe income pada
+        // tanggal kejadiannya, dengan created_at sebagai cadangan data lama.
+        $cashInToday = (int) CashTransaction::query()
+            ->where('transaction_type', 'income')
+            ->whereRaw(JakartaTime::cashEventAtExpression() . ' >= ?', [$today])
+            ->whereRaw(JakartaTime::cashEventAtExpression() . ' < ?', [$tomorrow])
+            ->sum('amount');
+
+        // Definisi keuangan bersama laporan: penerimaan hari ini dari
+        // payment_records (null jujur bila tabel belum ada), tertunggak
+        // siap diambil/diserahkan, uang muka, dan utang supplier terpisah.
+        $penerimaanHariIni = $this->penerimaanSummary($today, $tomorrow);
+        $tertunggak = $this->tertunggakSummary();
+        $uangMuka = $this->uangMukaSummary();
+        $utangSupplier = $this->utangSupplierSummary();
+        $penerimaanLama = $this->penerimaanLamaTakTerperinci();
 
         $serviceRevenueByDate = $managerial ? ServiceOrder::query()
             ->whereIn('status', $this->serviceRevenueStatuses())
@@ -311,50 +384,18 @@ class DashboardController extends Controller
             })
             ->values() : null;
 
-        return Inertia::render('Dashboard/Index', [
-            ...($managerial ? ['revenueTrend' => $revenueTrend] : []),
-            'workshop' => [
-                'date' => $today->toDateString(),
-                'pendingOrders' => $pendingOrders,
-                'inProgressOrders' => $inProgressOrders,
-                'readyPickupOrders' => $readyPickupOrders,
-                'readyPickupSales' => $readyPickupSales,
-                'readyPickupTotal' => $readyPickupTotal,
-                'waitingStockSales' => $waitingStockSales,
-                'appointmentsToday' => $appointmentsToday,
-                'todayAppointments' => $todayAppointments,
-                'completedOrdersToday' => $completedOrdersToday,
-                ...($managerial ? [
-                    'todayServiceRevenue' => $todayServiceRevenue,
-                    'todayPartRevenue' => $todayPartRevenue,
-                    'todayRevenue' => $todayServiceRevenue + $todayPartRevenue,
-                ] : []),
-                'cashInToday' => $cashInToday,
-                'manualCashInToday' => $cashInToday,
-                'paymentRecordsAvailable' => $penerimaanHariIni !== null,
-                'penerimaanTunaiHariIni' => $penerimaanHariIni['tunai'] ?? null,
-                'penerimaanNonTunaiHariIni' => $penerimaanHariIni['non_tunai'] ?? null,
-                'penerimaanHariIni' => $penerimaanHariIni['total'] ?? null,
-                'kembalianHariIni' => $penerimaanHariIni['kembalian'] ?? null,
-                'tunaiDiterimaHariIni' => $penerimaanHariIni['cash_received'] ?? null,
-                'pembayaranSupplierHariIni' => $penerimaanHariIni['pembayaran_supplier'] ?? null,
-                'penerimaanLamaTakTerperinci' => $penerimaanLama['total_masuk'],
-                'saldoLaciFisik' => $managerial ? $this->saldoLaciFisik() : null,
-                'canViewManagerial' => $managerial,
-                'outstandingAmount' => $tertunggak['total'],
-                'outstandingCount' => $tertunggak['count'],
-                'tertunggak' => $tertunggak,
-                'uangMuka' => $uangMuka,
-                'uangMukaAmount' => $uangMuka['total'],
-                'utangSupplier' => $managerial ? $utangSupplier : null,
-                'utangSupplierAmount' => $managerial ? $utangSupplier['total'] : null,
-                'definisiKeuangan' => $this->definisiKeuangan(),
-                'activeMechanics' => Mechanic::where('status', 'active')->count(),
-                'totalMechanics' => Mechanic::count(),
-                'priorityQueue' => $priorityQueue,
-                'urgentLowStockParts' => $urgentLowStockParts,
-                'periods' => $periods,
-            ],
-        ]);
+        return [
+            'todayServiceRevenue' => $todayServiceRevenue,
+            'todayPartRevenue' => $todayPartRevenue,
+            'cashInToday' => $cashInToday,
+            'penerimaanHariIni' => $penerimaanHariIni,
+            'tertunggak' => $tertunggak,
+            'uangMuka' => $uangMuka,
+            'utangSupplier' => $utangSupplier,
+            'penerimaanLama' => $penerimaanLama,
+            'periods' => $periods,
+            'revenueTrend' => $revenueTrend,
+            'saldoLaciFisik' => $managerial ? $this->saldoLaciFisik() : null,
+        ];
     }
 }
