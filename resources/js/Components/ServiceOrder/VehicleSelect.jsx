@@ -24,15 +24,44 @@ export default function VehicleSelect({
     onVehicleAdded,
     clearButtonPlacement = "inline",
     onViewDetails,
+    onSearch,
 }) {
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState("");
     const [showAddModal, setShowAddModal] = useState(false);
     const containerRef = useRef(null);
     const inputRef = useRef(null);
+    const [remote, setRemote] = useState(null);
+    const [searching, setSearching] = useState(false);
+    const [searchError, setSearchError] = useState('');
+    const searchSeq = useRef(0);
+
+    // Pencarian server berbatas bila onSearch diberikan; tanpa itu
+    // saringan lokal lama tetap jalan untuk pemakai lain.
+    useEffect(() => {
+        if (!onSearch || !isOpen) return undefined;
+        const keyword = search.trim();
+        if (keyword.length < 2) {
+            setRemote(null); setSearching(false); setSearchError('');
+            return undefined;
+        }
+        const seq = ++searchSeq.current;
+        const timer = window.setTimeout(async () => {
+            setSearching(true); setSearchError('');
+            try {
+                const results = await onSearch(keyword);
+                if (seq === searchSeq.current) setRemote(Array.isArray(results) ? results : []);
+            } catch {
+                if (seq === searchSeq.current) { setRemote([]); setSearchError('Pencarian gagal. Coba lagi.'); }
+            } finally {
+                if (seq === searchSeq.current) setSearching(false);
+            }
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [search, isOpen, onSearch]);
 
     // Filter vehicles by search
-    const filteredVehicles = vehicles.filter(
+    const filteredVehicles = onSearch ? (remote || []) : vehicles.filter(
         (vehicle) =>
             compactPlate(vehicle.plate_number).includes(compactPlate(search)) && compactPlate(search) !== "" ||
             (vehicle.brand || "").toLowerCase().includes(search.toLowerCase()) ||
@@ -258,7 +287,13 @@ export default function VehicleSelect({
 
                         {/* Vehicle List */}
                         <div className="max-h-60 overflow-y-auto scrollbar-thin">
-                            {filteredVehicles.length > 0 ? (
+                            {onSearch && search.trim().length < 2 ? (
+                                <p className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">Ketik minimal 2 karakter untuk mencari kendaraan.</p>
+                            ) : searching ? (
+                                <p role="status" className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">Mencari kendaraan...</p>
+                            ) : searchError ? (
+                                <p role="alert" className="px-4 py-8 text-center text-sm text-danger-600 dark:text-danger-400">{searchError}</p>
+                            ) : filteredVehicles.length > 0 ? (
                                 <ul>
                                     {filteredVehicles.map((vehicle) => {
                                         const isDisabled = getOptionDisabled?.(vehicle) || false;
