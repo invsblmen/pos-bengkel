@@ -13,6 +13,16 @@ import {
 } from "@tabler/icons-react";
 import { confirmAction } from '@/Utils/confirm';
 
+function formatAgeSeconds(seconds) {
+    if (seconds === null || seconds === undefined) return "-";
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    if (total < 60) return `${total} detik`;
+    const minutes = Math.floor(total / 60);
+    if (minutes < 60) return `${minutes} menit ${total % 60} detik`;
+    const hours = Math.floor(minutes / 60);
+    return `${hours} jam ${minutes % 60} menit`;
+}
+
 export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutbound = [], refreshIntervalSeconds = 15 }) {
     const [refreshing, setRefreshing] = useState(false);
     const [lastRefreshAt, setLastRefreshAt] = useState(null);
@@ -293,7 +303,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                     title="Status Worker Antrean"
                     value={monitoring?.worker_active ? "Aktif" : "Tidak aktif"}
                     tone={monitoring?.worker_active ? "success" : "danger"}
-                    helper={monitoring?.worker_active ? `Tanda hidup terakhir ${monitoring?.worker_last_heartbeat || "-"}` : "Tidak ada tanda hidup baru. Jalankan php artisan queue:work."}
+                    helper={monitoring?.worker_active ? `Tanda hidup terakhir ${toDisplayDateTime(monitoring?.worker_last_heartbeat) || "-"} WIB` : "Tidak ada tanda hidup baru. Jalankan php artisan queue:work."}
                 />
                 <StatCard title="Pekerjaan Antre" value={summary?.queue_pending} tone="warning" helper="Masih antre di tabel jobs" />
                 <StatCard title="Pekerjaan Gagal" value={summary?.queue_failed} tone="danger" helper="Gagal diproses worker antrean" />
@@ -350,7 +360,7 @@ export default function QueueMonitor({ summary = {}, monitoring = {}, recentOutb
                         </div>
                         <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800">
                             <span>Umur tanda hidup</span>
-                            <span className="font-semibold tabular-nums">{monitoring?.worker_age_seconds ?? "-"} detik</span>
+                            <span className="font-semibold tabular-nums">{formatAgeSeconds(monitoring?.worker_age_seconds)}</span>
                         </div>
                     </div>
                 </div>
