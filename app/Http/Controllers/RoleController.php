@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Http\Requests\RoleRequest;
 use Inertia\Inertia;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\Controller;
 use Spatie\Permission\Models\Permission;
@@ -36,7 +37,8 @@ class RoleController extends Controller
         // render view
         return Inertia::render('Dashboard/Roles/Index', [
             'roles' => $roles,
-            'permissions' => $permissions
+            'permissions' => $permissions,
+            'filters' => ['search' => request()->search],
         ]);
     }
 
@@ -60,6 +62,12 @@ class RoleController extends Controller
      */
     public function update(RoleRequest $request, Role $role)
     {
+        if ($role->name === 'super-admin' && $request->name !== $role->name) {
+            throw ValidationException::withMessages([
+                'name' => 'Nama grup super-admin tidak dapat diubah.',
+            ]);
+        }
+
         // update role data
         $role->update(['name' => $request->name]);
 
@@ -75,6 +83,12 @@ class RoleController extends Controller
      */
     public function destroy(Role $role)
     {
+        if ($role->name === 'super-admin') {
+            throw ValidationException::withMessages([
+                'role' => 'Grup super-admin tidak dapat dihapus.',
+            ]);
+        }
+
         // delete role data
         $role->delete();
 

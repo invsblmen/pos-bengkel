@@ -22,7 +22,8 @@ class PermissionController extends Controller
 
         // render view
         return Inertia::render('Dashboard/Permissions/Index', [
-            'permissions' => $permissions
+            'permissions' => $permissions,
+            'filters' => ['search' => request()->search],
         ]);
     }
 

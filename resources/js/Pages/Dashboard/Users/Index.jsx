@@ -19,7 +19,7 @@ import Pagination from "@/Components/Dashboard/Pagination";
 import Swal from "sweetalert2";
 
 // User Card for Grid View
-function UserCard({ user, isSelected, onSelect, onDelete }) {
+function UserCard({ user, isSelected, onSelect, onDelete, isSelf }) {
     return (
         <div
             className={`
@@ -48,11 +48,13 @@ function UserCard({ user, isSelected, onSelect, onDelete }) {
                         </p>
                     </div>
                 </div>
-                <Checkbox
-                    value={user.id}
-                    onChange={onSelect}
-                    checked={isSelected}
-                />
+                {!isSelf && (
+                    <Checkbox
+                        value={user.id}
+                        onChange={onSelect}
+                        checked={isSelected}
+                    />
+                )}
             </div>
 
             {/* Roles */}
@@ -79,7 +81,8 @@ function UserCard({ user, isSelected, onSelect, onDelete }) {
                     <IconPencilCog size={16} />
                     <span>Edit</span>
                 </Link>
-                <div className="w-px bg-slate-100 dark:bg-slate-800" />
+                {!isSelf && <div className="w-px bg-slate-100 dark:bg-slate-800" />}
+                {!isSelf && (
                 <button
                     onClick={() => onDelete(user.id)}
                     className="flex min-h-10 flex-1 items-center justify-center gap-1.5 py-3 text-sm font-medium text-danger-600 transition hover:bg-danger-50 dark:text-danger-300 dark:hover:bg-danger-950/50"
@@ -87,13 +90,14 @@ function UserCard({ user, isSelected, onSelect, onDelete }) {
                     <IconTrash size={16} />
                     <span>Hapus</span>
                 </button>
+                )}
             </div>
         </div>
     );
 }
 
 export default function Index() {
-    const { users } = usePage().props;
+    const { users, filters, auth } = usePage().props;
     const [viewMode, setViewMode] = useState("grid");
 
     const {
@@ -187,6 +191,7 @@ export default function Index() {
                     <Search
                         url={route("users.index")}
                         placeholder="Cari pengguna..."
+                        initialValue={filters?.search || ""}
                     />
                 </div>
                 <div className="flex items-center gap-2">
@@ -234,6 +239,7 @@ export default function Index() {
                                 )}
                                 onSelect={setSelectedUser}
                                 onDelete={deleteData}
+                                isSelf={user.id === auth?.user?.id}
                             />
                         ))}
                     </div>
@@ -246,9 +252,11 @@ export default function Index() {
                                         <Checkbox
                                             onChange={(e) => {
                                                 const allUserIds =
-                                                    users.data.map((user) =>
-                                                        user.id.toString()
-                                                    );
+                                                    users.data
+                                                        .filter((user) => user.id !== auth?.user?.id)
+                                                        .map((user) =>
+                                                            user.id.toString()
+                                                        );
                                                 setData(
                                                     "selectedUser",
                                                     e.target.checked
@@ -257,8 +265,9 @@ export default function Index() {
                                                 );
                                             }}
                                             checked={
+                                                data.selectedUser.length > 0 &&
                                                 data.selectedUser.length ===
-                                                users.data.length
+                                                    users.data.filter((user) => user.id !== auth?.user?.id).length
                                             }
                                         />
                                     </Table.Th>
@@ -275,6 +284,7 @@ export default function Index() {
                                         key={user.id}
                                     >
                                         <Table.Td>
+                                            {user.id !== auth?.user?.id && (
                                             <Checkbox
                                                 value={user.id}
                                                 onChange={setSelectedUser}
@@ -282,6 +292,7 @@ export default function Index() {
                                                     user.id.toString()
                                                 )}
                                             />
+                                            )}
                                         </Table.Td>
                                         <Table.Td className={"text-center"}>
                                             {++i +
@@ -339,6 +350,7 @@ export default function Index() {
                                                         user.id
                                                     )}
                                                 />
+                                                {user.id !== auth?.user?.id && (
                                                 <Button
                                                     type={"delete"}
                                                     aria-label={`Hapus pengguna ${user.name}`}
@@ -357,6 +369,7 @@ export default function Index() {
                                                         user.id
                                                     )}
                                                 />
+                                                )}
                                             </div>
                                         </Table.Td>
                                     </tr>

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use App\Http\Requests\UserRequest;
 use Inertia\Inertia;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
@@ -21,7 +22,7 @@ class UserController extends Controller
         // get all users data
         $users = User::query()
             ->with('roles')
-            ->when(request()->search, fn($query) => $query->where('name', 'like', '%' . request()->search . '%'))
+            ->when(request()->search, fn($query) => $query->where(fn($q) => $q->where('name', 'like', '%' . request()->search . '%')->orWhere('email', 'like', '%' . request()->search . '%')))
             ->select('id', 'name', 'avatar', 'email')
             ->latest()
             ->paginate(7)
@@ -29,7 +30,8 @@ class UserController extends Controller
 
         // render view
         return Inertia::render('Dashboard/Users/Index', [
-            'users' => $users
+            'users' => $users,
+            'filters' => ['search' => request()->search],
         ]);
     }
 
@@ -102,9 +104,9 @@ class UserController extends Controller
                 'password' => bcrypt($request->password),
             ]);
 
-        // update user data name
         $user->update([
             'name' => $request->name,
+            'email' => $request->email,
         ]);
 
         // assign role to user
@@ -119,12 +121,15 @@ class UserController extends Controller
      */
     public function destroy($id)
     {
-        $ids = explode(',', $id);
+        $ids = array_filter(explode(',', $id));
 
-        if (count($ids) > 0)
-            User::whereIn('id', $ids)->delete();
-        else
-            User::findOrFail($id)->delete();
+        if (in_array((string) auth()->id(), $ids, true)) {
+            throw ValidationException::withMessages([
+                'user' => 'Anda tidak dapat menghapus akun sendiri.',
+            ]);
+        }
+
+        User::whereIn('id', $ids)->delete();
 
         // render view
         return $this->jsonOrRedirect('users.index', [], 'Pengguna berhasil dihapus');

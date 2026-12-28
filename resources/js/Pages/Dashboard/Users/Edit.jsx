@@ -61,7 +61,7 @@ export default function Edit() {
                 </p>
             </div>
 
-            <form onSubmit={submit}>
+            <form onSubmit={submit} autoComplete="off">
                 <div className="mx-auto w-full max-w-4xl space-y-6">
                     {/* Account Info */}
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -81,6 +81,7 @@ export default function Edit() {
                             />
                             <Input
                                 type="email"
+                                autoComplete="off"
                                 label="Email"
                                 value={data.email}
                                 onChange={(e) =>
@@ -92,6 +93,7 @@ export default function Edit() {
                             />
                             <Input
                                 type="password"
+                                autoComplete="new-password"
                                 label="Kata Sandi Baru"
                                 placeholder="Kosongkan jika tidak diubah"
                                 value={data.password}
@@ -102,6 +104,7 @@ export default function Edit() {
                             />
                             <Input
                                 type="password"
+                                autoComplete="new-password"
                                 label="Konfirmasi Kata Sandi"
                                 placeholder="Ulangi kata sandi baru"
                                 value={data.password_confirmation}

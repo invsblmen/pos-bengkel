@@ -12,7 +12,7 @@ export default function Search({ route: routeUrl, url, placeholder = 'Cari...', 
     const searchData = (e) => {
         e.preventDefault();
         if (!target) return;
-        get(`${target}?q=${data.search}`);
+        get(target, { preserveState: true });
     };
 
     return (
