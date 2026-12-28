@@ -31,6 +31,7 @@ class PartStockHistoryController extends Controller
         'adjustment' => 'Penyesuaian',
         'initial' => 'Stok Awal',
         'import' => 'Impor',
+        'access_historical' => 'Historis Access',
         'opname' => 'Opname',
         'reversal' => 'Koreksi Pembalik',
         'transaction' => 'Transaksi',
