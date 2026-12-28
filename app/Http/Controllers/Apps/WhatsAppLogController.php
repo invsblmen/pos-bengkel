@@ -142,6 +142,7 @@ class WhatsAppLogController extends Controller
                 'phone',
                 'status',
                 'error_message',
+                'dedupe_key',
                 'created_at',
                 'failed_at',
             ]);
@@ -209,6 +210,14 @@ class WhatsAppLogController extends Controller
 
     public function retry(WhatsAppOutboundMessage $outbound): \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
     {
+        // Pesan dedupe (pengingat/follow-up terjadwal) tidak dikirim
+        // ulang manual: risikonya duplikat ke pelanggan.
+        if (!empty($outbound->dedupe_key)) {
+            throw ValidationException::withMessages([
+                'retry' => 'Pesan terjadwal (dedupe) tidak bisa dikirim ulang manual untuk mencegah duplikat ke pelanggan.',
+            ]);
+        }
+
         if ($outbound->status === 'sent') {
             throw ValidationException::withMessages([
                 'retry' => 'Pesan yang sudah sent tidak bisa di-retry.',

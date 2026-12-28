@@ -4,6 +4,7 @@ import Pagination from "@/Components/Dashboard/Pagination";
 import PageHeader from "@/Components/WhatsApp/PageHeader";
 import StatCard from "@/Components/WhatsApp/StatCard";
 import { toDisplayDateTime } from "@/Utils/datetime";
+import { confirmAction } from "@/Utils/confirm";
 import {
     IconSend,
     IconRefresh,
@@ -99,9 +100,15 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
         applyFilters(reset);
     };
 
-    const retryOutbound = (id) => {
+    const retryOutbound = async (row) => {
+        const id = row.id;
         const key = `${id}:retry`;
         if (pendingActions.has(key)) return;
+        const ok = await confirmAction(
+            `Kirim ulang pesan WhatsApp ke ${row.phone}? Pesan akan masuk antrean kirim lagi.`,
+            { title: "Kirim Ulang Pesan?", confirmText: "Ya, Kirim Ulang" },
+        );
+        if (!ok) return;
         addPending(key);
         router.post(route("whatsapp.logs.retry", id), {}, {
             preserveScroll: true,
@@ -281,16 +288,18 @@ export default function Logs({ filters, summary, outboundStatuses, webhookEvents
                                             <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{row.external_message_id || "-"}</td>
                                             <td className="px-3 py-2.5 text-danger-600 dark:text-danger-400 max-w-[280px] wrap-break-word">{row.error_message || "-"}</td>
                                             <td className="px-3 py-2.5">
-                                                {row.status === "failed" ? (
+                                                {row.status === "failed" && !row.dedupe_key ? (
                                                     <button
                                                         type="button"
-                                                        onClick={() => retryOutbound(row.id)}
+                                                        onClick={() => retryOutbound(row)}
                                                         disabled={pendingActions.has(`${row.id}:retry`)}
                                                         className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-warning-300 bg-warning-50 px-3 py-2 text-xs font-medium text-warning-700 hover:bg-warning-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400 dark:hover:bg-warning-900/50"
                                                     >
                                                         <IconRefresh size={14} aria-hidden="true" />
                                                         {pendingActions.has(`${row.id}:retry`) ? "Memproses..." : "Coba Lagi"}
                                                     </button>
+                                                ) : row.status === "failed" && row.dedupe_key ? (
+                                                    <span className="text-xs text-slate-500 dark:text-slate-400">Terjadwal</span>
                                                 ) : (
                                                     <span className="text-xs text-slate-500 dark:text-slate-400" aria-label="Tidak ada aksi">-</span>
                                                 )}

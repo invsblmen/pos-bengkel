@@ -119,7 +119,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middlewareFor('destroy', 'permission:users-delete');
 
     // customers search (AJAX) - MUST be before resource route to avoid conflict
-    Route::get('/customers/search', [CustomerController::class, 'search'])->middleware('permission:customers-access|appointments-create|appointments-update|vehicles-edit|service-orders-create|service-orders-update')->name('customers.search');
+    Route::get('/customers/search', [CustomerController::class, 'search'])->middleware('permission:customers-access|appointments-create|appointments-update|vehicles-create|vehicles-edit|whatsapp-access|service-orders-create|service-orders-update')->name('customers.search');
 
     Route::resource('customers', CustomerController::class)
         ->middlewareFor(['index', 'show'], 'permission:customers-access')

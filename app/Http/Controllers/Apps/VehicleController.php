@@ -99,10 +99,10 @@ class VehicleController extends Controller
 
     public function create()
     {
-        $customers = Customer::orderBy('name')->get();
-
+        // Pemilik dicari ke server berbatas; memuat semua pelanggan
+        // sebagai props meledak di data hasil impor.
         return inertia('Dashboard/Vehicles/Create', [
-            'customers' => $customers,
+            'customers' => [],
         ]);
     }
 
@@ -183,7 +183,11 @@ class VehicleController extends Controller
     public function edit($id)
     {
         $vehicle = Vehicle::with('vehicleType')->findOrFail($id);
-        $customers = Customer::orderBy('name')->get();
+        // Hanya pemilik terpilih yang dikirim; pilihan lain lewat
+        // pencarian server berbatas.
+        $customers = $vehicle->customer_id
+            ? Customer::query()->whereKey($vehicle->customer_id)->get(['id', 'name', 'phone'])
+            : collect();
 
         return inertia('Dashboard/Vehicles/Edit', [
             'vehicle' => $vehicle,
