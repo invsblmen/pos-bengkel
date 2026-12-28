@@ -124,7 +124,7 @@ class MechanicPerformanceController extends Controller
             'id' => $mechanic->id,
             'name' => $mechanic->name,
             'status' => $mechanic->status ?: 'active',
-            'specialization' => array_values($mechanic->specialization ?? []),
+            'specialization' => is_array($mechanic->specialization) ? array_values($mechanic->specialization) : [],
         ], $byMechanic->get($mechanic->id, $this->counts(null))))
             ->sortBy([
                 fn ($a, $b) => $b['active_orders'] <=> $a['active_orders'],
@@ -222,7 +222,7 @@ class MechanicPerformanceController extends Controller
                 'id' => $mechanic?->id,
                 'name' => $mechanic?->name ?? 'Tanpa Mekanik',
                 'status' => $mechanic ? ($mechanic->status ?: 'active') : null,
-                'specialization' => array_values($mechanic?->specialization ?? []),
+                'specialization' => is_array($mechanic?->specialization) ? array_values($mechanic->specialization) : [],
             ],
             'stats' => $stats,
             'active_orders' => $activeOrders,
