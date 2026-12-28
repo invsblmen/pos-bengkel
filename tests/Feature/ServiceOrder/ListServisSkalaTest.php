@@ -87,7 +87,7 @@ class ListServisSkalaTest extends TestCase
                 ->where('orders.data.0.id', 60001)
                 ->where('orders.data.1.id', 60002)
                 ->where('orders.data.2.id', 60003)
-                ->where('board.counts.completed', 2)
+                ->where('board', null)
             );
         $elapsed = microtime(true) - $start;
         $queries = count(DB::getQueryLog());
