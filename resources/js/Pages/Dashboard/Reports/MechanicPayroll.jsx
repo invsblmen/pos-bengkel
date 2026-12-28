@@ -34,7 +34,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
     // Ekspor mengikuti filter yang sedang tampil, bukan isian form
     // yang belum diterapkan.
     const handleExport = () => {
-        router.get(route("reports.export"), {
+        window.location.href = route("reports.export", {
             type: "mechanic_payroll",
             start_date: filters.start_date,
             end_date: filters.end_date,

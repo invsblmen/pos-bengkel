@@ -63,7 +63,6 @@ export default function Index({ suppliers, summary = {}, filters = {} }) {
         setPendingId(supplier.id);
         router.patch(route('suppliers.status', supplier.id), { is_active: next }, {
             preserveScroll: true,
-            onSuccess: () => toast.success(next ? 'Supplier diaktifkan kembali.' : 'Supplier dinonaktifkan.'),
             onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal mengubah status supplier.'),
             onFinish: () => setPendingId(null),
         });
@@ -77,7 +76,6 @@ export default function Index({ suppliers, summary = {}, filters = {} }) {
         setPendingId(supplier.id);
         router.delete(route('suppliers.destroy', supplier.id), {
             preserveScroll: true,
-            onSuccess: () => toast.success('Supplier berhasil dihapus.'),
             onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal menghapus supplier.'),
             onFinish: () => setPendingId(null),
         });

@@ -129,15 +129,7 @@ export default function Index() {
             cancelButtonText: "Batal",
         }).then((result) => {
             if (result.isConfirmed) {
-                destroy(route("users.destroy", [id]));
-                Swal.fire({
-                    title: "Berhasil!",
-                    text: "Data berhasil dihapus!",
-                    icon: "success",
-                    showConfirmButton: false,
-                    timer: 1500,
-                });
-                setData("selectedUser", []);
+                destroy(route("users.destroy", [id]), { onSuccess: () => setData("selectedUser", []) });
             }
         });
     };

@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Head, useForm, usePage } from "@inertiajs/react";
+import React from "react";
+import { Head, useForm } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import Checkbox from "@/Components/Dashboard/Checkbox";
@@ -9,10 +9,8 @@ import {
     IconBrandStripe,
     IconCash,
 } from "@tabler/icons-react";
-import toast from "react-hot-toast";
 
 export default function Payment({ setting, supportedGateways = [] }) {
-    const { flash } = usePage().props;
 
     const { data, setData, put, errors, processing } = useForm({
         default_gateway: setting?.default_gateway ?? "cash",
@@ -25,11 +23,6 @@ export default function Payment({ setting, supportedGateways = [] }) {
         xendit_public_key: "",
         xendit_production: setting?.xendit_production ?? false,
     });
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     const handleSubmit = (e) => {
         e.preventDefault();

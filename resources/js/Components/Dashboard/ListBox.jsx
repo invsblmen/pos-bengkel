@@ -7,7 +7,7 @@ export default function ListBox({ selected, data, setSelected, label, errors }) 
         selected.length >= 4 ? `jumlah hak akses terpilih ${selected.length}` :
             selected.map((item) => item.name).join(', ')
         :
-        'Pilh Hak Akses'
+        'Pilih Hak Akses'
 
     return (
         <div className='flex flex-col gap-2'>

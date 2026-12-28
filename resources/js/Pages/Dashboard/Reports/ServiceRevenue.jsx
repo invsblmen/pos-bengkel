@@ -36,7 +36,7 @@ export default function ServiceRevenueReport({
     const handleExport = () => {
         // Ekspor mengikuti data yang sedang tampil, bukan form yang
         // belum diterapkan.
-        router.get(route("reports.export"), {
+        window.location.href = route("reports.export", {
             type: "revenue",
             start_date: filters.start_date,
             end_date: filters.end_date,

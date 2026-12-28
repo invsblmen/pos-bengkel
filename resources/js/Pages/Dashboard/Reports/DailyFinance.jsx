@@ -56,21 +56,21 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
     // backend mengirimnya, tidak dikarang dari saldo buku.
     const totalOf = (value) => (value && typeof value === "object" ? value.total ?? value.total_masuk : value);
     const financeCards = [
-        ["Pendapatan", summary.pendapatan ?? summary.revenue, "Service siap diambil dan part diserahkan hari ini."],
-        ["Total Penerimaan", summary.penerimaan_total, "Tunai + non-tunai hari ini, termasuk DP."],
+        ["Pendapatan", summary.pendapatan ?? summary.revenue, "Service siap diambil dan part diserahkan pada tanggal terpilih."],
+        ["Total Penerimaan", summary.penerimaan_total, "Tunai + non-tunai pada tanggal terpilih, termasuk DP."],
         ["Penerimaan Tunai", summary.penerimaan_tunai ?? summary.cash_received, "Tunai per tanggal terima, neto kembalian."],
         ["Penerimaan Non-Tunai", summary.penerimaan_non_tunai ?? summary.non_cash_received, "QRIS, transfer, EDC per tanggal terima."],
         ["Kembalian", summary.kembalian, "Tercatat terpisah dari penerimaan."],
-        ["Pembayaran Supplier", summary.pembayaran_supplier, "Pembelian part hari ini."],
-        ["Pembayaran Lain", summary.pembayaran_lain, "Selain supplier, hari ini."],
-        ["Kas Manual Masuk", summary.kas_manual_masuk, "Hari ini; ikut neto buku."],
-        ["Kas Manual Keluar", summary.kas_manual_keluar, "Hari ini; ikut neto buku."],
+        ["Pembayaran Supplier", summary.pembayaran_supplier, "Pembelian part pada tanggal terpilih."],
+        ["Pembayaran Lain", summary.pembayaran_lain, "Selain supplier, pada tanggal terpilih."],
+        ["Kas Manual Masuk", summary.kas_manual_masuk, "Tanggal terpilih; ikut neto buku."],
+        ["Kas Manual Keluar", summary.kas_manual_keluar, "Tanggal terpilih; ikut neto buku."],
         ["Potongan Pembulatan", summary.pembulatan_manual, "Bukan arus kas; di luar neto buku."],
         ["Saldo Laci Fisik per saat ini", summary.saldo_laci_fisik ?? summary.drawer_balance, "Tunai di laci saat ini."],
         ["Tertunggak per saat ini", totalOf(summary.tertunggak ?? summary.outstanding), "Sisa order dan penjualan part siap/selesai."],
         ["Uang Muka per saat ini", totalOf(summary.uang_muka ?? summary.down_payment), "Belum diserahkan; bukan pendapatan."],
         ["Utang Supplier per saat ini", totalOf(summary.utang_supplier ?? summary.supplier_debt), "Pembelian diterima belum lunas."],
-        ["Penerimaan Lama Tak Terperinci per saat ini", totalOf(summary.penerimaan_lama_tak_terperinci), "Tanpa rincian metode; di luar hari ini."],
+        ["Penerimaan Lama Tak Terperinci per saat ini", totalOf(summary.penerimaan_lama_tak_terperinci), "Tanpa rincian metode; di luar tanggal terpilih."],
     ].filter(([, value]) => value !== undefined && value !== null);
 
     const [formData, setFormData] = useState({
@@ -94,7 +94,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
     };
 
     const handleExport = () => {
-        router.get(route("reports.export"), { type: "daily_finance", date: filters.date });
+        window.location.href = route("reports.export", { type: "daily_finance", date: filters.date });
     };
 
     const handlePaginate = (page) => {
@@ -172,7 +172,7 @@ export default function DailyFinanceReport({ filters = {}, summary = {}, sourceS
                         { title: "Saldo Awal Buku", value: summary.opening_balance, tone: "slate", format: "currency" },
                         { title: "Uang Masuk (Buku)", value: summary.money_in, tone: "success", format: "currency" },
                         { title: "Uang Keluar (Buku)", value: summary.money_out, tone: "danger", format: "currency" },
-                        { title: "Neto Buku Hari Ini", value: summary.net_movement, tone: "primary", format: "currency" },
+                        { title: "Neto Buku Tanggal Terpilih", value: summary.net_movement, tone: "primary", format: "currency" },
                         { title: "Saldo Akhir Buku", value: summary.closing_balance, tone: "accent", format: "currency" },
                     ]}
                 />

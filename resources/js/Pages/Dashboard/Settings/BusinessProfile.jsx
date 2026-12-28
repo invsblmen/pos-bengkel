@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { Head, useForm, usePage } from "@inertiajs/react";
+import React, { useState } from "react";
+import { Head, useForm } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import { IconDeviceFloppy, IconBuildingStore, IconPlus, IconX } from "@tabler/icons-react";
-import toast from "react-hot-toast";
 import { toDisplayDateLong } from "@/Utils/datetime";
 
 // Nilai hari tutup mengikuti Carbon dayOfWeek: 0 Minggu sampai 6 Sabtu.
@@ -18,8 +17,6 @@ const WEEKDAYS = [
 ];
 
 export default function BusinessProfile({ profile }) {
-    const { flash } = usePage().props;
-
     const { data, setData, put, errors, processing } = useForm({
         business_name: profile?.business_name ?? "",
         business_phone: profile?.business_phone ?? "",
@@ -44,11 +41,6 @@ export default function BusinessProfile({ profile }) {
     });
     const [holidayInput, setHolidayInput] = useState("");
 
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
-
     const handleSubmit = (e) => {
         e.preventDefault();
         put(route("settings.business-profile.update"), { preserveScroll: true });
@@ -66,6 +58,12 @@ export default function BusinessProfile({ profile }) {
                     </button>
                 </PageHeader>
             </div>
+
+            {!profile?.business_name && (
+                <div role="status" className="mx-auto mb-6 w-full max-w-4xl rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400">
+                    Profil bisnis belum diisi. Faktur dan struk tercetak tanpa identitas usaha sampai nama, telepon, dan alamat diisi di bawah.
+                </div>
+            )}
 
             <form id="business-profile-form" onSubmit={handleSubmit} className="settings-sticky-form mx-auto w-full max-w-4xl space-y-6">
                 <div className="velora-layered space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">

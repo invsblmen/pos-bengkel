@@ -64,7 +64,6 @@ export default function Create({ customers }) {
         post(route('vehicles.store'), {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success('Kendaraan berhasil ditambahkan!');
             },
             onError: () => {
                 toast.error('Gagal menambahkan kendaraan!');

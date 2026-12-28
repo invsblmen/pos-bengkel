@@ -4,6 +4,11 @@ import { Head, Link, usePage, router } from '@inertiajs/react';
 import { IconChevronLeft, IconSearch } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
 
+const sourceLabel = (sourceType) => ({
+    'App\\Models\\PartSale': 'Penjualan Sparepart',
+    'App\\Models\\ServiceOrder': 'Order Servis',
+}[sourceType] || (sourceType ? sourceType.split('\\').pop() : '-'));
+
 export default function Usages() {
     const { props } = usePage();
     const { voucher = {}, usages = { data: [] }, filters = {} } = props;
@@ -57,7 +62,11 @@ export default function Usages() {
 
                         <div>
                             <label htmlFor="usage-source" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Sumber</label>
-                            <input id="usage-source" value={sourceType} onChange={(e) => setSourceType(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50" placeholder="App\\Models\\PartSale" />
+                            <select id="usage-source" value={sourceType} onChange={(e) => setSourceType(e.target.value)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
+                                <option value="">Semua Sumber</option>
+                                <option value="App\Models\PartSale">Penjualan Sparepart</option>
+                                <option value="App\Models\ServiceOrder">Order Servis</option>
+                            </select>
                         </div>
 
                         <div>
@@ -101,7 +110,7 @@ export default function Usages() {
                                         <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                             <td className="px-4 py-3">{u.used_at}</td>
                                             <td className="px-4 py-3">{u.customer ? u.customer.name : '-'}</td>
-                                            <td className="px-4 py-3">{u.source_type}</td>
+                                            <td className="px-4 py-3">{sourceLabel(u.source_type)}</td>
                                             <td className="px-4 py-3">{u.source_id}</td>
                                             <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatCurrency(u.discount_amount)}</td>
                                             <td className="px-4 py-3"><pre className="text-xs whitespace-pre-wrap">{JSON.stringify(u.metadata || {}, null, 2)}</pre></td>
