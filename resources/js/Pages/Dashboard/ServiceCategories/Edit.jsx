@@ -23,7 +23,7 @@ function Edit({ auth, category, parentCategories = [] }) {
         e.preventDefault();
         put(route('service-categories.update', category.id), {
             preserveScroll: true,
-            onSuccess: () => { toast.success('Kategori berhasil diperbarui'); router.reload(); },
+            onSuccess: () => router.reload(),
             onError: () => toast.error('Gagal memperbarui kategori'),
         });
     };

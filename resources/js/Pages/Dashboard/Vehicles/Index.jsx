@@ -55,7 +55,6 @@ async function deleteVehicle(vehicle) {
     if (!ok) return;
     router.delete(route('vehicles.destroy', vehicle.id), {
         onSuccess: (page) => {
-            Swal.fire({ title: 'Berhasil!', text: page.props?.flash?.success || 'Data berhasil dihapus!', icon: 'success', showConfirmButton: false, timer: 1500 });
             router.reload();
         },
         onError: (errors) => {
@@ -67,7 +66,7 @@ async function deleteVehicle(vehicle) {
 
 const formatDate = (d) => (d ? toDisplayDate(d) : '-');
 
-export default function Index({ vehicles, filters, stats }) {
+export default function Index({ vehicles, filters, stats, filterOptions = {} }) {
     const [search, setSearch]           = useState(filters?.search || '');
     const [showFilters, setShowFilters] = useState(false);
     const [openingCreate, setOpeningCreate] = useState(false);
@@ -152,7 +151,7 @@ export default function Index({ vehicles, filters, stats }) {
                 <div className="space-y-2">
                     <div className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{formatPlate(vehicle.plate_number)}</div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-block rounded-md border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">{vehicle.brand}</span>
+                        {vehicle.brand && <span className="inline-block rounded-md border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">{vehicle.brand}</span>}
                         <span className="text-sm text-slate-600 dark:text-slate-300">{vehicle.model}</span>
                         {vehicle.vehicle_type && (
                             <span className="inline-block rounded-md border border-primary-200 bg-primary-50 px-2.5 py-1 text-xs font-medium text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300">{vehicle.vehicle_type.label}</span>
@@ -184,12 +183,10 @@ export default function Index({ vehicles, filters, stats }) {
                             <span className="font-medium text-slate-900 dark:text-slate-100">{vehicle.km.toLocaleString('id-ID')} km</span>
                         </div>
                     )}
-                    {vehicle.customer && (
-                        <div className="flex items-center justify-between gap-3 text-sm">
-                            <span className="text-slate-500 dark:text-slate-400">Pemilik</span>
-                            <span className="line-clamp-1 font-medium text-slate-900 dark:text-slate-50">{vehicle.customer.name}</span>
-                        </div>
-                    )}
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                        <span className="text-slate-500 dark:text-slate-400">Pemilik</span>
+                        <span className="line-clamp-1 font-medium text-slate-900 dark:text-slate-50">{vehicle.customer?.name || '-'}</span>
+                    </div>
                 </div>
                 {vehicle.last_service_date && (
                     <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-900">
@@ -271,7 +268,7 @@ export default function Index({ vehicles, filters, stats }) {
                                 <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Merek</label>
                                 <select value={activeFilters.brand} onChange={(e) => setActiveFilters(p => ({ ...p, brand: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Merek</option>
-                                    {['Honda','Yamaha','Suzuki','Kawasaki','TVS','Viar'].map(b => <option key={b} value={b}>{b}</option>)}
+                                    {(filterOptions.brands || []).map(b => <option key={b} value={b}>{b}</option>)}
                                 </select>
                             </div>
                             {/* Tahun */}
@@ -279,7 +276,7 @@ export default function Index({ vehicles, filters, stats }) {
                                 <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Tahun</label>
                                 <select value={activeFilters.year} onChange={(e) => setActiveFilters(p => ({ ...p, year: e.target.value }))} className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50">
                                     <option value="">Semua Tahun</option>
-                                    {Array.from({ length: 15 }, (_, i) => new Date().getFullYear() - i).map(y => <option key={y} value={y}>{y}</option>)}
+                                    {(filterOptions.years || []).map(y => <option key={y} value={y}>{y}</option>)}
                                 </select>
                             </div>
                             {/* Transmisi */}

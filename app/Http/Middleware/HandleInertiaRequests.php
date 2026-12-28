@@ -35,6 +35,7 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
+                'warning' => $request->session()->get('warning'),
             ],
             // Closure: partial reload yang tidak meminta prop ini
             // tidak ikut membayar query-nya. Bentuk props tidak berubah.

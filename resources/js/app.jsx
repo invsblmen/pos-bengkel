@@ -37,7 +37,7 @@ createInertiaApp({
         );
 
         if (
-            (name === 'Dashboard' || name.startsWith('Dashboard/')) &&
+            (name === 'Dashboard' || name.startsWith('Dashboard/') || name === 'Profile/Edit') &&
             !dashboardLayoutExclusions.has(name) &&
             page?.default
         ) {

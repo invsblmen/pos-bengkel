@@ -40,7 +40,6 @@ function Edit({ auth, category, parentCategories = [] }) {
         put(route('part-categories.update', category.id), {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success('Kategori sparepart berhasil diperbarui!');
             },
             onError: () => {
                 toast.error('Gagal memperbarui kategori sparepart!');

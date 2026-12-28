@@ -14,7 +14,7 @@ function Create({ auth, parentCategories = [] }) {
     const handleSubmit = (e) => {
         e.preventDefault();
         post(route('service-categories.store'), {
-            onSuccess: () => { toast.success('Kategori berhasil dibuat'); router.reload(); },
+            onSuccess: () => router.reload(),
             onError: () => toast.error('Gagal membuat kategori'),
         });
     };

@@ -110,7 +110,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
     };
 
     const handleExport = () => {
-        router.get(route("reports.export"), {
+        window.location.href = route("reports.export", {
             type: "overall",
             start_date: filters.start_date,
             end_date: filters.end_date,

@@ -25,7 +25,7 @@ export default function Create() {
     const submit = (e) => {
         e.preventDefault();
         post(route("customers.store"), {
-            onSuccess: () => { toast.success("Pelanggan berhasil ditambahkan"); router.reload(); },
+            onSuccess: () => router.reload(),
             onError: () => { toast.error("Gagal menyimpan pelanggan"); focusFirstError(); },
         });
     };

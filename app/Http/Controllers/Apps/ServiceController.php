@@ -510,7 +510,7 @@ class ServiceController extends Controller
             'ServiceDeleted'
         );
 
-        return $this->jsonOrRedirect(null, [], 'Service deleted successfully');
+        return $this->jsonOrRedirect(null, [], 'Layanan berhasil dihapus.');
     }
 
     public function bulkStatus(Request $request)

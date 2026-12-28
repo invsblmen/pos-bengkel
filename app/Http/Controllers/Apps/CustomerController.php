@@ -97,7 +97,7 @@ class CustomerController extends Controller
         );
 
         //redirect with flash data
-        return $this->jsonOrRedirect('customers.index', [], null, ['customer' => $customer]);
+        return $this->jsonOrRedirect('customers.index', [], 'Pelanggan berhasil ditambahkan.', ['customer' => $customer]);
     }
 
     /**
@@ -311,7 +311,7 @@ class CustomerController extends Controller
         );
 
         //redirect
-        return $this->jsonOrRedirect('customers.index', [], 'Customer updated', $customer->toArray());
+        return $this->jsonOrRedirect('customers.index', [], 'Pelanggan berhasil diperbarui.', $customer->toArray());
     }
 
     /**

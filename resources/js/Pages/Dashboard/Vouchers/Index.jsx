@@ -79,7 +79,6 @@ export default function Index({ vouchers, summary = {}, filters = {} }) {
         setPendingId(voucher.id);
         router.patch(route('vouchers.status', voucher.id), { is_active: next }, {
             preserveScroll: true,
-            onSuccess: () => toast.success(next ? 'Voucher diaktifkan kembali.' : 'Voucher dinonaktifkan.'),
             onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal mengubah status voucher.'),
             onFinish: () => setPendingId(null),
         });
@@ -93,7 +92,6 @@ export default function Index({ vouchers, summary = {}, filters = {} }) {
         setPendingId(voucher.id);
         router.delete(route('vouchers.destroy', voucher.id), {
             preserveScroll: true,
-            onSuccess: () => toast.success('Voucher berhasil dihapus.'),
             onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal menghapus voucher.'),
             onFinish: () => setPendingId(null),
         });

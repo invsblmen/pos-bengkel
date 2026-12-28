@@ -107,7 +107,7 @@ class ServiceCategoryController extends Controller
             'ServiceCategoryCreated'
         );
 
-        return $this->jsonOrRedirect('service-categories.index', [], 'Service category created successfully', $category, 201);
+        return $this->jsonOrRedirect('service-categories.index', [], 'Kategori jasa berhasil ditambahkan.', $category, 201);
     }
 
     public function edit(ServiceCategory $serviceCategory)
@@ -158,7 +158,7 @@ class ServiceCategoryController extends Controller
             'ServiceCategoryUpdated'
         );
 
-        return $this->jsonOrRedirect('service-categories.index', [], 'Service category updated successfully', $serviceCategory->toArray());
+        return $this->jsonOrRedirect('service-categories.index', [], 'Kategori jasa berhasil diperbarui.', $serviceCategory->toArray());
     }
 
     public function destroy(ServiceCategory $serviceCategory)
@@ -181,6 +181,6 @@ class ServiceCategoryController extends Controller
             'ServiceCategoryDeleted'
         );
 
-        return $this->jsonOrRedirect('service-categories.index', [], 'Service category deleted successfully');
+        return $this->jsonOrRedirect('service-categories.index', [], 'Kategori jasa berhasil dihapus.');
     }
 }
