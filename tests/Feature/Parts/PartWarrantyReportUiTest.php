@@ -120,12 +120,13 @@ class PartWarrantyReportUiTest extends TestCase
                 ->where('period.label', '1 Desember 2026 sampai 14 Desember 2026')
             );
 
+        // Tanpa filter, bawaan bulan ini (keputusan Dany 2026-12-28).
+        $now = now('Asia/Jakarta');
         $this->get(route('reports.part-sales-profit.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('period.start_date', null)
-                ->where('period.end_date', null)
-                ->where('period.label', 'Semua tanggal')
+                ->where('period.start_date', $now->copy()->startOfMonth()->toDateString())
+                ->where('period.end_date', $now->toDateString())
             );
     }
 }
