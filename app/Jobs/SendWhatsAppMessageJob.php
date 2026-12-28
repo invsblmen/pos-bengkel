@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Events\WhatsAppOutboundUpdated;
 use App\Models\WhatsAppOutboundMessage;
+use App\Models\WhatsAppSetting;
 use App\Services\WhatsAppClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -23,6 +24,22 @@ class SendWhatsAppMessageJob implements ShouldQueue
         $outbound = WhatsAppOutboundMessage::find($this->outboundMessageId);
 
         if (!$outbound || $outbound->status === 'sent') {
+            return;
+        }
+
+        // Saklar dibaca segar: mematikan WhatsApp harus menghentikan juga
+        // pesan yang sudah antre, bukan hanya antrean baru. Ditandai gagal
+        // (bukan ditunda diam-diam) supaya terlihat di log dan bisa
+        // di-retry manual sesudah saklar dinyalakan lagi.
+        if (!WhatsAppSetting::sendingEnabledFresh()) {
+            $outbound->update([
+                'status' => 'failed',
+                'error_message' => 'Tidak dikirim: kirim WhatsApp otomatis sedang dimatikan di Pengaturan WhatsApp.',
+                'failed_at' => now(),
+            ]);
+
+            event(new WhatsAppOutboundUpdated($outbound->fresh()));
+
             return;
         }
 

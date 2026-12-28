@@ -154,7 +154,7 @@ export default function Settings({ setting }) {
             <div className="mx-auto mb-6 w-full max-w-4xl">
             <PageHeader
                 title="Konfigurasi WhatsApp"
-                description="Koneksi GOWA dan notifikasi otomatis. Nilai di halaman ini menimpa nilai .env; kolom yang dikosongkan kembali memakai nilai .env."
+                description="Kirim WhatsApp otomatis dan notifikasi pelanggan. Mematikan saklar utama menghentikan semua kiriman, termasuk pesan yang sudah antre dan tombol Coba Lagi, sampai dinyalakan lagi. Nilai di halaman ini menimpa nilai .env; kolom yang dikosongkan kembali memakai nilai .env."
                 icon={<IconBrandWhatsapp size={26} className="text-success-600 dark:text-success-400" />}
             >
                 <span
@@ -186,19 +186,24 @@ export default function Settings({ setting }) {
             )}
 
             <form onSubmit={handleSubmit} className="settings-sticky-form mx-auto w-full max-w-4xl space-y-6">
-                {/* Koneksi GOWA */}
+                {/* Saklar utama kirim WhatsApp */}
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                             <IconPlugConnected size={18} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
-                            Koneksi GOWA
+                            Kirim WhatsApp otomatis
                         </h2>
                         <TogglePill
-                            label="Koneksi GOWA"
+                            label="Kirim WhatsApp otomatis"
                             checked={data.enabled}
                             onChange={(value) => setData("enabled", value)}
                         />
                     </div>
+                    {!data.enabled && (
+                        <p role="status" className="mb-4 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-xs text-warning-800 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-400">
+                            Saklar mati: tidak ada WhatsApp yang terkirim, termasuk pesan yang sudah antre dan tombol Coba Lagi di log. Pesan antre ditandai gagal dengan alasan saklar mati dan bisa dicoba lagi sesudah saklar dinyalakan.
+                        </p>
+                    )}
                     <div className={`space-y-4 ${!data.enabled ? "opacity-50 pointer-events-none" : ""}`}>
                         <div className="grid gap-4 md:grid-cols-2">
                             <Input
@@ -250,7 +255,7 @@ export default function Settings({ setting }) {
                 </div>
 
                 {/* Notifikasi Otomatis */}
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <div className={`rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 ${!data.enabled ? "opacity-50 pointer-events-none" : ""}`} aria-disabled={!data.enabled}>
                     <h2 className="mb-2 flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                         <IconBell size={18} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
                         Notifikasi Otomatis
@@ -289,7 +294,7 @@ export default function Settings({ setting }) {
                     />
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                <div className={`rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 ${!data.enabled ? "opacity-50 pointer-events-none" : ""}`} aria-disabled={!data.enabled}>
                     <h2 className="mb-2 flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                         <IconCalendarRepeat size={18} aria-hidden="true" className="text-slate-500 dark:text-slate-400" />
                         Follow-up Sesudah Servis

@@ -8,6 +8,7 @@ use App\Jobs\SendWhatsAppMessageJob;
 use App\Models\Appointment;
 use App\Models\Customer;
 use App\Models\WhatsAppOutboundMessage;
+use App\Models\WhatsAppSetting;
 use App\Models\WhatsAppWebhookEvent;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -211,6 +212,12 @@ class WhatsAppLogController extends Controller
         if ($outbound->status === 'sent') {
             throw ValidationException::withMessages([
                 'retry' => 'Pesan yang sudah sent tidak bisa di-retry.',
+            ]);
+        }
+
+        if (!WhatsAppSetting::sendingEnabledFresh()) {
+            throw ValidationException::withMessages([
+                'retry' => 'Kirim WhatsApp otomatis sedang dimatikan di Pengaturan WhatsApp. Nyalakan dulu sebelum mencoba lagi.',
             ]);
         }
 

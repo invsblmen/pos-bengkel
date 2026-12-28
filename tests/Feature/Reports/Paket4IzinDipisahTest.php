@@ -122,6 +122,8 @@ class Paket4IzinDipisahTest extends TestCase
             $this->actingAs($user)->get(route('whatsapp.queue-monitor.index'))->assertOk();
         }
 
+        // Retry hanya jalan bila saklar kirim WhatsApp hidup.
+        config(['whatsapp.enabled' => true]);
         $this->actingAs($this->userWith(['whatsapp-access']))
             ->post(route('whatsapp.logs.retry', $outbound))->assertRedirect();
         $this->assertSame('queued', $outbound->fresh()->status);
