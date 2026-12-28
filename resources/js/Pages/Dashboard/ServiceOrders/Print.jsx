@@ -580,8 +580,8 @@ export default function Print({ order, businessProfile, printMode: initialPrintM
                                                         {detail.service?.description && (
                                                             <p className="text-xs text-slate-500 dark:text-slate-400 print:hidden">{detail.service.description}</p>
                                                         )}
-                                                        {detail.part?.part_number && (
-                                                            <p className="text-xs text-slate-500 dark:text-slate-400 print:text-[10px]">Kode: {detail.part.part_number}</p>
+                                                        {detail.part && (detail.part.part_number || detail.part.local_code) && (
+                                                            <p className="text-xs text-slate-500 dark:text-slate-400 print:text-[10px]">Kode: {detail.part.part_number || detail.part.local_code}</p>
                                                         )}
                                                         {detail.auto_discount_notes && (
                                                             <p className="text-xs text-slate-500 dark:text-slate-400 print:text-[10px]">Diskon otomatis: {detail.auto_discount_notes}</p>

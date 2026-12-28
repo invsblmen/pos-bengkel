@@ -658,7 +658,12 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                                         <tr key={detail.id}>
                                             <td className="px-4 py-3 text-sm">
                                                 <div className="font-medium text-slate-900 dark:text-slate-50">{detail.service?.title || detail.part?.name || '-'}</div>
-                                                <div className="text-sm text-slate-500 dark:text-slate-400">{detail.service ? 'Layanan' : detail.part ? 'Sparepart' : '-'}</div>
+                                                <div className="text-sm text-slate-500 dark:text-slate-400">
+                                                    {detail.service ? 'Layanan' : detail.part ? 'Sparepart' : '-'}
+                                                    {detail.part && (detail.part.part_number || detail.part.local_code) && (
+                                                        <span className="font-mono"> · {detail.part.part_number || detail.part.local_code}</span>
+                                                    )}
+                                                </div>
                                                 {(autoDiscount > 0 || manualDiscount > 0) && (
                                                     <div className="mt-1 flex flex-wrap gap-1 text-[11px] font-medium">
                                                         {autoDiscount > 0 && (
