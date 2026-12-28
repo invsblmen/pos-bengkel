@@ -138,6 +138,17 @@ class ServiceOrderController extends Controller
                 continue;
             }
             $take = min($perPage - count($ids), $count - $skip);
+            if ($direction === 'desc' && $skip + $take < $count) {
+                // created_at DESC + id ASC tidak bisa memakai indeks
+                // mundur (filesort riwayat). Ambil batas tanggal lewat
+                // indeks mundur, lalu urutkan persis hanya baris
+                // sesudah batas itu.
+                $boundary = (clone $base)
+                    ->orderByDesc('created_at')->orderByDesc('id')
+                    ->offset($skip + $take - 1)->limit(1)
+                    ->value('created_at');
+                $base->where('created_at', '>=', $boundary);
+            }
             $ids = array_merge($ids, $base
                 ->orderBy('created_at', $direction)
                 ->orderBy('id')
