@@ -10,6 +10,7 @@ use App\Models\Vehicle;
 use App\Models\Customer;
 use App\Support\DispatchesBroadcastSafely;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
 
@@ -50,11 +51,14 @@ class VehicleController extends Controller
             ->orderBy($sortBy, $sortDirection)
             ->paginate($perPage)->withQueryString();
 
-        // Add service dates from latest service orders
-        $vehicles->getCollection()->transform(function ($vehicle) {
-            $calculatedData = $this->calculateVehicleDataFromOrders($vehicle);
-            $vehicle->last_service_date = $calculatedData['last_service_date'];
-            $vehicle->next_service_date = $calculatedData['next_service_date'];
+        // Tanggal servis halaman ini dalam dua query batch, bukan dua
+        // query per kendaraan yang memuat seluruh riwayat ordernya.
+        $serviceDates = $this->serviceDatesForVehicles(
+            $vehicles->getCollection()->pluck('id')->all()
+        );
+        $vehicles->getCollection()->transform(function ($vehicle) use ($serviceDates) {
+            $vehicle->last_service_date = $serviceDates[$vehicle->id]['last_service_date'] ?? null;
+            $vehicle->next_service_date = $serviceDates[$vehicle->id]['next_service_date'] ?? null;
             return $vehicle;
         });
 
@@ -72,22 +76,34 @@ class VehicleController extends Controller
             $vehicles->setCollection($filtered->values());
         }
 
-        $stats = [
-            'total'          => Vehicle::count(),
-            'serviced'       => Vehicle::whereHas('serviceOrders', fn ($q) => $q->where('status', 'completed'))->count(),
-            'never_serviced' => Vehicle::whereDoesntHave('serviceOrders', fn ($q) => $q->where('status', 'completed'))->count(),
-            'this_month'     => Vehicle::whereHas('serviceOrders', fn ($q) => $q->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year))->count(),
-        ];
+        // Stats whereHas memindai 56 ribu kendaraan x 169 ribu order dan
+        // opsi filter distinct memindai tabel kendaraan; keduanya sama
+        // untuk semua filter/peran, jadi cache 60 detik berkunci bulan
+        // berjalan (stats this_month), pola cache agregat dashboard.
+        // Isi cache array polos, bukan Collection (regresi PR #129).
+        $statsAndOptions = Cache::remember(
+            'vehicles:index-stats:' . now()->format('Y-m'),
+            60,
+            fn () => [
+                'stats' => [
+                    'total'          => Vehicle::count(),
+                    'serviced'       => Vehicle::whereHas('serviceOrders', fn ($q) => $q->where('status', 'completed'))->count(),
+                    'never_serviced' => Vehicle::whereDoesntHave('serviceOrders', fn ($q) => $q->where('status', 'completed'))->count(),
+                    'this_month'     => Vehicle::whereHas('serviceOrders', fn ($q) => $q->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year))->count(),
+                ],
+                'filterOptions' => [
+                    'brands' => Vehicle::query()->whereNotNull('brand')->where('brand', '!=', '')
+                        ->distinct()->orderBy('brand')->pluck('brand')->all(),
+                    'years' => Vehicle::query()->whereNotNull('year')
+                        ->distinct()->orderByDesc('year')->pluck('year')->all(),
+                ],
+            ]
+        );
 
         $payload = [
             'vehicles' => $vehicles,
-            'stats'    => $stats,
-            'filterOptions' => [
-                'brands' => Vehicle::query()->whereNotNull('brand')->where('brand', '!=', '')
-                    ->distinct()->orderBy('brand')->pluck('brand'),
-                'years' => Vehicle::query()->whereNotNull('year')
-                    ->distinct()->orderByDesc('year')->pluck('year'),
-            ],
+            'stats'    => $statsAndOptions['stats'],
+            'filterOptions' => $statsAndOptions['filterOptions'],
             'filters' => [
                 'search' => $search,
                 'brand' => $brand,
@@ -623,6 +639,60 @@ class VehicleController extends Controller
             ],
             'recent_orders' => $recentOrders,
         ]);
+    }
+
+    /**
+     * Tanggal servis terakhir/berikutnya untuk sekumpulan kendaraan,
+     * definisi sama dengan calculateVehicleDataFromOrders(): order
+     * completed ber-odometer terbaru, lalu order pending/in_progress
+     * dengan next_service_date terawal bila ada.
+     *
+     * @return array<int, array{last_service_date: ?string, next_service_date: ?string}>
+     */
+    private function serviceDatesForVehicles(array $vehicleIds): array
+    {
+        if ($vehicleIds === []) {
+            return [];
+        }
+
+        $dates = [];
+        $completed = \App\Models\ServiceOrder::query()
+            ->whereIn('vehicle_id', $vehicleIds)
+            ->where('status', 'completed')
+            ->whereNotNull('odometer_km')
+            ->orderByDesc('created_at')
+            ->get(['vehicle_id', 'actual_finish_at', 'created_at', 'next_service_date']);
+        foreach ($completed as $order) {
+            // Baris pertama per kendaraan adalah yang terbaru.
+            if (isset($dates[$order->vehicle_id])) {
+                continue;
+            }
+            $date = $order->actual_finish_at ?? $order->created_at;
+            $dates[$order->vehicle_id] = [
+                'last_service_date' => $date ? $date->toDateString() : null,
+                'next_service_date' => $order->next_service_date ? substr((string) $order->next_service_date, 0, 10) : null,
+            ];
+        }
+
+        $upcoming = \App\Models\ServiceOrder::query()
+            ->whereIn('vehicle_id', $vehicleIds)
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->whereNotNull('next_service_date')
+            ->orderBy('next_service_date')
+            ->get(['vehicle_id', 'next_service_date']);
+        foreach ($upcoming as $order) {
+            if (! empty($dates[$order->vehicle_id]['next_upcoming_set'])) {
+                continue;
+            }
+            $dates[$order->vehicle_id] ??= ['last_service_date' => null, 'next_service_date' => null];
+            $dates[$order->vehicle_id]['next_service_date'] = substr((string) $order->next_service_date, 0, 10);
+            $dates[$order->vehicle_id]['next_upcoming_set'] = true;
+        }
+        foreach ($dates as &$row) {
+            unset($row['next_upcoming_set']);
+        }
+
+        return $dates;
     }
 
     /**

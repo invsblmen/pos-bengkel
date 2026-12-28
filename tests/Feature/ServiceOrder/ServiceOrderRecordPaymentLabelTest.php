@@ -68,9 +68,9 @@ class ServiceOrderRecordPaymentLabelTest extends TestCase
             'paid_amount' => $paid,
             'remaining_amount' => max(0, $grandTotal - $paid),
             'payment_status' => $paymentStatus,
-            'actual_finish_at' => $status === 'completed' ? now() : null,
-            'created_at' => now(),
-            'updated_at' => now(),
+            'actual_finish_at' => $status === 'completed' ? now('Asia/Jakarta') : null,
+            'created_at' => now('Asia/Jakarta'),
+            'updated_at' => now('Asia/Jakarta'),
         ]);
     }
 

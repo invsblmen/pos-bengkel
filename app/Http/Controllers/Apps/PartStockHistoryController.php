@@ -12,6 +12,8 @@ use App\Services\PartStockService;
 use App\Support\CsvExport;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -45,10 +47,29 @@ class PartStockHistoryController extends Controller
         $filters = $this->validateFilters($request);
         $managerial = $this->managerial($request);
         $query = $this->filteredQuery($filters);
-        $summary = $this->summary(clone $query);
+        // Summary agregat memindai 454 ribu mutasi dan paginate()
+        // mengulanginya sebagai COUNT; cache summary 60 detik berkunci
+        // filter (tanpa per_page) + peran, total paginator diambil dari
+        // summary yang sama. Baris halaman tetap live, ekspor tidak
+        // di-cache. Isi cache array polos (regresi PR #129).
+        $summaryFilters = array_diff_key($filters, ['per_page' => true]);
+        $summary = Cache::remember(
+            'part-stock-history:summary:' . ($managerial ? 'manajerial' : 'kasir')
+                . ':' . md5(json_encode($summaryFilters)),
+            60,
+            fn () => $this->summary($this->filteredQuery($filters))
+        );
         $perPage = (int) ($filters['per_page'] ?? 25);
         $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 25;
-        $movements = $query->paginate($perPage)->withQueryString();
+        $page = max(1, (int) $request->input('page', 1));
+        $movements = new LengthAwarePaginator(
+            $query->forPage($page, $perPage)->get(),
+            $summary['total'],
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+        $movements->appends($request->query());
         $movements->getCollection()->transform(fn ($m) => $this->present($m, $managerial, $request));
 
         return Inertia::render('Dashboard/PartStockHistory/Index', [
@@ -206,7 +227,7 @@ class PartStockHistoryController extends Controller
         // MariaDB menolak agregat dengan ORDER BY tanpa GROUP BY.
         // Arah ringkasan memakai ekspresi yang sama dengan baris/filter.
         $direction = $this->directionExpression();
-        $row = $query->reorder()->selectRaw(
+        $row = $query->withoutEagerLoads()->reorder()->selectRaw(
             "COUNT(*) as total,"
             . " COALESCE(SUM(CASE WHEN ({$direction}) = 'in' THEN qty ELSE 0 END),0) as qty_in,"
             . " COALESCE(SUM(CASE WHEN ({$direction}) = 'out' THEN qty ELSE 0 END),0) as qty_out,"

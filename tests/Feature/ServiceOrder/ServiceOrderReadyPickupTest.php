@@ -381,7 +381,7 @@ class ServiceOrderReadyPickupTest extends TestCase
     #[Test]
     public function kanban_board_contains_active_and_completed_today_only_in_queue_order(): void
     {
-        $today = now()->toDateString();
+        $today = now('Asia/Jakarta')->toDateString();
         $pendingOld = $this->insertOrder('SO-P1', 'pending', '2026-12-10 08:00:00');
         $pendingNew = $this->insertOrder('SO-P2', 'pending', '2026-12-11 08:00:00');
         $inProgress = $this->insertOrder('SO-I1', 'in_progress', '2026-12-10 09:00:00');

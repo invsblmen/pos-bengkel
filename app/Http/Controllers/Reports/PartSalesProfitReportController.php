@@ -9,6 +9,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
@@ -41,17 +42,30 @@ class PartSalesProfitReportController extends Controller
     {
         $filters = $this->filters($request);
         [$startDate, $endExclusive] = $this->filterPeriod($filters);
-        // Halaman transaksi dipilih dari header dulu (15 baris), baru
-        // detailnya dihitung; ringkasan satu lintasan agregat dan top
-        // part satu lintasan. Sebelumnya query union penuh dijalankan
-        // lima kali per muat halaman (hitung + data paginasi, ringkasan,
-        // hitungan transaksi, top part).
-        $transactions = $this->transactionsPage($request, $filters, $startDate, $endExclusive);
+        // Summary, top part, dan total transaksi masing-masing satu
+        // lintasan union penuh atas periode; cache ketiganya 60 detik
+        // berkunci filter (laporan hanya untuk peran manajerial),
+        // pola cache agregat dashboard. Baris transaksi halaman tetap
+        // live dari header terindeks, ekspor/supplier tidak di-cache.
+        // Isi cache array polos, bukan Collection (regresi PR #129).
+        $aggregates = Cache::remember(
+            'reports:part-sales-profit:' . md5(json_encode($filters)),
+            60,
+            function () use ($filters, $startDate, $endExclusive) {
+                [$salesHeaders, $orderHeaders] = $this->transactionHeadersQueries($filters, $startDate, $endExclusive);
+
+                return [
+                    'summary' => $this->summary($filters, $startDate, $endExclusive),
+                    'topParts' => $this->topParts($this->profitLinesQuery($filters, $startDate, $endExclusive, lean: true, withPartName: true))->all(),
+                    'transactions_total' => (int) (clone $salesHeaders)->count() + (int) (clone $orderHeaders)->count(),
+                ];
+            }
+        );
 
         return Inertia::render('Dashboard/Reports/PartSalesProfit', [
-            'transactions' => $transactions,
-            'summary' => $this->summary($filters, $startDate, $endExclusive),
-            'topParts' => $this->topParts($this->profitLinesQuery($filters, $startDate, $endExclusive, lean: true, withPartName: true)),
+            'transactions' => $this->transactionsPage($request, $filters, $startDate, $endExclusive, $aggregates['transactions_total']),
+            'summary' => $aggregates['summary'],
+            'topParts' => $aggregates['topParts'],
             'filters' => $filters,
             'period' => $this->periodLabel($filters),
         ]);
@@ -273,8 +287,7 @@ class PartSalesProfitReportController extends Controller
             ->where('part_sales.status', 'completed')
             ->when($transactionIds !== null, fn ($q) => $q->whereIn('part_sale_details.part_sale_id', $transactionIds))
             ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%'))
-            ->when($startDate, fn ($q) => $q->whereRaw($deliveredAt . ' >= ?', [$startDate->toDateString()]))
-            ->when($endExclusive, fn ($q) => $q->whereRaw($deliveredAt . ' < ?', [$endExclusive->toDateString()]))
+            ->when($startDate || $endExclusive, fn ($q) => $this->whereEventRange($q, $this->partSaleEventColumns(), $startDate?->toDateString(), $endExclusive?->toDateString()))
             ->select([
                 'part_sale_details.id as detail_id',
                 'part_sale_details.part_sale_id as transaction_id',
@@ -333,8 +346,7 @@ class PartSalesProfitReportController extends Controller
             ->when($transactionIds !== null, fn ($q) => $q->whereIn('service_order_details.service_order_id', $transactionIds))
             ->whereIn('service_orders.status', $this->serviceRevenueStatuses())
             ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('service_orders.order_number', 'like', '%' . $invoice . '%'))
-            ->when($startDate, fn ($q) => $q->whereRaw($revenueAt . ' >= ?', [$startDate]))
-            ->when($endExclusive, fn ($q) => $q->whereRaw($revenueAt . ' < ?', [$endExclusive]))
+            ->when($startDate || $endExclusive, fn ($q) => $this->whereEventRange($q, $this->serviceOrderEventColumns(), $startDate, $endExclusive))
             ->select([
                 'service_order_details.id as detail_id',
                 'service_order_details.service_order_id as transaction_id',
@@ -521,12 +533,12 @@ class PartSalesProfitReportController extends Controller
      * riwayat hanya untuk menampilkan 15 baris adalah penyebab utama
      * halaman lambat pada skala impor penuh.
      */
-    private function transactionsPage(Request $request, array $filters, ?Carbon $startDate, ?Carbon $endExclusive): LengthAwarePaginator
+    private function transactionsPage(Request $request, array $filters, ?Carbon $startDate, ?Carbon $endExclusive, int $total): LengthAwarePaginator
     {
-        // Hitung dan ambil per sumber lalu gabung di PHP: mengurutkan
+        // Ambil header per sumber lalu gabung di PHP: mengurutkan
         // union seluruh header historis hanya untuk 15 baris mahal.
+        // Total datang dari agregat ter-cache berkunci filter sama.
         [$salesHeaders, $orderHeaders] = $this->transactionHeadersQueries($filters, $startDate, $endExclusive);
-        $total = (int) (clone $salesHeaders)->count() + (int) (clone $orderHeaders)->count();
         $page = max(1, (int) $request->input('page', 1));
         $need = $page * 15;
         $pageHeaders = (clone $salesHeaders)->orderByDesc('event_at')->orderByDesc('part_sales.id')->limit($need)->get()
@@ -591,8 +603,7 @@ class PartSalesProfitReportController extends Controller
             ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('part_sale_details')
                 ->whereColumn('part_sale_details.part_sale_id', 'part_sales.id'))
             ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%'))
-            ->when($startDate, fn ($q) => $q->whereRaw($deliveredAt . ' >= ?', [$startDate->toDateString()]))
-            ->when($endExclusive, fn ($q) => $q->whereRaw($deliveredAt . ' < ?', [$endExclusive->toDateString()]))
+            ->when($startDate || $endExclusive, fn ($q) => $this->whereEventRange($q, $this->partSaleEventColumns(), $startDate?->toDateString(), $endExclusive?->toDateString()))
             ->select([
                 'part_sales.id',
                 DB::raw("'part_sale' as source"),
@@ -608,8 +619,7 @@ class PartSalesProfitReportController extends Controller
                 ->whereColumn('service_order_details.service_order_id', 'service_orders.id')
                 ->whereNotNull('service_order_details.part_id'))
             ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('service_orders.order_number', 'like', '%' . $invoice . '%'))
-            ->when($startDate, fn ($q) => $q->whereRaw($revenueAt . ' >= ?', [$startDate]))
-            ->when($endExclusive, fn ($q) => $q->whereRaw($revenueAt . ' < ?', [$endExclusive]))
+            ->when($startDate || $endExclusive, fn ($q) => $this->whereEventRange($q, $this->serviceOrderEventColumns(), $startDate, $endExclusive))
             ->select([
                 'service_orders.id',
                 DB::raw("'service_order' as source"),
@@ -780,6 +790,45 @@ class PartSalesProfitReportController extends Controller
     private function filterPeriod(array $filters): array
     {
         return $this->optionalReportDateRange($filters['start_date'] ?? null, $filters['end_date'] ?? null);
+    }
+
+    /** Kolom tanggal pengakuan penjualan, urutan sama dengan COALESCE event_at. */
+    private function partSaleEventColumns(): array
+    {
+        return Schema::hasColumn('part_sales', 'delivered_at')
+            ? ['part_sales.delivered_at', 'part_sales.sale_date', 'part_sales.created_at']
+            : ['part_sales.sale_date', 'part_sales.created_at'];
+    }
+
+    /** Kolom tanggal pengakuan order servis, urutan sama dengan COALESCE event_at. */
+    private function serviceOrderEventColumns(): array
+    {
+        return ['service_orders.ready_to_pickup_at', 'service_orders.actual_finish_at', 'service_orders.created_at'];
+    }
+
+    /**
+     * Rentang COALESCE(kolom...) dalam bentuk bercabang yang ekuivalen
+     * persis, agar indeks (status, kolom) terpakai; COALESCE di WHERE
+     * memaksa pindai seluruh riwayat berstatus sama.
+     */
+    private function whereEventRange(Builder $query, array $columns, mixed $start, mixed $endExclusive): void
+    {
+        $query->where(function ($q) use ($columns, $start, $endExclusive) {
+            foreach ($columns as $i => $column) {
+                $branch = function ($b) use ($columns, $i, $column, $start, $endExclusive) {
+                    for ($j = 0; $j < $i; $j++) {
+                        $b->whereNull($columns[$j]);
+                    }
+                    if ($start !== null) {
+                        $b->where($column, '>=', $start);
+                    }
+                    if ($endExclusive !== null) {
+                        $b->where($column, '<', $endExclusive);
+                    }
+                };
+                $i === 0 ? $q->where($branch) : $q->orWhere($branch);
+            }
+        });
     }
 
     private function csvNumber(float|int $value): string

@@ -15,6 +15,7 @@ use App\Models\ServiceOrder;
 use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -76,6 +77,30 @@ class ServiceReportController extends Controller
         'part-purchase-payment-reversal',
     ];
 
+    /**
+     * Props laporan di-cache 60 detik (keputusan Dany 2026-12-28):
+     * agregat memindai riwayat penuh dan kunjungan ulang halaman yang
+     * sama tidak perlu membayarnya lagi. Kunci memuat route, filter
+     * ternormalisasi (termasuk halaman), dan peran pengguna, jadi
+     * filter/peran lain tidak pernah menerima angka filter ini.
+     * Nilai cache wajib array polos: Collection/model dari cache
+     * database kembali sebagai kelas tak lengkap dan JSON prop-nya
+     * jadi objek, bukan array (regresi mechanics #129). Normalisasi
+     * JSON di sini menjamin bentuknya persis seperti yang dikirim
+     * Inertia ke frontend. Ekspor CSV tidak lewat cache ini.
+     */
+    private function cachedReportProps(Request $request, string $route, array $filters, callable $build): array
+    {
+        $roles = $request->user()?->getRoleNames()->sort()->values()->all() ?: ['tanpa-peran'];
+        ksort($filters);
+        $key = 'reports:v1:' . $route . ':' . sha1(json_encode([$filters, $roles]));
+
+        return Cache::remember($key, 60, fn () => json_decode(
+            json_encode($build(), JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE),
+            true
+        ));
+    }
+
     public function overall(Request $request)
     {
         $today = $this->jakartaToday();
@@ -90,6 +115,17 @@ class ServiceReportController extends Controller
         $perPage = max(10, min((int) $request->get('per_page', 20), 100));
         $currentPage = max(1, (int) $request->get('page', 1));
 
+        return inertia('Dashboard/Reports/Overall', $this->cachedReportProps(
+            $request,
+            'reports.overall.index',
+            ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d'),
+                'source' => $source, 'status' => $status, 'per_page' => $perPage, 'page' => $currentPage],
+            fn () => $this->overallProps($startDate, $endDate, $endExclusive, $source, $status, $perPage, $currentPage)
+        ));
+    }
+
+    private function overallProps(Carbon $startDate, Carbon $endDate, Carbon $endExclusive, string $source, string $status, int $perPage, int $currentPage): array
+    {
         $rowsBaseQuery = DB::query()->fromSub($this->buildOverallRowsQuery($startDate, $endExclusive), 'rows');
 
         $statusValues = (clone $rowsBaseQuery)
@@ -153,7 +189,7 @@ class ServiceReportController extends Controller
         $kasManual = $this->kasManualSummary($startDate, $endExclusive);
         $penerimaanLama = $this->penerimaanLamaTakTerperinci();
 
-        return inertia('Dashboard/Reports/Overall', [
+        return [
             'filters' => [
                 'start_date' => $startDate->format('Y-m-d'),
                 'end_date' => $endDate->format('Y-m-d'),
@@ -161,8 +197,8 @@ class ServiceReportController extends Controller
                 'status' => $status,
                 'per_page' => $perPage,
             ],
-            'statusOptions' => $statusOptions,
-            'statusSummary' => $statusSummary,
+            'statusOptions' => $statusOptions->all(),
+            'statusSummary' => $statusSummary->all(),
             'summary' => [
                 // Pendapatan: grand_total selesai/diserahkan periode itu.
                 'pendapatan_service' => $pendapatan['service'],
@@ -207,8 +243,8 @@ class ServiceReportController extends Controller
                 'transaction_count' => (int) $paginatedTransactions->total(),
                 'definisi' => $this->definisiKeuangan(),
             ],
-            'transactions' => $paginatedTransactions,
-        ]);
+            'transactions' => $paginatedTransactions->toArray(),
+        ];
     }
 
     /** Saldo buku sebelum periode, dari seluruh baris bertanggal. */
@@ -231,6 +267,16 @@ class ServiceReportController extends Controller
         $perPage = max(10, min((int) $request->get('per_page', 50), 100));
         $currentPage = max(1, (int) $request->get('page', 1));
 
+        return inertia('Dashboard/Reports/DailyFinance', $this->cachedReportProps(
+            $request,
+            'reports.daily-finance.index',
+            ['date' => $selectedDate->format('Y-m-d'), 'per_page' => $perPage, 'page' => $currentPage],
+            fn () => $this->dailyFinanceProps($selectedDate, $startDate, $endExclusive, $perPage, $currentPage)
+        ));
+    }
+
+    private function dailyFinanceProps(Carbon $selectedDate, Carbon $startDate, Carbon $endExclusive, int $perPage, int $currentPage): array
+    {
         $saldoBukuAwal = $this->saldoBukuAwal($startDate);
 
         $dailyRowsBase = DB::query()
@@ -271,7 +317,7 @@ class ServiceReportController extends Controller
         $kasManual = $this->kasManualSummary($startDate, $endExclusive);
         $penerimaanLama = $this->penerimaanLamaTakTerperinci();
 
-        return inertia('Dashboard/Reports/DailyFinance', [
+        return [
             'filters' => [
                 'date' => $selectedDate->format('Y-m-d'),
                 'per_page' => $perPage,
@@ -312,9 +358,9 @@ class ServiceReportController extends Controller
                 'transaction_count' => (int) $paginatedTransactions->total(),
                 'definisi' => $this->definisiKeuangan(),
             ],
-            'sourceSummary' => $sourceSummary,
-            'transactions' => $paginatedTransactions,
-        ]);
+            'sourceSummary' => $sourceSummary->all(),
+            'transactions' => $paginatedTransactions->toArray(),
+        ];
     }
 
     /**
@@ -531,6 +577,16 @@ class ServiceReportController extends Controller
     {
         [$startDate, $endDate, $endExclusive] = $this->mechanicPeriod($request);
 
+        return inertia('Dashboard/Reports/MechanicProductivity', $this->cachedReportProps(
+            $request,
+            'reports.mechanic-productivity.index',
+            ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
+            fn () => $this->mechanicProductivityProps($startDate, $endDate, $endExclusive)
+        ));
+    }
+
+    private function mechanicProductivityProps(Carbon $startDate, Carbon $endDate, Carbon $endExclusive): array
+    {
         // Diurutkan dari nilai jasa: mekanik yang memasang part mahal
         // tidak otomatis tampak terproduktif.
         $mechanics = $this->getMechanicAggregates($startDate, $endExclusive)
@@ -541,29 +597,39 @@ class ServiceReportController extends Controller
                 ['name', 'asc'],
             ])->values();
 
-        return inertia('Dashboard/Reports/MechanicProductivity', [
-            'mechanics' => $mechanics,
+        return [
+            'mechanics' => $mechanics->all(),
             'filters' => [
                 'start_date' => $startDate->format('Y-m-d'),
                 'end_date' => $endDate->format('Y-m-d'),
             ],
             'summary' => [
                 'total_mechanics' => $this->countRealMechanicsWithOrders($mechanics),
-                'total_revenue' => $mechanics->sum('total_revenue'),
-                'total_service_revenue' => $mechanics->sum('service_revenue'),
-                'total_part_value' => $mechanics->sum('nilai_jual_part'),
-                'total_orders' => $mechanics->sum('total_orders'),
-                'total_incentive' => $mechanics->sum('total_incentive'),
-                'total_salary' => $mechanics->sum('total_salary'),
+                'total_revenue' => (int) $mechanics->sum('total_revenue'),
+                'total_service_revenue' => (int) $mechanics->sum('service_revenue'),
+                'total_part_value' => (int) $mechanics->sum('nilai_jual_part'),
+                'total_orders' => (int) $mechanics->sum('total_orders'),
+                'total_incentive' => (int) $mechanics->sum('total_incentive'),
+                'total_salary' => (int) $mechanics->sum('total_salary'),
                 'definisi' => $this->mechanicDefinition(),
             ],
-        ]);
+        ];
     }
 
     public function mechanicPayroll(Request $request)
     {
         [$startDate, $endDate, $endExclusive] = $this->mechanicPeriod($request);
 
+        return inertia('Dashboard/Reports/MechanicPayroll', $this->cachedReportProps(
+            $request,
+            'reports.mechanic-payroll.index',
+            ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
+            fn () => $this->mechanicPayrollProps($startDate, $endDate, $endExclusive)
+        ));
+    }
+
+    private function mechanicPayrollProps(Carbon $startDate, Carbon $endDate, Carbon $endExclusive): array
+    {
         $mechanics = $this->getMechanicAggregates($startDate, $endExclusive)
             ->map(fn ($mechanic) => $this->mechanicReportRow($mechanic))
             ->sortBy([
@@ -571,20 +637,20 @@ class ServiceReportController extends Controller
                 ['name', 'asc'],
             ])->values();
 
-        return inertia('Dashboard/Reports/MechanicPayroll', [
-            'mechanics' => $mechanics,
+        return [
+            'mechanics' => $mechanics->all(),
             'filters' => [
                 'start_date' => $startDate->format('Y-m-d'),
                 'end_date' => $endDate->format('Y-m-d'),
             ],
             'summary' => [
                 'total_mechanics' => $this->countRealMechanicsWithOrders($mechanics),
-                'total_base_salary' => $mechanics->sum('base_salary'),
-                'total_incentive' => $mechanics->sum('incentive_amount'),
-                'total_take_home_pay' => $mechanics->sum('take_home_pay'),
+                'total_base_salary' => (int) $mechanics->sum('base_salary'),
+                'total_incentive' => (int) $mechanics->sum('incentive_amount'),
+                'total_take_home_pay' => (int) $mechanics->sum('take_home_pay'),
                 'definisi' => $this->mechanicDefinition(),
             ],
-        ]);
+        ];
     }
 
     /** Baris laporan mekanik bersama Produktivitas dan Gaji. */
@@ -928,6 +994,18 @@ class ServiceReportController extends Controller
     public function partsInventory(Request $request)
     {
         [$status, $partStatus, $partId] = $this->inventoryFilters($request);
+        $currentPage = max(1, (int) $request->get('page', 1));
+
+        return inertia('Dashboard/Reports/PartsInventory', $this->cachedReportProps(
+            $request,
+            'reports.parts-inventory.index',
+            ['status' => $status, 'part_status' => $partStatus, 'part_id' => $partId, 'page' => $currentPage],
+            fn () => $this->partsInventoryProps($status, $partStatus, $partId, $currentPage)
+        ));
+    }
+
+    private function partsInventoryProps(string $status, string $partStatus, $partId, int $currentPage): array
+    {
         $base = $this->inventoryQuery($status, $partStatus, $partId);
         // Stok habis dan stok rendah adalah keadaan berbeda: stok 0
         // selalu Habis, Rendah hanya stok positif di bawah minimum.
@@ -953,19 +1031,19 @@ class ServiceReportController extends Controller
         $parts = (clone $base)
             ->with(['category:id,name', 'supplier:id,name', 'suppliers:id,name'])
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate(25, ['*'], 'page', $currentPage)
             ->withQueryString();
         $fifoByPart = $this->inventoryFifoByPart($parts->getCollection());
         $parts->through(fn ($part) => $this->inventoryRow($part, $fifoByPart[$part->id] ?? null));
 
-        return inertia('Dashboard/Reports/PartsInventory', [
-            'parts' => $parts,
+        return [
+            'parts' => $parts->toArray(),
             'selectedPart' => $partId
-                ? Part::query()->find($partId, ['id', 'name', 'part_number', 'local_code', 'stock'])
+                ? Part::query()->find($partId, ['id', 'name', 'part_number', 'local_code', 'stock'])?->toArray()
                 : null,
             'filters' => ['status' => $status, 'part_status' => $partStatus, 'part_id' => $partId],
             'summary' => $summary,
-        ]);
+        ];
     }
 
     private function inventoryFilters(Request $request): array
@@ -1110,20 +1188,32 @@ class ServiceReportController extends Controller
     public function outstandingPayments(Request $request)
     {
         [$search, $ageGroup] = $this->outstandingFilters($request);
+        $currentPage = max(1, (int) $request->get('page', 1));
+        $partPage = max(1, (int) $request->get('part_page', 1));
 
+        return inertia('Dashboard/Reports/OutstandingPayments', $this->cachedReportProps(
+            $request,
+            'reports.outstanding-payments.index',
+            ['q' => $search, 'age_group' => $ageGroup, 'page' => $currentPage, 'part_page' => $partPage],
+            fn () => $this->outstandingPaymentsProps($search, $ageGroup, $currentPage, $partPage)
+        ));
+    }
+
+    private function outstandingPaymentsProps(string $search, string $ageGroup, int $currentPage, int $partPage): array
+    {
         $orders = $this->outstandingOrderQuery($search, $ageGroup)
-            ->paginate(20)->withQueryString();
+            ->paginate(20, ['*'], 'page', $currentPage)->withQueryString();
         $orders->setCollection(collect($this->outstandingOrderRows($orders->getCollection())));
 
         $partSales = $this->outstandingPartSaleQuery($search, $ageGroup)
-            ->paginate(20, ['*'], 'part_page')->withQueryString();
+            ->paginate(20, ['*'], 'part_page', $partPage)->withQueryString();
         $partSales->setCollection(collect($this->outstandingPartSaleRows($partSales->getCollection())));
 
         $filtered = $this->outstandingTotals($search, $ageGroup);
 
-        return inertia('Dashboard/Reports/OutstandingPayments', [
-            'orders' => $orders,
-            'partSales' => $partSales,
+        return [
+            'orders' => $orders->toArray(),
+            'partSales' => $partSales->toArray(),
             'filters' => ['q' => $search, 'age_group' => $ageGroup],
             'summary' => [
                 'total_outstanding' => $filtered['total'],
@@ -1134,7 +1224,7 @@ class ServiceReportController extends Controller
                 'utang_supplier' => $this->utangSupplierSummary(),
                 'definisi' => $this->definisiKeuangan(),
             ],
-        ]);
+        ];
     }
 
     private function outstandingFilters(Request $request): array
