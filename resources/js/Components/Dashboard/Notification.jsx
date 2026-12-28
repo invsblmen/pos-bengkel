@@ -5,6 +5,7 @@ import { IconBell, IconCheck, IconCircleCheck, IconCircleCheckFilled, IconAlertC
 import toast from 'react-hot-toast'
 import { toDisplayDateTime } from '@/Utils/datetime'
 import { optimisticMarkAllRead, optimisticMarkRead } from '@/Utils/optimisticNotifications'
+import { getNotificationAction } from '@/Utils/notificationAction'
 
 export default function Notification() {
     const { lowStockAlerts, notifications } = usePage().props;
@@ -13,32 +14,10 @@ export default function Notification() {
     const unreadCount = (lowStockAlerts?.count || 0) + (notifications?.count || 0);
     const [pending, setPending] = useState(false);
 
-    const getAction = (notification) => {
-        if (notification.purchase_id) {
-            return {
-                label: 'Lihat Pembelian',
-                href: route('part-purchases.show', notification.purchase_id),
-                className: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-300',
-            };
-        }
-
-        if (notification.sale_id) {
-            return {
-                label: 'Lihat Part Sale',
-                href: route('part-sales.show', notification.sale_id),
-                className: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300',
-            };
-        }
-
-        if (notification.service_order_id) {
-            return {
-                label: 'Lihat Service Order',
-                href: route('service-orders.show', notification.service_order_id),
-                className: 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300',
-            };
-        }
-
-        return null;
+    const actionChipClass = {
+        warning: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-300',
+        success: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300',
+        primary: 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300',
     };
 
     // Klik baris menandai dibaca secara optimistic (badge turun seketika,
@@ -151,7 +130,7 @@ export default function Notification() {
                         )}
                     </span>
                     {action && (
-                        <span className={`mt-1.5 inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${action.className}`}>
+                        <span className={`mt-1.5 inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${actionChipClass[action.tone]}`}>
                             {action.label}
                         </span>
                     )}
@@ -208,7 +187,7 @@ export default function Notification() {
     // terbaru, agar yang terbaca tidak menggeser yang belum dibaca.
     const rows = [
         ...purchaseNotifications.map((notification) => {
-            const action = getAction(notification);
+            const action = getNotificationAction(notification);
             return {
                 key: `system-${notification.id}`,
                 icon: <IconShoppingCart size={20} className='text-warning-500' />,
