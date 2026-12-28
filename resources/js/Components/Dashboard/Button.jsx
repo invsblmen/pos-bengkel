@@ -34,16 +34,7 @@ export default function Button({
         if (!result.isConfirmed) return;
 
         destroy(url, {
-            onSuccess: (page) => {
-                Swal.fire({
-                    title: "Berhasil!",
-                    text: page.props?.flash?.success || "Data berhasil dihapus!",
-                    icon: "success",
-                    showConfirmButton: false,
-                    timer: 1500,
-                });
-                router.reload();
-            },
+            onSuccess: () => {},
             onError: (errors) => {
                 Swal.fire({
                     title: "Tidak Bisa Dihapus",

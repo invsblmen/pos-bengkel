@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Head, useForm, useHttp, usePage } from "@inertiajs/react";
+import { Head, useForm, useHttp, } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
 import Checkbox from "@/Components/Dashboard/Checkbox";
 import PageHeader from "@/Components/WhatsApp/PageHeader";
@@ -11,7 +11,6 @@ import {
     IconRefresh,
     IconCalendarRepeat,
 } from "@tabler/icons-react";
-import toast from "react-hot-toast";
 
 function TogglePill({ checked, onChange, disabled = false, label }) {
     return (
@@ -69,7 +68,6 @@ function FollowUpRow({ title, description, enabled, days, onEnabled, onDays, err
 }
 
 export default function Settings({ setting }) {
-    const { flash } = usePage().props;
     const [health, setHealth] = useState(null);
     const [checkingHealth, setCheckingHealth] = useState(false);
 
@@ -92,11 +90,6 @@ export default function Settings({ setting }) {
         service_follow_up_3_enabled: setting?.service_follow_up_3_enabled ?? true,
         service_follow_up_3_days: setting?.service_follow_up_3_days ?? 90,
     });
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     const healthHttp = useHttp({});
 

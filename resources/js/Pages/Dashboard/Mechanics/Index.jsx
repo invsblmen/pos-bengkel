@@ -69,7 +69,6 @@ export default function Index({ mechanics, summary = {}, filters = {} }) {
         setPendingId(mechanic.id);
         router.patch(route('mechanics.status', mechanic.id), { status: next }, {
             preserveScroll: true,
-            onSuccess: () => toast.success(next === 'active' ? 'Mekanik diaktifkan kembali.' : 'Mekanik dinonaktifkan.'),
             onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal mengubah status mekanik.'),
             onFinish: () => setPendingId(null),
         });
@@ -83,7 +82,6 @@ export default function Index({ mechanics, summary = {}, filters = {} }) {
         setPendingId(mechanic.id);
         router.delete(route('mechanics.destroy', mechanic.id), {
             preserveScroll: true,
-            onSuccess: () => toast.success('Mekanik berhasil dihapus.'),
             onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal menghapus mekanik.'),
             onFinish: () => setPendingId(null),
         });

@@ -31,7 +31,6 @@ async function deleteCustomer(customer) {
     if (!ok) return;
     router.delete(route("customers.destroy", customer.id), {
         onSuccess: (page) => {
-            Swal.fire({ title: "Berhasil!", text: page.props?.flash?.success || "Data berhasil dihapus!", icon: "success", showConfirmButton: false, timer: 1500 });
             router.reload();
         },
         onError: (errors) => {

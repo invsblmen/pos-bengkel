@@ -40,7 +40,6 @@ function Create({ auth, parentCategories = [] }) {
         post(route('part-categories.store'), {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success('Kategori sparepart berhasil ditambahkan!');
             },
             onError: () => {
                 toast.error('Gagal menambahkan kategori sparepart!');

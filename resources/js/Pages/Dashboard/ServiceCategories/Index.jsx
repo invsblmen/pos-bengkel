@@ -65,7 +65,6 @@ export default function Index({ categories, summary = {}, filters = {} }) {
         if (!(await confirmAction(`Hapus kategori ${category.name}? Kategori yang masih berisi jasa atau subkategori tidak bisa dihapus.`, { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true }))) return;
         router.delete(route('service-categories.destroy', category.id), {
             preserveScroll: true,
-            onSuccess: (page) => Swal.fire({ title: 'Berhasil!', text: page.props?.flash?.success || 'Kategori berhasil dihapus.', icon: 'success', showConfirmButton: false, timer: 1500 }),
             onError: (errors) => Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus kategori.', icon: 'error' }),
         });
     };

@@ -72,7 +72,6 @@ export default function Edit({ vehicle, customers }) {
         put(route('vehicles.update', vehicle.id), {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success('Kendaraan berhasil diperbarui!');
             },
             onError: () => {
                 toast.error('Gagal memperbarui kendaraan!');

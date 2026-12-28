@@ -28,12 +28,13 @@ export default function DashboardLayout({ children }) {
     }, [pagePath]);
     const lastFlashRef = useRef('');
     useEffect(() => {
-        const key = `${flash?.success || ''}|${flash?.error || ''}`;
-        if (!key.replace('|', '') || key === lastFlashRef.current) return;
+        const key = `${flash?.success || ''}|${flash?.error || ''}|${flash?.warning || ''}`;
+        if (!key.replaceAll('|', '') || key === lastFlashRef.current) return;
         lastFlashRef.current = key;
         if (flash?.success) toast.success(flash.success);
         if (flash?.error) toast.error(flash.error);
-    }, [flash?.success, flash?.error]);
+        if (flash?.warning) toast(flash.warning);
+    }, [flash?.success, flash?.error, flash?.warning]);
 
     const [sidebarOpen, setSidebarOpen] = useState(
         localStorage.getItem("sidebarOpen") === "true"

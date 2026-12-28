@@ -48,7 +48,7 @@ class VehicleController extends Controller
                 $query->where('transmission_type', $transmission);
             })
             ->orderBy($sortBy, $sortDirection)
-            ->paginate($perPage);
+            ->paginate($perPage)->withQueryString();
 
         // Add service dates from latest service orders
         $vehicles->getCollection()->transform(function ($vehicle) {
@@ -82,6 +82,12 @@ class VehicleController extends Controller
         $payload = [
             'vehicles' => $vehicles,
             'stats'    => $stats,
+            'filterOptions' => [
+                'brands' => Vehicle::query()->whereNotNull('brand')->where('brand', '!=', '')
+                    ->distinct()->orderBy('brand')->pluck('brand'),
+                'years' => Vehicle::query()->whereNotNull('year')
+                    ->distinct()->orderByDesc('year')->pluck('year'),
+            ],
             'filters' => [
                 'search' => $search,
                 'brand' => $brand,

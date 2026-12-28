@@ -52,7 +52,7 @@ class VehicleTypeController extends Controller
     {
         VehicleType::create($this->validated($request));
 
-        return redirect()->route('vehicle-types.index')
+        return redirect()->back(fallback: route('vehicle-types.index'))
             ->with('success', 'Tipe motor berhasil ditambahkan.');
     }
 
@@ -60,7 +60,7 @@ class VehicleTypeController extends Controller
     {
         $vehicleType->update($this->validated($request, $vehicleType));
 
-        return redirect()->route('vehicle-types.index')
+        return redirect()->back(fallback: route('vehicle-types.index'))
             ->with('success', 'Tipe motor berhasil diperbarui.');
     }
 
@@ -69,7 +69,7 @@ class VehicleTypeController extends Controller
         // Nonaktifkan, jangan hapus: relasi lama tetap utuh.
         $vehicleType->update(['is_active' => false]);
 
-        return redirect()->route('vehicle-types.index')
+        return redirect()->back(fallback: route('vehicle-types.index'))
             ->with('success', 'Tipe motor dinonaktifkan. Data yang sudah memakainya tidak berubah.');
     }
 

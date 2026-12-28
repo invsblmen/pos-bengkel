@@ -92,7 +92,6 @@ export default function Index({ services, categories = [], summary = {}, filters
         if (!(await confirmAction(`Hapus layanan ${service.name}? Layanan yang sudah dipakai di order servis tidak bisa dihapus.`, { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true }))) return;
         router.delete(route('services.destroy', service.id), {
             preserveScroll: true,
-            onSuccess: (page) => Swal.fire({ title: 'Berhasil!', text: page.props?.flash?.success || 'Layanan berhasil dihapus.', icon: 'success', showConfirmButton: false, timer: 1500 }),
             onError: (errors) => Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus layanan.', icon: 'error' }),
         });
     };
@@ -107,7 +106,7 @@ export default function Index({ services, categories = [], summary = {}, filters
         setPendingAction(`bulk-${status}`);
         router.post(route('services.bulk-status'), { ids: selectedIds, status }, {
             preserveScroll: true,
-            onSuccess: () => { setSelectedIds([]); toast.success(`Status ${selectedIds.length} layanan berhasil diperbarui.`); },
+            onSuccess: () => setSelectedIds([]),
             onError: () => toast.error('Gagal memperbarui status layanan.'),
             onFinish: () => setPendingAction(null),
         });
@@ -119,7 +118,7 @@ export default function Index({ services, categories = [], summary = {}, filters
         setPendingAction('bulk-delete');
         router.post(route('services.bulk-delete'), { ids: selectedIds }, {
             preserveScroll: true,
-            onSuccess: (page) => { setSelectedIds([]); toast.success(page.props?.flash?.success || page.props?.flash?.warning || 'Layanan terpilih berhasil dihapus.'); },
+            onSuccess: () => setSelectedIds([]),
             onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal menghapus layanan terpilih.'),
             onFinish: () => setPendingAction(null),
         });
@@ -144,7 +143,7 @@ export default function Index({ services, categories = [], summary = {}, filters
         postQuickService(route('services.store'), {
             preserveScroll: true,
             data: { ...quickData, confirm_duplicate: confirmDuplicate },
-            onSuccess: () => { toast.success('Layanan berhasil ditambahkan.'); setShowQuickCreate(false); resetQuickForm(); },
+            onSuccess: () => { setShowQuickCreate(false); resetQuickForm(); },
             onError: async (errors) => {
                 if (errors.duplicate_name && !confirmDuplicate) {
                     const ok = await confirmAction(errors.duplicate_name, { title: 'Nama layanan sudah ada', confirmText: 'Tetap Simpan' });

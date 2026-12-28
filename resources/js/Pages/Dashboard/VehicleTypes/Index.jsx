@@ -56,11 +56,10 @@ export default function Index({ types, brands = [], filters = {} }) {
     };
 
     const deactivate = async (type) => {
-        const confirmed = await confirmAction({
-            title: 'Nonaktifkan tipe motor ini?',
-            text: `${type.label} tidak akan muncul di pencarian pemilih. Kendaraan, sparepart, dan jasa yang sudah memakainya tidak berubah.`,
-            confirmText: 'Nonaktifkan',
-        });
+        const confirmed = await confirmAction(
+            `${type.label} tidak akan muncul di pencarian pemilih. Kendaraan, sparepart, dan jasa yang sudah memakainya tidak berubah.`,
+            { title: 'Nonaktifkan tipe motor ini?', confirmText: 'Nonaktifkan' },
+        );
         if (confirmed) router.delete(route('vehicle-types.destroy', type.id), { preserveScroll: true });
     };
 

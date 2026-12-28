@@ -559,14 +559,19 @@ class WhatsAppLogController extends Controller
         $queueFailed = DB::table('failed_jobs')->count();
 
         $heartbeatTimestamp = is_array($heartbeat) ? (int) ($heartbeat['timestamp'] ?? 0) : 0;
-        $lastHeartbeatAt = $heartbeatTimestamp > 0 ? Carbon::createFromTimestamp($heartbeatTimestamp) : null;
-        $workerAgeSeconds = $lastHeartbeatAt ? now()->diffInSeconds($lastHeartbeatAt) : null;
-        $workerActive = $lastHeartbeatAt !== null && $workerAgeSeconds !== null && $workerAgeSeconds <= $heartbeatTtl;
+        // Umur dari selisih epoch: diffInSeconds Carbon 3 bertanda dan
+        // desimal, sehingga umur tampil negatif mentah dan worker lama
+        // selalu lolos cek aktif. Timestamp dikirim ISO ber-offset
+        // Asia/Jakarta agar frontend tidak membaca jam UTC sebagai lokal.
+        $workerAgeSeconds = $heartbeatTimestamp > 0 ? max(0, now()->timestamp - $heartbeatTimestamp) : null;
+        $workerActive = $workerAgeSeconds !== null && $workerAgeSeconds <= $heartbeatTtl;
 
         return [
             'heartbeat' => is_array($heartbeat) ? $heartbeat : null,
             'worker_active' => $workerActive,
-            'worker_last_heartbeat' => $lastHeartbeatAt?->timezone(config('app.timezone'))->format('Y-m-d H:i:s'),
+            'worker_last_heartbeat' => $heartbeatTimestamp > 0
+                ? Carbon::createFromTimestamp($heartbeatTimestamp, 'Asia/Jakarta')->toIso8601String()
+                : null,
             'worker_age_seconds' => $workerAgeSeconds,
             'queue_pending' => $queuePending,
             'queue_failed' => $queueFailed,
