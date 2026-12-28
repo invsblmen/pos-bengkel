@@ -31,7 +31,7 @@ const RESULT_META = {
 
 export default function SDMSBatch({ batch }) {
     const { auth } = usePage().props;
-    const canExecute = Boolean(auth?.super || auth?.permissions?.['sdms-pkb-manage']);
+    const canExecute = Boolean(auth?.super || auth?.permissions?.['sdms.batch.create']);
     const rows = batch?.rows || [];
     const summary = batch?.summary || { ready: 0, skipped: 0, already_active: 0, total: 0 };
     const execution = batch?.execution || { available: false, reason: '' };
@@ -41,7 +41,7 @@ export default function SDMSBatch({ batch }) {
     const [sending, setSending] = useState(false);
     const [progress, setProgress] = useState(null);
     const [resultRows, setResultRows] = useState(batch?.result?.rows || []);
-    const sendHttp = useHttp({ service_order_id: null });
+    const sendHttp = useHttp({ date: batch?.date, service_order_ids: [] });
 
     const visibleRows = useMemo(
         () => (filter === 'all' ? rows : rows.filter((row) => row.preview_status === filter)),
@@ -72,43 +72,32 @@ export default function SDMSBatch({ batch }) {
         if (!execution.available || !canExecute || sending || selectedReady.length === 0) return;
 
         const ok = await confirmAction(
-            `Kirim ${selectedReady.length} PKB ke SDMS satu per satu? Baris dilewati dan sudah aktif tidak dikirim. Aksi ini menulis ke SDMS produksi.`,
-            { title: 'Kirim Batch PKB ke SDMS', confirmText: `Ya, Kirim ${selectedReady.length} PKB`, focusCancel: true },
+            `Antrekan ${selectedReady.length} PKB siap untuk sinkron SDMS? Baris dilewati dan sudah aktif tidak diantrekan.${execution.sender_enabled ? '' : ' Pengirim SDMS belum diaktifkan, baris akan tercatat gagal dengan alasan terbaca.'}`,
+            { title: 'Eksekusi Batch PKB SDMS', confirmText: `Ya, Antrekan ${selectedReady.length} PKB`, focusCancel: true },
         );
         if (!ok) return;
 
         setSending(true);
-        setResultRows([]);
-        const results = [];
-        for (const [index, row] of selectedReady.entries()) {
-            setProgress({ done: index, total: selectedReady.length, current: row.order_number });
-            try {
-                sendHttp.setData({ service_order_id: row.service_order_id });
-                const data = await sendHttp.post(route(execution.route_name, row.service_order_id)) || {};
-                const payload = data.data || data;
-                results.push({
-                    service_order_id: row.service_order_id,
-                    order_number: row.order_number,
-                    plate_number: row.plate_number,
-                    status: payload.sdms_pkb_status === 'issued' ? 'issued' : (payload.status || 'failed'),
-                    reason: payload.sdms_pkb_last_error || payload.message || data.message || '',
-                    sdms_pkb_number: payload.sdms_pkb_number || null,
-                });
-            } catch (error) {
-                results.push({
-                    service_order_id: row.service_order_id,
-                    order_number: row.order_number,
-                    plate_number: row.plate_number,
-                    status: 'failed',
-                    reason: error?.message || 'Pengiriman gagal, periksa koneksi SDMS.',
-                    sdms_pkb_number: null,
-                });
-            }
-            setResultRows([...results]);
+        setProgress({ done: 0, total: selectedReady.length, current: null });
+        try {
+            sendHttp.setData({ date: batch.date, service_order_ids: rows.map((row) => row.service_order_id) });
+            const data = await sendHttp.post(route(execution.route_name)) || {};
+            const payload = data.data || data;
+            const byId = new Map(rows.map((row) => [row.service_order_id, row]));
+            setResultRows((payload.rows || []).map((row) => ({
+                ...byId.get(row.service_order_id),
+                ...row,
+                status: row.status === 'created' ? 'issued' : row.status,
+                reason: row.last_error || (row.reasons || []).join(' '),
+                sdms_pkb_number: row.sdms_pkb_no,
+            })));
+            setProgress({ done: selectedReady.length, total: selectedReady.length, current: null });
+            toast.success(`Batch dibuat: ${payload.counts?.queued ?? 0} dalam antrean, ${payload.counts?.skipped ?? 0} dilewati, ${payload.counts?.already_active ?? 0} sudah aktif.`);
+        } catch (error) {
+            toast.error(error?.message || 'Gagal membuat batch PKB SDMS.');
+        } finally {
+            setSending(false);
         }
-        setProgress({ done: selectedReady.length, total: selectedReady.length, current: null });
-        setSending(false);
-        toast.success('Batch PKB selesai diproses. Lihat rekap di bawah.');
     };
 
     const downloadRecap = () => {
@@ -158,14 +147,14 @@ export default function SDMSBatch({ batch }) {
                     { title: 'Total Pratinjau', value: summary.total, subtitle: batch.truncated ? 'dibatasi 500 baris pertama' : 'order hari berjalan', tone: 'primary' },
                 ]} />
 
-                {!execution.available && (
+                {(!execution.available || !execution.sender_enabled) && (
                     <p role="status" className="rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
                         {execution.reason}
                     </p>
                 )}
                 {execution.available && !canExecute && (
                     <p role="status" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-                        Anda bisa melihat pratinjau. Pengiriman batch butuh izin kelola PKB SDMS.
+                        Anda bisa melihat pratinjau. Eksekusi batch butuh izin sdms.batch.create.
                     </p>
                 )}
 

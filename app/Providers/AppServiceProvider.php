@@ -22,7 +22,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Pengirim PKB SDMS belum diaktifkan sampai terverifikasi dummy;
+        // binding dummy memastikan antrean tidak menulis ke produksi.
+        $this->app->bind(\App\Services\Sdms\SdmsPkbSender::class, \App\Services\Sdms\DisabledSdmsPkbSender::class);
     }
 
     /**

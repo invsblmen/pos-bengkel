@@ -41,7 +41,7 @@ const getErrorMessage = (value, fallback) => {
     return value || fallback;
 };
 
-export default function Show({ order, warrantyRegistrations = {}, permissions = {}, mechanics = [], cashDenominations = [] }) {
+export default function Show({ order, sdms_sync = null, warrantyRegistrations = {}, permissions = {}, mechanics = [], cashDenominations = [] }) {
     const { auth } = usePage().props;
     const canUpdate = Boolean(auth?.super || auth?.permissions?.['service-orders-update']);
     const [liveOrder, setLiveOrder] = useState(order);
@@ -428,6 +428,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                             <PkbStatusBadge order={currentOrder} />
                             <NextActionButtons
                                 order={currentOrder}
+                        sdmsSync={sdms_sync}
                                 canUpdate={canUpdate}
                                 busy={isBusy || sendingWhatsApp}
                                 onStatusChange={handleStatusChange}
@@ -538,6 +539,7 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
 
                     <SdmsStatusPanel
                         order={currentOrder}
+                        sdmsSync={sdms_sync}
                         canUpdate={canUpdate}
                         onEditStatus={openPkbModal}
                         editRouteAvailable={pkbRouteAvailable}

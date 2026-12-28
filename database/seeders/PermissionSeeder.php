@@ -37,7 +37,7 @@ class PermissionSeeder extends Seeder
 
             // sdms: akses integrasi umum (login, token, delivery, SPG)
             // terpisah dari wizard PKB
-            'sdms-access', 'sdms-pkb-manage',
+            'sdms-access', 'sdms-pkb-manage', 'sdms.sync.retry', 'sdms.batch.view', 'sdms.batch.create',
 
             // payment settings
             'payment-settings-access',

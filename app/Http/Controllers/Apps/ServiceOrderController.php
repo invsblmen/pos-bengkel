@@ -503,6 +503,7 @@ class ServiceOrderController extends Controller
 
         return inertia('Dashboard/ServiceOrders/Show', [
             'order' => $order,
+            'sdms_sync' => app(\App\Services\SdmsSyncService::class)->propFor($order, $user),
             'warrantyRegistrations' => $warrantyMap,
             'permissions' => $permissions,
             'mechanics' => $this->mechanicOptions($order->mechanic_id ? (int) $order->mechanic_id : null, true),

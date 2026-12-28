@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, router, useHttp, usePage } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 import { IconSend } from '@tabler/icons-react';
 import { PkbStatusBadge } from '@/Components/Dashboard/ServiceOrderStatus';
@@ -20,39 +20,41 @@ const NEXT_STEP = {
     not_needed: 'Order ini ditandai tidak perlu PKB SDMS.',
 };
 
-export default function SdmsStatusPanel({ order, canUpdate, onEditStatus, editRouteAvailable }) {
+export default function SdmsStatusPanel({ order, sdmsSync = null, canUpdate, onEditStatus, editRouteAvailable }) {
     const { auth } = usePage().props;
     const canManagePkb = Boolean(auth?.super || auth?.permissions?.['sdms-pkb-manage']);
+    const canRetry = Boolean(sdmsSync?.can_retry && route().has('service-orders.sdms-sync.retry'));
     const [sending, setSending] = useState(false);
+    const retryHttp = useHttp({});
     const status = order?.sdms_pkb_status || 'pending';
-    const sendRouteAvailable = route().has('service-orders.sdms-pkb-send');
+    const sendRouteAvailable = route().has('service-orders.sdms-sync.retry');
     const cancelled = order?.status === 'cancelled';
-    const canSend = !cancelled && canManagePkb && sendRouteAvailable && (status === 'pending' || status === 'failed');
+    const canSend = !cancelled && canRetry;
 
     const handleSend = async () => {
         if (!canSend || sending) return;
         const ok = await confirmAction(
-            `Kirim PKB order ${order.order_number} ke SDMS sekarang? Aksi ini menulis ke SDMS produksi.`,
+            `Antrekan PKB order ${order.order_number} untuk sinkron SDMS sekarang?`,
             { title: status === 'failed' ? 'Coba Lagi Kirim PKB' : 'Kirim PKB ke SDMS', confirmText: 'Ya, Kirim PKB', focusCancel: true },
         );
         if (!ok) return;
 
         setSending(true);
-        router.post(route('service-orders.sdms-pkb-send', order.id), { service_order_id: order.id }, {
-            preserveScroll: true,
-            onSuccess: () => toast.success('PKB terkirim ke SDMS.'),
-            onError: (errors) => {
-                const firstError = Object.values(errors || {}).flat().find((error) => typeof error === 'string' && error.trim());
-                toast.error(firstError || 'Gagal mengirim PKB ke SDMS.');
-            },
-            onFinish: () => setSending(false),
-        });
+        try {
+            await retryHttp.post(route('service-orders.sdms-sync.retry', order.id));
+            toast.success('Order masuk antrean sinkron SDMS.');
+            router.reload({ only: ['sdms_sync', 'order'] });
+        } catch (error) {
+            toast.error(error?.message || 'Gagal mengantrekan sinkron SDMS.');
+        } finally {
+            setSending(false);
+        }
     };
 
     return (
         <section aria-labelledby="order-pkb-title" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <h2 id="order-pkb-title" className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">PKB SDMS</h2>
-            <div className="mt-3"><PkbStatusBadge order={order} /></div>
+            <div className="mt-3 flex flex-wrap items-center gap-2"><PkbStatusBadge order={order} />{sdmsSync?.label && <span className="text-sm text-slate-600 dark:text-slate-300">Sinkron: {sdmsSync.label}{sdmsSync.attempts > 0 ? ` (percobaan ${sdmsSync.attempts})` : ''}</span>}</div>
             <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{cancelled ? 'Order ini batal, PKB tidak dikirim ke SDMS dan tidak masuk Batch PKB.' : NEXT_STEP[status] || NEXT_STEP.pending}</p>
             <dl className="mt-3 space-y-2 text-sm">
                 <div>
@@ -63,10 +65,10 @@ export default function SdmsStatusPanel({ order, canUpdate, onEditStatus, editRo
                     <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Terakhir Disinkronkan</dt>
                     <dd className="tabular-nums text-slate-700 dark:text-slate-200">{order.sdms_pkb_synced_at ? toDisplayDateTime(order.sdms_pkb_synced_at) : '-'}</dd>
                 </div>
-                {order.sdms_pkb_last_error && (
+                {(sdmsSync?.last_error || order.sdms_pkb_last_error) && (
                     <div>
                         <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Alasan Gagal Terakhir</dt>
-                        <dd className="font-medium text-danger-700 dark:text-danger-300">{order.sdms_pkb_last_error}</dd>
+                        <dd className="font-medium text-danger-700 dark:text-danger-300">{sdmsSync?.last_error || order.sdms_pkb_last_error}</dd>
                     </div>
                 )}
             </dl>
@@ -105,7 +107,7 @@ export default function SdmsStatusPanel({ order, canUpdate, onEditStatus, editRo
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Aksi status PKB belum tersedia dari server.</p>
             )}
             {!cancelled && canManagePkb && !sendRouteAvailable && (status === 'pending' || status === 'failed') && (
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Kirim langsung ke SDMS belum tersedia, pengiriman menunggu backend SDMS selesai.</p>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Antrean sinkron SDMS belum tersedia untuk akun ini.</p>
             )}
         </section>
     );

@@ -253,6 +253,20 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middleware('permission:sdms-access')
         ->name('sdms.pkb-batch');
 
+    // Backend antrean sinkron SDMS (kontrak Mek): pratinjau, eksekusi
+    // batch hanya baris ready, dan retry per order. Pengirim SDMS mati
+    // secara bawaan (SDMS_SYNC_ENABLED), antrean tidak menulis produksi.
+    Route::get('/sdms/batch-pkb', [\App\Http\Controllers\Apps\SdmsSyncController::class, 'batchPage'])
+        ->middleware('permission:sdms.batch.view|sdms-access')->name('sdms.batch-pkb.index');
+    Route::post('/sdms/batch-pkb/preview', [\App\Http\Controllers\Apps\SdmsSyncController::class, 'preview'])
+        ->middleware('permission:sdms.batch.view|sdms-access')->name('sdms.batch-pkb.preview');
+    Route::post('/sdms/batch-pkb', [\App\Http\Controllers\Apps\SdmsSyncController::class, 'storeBatch'])
+        ->middleware('permission:sdms.batch.create')->name('sdms.batch-pkb.store');
+    Route::get('/sdms/batch-pkb/{batch}', [\App\Http\Controllers\Apps\SdmsSyncController::class, 'showBatch'])
+        ->middleware('permission:sdms.batch.view|sdms-access')->name('sdms.batch-pkb.show');
+    Route::post('/service-orders/{id}/sdms-sync/retry', [\App\Http\Controllers\Apps\SdmsSyncController::class, 'retry'])
+        ->middleware('permission:sdms.sync.retry')->name('service-orders.sdms-sync.retry');
+
     Route::get('/sdms/pkb/create', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'createPkb'])
         ->middleware('permission:sdms-pkb-manage')
         ->name('sdms.pkb.create');
