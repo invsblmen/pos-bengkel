@@ -57,7 +57,7 @@ class ServiceOrderController extends Controller
     public function index(Request $request)
     {
         $query = $this->applyIndexFilters(
-            ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part'),
+            ServiceOrder::with($this->indexRelations()),
             $request
         );
 
@@ -76,19 +76,7 @@ class ServiceOrderController extends Controller
 
         $orders = $query->paginate(15)->withQueryString();
 
-        // Stats for dashboard cards
-        $stats = [
-            'pending' => ServiceOrder::where('status', 'pending')->count(),
-            'in_progress' => ServiceOrder::where('status', 'in_progress')->count(),
-            'ready_to_pickup' => ServiceOrder::where('status', ServiceOrder::STATUS_READY_TO_PICKUP)->count(),
-            'completed' => ServiceOrder::where('status', 'completed')->count(),
-            'completed_today' => ServiceOrder::where('status', 'completed')
-                ->whereDate(DB::raw('COALESCE(actual_finish_at, updated_at)'), now()->toDateString())
-                ->count(),
-            'cancelled' => ServiceOrder::where('status', 'cancelled')->count(),
-            'paid' => ServiceOrder::where('payment_status', 'paid')->count(),
-            'total_revenue' => ServiceOrder::where('status', 'completed')->sum('total'),
-        ];
+        $stats = $this->indexStats();
 
         $payload = [
             'orders' => $orders,
@@ -126,11 +114,12 @@ class ServiceOrderController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Rentang tanggal (bukan whereDate) agar indeks created_at terpakai.
         if ($request->date_from) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            $query->where('created_at', '>=', Carbon::parse($request->date_from)->toDateString());
         }
         if ($request->date_to) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->where('created_at', '<', Carbon::parse($request->date_to)->addDay()->toDateString());
         }
 
         if ($request->mechanic_id && $request->mechanic_id !== 'all') {
@@ -162,8 +151,7 @@ class ServiceOrderController extends Controller
                 ->orderByRaw('COALESCE(actual_start_at, created_at) ASC')->orderBy('id'),
             ServiceOrder::STATUS_READY_TO_PICKUP => fn ($q) => $q
                 ->orderByRaw('COALESCE(ready_to_pickup_at, updated_at) ASC')->orderBy('id'),
-            ServiceOrder::STATUS_COMPLETED => fn ($q) => $q
-                ->whereDate(DB::raw('COALESCE(actual_finish_at, updated_at)'), now()->toDateString())
+            ServiceOrder::STATUS_COMPLETED => fn ($q) => $this->whereCompletedToday($q)
                 ->orderByRaw('COALESCE(actual_finish_at, updated_at) DESC')->orderByDesc('id'),
         ];
 
@@ -175,13 +163,13 @@ class ServiceOrderController extends Controller
             }
 
             $base = $this->applyIndexFilters(
-                ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part')
+                ServiceOrder::with($this->indexRelations())
                     ->where('status', $status),
                 $request,
                 includeStatus: false
             );
             if ($status === ServiceOrder::STATUS_COMPLETED) {
-                $base->whereDate(DB::raw('COALESCE(actual_finish_at, updated_at)'), now()->toDateString());
+                $this->whereCompletedToday($base);
             }
 
             $counts[$status] = (clone $base)->count();
@@ -194,6 +182,70 @@ class ServiceOrderController extends Controller
             'counts' => $counts,
             'limit' => $limit,
             'truncated' => $truncated,
+        ];
+    }
+
+    // Relasi daftar/kanban hanya kolom yang dipakai UI Index.jsx;
+    // details.service/part tidak ditampilkan di daftar.
+    private function indexRelations(): array
+    {
+        return [
+            'customer:id,name,phone',
+            'vehicle:id,brand,model,plate_number',
+            'mechanic:id,name',
+            'details:id,service_order_id,amount,final_amount',
+        ];
+    }
+
+    // Datetime tersimpan waktu dinding Asia/Jakarta (APP_TIMEZONE UTC),
+    // jadi "hari ini" dihitung eksplisit di zona itu.
+    private function todayRange(): array
+    {
+        $today = now('Asia/Jakarta')->startOfDay();
+
+        return [$today->toDateString(), $today->copy()->addDay()->toDateString()];
+    }
+
+    // Selesai hari ini: actual_finish_at, fallback updated_at bila kosong.
+    // Bentuk rentang agar indeks (status, actual_finish_at) dan
+    // (status, updated_at) terpakai, bukan whereDate(COALESCE(...)).
+    private function whereCompletedToday($query)
+    {
+        [$start, $end] = $this->todayRange();
+
+        return $query->where(function ($q) use ($start, $end) {
+            $q->where(fn ($w) => $w->where('actual_finish_at', '>=', $start)->where('actual_finish_at', '<', $end))
+                ->orWhere(fn ($w) => $w->whereNull('actual_finish_at')
+                    ->where('updated_at', '>=', $start)->where('updated_at', '<', $end));
+        });
+    }
+
+    // Stats kartu dashboard: satu lintasan agregat, bukan delapan query.
+    private function indexStats(): array
+    {
+        [$start, $end] = $this->todayRange();
+        $row = ServiceOrder::query()->selectRaw(
+            "SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending, "
+            . "SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as in_progress, "
+            . "SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as ready_to_pickup, "
+            . "SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed, "
+            . "SUM(CASE WHEN status = 'completed' AND ((actual_finish_at >= ? AND actual_finish_at < ?) "
+            . "OR (actual_finish_at IS NULL AND updated_at >= ? AND updated_at < ?)) THEN 1 ELSE 0 END) as completed_today, "
+            . "SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled, "
+            . "SUM(CASE WHEN payment_status = 'paid' THEN 1 ELSE 0 END) as paid, "
+            . "SUM(CASE WHEN status = 'completed' THEN total ELSE 0 END) as total_revenue",
+            [ServiceOrder::STATUS_READY_TO_PICKUP, $start, $end, $start, $end]
+        )->first();
+
+        return [
+            'pending' => (int) ($row->pending ?? 0),
+            'in_progress' => (int) ($row->in_progress ?? 0),
+            'ready_to_pickup' => (int) ($row->ready_to_pickup ?? 0),
+            'completed' => (int) ($row->completed ?? 0),
+            'completed_today' => (int) ($row->completed_today ?? 0),
+            'cancelled' => (int) ($row->cancelled ?? 0),
+            'paid' => (int) ($row->paid ?? 0),
+            'total_revenue' => $row->total_revenue ?? 0,
         ];
     }
 
@@ -441,7 +493,7 @@ class ServiceOrderController extends Controller
 
     public function sendWhatsAppSummary($id, WhatsAppMessageService $whatsAppMessageService)
     {
-        $order = ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part')
+        $order = ServiceOrder::with($this->indexRelations())
             ->findOrFail($id);
 
         $outbound = $whatsAppMessageService->sendServiceOrderSummary($order);
@@ -455,7 +507,7 @@ class ServiceOrderController extends Controller
 
     public function print(Request $request, $id)
     {
-        $order = ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part')
+        $order = ServiceOrder::with($this->indexRelations())
             ->findOrFail($id);
         $businessProfile = BusinessProfile::first();
         $printMode = in_array($request->query('mode'), ['invoice', 'work_order', 'thermal80', 'thermal58'], true)
