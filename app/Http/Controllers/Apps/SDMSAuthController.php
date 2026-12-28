@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Apps;
 use App\Http\Controllers\Controller;
 use App\Models\Part;
 use App\Models\Supplier;
+use App\Services\SdmsBatchPreviewService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -142,6 +143,19 @@ class SDMSAuthController extends Controller
         $sdms = session('sdms', null);
         return Inertia::render('Dashboard/SDMSPkb', [
             'sdms' => $this->publicSdms($sdms),
+        ]);
+    }
+
+    /**
+     * Halaman batch PKB SDMS: pratinjau siap/dilewati/sudah aktif dari
+     * data lokal. Tidak memanggil SDMS; eksekusi menunggu backend Mek.
+     */
+    public function batch(Request $request, SdmsBatchPreviewService $preview)
+    {
+        $date = SdmsBatchPreviewService::normalizeDate($request->query('date'));
+
+        return Inertia::render('Dashboard/SDMSBatch', [
+            'batch' => $preview->preview($date),
         ]);
     }
 
