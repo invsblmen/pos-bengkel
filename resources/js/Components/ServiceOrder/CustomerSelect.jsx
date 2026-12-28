@@ -21,15 +21,44 @@ export default function CustomerSelect({
     onCustomerAdded,
     clearButtonPlacement = "inline",
     onViewDetails,
+    onSearch,
 }) {
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState("");
     const [showAddModal, setShowAddModal] = useState(false);
     const containerRef = useRef(null);
     const inputRef = useRef(null);
+    const [remote, setRemote] = useState(null);
+    const [searching, setSearching] = useState(false);
+    const [searchError, setSearchError] = useState('');
+    const searchSeq = useRef(0);
+
+    // Pencarian server berbatas bila onSearch diberikan; tanpa itu
+    // saringan lokal lama tetap jalan untuk pemakai lain.
+    useEffect(() => {
+        if (!onSearch || !isOpen) return undefined;
+        const keyword = search.trim();
+        if (keyword.length < 2) {
+            setRemote(null); setSearching(false); setSearchError('');
+            return undefined;
+        }
+        const seq = ++searchSeq.current;
+        const timer = window.setTimeout(async () => {
+            setSearching(true); setSearchError('');
+            try {
+                const results = await onSearch(keyword);
+                if (seq === searchSeq.current) setRemote(Array.isArray(results) ? results : []);
+            } catch {
+                if (seq === searchSeq.current) { setRemote([]); setSearchError('Pencarian gagal. Coba lagi.'); }
+            } finally {
+                if (seq === searchSeq.current) setSearching(false);
+            }
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [search, isOpen, onSearch]);
 
     // Filter customers by search
-    const filteredCustomers = customers.filter(
+    const filteredCustomers = onSearch ? (remote || []) : customers.filter(
         (customer) =>
             customer.name?.toLowerCase().includes(search.toLowerCase()) ||
             (typeof customer.phone === 'string' && customer.phone.toLowerCase().includes(search.toLowerCase()))
@@ -255,7 +284,13 @@ export default function CustomerSelect({
 
                         {/* Customer List */}
                         <div className="max-h-60 overflow-y-auto scrollbar-thin">
-                            {filteredCustomers.length > 0 ? (
+                            {onSearch && search.trim().length < 2 ? (
+                                <p className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">Ketik minimal 2 karakter untuk mencari pelanggan.</p>
+                            ) : searching ? (
+                                <p role="status" className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">Mencari pelanggan...</p>
+                            ) : searchError ? (
+                                <p role="alert" className="px-4 py-8 text-center text-sm text-danger-600 dark:text-danger-400">{searchError}</p>
+                            ) : filteredCustomers.length > 0 ? (
                                 <ul>
                                     {filteredCustomers.map((customer) => (
                                         <li key={customer.id}>

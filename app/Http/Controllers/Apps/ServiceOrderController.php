@@ -267,8 +267,10 @@ class ServiceOrderController extends Controller
             ->get(['id', 'vehicle_id', 'status', 'order_number']);
 
         return inertia('Dashboard/ServiceOrders/Create', [
-            'customers' => \App\Models\Customer::with('vehicles.vehicleType:id,brand,model,variant')->get(),
-            'vehicles' => \App\Models\Vehicle::with(['customer', 'vehicleType:id,brand,model,variant'])->get(),
+            // Pelanggan/kendaraan dicari ke server berbatas; memuat
+            // semuanya sebagai props meledak di data hasil impor.
+            'customers' => [],
+            'vehicles' => [],
             'mechanics' => $this->mechanicOptions(),
             'tags' => \App\Models\Tag::all(),
             'partCategories' => \App\Models\PartCategory::query()->orderBy('name')->get(['id', 'name']),
@@ -452,8 +454,14 @@ class ServiceOrderController extends Controller
 
         return inertia('Dashboard/ServiceOrders/Edit', [
             'order' => $order,
-            'customers' => \App\Models\Customer::with('vehicles.vehicleType:id,brand,model,variant')->get(),
-            'vehicles' => \App\Models\Vehicle::with(['customer', 'vehicleType:id,brand,model,variant'])->get(),
+            // Hanya yang terpilih yang dikirim; pilihan lain lewat
+            // pencarian server berbatas.
+            'customers' => $order->customer
+                ? [\App\Models\Customer::with('vehicles.vehicleType:id,brand,model,variant')->find($order->customer_id)]
+                : [],
+            'vehicles' => $order->vehicle
+                ? [\App\Models\Vehicle::with(['customer:id,name,phone', 'vehicleType:id,brand,model,variant'])->find($order->vehicle_id)]
+                : [],
             'mechanics' => $this->mechanicOptions($order->mechanic_id ? (int) $order->mechanic_id : null),
             'tags' => \App\Models\Tag::all(),
             'partCategories' => \App\Models\PartCategory::query()->orderBy('name')->get(['id', 'name']),

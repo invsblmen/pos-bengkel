@@ -804,8 +804,10 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   terpilih, pemilih jasa tujuan sparepart, dan daftar item terpilih
   berkelompok part di bawah jasanya untuk ubah jumlah, harga, dan
   diskon),
-  `ServiceOrder/CustomerSelect`, `VehicleSelect`,
-  `MechanicSelect` (pemilih dengan pencarian dan buat cepat),
+  `ServiceOrder/CustomerSelect`, `VehicleSelect`
+  (pemilih dengan pencarian; prop `onSearch` opsional mencari ke
+  server berbatas dengan keadaan memuat/kosong/error, tanpa itu
+  saringan lokal), `MechanicSelect` (pemilih dengan pencarian dan buat cepat),
   `ServiceOrder/DiscountModeToggle`,
   `Dashboard/ServiceOrderStatus` (badge status kerja, pembayaran, dan
   PKB SDMS, tombol tindakan berikutnya termasuk tautan hitam "Catat
