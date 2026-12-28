@@ -6,7 +6,7 @@ import Search from "@/Components/Dashboard/Search";
 import Pagination from "@/Components/Dashboard/Pagination";
 
 export default function Index() {
-    const { permissions } = usePage().props;
+    const { permissions, filters } = usePage().props;
 
     return (
         <>
@@ -33,6 +33,7 @@ export default function Index() {
                 <Search
                     url={route("permissions.index")}
                     placeholder="Cari hak akses..."
+                    initialValue={filters?.search || ""}
                 />
             </div>
 

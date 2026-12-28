@@ -67,7 +67,8 @@ function RoleCard({ role, onEdit, onDelete }) {
                     <IconPencilCog size={16} />
                     <span>Edit</span>
                 </button>
-                <div className="w-px bg-slate-100 dark:bg-slate-800" />
+                {role.name !== "super-admin" && <div className="w-px bg-slate-100 dark:bg-slate-800" />}
+                {role.name !== "super-admin" && (
                 <button
                     onClick={onDelete}
                     className="flex min-h-10 flex-1 items-center justify-center gap-1.5 py-3 text-sm font-medium text-danger-600 transition hover:bg-danger-50 dark:text-danger-300 dark:hover:bg-danger-950/50"
@@ -75,13 +76,14 @@ function RoleCard({ role, onEdit, onDelete }) {
                     <IconTrash size={16} />
                     <span>Hapus</span>
                 </button>
+                )}
             </div>
         </div>
     );
 }
 
 export default function Index() {
-    const { roles, permissions, errors } = usePage().props;
+    const { roles, permissions, errors, filters } = usePage().props;
 
     const {
         data,
@@ -180,6 +182,7 @@ export default function Index() {
                 <Search
                     url={route("roles.index")}
                     placeholder="Cari grup akses..."
+                    initialValue={filters?.search || ""}
                 />
             </div>
 

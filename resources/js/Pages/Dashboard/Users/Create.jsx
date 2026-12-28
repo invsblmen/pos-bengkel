@@ -58,7 +58,7 @@ export default function Create() {
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Buat akun dan tentukan grup aksesnya.</p>
             </div>
 
-            <form onSubmit={submit}>
+            <form onSubmit={submit} autoComplete="off">
                 <div className="mx-auto w-full max-w-4xl space-y-6">
                     {/* Account Info */}
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -78,6 +78,7 @@ export default function Create() {
                             />
                             <Input
                                 type="email"
+                                autoComplete="off"
                                 label="Email"
                                 placeholder="email@example.com"
                                 value={data.email}
@@ -88,6 +89,7 @@ export default function Create() {
                             />
                             <Input
                                 type="password"
+                                autoComplete="new-password"
                                 label="Kata Sandi"
                                 placeholder="Minimal 8 karakter"
                                 value={data.password}
@@ -98,6 +100,7 @@ export default function Create() {
                             />
                             <Input
                                 type="password"
+                                autoComplete="new-password"
                                 label="Konfirmasi Kata Sandi"
                                 placeholder="Ulangi kata sandi"
                                 value={data.password_confirmation}
