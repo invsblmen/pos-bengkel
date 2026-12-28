@@ -237,9 +237,13 @@ class PartSalesProfitReportController extends Controller
         // Validasi di sini agar layar, panel supplier, dan ekspor sama.
         $this->optionalReportDateRange($request->input('start_date'), $request->input('end_date'));
 
+        // Bawaan bulan ini (keputusan Dany 2026-12-28): riwayat penuh
+        // membuat periode semua waktu lambat; periode lain dipilih manual.
+        $now = now('Asia/Jakarta');
+
         return [
-            'start_date' => $request->input('start_date') ?: null,
-            'end_date' => $request->input('end_date') ?: null,
+            'start_date' => $request->input('start_date') ?: $now->copy()->startOfMonth()->toDateString(),
+            'end_date' => $request->input('end_date') ?: $now->toDateString(),
             'invoice' => $request->input('invoice'),
         ];
     }

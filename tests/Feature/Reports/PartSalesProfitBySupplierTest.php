@@ -37,7 +37,7 @@ class PartSalesProfitBySupplierTest extends TestCase
         $this->createSupplierSale($supplier, 'INV-101', '2026-04-10 14:15:00', 1, 200, 300);
 
         $this->actingAs($this->authorizedUser)
-            ->getJson(route('reports.part-sales-profit.by-supplier'))
+            ->getJson(route('reports.part-sales-profit.by-supplier', ['start_date' => '2000-01-01', 'end_date' => '2100-01-01']))
             ->assertOk()
             ->assertJsonStructure([
                 'supplier_performance' => [[
@@ -86,7 +86,7 @@ class PartSalesProfitBySupplierTest extends TestCase
     public function user_without_reports_permission_is_forbidden(): void
     {
         $this->actingAs(User::factory()->create())
-            ->getJson(route('reports.part-sales-profit.by-supplier'))
+            ->getJson(route('reports.part-sales-profit.by-supplier', ['start_date' => '2000-01-01', 'end_date' => '2100-01-01']))
             ->assertForbidden();
     }
 

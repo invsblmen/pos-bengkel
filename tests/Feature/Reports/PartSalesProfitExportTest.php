@@ -33,7 +33,7 @@ class PartSalesProfitExportTest extends TestCase
         $this->createSale('INV-200', Carbon::parse('2026-04-08 14:15:00'), 'Air Filter', 'AF-200', 1, 200, 300);
 
         $response = $this->actingAs($this->authorizedUser)
-            ->get(route('reports.part-sales-profit.export'));
+            ->get(route('reports.part-sales-profit.export', ['start_date' => '2000-01-01', 'end_date' => '2100-01-01']));
 
         $response->assertOk();
         $response->assertHeader('content-type', 'text/csv; charset=utf-8');
@@ -100,7 +100,7 @@ class PartSalesProfitExportTest extends TestCase
         }
 
         $response = $this->actingAs($this->authorizedUser)
-            ->get(route('reports.part-sales-profit.export'));
+            ->get(route('reports.part-sales-profit.export', ['start_date' => '2000-01-01', 'end_date' => '2100-01-01']));
 
         $rows = $this->csvRows($response->streamedContent());
 
@@ -115,7 +115,7 @@ class PartSalesProfitExportTest extends TestCase
         $this->createSale('=1+1', Carbon::parse('2026-04-10 09:30:00'), '=2+2', '@part', 1, 100, 150);
 
         $response = $this->actingAs($this->authorizedUser)
-            ->get(route('reports.part-sales-profit.export'));
+            ->get(route('reports.part-sales-profit.export', ['start_date' => '2000-01-01', 'end_date' => '2100-01-01']));
 
         $rows = $this->csvRows($response->streamedContent());
 
@@ -134,7 +134,7 @@ class PartSalesProfitExportTest extends TestCase
         // tanpa permission kembali dengan pesan error (403 hanya untuk
         // request JSON, seperti endpoint by-supplier).
         $this->actingAs($user)
-            ->get(route('reports.part-sales-profit.export'))
+            ->get(route('reports.part-sales-profit.export', ['start_date' => '2000-01-01', 'end_date' => '2100-01-01']))
             ->assertRedirect(route('dashboard'))
             ->assertSessionHas('error', 'Anda tidak memiliki izin untuk mengakses halaman tersebut.');
     }
