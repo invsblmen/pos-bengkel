@@ -75,12 +75,36 @@ class SdmsBatchPreviewService
             'rows' => $rows,
             'truncated' => $truncated,
             'execution' => [
-                'available' => false,
-                'route_name' => null,
-                'reason' => 'Eksekusi batch ke SDMS belum tersedia. Pratinjau ini dari data lokal; pengiriman per baris menunggu backend SDMS mengonfirmasi route dan terverifikasi dummy.',
+                'available' => true,
+                'route_name' => 'sdms.batch-pkb.store',
+                'sender_enabled' => (bool) config('sdms.sync_enabled'),
+                'reason' => config('sdms.sync_enabled')
+                    ? 'Eksekusi mengantrekan baris siap untuk dikirim ke SDMS.'
+                    : 'Eksekusi mengantrekan baris siap di lokal; pengirim SDMS belum diaktifkan sehingga baris akan tercatat gagal dengan alasan terbaca, bukan terkirim diam-diam.',
             ],
             'result' => null,
         ];
+    }
+
+    /** Validasi pra-kirim satu order, aturan sama dengan pratinjau batch. */
+    public function validateOrder(ServiceOrder $order): array
+    {
+        $order->loadMissing(['customer:id,name,phone', 'vehicle:id,plate_number,brand,model,chassis_number,engine_number']);
+        if ($order->status === ServiceOrder::STATUS_CANCELLED) {
+            return ['status' => self::SKIPPED, 'reasons' => ['Order batal, PKB tidak dikirim ke SDMS.']];
+        }
+        if ($order->sdms_pkb_status === ServiceOrder::SDMS_PKB_NOT_NEEDED) {
+            return ['status' => self::SKIPPED, 'reasons' => ['Order ditandai tidak perlu PKB SDMS.']];
+        }
+        $activeVehicleIds = $order->vehicle_id ? ServiceOrder::query()
+            ->where('vehicle_id', $order->vehicle_id)
+            ->where('id', '!=', $order->id)
+            ->whereDate('created_at', $order->created_at?->toDateString())
+            ->where('sdms_pkb_status', ServiceOrder::SDMS_PKB_ISSUED)
+            ->pluck('vehicle_id')->all() : [];
+        [$status, $reason] = $this->classify($order, $activeVehicleIds);
+
+        return ['status' => $status === self::SKIPPED ? 'invalid' : $status, 'reasons' => [$reason]];
     }
 
     private function row(ServiceOrder $order, array $activeVehicleIds): array
@@ -98,6 +122,8 @@ class SdmsBatchPreviewService
             'sdms_pkb_number' => $order->sdms_pkb_number,
             'preview_status' => $status,
             'preview_reason' => $reason,
+            'status' => $status === self::SKIPPED ? 'invalid' : $status,
+            'reasons' => [$reason],
         ];
     }
 
