@@ -13,7 +13,7 @@ import { formatPlate } from '@/Utils/plate';
 // ready|skipped|already_active dengan preview_reason bahasa manusia.
 // Eksekusi per baris berurutan ke route usulan
 // service-orders.sdms-pkb-send hanya jalan bila server menyatakan
-// execution.available; sebelum backend John mengonfirmasi route itu,
+// execution.available; sebelum backend Mek mengonfirmasi route itu,
 // halaman ini pratinjau lokal saja dan tombol kirim nonaktif beralasan.
 const PREVIEW_META = {
     ready: { label: 'Siap', className: 'border-success-200 bg-success-50 text-success-700 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300' },

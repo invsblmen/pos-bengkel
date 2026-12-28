@@ -10,7 +10,7 @@ import { toDisplayDateTime } from '@/Utils/datetime';
 // Field yang sudah ada: sdms_pkb_status, sdms_pkb_number,
 // sdms_pkb_synced_at, aksi manual ubah status dari pemanggil.
 // sdms_pkb_last_error dan route kirim service-orders.sdms-pkb-send
-// masih usulan backend John: panel menampilkan alasan gagal hanya
+// masih usulan backend Mek: panel menampilkan alasan gagal hanya
 // bila field itu dikirim server, dan tombol Kirim/Coba Lagi hanya
 // hidup bila route-nya benar-benar terdaftar.
 const NEXT_STEP = {

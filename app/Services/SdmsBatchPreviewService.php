@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * bahasa manusia.
  *
  * Service ini tidak memanggil SDMS dan tidak mengubah data. Eksekusi
- * per baris berurutan menunggu backend John mengonfirmasi route usulan
+ * per baris berurutan menunggu backend Mek mengonfirmasi route usulan
  * service-orders.sdms-pkb-send; nama usulan tidak dianggap sudah ada.
  * Pemeriksaan "nama tidak cocok" butuh data pembanding SDMS, jadi
  * belum bisa dinilai dari data lokal dan tidak dikarang di sini.
