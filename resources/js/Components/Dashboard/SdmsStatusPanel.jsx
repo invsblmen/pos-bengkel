@@ -26,7 +26,8 @@ export default function SdmsStatusPanel({ order, canUpdate, onEditStatus, editRo
     const [sending, setSending] = useState(false);
     const status = order?.sdms_pkb_status || 'pending';
     const sendRouteAvailable = route().has('service-orders.sdms-pkb-send');
-    const canSend = canManagePkb && sendRouteAvailable && (status === 'pending' || status === 'failed');
+    const cancelled = order?.status === 'cancelled';
+    const canSend = !cancelled && canManagePkb && sendRouteAvailable && (status === 'pending' || status === 'failed');
 
     const handleSend = async () => {
         if (!canSend || sending) return;
@@ -52,7 +53,7 @@ export default function SdmsStatusPanel({ order, canUpdate, onEditStatus, editRo
         <section aria-labelledby="order-pkb-title" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <h2 id="order-pkb-title" className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">PKB SDMS</h2>
             <div className="mt-3"><PkbStatusBadge order={order} /></div>
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{NEXT_STEP[status] || NEXT_STEP.pending}</p>
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{cancelled ? 'Order ini batal, PKB tidak dikirim ke SDMS dan tidak masuk Batch PKB.' : NEXT_STEP[status] || NEXT_STEP.pending}</p>
             <dl className="mt-3 space-y-2 text-sm">
                 <div>
                     <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Nomor PKB</dt>
@@ -91,7 +92,7 @@ export default function SdmsStatusPanel({ order, canUpdate, onEditStatus, editRo
                         Ubah Status PKB
                     </button>
                 )}
-                {canManagePkb && route().has('sdms.pkb-batch') && (
+                {!cancelled && canManagePkb && route().has('sdms.pkb-batch') && (
                     <Link
                         href={route('sdms.pkb-batch')}
                         className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -103,7 +104,7 @@ export default function SdmsStatusPanel({ order, canUpdate, onEditStatus, editRo
             {canUpdate && !editRouteAvailable && (
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Aksi status PKB belum tersedia dari server.</p>
             )}
-            {canManagePkb && !sendRouteAvailable && (status === 'pending' || status === 'failed') && (
+            {!cancelled && canManagePkb && !sendRouteAvailable && (status === 'pending' || status === 'failed') && (
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Kirim langsung ke SDMS belum tersedia, pengiriman menunggu backend SDMS selesai.</p>
             )}
         </section>
