@@ -47,6 +47,7 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
         q: filters.q || "",
         age_group: filters.age_group === "all" ? "" : filters.age_group,
     });
+    const ageLabel = { all: "Semua kelompok umur", "0_7": "0-7 hari", "8_30": "8-30 hari", over_30: ">30 hari" }[filters.age_group] || "Semua kelompok umur";
     const chip = (active) =>
         `min-h-10 rounded-lg px-4 py-2 text-sm font-medium transition ${active
             ? "bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-900"
@@ -67,10 +68,10 @@ export default function OutstandingPaymentsReport({ orders, partSales = { data: 
 
                 <StatStrip
                     items={[
-                        { title: "Total Tertunggak per saat ini", value: summary.total_outstanding, subtitle: `Sesuai saringan · Order servis ${formatCurrency(summary.tertunggak?.service)} · Penjualan part ${formatCurrency(summary.tertunggak?.part)}`, tone: "danger", format: "currency" },
-                        { title: "Jumlah Tagihan Tertunggak", value: summary.count_outstanding, subtitle: `Sesuai saringan · ${summary.tertunggak?.service_count ?? 0} order servis · ${summary.tertunggak?.part_count ?? 0} penjualan part`, tone: "warning" },
-                        { title: "Uang Muka per saat ini", value: summary.uang_muka?.total, subtitle: `Terpisah · ${summary.uang_muka?.count ?? 0} transaksi, bukan tertunggak`, tone: "accent", format: "currency" },
-                        { title: "Utang Supplier per saat ini", value: summary.utang_supplier?.total, subtitle: `Terpisah · ${summary.utang_supplier?.count ?? 0} transaksi pembelian belum lunas`, tone: "primary", format: "currency" },
+                        { title: "Total Tertunggak per saat ini", value: summary.total_outstanding, subtitle: `Sesuai saringan ${ageLabel} · Order servis ${formatCurrency(summary.tertunggak?.service)} · Penjualan part ${formatCurrency(summary.tertunggak?.part)}`, tone: "danger", format: "currency" },
+                        { title: "Jumlah Tagihan Tertunggak", value: summary.count_outstanding, subtitle: `Sesuai saringan ${ageLabel} · ${summary.tertunggak?.service_count ?? 0} order servis · ${summary.tertunggak?.part_count ?? 0} penjualan part`, tone: "warning" },
+                        { title: "Uang Muka per saat ini (Semua)", value: summary.uang_muka?.total, subtitle: `Semua, tidak mengikuti saringan umur · ${summary.uang_muka?.count ?? 0} transaksi, bukan tertunggak`, tone: "accent", format: "currency" },
+                        { title: "Utang Supplier per saat ini (Semua)", value: summary.utang_supplier?.total, subtitle: `Semua, tidak mengikuti saringan umur · ${summary.utang_supplier?.count ?? 0} transaksi pembelian belum lunas`, tone: "primary", format: "currency" },
                     ]}
                 />
 
