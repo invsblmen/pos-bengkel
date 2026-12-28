@@ -37,6 +37,9 @@ class PartStockHistoryController extends Controller
         'transaction' => 'Transaksi',
     ];
 
+    /** Nilai source baris buku besar historis Access; alias lama tetap terbaca. */
+    private const HISTORICAL_SOURCES = ['access_historical', 'historis', 'access_history'];
+
     public function index(Request $request)
     {
         $filters = $this->validateFilters($request);
@@ -220,8 +223,11 @@ class PartStockHistoryController extends Controller
 
     private function present(PartStockMovement $m, bool $managerial, ?Request $request): array
     {
-        $source = $m->source && isset(self::SOURCES[$m->source]) ? $m->source
-            : ($m->source ? 'transaction' : $this->deriveSource($m));
+        $historical = in_array($m->source, self::HISTORICAL_SOURCES, true);
+        $source = $historical ? 'access_historical'
+            : ($m->source && isset(self::SOURCES[$m->source]) ? $m->source
+                : ($m->source ? 'transaction' : $this->deriveSource($m)));
+        $origin = $historical ? $this->historicalOrigin($m) : null;
         [$refLabel, $refUrl] = $this->reference($m);
         $canReverse = $request && $request->user()->can('parts-stock-adjust')
             && ! $m->reversal_of_id && ! $m->reversal
@@ -231,7 +237,8 @@ class PartStockHistoryController extends Controller
             'created_at' => $m->created_at?->toIso8601String(),
             'type' => $m->type,
             'source' => $source,
-            'source_label' => self::SOURCES[$source] ?? 'Mutasi Stok',
+            'source_label' => (self::SOURCES[$source] ?? 'Mutasi Stok')
+                . ($origin ? ' · ' . self::SOURCES[$origin] : ''),
             'direction' => $m->direction(),
             'qty' => (int) $m->qty,
             'before_stock' => $m->before_stock,
@@ -261,6 +268,29 @@ class PartStockHistoryController extends Controller
             $data['cost_price'] = $m->cost_price !== null ? (int) $m->cost_price : null;
         }
         return $data;
+    }
+
+    /**
+     * Asal baris historis (pembelian/penjualan/order service/dll.) dari
+     * tipe, detail, atau referensinya, supaya label Historis Access tidak
+     * menelan asal-usulnya. Cermin SQL-nya historicalOriginCondition().
+     */
+    private function historicalOrigin(PartStockMovement $m): ?string
+    {
+        foreach (self::legacyTypeSources() as $source => $types) {
+            if ($source !== 'transaction' && in_array($m->type, $types, true)) return $source;
+        }
+        if (str_starts_with((string) $m->type, 'purchase_correction')) return 'purchase_correction';
+        if ($m->part_purchase_detail_id) return 'purchase';
+        if ($m->part_sale_detail_id) return $m->direction() === 'in' ? 'sale_return' : 'sale';
+        if ($m->service_order_detail_id) return $m->direction() === 'in' ? 'service_order_return' : 'service_order';
+
+        return match ($m->reference_type) {
+            PartPurchase::class => 'purchase',
+            PartSale::class => $m->direction() === 'in' ? 'sale_return' : 'sale',
+            ServiceOrder::class => $m->direction() === 'in' ? 'service_order_return' : 'service_order',
+            default => null,
+        };
     }
 
     /**
@@ -310,13 +340,62 @@ class PartStockHistoryController extends Controller
     private function applySourceFilter($query, string $source): void
     {
         $query->where(function ($q) use ($source) {
+            if ($source === 'access_historical') {
+                $q->whereIn('source', self::HISTORICAL_SOURCES);
+                return;
+            }
             if ($source === 'transaction') {
-                // Source tak dikenal tampil sebagai Transaksi.
-                $q->whereNotIn('source', array_keys(self::SOURCES));
+                // Source tak dikenal tampil sebagai Transaksi, kecuali alias historis.
+                $q->whereNotIn('source', array_merge(array_keys(self::SOURCES), self::HISTORICAL_SOURCES));
             } else {
                 $q->where('source', $source);
+                // Filter asal (Pembelian/Penjualan/Order/dll.) ikut menyertakan
+                // baris historis yang asal-usulnya sama.
+                $q->orWhere(fn ($historical) => $this->historicalOriginCondition($historical, $source));
             }
             $q->orWhere(fn ($legacy) => $this->legacySourceCondition($legacy, $source));
+        });
+    }
+
+    /** Cermin SQL historicalOrigin() untuk baris source historis. */
+    private function historicalOriginCondition($q, string $source): void
+    {
+        $q->whereIn('source', self::HISTORICAL_SOURCES);
+        $typeSources = self::legacyTypeSources();
+        if ($source === 'purchase_correction') {
+            $q->whereRaw("type LIKE ? ESCAPE '!'", ['purchase!_correction%']);
+            return;
+        }
+        if (! isset($typeSources[$source])) {
+            $q->whereRaw('1 = 0');
+            return;
+        }
+        $q->where(function ($either) use ($source, $typeSources) {
+            $either->whereIn('type', $typeSources[$source])
+                ->orWhere(function ($generic) use ($source) {
+                    // Tipe generik (in/out): asal dari detail/referensi, dan
+                    // tipe warisan lain tidak boleh ikut lewat jalur ini.
+                    $generic->whereNotIn('type', $this->legacyMappedTypes())
+                        ->whereRaw("type NOT LIKE ? ESCAPE '!'", ['purchase!_correction%']);
+                    $direction = $this->directionExpression();
+                    match ($source) {
+                        'purchase' => $generic->where(fn ($r) => $r->whereNotNull('part_purchase_detail_id')
+                            ->orWhere('reference_type', PartPurchase::class)),
+                        'sale' => $generic->where(fn ($r) => $r->whereNotNull('part_sale_detail_id')
+                            ->orWhere('reference_type', PartSale::class))
+                            ->whereRaw("COALESCE(({$direction}), 'out') = 'out'"),
+                        'sale_return' => $generic->where(fn ($r) => $r->whereNotNull('part_sale_detail_id')
+                            ->orWhere('reference_type', PartSale::class))
+                            ->whereRaw("({$direction}) = 'in'"),
+                        'service_order' => $generic->where(fn ($r) => $r->whereNotNull('service_order_detail_id')
+                            ->orWhere('reference_type', ServiceOrder::class))
+                            ->whereRaw("COALESCE(({$direction}), 'out') = 'out'"),
+                        'service_order_return' => $generic->where(fn ($r) => $r->whereNotNull('service_order_detail_id')
+                            ->orWhere('reference_type', ServiceOrder::class))
+                            ->whereRaw("({$direction}) = 'in'"),
+                        default => $generic->whereRaw('1 = 0'),
+                    };
+                });
         });
     }
 

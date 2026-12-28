@@ -6,9 +6,13 @@ use App\Http\Controllers\Apps\PartStockHistoryController;
 use App\Models\Part;
 use App\Models\PartPurchase;
 use App\Models\PartPurchaseDetail;
+use App\Models\PartSale;
 use App\Models\PartStockMovement;
+use App\Models\ServiceOrder;
+use App\Models\User;
 use App\Services\FIFOCostingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class AccessHistoricalFifoTest extends TestCase
@@ -87,5 +91,48 @@ class AccessHistoricalFifoTest extends TestCase
         ]);
 
         $this->assertSame(1, PartStockMovement::where('source', 'access_historical')->count());
+    }
+
+    public function test_riwayat_historis_berlabel_asal_dan_bisa_difilter(): void
+    {
+        Permission::firstOrCreate(['name' => 'part-stock-history-access', 'guard_name' => 'web']);
+        $user = User::factory()->create();
+        $user->givePermissionTo('part-stock-history-access');
+        $part = Part::create(['name' => 'Part Dummy Historis', 'stock' => 0]);
+        $sale = PartSale::create(['sale_number' => 'SAL-DUMMY-HIST', 'sale_date' => '2020-01-02', 'status' => 'completed']);
+        $order = ServiceOrder::create(['order_number' => 'SO-DUMMY-HIST', 'status' => 'completed']);
+        $rows = [
+            ['type' => 'purchase', 'qty' => 10, 'source' => 'access_historical', 'notes' => 'hist-beli'],
+            // Alias source dari penulisan historis tidak boleh jatuh ke Transaksi.
+            ['type' => 'out', 'qty' => 2, 'source' => 'historis', 'reference_type' => PartSale::class, 'reference_id' => $sale->id, 'notes' => 'hist-jual'],
+            ['type' => 'service_order', 'qty' => 1, 'source' => 'access_historical', 'reference_type' => ServiceOrder::class, 'reference_id' => $order->id, 'notes' => 'hist-servis'],
+        ];
+        foreach ($rows as $row) {
+            PartStockMovement::create(array_merge($row, [
+                'part_id' => $part->id, 'before_stock' => null, 'after_stock' => null,
+            ]));
+        }
+
+        $props = fn (array $query = []) => $this->actingAs($user)
+            ->get(route('part-stock-history.index', $query))->assertOk()
+            ->viewData('page')['props'];
+        $notes = fn (array $query) => collect($props($query)['movements']['data'])->pluck('notes')->all();
+
+        $all = collect($props()['movements']['data'])->keyBy('notes');
+        $this->assertSame('Historis Access · Pembelian Diterima', $all['hist-beli']['source_label']);
+        $this->assertSame('Historis Access · Penjualan / Reservasi', $all['hist-jual']['source_label']);
+        $this->assertSame('Historis Access · Dipakai Order Service', $all['hist-servis']['source_label']);
+        foreach ($all as $row) {
+            $this->assertSame('access_historical', $row['source']);
+            $this->assertNull($row['before_stock']);
+            $this->assertNull($row['after_stock']);
+            $this->assertFalse($row['can_reverse']);
+        }
+
+        $this->assertEqualsCanonicalizing(['hist-beli', 'hist-jual', 'hist-servis'], $notes(['source' => 'access_historical']));
+        $this->assertSame(['hist-beli'], $notes(['source' => 'purchase']));
+        $this->assertSame(['hist-jual'], $notes(['source' => 'sale']));
+        $this->assertSame(['hist-servis'], $notes(['source' => 'service_order']));
+        $this->assertSame([], $notes(['source' => 'transaction']));
     }
 }
