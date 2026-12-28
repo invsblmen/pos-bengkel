@@ -262,7 +262,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
     const colLabels = { name: 'Nama Part', part_number: 'Kode Part', category: 'Kategori', supplier: 'Supplier', rack_location: 'Lokasi Rak', stock: 'Stok', minimal_stock: 'Min. Stok', buy_price: 'Harga Beli', sell_price: 'Harga Jual' };
 
     const getStockBadge = (p) => {
-        const s = p.stock === 0 ? 'out' : (p.minimal_stock > 0 && p.stock <= p.minimal_stock ? 'low' : 'normal');
+        const s = p.stock <= 0 ? 'out' : (p.minimal_stock > 0 && p.stock <= p.minimal_stock ? 'low' : 'normal');
         return {
             key: s,
             cls: { out: 'bg-danger-50 text-danger-700 border border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800', low: 'bg-warning-50 text-warning-700 border border-warning-200 dark:bg-warning-950/40 dark:text-warning-300 dark:border-warning-800', normal: 'bg-success-50 text-success-700 border border-success-200 dark:bg-success-950/40 dark:text-success-300 dark:border-success-800' }[s],
