@@ -204,7 +204,9 @@ function TableRow({ m, can, onReverse }) {
             <td className={`${tableNumericCellClass} font-semibold text-slate-900 dark:text-slate-50`}>
                 {m.direction === 'in' ? '+' : m.direction === 'out' ? '-' : ''}{formatNumber(m.qty)}
                 <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
-                    {m.before_stock == null ? '—' : formatNumber(m.before_stock)} → <span className={m.after_stock === 0 ? 'text-slate-400 dark:text-slate-500' : lowStock ? 'font-semibold text-warning-700 dark:text-warning-300' : 'font-medium text-slate-700 dark:text-slate-200'}>{m.after_stock == null ? '—' : formatNumber(m.after_stock)}</span>
+                    {m.before_stock == null && m.after_stock == null
+                        ? 'stok sebelum/sesudah tidak dicatat'
+                        : <>{m.before_stock == null ? '—' : formatNumber(m.before_stock)} → <span className={m.after_stock === 0 ? 'text-slate-400 dark:text-slate-500' : lowStock ? 'font-semibold text-warning-700 dark:text-warning-300' : 'font-medium text-slate-700 dark:text-slate-200'}>{m.after_stock == null ? '—' : formatNumber(m.after_stock)}</span></>}
                 </span>
             </td>
             <Table.Td>
