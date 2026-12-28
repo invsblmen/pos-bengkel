@@ -30,6 +30,12 @@ class FIFOCostingService
         $query = PartPurchaseDetail::query()
             ->leftJoin('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
             ->where('part_purchase_details.part_id', $partId)
+            // Batch historis Access hanya riwayat, bukan stok fisik:
+            // jangan pernah dialokasikan ke transaksi baru.
+            ->where(function ($q) {
+                $q->whereNull('part_purchase_details.batch_source')
+                    ->orWhere('part_purchase_details.batch_source', '!=', 'access_history');
+            })
             ->where(function ($q) {
                 // Batch resmi tanpa header pembelian ikut FIFO; batch
                 // pembelian hanya bila diterima (penuh atau sebagian).
@@ -273,6 +279,10 @@ class FIFOCostingService
         $batchRemaining = (int) PartPurchaseDetail::query()
             ->leftJoin('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
             ->where('part_purchase_details.part_id', $part->id)
+            ->where(function ($q) {
+                $q->whereNull('part_purchase_details.batch_source')
+                    ->orWhere('part_purchase_details.batch_source', '!=', 'access_history');
+            })
             ->where(function ($q) {
                 $q->whereNull('part_purchase_details.part_purchase_id')
                     ->orWhere('part_purchases.status', 'received')
