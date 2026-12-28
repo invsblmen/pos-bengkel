@@ -240,18 +240,26 @@ trait FinancialReportDefinitions
         string $typeSlug,
         bool $softDeletes,
     ): int {
+        // Agregat payment_records di-join sekali, bukan subquery
+        // korelasi per baris (169 ribu order lama membuatnya lambat).
         $recorded = $this->paymentRecordsAvailable()
-            ? "(SELECT COALESCE(SUM(pr.applied_amount), 0) FROM payment_records pr "
-                . "WHERE pr.payable_id = {$table}.id AND pr.direction = '{$direction}' "
-                . "AND (pr.payable_type LIKE '%{$typeLike}%' OR pr.payable_type = '{$typeSlug}'))"
-            : '0';
-        $unrecorded = "COALESCE({$table}.paid_amount, 0) - {$recorded}";
+            ? DB::table('payment_records')
+                ->where('direction', $direction)
+                ->where(fn ($q) => $q->where('payable_type', 'like', "%{$typeLike}%")
+                    ->orWhere('payable_type', $typeSlug))
+                ->groupBy('payable_id')
+                ->selectRaw('payable_id, COALESCE(SUM(applied_amount), 0) as recorded_amount')
+            : null;
+        $unrecorded = $recorded
+            ? "COALESCE({$table}.paid_amount, 0) - COALESCE(pr.recorded_amount, 0)"
+            : "COALESCE({$table}.paid_amount, 0)";
 
         return (int) DB::table($table)
-            ->when($softDeletes, fn ($q) => $q->whereNull('deleted_at'))
-            ->where('status', '!=', 'cancelled')
+            ->when($recorded, fn ($q) => $q->leftJoinSub($recorded, 'pr', 'pr.payable_id', '=', "{$table}.id"))
+            ->when($softDeletes, fn ($q) => $q->whereNull("{$table}.deleted_at"))
+            ->where("{$table}.status", '!=', 'cancelled')
             ->whereRaw("({$unrecorded}) > 0")
-            ->sum(DB::raw("CASE WHEN ({$unrecorded}) > 0 THEN ({$unrecorded}) ELSE 0 END"));
+            ->sum(DB::raw($unrecorded));
     }
 
     /** Saldo laci fisik saat ini dari stok pecahan sebenarnya. */
