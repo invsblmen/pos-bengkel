@@ -69,7 +69,7 @@ class NotificationController extends Controller
                         'context' => $data['context'] ?? null,
                         'read_at' => $notification->read_at,
                         'created_at' => $notification->created_at,
-                        'created_at_human' => $notification->created_at?->diffForHumans(),
+                        'created_at_human' => $notification->created_at?->locale('id')->diffForHumans(),
                     ];
                 });
         }
@@ -106,7 +106,7 @@ class NotificationController extends Controller
                         'context' => null,
                         'read_at' => $alert->is_read ? $alert->updated_at : null,
                         'created_at' => $alert->created_at,
-                        'created_at_human' => $alert->created_at?->diffForHumans(),
+                        'created_at_human' => $alert->created_at?->locale('id')->diffForHumans(),
                     ];
                 });
         }

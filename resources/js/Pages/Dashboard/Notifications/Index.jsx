@@ -5,6 +5,14 @@ import { IconBell, IconCheck, IconTrash, IconInbox } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import Pagination from '@/Components/Dashboard/Pagination';
 import { optimisticDelete, optimisticMarkAllRead, optimisticMarkRead } from '@/Utils/optimisticNotifications';
+import { getNotificationAction } from '@/Utils/notificationAction';
+import { confirmAction } from '@/Utils/confirm';
+
+const actionButtonClass = {
+    warning: 'border border-warning-200 bg-warning-100 text-warning-700 hover:bg-warning-200 dark:border-warning-900/50 dark:bg-warning-950/40 dark:text-warning-300 dark:hover:bg-warning-900/40',
+    success: 'border border-success-200 bg-success-100 text-success-700 hover:bg-success-200 dark:border-success-900/50 dark:bg-success-950/40 dark:text-success-300 dark:hover:bg-success-900/40',
+    primary: 'border border-primary-200 bg-primary-100 text-primary-700 hover:bg-primary-200 dark:border-primary-900/50 dark:bg-primary-950/40 dark:text-primary-300 dark:hover:bg-primary-900/40',
+};
 
 export default function NotificationsIndex({ notificationList, summary, filters }) {
     const list = notificationList?.data || [];
@@ -14,36 +22,10 @@ export default function NotificationsIndex({ notificationList, summary, filters 
     const addPending = (key) => setPendingActions((prev) => new Set(prev).add(key));
     const clearPending = (key) => setPendingActions((prev) => { const next = new Set(prev); next.delete(key); return next; });
 
-    const getAction = (item) => {
-        if (item.purchase_id) {
-            return {
-                label: 'Lihat Pembelian',
-                href: route('part-purchases.show', item.purchase_id),
-                className: 'border border-warning-200 bg-warning-100 text-warning-700 hover:bg-warning-200 dark:border-warning-900/50 dark:bg-warning-950/40 dark:text-warning-300 dark:hover:bg-warning-900/40',
-            };
-        }
-
-        if (item.sale_id) {
-            return {
-                label: 'Lihat Penjualan Sparepart',
-                href: route('part-sales.show', item.sale_id),
-                className: 'border border-success-200 bg-success-100 text-success-700 hover:bg-success-200 dark:border-success-900/50 dark:bg-success-950/40 dark:text-success-300 dark:hover:bg-success-900/40',
-            };
-        }
-
-        if (item.part_id) {
-            return {
-                label: 'Lihat Sparepart',
-                href: route('parts.edit', item.part_id),
-                className: 'border border-primary-200 bg-primary-100 text-primary-700 hover:bg-primary-200 dark:border-primary-900/50 dark:bg-primary-950/40 dark:text-primary-300 dark:hover:bg-primary-900/40',
-            };
-        }
-
-        return null;
-    };
-
+    // Filter status dan kategori saling mempertahankan: mengubah satu
+    // tidak membuang yang lain.
     const applyFilter = (status) => {
-        router.get(route('notifications.index'), { status }, {
+        router.get(route('notifications.index'), { ...filters, status }, {
             preserveScroll: true,
             preserveState: true,
         });
@@ -81,7 +63,7 @@ export default function NotificationsIndex({ notificationList, summary, filters 
 
     const markAllRead = () => {
         const key = 'all:read-all';
-        if (pendingActions.size) return;
+        if (pendingActions.size || (summary?.unread || 0) === 0) return;
         optimisticPost(
             route('notifications.read-all'),
             { source: activeSource },
@@ -91,9 +73,15 @@ export default function NotificationsIndex({ notificationList, summary, filters 
         );
     };
 
-    const deleteNotification = (id, source) => {
+    const deleteNotification = async (item) => {
+        const { id, source } = item;
         const key = `${source}:${id}:delete`;
         if (pendingActions.has('all:read-all') || [...pendingActions].some((k) => k.startsWith(`${source}:${id}:`))) return;
+        const ok = await confirmAction(
+            `Notifikasi "${item.title}" akan dihapus permanen dan tidak bisa dikembalikan.`,
+            { title: 'Hapus notifikasi?', confirmText: 'Ya, hapus', danger: true, focusCancel: true }
+        );
+        if (!ok) return;
         optimisticPost(
             route('notifications.destroy'),
             { id, source },
@@ -124,7 +112,7 @@ export default function NotificationsIndex({ notificationList, summary, filters 
                         <button
                             type="button"
                             onClick={markAllRead}
-                            disabled={pendingActions.size > 0}
+                            disabled={pendingActions.size > 0 || (summary?.unread || 0) === 0}
                             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconCheck size={16} /> {pendingActions.has('all:read-all') ? 'Memproses...' : 'Tandai Semua Dibaca'}
@@ -222,11 +210,11 @@ export default function NotificationsIndex({ notificationList, summary, filters 
                         <div className="divide-y divide-slate-200 dark:divide-slate-800">
                             {list.map((item) => (
                                 (() => {
-                                    const action = getAction(item);
+                                    const action = getNotificationAction(item);
 
                                     return (
                                 <div key={item.id} className={`p-4 ${item.read_at ? "" : "bg-slate-50 dark:bg-slate-800/40"}`}>
-                                    <div className="flex items-start justify-between gap-4">
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                                         <div className="min-w-0 flex-1">
                                             <div className="mb-1 flex items-center gap-2">
                                                 <IconBell size={16} className={item.read_at ? 'text-slate-500 dark:text-slate-400' : 'text-primary-600 dark:text-primary-300'} />
@@ -248,11 +236,15 @@ export default function NotificationsIndex({ notificationList, summary, filters 
                                                 {item.reference && <span>Referensi: {item.reference}</span>}
                                             </div>
 
+                                            {item.source === 'low_stock' && (
+                                                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Alert ini hilang sendiri begitu stok kembali di atas minimum, jadi tidak perlu dihapus.</p>
+                                            )}
+
                                             {action && (
                                                 <div className="mt-2">
                                                     <Link
                                                         href={action.href}
-                                                        className={`inline-flex min-h-10 items-center rounded-lg px-3 py-1 text-xs font-semibold transition ${action.className}`}
+                                                        className={`inline-flex min-h-10 items-center rounded-lg px-3 py-1 text-xs font-semibold transition ${actionButtonClass[action.tone]}`}
                                                     >
                                                         {action.label}
                                                     </Link>
@@ -271,14 +263,19 @@ export default function NotificationsIndex({ notificationList, summary, filters 
                                                     {pendingActions.has(`${item.source}:${item.id}:read`) ? 'Memproses...' : 'Tandai dibaca'}
                                                 </button>
                                             )}
-                                            <button
-                                                type="button"
-                                                onClick={() => deleteNotification(item.id, item.source)}
-                                                disabled={pendingActions.has('all:read-all') || [...pendingActions].some((k) => k.startsWith(`${item.source}:${item.id}:`))}
-                                                className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-danger-200 bg-white px-3 py-1.5 text-xs font-medium text-danger-700 shadow-xs transition hover:bg-danger-50 dark:border-danger-900/50 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/30 disabled:cursor-not-allowed disabled:opacity-60"
-                                            >
-                                                <IconTrash size={14} /> {pendingActions.has(`${item.source}:${item.id}:delete`) ? 'Menghapus...' : 'Hapus'}
-                                            </button>
+                                            {/* Alert stok tidak bisa dihapus manual: selama stok
+                                                di bawah minimum alert dibuat lagi, dan hilang
+                                                sendiri begitu stok kembali di atas minimum. */}
+                                            {item.source !== 'low_stock' && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => deleteNotification(item)}
+                                                    disabled={pendingActions.has('all:read-all') || [...pendingActions].some((k) => k.startsWith(`${item.source}:${item.id}:`))}
+                                                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-danger-200 bg-white px-3 py-1.5 text-xs font-medium text-danger-700 shadow-xs transition hover:bg-danger-50 dark:border-danger-900/50 dark:bg-slate-900 dark:text-danger-300 dark:hover:bg-danger-950/30 disabled:cursor-not-allowed disabled:opacity-60"
+                                                >
+                                                    <IconTrash size={14} /> {pendingActions.has(`${item.source}:${item.id}:delete`) ? 'Menghapus...' : 'Hapus'}
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
