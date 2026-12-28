@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Head, router } from "@inertiajs/react";
+import React, { useEffect, useRef, useState } from "react";
+import { Head, router, useHttp } from "@inertiajs/react";
 import PageHeader from "@/Components/WhatsApp/PageHeader";
 import {
     IconBellRinging,
@@ -31,16 +31,59 @@ export default function Manage({ summary = {}, customers = [], appointments = []
     const [broadcasting, setBroadcasting] = useState(false);
     const [sendingReminderId, setSendingReminderId] = useState(null);
 
-    const filteredCustomers = useMemo(() => {
-        const term = customerFilter.trim().toLowerCase();
-        if (!term) return customers;
+    // Penerima dicari ke server berbatas; props tidak lagi memuat
+    // semua pelanggan. Pelanggan terpilih dipertahankan di peta ini
+    // agar tetap tampil saat kata pencarian berubah.
+    const http = useHttp({});
+    const searchSeq = useRef(0);
+    const [searchResults, setSearchResults] = useState([]);
+    const [searching, setSearching] = useState(false);
+    const [searchFailed, setSearchFailed] = useState(false);
+    const [knownCustomers, setKnownCustomers] = useState({});
 
-        return customers.filter((customer) => {
-            return [customer.name, customer.phone]
-                .filter(Boolean)
-                .some((value) => String(value).toLowerCase().includes(term));
-        });
-    }, [customerFilter, customers]);
+    useEffect(() => {
+        const term = customerFilter.trim();
+        const seq = ++searchSeq.current;
+        http.cancel();
+        if (term.length < 2) {
+            setSearchResults([]);
+            setSearching(false);
+            setSearchFailed(false);
+            return undefined;
+        }
+        const timer = window.setTimeout(() => {
+            setSearching(true);
+            setSearchFailed(false);
+            http.get(`${route("customers.search")}?${new URLSearchParams({ q: term, limit: "20" })}`)
+                .then((response) => {
+                    if (seq !== searchSeq.current) return;
+                    const rows = (response?.data || []).filter((customer) => customer.phone);
+                    setSearchResults(rows);
+                    setKnownCustomers((current) => {
+                        const next = { ...current };
+                        rows.forEach((customer) => { next[customer.id] = customer; });
+                        return next;
+                    });
+                })
+                .catch(() => {
+                    if (seq !== searchSeq.current) return;
+                    setSearchResults([]);
+                    setSearchFailed(true);
+                })
+                .finally(() => {
+                    if (seq === searchSeq.current) setSearching(false);
+                });
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [customerFilter]);
+
+    const selectedCustomers = selectedCustomerIds
+        .map((id) => knownCustomers[id])
+        .filter(Boolean);
+    const filteredCustomers = [
+        ...selectedCustomers,
+        ...searchResults.filter((customer) => !selectedCustomerIds.includes(Number(customer.id))),
+    ];
 
     const toggleCustomer = (customerId) => {
         const numericId = Number(customerId);
@@ -261,14 +304,14 @@ export default function Manage({ summary = {}, customers = [], appointments = []
                                             type="search"
                                             value={customerFilter}
                                             onChange={(event) => setCustomerFilter(event.target.value)}
-                                            placeholder="Cari pelanggan atau nomor"
+                                            placeholder="Ketik minimal 2 karakter: nama atau nomor"
                                             className="w-full border-0 bg-transparent p-0 text-sm text-slate-900 outline-hidden placeholder:text-slate-500 focus:ring-0 dark:text-slate-50 dark:placeholder:text-slate-400"
                                         />
                                     </div>
 
                                     <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                                         {filteredCustomers.length === 0 ? (
-                                            <p className="text-sm text-slate-500 dark:text-slate-400">{customers.length === 0 ? "Belum ada pelanggan siap kirim. Tambahkan nomor WhatsApp pelanggan terlebih dahulu." : "Tidak ada pelanggan yang cocok dengan pencarian ini. Coba kata kunci lain."}</p>
+                                            <p className="text-sm text-slate-500 dark:text-slate-400" aria-live="polite">{searching ? "Mencari pelanggan..." : searchFailed ? "Pencarian gagal. Coba ketik lagi." : customerFilter.trim().length < 2 ? "Ketik minimal 2 karakter untuk mencari pelanggan." : "Tidak ada pelanggan yang cocok dengan pencarian ini. Coba kata kunci lain."}</p>
                                         ) : (
                                             filteredCustomers.map((customer) => (
                                                 <label key={customer.id} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800">

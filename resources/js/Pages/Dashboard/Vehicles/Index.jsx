@@ -70,6 +70,7 @@ const formatDate = (d) => (d ? toDisplayDate(d) : '-');
 export default function Index({ vehicles, filters, stats }) {
     const [search, setSearch]           = useState(filters?.search || '');
     const [showFilters, setShowFilters] = useState(false);
+    const [openingCreate, setOpeningCreate] = useState(false);
     const { auth } = usePage().props;
     const can = (permission) => Boolean(auth?.super || auth?.permissions?.[permission]);
     const [viewMode, setViewMode]       = useStoredView('pos-bengkel:vehicles-view');
@@ -222,8 +223,8 @@ export default function Index({ vehicles, filters, stats }) {
                         <button type="button" onClick={() => setViewMode('card')} aria-label="Tampilan kartu" title="Tampilan kartu" aria-pressed={viewMode === 'card'} className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors ${viewMode === 'card' ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`}><IconLayoutGrid size={18} /><span className="hidden sm:inline">Kartu</span></button>
                     </div>
                     {can('vehicles-create') && (
-                    <Link href={route('vehicles.create')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white">
-                        <IconPlus size={18} /> Tambah Kendaraan
+                    <Link href={route('vehicles.create')} onClick={() => setOpeningCreate(true)} aria-disabled={openingCreate} className={`inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white ${openingCreate ? 'pointer-events-none opacity-60' : ''}`}>
+                        <IconPlus size={18} /> {openingCreate ? 'Membuka...' : 'Tambah Kendaraan'}
                     </Link>
                     )}
                 </PageHeader>

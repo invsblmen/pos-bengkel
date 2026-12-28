@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { extractDateFromISO } from '@/Utils/datetime';
 import { Head, useForm, Link } from '@inertiajs/react';
-import CustomerSelect from '@/Components/ServiceOrder/CustomerSelect';
+import PartySearchPicker from '@/Components/Dashboard/PartySearchPicker';
+import AddCustomerModal from '@/Components/POS/AddCustomerModal';
 import VehicleTypePicker from '@/Components/Dashboard/VehicleTypePicker';
 import {
     IconArrowLeft,
@@ -17,8 +18,9 @@ import {
 import toast from 'react-hot-toast';
 
 export default function Edit({ vehicle, customers }) {
-    const [customersList, setCustomersList] = useState(customers);
-    useEffect(() => { setCustomersList(customers || []); }, [customers]);
+    // Pemilik dicari ke server berbatas; props hanya pemilik terpilih.
+    const [selectedOwner, setSelectedOwner] = useState(customers?.[0] || null);
+    const [showAddCustomer, setShowAddCustomer] = useState(false);
 
     // Helper to extract numeric value from cylinder volume (e.g., "150cc" -> "150")
     const cleanCylinderVolume = (value) => {
@@ -129,17 +131,20 @@ export default function Edit({ vehicle, customers }) {
                             <div className="grid gap-6 md:grid-cols-2">
                                 {/* Customer */}
                                 <div className="md:col-span-2">
-                                    <CustomerSelect
-                                        customers={customersList}
-                                        selected={data.customer_id ? customersList.find(c => c.id === data.customer_id) : null}
-                                        onSelect={(customer) => setData('customer_id', customer?.id || '')}
-                                        placeholder="Pilih pelanggan"
-                                        error={errors?.customer_id}
+                                    <PartySearchPicker
                                         label="Pemilik Kendaraan"
-                                        onCustomerAdded={(newCustomer) => {
-                                            setCustomersList([...customersList, newCustomer]);
-                                            setData('customer_id', newCustomer.id);
-                                        }}
+                                        routeName="customers.search"
+                                        selected={selectedOwner}
+                                        onSelect={(customer) => { setSelectedOwner(customer); setData('customer_id', customer?.id || ''); }}
+                                        placeholder="Cari nama atau telepon pelanggan"
+                                        error={errors?.customer_id}
+                                        onAddNew={() => setShowAddCustomer(true)}
+                                        addLabel="Tambah pelanggan baru"
+                                    />
+                                    <AddCustomerModal
+                                        isOpen={showAddCustomer}
+                                        onClose={() => setShowAddCustomer(false)}
+                                        onSuccess={(newCustomer) => { setSelectedOwner(newCustomer); setData('customer_id', newCustomer.id); setShowAddCustomer(false); }}
                                     />
                                 </div>
 

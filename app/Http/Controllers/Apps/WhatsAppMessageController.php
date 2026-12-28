@@ -19,10 +19,9 @@ class WhatsAppMessageController extends Controller
 
     public function index()
     {
-        $customers = Customer::query()
-            ->where('phone', '!=', '')
-            ->orderBy('name')
-            ->get(['id', 'name', 'phone']);
+        // Penerima broadcast dicari ke server berbatas; memuat semua
+        // pelanggan sebagai props membuat tab tidak responsif.
+        $customersCount = Customer::query()->where('phone', '!=', '')->count();
 
         $appointments = Appointment::query()
             ->with(['customer:id,name,phone', 'vehicle:id,plate_number', 'service:id,title'])
@@ -39,14 +38,14 @@ class WhatsAppMessageController extends Controller
 
         return Inertia::render('Dashboard/WhatsApp/Manage', [
             'summary' => [
-                'customers' => $customers->count(),
+                'customers' => $customersCount,
                 'appointments' => $appointments->count(),
-                'outbound_total' => WhatsAppOutboundMessage::query()->get()->count(),
-                'outbound_queued' => WhatsAppOutboundMessage::query()->where('status', 'queued')->get()->count(),
-                'outbound_sent' => WhatsAppOutboundMessage::query()->where('status', 'sent')->get()->count(),
-                'outbound_failed' => WhatsAppOutboundMessage::query()->where('status', 'failed')->get()->count(),
+                'outbound_total' => WhatsAppOutboundMessage::query()->count(),
+                'outbound_queued' => WhatsAppOutboundMessage::query()->where('status', 'queued')->count(),
+                'outbound_sent' => WhatsAppOutboundMessage::query()->where('status', 'sent')->count(),
+                'outbound_failed' => WhatsAppOutboundMessage::query()->where('status', 'failed')->count(),
             ],
-            'customers' => $customers,
+            'customers' => [],
             'appointments' => $appointments,
         ]);
     }
