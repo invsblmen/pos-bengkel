@@ -151,6 +151,7 @@ class ServiceReportController extends Controller
         $pendapatan = $this->pendapatanSummary($startDate, $endExclusive);
         $penerimaan = $this->penerimaanSummary($startDate, $endExclusive);
         $kasManual = $this->kasManualSummary($startDate, $endExclusive);
+        $penerimaanLama = $this->penerimaanLamaTakTerperinci();
 
         return inertia('Dashboard/Reports/Overall', [
             'filters' => [
@@ -167,6 +168,8 @@ class ServiceReportController extends Controller
                 'pendapatan_service' => $pendapatan['service'],
                 'pendapatan_part' => $pendapatan['part'],
                 'pendapatan' => $pendapatan['total'],
+                'pendapatan_service_count' => $pendapatan['service_count'],
+                'pendapatan_part_count' => $pendapatan['part_count'],
                 'service_revenue' => $pendapatan['service'],
                 'part_revenue' => $pendapatan['part'],
                 'total_revenue' => $pendapatan['total'],
@@ -183,7 +186,12 @@ class ServiceReportController extends Controller
                 'part_purchase_expense' => $penerimaan['pembayaran_supplier'] ?? 0,
                 'kas_manual_masuk' => $kasManual['masuk'],
                 'kas_manual_keluar' => $kasManual['keluar'],
-                'penerimaan_lama_tak_terperinci' => $this->penerimaanLamaTakTerperinci(),
+                'penerimaan_lama_tak_terperinci' => $penerimaanLama,
+                // Keadaan data impor: pendapatan/paid_amount historis ada
+                // tetapi tidak ada payment_records/kas bertanggal, jadi
+                // penerimaan periode dan tabel transaksi memang kosong.
+                'data_historis_tanpa_rincian' => $penerimaanLama['total'] > 0
+                    && ($penerimaan['total'] ?? 0) === 0,
                 'saldo_laci_fisik' => $this->saldoLaciFisik(),
                 'tertunggak' => $this->tertunggakSummary(),
                 'uang_muka' => $this->uangMukaSummary(),
@@ -261,6 +269,7 @@ class ServiceReportController extends Controller
         $pendapatan = $this->pendapatanSummary($startDate, $endExclusive);
         $penerimaan = $this->penerimaanSummary($startDate, $endExclusive);
         $kasManual = $this->kasManualSummary($startDate, $endExclusive);
+        $penerimaanLama = $this->penerimaanLamaTakTerperinci();
 
         return inertia('Dashboard/Reports/DailyFinance', [
             'filters' => [
@@ -269,6 +278,8 @@ class ServiceReportController extends Controller
             ],
             'summary' => [
                 'pendapatan' => $pendapatan['total'],
+                'pendapatan_service_count' => $pendapatan['service_count'],
+                'pendapatan_part_count' => $pendapatan['part_count'],
                 'pendapatan_service' => $pendapatan['service'],
                 'pendapatan_part' => $pendapatan['part'],
                 'payment_records_available' => $penerimaan !== null,
@@ -282,7 +293,9 @@ class ServiceReportController extends Controller
                 'pembulatan_manual' => $penerimaan['pembulatan_manual'] ?? null,
                 'kas_manual_masuk' => $kasManual['masuk'],
                 'kas_manual_keluar' => $kasManual['keluar'],
-                'penerimaan_lama_tak_terperinci' => $this->penerimaanLamaTakTerperinci(),
+                'penerimaan_lama_tak_terperinci' => $penerimaanLama,
+                'data_historis_tanpa_rincian' => $penerimaanLama['total'] > 0
+                    && ($penerimaan['total'] ?? 0) === 0,
                 'saldo_laci_fisik' => $this->saldoLaciFisik(),
                 'tertunggak' => $this->tertunggakSummary(),
                 'uang_muka' => $this->uangMukaSummary(),
@@ -916,7 +929,10 @@ class ServiceReportController extends Controller
     {
         [$status, $partStatus, $partId] = $this->inventoryFilters($request);
         $base = $this->inventoryQuery($status, $partStatus, $partId);
-        $lowStock = fn ($query) => $query->where('minimal_stock', '>', 0)
+        // Stok habis dan stok rendah adalah keadaan berbeda: stok 0
+        // selalu Habis, Rendah hanya stok positif di bawah minimum.
+        $lowStock = fn ($query) => $query->where('stock', '>', 0)
+            ->where('minimal_stock', '>', 0)
             ->whereColumn('stock', '<=', 'minimal_stock');
         $fifo = $this->inventoryFifoTotals(clone $base);
 
@@ -928,6 +944,10 @@ class ServiceReportController extends Controller
             'unknown_cost_sell_value' => $fifo['unknown_cost_sell_value'],
             'unknown_cost_parts' => $fifo['unknown_cost_parts'],
             'low_stock_items' => $lowStock(clone $base)->count(),
+            'out_of_stock_items' => (clone $base)->where('stock', '<=', 0)->count(),
+            'total_stock_qty' => (int) (clone $base)->sum('stock'),
+            'unknown_sell_price_items' => (clone $base)
+                ->where('stock', '>', 0)->where('sell_price', '<=', 0)->count(),
         ];
 
         $parts = (clone $base)
@@ -951,7 +971,7 @@ class ServiceReportController extends Controller
     private function inventoryFilters(Request $request): array
     {
         $validated = $request->validate([
-            'status' => 'nullable|in:all,low',
+            'status' => 'nullable|in:all,low,out',
             'part_status' => 'nullable|in:all,active,inactive',
             'part_id' => 'nullable|integer|exists:parts,id',
         ], [
@@ -970,8 +990,10 @@ class ServiceReportController extends Controller
         return Part::query()
             ->select(['id', 'name', 'part_number', 'local_code', 'rack_location', 'supplier_id',
                 'part_category_id', 'stock', 'minimal_stock', 'sell_price', 'status'])
-            ->when($status === 'low', fn ($q) => $q->where('minimal_stock', '>', 0)
+            ->when($status === 'low', fn ($q) => $q->where('stock', '>', 0)
+                ->where('minimal_stock', '>', 0)
                 ->whereColumn('stock', '<=', 'minimal_stock'))
+            ->when($status === 'out', fn ($q) => $q->where('stock', '<=', 0))
             ->when($partStatus === 'active', fn ($q) => $q->where('status', 'active'))
             ->when($partStatus === 'inactive', fn ($q) => $q->where(fn ($w) => $w
                 ->where('status', '!=', 'active')->orWhereNull('status')))
@@ -1057,7 +1079,9 @@ class ServiceReportController extends Controller
             ->merge($part->suppliers?->pluck('name') ?? [])
             ->filter()->unique()->values()->all();
         $isActive = $part->status === 'active';
-        $isLow = ($part->minimal_stock ?? 0) > 0 && $part->stock <= $part->minimal_stock;
+        $isOut = $part->stock <= 0;
+        $isLow = ! $isOut && ($part->minimal_stock ?? 0) > 0 && $part->stock <= $part->minimal_stock;
+        $stockStatus = $isOut ? 'out' : ($isLow ? 'low' : 'good');
 
         return [
             'id' => $part->id,
@@ -1078,8 +1102,8 @@ class ServiceReportController extends Controller
             'unknown_cost_sell_value' => $fifo['unknown_cost_sell_value'],
             'part_status' => $isActive ? 'active' : 'inactive',
             'part_status_label' => $isActive ? 'Aktif' : 'Nonaktif',
-            'status' => $isLow ? 'low' : 'good',
-            'stock_status' => $isLow ? 'low' : 'good',
+            'status' => $stockStatus,
+            'stock_status' => $stockStatus,
         ];
     }
 
@@ -1360,7 +1384,7 @@ class ServiceReportController extends Controller
                     $row['code'], $row['name'], $row['category'], $row['rack_location'],
                     implode(', ', $row['supplier_names']), $row['part_status_label'],
                     $row['stock'], $row['minimal_stock'],
-                    $row['stock_status'] === 'low' ? 'Stok Rendah' : 'Normal',
+                    $row['stock_status'] === 'out' ? 'Habis' : ($row['stock_status'] === 'low' ? 'Stok Rendah' : 'Normal'),
                     $row['price'], $row['stock_value'], $row['fifo_cost_value'],
                     $row['unknown_cost_qty'], $row['unknown_cost_sell_value'],
                 ]);

@@ -52,6 +52,22 @@ export default function Button({
                 });
                 router.reload();
             },
+            // Kegagalan non-validasi (403/500/jaringan) juga harus
+            // bereaksi, bukan tombol yang terlihat mati.
+            onHttpException: () => {
+                Swal.fire({
+                    title: "Tidak Bisa Dihapus",
+                    text: "Server menolak atau gagal memproses hapus. Coba lagi, atau periksa izin akun.",
+                    icon: "error",
+                });
+            },
+            onNetworkError: () => {
+                Swal.fire({
+                    title: "Tidak Bisa Dihapus",
+                    text: "Jaringan gagal saat menghapus. Coba lagi.",
+                    icon: "error",
+                });
+            },
         });
     };
 

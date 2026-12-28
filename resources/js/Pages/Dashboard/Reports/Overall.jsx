@@ -80,7 +80,7 @@ const formatDateId = (value) =>
 export default function OverallReport({ summary = {}, filters = {}, transactions, statusOptions = [], statusSummary = [] }) {
     // Tahan props lama/baru: baris terperinci hanya tampil bila backend
     // mengirimnya. Saldo berjalan di tabel adalah saldo buku, bukan laci.
-    const totalOf = (value) => (value && typeof value === "object" ? value.total : value);
+    const totalOf = (value) => (value && typeof value === "object" ? value.total ?? value.total_masuk : value);
     const startDateInputRef = useRef(null);
 
     const transactionData = Array.isArray(transactions)
@@ -380,8 +380,8 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                     hint: `Periode ${formatDateId(filters.start_date)} - ${formatDateId(filters.end_date)}.`,
                                 },
                                 { label: "Pendapatan Sparepart Diserahkan", value: summary.part_revenue ?? 0 },
-                                { label: "Total Pendapatan", value: summary.total_revenue ?? 0, strong: true },
-                                { label: "Jumlah Transaksi Tampil (sesuai saringan)", value: summary.transaction_count ?? 0, format: "number" },
+                                { label: "Total Pendapatan", value: summary.total_revenue ?? 0, strong: true, hint: `${summary.pendapatan_service_count ?? 0} order servis dan ${summary.pendapatan_part_count ?? 0} penjualan sparepart diakui pada periode ini.` },
+                                { label: "Baris Penerimaan/Kas Tampil (sesuai saringan)", value: summary.transaction_count ?? 0, format: "number", hint: "Hanya pembayaran dan kas manual bertanggal; order historis tanpa rincian pembayaran tidak dibuatkan baris." },
                             ]}
                         />
                         <SummaryGroup
@@ -451,7 +451,7 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                                 {
                                     label: "Tertunggak per saat ini",
                                     value: totalOf(summary.tertunggak ?? summary.outstanding),
-                                    hint: "Sisa order siap/selesai dan penjualan part siap diserahkan/selesai.",
+                                    hint: `${summary.tertunggak?.count ?? 0} tagihan. Sisa order siap/selesai dan penjualan part siap diserahkan/selesai, sama dengan Laporan Tertunggak.`,
                                 },
                                 {
                                     label: "Uang Muka per saat ini",
@@ -467,6 +467,12 @@ export default function OverallReport({ summary = {}, filters = {}, transactions
                         />
                     </div>
                 </div>
+
+                {summary.data_historis_tanpa_rincian && (
+                    <div role="note" className="rounded-xl border border-warning-200 bg-warning-50 p-4 text-sm leading-6 text-warning-800 dark:border-warning-900/50 dark:bg-warning-950/30 dark:text-warning-200">
+                        Periode ini memuat pendapatan historis, tetapi penerimaan periode dan daftar transaksi kosong karena pembayaran lama tidak punya rincian tanggal/metode dan kas historis belum terpetakan. Jumlah pembayaran lama itu tampil sebagai Penerimaan Lama Tak Terperinci, bukan penerimaan periode ini.
+                    </div>
+                )}
 
                 <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
                     Pendapatan service dihitung saat siap diambil dan part saat diserahkan, bukan saat uang diterima. Ringkasan uang dan saldo buku berjalan mencakup seluruh sumber pada periode dan tidak mengikuti saringan sumber/status; jumlah transaksi tampil dan tabel mengikuti saringan, ringkasan per status mengikuti saringan sumber. Penerimaan dihitung per metode dan tanggal terima, termasuk DP, dengan kembalian tercatat terpisah. Saldo berjalan adalah saldo buku, bukan saldo laci fisik. Data lama tanpa rincian metode ditandai tidak terperinci.

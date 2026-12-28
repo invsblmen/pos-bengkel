@@ -50,10 +50,11 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                 <StatStrip
                     items={[
                         { title: "Total Sparepart", value: summary.total_parts, subtitle: "Sesuai saringan", tone: "slate" },
-                        { title: "Nilai Stok Harga Jual", value: summary.total_stock_value, tone: "primary", format: "currency" },
+                        { title: "Nilai Stok Harga Jual", value: summary.total_stock_value, subtitle: `${summary.total_stock_qty ?? 0} unit fisik${summary.unknown_sell_price_items ? ` · ${summary.unknown_sell_price_items} part berstok tanpa harga jual` : ""}`, tone: "primary", format: "currency" },
                         { title: "Nilai Modal FIFO Tercatat", value: summary.total_fifo_cost_value, subtitle: "Unit fisik dengan batch bermodal tercatat", tone: "accent", format: "currency" },
                         { title: "Modal Tidak Diketahui", value: summary.unknown_cost_qty ?? 0, subtitle: `unit · ${summary.unknown_cost_parts ?? 0} part · harga jual ${formatCurrency(summary.unknown_cost_sell_value)}`, tone: "warning" },
-                        { title: "Stok Rendah", value: summary.low_stock_items, tone: "danger" },
+                        { title: "Stok Rendah", value: summary.low_stock_items, subtitle: "Stok positif di bawah minimum", tone: "warning" },
+                        { title: "Habis", value: summary.out_of_stock_items ?? 0, subtitle: "Stok nol atau negatif", tone: "danger" },
                     ]}
                 />
 
@@ -69,6 +70,7 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                             <div className="flex gap-2">
                                 <button onClick={() => apply({ ...filters, status: "all" })} className={filterButton(filters.status === "all")}>Semua</button>
                                 <button onClick={() => apply({ ...filters, status: "low" })} className={filterButton(filters.status === "low", true)}>Stok Rendah</button>
+                                <button onClick={() => apply({ ...filters, status: "out" })} className={filterButton(filters.status === "out", true)}>Habis</button>
                             </div>
                         </div>
                         <div>
@@ -101,7 +103,7 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                                 </thead>
                                 <tbody className={tableBodyClass}>
                                     {rows.length > 0 ? rows.map((part) => (
-                                        <tr key={part.id} className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 ${part.stock_status === "low" ? "bg-danger-50 dark:bg-danger-900/20" : ""}`}>
+                                        <tr key={part.id} className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 ${part.stock_status !== "good" ? "bg-danger-50 dark:bg-danger-900/20" : ""}`}>
                                             <td className={tableCellClass()}>
                                                 <p className="font-medium">{part.name}</p>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">{part.code || "Tanpa kode"}{part.category ? ` · ${part.category}` : ""}</p>
@@ -123,8 +125,8 @@ export default function PartsInventoryReport({ parts = {}, selectedPart = null, 
                                                 ) : "-"}
                                             </td>
                                             <td className={tableCellClass("center")}>
-                                                <span className={`inline-block rounded-md border px-2.5 py-1 text-xs font-medium ${part.stock_status === "low" ? "border-danger-200 bg-danger-100 text-danger-700 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-300" : "border-success-200 bg-success-100 text-success-700 dark:border-success-900/50 dark:bg-success-950/40 dark:text-success-300"}`}>
-                                                    {part.stock_status === "low" ? "Rendah" : "Normal"}
+                                                <span className={`inline-block rounded-md border px-2.5 py-1 text-xs font-medium ${part.stock_status === "out" ? "border-danger-200 bg-danger-100 text-danger-700 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-300" : part.stock_status === "low" ? "border-warning-200 bg-warning-100 text-warning-700 dark:border-warning-900/50 dark:bg-warning-950/40 dark:text-warning-300" : "border-success-200 bg-success-100 text-success-700 dark:border-success-900/50 dark:bg-success-950/40 dark:text-success-300"}`}>
+                                                    {part.stock_status === "out" ? "Habis" : part.stock_status === "low" ? "Rendah" : "Normal"}
                                                 </span>
                                                 {part.part_status === "inactive" && (
                                                     <span className="mt-1 block text-xs font-medium text-slate-500 dark:text-slate-400">Nonaktif</span>

@@ -54,7 +54,7 @@ const toDateInput = (date) => {
 export default function DailyFinanceReport({ filters = {}, summary = {}, sourceSummary = [], transactions }) {
     // Tahan props lama/baru: kartu keuangan terperinci hanya tampil bila
     // backend mengirimnya, tidak dikarang dari saldo buku.
-    const totalOf = (value) => (value && typeof value === "object" ? value.total : value);
+    const totalOf = (value) => (value && typeof value === "object" ? value.total ?? value.total_masuk : value);
     const financeCards = [
         ["Pendapatan", summary.pendapatan ?? summary.revenue, "Service siap diambil dan part diserahkan hari ini."],
         ["Total Penerimaan", summary.penerimaan_total, "Tunai + non-tunai hari ini, termasuk DP."],

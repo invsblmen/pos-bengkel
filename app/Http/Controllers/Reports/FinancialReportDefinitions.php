@@ -146,20 +146,29 @@ trait FinancialReportDefinitions
      */
     private function pendapatanSummary(Carbon $start, Carbon $endExclusive): array
     {
-        $service = (int) DB::table('service_orders')
+        $serviceRow = DB::table('service_orders')
             ->whereNull('deleted_at')
             ->whereIn('status', $this->serviceRevenueStatuses())
             ->whereRaw($this->serviceRevenueAtExpression() . ' >= ?', [$start])
             ->whereRaw($this->serviceRevenueAtExpression() . ' < ?', [$endExclusive])
-            ->sum(DB::raw($this->grandTotalExpression('service_orders', 'total')));
+            ->selectRaw('COALESCE(SUM(' . $this->grandTotalExpression('service_orders', 'total') . '), 0) as total, COUNT(*) as cnt')
+            ->first();
 
-        $part = (int) DB::table('part_sales')
+        $partRow = DB::table('part_sales')
             ->where('status', 'completed')
             ->whereRaw($this->partSaleDeliveredAtExpression() . ' >= ?', [$start->toDateString()])
             ->whereRaw($this->partSaleDeliveredAtExpression() . ' < ?', [$endExclusive->toDateString()])
-            ->sum(DB::raw($this->grandTotalExpression('part_sales', 'subtotal')));
+            ->selectRaw('COALESCE(SUM(' . $this->grandTotalExpression('part_sales', 'subtotal') . '), 0) as total, COUNT(*) as cnt')
+            ->first();
 
-        return ['service' => $service, 'part' => $part, 'total' => $service + $part];
+        $service = (int) ($serviceRow->total ?? 0);
+        $part = (int) ($partRow->total ?? 0);
+
+        return [
+            'service' => $service, 'part' => $part, 'total' => $service + $part,
+            'service_count' => (int) ($serviceRow->cnt ?? 0),
+            'part_count' => (int) ($partRow->cnt ?? 0),
+        ];
     }
 
     /**
@@ -230,6 +239,9 @@ trait FinancialReportDefinitions
             'part' => $part,
             'purchase' => $purchase,
             'total_masuk' => $service + $part,
+            // Kunci total yang sama dengan ringkasan lain agar UI tidak
+            // membaca undefined dan menampilkannya sebagai Rp0.
+            'total' => $service + $part,
         ];
     }
 

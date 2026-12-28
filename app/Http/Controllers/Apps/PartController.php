@@ -77,10 +77,12 @@ class PartController extends Controller
 
         // Stock status filter
         if ($stockStatus === 'low') {
-            $query->whereColumn('stock', '<=', 'minimal_stock')
+            // Rendah hanya stok positif di bawah minimum; stok 0 itu Habis.
+            $query->where('stock', '>', 0)
+                  ->whereColumn('stock', '<=', 'minimal_stock')
                   ->where('minimal_stock', '>', 0);
         } elseif ($stockStatus === 'out') {
-            $query->where('stock', 0);
+            $query->where('stock', '<=', 0);
         } elseif ($stockStatus === 'normal') {
             $query->where(function ($sub) {
                 $sub->whereColumn('stock', '>', 'minimal_stock')
@@ -105,9 +107,10 @@ class PartController extends Controller
                                     $q->whereColumn('stock', '>', 'minimal_stock')
                                       ->orWhere('minimal_stock', 0);
                                 })->count(),
-            'low_stock'     => Part::whereColumn('stock', '<=', 'minimal_stock')
+            'low_stock'     => Part::where('stock', '>', 0)
+                                ->whereColumn('stock', '<=', 'minimal_stock')
                                 ->where('minimal_stock', '>', 0)->count(),
-            'out_of_stock'  => Part::where('stock', 0)->count(),
+            'out_of_stock'  => Part::where('stock', '<=', 0)->count(),
         ];
 
         return Inertia::render('Dashboard/Parts/Index', [
@@ -583,17 +586,29 @@ class PartController extends Controller
     public function destroy(Request $request, $id)
     {
         $part = Part::findOrFail($id);
-        $historyCount = \Illuminate\Support\Facades\DB::table('part_sale_details')->where('part_id', $part->id)->count()
+        $historyCount = DB::table('part_sale_details')->where('part_id', $part->id)->count()
             + $part->purchaseDetails()->count()
             + $part->serviceOrderDetails()->count()
-            + $part->stockMovements()->count();
+            + $part->stockMovements()->count()
+            + DB::table('part_sales_order_details')->where('part_id', $part->id)->count()
+            + DB::table('part_purchase_order_details')->where('part_id', $part->id)->count()
+            + DB::table('part_purchase_corrections')->where('part_id', $part->id)->count();
         if ($historyCount > 0) {
             throw ValidationException::withMessages([
                 'error' => "Sparepart ini punya {$historyCount} riwayat transaksi atau stok dan tidak bisa dihapus. Nonaktifkan sparepart bila tidak dipakai lagi.",
             ]);
         }
         $partId = $part->id;
-        $part->delete();
+        // Relasi master ikut dibersihkan agar part terhapus tidak
+        // menyisakan alias/pivot yang masih bisa ditemukan pencarian.
+        DB::transaction(function () use ($part) {
+            $part->aliases()->delete();
+            $part->categories()->detach();
+            $part->suppliers()->detach();
+            $part->vehicleTypes()->detach();
+            \App\Models\LowStockAlert::where('part_id', $part->id)->delete();
+            $part->delete();
+        });
 
         $this->dispatchBroadcastSafely(
             fn () => event(new PartDeleted($partId)),
