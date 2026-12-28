@@ -967,7 +967,12 @@ Jangan membuat ulang: `Layouts/DashboardLayout` (konten masuk `motion-page-enter
 (menu profil menampilkan nama, peran, dan email dari props auth yang
 sudah ada di atas Logout), `Dashboard/Notification` (panel mengikuti
 tinggi isi dengan batas atas, timestamp Bahasa Indonesia lewat
-`Utils/datetime` rata kanan sejajar antarbaris; permukaan dropdown
+`Utils/datetime` rata kanan sejajar antarbaris; klik baris belum dibaca
+menandainya dibaca optimistic lalu navigasi, tombol Tandai semua dibaca
+di header panel, gabungan sistem + stok minim belum-dibaca-dulu lalu
+kronologis, badge cap 99+, penanda belum dibaca latar halus + titik,
+baris stok menuju halaman stok minim, drawer mobile tertutup
+`invisible` + `inert` dengan overlay, tombol tutup, dan Esc; permukaan dropdown
 profil, notifikasi, dan palet Ctrl+K sama dengan menu titik tiga
 baris: radius xl, border slate-200/dark slate-800, shadow-lg),
 `Dashboard/LinkItem`,

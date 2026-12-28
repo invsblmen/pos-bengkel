@@ -130,4 +130,40 @@ class NotificationAndVoucherPreviewPermissionTest extends TestCase
 
         $this->assertNotContains(PreventRequestForgery::class, $route->excludedMiddleware());
     }
+
+    public function test_shared_panel_items_put_unread_before_newer_read_items(): void
+    {
+        $user = $this->userWith('parts-access');
+
+        // Terbaca lebih baru tidak boleh menggeser belum dibaca dari panel.
+        $user->notifications()->create([
+            'id' => '00000000-0000-4000-8000-000000000001',
+            'type' => 'uji',
+            'data' => ['title' => 'Belum dibaca lama'],
+            'read_at' => null,
+            'created_at' => now()->subDay(),
+            'updated_at' => now()->subDay(),
+        ]);
+        $user->notifications()->create([
+            'id' => '00000000-0000-4000-8000-000000000002',
+            'type' => 'uji',
+            'data' => ['title' => 'Terbaca baru'],
+            'read_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $readAlert = $this->lowStockAlert();
+        $readAlert->forceFill(['is_read' => true, 'created_at' => now()])->save();
+        $unreadAlert = $this->lowStockAlert();
+        $unreadAlert->forceFill(['created_at' => now()->subDay()])->save();
+
+        $this->actingAs($user)->get(route('notifications.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('notifications.count', 1)
+                ->where('notifications.items.0.title', 'Belum dibaca lama')
+                ->where('lowStockAlerts.count', 1)
+                ->where('lowStockAlerts.items.0.id', $unreadAlert->id));
+    }
 }
