@@ -87,6 +87,28 @@ class WhatsAppSetting extends Model
         }
     }
 
+    /**
+     * Saklar kirim dibaca segar dari database, melewati cache dan config
+     * boot: queue worker yang berjalan lama harus melihat saklar yang baru
+     * dimatikan. Tanpa baris pengaturan, jatuh ke config/.env.
+     */
+    public static function sendingEnabledFresh(): bool
+    {
+        try {
+            if (Schema::hasTable('whatsapp_settings')) {
+                $setting = static::query()->first();
+
+                if ($setting) {
+                    return (bool) $setting->enabled;
+                }
+            }
+        } catch (\Throwable $e) {
+            // Jatuh ke config di bawah.
+        }
+
+        return (bool) config('whatsapp.enabled', false);
+    }
+
     public static function forgetCurrent(): void
     {
         Cache::forget(self::CACHE_KEY);
