@@ -116,4 +116,35 @@ class PerfDashboardListTest extends TestCase
                 ->missing('auth.user.password')
             );
     }
+
+    #[Test]
+    public function prop_mechanics_array_polos_bukan_collection(): void
+    {
+        // Regresi live: mechanics dari cache database kembali sebagai
+        // kelas tak lengkap, JSON objek, mechanics.map gagal. Prop
+        // wajib array polos berisi array id/name.
+        DB::table('mechanics')->insert([
+            'name' => 'Mekanik Dummy', 'status' => 'active',
+            'created_at' => '2026-01-01 08:00:00', 'updated_at' => '2026-01-01 08:00:00',
+        ]);
+        Cache::flush();
+        $this->actingAs($this->user)->get(route('service-orders.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('mechanics.0.name', 'Mekanik Dummy')
+            );
+        // Nilai tersimpan di cache wajib array polos, bukan Collection:
+        // cache database mengembalikan Collection sebagai kelas tak
+        // lengkap sehingga JSON prop jadi objek dan .map gagal.
+        $cached = Cache::get('service-orders:mechanics');
+        $this->assertIsArray($cached);
+        $this->assertTrue(array_is_list($cached));
+        $this->assertSame('Mekanik Dummy', $cached[0]['name']);
+        // Kunjungan kedua membaca dari cache: bentuk tetap array.
+        $this->actingAs($this->user)->get(route('service-orders.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('mechanics.0.name', 'Mekanik Dummy')
+            );
+    }
 }

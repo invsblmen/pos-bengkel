@@ -81,7 +81,12 @@ class ServiceOrderController extends Controller
             'mechanics' => Cache::remember(
                 'service-orders:mechanics',
                 60,
+                // Array polos: Collection dari cache database kembali
+                // sebagai kelas tak lengkap dan JSON-nya jadi objek,
+                // bukan array, sehingga mechanics.map di frontend gagal.
                 fn () => \App\Models\Mechanic::all(['id', 'name'])
+                    ->map(fn ($m) => ['id' => $m->id, 'name' => $m->name])
+                    ->all()
             ),
             'filters' => array_merge(
                 $request->only(['search', 'status', 'date_from', 'date_to', 'mechanic_id', 'payment_status']),
