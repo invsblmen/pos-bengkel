@@ -215,47 +215,81 @@ class DashboardController extends Controller
             'kuartal-ini' => ['Kuartal Ini', $today->copy()->startOfQuarter()],
             'tahun-berjalan' => ['Tahun Berjalan', $today->copy()->startOfYear()],
         ];
+        // Empat periode bersarang dihitung satu lintasan per metrik
+        // (SUM/COUNT bersyarat), bukan empat query per metrik; rentang
+        // terpanjang tahun berjalan, semua berakhir besok.
+        $yearStart = $periodStarts['tahun-berjalan'][1];
+        $conditional = function (string $dateExpression, bool $dateOnly = false) use ($periodStarts) {
+            $bindings = [];
+            $selects = [];
+            foreach ($periodStarts as $key => [, $start]) {
+                $alias = str_replace('-', '_', $key);
+                $selects[] = "COALESCE(SUM(CASE WHEN {$dateExpression} >= ? THEN %s ELSE 0 END), 0) as {$alias}";
+                $bindings[] = $dateOnly ? $start->toDateString() : $start;
+            }
+
+            return [$selects, $bindings];
+        };
+        $periodMetric = function ($query, string $dateExpression, string $valueExpression, bool $dateOnly = false) use ($conditional, $tomorrow) {
+            [$selects, $bindings] = $conditional($dateExpression, $dateOnly);
+            $selects = array_map(fn ($select) => sprintf($select, $valueExpression), $selects);
+            $row = $query->whereRaw("{$dateExpression} < ?", [$dateOnly ? $tomorrow->toDateString() : $tomorrow])
+                ->selectRaw(implode(', ', $selects), $bindings)->first();
+
+            return [
+                'hari-ini' => (int) ($row->hari_ini ?? 0),
+                'bulan-ini' => (int) ($row->bulan_ini ?? 0),
+                'kuartal-ini' => (int) ($row->kuartal_ini ?? 0),
+                'tahun-berjalan' => (int) ($row->tahun_berjalan ?? 0),
+            ];
+        };
+        $completedByPeriod = $periodMetric(
+            ServiceOrder::query()->where('status', 'completed')
+                ->whereRaw('COALESCE(actual_finish_at, updated_at) >= ?', [$yearStart]),
+            'COALESCE(actual_finish_at, updated_at)', '1'
+        );
+        $appointmentsByPeriod = $periodMetric(
+            Appointment::query()->whereIn('status', Appointment::CAPACITY_STATUSES)
+                ->where('scheduled_at', '>=', $yearStart),
+            'scheduled_at', '1'
+        );
+        $cashByPeriod = $periodMetric(
+            CashTransaction::query()->where('transaction_type', 'income')
+                ->whereRaw(JakartaTime::cashEventAtExpression() . ' >= ?', [$yearStart]),
+            JakartaTime::cashEventAtExpression(), 'amount'
+        );
+        $serviceRevenueByPeriod = $managerial ? $periodMetric(
+            ServiceOrder::query()->whereIn('status', $this->serviceRevenueStatuses())
+                ->whereRaw("{$serviceRevenueAt} >= ?", [$yearStart]),
+            $serviceRevenueAt, $serviceRevenueAmount
+        ) : null;
+        $partRevenueByPeriod = $managerial ? $periodMetric(
+            PartSale::query()->where('status', 'completed')
+                ->whereRaw("{$partSaleDate} >= ?", [$yearStart->toDateString()]),
+            $partSaleDate, $partRevenueAmount, true
+        ) : null;
+
         $periods = [];
         foreach ($periodStarts as $key => [$label, $start]) {
-            $penerimaan = $this->penerimaanSummary($start, $tomorrow);
-            $serviceRevenue = $managerial ? (int) ServiceOrder::query()
-                ->whereIn('status', $this->serviceRevenueStatuses())
-                ->whereRaw("{$serviceRevenueAt} >= ?", [$start])
-                ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
-                ->sum(DB::raw($serviceRevenueAmount)) : null;
-            $partRevenue = $managerial ? (int) PartSale::query()
-                ->where('status', 'completed')
-                ->whereRaw("{$partSaleDate} >= ?", [$start->toDateString()])
-                ->whereRaw("{$partSaleDate} < ?", [$tomorrow->toDateString()])
-                ->sum(DB::raw($partRevenueAmount)) : null;
+            $penerimaan = $key === 'hari-ini'
+                ? $penerimaanHariIni
+                : $this->penerimaanSummary($start, $tomorrow);
             $periods[$key] = [
                 'key' => $key,
                 'label' => $label,
                 'start' => $start->toDateString(),
                 'end' => $today->toDateString(),
-                'completedOrders' => ServiceOrder::query()
-                    ->where('status', 'completed')
-                    ->whereRaw('COALESCE(actual_finish_at, updated_at) >= ?', [$start])
-                    ->whereRaw('COALESCE(actual_finish_at, updated_at) < ?', [$tomorrow])
-                    ->count(),
-                'appointments' => Appointment::query()
-                    ->whereIn('status', Appointment::CAPACITY_STATUSES)
-                    ->where('scheduled_at', '>=', $start)
-                    ->where('scheduled_at', '<', $tomorrow)
-                    ->count(),
-                'cashIn' => (int) CashTransaction::query()
-                    ->where('transaction_type', 'income')
-                    ->whereRaw(JakartaTime::cashEventAtExpression() . ' >= ?', [$start])
-                    ->whereRaw(JakartaTime::cashEventAtExpression() . ' < ?', [$tomorrow])
-                    ->sum('amount'),
+                'completedOrders' => $completedByPeriod[$key],
+                'appointments' => $appointmentsByPeriod[$key],
+                'cashIn' => $cashByPeriod[$key],
                 'penerimaanTunai' => $penerimaan['tunai'] ?? null,
                 'penerimaanNonTunai' => $penerimaan['non_tunai'] ?? null,
                 'penerimaan' => $penerimaan['total'] ?? null,
                 'kembalian' => $penerimaan['kembalian'] ?? null,
                 ...($managerial ? [
-                    'serviceRevenue' => $serviceRevenue,
-                    'partRevenue' => $partRevenue,
-                    'revenue' => $serviceRevenue + $partRevenue,
+                    'serviceRevenue' => $serviceRevenueByPeriod[$key],
+                    'partRevenue' => $partRevenueByPeriod[$key],
+                    'revenue' => $serviceRevenueByPeriod[$key] + $partRevenueByPeriod[$key],
                 ] : []),
             ];
         }
