@@ -493,7 +493,8 @@ class ServiceOrderController extends Controller
 
     public function sendWhatsAppSummary($id, WhatsAppMessageService $whatsAppMessageService)
     {
-        $order = ServiceOrder::with($this->indexRelations())
+        // Ringkasan WA menyebut nama jasa/part: relasi penuh, bukan ramping list.
+        $order = ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part')
             ->findOrFail($id);
 
         $outbound = $whatsAppMessageService->sendServiceOrderSummary($order);
@@ -507,7 +508,8 @@ class ServiceOrderController extends Controller
 
     public function print(Request $request, $id)
     {
-        $order = ServiceOrder::with($this->indexRelations())
+        // Cetakan menyebut nama dan kode jasa/part: relasi penuh, bukan ramping list.
+        $order = ServiceOrder::with('customer', 'vehicle', 'mechanic', 'details.service', 'details.part')
             ->findOrFail($id);
         $businessProfile = BusinessProfile::first();
         $printMode = in_array($request->query('mode'), ['invoice', 'work_order', 'thermal80', 'thermal58'], true)
