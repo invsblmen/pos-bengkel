@@ -19,7 +19,7 @@ class LabaDashboardSkalaTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const ROWS = 20000;
+    private const ROWS = 75000;
 
     private User $user;
 
@@ -44,7 +44,7 @@ class LabaDashboardSkalaTest extends TestCase
             'created_at' => '2026-01-01 08:00:00', 'updated_at' => '2026-01-01 08:00:00',
         ]);
 
-        // 20 ribu penjualan langsung + 20 ribu order servis, masing
+        // 75 ribu penjualan langsung + 75 ribu order servis (150 ribu detail), masing
         // masing satu detail part: revenue 150, modal 100 per detail.
         foreach (array_chunk(range(1, self::ROWS), 2000) as $chunk) {
             DB::table('part_sales')->insert(array_map(fn ($i) => [
@@ -101,7 +101,7 @@ class LabaDashboardSkalaTest extends TestCase
         $this->assertSame(self::ROWS * 150, $props['summary']['by_source']['service_order']['total_revenue']);
         $this->assertSame(self::ROWS * 2, $props['transactions']['total']);
         $this->assertCount(15, $props['transactions']['data']);
-        $this->assertLessThan(10, $elapsed, 'Laba Sparepart skala 40 ribu detail terlalu lambat');
+        $this->assertLessThan(5, $elapsed, 'Laba Sparepart skala 150 ribu detail terlalu lambat: ' . $elapsed);
         $this->assertLessThan(64 * 1024 * 1024, $memoryDelta, 'Laba Sparepart memuat terlalu banyak ke memori');
     }
 

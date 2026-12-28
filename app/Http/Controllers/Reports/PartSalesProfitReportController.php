@@ -7,6 +7,7 @@ use App\Models\PartPurchaseDetail;
 use App\Support\CsvExport;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -40,18 +41,17 @@ class PartSalesProfitReportController extends Controller
     {
         $filters = $this->filters($request);
         [$startDate, $endExclusive] = $this->filterPeriod($filters);
-        $lines = fn () => $this->profitLinesQuery($filters, $startDate, $endExclusive);
-
-        $transactions = $this->transactionsQuery($lines())
-            ->orderByDesc('event_at')->orderByDesc('id')
-            ->paginate(15)
-            ->appends($request->query())
-            ->through(fn ($row) => $this->transactionRow($row));
+        // Halaman transaksi dipilih dari header dulu (15 baris), baru
+        // detailnya dihitung; ringkasan satu lintasan agregat dan top
+        // part satu lintasan. Sebelumnya query union penuh dijalankan
+        // lima kali per muat halaman (hitung + data paginasi, ringkasan,
+        // hitungan transaksi, top part).
+        $transactions = $this->transactionsPage($request, $filters, $startDate, $endExclusive);
 
         return Inertia::render('Dashboard/Reports/PartSalesProfit', [
             'transactions' => $transactions,
-            'summary' => $this->summary($lines),
-            'topParts' => $this->topParts($lines()),
+            'summary' => $this->summary($filters, $startDate, $endExclusive),
+            'topParts' => $this->topParts($this->profitLinesQuery($filters, $startDate, $endExclusive, lean: true, withPartName: true)),
             'filters' => $filters,
             'period' => $this->periodLabel($filters),
         ]);
@@ -136,11 +136,14 @@ class PartSalesProfitReportController extends Controller
 
         $bySupplier = [];
         $query = DB::query()->fromSub(
-            $this->profitLinesQuery($filters, $startDate, $endExclusive), 'lines'
-        )->where('cost_known', 1)->orderBy('detail_id');
+            $this->profitLinesQuery($filters, $startDate, $endExclusive, lean: true), 'lines'
+        )->where('cost_known', 1);
 
-        foreach ($query->lazy(1000) as $chunkRow) {
-            // lazy() mengalir per baris; kumpulkan chunk manual agar
+        // cursor() satu lintasan; lazy()/chunk() mengulang query union
+        // penuh per 1000 baris dengan offset membesar (kuadratik pada
+        // riwayat ratusan ribu detail).
+        foreach ($query->cursor() as $chunkRow) {
+            // Kumpulkan chunk manual agar
             // alokasi batch tetap per 1000 detail, bukan per baris.
             $buffer[] = $this->lineRow($chunkRow);
             if (count($buffer) < 1000) {
@@ -246,13 +249,13 @@ class PartSalesProfitReportController extends Controller
      * revenue = alokasi proporsional grand_total menurut gross neto
      * retur; penyebut order servis memuat detail jasa juga.
      */
-    private function profitLinesQuery(array $filters, ?Carbon $startDate, ?Carbon $endExclusive): Builder
+    private function profitLinesQuery(array $filters, ?Carbon $startDate, ?Carbon $endExclusive, bool $lean = false, bool $withPartName = false, ?array $transactionIds = null): Builder
     {
-        return $this->partSaleLinesQuery($filters, $startDate, $endExclusive)
-            ->unionAll($this->serviceOrderLinesQuery($filters, $startDate, $endExclusive));
+        return $this->partSaleLinesQuery($filters, $startDate, $endExclusive, $lean, $withPartName, $transactionIds['part_sale'] ?? null)
+            ->unionAll($this->serviceOrderLinesQuery($filters, $startDate, $endExclusive, $lean, $withPartName, $transactionIds['service_order'] ?? null));
     }
 
-    private function partSaleLinesQuery(array $filters, ?Carbon $startDate, ?Carbon $endExclusive): Builder
+    private function partSaleLinesQuery(array $filters, ?Carbon $startDate, ?Carbon $endExclusive, bool $lean = false, bool $withPartName = false, ?array $transactionIds = null): Builder
     {
         $quantityColumn = Schema::hasColumn('part_sale_details', 'quantity') ? 'quantity' : 'qty';
         $deliveredAt = $this->partSaleDeliveredAtExpression('part_sales');
@@ -261,9 +264,10 @@ class PartSalesProfitReportController extends Controller
 
         $inner = DB::table('part_sale_details')
             ->join('part_sales', 'part_sale_details.part_sale_id', '=', 'part_sales.id')
-            ->leftJoin('parts', 'part_sale_details.part_id', '=', 'parts.id')
-            ->leftJoin('users', 'users.id', '=', 'part_sales.created_by')
+            ->when(! $lean || $withPartName, fn ($q) => $q->leftJoin('parts', 'part_sale_details.part_id', '=', 'parts.id'))
+            ->when(! $lean, fn ($q) => $q->leftJoin('users', 'users.id', '=', 'part_sales.created_by'))
             ->where('part_sales.status', 'completed')
+            ->when($transactionIds !== null, fn ($q) => $q->whereIn('part_sale_details.part_sale_id', $transactionIds))
             ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%'))
             ->when($startDate, fn ($q) => $q->whereRaw($deliveredAt . ' >= ?', [$startDate->toDateString()]))
             ->when($endExclusive, fn ($q) => $q->whereRaw($deliveredAt . ' < ?', [$endExclusive->toDateString()]))
@@ -278,9 +282,9 @@ class PartSalesProfitReportController extends Controller
                 'part_sale_details.returned_quantity',
                 "part_sale_details.{$quantityColumn} as quantity",
                 'part_sales.sale_number as reference',
-                'parts.name as part_name',
-                'parts.part_number',
-                'users.name as user_name',
+                DB::raw(! $lean || $withPartName ? 'parts.name as part_name' : 'NULL as part_name'),
+                DB::raw(! $lean || $withPartName ? 'parts.part_number as part_number' : 'NULL as part_number'),
+                DB::raw(! $lean ? 'users.name as user_name' : 'NULL as user_name'),
             ])
             ->selectRaw($deliveredAt . ' as event_at')
             ->selectRaw($this->grandTotalExpression('part_sales', 'subtotal') . ' as grand_total_amount')
@@ -312,7 +316,7 @@ class PartSalesProfitReportController extends Controller
         ]);
     }
 
-    private function serviceOrderLinesQuery(array $filters, ?Carbon $startDate, ?Carbon $endExclusive): Builder
+    private function serviceOrderLinesQuery(array $filters, ?Carbon $startDate, ?Carbon $endExclusive, bool $lean = false, bool $withPartName = false, ?array $transactionIds = null): Builder
     {
         $revenueAt = $this->serviceRevenueAtExpression('service_orders');
 
@@ -320,8 +324,9 @@ class PartSalesProfitReportController extends Controller
         // baris laba hanya detail part.
         $inner = DB::table('service_order_details')
             ->join('service_orders', 'service_order_details.service_order_id', '=', 'service_orders.id')
-            ->leftJoin('parts', 'service_order_details.part_id', '=', 'parts.id')
+            ->when(! $lean || $withPartName, fn ($q) => $q->leftJoin('parts', 'service_order_details.part_id', '=', 'parts.id'))
             ->whereNull('service_orders.deleted_at')
+            ->when($transactionIds !== null, fn ($q) => $q->whereIn('service_order_details.service_order_id', $transactionIds))
             ->whereIn('service_orders.status', $this->serviceRevenueStatuses())
             ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('service_orders.order_number', 'like', '%' . $invoice . '%'))
             ->when($startDate, fn ($q) => $q->whereRaw($revenueAt . ' >= ?', [$startDate]))
@@ -336,8 +341,8 @@ class PartSalesProfitReportController extends Controller
                 'service_order_details.price',
                 'service_order_details.qty as quantity',
                 'service_orders.order_number as reference',
-                'parts.name as part_name',
-                'parts.part_number',
+                DB::raw(! $lean || $withPartName ? 'parts.name as part_name' : 'NULL as part_name'),
+                DB::raw(! $lean || $withPartName ? 'parts.part_number as part_number' : 'NULL as part_number'),
             ])
             ->selectRaw($revenueAt . ' as event_at')
             ->selectRaw($this->grandTotalExpression('service_orders', 'total') . ' as grand_total_amount')
@@ -382,12 +387,17 @@ class PartSalesProfitReportController extends Controller
             . 'ELSE 0 END as revenue';
     }
 
-    /** Tambah total gross per transaksi (window) tanpa memuat baris ke PHP. */
+    /** Tambah total gross per transaksi lewat agregat join. */
     private function withGrossAll(Builder $inner): Builder
     {
+        $totals = DB::query()->fromSub(clone $inner, 'g')
+            ->select('g.transaction_id')
+            ->selectRaw('SUM(g.gross) as gross_all')
+            ->groupBy('g.transaction_id');
+
         return DB::query()->fromSub($inner, 'x')
-            ->select(['x.*'])
-            ->selectRaw('SUM(x.gross) OVER (PARTITION BY x.transaction_id) as gross_all');
+            ->joinSub($totals, 't', 't.transaction_id', '=', 'x.transaction_id')
+            ->select(['x.*', 't.gross_all']);
     }
 
     /**
@@ -501,23 +511,110 @@ class PartSalesProfitReportController extends Controller
         return $shares;
     }
 
-    /** Agregat per transaksi (sumber + id) dari baris ternormalisasi. */
-    private function transactionsQuery(Builder $lines): Builder
+    /**
+     * Halaman transaksi: pilih 15 header terbaru dulu, baru hitung
+     * detail transaksi terpilih saja. Menghitung agregat seluruh
+     * riwayat hanya untuk menampilkan 15 baris adalah penyebab utama
+     * halaman lambat pada skala impor penuh.
+     */
+    private function transactionsPage(Request $request, array $filters, ?Carbon $startDate, ?Carbon $endExclusive): LengthAwarePaginator
     {
-        return DB::query()->fromSub($lines, 'lines')
-            ->groupBy('source', 'transaction_id')
-            ->select([
-                'transaction_id as id',
-                'source',
-                DB::raw('MAX(reference) as reference'),
-                DB::raw('MAX(event_at) as event_at'),
-                DB::raw('MAX(user_name) as user_name'),
-                DB::raw('COALESCE(SUM(CASE WHEN cost_known = 1 THEN cost ELSE 0 END), 0) as total_cost'),
-                DB::raw('COALESCE(SUM(CASE WHEN cost_known = 1 THEN revenue ELSE 0 END), 0) as total_revenue'),
-                DB::raw('COALESCE(SUM(quantity), 0) as items_sold'),
-                DB::raw('COALESCE(SUM(CASE WHEN cost_known = 1 THEN 0 ELSE 1 END), 0) as unknown_cost_detail_count'),
-                DB::raw('COALESCE(SUM(cost_known), 0) as known_detail_count'),
+        // Hitung dan ambil per sumber lalu gabung di PHP: mengurutkan
+        // union seluruh header historis hanya untuk 15 baris mahal.
+        [$salesHeaders, $orderHeaders] = $this->transactionHeadersQueries($filters, $startDate, $endExclusive);
+        $total = (int) (clone $salesHeaders)->count() + (int) (clone $orderHeaders)->count();
+        $page = max(1, (int) $request->input('page', 1));
+        $need = $page * 15;
+        $pageHeaders = (clone $salesHeaders)->orderByDesc('event_at')->orderByDesc('part_sales.id')->limit($need)->get()
+            ->merge((clone $orderHeaders)->orderByDesc('event_at')->orderByDesc('service_orders.id')->limit($need)->get())
+            ->sortByDesc(fn ($h) => [$h->event_at, $h->id])
+            ->slice(($page - 1) * 15, 15)->values();
+
+        $aggregates = [];
+        if ($pageHeaders->isNotEmpty()) {
+            $ids = ['part_sale' => [], 'service_order' => []];
+            foreach ($pageHeaders as $header) {
+                $ids[$header->source][] = (int) $header->id;
+            }
+            $lines = DB::query()->fromSub(
+                $this->profitLinesQuery($filters, $startDate, $endExclusive, lean: true, transactionIds: $ids),
+                'lines'
+            )->get();
+            foreach ($lines as $line) {
+                $key = $line->source . '-' . $line->transaction_id;
+                $aggregates[$key] ??= ['total_cost' => 0, 'total_revenue' => 0, 'items_sold' => 0, 'unknown' => 0];
+                if ((int) $line->cost_known === 1) {
+                    $aggregates[$key]['total_cost'] += (int) $line->cost;
+                    $aggregates[$key]['total_revenue'] += (int) $line->revenue;
+                } else {
+                    $aggregates[$key]['unknown']++;
+                }
+                $aggregates[$key]['items_sold'] += (int) $line->quantity;
+            }
+        }
+
+        $rows = $pageHeaders->map(function ($header) use ($aggregates) {
+            $agg = $aggregates[$header->source . '-' . $header->id]
+                ?? ['total_cost' => 0, 'total_revenue' => 0, 'items_sold' => 0, 'unknown' => 0];
+
+            return $this->transactionRow((object) [
+                'id' => $header->id,
+                'source' => $header->source,
+                'reference' => $header->reference,
+                'event_at' => $header->event_at,
+                'user_name' => $header->user_name,
+                'total_cost' => $agg['total_cost'],
+                'total_revenue' => $agg['total_revenue'],
+                'items_sold' => $agg['items_sold'],
+                'unknown_cost_detail_count' => $agg['unknown'],
             ]);
+        })->values();
+
+        return (new LengthAwarePaginator($rows, $total, 15, $page, [
+            'path' => $request->url(), 'query' => $request->query(),
+        ]))->appends($request->query());
+    }
+
+    /** Header transaksi yang punya baris laba, kedua sumber. */
+    private function transactionHeadersQueries(array $filters, ?Carbon $startDate, ?Carbon $endExclusive): array
+    {
+        $deliveredAt = $this->partSaleDeliveredAtExpression('part_sales');
+        $revenueAt = $this->serviceRevenueAtExpression('service_orders');
+
+        $sales = DB::table('part_sales')
+            ->leftJoin('users', 'users.id', '=', 'part_sales.created_by')
+            ->where('part_sales.status', 'completed')
+            ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('part_sale_details')
+                ->whereColumn('part_sale_details.part_sale_id', 'part_sales.id'))
+            ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('part_sales.sale_number', 'like', '%' . $invoice . '%'))
+            ->when($startDate, fn ($q) => $q->whereRaw($deliveredAt . ' >= ?', [$startDate->toDateString()]))
+            ->when($endExclusive, fn ($q) => $q->whereRaw($deliveredAt . ' < ?', [$endExclusive->toDateString()]))
+            ->select([
+                'part_sales.id',
+                DB::raw("'part_sale' as source"),
+                'part_sales.sale_number as reference',
+                'users.name as user_name',
+            ])
+            ->selectRaw($deliveredAt . ' as event_at');
+
+        $orders = DB::table('service_orders')
+            ->whereNull('service_orders.deleted_at')
+            ->whereIn('service_orders.status', $this->serviceRevenueStatuses())
+            ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('service_order_details')
+                ->whereColumn('service_order_details.service_order_id', 'service_orders.id')
+                ->whereNotNull('service_order_details.part_id'))
+            ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->where('service_orders.order_number', 'like', '%' . $invoice . '%'))
+            ->when($startDate, fn ($q) => $q->whereRaw($revenueAt . ' >= ?', [$startDate]))
+            ->when($endExclusive, fn ($q) => $q->whereRaw($revenueAt . ' < ?', [$endExclusive]))
+            ->select([
+                'service_orders.id',
+                DB::raw("'service_order' as source"),
+                'service_orders.order_number as reference',
+                DB::raw('NULL as user_name'),
+            ])
+            ->selectRaw($revenueAt . ' as event_at');
+
+        return [$sales, $orders];
     }
 
     private function transactionRow(object $row): array
@@ -543,9 +640,11 @@ class PartSalesProfitReportController extends Controller
         ];
     }
 
-    private function summary(callable $lines): array
+    private function summary(array $filters, ?Carbon $startDate, ?Carbon $endExclusive): array
     {
-        $row = DB::query()->fromSub($lines(), 'lines')->selectRaw(
+        // Satu lintasan: hitungan transaksi distinct per sumber ikut
+        // agregat yang sama, bukan query agregat-per-transaksi kedua.
+        $row = DB::query()->fromSub($this->profitLinesQuery($filters, $startDate, $endExclusive, lean: true), 'lines')->selectRaw(
             'COALESCE(SUM(CASE WHEN cost_known = 1 THEN revenue ELSE 0 END), 0) as total_revenue, '
             . 'COALESCE(SUM(CASE WHEN cost_known = 1 THEN cost ELSE 0 END), 0) as total_cost, '
             . 'COALESCE(SUM(quantity), 0) as items_sold, '
@@ -558,17 +657,22 @@ class PartSalesProfitReportController extends Controller
             . "COALESCE(SUM(CASE WHEN source = 'service_order' AND cost_known = 1 THEN revenue ELSE 0 END), 0) as service_revenue, "
             . "COALESCE(SUM(CASE WHEN source = 'service_order' AND cost_known = 1 THEN cost ELSE 0 END), 0) as service_cost, "
             . "COALESCE(SUM(CASE WHEN source = 'service_order' THEN quantity ELSE 0 END), 0) as service_items, "
-            . "COALESCE(SUM(CASE WHEN source = 'service_order' AND cost_known = 1 THEN quantity ELSE 0 END), 0) as service_items_known"
+            . "COALESCE(SUM(CASE WHEN source = 'service_order' AND cost_known = 1 THEN quantity ELSE 0 END), 0) as service_items_known, "
+            . "COUNT(DISTINCT CASE WHEN source = 'part_sale' THEN transaction_id END) as part_transactions, "
+            . "COUNT(DISTINCT CASE WHEN source = 'service_order' THEN transaction_id END) as service_transactions, "
+            . "COUNT(DISTINCT CASE WHEN source = 'part_sale' AND cost_known = 1 THEN transaction_id END) "
+            . "+ COUNT(DISTINCT CASE WHEN source = 'service_order' AND cost_known = 1 THEN transaction_id END) as profit_orders_count, "
+            . "COUNT(DISTINCT CASE WHEN source = 'part_sale' AND cost_known = 0 THEN transaction_id END) "
+            . "+ COUNT(DISTINCT CASE WHEN source = 'service_order' AND cost_known = 0 THEN transaction_id END) as unknown_sales_count"
         )->first();
 
-        // Hitungan transaksi dari agregat per transaksi yang sama.
-        $counts = DB::query()->fromSub($this->transactionsQuery($lines()), 't')->selectRaw(
-            'COUNT(*) as orders_count, '
-            . 'COALESCE(SUM(CASE WHEN known_detail_count > 0 THEN 1 ELSE 0 END), 0) as profit_orders_count, '
-            . 'COALESCE(SUM(CASE WHEN unknown_cost_detail_count > 0 THEN 1 ELSE 0 END), 0) as unknown_sales_count, '
-            . "COALESCE(SUM(CASE WHEN source = 'part_sale' THEN 1 ELSE 0 END), 0) as part_transactions, "
-            . "COALESCE(SUM(CASE WHEN source = 'service_order' THEN 1 ELSE 0 END), 0) as service_transactions"
-        )->first();
+        $counts = (object) [
+            'orders_count' => (int) $row->part_transactions + (int) $row->service_transactions,
+            'profit_orders_count' => (int) $row->profit_orders_count,
+            'unknown_sales_count' => (int) $row->unknown_sales_count,
+            'part_transactions' => (int) $row->part_transactions,
+            'service_transactions' => (int) $row->service_transactions,
+        ];
 
         $totalRevenue = (int) $row->total_revenue;
         $totalCost = (int) $row->total_cost;
