@@ -8,6 +8,7 @@ import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tabl
 import { PKB_STATUS_META } from '@/Components/Dashboard/ServiceOrderStatus';
 import { confirmAction } from '@/Utils/confirm';
 import { formatPlate } from '@/Utils/plate';
+import { toDisplayTime } from '@/Utils/datetime';
 
 // Kontrak pratinjau Mek 28 Desember 2026: preview_status
 // ready|skipped|already_active dengan preview_reason bahasa manusia.
@@ -112,9 +113,14 @@ export default function SDMSBatch({ batch }) {
 
     const downloadRecap = () => {
         const escape = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+        const source = resultRows.length > 0 ? resultRows : rows.map((row) => ({
+            ...row,
+            status: PREVIEW_META[row.preview_status]?.label || row.preview_status,
+            reason: row.preview_reason,
+        }));
         const lines = [
-            ['order_number', 'plate_number', 'status', 'sdms_pkb_number', 'reason'].join(','),
-            ...resultRows.map((row) => [row.order_number, row.plate_number, RESULT_META[row.status] || row.status, row.sdms_pkb_number, row.reason].map(escape).join(',')),
+            ['order_number', 'created_at', 'customer_name', 'plate_number', 'vehicle_label', 'status', 'sdms_pkb_number', 'reason'].join(','),
+            ...source.map((row) => [row.order_number, row.created_at, row.customer_name, row.plate_number, row.vehicle_label, RESULT_META[row.status] || row.status, row.sdms_pkb_number, row.reason].map(escape).join(',')),
         ];
         const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
         const link = document.createElement('a');
@@ -166,6 +172,16 @@ export default function SDMSBatch({ batch }) {
                 <section aria-labelledby="batch-preview-title" className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                         <h2 id="batch-preview-title" className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">Pratinjau Batch</h2>
+                        <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={downloadRecap}
+                            disabled={rows.length === 0}
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                            <IconDownload size={16} aria-hidden="true" />
+                            Unduh Rekap CSV
+                        </button>
                         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Saring pratinjau">
                             {[['all', 'Semua'], ['ready', 'Siap'], ['skipped', 'Dilewati'], ['already_active', 'Sudah Aktif']].map(([value, label]) => (
                                 <button
@@ -178,6 +194,7 @@ export default function SDMSBatch({ batch }) {
                                     {label}
                                 </button>
                             ))}
+                        </div>
                         </div>
                     </div>
 
@@ -202,9 +219,9 @@ export default function SDMSBatch({ batch }) {
                                                 className="h-4 w-4 rounded border-slate-300"
                                             />
                                         </th>
-                                        <th scope="col" className={tableHeadClass()}>Order</th>
-                                        <th scope="col" className={tableHeadClass()}>Kendaraan</th>
+                                        <th scope="col" className={tableHeadClass()}>Order (tertua dulu)</th>
                                         <th scope="col" className={tableHeadClass()}>Pelanggan</th>
+                                        <th scope="col" className={tableHeadClass()}>Kendaraan (Plat / Model)</th>
                                         <th scope="col" className={tableHeadClass()}>Status PKB</th>
                                         <th scope="col" className={tableHeadClass()}>Pratinjau</th>
                                         <th scope="col" className={tableHeadClass()}>Alasan</th>
@@ -229,12 +246,13 @@ export default function SDMSBatch({ batch }) {
                                                     <Link href={route('service-orders.show', row.service_order_id)} className="font-medium tabular-nums text-slate-900 underline-offset-2 hover:underline dark:text-slate-50">
                                                         {row.order_number}
                                                     </Link>
-                                                </td>
-                                                <td className={tableCellClass()}>
-                                                    <span className="font-medium tabular-nums">{row.plate_number ? formatPlate(row.plate_number) : '-'}</span>
-                                                    {row.vehicle_label && <span className="block text-xs text-slate-500 dark:text-slate-400">{row.vehicle_label}</span>}
+                                                    {row.created_at && <span className="block text-xs tabular-nums text-slate-500 dark:text-slate-400">{toDisplayTime(row.created_at)}</span>}
                                                 </td>
                                                 <td className={tableCellClass()}>{row.customer_name || '-'}</td>
+                                                <td className={tableCellClass()}>
+                                                    <span className="font-medium tabular-nums">Plat {row.plate_number ? formatPlate(row.plate_number) : '-'}</span>
+                                                    <span className="block text-xs text-slate-500 dark:text-slate-400">Model {row.vehicle_label || '-'}</span>
+                                                </td>
                                                 <td className={tableCellClass()}>
                                                     {PKB_STATUS_META[row.sdms_pkb_status]?.label || row.sdms_pkb_status}
                                                     {row.sdms_pkb_number && <span className="block text-xs tabular-nums text-slate-500 dark:text-slate-400">{row.sdms_pkb_number}</span>}

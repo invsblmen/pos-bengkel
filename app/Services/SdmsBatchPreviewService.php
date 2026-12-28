@@ -93,6 +93,7 @@ class SdmsBatchPreviewService
             'plate_number' => $order->vehicle?->plate_number,
             'vehicle_label' => trim(($order->vehicle?->brand ?? '') . ' ' . ($order->vehicle?->model ?? '')) ?: null,
             'customer_name' => $order->customer?->name,
+            'created_at' => $order->created_at?->toIso8601String(),
             'sdms_pkb_status' => $order->sdms_pkb_status ?: ServiceOrder::SDMS_PKB_PENDING,
             'sdms_pkb_number' => $order->sdms_pkb_number,
             'preview_status' => $status,

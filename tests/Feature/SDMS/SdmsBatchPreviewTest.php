@@ -135,4 +135,60 @@ class SdmsBatchPreviewTest extends TestCase
                 ->where('batch.rows.1.preview_reason', 'Kendaraan ini sudah punya PKB aktif hari ini.')
             );
     }
+
+    public function test_preview_is_strictly_oldest_first_and_columns_are_not_swapped(): void
+    {
+        $newer = $this->order(
+            ['order_number' => 'TEST-NEWER'],
+            ['name' => 'TEST Pelanggan Baru'],
+            ['plate_number' => 'AG 3001 TEST', 'brand' => 'Honda', 'model' => 'Vario'],
+        );
+        $older = $this->order(
+            ['order_number' => 'TEST-OLDER'],
+            ['name' => 'TEST Pelanggan Lama'],
+            ['plate_number' => 'AG 3002 TEST', 'brand' => 'Honda', 'model' => 'Beat'],
+        );
+        $newer->forceFill(['created_at' => now()->setTime(10, 0)])->save();
+        $older->forceFill(['created_at' => now()->setTime(8, 0)])->save();
+
+        $user = User::factory()->create();
+        $user->givePermissionTo('sdms-access');
+        $this->actingAs($user);
+
+        $this->get(route('sdms.pkb-batch'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('batch.rows.0.order_number', 'TEST-OLDER')
+                ->where('batch.rows.0.customer_name', 'TEST Pelanggan Lama')
+                ->where('batch.rows.0.plate_number', 'AG 3002 TEST')
+                ->where('batch.rows.0.vehicle_label', 'Honda Beat')
+                ->where('batch.rows.1.order_number', 'TEST-NEWER')
+                ->where('batch.rows.1.customer_name', 'TEST Pelanggan Baru')
+                ->where('batch.rows.1.plate_number', 'AG 3001 TEST')
+                ->where('batch.rows.1.vehicle_label', 'Honda Vario')
+            );
+    }
+
+    public function test_csv_button_visible_in_preview_and_cancelled_order_not_sent_to_batch(): void
+    {
+        $batch = file_get_contents(__DIR__ . '/../../../resources/js/Pages/Dashboard/SDMSBatch.jsx');
+        $panel = file_get_contents(__DIR__ . '/../../../resources/js/Components/Dashboard/SdmsStatusPanel.jsx');
+
+        // Tombol CSV ada di kepala pratinjau, bukan hanya sesudah hasil
+        // eksekusi, dan mengunduh baris pratinjau bila belum ada hasil.
+        $this->assertStringContainsString('Unduh Rekap CSV', $batch);
+        $this->assertStringContainsString('resultRows.length > 0 ? resultRows : rows.map', $batch);
+        $this->assertLessThan(
+            strpos($batch, 'Progres dan Rekap'),
+            strpos($batch, 'Unduh Rekap CSV'),
+        );
+        $this->assertStringContainsString('Pelanggan</th>', $batch);
+        $this->assertStringContainsString('Kendaraan (Plat / Model)</th>', $batch);
+        $this->assertStringContainsString('Plat {row.plate_number', $batch);
+        $this->assertStringContainsString('Model {row.vehicle_label', $batch);
+
+        $this->assertStringContainsString("order?.status === 'cancelled'", $panel);
+        $this->assertStringContainsString('Order ini batal, PKB tidak dikirim ke SDMS dan tidak masuk Batch PKB.', $panel);
+        $this->assertStringContainsString("!cancelled && canManagePkb && route().has('sdms.pkb-batch')", $panel);
+    }
 }
