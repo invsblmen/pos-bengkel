@@ -48,7 +48,7 @@ class VehicleController extends Controller
                 $query->where('transmission_type', $transmission);
             })
             ->orderBy($sortBy, $sortDirection)
-            ->paginate($perPage);
+            ->paginate($perPage)->withQueryString();
 
         // Add service dates from latest service orders
         $vehicles->getCollection()->transform(function ($vehicle) {

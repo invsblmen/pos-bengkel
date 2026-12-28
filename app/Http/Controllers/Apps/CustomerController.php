@@ -35,7 +35,7 @@ class CustomerController extends Controller
                       ->orWhere('phone', 'like', "%$search%")
                       ->orWhere('email', 'like', "%$search%");
                 });
-            })->latest()->paginate(request('per_page', 8));
+            })->latest()->paginate(request('per_page', 8))->withQueryString();
 
         //return inertia
         return Inertia::render('Dashboard/Customers/Index', [
@@ -326,7 +326,7 @@ class CustomerController extends Controller
 
         // Daftar basi bisa menghapus id yang sudah hilang; segarkan, bukan 404.
         if (! $customer) {
-            return $this->jsonOrRedirect('customers.index', [], 'Pelanggan sudah terhapus, daftar disegarkan.');
+            return $this->jsonOrRedirect(null, [], 'Pelanggan sudah terhapus, daftar disegarkan.', null, 200, 'success', 'customers.index');
         }
 
         $vehicleCount = $customer->vehicles()->count();
@@ -350,7 +350,7 @@ class CustomerController extends Controller
             'CustomerDeleted'
         );
 
-        return $this->jsonOrRedirect('customers.index', [], 'Pelanggan berhasil dihapus.');
+        return $this->jsonOrRedirect(null, [], 'Pelanggan berhasil dihapus.', null, 200, 'success', 'customers.index');
     }
 
     /**

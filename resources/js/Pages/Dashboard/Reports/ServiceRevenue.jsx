@@ -21,10 +21,11 @@ export default function ServiceRevenueReport({
 
     const handleFilterChange = (e) => {
         const { name, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
+        const next = { ...formData, [name]: value };
+        setFormData(next);
+        if (name === "period") {
+            router.get(route("reports.service-revenue.index"), next, { preserveScroll: true });
+        }
     };
 
     const handleFilterSubmit = (e) => {
