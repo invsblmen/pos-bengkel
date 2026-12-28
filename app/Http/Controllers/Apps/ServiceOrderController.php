@@ -223,6 +223,17 @@ class ServiceOrderController extends Controller
     // Stats kartu dashboard: satu lintasan agregat, bukan delapan query.
     private function indexStats(): array
     {
+        // Cache 60 detik (keputusan Dany 2026-12-28): agregat memindai
+        // seluruh riwayat; angka kartu boleh telat semenit.
+        return Cache::remember(
+            'service-orders:index-stats:' . now('Asia/Jakarta')->toDateString(),
+            60,
+            fn () => $this->computeIndexStats()
+        );
+    }
+
+    private function computeIndexStats(): array
+    {
         [$start, $end] = $this->todayRange();
         $row = ServiceOrder::query()->selectRaw(
             "SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending, "
