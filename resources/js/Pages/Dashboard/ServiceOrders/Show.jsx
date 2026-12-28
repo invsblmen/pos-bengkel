@@ -31,6 +31,7 @@ import {
     WorkStatusBadge,
 } from '@/Components/Dashboard/ServiceOrderStatus';
 import { confirmAction } from '@/Utils/confirm';
+import SdmsStatusPanel from '@/Components/Dashboard/SdmsStatusPanel';
 
 const getErrorMessage = (value, fallback) => {
     if (Array.isArray(value)) {
@@ -535,35 +536,12 @@ export default function Show({ order, warrantyRegistrations = {}, permissions = 
                         )}
                     </section>
 
-                    <section aria-labelledby="order-pkb-title" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                        <h2 id="order-pkb-title" className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">PKB SDMS</h2>
-                        <div className="mt-3"><PkbStatusBadge order={currentOrder} /></div>
-                        <dl className="mt-3 space-y-2 text-sm">
-                            <div>
-                                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Nomor PKB</dt>
-                                <dd className="font-medium tabular-nums text-slate-900 dark:text-slate-50">{currentOrder.sdms_pkb_number || '-'}</dd>
-                            </div>
-                            <div>
-                                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Terakhir Disinkronkan</dt>
-                                <dd className="tabular-nums text-slate-700 dark:text-slate-200">{currentOrder.sdms_pkb_synced_at ? formatDate(currentOrder.sdms_pkb_synced_at) : '-'}</dd>
-                            </div>
-                        </dl>
-                        {canUpdate && (
-                            <>
-                                <button
-                                    type="button"
-                                    onClick={openPkbModal}
-                                    disabled={!pkbRouteAvailable}
-                                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                                >
-                                    Ubah Status PKB
-                                </button>
-                                {!pkbRouteAvailable && (
-                                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Aksi status PKB belum tersedia dari server.</p>
-                                )}
-                            </>
-                        )}
-                    </section>
+                    <SdmsStatusPanel
+                        order={currentOrder}
+                        canUpdate={canUpdate}
+                        onEditStatus={openPkbModal}
+                        editRouteAvailable={pkbRouteAvailable}
+                    />
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">

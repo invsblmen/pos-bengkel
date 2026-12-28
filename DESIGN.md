@@ -841,7 +841,15 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
 - SDMS: `SDMS/PkbCreateForm` (wizard PKB; payload dan logika simpan
   jangan diubah sebagai perapihan; langkah per file di
   `SDMS/PkbCreate/` bersama `shared.jsx`, `parsers.js`, dan `hooks.js`),
-  `SDMSAuthModal`, `SDMSSessionStatus`.
+  `SDMSAuthModal`, `SDMSSessionStatus`, `Dashboard/SdmsStatusPanel`
+  (panel status PKB di detail order: badge, langkah berikutnya per
+  status, nomor, sinkron terakhir, alasan gagal bila server
+  mengirimnya, aksi manual dan kirim berkonfirmasi hanya bila
+  route-nya terdaftar), halaman `Dashboard/SDMSBatch` (pratinjau
+  batch PKB siap/dilewati+alasan/sudah aktif dari data lokal,
+  pilihan baris siap, konfirmasi sebelum kirim, progres per baris,
+  rekap dan unduhan CSV; eksekusi nonaktif beralasan sampai backend
+  mengonfirmasi route kirim).
 - Booking: pola daftar/kalender/form satu bahasa Booking (bukan Appointment). Kalender klik tanggal memilih agenda beraksi, Buat Booking tombol dominan menuju formulir `?date=`; daftar saringan server status/tanggal/cari dengan tabel padat bawaan dan kartu pilihan tersimpan; pengaturan jam/kapasitas/hari tutup/libur di Profil Bisnis seksi Booking; check-in lewat Terima ke Penerimaan Cepat ter-prefill tanpa tombol Simpan & Buat Lagi.
 - Akuntansi Kas: `Accounting/CashDrawer` memakai meja kerja dua kolom
   alternatif pilihan Dany/Mek: strip ringkasan satu baris, lima tab

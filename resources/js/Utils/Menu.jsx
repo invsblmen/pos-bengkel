@@ -340,6 +340,13 @@ export default function Menu() {
                     permissions: hasAnyPermission(["sdms-pkb-manage"]),
                 },
                 {
+                    title: "Batch PKB SDMS",
+                    href: route("sdms.pkb-batch"),
+                    active: url.startsWith("/dashboard/sdms/batch"),
+                    icon: <IconClipboardCheck size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["sdms-access"]),
+                },
+                {
                     title: "List Pemesanan",
                     href: route("sdms.delivery.index"),
                     active: url.startsWith("/dashboard/sdms/delivery-orders"),

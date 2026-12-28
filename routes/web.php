@@ -248,6 +248,11 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middleware('permission:sdms-pkb-manage')
         ->name('sdms.pkb.index');
 
+    // Batch PKB SDMS: pratinjau lokal siap/dilewati/sudah aktif
+    Route::get('/sdms/batch', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'batch'])
+        ->middleware('permission:sdms-access')
+        ->name('sdms.pkb-batch');
+
     Route::get('/sdms/pkb/create', [\App\Http\Controllers\Apps\SDMSAuthController::class, 'createPkb'])
         ->middleware('permission:sdms-pkb-manage')
         ->name('sdms.pkb.create');
