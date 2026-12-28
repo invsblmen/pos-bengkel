@@ -688,8 +688,6 @@ class VoucherController extends Controller
 
     public function usagesExport(Request $request, Voucher $voucher)
     {
-        $this->authorize('viewAny', Voucher::class);
-
         $q = trim((string) $request->query('q', ''));
         $customerId = $request->query('customer_id');
         $sourceType = $request->query('source_type');

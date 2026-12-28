@@ -163,14 +163,16 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // Service Categories
     Route::resource('service-categories', ServiceCategoryController::class)
-        ->middlewareFor(['index', 'show'], 'permission:service-categories-access')
+        ->except(['show'])
+        ->middlewareFor(['index'], 'permission:service-categories-access')
         ->middlewareFor(['create', 'store'], 'permission:service-categories-create')
         ->middlewareFor(['edit', 'update'], 'permission:service-categories-edit')
         ->middlewareFor('destroy', 'permission:service-categories-delete');
 
     // Part Categories
     Route::resource('part-categories', PartCategoryController::class)
-        ->middlewareFor(['index', 'show'], 'permission:part-categories-access')
+        ->except(['show'])
+        ->middlewareFor(['index'], 'permission:part-categories-access')
         ->middlewareFor(['create', 'store'], 'permission:part-categories-create')
         ->middlewareFor(['edit', 'update'], 'permission:part-categories-edit')
         ->middlewareFor('destroy', 'permission:part-categories-delete');
@@ -184,7 +186,8 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middleware('permission:services-access')
         ->name('services.export');
     Route::resource('services', ServiceController::class)
-        ->middlewareFor(['index', 'show'], 'permission:services-access')
+        ->except(['show'])
+        ->middlewareFor(['index'], 'permission:services-access')
         ->middlewareFor(['create', 'store'], 'permission:services-create')
         ->middlewareFor(['edit', 'update'], 'permission:services-edit')
         ->middlewareFor('destroy', 'permission:services-delete');
