@@ -14,6 +14,7 @@ import { confirmAction } from '@/Utils/confirm';
 import PaymentReceiptModal from '@/Components/PaymentReceiptModal';
 import TransactionPaymentSection from '@/Components/TransactionPaymentSection';
 import VoucherInput from '@/Components/VoucherInput';
+import AuditReasonField from '@/Components/Dashboard/AuditReasonField';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
 import { extractDateFromISO, toDisplayDateShort, todayLocalDate } from '@/Utils/datetime';
 import { formatCurrency } from '@/Utils/format';
@@ -156,6 +157,7 @@ export default function PartTransactionForm({
         ...(isSale ? { voucher_code: transaction?.voucher_code || '' } : {}),
         discount_type: transaction?.discount_type === 'none' || !transaction?.discount_type ? 'percent' : transaction.discount_type,
         discount_value: transaction?.discount_value || '',
+        audit_reason: '',
         tax_type: transaction?.tax_type === 'none' || !transaction?.tax_type ? 'percent' : transaction.tax_type,
         tax_value: transaction?.tax_value || '',
         payment_method: transaction?.payment_method || 'cash',
@@ -422,6 +424,12 @@ export default function PartTransactionForm({
                 focusError('customer_id');
                 return;
             }
+        }
+        const hasManualDiscount = isSale && (Number(data.discount_value) > 0
+            || data.items.some((item) => Number(item.discount_value) > 0));
+        if (hasManualDiscount && !String(data.audit_reason || '').trim()) {
+            toast.error('Alasan diskon manual wajib diisi');
+            return;
         }
         statusRef.current = status;
         setSubmittingStatus(status);
@@ -835,6 +843,15 @@ export default function PartTransactionForm({
                                 )}
                                 <DiscountFields type={data.discount_type} value={data.discount_value} onType={(value) => setData('discount_type', value)} onValue={(value) => setData('discount_value', value)} error={errors.discount_value} />
                                 <DiscountFields label="Pajak" type={data.tax_type} value={data.tax_value} onType={(value) => setData('tax_type', value)} onValue={(value) => setData('tax_value', value)} error={errors.tax_value} />
+                                {isSale && (Number(data.discount_value) > 0 || data.items.some((item) => Number(item.discount_value) > 0)) && (
+                                    <AuditReasonField
+                                        label="Alasan diskon manual"
+                                        value={data.audit_reason}
+                                        onChange={(event) => setData('audit_reason', event.target.value)}
+                                        errors={errors.audit_reason}
+                                        placeholder="Contoh: Pelanggan langganan, disetujui kepala bengkel"
+                                    />
+                                )}
                             </AdjustmentDetails>
                         </div>
 

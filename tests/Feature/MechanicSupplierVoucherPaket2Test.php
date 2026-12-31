@@ -299,7 +299,7 @@ class MechanicSupplierVoucherPaket2Test extends TestCase
             'odometer_km' => 15000,
             'status' => 'pending',
             'voucher_code' => 'ORDERPART10',
-            'discount_type' => 'fixed', 'discount_value' => 5000,
+            'discount_type' => 'fixed', 'discount_value' => 5000, 'audit_reason' => 'Diskon manual dummy',
             'items' => [[
                 'service_id' => $this->service->id,
                 'service_discount_type' => 'none', 'service_discount_value' => 0,

@@ -16,13 +16,14 @@ class SupplierController extends Controller
     use DispatchesBroadcastSafely;
     use RespondsWithJsonOrRedirect;
 
-    // Utang per supplier hanya manajerial (keputusan Dany
-    // 2026-12-16): pemegang reports-access atau super-admin.
+    // Utang per supplier dilihat pengelola pembelian termasuk kasir
+    // sparepart (keputusan Dany 2026-12-31) dan manajerial laporan;
+    // master supplier saja tidak membuka utangnya.
     private function canViewManagerial(Request $request): bool
     {
         $user = $request->user();
 
-        return $user && ($user->can('reports-access') || $user->isSuperAdmin());
+        return $user && ($user->can('part-purchases-access') || $user->can('reports-access') || $user->isSuperAdmin());
     }
 
     public function index(Request $request)

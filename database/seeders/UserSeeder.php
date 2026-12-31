@@ -37,22 +37,9 @@ class UserSeeder extends Seeder
             ['name' => 'Cashier', 'password' => bcrypt('password')]
         );
 
-        $cashierPermissions = Permission::whereIn('name', [
-            'dashboard-access',
-            'customers-access',
-            'customers-create',
-            'service-orders-access',
-            'service-orders-create',
-            'service-orders-update',
-            'part-sales-access',
-            'part-sales-create',
-            'part-sales-show',
-            'part-sales-edit',
-            'cash-management-access',
-            'cash-management-manage',
-        ])->get();
-
-        $cashier->syncPermissions($cashierPermissions);
+        // Sumber kebenaran izin kasir hanya role cashier (RoleSeeder);
+        // permission langsung lama dicabut agar tidak menyimpang.
+        $cashier->syncPermissions([]);
 
         // assign the cashier role so role-based checks work after seeding
         $cashierRole = Role::firstOrCreate(['name' => 'cashier']);

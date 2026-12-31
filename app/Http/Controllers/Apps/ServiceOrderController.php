@@ -17,6 +17,7 @@ use App\Models\ServiceOrder;
 use App\Models\ServiceOrderDetail;
 use App\Models\ServiceOrderStatusHistory;
 use App\Models\Voucher;
+use App\Services\AuditLogger;
 use App\Services\CashChangeSuggestionService;
 use App\Services\PaymentRecordingService;
 use App\Services\DiscountTaxService;
@@ -759,11 +760,17 @@ class ServiceOrderController extends Controller
             'tax_type' => 'nullable|in:none,percent,fixed',
             'tax_value' => 'nullable|numeric|min:0',
             'voucher_code' => 'nullable|string|max:50',
+            'audit_reason' => 'nullable|string|max:500',
         ]);
 
         Log::debug('Service Order Store - Request items', ['items' => $request->items]);
 
         $this->validateDiscountBounds($request);
+        // Diskon manual wajib beralasan; override potongan otomatis
+        // sudah beralasan per jasa (auto_discount_override_reason).
+        if (DiscountTaxService::hasManualDiscount($request->all())) {
+            AuditLogger::requireReason($request->input('audit_reason'));
+        }
         $this->assertMechanicSelectable($request->mechanic_id ? (int) $request->mechanic_id : null);
         $this->validateUniqueServices($request->items);
         $this->validateActiveServices($request->items);
@@ -1184,9 +1191,15 @@ class ServiceOrderController extends Controller
             'tax_type' => 'nullable|in:none,percent,fixed',
             'tax_value' => 'nullable|numeric|min:0',
             'voucher_code' => 'nullable|string|max:50',
+            'audit_reason' => 'nullable|string|max:500',
         ]);
 
         $this->validateDiscountBounds($request);
+        // Diskon manual wajib beralasan; override potongan otomatis
+        // sudah beralasan per jasa (auto_discount_override_reason).
+        if (DiscountTaxService::hasManualDiscount($request->all())) {
+            AuditLogger::requireReason($request->input('audit_reason'));
+        }
 
         $order = ServiceOrder::findOrFail($id);
         // Field mekanik yang tidak dikirim mempertahankan mekanik lama;
@@ -1370,12 +1383,25 @@ class ServiceOrderController extends Controller
             // Mekanik ditentukan saat mulai dikerjakan; boleh dikirim
             // bersama transisi dan disimpan dalam permintaan yang sama.
             'mechanic_id' => 'nullable|exists:mechanics,id',
+            'audit_reason' => 'nullable|string|max:500',
+            'cancellation_reason' => 'nullable|string|max:500',
         ], [
             'mechanic_id.exists' => 'Mekanik yang dipilih tidak ditemukan.',
         ]);
 
         $order = ServiceOrder::findOrFail($id);
         $oldStatus = $order->status;
+
+        if ($request->status === 'cancelled' && $oldStatus !== 'cancelled') {
+            AuditLogger::requireReason($request->input('audit_reason') ?: $request->input('cancellation_reason'));
+            // Batal yang sudah ada pembayaran mengembalikan uang:
+            // hanya manajerial pemegang izin khusus.
+            if ((int) $order->paid_amount > 0
+                && ! $request->user()->can('service-orders-cancel-paid')
+                && ! $request->user()->isSuperAdmin()) {
+                abort(403, 'Membatalkan order yang sudah ada pembayaran hanya untuk manajerial.');
+            }
+        }
 
         return DB::transaction(function () use ($request, $order, $oldStatus) {
         if (! $order->canTransitionTo($request->status)) {

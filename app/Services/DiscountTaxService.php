@@ -5,6 +5,29 @@ namespace App\Services;
 class DiscountTaxService
 {
     /**
+     * Ada diskon manual (header/item/jasa/part) bernilai > 0 di payload?
+     * Diskon otomatis dan voucher tidak dihitung: keduanya bukan
+     * keputusan kasir yang wajib beralasan.
+     */
+    public static function hasManualDiscount(array $payload): bool
+    {
+        foreach ($payload as $key => $value) {
+            if (is_array($value) && self::hasManualDiscount($value)) {
+                return true;
+            }
+            if (in_array($key, ['discount_type', 'service_discount_type'], true)
+                && in_array($value, ['percent', 'fixed'], true)) {
+                $valueKey = $key === 'discount_type' ? 'discount_value' : 'service_discount_value';
+                if ((float) ($payload[$valueKey] ?? 0) > 0) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Calculate discount amount based on discount type and value
      *
      * @param float|int $subtotal The base amount to apply discount to

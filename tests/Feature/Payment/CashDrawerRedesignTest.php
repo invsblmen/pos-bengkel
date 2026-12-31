@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class CashDrawerRedesignTest extends TestCase
@@ -25,11 +26,12 @@ class CashDrawerRedesignTest extends TestCase
     {
         parent::setUp();
         Carbon::setTestNow(Carbon::parse('2026-12-21 20:00:00', 'Asia/Jakarta'));
-        foreach (['cash-management-access', 'cash-management-manage', 'reports-access'] as $permission) {
+        foreach (['cash-management-access', 'cash-management-record', 'cash-management-correction-request', 'cash-management-correction-approve', 'reports-access'] as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
         $this->user = User::factory()->create(['name' => 'Kasir Dummy']);
-        $this->user->givePermissionTo(['cash-management-access', 'cash-management-manage', 'reports-access']);
+        $this->user->givePermissionTo(['cash-management-access', 'cash-management-record', 'cash-management-correction-request', 'cash-management-correction-approve', 'reports-access']);
         $this->actingAs($this->user);
         foreach ([100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000] as $value) {
             $denomination = CashDenomination::firstOrCreate(['value' => $value], ['is_active' => true]);
@@ -256,7 +258,7 @@ class CashDrawerRedesignTest extends TestCase
     public function aliran_pemilik_koreksi_dan_cocokkan_hanya_manajerial(): void
     {
         $cashier = User::factory()->create(['name' => 'Kasir Operasional Dummy']);
-        $cashier->givePermissionTo(['cash-management-access', 'cash-management-manage']);
+        $cashier->givePermissionTo(['cash-management-access', 'cash-management-record', 'cash-management-correction-request']);
         $viewer = User::factory()->create(['name' => 'Lihat Kas Dummy']);
         $viewer->givePermissionTo(['cash-management-access']);
 
@@ -284,7 +286,7 @@ class CashDrawerRedesignTest extends TestCase
             ]],
         ];
 
-        // Kasir dengan cash-management-manage tetap bisa kas operasional.
+        // Kasir dengan cash-management-record tetap bisa kas operasional.
         $this->actingAs($cashier)->postJson(route('cash-management.transactions.store'), [
             'transaction_type' => 'income', 'category' => 'operational',
             'description' => 'Kas operasional dummy', 'target_amount' => 10000,
@@ -305,7 +307,7 @@ class CashDrawerRedesignTest extends TestCase
                 ->where('recentTransactions.1.can_reverse', false)
             );
 
-        // Tanpa cash-management-manage, semua tulis kas 403 di route.
+        // Tanpa izin catat kas, semua tulis kas 403 di route.
         $this->actingAs($viewer)->postJson(route('cash-management.transactions.store'), [
             'transaction_type' => 'income', 'category' => 'operational',
             'target_amount' => 10000,
@@ -452,7 +454,7 @@ class CashDrawerRedesignTest extends TestCase
     public function minta_koreksi_kasir_antrian_berjejak_dan_selesai_saat_koreksi(): void
     {
         $cashier = User::factory()->create(['name' => 'Kasir Minta Koreksi Dummy']);
-        $cashier->givePermissionTo(['cash-management-access', 'cash-management-manage']);
+        $cashier->givePermissionTo(['cash-management-access', 'cash-management-record', 'cash-management-correction-request']);
         $this->postJson(route('cash-management.transactions.store'), [
             'transaction_type' => 'income', 'category' => 'operational',
             'description' => 'Kas dummy minta koreksi', 'target_amount' => 20000,
@@ -484,7 +486,7 @@ class CashDrawerRedesignTest extends TestCase
     public function manajerial_menolak_minta_koreksi_berjejak_dan_kasir_bisa_mengajukan_lagi(): void
     {
         $cashier = User::factory()->create(['name' => 'Kasir Tolak Koreksi Dummy']);
-        $cashier->givePermissionTo(['cash-management-access', 'cash-management-manage']);
+        $cashier->givePermissionTo(['cash-management-access', 'cash-management-record', 'cash-management-correction-request']);
         $this->postJson(route('cash-management.transactions.store'), [
             'transaction_type' => 'income', 'category' => 'operational',
             'description' => 'Kas dummy ditolak koreksinya', 'target_amount' => 20000,
@@ -564,7 +566,7 @@ class CashDrawerRedesignTest extends TestCase
     public function antrean_pending_terlihat_manajerial_dan_filter_tukar_cocokkan(): void
     {
         $cashier = User::factory()->create(['name' => 'Kasir Antrean Dummy']);
-        $cashier->givePermissionTo(['cash-management-access', 'cash-management-manage']);
+        $cashier->givePermissionTo(['cash-management-access', 'cash-management-record', 'cash-management-correction-request']);
         $this->postJson(route('cash-management.transactions.store'), [
             'transaction_type' => 'income', 'category' => 'operational',
             'description' => 'Kas dummy antrean terlihat', 'target_amount' => 20000,

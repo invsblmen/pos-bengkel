@@ -31,10 +31,10 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const { auth } = usePage().props;
     const canManage = abilities.can_manage !== undefined
         ? Boolean(abilities.can_manage)
-        : Boolean(auth?.super || auth?.permissions?.["cash-management-manage"]);
+        : Boolean(auth?.super || auth?.permissions?.["cash-management-record"]);
     const canManagerial = abilities.can_managerial !== undefined
         ? Boolean(abilities.can_managerial)
-        : Boolean(auth?.super || auth?.permissions?.["reports-access"]);
+        : Boolean(auth?.super || auth?.permissions?.["cash-management-correction-approve"]);
     const [activeMode, setActiveMode] = useState("in");
     const [filters, setFilters] = useState({
         date_from: filterProps.date_from || "",
@@ -577,7 +577,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                             <h2 className="text-[15.5px] font-bold text-slate-900 dark:text-slate-50">Lihat Saja</h2>
                             <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
                                 Akun ini bisa melihat saldo dan riwayat, tetapi tidak punya izin mengelola kas.
-                                Minta izin <span className="font-medium text-slate-800 dark:text-slate-100">cash-management-manage</span> ke admin bila perlu mencatat kas.
+                                Minta izin <span className="font-medium text-slate-800 dark:text-slate-100">cash-management-record</span> ke admin bila perlu mencatat kas.
                             </p>
                         </section>
                         {history}

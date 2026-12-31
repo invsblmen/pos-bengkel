@@ -45,7 +45,7 @@ class PaymentRecordingTest extends TestCase
             'service-orders-create', 'service-orders-update', 'service-orders-delete',
             'part-purchases-create', 'part-purchases-update',
             'part-sales-create', 'part-sales-edit',
-            'cash-management-access', 'cash-management-manage', 'reports-access',
+            'cash-management-access', 'cash-management-record', 'cash-management-correction-approve', 'service-orders-cancel-paid', 'reports-access',
         ] as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
@@ -332,7 +332,7 @@ class PaymentRecordingTest extends TestCase
         $this->assertSame(1, $this->drawerQty(50000));
 
         $this->postJson(route('service-orders.update-status', $order->id), [
-            'status' => 'cancelled',
+            'status' => 'cancelled', 'audit_reason' => 'Batal dummy',
         ])->assertOk();
 
         $order->refresh();

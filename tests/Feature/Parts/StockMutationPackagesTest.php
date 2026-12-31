@@ -16,6 +16,7 @@ use App\Services\PartStockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class StockMutationPackagesTest extends TestCase
@@ -25,7 +26,7 @@ class StockMutationPackagesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        foreach (['parts-stock-in', 'parts-stock-out', 'parts-stock-access', 'part-stock-history-access', 'parts-stock-adjust', 'parts-stock-opname', 'reports-access', 'parts-access'] as $name) {
+        foreach (['parts-stock-in', 'parts-stock-out', 'parts-stock-access', 'part-stock-history-access', 'part-stock-history-export', 'parts-stock-adjust', 'parts-stock-opname', 'parts-stock-opname-approve', 'reports-access', 'parts-access'] as $name) {
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
     }
@@ -80,7 +81,8 @@ class StockMutationPackagesTest extends TestCase
         $this->assertSame(12345, collect($props['movements']['data'])->firstWhere('source', 'service_order')['cost_price']);
 
         // Ekspor satu query dengan layar + sanitasi formula.
-        $csv = $this->actingAs($cashier)->get(route('part-stock-history.export'))->streamedContent();
+        $exporter = $this->user(['part-stock-history-export']);
+        $csv = $this->actingAs($exporter)->get(route('part-stock-history.export'))->streamedContent();
         $this->assertStringContainsString('Dipakai Order Service', $csv);
         $this->assertStringContainsString('SO-1', $csv);
         $this->assertStringNotContainsString('Modal per Satuan', $csv);
@@ -172,7 +174,7 @@ class StockMutationPackagesTest extends TestCase
     public function test_opname_rack_count_approve_creates_adjustment_movements(): void
     {
         $counter = $this->user(['parts-stock-opname']);
-        $manager = $this->user(['parts-stock-opname', 'reports-access']);
+        $manager = $this->user(['parts-stock-opname', 'parts-stock-opname-approve']);
         $part = Part::create(['name' => 'Kampas Rem', 'stock' => 10, 'buy_price' => 40000, 'sell_price' => 60000, 'rack_location' => 'C1']);
         app(PartStockService::class)->recordIn($part, 10, 40000, 'Stok awal', null, null, 'adjustment_in', ['source' => 'initial', 'fulfill_queue' => false]);
         // recordIn menambah; kembalikan stok sistem ke 10 untuk skenario hitung 8.
@@ -184,10 +186,10 @@ class StockMutationPackagesTest extends TestCase
         $this->actingAs($counter)->post(route('part-stock-opname.count', $session), [
             'part_id' => $part->id, 'counted_stock' => 8, 'reason_code' => 'hilang', 'notes' => 'Selisih 2',
         ])->assertRedirect();
-        $this->actingAs($counter)->post(route('part-stock-opname.submit', $session));
+        $this->actingAs($counter)->post(route('part-stock-opname.submit', $session), ['audit_reason' => 'Selisih hitung dummy']);
         // Penghitung tanpa manajerial tidak bisa menyetujui.
-        $this->actingAs($counter)->post(route('part-stock-opname.approve', $session))->assertForbidden();
-        $this->actingAs($manager)->post(route('part-stock-opname.approve', $session))->assertRedirect();
+        $this->actingAs($counter)->postJson(route('part-stock-opname.approve', $session), ['audit_reason' => 'Coba setujui sendiri'])->assertForbidden();
+        $this->actingAs($manager)->post(route('part-stock-opname.approve', $session), ['audit_reason' => 'Selisih disetujui dummy'])->assertRedirect();
         $this->assertSame(8, $part->fresh()->stock);
         $this->assertSame('approved', $session->fresh()->status);
         $this->assertDatabaseHas('part_stock_movements', [

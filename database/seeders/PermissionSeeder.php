@@ -62,10 +62,10 @@ class PermissionSeeder extends Seeder
             'services-access', 'services-create', 'services-edit', 'services-delete',
 
             // vouchers
-            'vouchers-access', 'vouchers-create', 'vouchers-edit', 'vouchers-delete',
+            'vouchers-access', 'vouchers-create', 'vouchers-edit', 'vouchers-delete', 'vouchers-use',
 
             // service orders
-            'service-orders-access', 'service-orders-create', 'service-orders-update', 'service-orders-delete',
+            'service-orders-access', 'service-orders-create', 'service-orders-update', 'service-orders-delete', 'service-orders-cancel-paid',
 
             // appointments
             'appointments-access', 'appointments-create', 'appointments-update', 'appointments-delete',
@@ -77,10 +77,10 @@ class PermissionSeeder extends Seeder
             'parts-access', 'parts-create', 'parts-update', 'parts-delete',
 
             // part purchases
-            'part-purchases-access', 'part-purchases-create', 'part-purchases-update', 'part-purchases-delete',
+            'part-purchases-access', 'part-purchases-create', 'part-purchases-update', 'part-purchases-delete', 'part-purchases-return', 'part-purchases-export',
 
             // part sales
-            'part-sales-access', 'part-sales-create', 'part-sales-show', 'part-sales-edit', 'part-sales-delete', 'part-sales-warranty-claim',
+            'part-sales-access', 'part-sales-create', 'part-sales-show', 'part-sales-edit', 'part-sales-delete', 'part-sales-warranty-claim', 'part-sales-export',
 
             // part sales orders
             'part-sales-orders-access', 'part-sales-orders-create', 'part-sales-orders-update', 'part-sales-orders-delete',
@@ -89,13 +89,16 @@ class PermissionSeeder extends Seeder
             'part-purchase-orders-access', 'part-purchase-orders-create', 'part-purchase-orders-update', 'part-purchase-orders-delete',
 
             // part stock history
-            'part-stock-history-access', 'parts-stock-access', 'parts-stock-in', 'parts-stock-out', 'parts-stock-adjust', 'parts-stock-opname',
+            'part-stock-history-access', 'part-stock-history-export', 'parts-stock-access', 'parts-stock-in', 'parts-stock-out', 'parts-stock-adjust', 'parts-stock-opname', 'parts-stock-opname-approve',
 
             // suppliers
             'suppliers-access', 'suppliers-create', 'suppliers-update', 'suppliers-delete',
 
-            // cash management
-            'cash-management-access', 'cash-management-manage',
+            // cash management: catat operasional, minta koreksi, dan
+            // menyetujui koreksi dipisah. cash-management-manage lama
+            // sengaja tidak di-seed lagi dan tidak dipakai route.
+            'cash-management-access', 'cash-management-record',
+            'cash-management-correction-request', 'cash-management-correction-approve',
 
             // audit log: hanya super-admin (RoleSeeder memberi semua
             // permission ke super-admin; kasir tidak termasuk)

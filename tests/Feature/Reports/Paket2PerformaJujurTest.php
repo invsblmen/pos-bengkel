@@ -260,7 +260,10 @@ class Paket2PerformaJujurTest extends TestCase
     public function ekspor_csv_beban_tanpa_uang_bom_dan_formula_dinetralkan(): void
     {
         $this->mechanic('=2+5', 'active', ['Mesin']);
-        foreach ([$this->staff, $this->manager] as $user) {
+        // Ekspor hanya manajerial sejak paket kasir 2026-12-31.
+        $this->actingAs($this->staff)->getJson(route('mechanics.performance.export'))
+            ->assertForbidden();
+        foreach ([$this->manager] as $user) {
             $response = $this->actingAs($user)->get(route('mechanics.performance.export'))
                 ->assertOk();
             $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
@@ -275,7 +278,7 @@ class Paket2PerformaJujurTest extends TestCase
             }
         }
         // format=json tidak lagi mengembalikan JSON telanjang.
-        $response = $this->actingAs($this->staff)->get(route('mechanics.performance.export', ['format' => 'json']))
+        $response = $this->actingAs($this->manager)->get(route('mechanics.performance.export', ['format' => 'json']))
             ->assertOk();
         $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
     }
@@ -306,7 +309,7 @@ class Paket2PerformaJujurTest extends TestCase
         $this->actingAs($this->staff)->get(route('mechanics.performance.show', $id))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->where('mechanic.specialization', []));
-        $this->actingAs($this->staff)->get(route('mechanics.performance.export'))
+        $this->actingAs($this->manager)->get(route('mechanics.performance.export'))
             ->assertOk();
     }
 }

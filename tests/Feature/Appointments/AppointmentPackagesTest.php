@@ -495,7 +495,7 @@ class AppointmentPackagesTest extends TestCase
 
         // Order batal membuat booking ikut batal.
         $this->actingAs($this->user)->postJson(route('service-orders.update-status', $order->id), [
-            'status' => 'cancelled',
+            'status' => 'cancelled', 'audit_reason' => 'Batal dummy',
         ])->assertOk();
         $this->assertSame(Appointment::STATUS_CANCELLED, $appointment->fresh()->status);
         $this->assertNotNull($appointment->fresh()->cancelled_at);

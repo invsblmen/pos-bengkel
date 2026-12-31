@@ -182,7 +182,7 @@ class PartSaleStockLeakTest extends TestCase
         $this->assertSame('draft', $sale->fresh()->status);
 
         $this->postJson(route('part-sales.update-status', $sale), ['status' => 'confirmed'])->assertSuccessful();
-        $this->postJson(route('part-sales.update-status', $sale), ['status' => 'cancelled'])->assertSuccessful();
+        $this->postJson(route('part-sales.update-status', $sale), ['status' => 'cancelled', 'cancellation_reason' => 'Batal dummy'])->assertSuccessful();
 
         $this->assertSame(10, (int) $this->part->fresh()->stock);
         $this->assertSame(0, WarrantyRegistration::where('source_type', PartSale::class)

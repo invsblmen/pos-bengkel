@@ -41,7 +41,7 @@ class PartTransactionPackagesTest extends TestCase
         'dashboard-access', 'reports-access',
         'part-sales-access', 'part-sales-show', 'part-sales-create',
         'part-sales-edit', 'part-sales-delete', 'part-sales-warranty-claim',
-        'part-purchases-access', 'part-purchases-create', 'part-purchases-update',
+        'part-purchases-access', 'part-purchases-create', 'part-purchases-update', 'part-purchases-export', 'part-sales-export',
         'suppliers-access',
     ];
 
@@ -702,7 +702,7 @@ class PartTransactionPackagesTest extends TestCase
             'purchase_number' => 'PUR-FILTER-KELUAR', 'status' => 'received',
             'payment_status' => 'paid', 'paid_amount' => 30000, 'remaining_amount' => 0,
         ], ['received_quantity' => 1]);
-        $viewer = $this->userWith('part-sales-access', 'part-purchases-access');
+        $viewer = $this->userWith('part-sales-access', 'part-purchases-access', 'part-sales-export', 'part-purchases-export');
 
         $this->actingAs($viewer)->get(route('part-sales.index', [
             'search' => 'Rantai Filter', 'date_from' => '2026-12-16',
@@ -752,7 +752,7 @@ class PartTransactionPackagesTest extends TestCase
         $this->actingAs($cashier)->postJson(route('part-sales.store'), $payload)
             ->assertUnprocessable()->assertJsonValidationErrors('items');
         $this->actingAs($cashier)->postJson(route('part-sales.store'), array_merge($payload, [
-            'discount_type' => 'fixed', 'discount_value' => 30000,
+            'discount_type' => 'fixed', 'discount_value' => 30000, 'audit_reason' => 'Diskon dummy',
             'items' => [['part_id' => $part->id, 'quantity' => 2, 'unit_price' => 50000]],
         ]))->assertUnprocessable()->assertJsonValidationErrors('items');
         $this->assertSame(0, PartSale::count());

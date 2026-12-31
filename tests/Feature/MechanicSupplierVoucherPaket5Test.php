@@ -351,11 +351,21 @@ class MechanicSupplierVoucherPaket5Test extends TestCase
             'total_amount' => 100000, 'paid_amount' => 100000, 'remaining_amount' => 0,
         ]);
 
+        // Kasir pembelian melihat utang supplier (keputusan Dany
+        // 2026-12-31); yang hanya master supplier tidak.
         $this->actingAs($this->staff)->get(route('suppliers.show', $supplier->id))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard/Suppliers/Show')
                 ->where('supplier.name', 'Supplier Detail Utang')
+                ->where('can_view_managerial', true)
+                ->where('debt_total', 300000)
+            );
+        $viewer = User::factory()->create();
+        $viewer->givePermissionTo('suppliers-access');
+        $this->actingAs($viewer)->get(route('suppliers.show', $supplier->id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
                 ->where('can_view_managerial', false)
                 ->missing('debts')
                 ->missing('debt_total')
@@ -419,6 +429,12 @@ class MechanicSupplierVoucherPaket5Test extends TestCase
                     ->missing('monthly_earnings')
                     ->where('active_orders.total', 0)
                 );
+            if ($user === $this->staff) {
+                // Ekspor hanya manajerial sejak paket kasir 2026-12-31.
+                $this->actingAs($user)->getJson(route('mechanics.performance.export'))
+                    ->assertForbidden();
+                continue;
+            }
             $csv = $this->actingAs($user)
                 ->get(route('mechanics.performance.export'))
                 ->assertOk()

@@ -57,6 +57,8 @@ class PartStockController extends Controller
     public function storeOut(Request $request)
     {
         $data = $this->validateManual($request, false);
+        // Stok keluar/penyesuaian manual wajib beralasan tercatat.
+        \App\Services\AuditLogger::requireReason($data['notes'], 'notes');
         $part = Part::findOrFail($data['part_id']);
         try {
             app(PartStockService::class)->recordOut($part, (int) $data['qty'], $data['notes'], Auth::id(), 'out', $this->meta($data));

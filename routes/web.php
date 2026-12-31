@@ -186,7 +186,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middleware('permission:services-create|services-edit')
         ->name('services.trigger-search');
     Route::get('services/export', [ServiceController::class, 'export'])
-        ->middleware('permission:services-access')
+        ->middleware('permission:reports-access')
         ->name('services.export');
     Route::resource('services', ServiceController::class)
         ->except(['show'])
@@ -209,7 +209,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middlewareFor('destroy', 'permission:vouchers-delete');
     // Preview dipakai kasir saat penjualan service/part, bukan hanya pengelola voucher.
     Route::post('vouchers/preview', [VoucherController::class, 'preview'])
-        ->middleware('permission:vouchers-access|service-orders-create|service-orders-update|part-sales-create|part-sales-edit')
+        ->middleware('permission:vouchers-use|vouchers-access|service-orders-create|service-orders-update|part-sales-create|part-sales-edit')
         ->name('vouchers.preview');
     Route::patch('vouchers/{voucher}/status', [VoucherController::class, 'updateStatus'])
         ->middleware('permission:vouchers-edit')
@@ -338,7 +338,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // Part Purchases
     Route::get('/part-purchases', [PartPurchaseController::class, 'index'])->middleware('permission:part-purchases-access')->name('part-purchases.index');
-    Route::get('/part-purchases/export', [PartPurchaseController::class, 'export'])->middleware('permission:part-purchases-access')->name('part-purchases.export');
+    Route::get('/part-purchases/export', [PartPurchaseController::class, 'export'])->middleware('permission:part-purchases-export')->name('part-purchases.export');
     Route::get('/part-purchases/create', [PartPurchaseController::class, 'create'])->middleware('permission:part-purchases-create')->name('part-purchases.create');
     Route::post('/part-purchases', [PartPurchaseController::class, 'store'])->middleware('permission:part-purchases-create')->name('part-purchases.store');
     Route::get('/part-purchases/{id}', [PartPurchaseController::class, 'show'])->middleware('permission:part-purchases-access')->name('part-purchases.show');
@@ -348,9 +348,9 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/part-purchases/{id}/due-date', [PartPurchaseController::class, 'updateDueDate'])->middleware('permission:part-purchases-update')->name('part-purchases.due-date');
     Route::post('/part-purchases/{id}/update-payment', [PartPurchaseController::class, 'updatePayment'])->middleware('permission:part-purchases-update')->name('part-purchases.update-payment');
     Route::post('/part-purchases/{id}/update-status', [PartPurchaseController::class, 'updateStatus'])->middleware('permission:part-purchases-update')->name('part-purchases.update-status');
-    // Retur/koreksi pembelian diterima khusus peran super-admin;
-    // sengaja bukan permission biasa agar tidak bisa diberikan ke kasir.
-    Route::post('/part-purchases/{id}/details/{detailId}/return', [PartPurchaseController::class, 'returnDetail'])->middleware('role:super-admin')->name('part-purchases.details.return');
+    // Retur pembelian boleh kasir beralasan (keputusan Dany
+    // 2026-12-31); koreksi detail tetap khusus super-admin.
+    Route::post('/part-purchases/{id}/details/{detailId}/return', [PartPurchaseController::class, 'returnDetail'])->middleware('permission:part-purchases-return')->name('part-purchases.details.return');
     Route::post('/part-purchases/{id}/details/{detailId}/correct', [PartPurchaseController::class, 'correctDetail'])->middleware('role:super-admin')->name('part-purchases.details.correct');
 
     // Part Sales Orders - DISABLED
@@ -362,11 +362,11 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // Part Sales (Direct Sales & Invoices)
     Route::get('/part-sales', [PartSaleController::class, 'index'])->middleware('permission:part-sales-access')->name('part-sales.index');
-    Route::get('/part-sales/export', [PartSaleController::class, 'export'])->middleware('permission:part-sales-access')->name('part-sales.export');
+    Route::get('/part-sales/export', [PartSaleController::class, 'export'])->middleware('permission:part-sales-export')->name('part-sales.export');
     Route::get('/part-sales/create', [PartSaleController::class, 'create'])->middleware('permission:part-sales-create')->name('part-sales.create');
     Route::post('/part-sales', [PartSaleController::class, 'store'])->middleware('permission:part-sales-create')->name('part-sales.store');
     Route::get('/part-sales/warranties', [PartSaleController::class, 'warranties'])->middleware('permission:part-sales-access')->name('part-sales.warranties.index');
-    Route::get('/part-sales/warranties/export', [PartSaleController::class, 'exportWarranties'])->middleware('permission:part-sales-access')->name('part-sales.warranties.export');
+    Route::get('/part-sales/warranties/export', [PartSaleController::class, 'exportWarranties'])->middleware('permission:part-sales-export')->name('part-sales.warranties.export');
     Route::get('/part-sales/{partSale}', [PartSaleController::class, 'show'])->middleware('permission:part-sales-show')->name('part-sales.show');
     Route::get('/part-sales/{partSale}/print', [PartSaleController::class, 'print'])->middleware('permission:part-sales-show')->name('part-sales.print');
     Route::get('/part-sales/{partSale}/edit', [PartSaleController::class, 'edit'])->middleware('permission:part-sales-edit')->name('part-sales.edit');
@@ -388,7 +388,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
 
     // Part Stock History
     Route::get('/part-stock-history', [PartStockHistoryController::class, 'index'])->middleware('permission:part-stock-history-access|parts-stock-access')->name('part-stock-history.index');
-    Route::get('/part-stock-history/export', [PartStockHistoryController::class, 'export'])->middleware('permission:part-stock-history-access|parts-stock-access')->name('part-stock-history.export');
+    Route::get('/part-stock-history/export', [PartStockHistoryController::class, 'export'])->middleware('permission:part-stock-history-export')->name('part-stock-history.export');
     Route::post('/part-stock-history/{movement}/reverse', [PartStockHistoryController::class, 'reverse'])->middleware('permission:parts-stock-adjust')->name('part-stock-history.reverse');
 
     // Opname stok per rak: hitung, ajukan, persetujuan selisih manajerial.
@@ -397,7 +397,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/part-stock-opname/{session}', [StockOpnameController::class, 'show'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.show');
     Route::post('/part-stock-opname/{session}/count', [StockOpnameController::class, 'countItem'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.count');
     Route::post('/part-stock-opname/{session}/submit', [StockOpnameController::class, 'submit'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.submit');
-    Route::post('/part-stock-opname/{session}/approve', [StockOpnameController::class, 'approve'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.approve');
+    Route::post('/part-stock-opname/{session}/approve', [StockOpnameController::class, 'approve'])->middleware('permission:parts-stock-opname-approve')->name('part-stock-opname.approve');
     Route::post('/part-stock-opname/{session}/cancel', [StockOpnameController::class, 'cancel'])->middleware('permission:parts-stock-opname')->name('part-stock-opname.cancel');
 
 
@@ -414,7 +414,7 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/mechanics/performance/dashboard', [\App\Http\Controllers\Apps\MechanicPerformanceController::class, 'dashboard'])->middleware('permission:mechanics-access')->name('mechanics.performance.dashboard');
     Route::get('/mechanics/{id}', [\App\Http\Controllers\Apps\MechanicPerformanceController::class, 'show'])->middleware('permission:mechanics-access')->name('mechanics.show');
     Route::get('/mechanics/{id}/performance', [\App\Http\Controllers\Apps\MechanicPerformanceController::class, 'show'])->middleware('permission:mechanics-access')->name('mechanics.performance.show');
-    Route::get('/mechanics/performance/export', [\App\Http\Controllers\Apps\MechanicPerformanceController::class, 'export'])->middleware('permission:mechanics-access')->name('mechanics.performance.export');
+    Route::get('/mechanics/performance/export', [\App\Http\Controllers\Apps\MechanicPerformanceController::class, 'export'])->middleware('permission:reports-access')->name('mechanics.performance.export');
 
     //route customer store via AJAX (no redirect)
     Route::post('/customers/store-ajax', [CustomerController::class, 'storeAjax'])->middleware('permission:customers-create|part-sales-create|part-sales-edit|appointments-create|appointments-update')->name('customers.storeAjax');
@@ -492,28 +492,28 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middleware('permission:cash-management-access')
         ->name('cash-management.index');
     Route::post('/cash-management/stock', [CashManagementController::class, 'updateStock'])
-        ->middleware('permission:cash-management-manage')
+        ->middleware('permission:cash-management-correction-approve')
         ->name('cash-management.stock.update');
     Route::post('/cash-management/transactions', [CashManagementController::class, 'storeTransaction'])
-        ->middleware('permission:cash-management-manage')
+        ->middleware('permission:cash-management-record|cash-management-correction-approve')
         ->name('cash-management.transactions.store');
     Route::post('/cash-management/transactions/{transaction}/correction-request', [CashManagementController::class, 'requestCorrection'])
-        ->middleware('permission:cash-management-manage')
+        ->middleware('permission:cash-management-correction-request|cash-management-correction-approve')
         ->name('cash-management.transactions.correction-request');
     Route::post('/cash-management/transactions/{transaction}/correction-request/reject', [CashManagementController::class, 'rejectCorrectionRequest'])
-        ->middleware('permission:cash-management-manage')
+        ->middleware('permission:cash-management-correction-approve')
         ->name('cash-management.transactions.correction-request.reject');
     Route::post('/cash-management/transactions/{transaction}/reverse', [CashManagementController::class, 'reverseTransaction'])
-        ->middleware('permission:cash-management-manage')
+        ->middleware('permission:cash-management-correction-approve')
         ->name('cash-management.transactions.reverse');
     Route::post('/cash-management/exchange', [CashManagementController::class, 'exchangeDenominations'])
-        ->middleware('permission:cash-management-manage')
+        ->middleware('permission:cash-management-record')
         ->name('cash-management.exchange');
     Route::post('/cash-management/change/suggest', [CashManagementController::class, 'suggestChange'])
-        ->middleware('permission:cash-management-manage|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update')
+        ->middleware('permission:cash-management-record|part-sales-create|part-sales-edit|part-purchases-create|part-purchases-update')
         ->name('cash-management.change.suggest');
     Route::post('/cash-management/sale/settle', [CashManagementController::class, 'settleSaleCash'])
-        ->middleware('permission:cash-management-manage')
+        ->middleware('permission:cash-management-record')
         ->name('cash-management.sale.settle');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

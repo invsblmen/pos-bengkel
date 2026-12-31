@@ -29,7 +29,7 @@ export default function Show({ session, items, totals, reasons, canApprove }) {
     };
     const act = async (name, text) => {
         let auditReason = null;
-        if (['approve', 'cancel'].includes(name)) {
+        if (['approve', 'cancel'].includes(name) || (name === 'submit' && totals.discrepant > 0)) {
             auditReason = await confirmWithReason(text, { confirmText: 'Ya, lanjutkan', danger: name === 'cancel' });
             if (!auditReason) return;
         } else if (text && !(await confirmAction(text, { confirmText: 'Ya, lanjutkan' }))) return;

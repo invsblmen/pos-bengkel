@@ -129,6 +129,7 @@ class ServiceOrderStockDeductionTest extends TestCase
             ->postJson(route('service-orders.update-status', $order->id), [
                 'status' => $status,
                 'mechanic_id' => $this->mechanicId,
+                'audit_reason' => 'Batal dummy',
             ])
             ->assertOk();
         $order->refresh();

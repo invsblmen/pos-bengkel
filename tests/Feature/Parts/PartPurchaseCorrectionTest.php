@@ -17,7 +17,7 @@ use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
- * Retur dan koreksi terbatas pembelian diterima, khusus super admin.
+ * Retur pembelian berizin khusus, koreksi detail khusus super admin.
  */
 class PartPurchaseCorrectionTest extends TestCase
 {
@@ -32,7 +32,7 @@ class PartPurchaseCorrectionTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['part-purchases-access', 'part-purchases-update'] as $permission) {
+        foreach (['part-purchases-access', 'part-purchases-update', 'part-purchases-return'] as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
         Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
@@ -42,7 +42,7 @@ class PartPurchaseCorrectionTest extends TestCase
         $this->superAdmin->givePermissionTo(Permission::pluck('name')->all());
 
         $this->cashier = User::factory()->create();
-        $this->cashier->givePermissionTo(Permission::pluck('name')->all());
+        $this->cashier->givePermissionTo(['part-purchases-access', 'part-purchases-update']);
 
         $this->part = Part::create([
             'part_number' => 'DUMMY-RETUR-001',
@@ -160,6 +160,7 @@ class PartPurchaseCorrectionTest extends TestCase
             ->assertSuccessful()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('canCorrectPurchase', false)
+                ->where('canReturnPurchase', false)
                 ->etc());
 
         $this->actingAs($this->cashier)

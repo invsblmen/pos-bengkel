@@ -26,13 +26,14 @@ class CashManagementController extends Controller
     use RespondsWithJsonOrRedirect;
 
     /**
-     * Manajerial mengikuti pola yang sudah hidup di dashboard/laporan:
-     * pemegang reports-access atau super-admin. Kasir tetap memegang
-     * cash-management-manage untuk kas operasional dan tukar pecahan.
+     * Manajerial kas adalah pemegang izin menyetujui koreksi, lepas
+     * dari reports-access: laporan tidak otomatis memberi koreksi kas,
+     * dan koreksi kas tidak membuka laporan. Kasir hanya mencatat
+     * kas operasional dan meminta koreksi.
      */
     private function isManagerial($user): bool
     {
-        return $user && ($user->can('reports-access') || $user->isSuperAdmin());
+        return $user && ($user->can('cash-management-correction-approve') || $user->isSuperAdmin());
     }
 
     private function ensureManagerial(Request $request): void
@@ -394,7 +395,7 @@ class CashManagementController extends Controller
         return Inertia::render('Dashboard/Accounting/CashDrawer', [
             'denominations' => $denominations,
             'abilities' => [
-                'can_manage' => $request->user() && ($request->user()->can('cash-management-manage') || $request->user()->isSuperAdmin()),
+                'can_manage' => $request->user() && ($request->user()->can('cash-management-record') || $request->user()->isSuperAdmin()),
                 'can_managerial' => $managerial,
             ],
             'summary' => [

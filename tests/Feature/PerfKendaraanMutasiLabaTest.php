@@ -29,11 +29,11 @@ class PerfKendaraanMutasiLabaTest extends TestCase
     {
         parent::setUp();
         $this->travelTo(Carbon::create(2026, 12, 28, 10, 0, 0, 'Asia/Jakarta'));
-        foreach (['vehicles-access', 'part-stock-history-access', 'reports-access'] as $permission) {
+        foreach (['vehicles-access', 'part-stock-history-access', 'part-stock-history-export', 'reports-access'] as $permission) {
             Permission::create(['name' => $permission, 'guard_name' => 'web']);
         }
         $this->user = User::factory()->create();
-        $this->user->givePermissionTo(['vehicles-access', 'part-stock-history-access', 'reports-access']);
+        $this->user->givePermissionTo(['vehicles-access', 'part-stock-history-access', 'part-stock-history-export', 'reports-access']);
         Cache::flush();
     }
 

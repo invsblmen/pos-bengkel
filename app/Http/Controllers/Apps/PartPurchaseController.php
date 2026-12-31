@@ -386,12 +386,15 @@ class PartPurchaseController extends Controller
         return inertia('Dashboard/PartPurchases/Show', [
             'purchase' => $purchase,
             'cashDenominations' => $this->getCashDenominations(),
-            // Retur/koreksi pembelian diterima hanya super admin,
-            // bukan permission biasa yang bisa diberikan ke kasir.
             'can' => [
                 'update' => $request->user()->can('part-purchases-update'),
                 'managerial' => $request->user()->can('reports-access') || $request->user()->isSuperAdmin(),
             ],
+            // Retur boleh kasir beralasan; koreksi detail tetap
+            // super-admin. Keduanya hanya pembelian diterima.
+            'canReturnPurchase' => $request->user()->can('part-purchases-return')
+                && $purchase->details->sum('received_quantity') > 0
+                && !str_starts_with((string) $purchase->purchase_number, 'STK-'),
             'canCorrectPurchase' => Auth::user()?->isSuperAdmin() === true
                 && $purchase->status === 'received'
                 && !str_starts_with((string) $purchase->purchase_number, 'STK-'),
@@ -410,6 +413,7 @@ class PartPurchaseController extends Controller
             'reason.required' => 'Alasan retur wajib diisi.',
         ]);
 
+        \App\Services\AuditLogger::requireReason($validated['reason'], 'reason');
         app(PartPurchaseCorrectionService::class)->returnItem(
             $request->user(),
             (int) $id,

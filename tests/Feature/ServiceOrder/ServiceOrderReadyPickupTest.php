@@ -173,7 +173,7 @@ class ServiceOrderReadyPickupTest extends TestCase
         // Pembatalan tidak mengarang waktu selesai.
         $cancelId = $this->insertOrder('SO-TIME-CANCEL', 'pending', '2026-12-13 08:00:00');
         $this->actingAs($this->user)
-            ->postJson(route('service-orders.update-status', $cancelId), ['status' => 'cancelled', 'view' => 'kanban'])
+            ->postJson(route('service-orders.update-status', $cancelId), ['status' => 'cancelled', 'view' => 'kanban', 'audit_reason' => 'Batal dummy'])
             ->assertOk();
         $cancelled = ServiceOrder::find($cancelId);
         $this->assertNull($cancelled->actual_start_at);

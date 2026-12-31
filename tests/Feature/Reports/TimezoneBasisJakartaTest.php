@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
@@ -32,11 +33,12 @@ class TimezoneBasisJakartaTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['reports-access', 'cash-management-manage'] as $permission) {
+        foreach (['reports-access', 'cash-management-record'] as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
         $this->user = User::factory()->create();
-        $this->user->givePermissionTo(['reports-access', 'cash-management-manage']);
+        $this->user->givePermissionTo(['reports-access', 'cash-management-record']);
     }
 
     #[Test]
