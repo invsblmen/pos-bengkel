@@ -13,7 +13,7 @@ import { PageHeader, StatStrip } from "@/Components/Dashboard/PageHeader";
 import EmptyState from "@/Components/Dashboard/EmptyState";
 import { tableBodyClass, tableCellClass, tableHeadClass, tableHeadRowClass, tableNumericCellClass, tableRowClass } from "@/Components/Dashboard/Table";
 
-export default function MechanicPayroll({ mechanics = [], filters = {}, summary = {} }) {
+export default function MechanicPayroll({ mechanics = [], filters = {}, summary = {}, mechanicOrders }) {
 
     const [formData, setFormData] = useState({
         start_date: filters.start_date,
@@ -160,7 +160,7 @@ export default function MechanicPayroll({ mechanics = [], filters = {}, summary 
                                                 </td>
                                             </tr>
                                             {expandedId === mechanic.id && (
-                                                <MechanicOrderBreakdown mechanic={mechanic} colSpan={9} />
+                                                <MechanicOrderBreakdown mechanic={mechanic} orders={mechanicOrders?.[mechanic.id]} colSpan={9} />
                                             )}
                                         </React.Fragment>
                                     )) : (
