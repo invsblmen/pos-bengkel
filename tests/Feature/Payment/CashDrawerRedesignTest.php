@@ -766,14 +766,14 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertStringContainsString('Total nominal', $input);
         $this->assertStringContainsString('Pilih Pecahan Uang', $input);
         $this->assertStringContainsString('Klik untuk tambah', $input);
-        $this->assertStringContainsString('grid grid-cols-2 gap-2.5', $input);
+        $this->assertStringContainsString('grid grid-cols-2 gap-2.5 @min-[620px]:grid-cols-3 @min-[800px]:grid-cols-4', $input);
         $this->assertStringContainsString('Tambah satu pecahan', $input);
         $this->assertStringContainsString('Ringkasan pecahan terpilih', $input);
         $this->assertStringContainsString('Koreksi {formatCurrency(selected.value)}', $input);
         $this->assertSame(1, substr_count($input, 'id={`${idPrefix}-correction`}'));
         // Card pendek geometri kode Stitch: strip minus kanan 56px
         // setinggi penuh card, bukan lingkaran; +1 solid kontras kuat.
-        $this->assertStringContainsString('min-h-[72px]', $input);
+        $this->assertStringContainsString('min-h-[80px]', $input);
         $this->assertStringContainsString('rounded-[14px]', $input);
         $this->assertStringContainsString('absolute bottom-0 right-0 top-0 z-10 flex w-14', $input);
         $this->assertStringContainsString('rounded-r-[14px]', $input);

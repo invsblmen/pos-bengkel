@@ -761,7 +761,7 @@ Aturan pakai:
 | `POS/AddCustomerModal` | Tambah pelanggan di kasir | `isOpen`, `onClose`, `onSuccess`. |
 | `Dashboard/SDMSAuthModal` + `Dashboard/SDMSSessionStatus` | Login dan status sesi SDMS | `show`, `onClose`, `sdms`, `redirectTo`; status: `sdms`, `compact`. |
 | `PaymentReceiptModal` | Terima/bayar pembayaran per pecahan | `show`, `onClose`, `onConfirm`, `totalAmount`, `cashDenominations` (dengan stok laci), `initialPayment`, `direction` (`receive`/`pay`), `serverError`/`errors`. Metode Cash/Non-Tunai (QRIS, transfer, EDC)/Campuran; nominal non-tunai selalu diisi manual agar DP sebagian sah; pecahan cash wajib pasti; tombol simpan nonaktif beralasan terbaca selama prasyarat metode belum terpenuhi, termasuk tunai diterima masih Rp0, tanpa memblokir DP sebagian yang sah; pembulatan manual pembayaran turun kelipatan Rp500 dibedakan dari pembulatan tagihan Rp100; kembalian pelanggan tidak pas diperingatkan akan ditolak server; pada `direction: 'pay'` pecahan fisik kembalian dari supplier wajib diisi persis dan dikirim sebagai `change_denominations`, server tidak mengarang komposisi laci; payload membawa `idempotency_key` unik per pembukaan modal dan `payment_records` per baris metode. |
-| `DenominationInput` | Satu input pecahan uang setia prototipe Stitch | `denominations`, `values`, `onChange`, `title`, `helper`, `idPrefix`, `limitToStock`, `showStock`, `recordedValues`, `markChanged`, `manual`, `onReset`/`resetLabel`, dan nominal manual opsional `amount`/`onAmountChange`/`amountError`/`quickAmounts` di kartu total yang sama. Kartu total nominal (bisa diketuk untuk nominal persis bila permukaan punya nominal manual, chip cepat di dalam kartu yang sama, bukan kotak terpisah di atas) + pill jumlah pecahan + Reset saat total >0, grid card pendek dua kolom menaik (min-height 72px, radius 14px, gap 10px, geometri kode Stitch pemilik), klik card tambah satu, penanda +1 solid kontras kuat, lencana ×N di dalam card kiri strip minus kanan selebar 56px setinggi penuh card, chip ringkasan, satu baris koreksi angka persis untuk pecahan terpilih yang hilang saat jumlah pecahan itu kembali 0. Tidak ada stepper per pecahan dan tidak ada tabel pecahan kedua. Warna/nama tile di `Components/DenominationAccent`, logika jumlah di `Utils/denominations`. |
+| `DenominationInput` | Satu input pecahan uang setia prototipe Stitch | `denominations`, `values`, `onChange`, `title`, `helper`, `idPrefix`, `limitToStock`, `showStock`, `recordedValues`, `markChanged`, `manual`, `onReset`/`resetLabel`, dan nominal manual opsional `amount`/`onAmountChange`/`amountError`/`quickAmounts` di kartu total yang sama. Kartu total nominal (bisa diketuk untuk nominal persis bila permukaan punya nominal manual, chip cepat di dalam kartu yang sama, bukan kotak terpisah di atas) + pill jumlah pecahan + Reset saat total >0, grid card pendek menaik dua kolom di mobile, tiga/empat kolom mengikuti lebar komponen di desktop agar card tidak melebar kosong (min-height 80px, radius 14px, gap 10px, geometri kode Stitch pemilik), klik card tambah satu, stok dan lencana ×N/+1 sebaris di dasar card kiri strip minus kanan selebar 56px setinggi penuh card, tanpa motif lingkaran besar, chip ringkasan, satu baris koreksi angka persis untuk pecahan terpilih yang hilang saat jumlah pecahan itu kembali 0. Tidak ada stepper per pecahan dan tidak ada tabel pecahan kedua. Warna/nama tile di `Components/DenominationAccent`, logika jumlah di `Utils/denominations`. |
 | `ServiceOrder/OdometerCheckInModal`, `ServiceOrder/VehicleHistoryModal` | Check-in odometer, riwayat kendaraan | `isOpen`/`show`, `onClose`, `onSuccess`/`vehicle` + `serviceHistory`. |
 | `Dashboard/QuickCreateCustomerModal`, `Dashboard/QuickCreateServiceModal` | Buat cepat pelanggan/jasa | Sudah ada tetapi belum ada pemanggil; periksa wiring `onSuccess` sebelum memakai, jangan membuat versi baru. |
 
@@ -880,16 +880,18 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   "Input Pecahan Rupiah" yang disetujui pemilik: kartu total
   nominal besar di atas dengan pill jumlah pecahan dan Reset hanya
   saat total >0, baris "Pilih Pecahan Uang — Klik untuk tambah",
-  grid tile dua kolom urutan menaik Perak Rp500, Kuning Rp1.000,
+  grid tile urutan menaik Perak Rp500, Kuning Rp1.000,
   Abu-abu Rp2.000, Cokelat Rp5.000, Ungu Rp10.000, Hijau Rp20.000,
   Biru Rp50.000, Merah Rp100.000 persis Stitch (koin Rp100/Rp200
   di luar delapan tile memakai pola Perak yang sama agar tidak
   hilang), teks gelap di tile terang dan putih di tile jenuh, nama
   warna kecil uppercase kiri atas, nominal bold, garis putus-putus
-  halus dan motif lingkaran samar yang tidak menyeberang ke strip
-  minus. Geometri mengikuti kode Stitch pemilik: card pendek
-  min-height 72px (baris stok/tercatat boleh menambah seperlunya),
-  radius 14px, padding 12px 14px, grid dua kolom gap 10px. Klik
+  halus, tanpa motif lingkaran besar. Geometri mengikuti kode
+  Stitch pemilik dan dirapikan untuk kolom desktop lebar: card
+  pendek min-height 80px, radius 14px, gap 10px, grid dua kolom
+  di mobile lalu tiga kolom mulai lebar komponen 620px dan empat
+  kolom mulai 800px agar tengah card tidak kosong dan strip minus
+  tetap proporsional. Klik
   badan card menambah satu lembar/keping mengikuti batas stok yang
   berlaku dengan alasan terbaca bila jumlah disesuaikan. Card
   terpilih ber-outline dan bayangan halus; minus bukan lingkaran,
@@ -897,10 +899,10 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   kanan mengikuti radius, pembatas vertikal lurus, latar varian
   lebih gelap warna card, glyph minus tebal persis di tengah
   strip, hanya tampil saat jumlah minimal 1 dan kliknya mengurangi
-  satu tanpa menambah. Lencana ×N pill hitam di dalam card kiri
-  strip dan penanda +1 solid kontras kuat di bawahnya; ruang kanan
-  56px selalu dicadangkan agar keduanya tidak bergeser saat strip
-  pertama muncul. Palet persis kode Stitch, Hijau digelapkan
+  satu tanpa menambah. Stok/tercatat, lencana ×N pill hitam, dan
+  penanda +1 solid kontras kuat sejajar satu garis di dasar card
+  kiri strip; ruang lencana dan strip selalu dicadangkan agar
+  tidak ada layout jump saat strip pertama muncul. Palet persis kode Stitch, Hijau digelapkan
   minimal agar teks putih lolos kontras 4,5:1. Di bawah grid chip ringkasan pecahan terpilih, lalu
   satu baris koreksi angka persis hanya untuk pecahan terpilih
   terakhir/diketuk lencananya (minus, input jumlah, plus,
@@ -909,8 +911,8 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   panel Isi Laci baca saja memuat stok semua pecahan dengan label
   teks dan titik warna kecil, baris berubah menonjol. Nominal
   manual permukaan kas diketuk di kartu total komponen yang sama
-  dengan chip cepat di dalam kartu, bukan kotak nominal terpisah
-  di atas input. Baris koreksi hilang saat jumlah pecahan yang
+  dengan chip cepat bergrid rapi di dalam kartu yang sama, bukan
+  blok terpisah di atas grid. Baris koreksi hilang saat jumlah pecahan yang
   dikoreksi kembali 0 lewat minus, koreksi angka, Kosongkan draf,
   atau reset konteks, walau pecahan lain masih terpilih. Kontras
   teks card minimal 4,5:1. Tukar Pecahan
