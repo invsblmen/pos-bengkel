@@ -41,10 +41,13 @@ test('koreksi jumlah menolak desimal dan melebihi batas 100.000', () => {
     assert.equal(resolveDenominationQuantity(denominations[2], '1.000').quantity, 1000);
 });
 
-test('baris koreksi hilang saat draf dikosongkan', () => {
+test('baris koreksi hilang saat jumlah pecahan terpilih kembali 0', () => {
     assert.equal(shouldShowDenominationCorrection(denominations, { 2: 1 }, 2), true);
+    // Pecahan lain masih terpilih tidak menahan panel di angka 0.
+    assert.equal(shouldShowDenominationCorrection(denominations, { 1: 3, 2: 0, 3: 1 }, 2), false);
     assert.equal(shouldShowDenominationCorrection(denominations, { 1: 0, 2: 0, 3: 0, 4: 0 }, 2), false);
     assert.equal(shouldShowDenominationCorrection(denominations, { 2: 1 }, null), false);
+    assert.equal(shouldShowDenominationCorrection(denominations, { 2: 1 }, 999), false);
 });
 
 test('parseCashInteger dan label chip ringkasan', () => {

@@ -1,21 +1,22 @@
-// Warna dan nama tile pecahan mengikuti identitas Stitch "Input
-// Pecahan Rupiah" pilihan pemilik, saturasinya diperkuat agar
-// Perak/Abu-abu/Cokelat tidak mirip sekilas. Kontras teks tiap
-// tile minimal 4,5:1. Koin Rp100/Rp200 di luar delapan tile
-// Stitch memakai pola Perak yang sama agar tidak hilang dari data.
+// Warna dan nama card pecahan mengikuti kode Stitch "Input
+// Pecahan Rupiah" pilihan pemilik, termasuk varian lebih gelap
+// untuk strip minus kanan. Hijau Stitch digelapkan minimal
+// (#27ae60 ke #1e8449) agar teks putih lolos kontras 4,5:1;
+// warna lain persis Stitch. Koin Rp100/Rp200 di luar delapan
+// card Stitch memakai pola Perak yang sama agar tidak hilang.
 import React from "react";
 
 export const DENOMINATION_TILES = {
-    100000: { name: "Merah", backgroundColor: "#C81E3A", color: "#FFFFFF" },
-    50000: { name: "Biru", backgroundColor: "#1D6FB8", color: "#FFFFFF" },
-    20000: { name: "Hijau", backgroundColor: "#0B7A55", color: "#FFFFFF" },
-    10000: { name: "Ungu", backgroundColor: "#6D3FA0", color: "#FFFFFF" },
-    5000: { name: "Cokelat", backgroundColor: "#C47F3D", color: "#241203" },
-    2000: { name: "Abu-abu", backgroundColor: "#8FA3B8", color: "#17202B" },
-    1000: { name: "Kuning", backgroundColor: "#E8B400", color: "#17202B" },
-    500: { name: "Perak", backgroundColor: "#AFC2D6", color: "#17202B" },
-    200: { name: "Perak", backgroundColor: "#B9C7D8", color: "#17202B" },
-    100: { name: "Perak", backgroundColor: "#C7D2E0", color: "#17202B" },
+    100000: { name: "Merah", backgroundColor: "#d92b3a", color: "#FFFFFF", minusBackgroundColor: "#9c1f2a", minusColor: "#FFFFFF" },
+    50000: { name: "Biru", backgroundColor: "#1f7ac0", color: "#FFFFFF", minusBackgroundColor: "#16588a", minusColor: "#FFFFFF" },
+    20000: { name: "Hijau", backgroundColor: "#1e8449", color: "#FFFFFF", minusBackgroundColor: "#155e34", minusColor: "#FFFFFF" },
+    10000: { name: "Ungu", backgroundColor: "#8e44ad", color: "#FFFFFF", minusBackgroundColor: "#66317d", minusColor: "#FFFFFF" },
+    5000: { name: "Cokelat", backgroundColor: "#cf8a3e", color: "#17202B", minusBackgroundColor: "#95632d", minusColor: "#FFFFFF" },
+    2000: { name: "Abu-abu", backgroundColor: "#bcc5cd", color: "#17202B", minusBackgroundColor: "#878e94", minusColor: "#17202B" },
+    1000: { name: "Kuning", backgroundColor: "#e8d21c", color: "#17202B", minusBackgroundColor: "#a79714", minusColor: "#17202B" },
+    500: { name: "Perak", backgroundColor: "#dde3e8", color: "#17202B", minusBackgroundColor: "#9fa3a7", minusColor: "#17202B" },
+    200: { name: "Perak", backgroundColor: "#dde3e8", color: "#17202B", minusBackgroundColor: "#9fa3a7", minusColor: "#17202B" },
+    100: { name: "Perak", backgroundColor: "#dde3e8", color: "#17202B", minusBackgroundColor: "#9fa3a7", minusColor: "#17202B" },
 };
 
 export const denominationTileOf = (value) => DENOMINATION_TILES[Number(value)] || DENOMINATION_TILES[500];

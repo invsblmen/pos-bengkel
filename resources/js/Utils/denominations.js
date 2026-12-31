@@ -79,11 +79,16 @@ export function resolveDenominationQuantity(denomination, raw, { limitToStock = 
     return { quantity, error: "", message };
 }
 
-// Baris koreksi hanya hidup selama masih ada pecahan terpilih.
-// Mengosongkan draf dari luar komponen (tombol Kosongkan draf)
-// tidak boleh menyisakan baris koreksi angka 0.
+// Baris koreksi hanya hidup selama pecahan yang sedang
+// dikoreksi jumlahnya masih di atas 0. Mengembalikannya ke 0
+// lewat minus, koreksi angka, Kosongkan, atau reset konteks
+// menutup baris itu, walau pecahan lain masih terpilih.
 export function shouldShowDenominationCorrection(denominations, values, selectedId) {
-    return Boolean(selectedId) && denominationPieces(denominations, values) > 0;
+    if (!selectedId) return false;
+    const selected = denominations.find(
+        (denomination) => Number(denomination.id) === Number(selectedId),
+    );
+    return Boolean(selected) && Number(values?.[selected.id] || 0) > 0;
 }
 
 export function denominationShortLabel(value) {

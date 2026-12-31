@@ -766,16 +766,23 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertStringContainsString('Total nominal', $input);
         $this->assertStringContainsString('Pilih Pecahan Uang', $input);
         $this->assertStringContainsString('Klik untuk tambah', $input);
-        $this->assertStringContainsString('grid grid-cols-2 gap-3', $input);
+        $this->assertStringContainsString('grid grid-cols-2 gap-2.5', $input);
         $this->assertStringContainsString('Tambah satu pecahan', $input);
         $this->assertStringContainsString('Ringkasan pecahan terpilih', $input);
         $this->assertStringContainsString('Koreksi {formatCurrency(selected.value)}', $input);
         $this->assertSame(1, substr_count($input, 'id={`${idPrefix}-correction`}'));
-        // Minus besar di dalam tile, glyph persis di tengah.
-        $this->assertStringContainsString('h-16 w-16', $input);
-        $this->assertStringContainsString('h-14 w-14', $input);
-        $this->assertStringContainsString('left-1/2 top-1/2', $input);
-        $this->assertStringContainsString('-translate-x-1/2 -translate-y-1/2', $input);
+        // Card pendek geometri kode Stitch: strip minus kanan 56px
+        // setinggi penuh card, bukan lingkaran; +1 solid kontras kuat.
+        $this->assertStringContainsString('min-h-[72px]', $input);
+        $this->assertStringContainsString('rounded-[14px]', $input);
+        $this->assertStringContainsString('absolute bottom-0 right-0 top-0 z-10 flex w-14', $input);
+        $this->assertStringContainsString('rounded-r-[14px]', $input);
+        $this->assertStringContainsString('minusBackgroundColor', $input);
+        $this->assertStringNotContainsString('h-14 w-14 rounded-full', $input);
+        $this->assertStringContainsString('bg-slate-900 text-white ring-slate-900/20', $input);
+        $this->assertStringContainsString('bg-white text-slate-900 ring-slate-900/10', $input);
+        $this->assertStringNotContainsString('bg-slate-900/15', $input);
+        $this->assertStringNotContainsString('bg-white/25', $input);
         // Warna/nama persis Stitch, koin kecil tetap pola Perak.
         foreach (['"Perak"', '"Kuning"', '"Abu-abu"', '"Cokelat"', '"Ungu"', '"Hijau"', '"Biru"', '"Merah"'] as $name) {
             $this->assertStringContainsString($name, $accent);
@@ -797,7 +804,7 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertStringNotContainsString('<label htmlFor="cash-amount"', $drawer);
         $this->assertStringContainsString('Tambah nominal cepat', $input);
         $this->assertStringContainsString('shouldShowDenominationCorrection', $input);
-        $this->assertStringContainsString('h-[124px]', $input);
+        $this->assertStringNotContainsString('h-[124px]', $input);
         $this->assertStringNotContainsString('Hitung fisik', $panel);
         $this->assertStringNotContainsString('onCountedChange', $panel);
 
@@ -807,6 +814,12 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertStringContainsString('aria-expanded={changeOpen}', $modal);
         $this->assertStringNotContainsString('DenominationTile', $modal);
         $this->assertStringNotContainsString('Jumlah lembar', $modal);
+        // Simpan terbaca nonaktif beralasan saat prasyarat metode
+        // belum terpenuhi, termasuk tunai diterima masih Rp0.
+        $this->assertStringContainsString('paymentSaveState({', $modal);
+        $this->assertStringContainsString('disabled={saveState.disabled}', $modal);
+        $this->assertStringContainsString('id="payment-save-reason"', $modal);
+        $this->assertStringContainsString('disabled:cursor-not-allowed', $modal);
     }
 
     #[Test]
