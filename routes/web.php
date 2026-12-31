@@ -74,6 +74,11 @@ Route::get('/test-permissions', function () {
     ];
 })->middleware('auth');
 
+// URL lama Mutasi Stok dari bundle/menu lama di laptop bengkel (Papan Status id 97).
+Route::get('/stock-movements', function () {
+    return redirect()->route('part-stock-history.index');
+})->middleware(['auth', 'permission:part-stock-history-access|parts-stock-access'])->name('legacy.stock-movements');
+
 Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
@@ -387,6 +392,10 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     // Route::post('/part-purchase-orders/{partPurchaseOrder}/update-status', [PartPurchaseOrderController::class, 'updateStatus'])->middleware('permission:part-purchase-orders-update')->name('part-purchase-orders.update-status');
 
     // Part Stock History
+    // URL lama dari bundle/menu lama diarahkan ke rute sebenarnya (Papan Status id 97).
+    Route::get('/stock-movements', function () {
+        return redirect()->route('part-stock-history.index');
+    })->middleware('permission:part-stock-history-access|parts-stock-access')->name('legacy.dashboard-stock-movements');
     Route::get('/part-stock-history', [PartStockHistoryController::class, 'index'])->middleware('permission:part-stock-history-access|parts-stock-access')->name('part-stock-history.index');
     Route::get('/part-stock-history/export', [PartStockHistoryController::class, 'export'])->middleware('permission:part-stock-history-export')->name('part-stock-history.export');
     Route::post('/part-stock-history/{movement}/reverse', [PartStockHistoryController::class, 'reverse'])->middleware('permission:parts-stock-adjust')->name('part-stock-history.reverse');
@@ -485,6 +494,13 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::get('/reports/mechanic-payroll', [\App\Http\Controllers\Apps\ServiceReportController::class, 'mechanicPayroll'])->middleware('permission:reports-access')->name('reports.mechanic-payroll.index');
     Route::get('/reports/parts-inventory', [\App\Http\Controllers\Apps\ServiceReportController::class, 'partsInventory'])->middleware('permission:reports-access')->name('reports.parts-inventory.index');
     Route::get('/reports/outstanding-payments', [\App\Http\Controllers\Apps\ServiceReportController::class, 'outstandingPayments'])->middleware('permission:reports-access')->name('reports.outstanding-payments.index');
+    // URL lama laporan dari bundle/menu lama diarahkan ke rute sebenarnya (Papan Status id 97).
+    Route::get('/reports/inventory', function () {
+        return redirect()->route('reports.parts-inventory.index');
+    })->middleware('permission:reports-access')->name('legacy.reports-inventory');
+    Route::get('/reports/overdue', function () {
+        return redirect()->route('reports.outstanding-payments.index');
+    })->middleware('permission:reports-access')->name('legacy.reports-overdue');
     Route::get('/reports/export', [\App\Http\Controllers\Apps\ServiceReportController::class, 'exportCsv'])->middleware('permission:reports-access')->name('reports.export');
 
     // cash accounting
