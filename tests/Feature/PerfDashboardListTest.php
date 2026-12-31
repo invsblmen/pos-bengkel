@@ -73,6 +73,14 @@ class PerfDashboardListTest extends TestCase
                 ->where('board', null)
             );
 
+        // Toggle eksplisit view=table: tabel terisi, papan tidak dihitung.
+        $this->actingAs($this->user)->get(route('service-orders.index', ['view' => 'table']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('orders.total', 6)
+                ->where('board', null)
+            );
+
         $this->actingAs($this->user)->get(route('service-orders.index', ['view' => 'kanban']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
