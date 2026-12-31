@@ -96,7 +96,7 @@ class ServiceOrder extends Model
     }
 
     // Kolom generated untuk agregat terindeks, bukan data UI.
-    protected $hidden = ['revenue_at', 'finish_at'];
+    protected $hidden = ['revenue_at', 'finish_at', 'order_number_normalized'];
 
     protected $fillable = [
         'order_number', 'customer_id', 'vehicle_id', 'mechanic_id', 'status', 'odometer_km',

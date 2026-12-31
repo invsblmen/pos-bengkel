@@ -218,7 +218,12 @@ class ServiceOrderController extends Controller
                 // Subquery IN: pelanggan/kendaraan cocok dihitung
                 // sekali, bukan EXISTS untuk 169 ribu order.
                 $like = '%' . $request->search . '%';
-                $q->where('order_number', 'like', $like)
+                $q->where('order_number', 'like', $like);
+                $code = self::normalizePlate($request->search);
+                if ($code !== '') {
+                    $q->orWhere('order_number_normalized', 'like', '%' . $code . '%');
+                }
+                $q
                   ->orWhereIn('customer_id', \App\Models\Customer::query()
                       ->where('name', 'like', $like)->select('id'))
                   ->orWhereIn('vehicle_id', \App\Models\Vehicle::query()
@@ -359,28 +364,27 @@ class ServiceOrderController extends Controller
     private function computeIndexStats(): array
     {
         [$start, $end] = $this->todayRange();
-        $row = ServiceOrder::query()->selectRaw(
-            "SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending, "
-            . "SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as in_progress, "
-            . "SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as ready_to_pickup, "
-            . "SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed, "
-            . "SUM(CASE WHEN status = 'completed' AND ((actual_finish_at >= ? AND actual_finish_at < ?) "
-            . "OR (actual_finish_at IS NULL AND updated_at >= ? AND updated_at < ?)) THEN 1 ELSE 0 END) as completed_today, "
-            . "SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled, "
-            . "SUM(CASE WHEN payment_status = 'paid' THEN 1 ELSE 0 END) as paid, "
-            . "SUM(CASE WHEN status = 'completed' THEN total ELSE 0 END) as total_revenue",
-            [ServiceOrder::STATUS_READY_TO_PICKUP, $start, $end, $start, $end]
-        )->first();
+        $counts = ServiceOrder::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
 
         return [
-            'pending' => (int) ($row->pending ?? 0),
-            'in_progress' => (int) ($row->in_progress ?? 0),
-            'ready_to_pickup' => (int) ($row->ready_to_pickup ?? 0),
-            'completed' => (int) ($row->completed ?? 0),
-            'completed_today' => (int) ($row->completed_today ?? 0),
-            'cancelled' => (int) ($row->cancelled ?? 0),
-            'paid' => (int) ($row->paid ?? 0),
-            'total_revenue' => $row->total_revenue ?? 0,
+            'pending' => (int) ($counts['pending'] ?? 0),
+            'in_progress' => (int) ($counts['in_progress'] ?? 0),
+            'ready_to_pickup' => (int) ($counts[ServiceOrder::STATUS_READY_TO_PICKUP] ?? 0),
+            'completed' => (int) ($counts['completed'] ?? 0),
+            // finish_at = COALESCE(actual_finish_at, updated_at),
+            // definisi selesai hari ini yang sama, lewat indeks.
+            'completed_today' => ServiceOrder::query()
+                ->where('status', 'completed')
+                ->where('finish_at', '>=', $start)
+                ->where('finish_at', '<', $end)
+                ->count(),
+            'cancelled' => (int) ($counts['cancelled'] ?? 0),
+            'paid' => ServiceOrder::query()->where('payment_status', 'paid')->count(),
+            'total_revenue' => ServiceOrder::query()
+                ->where('status', 'completed')->sum('total'),
         ];
     }
 
