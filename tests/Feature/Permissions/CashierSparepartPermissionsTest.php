@@ -48,6 +48,7 @@ class CashierSparepartPermissionsTest extends TestCase
         'parts-stock-out', 'parts-stock-adjust', 'parts-stock-opname',
         'part-stock-history-access', 'cash-management-access',
         'cash-management-record', 'cash-management-correction-request',
+        'sdms.batch.view', 'sdms.batch.create', 'sdms.sync.retry',
     ];
 
     private User $cashier;

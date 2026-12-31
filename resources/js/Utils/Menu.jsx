@@ -342,10 +342,13 @@ export default function Menu() {
                 },
                 {
                     title: "Batch PKB SDMS",
-                    href: route("sdms.pkb-batch"),
-                    active: url.startsWith("/dashboard/sdms/batch"),
+                    href: route("sdms.batch-pkb.index"),
+                    active: url.startsWith("/dashboard/sdms/batch-pkb"),
                     icon: <IconClipboardCheck size={20} strokeWidth={1.5} />,
-                    permissions: hasAnyPermission(["sdms-access"]),
+                    permissions: hasAnyPermission([
+                        "sdms.batch.view",
+                        "sdms.batch.create",
+                    ]),
                 },
                 {
                     title: "List Pemesanan",
