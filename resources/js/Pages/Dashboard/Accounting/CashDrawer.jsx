@@ -5,7 +5,8 @@ import toast from "react-hot-toast";
 import Modal from "@/Components/Dashboard/Modal";
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import { formatCurrency, formatNumber } from "@/Utils/format";
-import CashDenominationEditor, { denominationTotal, parseCashInteger, splitAmount, MAX_CASH_AMOUNT } from "./CashDenominationEditor";
+import DenominationInput from "@/Components/DenominationInput";
+import { denominationTotal, parseCashInteger, splitAmount, MAX_CASH_AMOUNT } from "@/Utils/denominations";
 import CashHistory from "./CashHistory";
 import { confirmAction } from "@/Utils/confirm";
 import { toDisplayDateTime } from "@/Utils/datetime";
@@ -66,6 +67,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const [exchangeDescription, setExchangeDescription] = useState("");
     const [exchangeOut, setExchangeOut] = useState(zeroMap);
     const [exchangeIn, setExchangeIn] = useState(zeroMap);
+    const [exchangeSide, setExchangeSide] = useState("out");
     const [stockInputs, setStockInputs] = useState(stockMap);
     const [reconcileReason, setReconcileReason] = useState("");
     const [reverseTarget, setReverseTarget] = useState(null);
@@ -505,6 +507,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
             change = Number(transactionDenoms[denomination.id] || 0) * (isCashOut ? -1 : 1);
         } else if (activeMode === "exchange") {
             change = Number(exchangeIn[denomination.id] || 0) - Number(exchangeOut[denomination.id] || 0);
+        } else if (activeMode === "reconcile") {
+            change = Number(stockInputs[denomination.id] || 0) - Number(denomination.quantity || 0);
         }
         return [denomination.id, change];
     }));
@@ -599,7 +603,7 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                         )}
 
                         <div aria-busy={pending} className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-2.5 xl:grid-cols-[minmax(0,1fr)_392px]">
-                            <section id="cash-work-panel" role="tabpanel" aria-labelledby={`cash-tab-${activeMode}`} className={`${activeMode === "reconcile" ? "order-2 xl:order-none" : ""} min-w-0 scroll-mt-24 overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] dark:border-slate-800 dark:bg-slate-900`}>
+                            <section id="cash-work-panel" role="tabpanel" aria-labelledby={`cash-tab-${activeMode}`} className="min-w-0 scroll-mt-24 overflow-hidden rounded-[10px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.05)] dark:border-slate-800 dark:bg-slate-900">
                                 {(activeMode === "in" || activeMode === "out" || activeMode === "owner") && (
                                     <form onSubmit={(event) => { event.preventDefault(); submitTransaction(); }} noValidate>
                                         <div className="space-y-3 px-4 pb-3.5 pt-3">
@@ -796,17 +800,18 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 <FieldError id="cash-description-error" message={errors.description} />
                                             </div>
 
-                                            <CashDenominationEditor
+                                            <DenominationInput
                                                 key={draftKey}
                                                 idPrefix="transaction-denomination"
                                                 denominations={denominations}
                                                 values={transactionDenoms}
                                                 onChange={changeTransactionDenoms}
-                                                title="Pecahan otomatis"
-                                                helper="Isi nominal, pecahan tersusun sendiri. Buka untuk mengubah manual."
+                                                title="Pecahan"
+                                                helper="Nominal tersusun otomatis; klik tile untuk mengubah manual, nominal mengikuti pecahan."
                                                 limitToStock={isCashOut}
                                                 disabled={pending || confirming}
                                                 manual={manualDenoms}
+                                                onReset={() => changeTransactionDenoms(zeroMap())}
                                             />
                                             {(amount > 0 || description.trim()) && (
                                                 <button
@@ -845,44 +850,50 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     Pecahan keluar dan masuk harus sama. Saldo laci tidak berubah.
                                                 </p>
                                             </div>
-                                            <div className="grid grid-cols-3 gap-2">
-                                                {[
-                                                    ["Keluar", exchangeOutTotal],
-                                                    ["Masuk", exchangeInTotal],
-                                                    ["Selisih", exchangeDifference],
-                                                ].map(([label, value]) => (
-                                                    <div key={label} className="rounded-[9px] border border-slate-200 bg-slate-100 px-3 py-2 dark:border-slate-800 dark:bg-slate-950">
-                                                        <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{label}</p>
-                                                        <p className={`mt-px wrap-break-word text-[17px] font-extrabold tabular-nums ${label === "Selisih" && value !== 0 ? "text-danger-700 dark:text-danger-300" : "text-slate-900 dark:text-slate-50"}`}>
-                                                            {label === "Selisih" ? signedCurrency(value) : formatCurrency(value)}
-                                                        </p>
-                                                    </div>
-                                                ))}
+                                            <div>
+                                                <p id="exchange-side-label" className={labelClass}>Sisi tukar pecahan</p>
+                                                <div role="group" aria-labelledby="exchange-side-label" className="grid grid-cols-2 gap-2">
+                                                    {[
+                                                        ["out", "Keluar", exchangeOutTotal, "Uang yang diserahkan dari laci"],
+                                                        ["in", "Masuk", exchangeInTotal, "Uang pengganti yang masuk laci"],
+                                                    ].map(([value, label, total, hint]) => (
+                                                        <button
+                                                            key={value}
+                                                            type="button"
+                                                            aria-pressed={exchangeSide === value}
+                                                            disabled={pending || confirming}
+                                                            onClick={() => setExchangeSide(value)}
+                                                            className={`min-h-11 rounded-[9px] border px-3 py-2 text-left transition motion-reduce:transition-none ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                                exchangeSide === value
+                                                                    ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+                                                                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                            }`}
+                                                        >
+                                                            <span className="flex flex-wrap items-baseline justify-between gap-2">
+                                                                <span className="text-sm font-bold">{label}</span>
+                                                                <span className="text-[15px] font-extrabold tabular-nums">{formatCurrency(total)}</span>
+                                                            </span>
+                                                            <span className={`mt-0.5 block text-xs ${exchangeSide === value ? "text-slate-300 dark:text-slate-600" : "text-slate-500 dark:text-slate-400"}`}>{hint}</span>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                <p role="status" className={`mt-2 text-[12.5px] font-semibold tabular-nums ${exchangeDifference !== 0 ? "text-danger-700 dark:text-danger-300" : "text-slate-600 dark:text-slate-300"}`}>
+                                                    Selisih {signedCurrency(exchangeDifference)}{exchangeDifference === 0 && exchangeOutTotal > 0 ? " · seimbang" : ""}
+                                                </p>
                                             </div>
-                                            <div className="grid items-start gap-3 lg:grid-cols-2">
-                                            <CashDenominationEditor
-                                                idPrefix="exchange-out"
+                                            <DenominationInput
+                                                key={exchangeSide}
+                                                idPrefix={`exchange-${exchangeSide}`}
                                                 denominations={denominations}
-                                                values={exchangeOut}
-                                                onChange={setExchangeOut}
-                                                title="Pecahan keluar"
-                                                helper="Uang yang diserahkan dari laci"
-                                                limitToStock
-                                                compactRows
+                                                values={exchangeSide === "out" ? exchangeOut : exchangeIn}
+                                                onChange={exchangeSide === "out" ? setExchangeOut : setExchangeIn}
+                                                title={exchangeSide === "out" ? "Pecahan keluar" : "Pecahan masuk"}
+                                                helper={exchangeSide === "out" ? "Uang yang diserahkan dari laci." : "Uang pengganti yang masuk laci."}
+                                                limitToStock={exchangeSide === "out"}
+                                                showStock={exchangeSide === "out"}
                                                 disabled={pending || confirming}
+                                                onReset={() => (exchangeSide === "out" ? setExchangeOut(zeroMap()) : setExchangeIn(zeroMap()))}
                                             />
-                                            <CashDenominationEditor
-                                                idPrefix="exchange-in"
-                                                denominations={denominations}
-                                                values={exchangeIn}
-                                                onChange={setExchangeIn}
-                                                title="Pecahan masuk"
-                                                helper="Uang pengganti yang masuk laci"
-                                                showStock={false}
-                                                compactRows
-                                                disabled={pending || confirming}
-                                            />
-                                            </div>
                                             <div>
                                                 <label htmlFor="exchange-description" className={labelClass}>Catatan</label>
                                                 <input
@@ -942,30 +953,19 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                       ? `Kurang ${formatCurrency(Math.abs(reconcileDifference))} dari catatan. Alasan selisih kurang wajib diisi.`
                                                       : `Lebih ${formatCurrency(reconcileDifference)} dari catatan. Alasan selisih lebih wajib diisi.`}
                                             </p>
-                                            {(() => {
-                                                const changedRows = denominations
-                                                    .map((denomination) => ({ denomination, diff: Number(stockInputs[denomination.id] || 0) - Number(denomination.quantity || 0) }))
-                                                    .filter((row) => row.diff !== 0);
-                                                return (
-                                                    <div className="rounded-[9px] border border-slate-200 px-3 py-2.5 dark:border-slate-800">
-                                                        <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                                            Pecahan berselisih: {changedRows.length === 0 ? "tidak ada" : `${changedRows.length} pecahan`}
-                                                        </p>
-                                                        {changedRows.length > 0 && (
-                                                            <ul className="mt-1.5 divide-y divide-dashed divide-slate-200 text-[12.5px] tabular-nums dark:divide-slate-800">
-                                                                {changedRows.map(({ denomination, diff }) => (
-                                                                    <li key={denomination.id} className="flex items-baseline justify-between gap-3 py-1">
-                                                                        <span className="font-semibold text-slate-800 dark:text-slate-100">{formatCurrency(denomination.value)}</span>
-                                                                        <span className={diff > 0 ? "font-semibold text-success-700 dark:text-success-300" : "font-semibold text-danger-700 dark:text-danger-300"}>
-                                                                            {diff > 0 ? "+" : "−"}{formatNumber(Math.abs(diff))} ({signedCurrency(diff * denomination.value)})
-                                                                        </span>
-                                                                    </li>
-                                                                ))}
-                                                            </ul>
-                                                        )}
-                                                    </div>
-                                                );
-                                            })()}
+                                            <DenominationInput
+                                                idPrefix="reconcile-denomination"
+                                                denominations={denominations}
+                                                values={stockInputs}
+                                                onChange={setStockInputs}
+                                                title="Hitung fisik"
+                                                helper="Klik tile tiap lembar/keping yang benar-benar ada di laci. Tercatat tampil di tiap tile."
+                                                recordedValues={stockMap()}
+                                                markChanged
+                                                disabled={pending || confirming}
+                                                onReset={() => setStockInputs(stockMap())}
+                                                resetLabel="Samakan tercatat"
+                                            />
                                             <div>
                                                 <label htmlFor="reconcile-reason" className={labelClass}>
                                                     {reconcileDifference < 0 ? "Alasan selisih kurang" : reconcileDifference > 0 ? "Alasan selisih lebih" : "Alasan selisih"} {reconcileDifference !== 0 && <><span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></>}
@@ -1001,16 +1001,12 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                 )}
                             </section>
 
-                            <div className={`${activeMode === "reconcile" ? "order-1 xl:order-none" : ""} min-w-0 xl:relative`}>
+                            <div className="min-w-0 xl:relative">
                                 <div className="xl:sticky xl:top-4">
                                 <CashDrawerPanel
                                     denominations={denominations}
                                     changes={previewChanges}
-                                    countedValues={stockInputs}
-                                    onCountedChange={setStockInputs}
-                                    reconcile={activeMode === "reconcile"}
-                                    disabled={pending || confirming}
-                                    previewNote={activeMode === "exchange" && exchangeDifference !== 0 ? "Pratinjau sementara, tukar pecahan belum seimbang." : ""}
+                                    previewNote={activeMode === "exchange" && exchangeDifference !== 0 ? "Pratinjau sementara, tukar pecahan belum seimbang." : activeMode === "reconcile" ? "Hanya pecahan yang selisih dari tercatat." : ""}
                                 />
                                 </div>
                             </div>

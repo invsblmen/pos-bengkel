@@ -754,10 +754,58 @@ class CashDrawerRedesignTest extends TestCase
     }
 
     #[Test]
+    public function input_pecahan_satu_grid_stitch_tanpa_stepper_per_baris(): void
+    {
+        $input = file_get_contents(resource_path('js/Components/DenominationInput.jsx'));
+        $accent = file_get_contents(resource_path('js/Components/DenominationAccent.jsx'));
+        $drawer = file_get_contents(resource_path('js/Pages/Dashboard/Accounting/CashDrawer.jsx'));
+        $panel = file_get_contents(resource_path('js/Pages/Dashboard/Accounting/CashDrawerPanel.jsx'));
+        $modal = file_get_contents(resource_path('js/Components/PaymentReceiptModal.jsx'));
+
+        // Satu input utuh: kartu total, grid menaik, chip, satu koreksi.
+        $this->assertStringContainsString('Total nominal', $input);
+        $this->assertStringContainsString('Pilih Pecahan Uang', $input);
+        $this->assertStringContainsString('Klik untuk tambah', $input);
+        $this->assertStringContainsString('grid grid-cols-2 gap-3', $input);
+        $this->assertStringContainsString('Tambah satu pecahan', $input);
+        $this->assertStringContainsString('Ringkasan pecahan terpilih', $input);
+        $this->assertStringContainsString('Koreksi {formatCurrency(selected.value)}', $input);
+        $this->assertSame(1, substr_count($input, 'id={`${idPrefix}-correction`}'));
+        // Minus besar di dalam tile, glyph persis di tengah.
+        $this->assertStringContainsString('h-16 w-16', $input);
+        $this->assertStringContainsString('h-14 w-14', $input);
+        $this->assertStringContainsString('left-1/2 top-1/2', $input);
+        $this->assertStringContainsString('-translate-x-1/2 -translate-y-1/2', $input);
+        // Warna/nama persis Stitch, koin kecil tetap pola Perak.
+        foreach (['"Perak"', '"Kuning"', '"Abu-abu"', '"Cokelat"', '"Ungu"', '"Hijau"', '"Biru"', '"Merah"'] as $name) {
+            $this->assertStringContainsString($name, $accent);
+        }
+        $this->assertStringContainsString('200: { name: "Perak"', $accent);
+        $this->assertStringContainsString('100: { name: "Perak"', $accent);
+
+        // Permukaan kas: transaksi, Tukar satu grid saklar, Cocokkan
+        // hitung fisik di formulir; panel hanya pecahan berubah.
+        $this->assertSame(3, substr_count($drawer, '<DenominationInput'));
+        $this->assertStringContainsString('Sisi tukar pecahan', $drawer);
+        $this->assertStringContainsString('title="Hitung fisik"', $drawer);
+        $this->assertStringNotContainsString('CashDenominationEditor', $drawer);
+        $this->assertStringContainsString('Hanya pecahan berubah sebelum simpan', $panel);
+        $this->assertStringNotContainsString('Hitung fisik', $panel);
+        $this->assertStringNotContainsString('onCountedChange', $panel);
+
+        // Modal pembayaran komponen yang sama, kembalian supplier
+        // terlipat ringkasan; tidak ada kartu stepper per pecahan.
+        $this->assertSame(2, substr_count($modal, '<DenominationInput'));
+        $this->assertStringContainsString('aria-expanded={changeOpen}', $modal);
+        $this->assertStringNotContainsString('DenominationTile', $modal);
+        $this->assertStringNotContainsString('Jumlah lembar', $modal);
+    }
+
+    #[Test]
     public function subset_e_reduced_motion_menyeluruh_permukaan_kas(): void
     {
         $files = [
-            'CashSummary.jsx', 'CashDrawer.jsx', 'CashDenominationEditor.jsx',
+            'CashSummary.jsx', 'CashDrawer.jsx',
             'CashDrawerPanel.jsx', 'CashHistory.jsx',
         ];
         $sources = [];
@@ -777,11 +825,14 @@ class CashDrawerRedesignTest extends TestCase
             );
         }
 
-        // Chevron tidak berputar; keadaan terbuka dari teks dan aria-expanded.
-        $this->assertStringContainsString('rotate-180 motion-reduce:rotate-0', $sources['CashDenominationEditor.jsx']);
-        $this->assertStringContainsString('rotate-180 motion-reduce:rotate-0', $sources['CashDrawerPanel.jsx']);
-        $this->assertStringContainsString('aria-expanded', $sources['CashDenominationEditor.jsx']);
-        $this->assertStringContainsString('aria-expanded', $sources['CashDrawerPanel.jsx']);
+        // Input pecahan bersama: transisi tile mati pada reduced motion.
+        $denominationInput = file_get_contents(resource_path('js/Components/DenominationInput.jsx'));
+        $paired = substr_count($denominationInput, 'motion-reduce:transition-none');
+        $this->assertSame(
+            $paired,
+            substr_count(str_replace('motion-reduce:transition-none', '', $denominationInput), 'transition'),
+            'Transisi tanpa padanan reduced motion di DenominationInput.jsx',
+        );
 
         // Spinner SaveBar dan toast loading berhenti berputar.
         $this->assertStringContainsString('animate-spin motion-reduce:animate-none', $sources['CashSummary.jsx']);

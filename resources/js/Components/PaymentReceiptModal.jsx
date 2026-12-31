@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { IconAdjustmentsHorizontal, IconCash, IconCheck, IconCreditCard, IconMinus, IconPlus, IconReceipt, IconRefresh, IconX } from '@tabler/icons-react';
+import { IconAdjustmentsHorizontal, IconCash, IconCheck, IconCreditCard, IconChevronDown, IconReceipt, IconRefresh, IconX } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import { useHttp } from '@inertiajs/react';
 import Modal from '@/Components/Dashboard/Modal';
 import { formatCurrency } from '@/Utils/format';
-import { DenominationTile } from '@/Components/DenominationAccent';
+import DenominationInput from '@/Components/DenominationInput';
 
 // Daftar metode non-tunai yang berlaku sekarang. Tanpa nama bank/rekening:
 // tujuan rekening tidak dicatat di sini agar tidak mengarang data.
@@ -56,6 +56,7 @@ export default function PaymentReceiptModal({
     const [nonCashAmount, setNonCashAmount] = useState(0);
     const [cashQuantities, setCashQuantities] = useState({});
     const [changeQuantities, setChangeQuantities] = useState({});
+    const [changeOpen, setChangeOpen] = useState(false);
     const [cashSuggestion, setCashSuggestion] = useState(null);
     const [suggestionAccepted, setSuggestionAccepted] = useState(false);
     const [manualRoundingEnabled, setManualRoundingEnabled] = useState(false);
@@ -102,6 +103,7 @@ export default function PaymentReceiptModal({
         setNonCashAmount(Number(meta.non_cash_amount ?? initialPayment.non_cash_amount ?? 0));
         setCashQuantities(nextQuantities);
         setChangeQuantities(nextChangeQuantities);
+        setChangeOpen(Object.values(nextChangeQuantities).some((quantity) => Number(quantity || 0) > 0));
         setCashSuggestion(isPay ? null : (meta.cash_change_suggestion || null));
         setSuggestionAccepted(isPay ? false : Boolean(meta.cash_change_suggestion_accepted));
         setManualRoundingEnabled(Boolean(meta.manual_rounding_enabled));
@@ -181,30 +183,15 @@ export default function PaymentReceiptModal({
         setFormError('');
     };
 
-    const updateCashQuantity = (denominationId, delta) => {
+    const changeCashQuantities = (nextQuantities) => {
         setSuggestionAccepted(false);
         setFormError('');
-        setCashQuantities((previous) => ({
-            ...previous,
-            [denominationId]: Math.max(0, toInt(previous[denominationId]) + delta),
-        }));
+        setCashQuantities(nextQuantities);
     };
 
-    const setCashQuantity = (denominationId, value) => {
-        setSuggestionAccepted(false);
+    const changeChangeQuantities = (nextQuantities) => {
         setFormError('');
-        setCashQuantities((previous) => ({
-            ...previous,
-            [denominationId]: Math.max(0, toInt(value)),
-        }));
-    };
-
-    const setChangeQuantity = (denominationId, value) => {
-        setFormError('');
-        setChangeQuantities((previous) => ({
-            ...previous,
-            [denominationId]: Math.max(0, toInt(value)),
-        }));
+        setChangeQuantities(nextQuantities);
     };
 
     // Tambah nominal cepat sebagai pecahan: pakai lembar bernilai sama bila
@@ -609,26 +596,14 @@ export default function PaymentReceiptModal({
 
                             {paymentMethod !== 'credit' && (
                                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                                        <div>
-                                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{isPay ? 'Pecahan Uang Diberikan' : 'Pecahan Uang Diterima'}</p>
-                                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                Pecahan cash tetap wajib diisi pasti, termasuk untuk DP. Stok laci tampil di tiap pecahan.
-                                            </p>
-                                        </div>
-                                        <div className="rounded-xl bg-slate-100 px-4 py-3 text-right dark:bg-slate-800">
-                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Cash</p>
-                                            <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(cashReceivedTotal)}</p>
-                                        </div>
+                                    <div className="mb-4">
+                                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{isPay ? 'Pecahan Uang Diberikan' : 'Pecahan Uang Diterima'}</p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            Satu input pecahan: klik tile tiap lembar/keping. Pecahan cash tetap wajib diisi pasti, termasuk untuk DP.
+                                        </p>
                                     </div>
 
                                     <div className="mb-4 flex flex-wrap gap-2">
-                                        <button type="button" onClick={() => addQuickCash(50000)} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                                            Tambah Rp 50.000
-                                        </button>
-                                        <button type="button" onClick={() => addQuickCash(100000)} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                                            Tambah Rp 100.000
-                                        </button>
                                         <button type="button" onClick={fillExactCash} disabled={cashDueAmount - cashReceivedTotal <= 0} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                             Pas Tagihan Cash
                                         </button>
@@ -637,68 +612,18 @@ export default function PaymentReceiptModal({
                                         </button>
                                     </div>
 
-                                    {denominationList.length === 0 ? (
-                                        <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
-                                            Data pecahan kas belum tersedia. Periksa master pecahan di Akuntansi Kas.
-                                        </p>
-                                    ) : (
-                                        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                                            {denominationList.map((denomination) => {
-                                                const quantity = toInt(cashQuantities[denomination.id]);
-                                                const drawerStock = toInt(denomination.quantity);
-                                                const overStock = isPay && quantity > drawerStock;
-
-                                                return (
-                                                    <div key={denomination.id} className={`rounded-xl border p-4 ${overStock ? 'border-danger-300 bg-danger-50 dark:border-danger-900/60 dark:bg-danger-950/20' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950'}`}>
-                                                        <div className="flex items-start justify-between gap-2">
-                                                            <div className="min-w-0 flex-1">
-                                                                <DenominationTile value={denomination.value} quantity={quantity} onAdd={() => updateCashQuantity(denomination.id, 1)} />
-                                                                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Stok laci {drawerStock} lembar</p>
-                                                            </div>
-                                                            {quantity > 0 && (
-                                                                <span className="rounded-md bg-white px-2 py-1 text-[11px] font-semibold tabular-nums text-slate-600 shadow-xs dark:bg-slate-900 dark:text-slate-300">
-                                                                    {formatCurrency(Number(denomination.value) * quantity)}
-                                                                </span>
-                                                            )}
-                                                        </div>
-
-                                                        <div className="mt-4 flex items-center justify-between gap-2">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => updateCashQuantity(denomination.id, -1)}
-                                                                disabled={quantity <= 0}
-                                                                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                                                                aria-label={`Kurangi ${formatCurrency(denomination.value)}`}
-                                                            >
-                                                                <IconMinus size={16} aria-hidden="true" />
-                                                            </button>
-
-                                                            <input
-                                                                type="number"
-                                                                min="0"
-                                                                value={quantity || ''}
-                                                                placeholder="0"
-                                                                onChange={(event) => setCashQuantity(denomination.id, event.target.value)}
-                                                                aria-label={`Jumlah lembar ${formatCurrency(denomination.value)}`}
-                                                                className="h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-center text-base font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
-                                                            />
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => updateCashQuantity(denomination.id, 1)}
-                                                                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                                                                aria-label={`Tambah ${formatCurrency(denomination.value)}`}
-                                                            >
-                                                                <IconPlus size={16} aria-hidden="true" />
-                                                            </button>
-                                                        </div>
-                                                        {overStock && (
-                                                            <p className="mt-2 text-xs text-danger-600 dark:text-danger-300">Melebihi stok laci.</p>
-                                                        )}
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
+                                    <DenominationInput
+                                        idPrefix="payment-denomination"
+                                        denominations={denominationList}
+                                        values={cashQuantities}
+                                        onChange={changeCashQuantities}
+                                        title={isPay ? 'Pecahan diberikan' : 'Pecahan diterima'}
+                                        helper={isPay ? 'Dibatasi stok laci; alasan tampil bila jumlah disesuaikan.' : 'Stok laci tampil di tiap tile untuk menyiapkan kembalian.'}
+                                        limitToStock={isPay}
+                                        onReset={clearCash}
+                                    />
+                                    {overDrawerStock && (
+                                        <p role="alert" className="mt-2 text-xs font-medium text-danger-600 dark:text-danger-300">Pecahan yang diserahkan melebihi stok laci. Periksa jumlah tiap pecahan.</p>
                                     )}
 
                                     {loadingSuggestion && (
@@ -719,26 +644,36 @@ export default function PaymentReceiptModal({
                                                         Catat lembar fisik yang benar-benar kembali ke laci. Total harus pas {formatCurrency(cashChangeAmount)}; sekarang {formatCurrency(changeClaimTotal)}.
                                                     </p>
                                                 </div>
-                                                <span className={`rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums ${changeClaimTotal === cashChangeAmount ? 'bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300' : 'bg-white text-warning-800 dark:bg-slate-900 dark:text-warning-300'}`}>
-                                                    {changeClaimTotal === cashChangeAmount ? 'Pas' : `Selisih ${formatCurrency(Math.abs(cashChangeAmount - changeClaimTotal))}`}
-                                                </span>
+                                                <div className="flex flex-none items-center gap-2">
+                                                    <span className={`rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums ${changeClaimTotal === cashChangeAmount ? 'bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300' : 'bg-white text-warning-800 dark:bg-slate-900 dark:text-warning-300'}`}>
+                                                        {changeClaimTotal === cashChangeAmount ? 'Pas' : `Selisih ${formatCurrency(Math.abs(cashChangeAmount - changeClaimTotal))}`}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        aria-expanded={changeOpen}
+                                                        aria-controls="supplier-change-denomination"
+                                                        onClick={() => setChangeOpen((value) => !value)}
+                                                        className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition motion-reduce:transition-none hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                                    >
+                                                        {changeOpen ? 'Tutup' : 'Ubah pecahan'}
+                                                        <IconChevronDown size={15} aria-hidden="true" className={changeOpen ? 'rotate-180 motion-reduce:rotate-0' : ''} />
+                                                    </button>
+                                                </div>
                                             </div>
-                                            <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                                                {denominationList.map((denomination) => (
-                                                    <div key={`change-${denomination.id}`} className="flex items-center gap-2 rounded-lg bg-white px-2 py-2 shadow-xs dark:bg-slate-900">
-                                                        <DenominationTile value={denomination.value} quantity={toInt(changeQuantities[denomination.id])} onAdd={() => setChangeQuantity(denomination.id, String(toInt(changeQuantities[denomination.id]) + 1))} className="min-w-0 flex-1" />
-                                                        <input
-                                                            type="number"
-                                                            min="0"
-                                                            value={toInt(changeQuantities[denomination.id]) || ''}
-                                                            placeholder="0"
-                                                            onChange={(event) => setChangeQuantity(denomination.id, event.target.value)}
-                                                            aria-label={`Kembalian supplier ${formatCurrency(denomination.value)}`}
-                                                            className="h-10 w-20 rounded-lg border border-slate-300 bg-white px-2 text-center font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
-                                                        />
-                                                    </div>
-                                                ))}
-                                            </div>
+                                            {changeOpen && (
+                                                <div id="supplier-change-denomination" className="mt-3 rounded-xl bg-white p-3 dark:bg-slate-900">
+                                                    <DenominationInput
+                                                        idPrefix="supplier-change"
+                                                        denominations={denominationList}
+                                                        values={changeQuantities}
+                                                        onChange={changeChangeQuantities}
+                                                        title="Kembalian supplier"
+                                                        helper={`Isi sampai pas ${formatCurrency(cashChangeAmount)}.`}
+                                                        showStock={false}
+                                                        onReset={() => setChangeQuantities({})}
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
                                     )}
 
