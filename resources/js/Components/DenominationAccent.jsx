@@ -1,28 +1,31 @@
-// Aksen warna khas pecahan rupiah agar kasir mengenali nominal sekilas.
-// Warna hanya pendamping: label nominal teks yang sudah ada tetap satu-
-// satunya penyebutan nominal (tanpa chip dobel), input tetap netral, dan
-// latar semantik (berubah/melebihi stok) tidak ditimpa.
-const STRIPS = {
-    100000: "#b91c1c",
-    50000: "#1d4ed8",
-    20000: "#15803d",
-    10000: "#7e22ce",
-    5000: "#92400e",
-    2000: "#64748b",
-    1000: "#65a30d",
-    500: "#94a3b8",
-    200: "#a8a29e",
-    100: "#b45309",
+// Label nominal pecahan sebagai chip kombinasi border dan latar warna
+// sampel lembaran emisi 2022 agar kasir mengenali nominal sekilas:
+// latar tint pucat dari hex sampel, border 1px hex sampel yang
+// digelapkan, teks nominal gelap kontras di terang maupun gelap.
+// Chip menggantikan label teks (bukan tambahan di sampingnya), tanpa
+// strip; input tetap netral dan latar semantik baris (berubah/
+// melebihi stok) tidak ditimpa.
+const CHIPS = {
+    100000: { backgroundColor: "#EAC9CF", borderColor: "#894753" },
+    50000: { backgroundColor: "#CDDFE7", borderColor: "#4F7383" },
+    20000: { backgroundColor: "#D2EBDA", borderColor: "#598A68" },
+    10000: { backgroundColor: "#C8C4D2", borderColor: "#453D58" },
+    5000: { backgroundColor: "#EFDECF", borderColor: "#927153" },
+    2000: { backgroundColor: "#BFC4C7", borderColor: "#323C42" },
+    1000: { backgroundColor: "#F0EDD0", borderColor: "#948F55" },
+    500: { backgroundColor: "#DCDFE2", borderColor: "#6C7279" },
+    200: { backgroundColor: "#D7DBDF", borderColor: "#636B73" },
+    100: { backgroundColor: "#E1E3E6", borderColor: "#767B81" },
 };
 
-// Strip kiri 4px + variabel latar tipis untuk fokus/terisi
-// (kelas .denom-accent-row di app.css). `filled` memberi latar tipis
-// permanen; lewati bila baris sudah berlatar semantik.
-export function denominationRowStyle(value, filled = false) {
-    const strip = STRIPS[Number(value)] || "#94a3b8";
-    return {
-        boxShadow: `inset 4px 0 0 ${strip}`,
-        "--denom-tint": `${strip}14`,
-        ...(filled ? { backgroundColor: `${strip}0d` } : {}),
-    };
+export function DenominationChip({ value, children, className = "" }) {
+    const chip = CHIPS[Number(value)] || CHIPS[500];
+    return (
+        <span
+            style={chip}
+            className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 font-bold tabular-nums text-slate-900 ${className}`}
+        >
+            {children}
+        </span>
+    );
 }

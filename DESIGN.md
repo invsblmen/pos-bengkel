@@ -873,14 +873,18 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   disimpan sebagai bukti audit.
   Komponen domainnya `CashSummary`, `CashDrawerPanel`,
   `CashDenominationEditor`, dan `CashHistory` tinggal di folder Accounting.
-  Baris pecahan uang di editor, panel Isi Laci/Cocokkan, dan modal
-  pembayaran memakai aksen warna khas pecahan rupiah
-  (`Components/DenominationAccent`): strip kiri 4px warna pecahan
-  (100rb merah, 50rb biru, 20rb hijau, 10rb ungu, 5rb cokelat,
-  2rb abu, 1rb hijau muda, koin metalik netral), latar tipis saat fokus
-  atau terisi, tanpa chip nominal karena label nominal teks sudah ada.
-  Warna hanya pendamping label nominal teks, input tetap
-  netral, dan latar semantik berubah/melebihi stok tidak ditimpa.
+  Label nominal pecahan uang di editor, panel Isi Laci/Cocokkan
+  (termasuk tabelnya), dan modal pembayaran (termasuk kembalian
+  supplier) adalah chip kombinasi border dan latar warna sampel
+  lembaran emisi 2022 (`Components/DenominationAccent`, varian A
+  pilihan pemilik): latar tint pucat dari hex sampel, border 1px
+  hex sampel yang digelapkan, teks nominal gelap kontras; chip
+  menggantikan label nominal teks, bukan tambahan di sampingnya,
+  tanpa strip dan tanpa latar tipis baris. Warna sampel:
+  100rb #C46676, 50rb #71A4BB, 20rb #7FC594, 10rb #63577D,
+  5rb #D0A177, 2rb #47555E, 1rb #D3CC7A, koin metalik netral.
+  Input tetap netral dan
+  latar semantik berubah/melebihi stok tidak ditimpa.
   Semantik keyboard kas: tab pekerjaan desktop tablist sungguhan
   (roving tabindex, panah/Home/End aktivasi otomatis, panel tabpanel),
   bar mobile tetap nav aria-pressed agar ID tidak ganda, arah pemilik
