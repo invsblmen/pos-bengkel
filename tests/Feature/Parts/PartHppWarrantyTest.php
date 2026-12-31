@@ -212,7 +212,12 @@ class PartHppWarrantyTest extends TestCase
             ]);
         }
 
-        $response = $this->getJson(route('reports.part-sales-profit.by-supplier'))->assertOk();
+        // Rentang eksplisit: bawaan laporan bulan berjalan, sedangkan
+        // data dummy penjualan bertanggal tetap 2026-12-14.
+        $response = $this->getJson(route('reports.part-sales-profit.by-supplier', [
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-31',
+        ]))->assertOk();
         $rows = collect($response->json('supplier_performance'))->keyBy('supplier_name');
 
         // Pendapatan 200.000 terbagi rata qty; modal A 20.000, B 40.000.
