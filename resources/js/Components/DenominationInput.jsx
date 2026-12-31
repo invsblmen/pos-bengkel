@@ -95,7 +95,7 @@ export default function DenominationInput({
         : Number(denomination.quantity || 0);
 
     return (
-        <section aria-label={title} className="min-w-0">
+        <section aria-label={title} className="@container min-w-0">
             <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-[13px] font-bold text-slate-900 dark:text-slate-50">{title}</h3>
                 {manual && (
@@ -151,7 +151,7 @@ export default function DenominationInput({
                                     const parsed = parseCashInteger(event.target.value, maxAmount ? { max: maxAmount } : {});
                                     onAmountChange(parsed);
                                 }}
-                                className={`min-w-0 flex-1 bg-transparent text-[26px] font-extrabold leading-8 tabular-nums text-slate-900 placeholder:text-slate-400 ${inputFocusClass} disabled:cursor-not-allowed disabled:opacity-60 dark:text-slate-50 dark:placeholder:text-slate-500`}
+                                className={`min-w-0 flex-1 border-0 bg-transparent p-0 shadow-none outline-none text-[26px] font-extrabold leading-8 tabular-nums text-slate-900 placeholder:text-slate-400 ${inputFocusClass} disabled:cursor-not-allowed disabled:opacity-60 dark:text-slate-50 dark:placeholder:text-slate-500`}
                             />
                         </span>
                     ) : (
@@ -182,8 +182,7 @@ export default function DenominationInput({
                 )}
                 {onAmountChange && quickAmounts.length > 0 && (
                     <>
-                        <p id={`${idPrefix}-quick-amount-label`} className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">Tambah nominal cepat</p>
-                        <div role="group" aria-labelledby={`${idPrefix}-quick-amount-label`} className="mt-1 flex flex-wrap gap-1.5">
+                        <div role="group" aria-label="Tambah nominal cepat" className="mt-2.5 grid grid-cols-3 gap-1.5 border-t border-slate-200 pt-2.5 dark:border-slate-800 sm:grid-cols-6">
                             {quickAmounts.map((nominal, chipIndex) => (
                                 <button
                                     key={nominal}
@@ -200,7 +199,7 @@ export default function DenominationInput({
                                     disabled={disabled}
                                     aria-label={`Tambah ${formatCurrency(nominal)} ke nominal`}
                                     onClick={() => onAmountChange({ value: Number(amount || 0) + nominal, error: "" })}
-                                    className={`min-h-11 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${focusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800`}
+                                    className={`min-h-11 rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-center text-[12.5px] font-semibold tabular-nums text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${focusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800`}
                                 >
                                     +{formatCurrency(nominal)}
                                 </button>
@@ -220,7 +219,7 @@ export default function DenominationInput({
                         <p className="text-[12.5px] font-semibold text-slate-900 dark:text-slate-50">Pilih Pecahan Uang</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Klik untuk tambah</p>
                     </div>
-                    <div className="mt-1.5 grid grid-cols-2 gap-2.5">
+                    <div className="mt-1.5 grid grid-cols-2 gap-2.5 @min-[620px]:grid-cols-3 @min-[800px]:grid-cols-4">
                         {sorted.map((denomination) => {
                             const tile = denominationTileOf(denomination.value);
                             const quantity = Number(values[denomination.id] || 0);
@@ -233,7 +232,7 @@ export default function DenominationInput({
                                 <div
                                     key={denomination.id}
                                     style={{ backgroundColor: tile.backgroundColor, color: tile.color }}
-                                    className={`relative min-h-[72px] overflow-hidden rounded-[14px] transition motion-reduce:transition-none ${
+                                    className={`relative min-h-[80px] overflow-hidden rounded-[14px] transition motion-reduce:transition-none ${
                                         quantity > 0
                                             ? "shadow-md ring-2 ring-slate-900 ring-offset-1 ring-offset-white dark:ring-slate-50 dark:ring-offset-slate-900"
                                             : "shadow-xs"
@@ -251,29 +250,40 @@ export default function DenominationInput({
                                         aria-hidden="true"
                                         className={`pointer-events-none absolute bottom-3 left-2.5 top-3 border-l sm:left-3 border-dashed ${darkText ? "border-slate-900/30" : "border-white/50"}`}
                                     />
-                                    <span
-                                        aria-hidden="true"
-                                        className={`pointer-events-none absolute -bottom-12 left-14 h-20 w-20 rounded-full border-[8px] ${darkText ? "border-slate-900/10" : "border-white/15"}`}
-                                    />
                                     {/* Ruang kanan 56px selalu dicadangkan untuk
                                         strip minus agar badge/+1 tidak bergeser
                                         saat strip pertama muncul. */}
                                     <div className="pointer-events-none relative py-2.5 pl-[18px] pr-[64px] sm:pl-[22px] sm:py-3">
-                                        <span className="block text-[9px] font-bold uppercase leading-3 tracking-[0.08em] sm:text-[10px] sm:tracking-[0.14em] opacity-90">
-                                            {tile.name}
+                                        <span className="flex items-baseline justify-between gap-2">
+                                            <span className="whitespace-nowrap text-[9px] font-bold uppercase leading-3 tracking-[0.04em] sm:text-[10px] sm:tracking-[0.14em] opacity-90">
+                                                {tile.name}
+                                            </span>
+                                            {(showStock || recordedValues) && (
+                                                <span className="whitespace-nowrap text-[10px] font-medium leading-3 tabular-nums opacity-85">
+                                                    {recordedValues
+                                                        ? `Tercatat ${formatNumber(recorded)}`
+                                                        : `Stok ${formatNumber(denomination.quantity)}`}
+                                                    {changed && ` · ${quantity - recorded > 0 ? "+" : "−"}${formatNumber(Math.abs(quantity - recorded))}`}
+                                                </span>
+                                            )}
                                         </span>
                                         <span className="block whitespace-nowrap text-xs font-extrabold leading-5 tabular-nums tracking-tight sm:text-[17px] sm:leading-6">
                                             {formatCurrency(denomination.value)}
                                         </span>
-                                        {(showStock || recordedValues) && (
-                                            <span className="block text-[11px] font-medium leading-4 tabular-nums opacity-85">
-                                                {recordedValues
-                                                    ? `Tercatat ${formatNumber(recorded)}`
-                                                    : `Stok ${formatNumber(denomination.quantity)}`}
-                                                {changed && ` · selisih ${quantity - recorded > 0 ? "+" : "−"}${formatNumber(Math.abs(quantity - recorded))}`}
-                                            </span>
-                                        )}
                                     </div>
+                                    <span className="pointer-events-none absolute bottom-1.5 right-[64px] flex items-center gap-1">
+                                        {quantity > 0 ? (
+                                            <span className="inline-flex h-6 min-w-[34px] items-center justify-center rounded-full bg-slate-900 px-1.5 text-xs font-extrabold tabular-nums text-white shadow-sm dark:bg-slate-50 dark:text-slate-900">
+                                                ×{formatNumber(quantity)}
+                                            </span>
+                                        ) : (
+                                            <span aria-hidden="true" className="h-6 min-w-[34px]" />
+                                        )}
+                                        <span aria-hidden="true" className={`inline-flex h-6 items-center rounded-full px-1.5 text-xs font-extrabold leading-none shadow-sm ring-1 ${darkText ? "bg-slate-900 text-white ring-slate-900/20" : "bg-white text-slate-900 ring-slate-900/10"}`}>
+                                            +1
+                                        </span>
+                                    </span>
+
                                     {quantity > 0 && (
                                         <button
                                             type="button"
@@ -284,14 +294,11 @@ export default function DenominationInput({
                                             }}
                                             aria-label={`Koreksi jumlah pecahan ${formatCurrency(denomination.value)}, sekarang ${formatNumber(quantity)}`}
                                             aria-pressed={selectedId === denomination.id}
-                                            className={`absolute right-[64px] top-2 z-10 inline-flex min-h-7 items-center rounded-full bg-slate-900 after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[""] px-2 py-0.5 text-xs font-extrabold tabular-nums text-white shadow transition motion-reduce:transition-none hover:bg-slate-700 ${focusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900`}
+                                            className={`absolute bottom-0 right-[96px] z-10 h-11 min-w-[46px] rounded-full text-transparent transition motion-reduce:transition-none ${focusClass} disabled:cursor-not-allowed`}
                                         >
                                             ×{formatNumber(quantity)}
                                         </button>
                                     )}
-                                    <span aria-hidden="true" className={`pointer-events-none absolute bottom-1.5 right-[58px] rounded-full px-1.5 py-0.5 text-[11px] sm:bottom-2 sm:right-[64px] sm:px-2 sm:text-xs font-extrabold leading-5 shadow-sm ring-1 ${darkText ? "bg-slate-900 text-white ring-slate-900/20" : "bg-white text-slate-900 ring-slate-900/10"}`}>
-                                        +1
-                                    </span>
                                     {quantity > 0 && (
                                         <button
                                             type="button"
