@@ -69,10 +69,10 @@ export default function SDMSBatch({ batch }) {
     };
 
     const handleSend = async () => {
-        if (!execution.available || !canExecute || sending || selectedReady.length === 0) return;
+        if (!execution.available || !execution.sender_enabled || !canExecute || sending || selectedReady.length === 0) return;
 
         const ok = await confirmAction(
-            `Antrekan ${selectedReady.length} PKB siap untuk sinkron SDMS? Baris dilewati dan sudah aktif tidak diantrekan.${execution.sender_enabled ? '' : ' Pengirim SDMS belum diaktifkan, baris akan tercatat gagal dengan alasan terbaca.'}`,
+            `Antrekan ${selectedReady.length} PKB siap untuk sinkron SDMS? Baris dilewati dan sudah aktif tidak diantrekan.`,
             { title: 'Eksekusi Batch PKB SDMS', confirmText: `Ya, Antrekan ${selectedReady.length} PKB`, focusCancel: true },
         );
         if (!ok) return;
@@ -265,7 +265,7 @@ export default function SDMSBatch({ batch }) {
                         <button
                             type="button"
                             onClick={handleSend}
-                            disabled={!execution.available || !canExecute || sending || selectedReady.length === 0}
+                            disabled={!execution.available || !execution.sender_enabled || !canExecute || sending || selectedReady.length === 0}
                             className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
                         >
                             <IconSend size={16} aria-hidden="true" />

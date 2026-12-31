@@ -30,7 +30,9 @@ class SdmsSyncService {
             'next_retry_at' => $sync?->next_retry_at?->toIso8601String(),
             'last_synced_at' => ($sync?->last_synced_at ?? $order->sdms_pkb_synced_at)?->toIso8601String(),
             'last_error' => $sync?->last_error,
-            'can_retry' => $order->status !== ServiceOrder::STATUS_CANCELLED
+            'sender_enabled' => (bool) config('sdms.sync_enabled'),
+            'can_retry' => (bool) config('sdms.sync_enabled')
+                && $order->status !== ServiceOrder::STATUS_CANCELLED
                 && in_array($status, [SdmsOrderSync::NOT_SENT, SdmsOrderSync::FAILED], true)
                 && ($user === null || $user->can('sdms.sync.retry')),
         ];
@@ -38,6 +40,9 @@ class SdmsSyncService {
 
     /** Antrekan satu order. Idempoten: antre/kirim yang berjalan tidak diduplikat. */
     public function queue(ServiceOrder $order, ?int $batchRowId = null): SdmsOrderSync {
+        if (! config('sdms.sync_enabled')) {
+            throw ValidationException::withMessages(['sdms_sync' => 'Pengirim SDMS belum diaktifkan, PKB tidak diantrekan. Aktifkan pengirim dulu sebelum mengirim.']);
+        }
         $check = $this->preview->validateOrder($order);
         if ($check['status'] === SdmsBatchPreviewService::ACTIVE) {
             $sync = $this->syncFor($order, $batchRowId);
@@ -77,6 +82,9 @@ class SdmsSyncService {
 
     /** Eksekusi batch: hanya baris ready yang diantrekan. */
     public function executeBatch(string $date, ?array $orderIds, ?User $user): SdmsBatch {
+        if (! config('sdms.sync_enabled')) {
+            throw ValidationException::withMessages(['sdms_sync' => 'Pengirim SDMS belum diaktifkan, batch PKB tidak diantrekan. Aktifkan pengirim dulu sebelum mengirim.']);
+        }
         $preview = $this->preview->preview($date);
         $rows = collect($preview['rows']);
         if ($orderIds !== null) $rows = $rows->whereIn('service_order_id', $orderIds)->values();

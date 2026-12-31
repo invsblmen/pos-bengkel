@@ -29,6 +29,7 @@ class SdmsSyncBackendTest extends TestCase {
     private function user(array $perms): User { $u=User::factory()->create(); $u->givePermissionTo($perms); return $u; }
 
     public function test_retry_permission_and_idempotent_queue(): void {
+        config(['sdms.sync_enabled'=>true]);
         Queue::fake();
         $order = $this->order();
         $this->actingAs($this->user(['sdms-access']));
@@ -44,18 +45,20 @@ class SdmsSyncBackendTest extends TestCase {
         $this->assertSame(1, SdmsOrderSync::where('service_order_id',$order->id)->count());
     }
 
-    public function test_disabled_sender_fails_readably_without_production_call(): void {
+    public function test_disabled_sender_rejects_queue_and_batch_without_production_call(): void {
         config(['sdms.sync_enabled'=>false]);
+        Queue::fake();
         $order = $this->order();
-        $this->actingAs($this->user(['sdms.sync.retry']));
-        // queue sync di test: job langsung jalan dan gagal terbaca
+        $this->actingAs($this->user(['sdms.sync.retry','sdms.batch.create']));
         $this->postJson(route('service-orders.sdms-sync.retry', $order->id))
-            ->assertStatus(202)->assertJsonPath('data.sdms_sync.status','failed')
-            ->assertJsonPath('data.sdms_sync.can_retry', true);
-        $sync = SdmsOrderSync::first();
-        $this->assertStringContainsString('belum diaktifkan', $sync->last_error);
-        $this->assertSame(1, $sync->attempts);
-        $this->assertNull($sync->next_retry_at);
+            ->assertStatus(422)->assertJsonValidationErrors('sdms_sync');
+        $this->postJson(route('sdms.batch-pkb.store'), ['service_order_ids'=>[$order->id]])
+            ->assertStatus(422)->assertJsonValidationErrors('sdms_sync');
+        $this->assertSame(0, SdmsOrderSync::count());
+        Queue::assertNothingPushed();
+        $prop = app(\App\Services\SdmsSyncService::class)->propFor($order, auth()->user());
+        $this->assertFalse($prop['sender_enabled']);
+        $this->assertFalse($prop['can_retry']);
     }
 
     public function test_fake_sender_success_and_already_active(): void {
@@ -92,6 +95,7 @@ class SdmsSyncBackendTest extends TestCase {
     }
 
     public function test_batch_preview_execute_counts_and_permissions(): void {
+        config(['sdms.sync_enabled'=>true]);
         Queue::fake();
         $ready = $this->order();
         $invalid = $this->order([], ['phone'=>'0']);
@@ -122,6 +126,6 @@ class SdmsSyncBackendTest extends TestCase {
         $this->actingAs($this->user(['service-orders-access','sdms.sync.retry']));
         $this->get(route('service-orders.show', $order->id))
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->where('sdms_sync.status','not_sent')->where('sdms_sync.can_retry',true));
+            ->assertInertia(fn ($page) => $page->where('sdms_sync.status','not_sent')->where('sdms_sync.sender_enabled',false)->where('sdms_sync.can_retry',false));
     }
 }
