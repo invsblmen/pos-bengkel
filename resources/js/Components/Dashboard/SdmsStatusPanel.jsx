@@ -103,6 +103,9 @@ export default function SdmsStatusPanel({ order, sdmsSync = null, canUpdate, onE
                     </Link>
                 )}
             </div>
+            {!cancelled && sdmsSync && sdmsSync.sender_enabled === false && (status === 'pending' || status === 'failed') && (
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Pengirim SDMS belum diaktifkan, tombol kirim nonaktif sampai pengirim diaktifkan.</p>
+            )}
             {canUpdate && !editRouteAvailable && (
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Aksi status PKB belum tersedia dari server.</p>
             )}

@@ -80,7 +80,7 @@ class SdmsBatchPreviewService
                 'sender_enabled' => (bool) config('sdms.sync_enabled'),
                 'reason' => config('sdms.sync_enabled')
                     ? 'Eksekusi mengantrekan baris siap untuk dikirim ke SDMS.'
-                    : 'Eksekusi mengantrekan baris siap di lokal; pengirim SDMS belum diaktifkan sehingga baris akan tercatat gagal dengan alasan terbaca, bukan terkirim diam-diam.',
+                    : 'Pengirim SDMS belum diaktifkan, jadi tombol Kirim nonaktif dan batch tidak diantrekan. Aktifkan pengirim dulu sebelum mengirim.',
             ],
             'result' => null,
         ];
