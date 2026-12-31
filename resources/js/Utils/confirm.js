@@ -1,4 +1,10 @@
-import Swal from 'sweetalert2';
+// SweetAlert2 dimuat malas saat konfirmasi pertama dibutuhkan,
+// bukan di bundle semua halaman (audit UI kasir 31 Des 2026).
+let swalPromise = null;
+export function loadSwal() {
+    swalPromise ??= import('sweetalert2').then((module) => module.default);
+    return swalPromise;
+}
 
 // Konfirmasi bersama pengganti window.confirm() native.
 // Lihat AGENTS.md: jangan pakai alert()/confirm() native di halaman baru;
@@ -11,6 +17,7 @@ export async function confirmAction(
     { title = 'Konfirmasi', confirmText = 'Ya', cancelText = 'Batal', danger = false, focusCancel = false } = {},
 ) {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const Swal = await loadSwal();
     const result = await Swal.fire({
         title,
         text,

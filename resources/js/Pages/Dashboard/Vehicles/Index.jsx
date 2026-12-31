@@ -9,8 +9,7 @@ import { formatCylinderVolume } from '@/Utils/format';
 import { RowActions, useStoredView } from '@/Components/Dashboard/PartTransactionList';
 import { PerPageSelect, SearchInput, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
 import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableSortButtonClass } from '@/Components/Dashboard/Table';
-import { confirmAction } from '@/Utils/confirm';
-import Swal from 'sweetalert2';
+import { confirmAction, loadSwal } from '@/Utils/confirm';
 import {
     IconPlus, IconCar, IconCalendar,
     IconFilter, IconX, IconArrowUp, IconArrowDown, IconArrowsSort,
@@ -58,7 +57,7 @@ async function deleteVehicle(vehicle) {
             router.reload();
         },
         onError: (errors) => {
-            Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus data', icon: 'error' });
+            loadSwal().then((Swal) => Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus data', icon: 'error' }));
             router.reload();
         },
     });

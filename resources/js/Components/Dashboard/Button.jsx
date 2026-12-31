@@ -1,6 +1,6 @@
 import { Link, useForm, router } from "@inertiajs/react";
 import React from "react";
-import Swal from "sweetalert2";
+import { loadSwal } from "@/Utils/confirm";
 
 export default function Button({
     className,
@@ -20,6 +20,7 @@ export default function Button({
     const { delete: destroy } = useForm();
 
     const deleteData = async (url) => {
+        const Swal = await loadSwal();
         const result = await Swal.fire({
             title: "Hapus Data?",
             text: confirmText || "Data yang dihapus tidak dapat dikembalikan!",

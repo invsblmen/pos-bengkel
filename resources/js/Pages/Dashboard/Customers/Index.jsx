@@ -18,8 +18,7 @@ import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import EmptyState from "@/Components/Dashboard/EmptyState";
 import { RowActions, useStoredView } from "@/Components/Dashboard/PartTransactionList";
 import { formatPlate } from "@/Utils/plate";
-import { confirmAction } from "@/Utils/confirm";
-import Swal from "sweetalert2";
+import { confirmAction, loadSwal } from "@/Utils/confirm";
 import Table from "@/Components/Dashboard/Table";
 import Pagination from "@/Components/Dashboard/Pagination";
 
@@ -34,7 +33,7 @@ async function deleteCustomer(customer) {
             router.reload();
         },
         onError: (errors) => {
-            Swal.fire({ title: "Tidak Bisa Dihapus", text: Object.values(errors || {}).flat()[0] || "Gagal menghapus data", icon: "error" });
+            loadSwal().then((Swal) => Swal.fire({ title: "Tidak Bisa Dihapus", text: Object.values(errors || {}).flat()[0] || "Gagal menghapus data", icon: "error" }));
             router.reload();
         },
     });

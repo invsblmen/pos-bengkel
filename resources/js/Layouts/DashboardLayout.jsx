@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from "r
 import { usePage } from "@inertiajs/react";
 import Sidebar from "@/Components/Dashboard/Sidebar";
 import Navbar from "@/Components/Dashboard/Navbar";
-import CommandPalette from "@/Components/Dashboard/CommandPalette";
+const CommandPalette = React.lazy(() => import("@/Components/Dashboard/CommandPalette"));
 import toast from "react-hot-toast";
 import MotionToaster from "@/Components/Dashboard/MotionToaster";
 import useCommandPalette from "@/Hooks/useCommandPalette";
@@ -63,10 +63,11 @@ export default function DashboardLayout({ children }) {
                         darkMode={darkMode}
                         onOpenSearch={openPalette}
                     />
-                    <CommandPalette
-                        open={paletteOpen}
-                        onClose={closePalette}
-                    />
+                    {paletteOpen && (
+                        <React.Suspense fallback={null}>
+                            <CommandPalette open={paletteOpen} onClose={closePalette} />
+                        </React.Suspense>
+                    )}
                     {/* overflow-x-clip: drift aurora dashboard (scale/translate)
                         tidak boleh membuat scrollbar horizontal; clip tidak
                         membuat kontainer gulir baru sehingga sticky tetap jalan. */}

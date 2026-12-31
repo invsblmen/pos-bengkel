@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { router } from "@inertiajs/react";
 import { IconBrandWhatsapp } from "@tabler/icons-react";
-import Swal from "sweetalert2";
 import toast from "react-hot-toast";
-import { confirmAction } from "@/Utils/confirm";
+import { confirmAction, loadSwal } from "@/Utils/confirm";
 import { todayLocalDate, toDisplayDateTime } from "@/Utils/datetime";
 import { formatPlate } from "@/Utils/plate";
 
@@ -96,6 +95,7 @@ export function useBookingActions(can) {
     const changeStatus = async (appointment, status, { title, text, confirmText, reasonRequired = false, reasonOptional = false }) => {
         let reason = null;
         if (reasonRequired || reasonOptional) {
+            const Swal = await loadSwal();
             const result = await Swal.fire({
                 title,
                 text,
