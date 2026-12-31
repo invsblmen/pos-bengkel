@@ -428,7 +428,7 @@ export default function PaymentReceiptModal({
                     </button>
                 </div>
 
-                <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                <div className="min-h-0 flex-1 overflow-y-auto p-4">
                     {(formError || serverMessages.length > 0) && (
                         <div role="alert" className="mb-4 rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700 dark:border-danger-900/50 dark:bg-danger-950/30 dark:text-danger-200">
                             {formError && <p>{formError}</p>}
@@ -438,10 +438,10 @@ export default function PaymentReceiptModal({
                         </div>
                     )}
 
-                    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.85fr)]">
-                        <div className="space-y-5">
-                            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                                <div className="mb-3">
+                    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.75fr)]">
+                        <div className="space-y-3">
+                            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                <div className="mb-2">
                                     <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Metode Pembayaran</p>
                                     <p className="text-xs text-slate-500 dark:text-slate-400">Pilih cara bayar sebelum mengisi nominal.</p>
                                 </div>
@@ -467,7 +467,7 @@ export default function PaymentReceiptModal({
                                                     }
                                                     setPaymentMethod(option.value);
                                                 }}
-                                                className={`min-h-11 rounded-xl border p-4 text-left transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
+                                                className={`min-h-11 rounded-xl border p-3 text-left transition focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 ${
                                                     active
                                                         ? 'border-slate-900 bg-slate-100 text-slate-900 shadow-xs dark:border-slate-50 dark:bg-slate-800 dark:text-slate-50'
                                                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-900'
@@ -489,7 +489,7 @@ export default function PaymentReceiptModal({
                             </div>
 
                             {(paymentMethod === 'credit' || paymentMethod === 'mixed') && (
-                                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                     <div className="mb-4">
                                         <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Pembayaran Non-Tunai</p>
                                         <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -545,7 +545,7 @@ export default function PaymentReceiptModal({
                             )}
 
                             {paymentMethod !== 'credit' && (
-                                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                         <div className="flex items-start gap-3">
                                             <div className={`rounded-lg p-2 ${manualRoundingEnabled ? 'bg-warning-500 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300'}`}>
@@ -575,7 +575,8 @@ export default function PaymentReceiptModal({
                                         </button>
                                     </div>
 
-                                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                                    {manualRoundingEnabled && (
+                                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
                                         <div className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-950">
                                             <p className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">{isPay ? 'Total Asli' : 'Tagihan Asli'}</p>
                                             <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(totalAmount)}</p>
@@ -591,25 +592,27 @@ export default function PaymentReceiptModal({
                                             </p>
                                         </div>
                                     </div>
+                                    )}
                                 </div>
                             )}
 
                             {paymentMethod !== 'credit' && (
-                                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                                    <div className="mb-4">
-                                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{isPay ? 'Pecahan Uang Diberikan' : 'Pecahan Uang Diterima'}</p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                                            Satu input pecahan: klik tile tiap lembar/keping. Pecahan cash tetap wajib diisi pasti, termasuk untuk DP.
-                                        </p>
-                                    </div>
-
-                                    <div className="mb-4 flex flex-wrap gap-2">
+                                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                    <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+                                        <div>
+                                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{isPay ? 'Pecahan Uang Diberikan' : 'Pecahan Uang Diterima'}</p>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                Satu input pecahan: klik tile tiap lembar/keping, wajib pasti termasuk untuk DP.
+                                            </p>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2">
                                         <button type="button" onClick={fillExactCash} disabled={cashDueAmount - cashReceivedTotal <= 0} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                             Pas Tagihan Cash
                                         </button>
                                         <button type="button" onClick={clearCash} disabled={cashReceivedTotal <= 0} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                                             Kosongkan
                                         </button>
+                                        </div>
                                     </div>
 
                                     <DenominationInput
@@ -729,35 +732,46 @@ export default function PaymentReceiptModal({
                             )}
                         </div>
 
-                        <div className="space-y-4 self-start lg:sticky lg:top-5">
+                        <div className="self-start lg:sticky lg:top-4">
                             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{isPay ? 'Total Pembelian' : 'Total Tagihan'}</p>
-                                <p className="mt-2 text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(roundedPayableAmount)}</p>
-                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                <p className="mt-1 text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(roundedPayableAmount)}</p>
+                                <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
                                     {manualRoundingDiscount > 0
                                         ? `Asli ${formatCurrency(totalAmount)}, pembulatan manual -${formatCurrency(manualRoundingDiscount)}.`
                                         : 'Sudah termasuk pembulatan tagihan Rp 100 bila ada.'}
                                 </p>
-                            </div>
-
-                            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total Dibayar</p>
-                                <p className="mt-2 text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(totalPaidAmount)}</p>
-                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                    {paymentMethod === 'mixed'
-                                        ? `Cash ${formatCurrency(cashApplied)} + non-tunai ${formatCurrency(nonCashApplied)}.`
-                                        : paymentMethod === 'credit'
-                                            ? 'Sepenuhnya non-tunai.'
-                                            : 'Berdasarkan pecahan cash yang diisi, di luar kembalian.'}
-                                </p>
-                            </div>
-
-                            <div className={`rounded-xl border p-4 shadow-xs ${changeNotExact ? 'border-warning-300 bg-warning-50 dark:border-warning-900/60 dark:bg-warning-950/20' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`} aria-live="polite">
-                                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{balanceTitle}</p>
-                                <p className="mt-2 text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(balanceValue)}</p>
-                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                    {changeNotExact ? 'Kembalian tidak pas dari stok laci. Server akan menolak pembayaran ini.' : balanceHint}
-                                </p>
+                                <dl className="mt-3 space-y-1.5 border-t border-slate-200 pt-3 text-sm dark:border-slate-800">
+                                    <div className="flex items-baseline justify-between gap-3">
+                                        <dt className="text-slate-500 dark:text-slate-400">Total dibayar</dt>
+                                        <dd className="font-bold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(totalPaidAmount)}</dd>
+                                    </div>
+                                    {paymentMethod !== 'credit' && (
+                                        <div className="flex items-baseline justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">{isPay ? 'Pecahan diberikan' : 'Pecahan diterima'}</dt>
+                                            <dd className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(cashReceivedTotal)}</dd>
+                                        </div>
+                                    )}
+                                    {paymentMethod === 'mixed' && (
+                                        <div className="flex items-baseline justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Non-tunai</dt>
+                                            <dd className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(nonCashApplied)}</dd>
+                                        </div>
+                                    )}
+                                    {paymentMethod !== 'credit' && (
+                                        <div className="flex items-baseline justify-between gap-3">
+                                            <dt className="text-slate-500 dark:text-slate-400">Kebutuhan cash</dt>
+                                            <dd className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(cashDueAmount)}</dd>
+                                        </div>
+                                    )}
+                                </dl>
+                                <div className={`mt-3 rounded-lg border p-3 ${changeNotExact ? 'border-warning-300 bg-warning-50 dark:border-warning-900/60 dark:bg-warning-950/20' : 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950'}`} aria-live="polite">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{balanceTitle}</p>
+                                    <p className="mt-0.5 text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(balanceValue)}</p>
+                                    <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                                        {changeNotExact ? 'Kembalian tidak pas dari stok laci. Server akan menolak pembayaran ini.' : balanceHint}
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>

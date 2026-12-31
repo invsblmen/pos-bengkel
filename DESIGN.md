@@ -761,7 +761,7 @@ Aturan pakai:
 | `POS/AddCustomerModal` | Tambah pelanggan di kasir | `isOpen`, `onClose`, `onSuccess`. |
 | `Dashboard/SDMSAuthModal` + `Dashboard/SDMSSessionStatus` | Login dan status sesi SDMS | `show`, `onClose`, `sdms`, `redirectTo`; status: `sdms`, `compact`. |
 | `PaymentReceiptModal` | Terima/bayar pembayaran per pecahan | `show`, `onClose`, `onConfirm`, `totalAmount`, `cashDenominations` (dengan stok laci), `initialPayment`, `direction` (`receive`/`pay`), `serverError`/`errors`. Metode Cash/Non-Tunai (QRIS, transfer, EDC)/Campuran; nominal non-tunai selalu diisi manual agar DP sebagian sah; pecahan cash wajib pasti; pembulatan manual pembayaran turun kelipatan Rp500 dibedakan dari pembulatan tagihan Rp100; kembalian pelanggan tidak pas diperingatkan akan ditolak server; pada `direction: 'pay'` pecahan fisik kembalian dari supplier wajib diisi persis dan dikirim sebagai `change_denominations`, server tidak mengarang komposisi laci; payload membawa `idempotency_key` unik per pembukaan modal dan `payment_records` per baris metode. |
-| `DenominationInput` | Satu input pecahan uang setia prototipe Stitch | `denominations`, `values`, `onChange`, `title`, `helper`, `idPrefix`, `limitToStock`, `showStock`, `recordedValues`, `markChanged`, `manual`, `onReset`/`resetLabel`. Kartu total nominal + pill jumlah pecahan + Reset saat total >0, grid tile dua kolom menaik, klik tile tambah satu, lencana ×N dan minus lingkaran 56px area sentuh 64px di dalam tile, chip ringkasan, satu baris koreksi angka persis untuk pecahan terpilih. Tidak ada stepper per pecahan dan tidak ada tabel pecahan kedua. Warna/nama tile di `Components/DenominationAccent`, logika jumlah di `Utils/denominations`. |
+| `DenominationInput` | Satu input pecahan uang setia prototipe Stitch | `denominations`, `values`, `onChange`, `title`, `helper`, `idPrefix`, `limitToStock`, `showStock`, `recordedValues`, `markChanged`, `manual`, `onReset`/`resetLabel`, dan nominal manual opsional `amount`/`onAmountChange`/`amountError`/`quickAmounts` di kartu total yang sama. Kartu total nominal (bisa diketuk untuk nominal persis bila permukaan punya nominal manual, chip cepat di dalam kartu yang sama, bukan kotak terpisah di atas) + pill jumlah pecahan + Reset saat total >0, grid tile dua kolom menaik setinggi 124px, klik tile tambah satu, lencana ×N dan minus lingkaran 56px area sentuh 64px di dalam tile, chip ringkasan, satu baris koreksi angka persis untuk pecahan terpilih yang hilang saat draf kosong. Tidak ada stepper per pecahan dan tidak ada tabel pecahan kedua. Warna/nama tile di `Components/DenominationAccent`, logika jumlah di `Utils/denominations`. |
 | `ServiceOrder/OdometerCheckInModal`, `ServiceOrder/VehicleHistoryModal` | Check-in odometer, riwayat kendaraan | `isOpen`/`show`, `onClose`, `onSuccess`/`vehicle` + `serviceHistory`. |
 | `Dashboard/QuickCreateCustomerModal`, `Dashboard/QuickCreateServiceModal` | Buat cepat pelanggan/jasa | Sudah ada tetapi belum ada pemanggil; periksa wiring `onSuccess` sebelum memakai, jangan membuat versi baru. |
 
@@ -835,8 +835,9 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   alternatif pilihan Dany/Mek: strip ringkasan satu baris, lima tab
   ringkas berlabel penuh (Uang Masuk, Uang Keluar, Setoran &
   Pengambilan Pemilik, Tukar Pecahan, Cocokkan Laci), formulir di kiri,
-  panel Isi Laci ringkas di kanan hanya menampilkan pecahan yang
-  berubah dengan pratinjau Sesudah simpan, serta riwayat tabel penuh
+  panel Isi Laci di kanan memuat stok semua pecahan laci (stok
+  berada di panel itu, keputusan pemilik) dengan baris berubah
+  menonjol dan pratinjau Sesudah simpan, serta riwayat tabel penuh
   di bawah dengan saldo sesudah transaksi. Input pecahan satu-satunya
   ada di formulir kiri, termasuk hitung fisik Cocokkan Laci.
   Bar simpan lengket beralasan nonaktif dan bar aksi bawah mobile
@@ -845,8 +846,9 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   terbuka dan ditandai titik pada tab; chip nominal cepat menambah
   nominal, pecahan manual ditandai karena nominal mengikutinya.
   Panel Isi Laci lengket di dalam kontainer gulir shell desktop
-  (pembungkus grid meregang, panel sticky di dalamnya) dan hanya
-  memuat baris pecahan berubah, bukan tabel sepuluh baris. Simpan uang keluar, pemilik, tukar,
+  (pembungkus grid meregang, panel sticky di dalamnya) dan memuat
+  stok semua pecahan; baris berubah berwarna dengan kolom Berubah
+  dan Sesudah, baris tetap redup. Simpan uang keluar, pemilik, tukar,
   Cocokkan, dan uang masuk besar dikonfirmasi ringkas; pending
   mengunci tab dan field. Pencarian riwayat menyebut cakupan baris
   yang dimuat, modal koreksi mengulang identitas dan saldo sesudah
@@ -896,8 +898,13 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   untuk pecahan terpilih terakhir/diketuk lencananya (minus, input
   jumlah, plus, subtotal, kosongkan). Tidak ada stepper per
   pecahan, tidak ada daftar baris pecahan kedua, dan tidak ada
-  tabel pecahan ketiga: panel Isi Laci hanya ringkasan pecahan
-  berubah dengan label teks dan titik warna kecil. Tukar Pecahan
+  input pecahan ketiga: panel Isi Laci baca saja memuat stok semua
+  pecahan dengan label teks dan titik warna kecil, baris berubah
+  menonjol. Nominal manual permukaan kas diketuk di kartu total
+  komponen yang sama dengan chip cepat di dalam kartu, bukan kotak
+  nominal terpisah di atas input. Baris koreksi hilang saat draf
+  dikosongkan. Warna tile saturasinya cukup membedakan Perak,
+  Abu-abu, dan Cokelat sekilas dengan kontras teks minimal 4,5:1. Tukar Pecahan
   satu grid saklar Keluar/Masuk, Cocokkan Laci grid yang sama
   sebagai hitung fisik di formulir dengan tercatat dan selisih
   terbaca, modal pembayaran komponen yang sama dan kembalian

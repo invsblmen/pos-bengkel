@@ -1,5 +1,7 @@
-// Warna dan nama tile pecahan persis desain Stitch "Input Pecahan
-// Rupiah" pilihan pemilik. Koin Rp100/Rp200 di luar delapan tile
+// Warna dan nama tile pecahan mengikuti identitas Stitch "Input
+// Pecahan Rupiah" pilihan pemilik, saturasinya diperkuat agar
+// Perak/Abu-abu/Cokelat tidak mirip sekilas. Kontras teks tiap
+// tile minimal 4,5:1. Koin Rp100/Rp200 di luar delapan tile
 // Stitch memakai pola Perak yang sama agar tidak hilang dari data.
 import React from "react";
 
@@ -8,12 +10,12 @@ export const DENOMINATION_TILES = {
     50000: { name: "Biru", backgroundColor: "#1D6FB8", color: "#FFFFFF" },
     20000: { name: "Hijau", backgroundColor: "#0B7A55", color: "#FFFFFF" },
     10000: { name: "Ungu", backgroundColor: "#6D3FA0", color: "#FFFFFF" },
-    5000: { name: "Cokelat", backgroundColor: "#D9A066", color: "#2B1A08" },
-    2000: { name: "Abu-abu", backgroundColor: "#B7C0CB", color: "#1F2937" },
-    1000: { name: "Kuning", backgroundColor: "#F0C400", color: "#1F2937" },
-    500: { name: "Perak", backgroundColor: "#D9DEE7", color: "#1F2937" },
-    200: { name: "Perak", backgroundColor: "#CBD3DF", color: "#1F2937" },
-    100: { name: "Perak", backgroundColor: "#E2E7EF", color: "#1F2937" },
+    5000: { name: "Cokelat", backgroundColor: "#C47F3D", color: "#241203" },
+    2000: { name: "Abu-abu", backgroundColor: "#8FA3B8", color: "#17202B" },
+    1000: { name: "Kuning", backgroundColor: "#E8B400", color: "#17202B" },
+    500: { name: "Perak", backgroundColor: "#AFC2D6", color: "#17202B" },
+    200: { name: "Perak", backgroundColor: "#B9C7D8", color: "#17202B" },
+    100: { name: "Perak", backgroundColor: "#C7D2E0", color: "#17202B" },
 };
 
 export const denominationTileOf = (value) => DENOMINATION_TILES[Number(value)] || DENOMINATION_TILES[500];
