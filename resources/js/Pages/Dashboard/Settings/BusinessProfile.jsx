@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Head, useForm } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
+import AuditReasonField from "@/Components/Dashboard/AuditReasonField";
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import { IconDeviceFloppy, IconBuildingStore, IconPlus, IconX } from "@tabler/icons-react";
 import { toDisplayDateLong } from "@/Utils/datetime";
@@ -38,6 +39,7 @@ export default function BusinessProfile({ profile }) {
         appointment_holidays: (profile?.appointment_holidays ?? []).map((item) =>
             typeof item === "string" ? item : item?.date,
         ).filter(Boolean),
+        audit_reason: "",
     });
     const [holidayInput, setHolidayInput] = useState("");
 
@@ -402,6 +404,16 @@ export default function BusinessProfile({ profile }) {
                             </small>
                         )}
                     </div>
+                </div>
+
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <AuditReasonField
+                        value={data.audit_reason}
+                        onChange={(e) => setData("audit_reason", e.target.value)}
+                        errors={errors?.audit_reason}
+                        label="Alasan perubahan pengaturan"
+                        placeholder="Contoh: Ganti gerbang pembayaran sesuai arahan pemilik"
+                    />
                 </div>
 
                 <div className="sticky bottom-4 flex justify-end rounded-xl border border-slate-200 bg-white/90 p-3 shadow-xs backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90">

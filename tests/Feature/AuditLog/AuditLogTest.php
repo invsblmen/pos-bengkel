@@ -320,4 +320,69 @@ class AuditLogTest extends TestCase
         $this->assertSame(1, AuditLog::count());
         $this->assertNull(AuditLog::find($old->id));
     }
+
+    public function test_viewer_filter_dan_pagination_props(): void
+    {
+        for ($i = 1; $i <= 30; $i++) {
+            AuditLog::create([
+                'actor_id' => $this->cashier->id,
+                'actor_name' => 'Kasir Dummy',
+                'actor_roles' => 'cashier',
+                'event' => $i <= 3 ? 'price_changed' : 'updated',
+                'auditable_type' => Part::class,
+                'auditable_id' => $i,
+                'auditable_label' => "Part Dummy {$i}",
+                'reason' => $i === 1 ? 'Harga naik dummy' : null,
+                'created_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($this->superAdmin)
+            ->get(route('audit-logs.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/AuditLogs/Index')
+                ->has('logs.data', 25)
+                ->where('logs.total', 30)
+                ->has('events')
+                ->has('actors')
+                ->has('types'));
+
+        $this->actingAs($this->superAdmin)
+            ->get(route('audit-logs.index', ['event' => 'price_changed', 'search' => 'Harga naik']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('logs.data', 1)
+                ->where('logs.data.0.reason', 'Harga naik dummy')
+                ->where('filters.event', 'price_changed'));
+    }
+
+    public function test_audit_reason_dari_request_tercatat_saat_hapus(): void
+    {
+        $this->cashier->givePermissionTo('customers-delete');
+        $customer = Customer::create(['name' => 'Pelanggan Hapus Beralasan Dummy']);
+        AuditLog::query()->delete();
+
+        $this->actingAs($this->cashier)
+            ->delete(route('customers.destroy', $customer), ['audit_reason' => 'Data dobel dummy'])
+            ->assertRedirect();
+
+        $log = AuditLog::where('event', 'deleted')->where('auditable_type', Customer::class)->first();
+        $this->assertNotNull($log);
+        $this->assertSame('Data dobel dummy', $log->reason);
+    }
+
+    public function test_audit_reason_pengaturan_super_admin_tercatat(): void
+    {
+        $this->actingAs($this->superAdmin)
+            ->put(route('settings.payments.update'), [
+                'default_gateway' => 'cash',
+                'audit_reason' => 'Arahan pemilik dummy',
+            ])
+            ->assertRedirect();
+
+        $log = AuditLog::where('event', 'settings_changed')->latest('id')->first();
+        $this->assertNotNull($log);
+        $this->assertSame('Arahan pemilik dummy', $log->reason);
+    }
 }

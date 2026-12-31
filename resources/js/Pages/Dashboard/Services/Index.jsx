@@ -11,7 +11,7 @@ import { RowActions, ViewToggle, useStoredView } from '@/Components/Dashboard/Pa
 import toast from 'react-hot-toast';
 import { IconCirclePlus, IconDownload, IconX } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
-import { confirmAction, loadSwal } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason, loadSwal } from '@/Utils/confirm';
 
 const statusBadge = {
     active: 'bg-success-100 border-success-200 text-success-700 dark:bg-success-900 dark:text-success-300 dark:border-success-800',
@@ -88,8 +88,10 @@ export default function Index({ services, categories = [], summary = {}, filters
     });
 
     const deleteService = async (service) => {
-        if (!(await confirmAction(`Hapus layanan ${service.name}? Layanan yang sudah dipakai di order servis tidak bisa dihapus.`, { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true }))) return;
+        const auditReason = await confirmWithReason(`Hapus layanan ${service.name}? Layanan yang sudah dipakai di order servis tidak bisa dihapus.`, { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true });
+        if (!auditReason) return;
         router.delete(route('services.destroy', service.id), {
+            data: { audit_reason: auditReason },
             preserveScroll: true,
             onError: (errors) => loadSwal().then((Swal) => Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus layanan.', icon: 'error' })),
         });
@@ -113,9 +115,10 @@ export default function Index({ services, categories = [], summary = {}, filters
 
     const runBulkDelete = async () => {
         if (pendingAction || selectedIds.length === 0) return;
-        if (!(await confirmAction(`Hapus ${selectedIds.length} layanan terpilih? Layanan yang sudah dipakai di order servis akan terhalang. Aksi ini tidak bisa dibatalkan.`, { danger: true, confirmText: 'Ya, Hapus' }))) return;
+        const auditReason = await confirmWithReason(`Hapus ${selectedIds.length} layanan terpilih? Layanan yang sudah dipakai di order servis akan terhalang. Aksi ini tidak bisa dibatalkan.`, { danger: true, confirmText: 'Ya, Hapus' });
+        if (!auditReason) return;
         setPendingAction('bulk-delete');
-        router.post(route('services.bulk-delete'), { ids: selectedIds }, {
+        router.post(route('services.bulk-delete'), { ids: selectedIds, audit_reason: auditReason }, {
             preserveScroll: true,
             onSuccess: () => setSelectedIds([]),
             onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal menghapus layanan terpilih.'),

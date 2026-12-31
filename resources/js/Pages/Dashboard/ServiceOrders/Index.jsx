@@ -30,7 +30,7 @@ import {
     WorkStatusBadge,
     waitingLabel,
 } from '@/Components/Dashboard/ServiceOrderStatus';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason } from '@/Utils/confirm';
 import { formatPrice } from '@/Utils/format';
 import { formatPlate } from '@/Utils/plate';
 
@@ -331,12 +331,12 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
     };
 
     const handleCancel = async (order) => {
-        const ok = await confirmAction(
+        const auditReason = await confirmWithReason(
             `Batalkan order service ${order.order_number} (${order.customer?.name || 'tanpa pelanggan'})? Order yang batal tidak bisa dikerjakan lagi.`,
             { title: 'Batalkan Order Service', confirmText: 'Ya, Batalkan', danger: true }
         );
-        if (!ok) return;
-        submitStatusChange(order.id, 'cancelled');
+        if (!auditReason) return;
+        submitStatusChange(order.id, 'cancelled', { audit_reason: auditReason });
     };
 
     const handleNotify = async (order) => {

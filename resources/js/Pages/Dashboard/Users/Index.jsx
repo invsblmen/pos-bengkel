@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { loadSwal } from '@/Utils/confirm';
+import { confirmWithReason } from '@/Utils/confirm';
 import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, useForm, usePage, Link } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
@@ -118,20 +118,16 @@ export default function Index() {
     };
 
     const deleteData = async (id) => {
-        loadSwal().then((Swal) => Swal.fire({
+        const auditReason = await confirmWithReason("Data yang dihapus tidak dapat dikembalikan!", {
             title: "Hapus Pengguna?",
-            text: "Data yang dihapus tidak dapat dikembalikan!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#e11d48",
-            cancelButtonColor: "#71717a",
-            confirmButtonText: "Ya, Hapus!",
-            cancelButtonText: "Batal",
-        }).then((result) => {
-            if (result.isConfirmed) {
-                destroy(route("users.destroy", [id]), { onSuccess: () => setData("selectedUser", []) });
-            }
-        }));
+            confirmText: "Ya, Hapus!",
+            danger: true,
+        });
+        if (!auditReason) return;
+        destroy(route("users.destroy", [id]), {
+            data: { audit_reason: auditReason },
+            onSuccess: () => setData("selectedUser", []),
+        });
     };
 
     return (

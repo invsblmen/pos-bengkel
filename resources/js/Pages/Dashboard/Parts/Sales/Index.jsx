@@ -7,7 +7,7 @@ import { EmptyList, FilterSelect, PaymentBadge, QueueCards, RowActions, SearchFi
 import { IconCirclePlus } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateShort } from '@/Utils/datetime';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason } from '@/Utils/confirm';
 import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from '@/Components/Dashboard/Table';
 
 const defaults = { search: '', status: '', payment_status: '', customer_id: '', date_from: '', date_to: '', per_page: '15' };
@@ -29,7 +29,11 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
     const filtered = Boolean(values.search || values.status || values.payment_status || values.customer_id || values.date_from || values.date_to);
 
     const post = async (sale, url, data, confirmText, confirmLabel) => {
-        if (confirmText && !(await confirmAction(confirmText, { confirmText: confirmLabel }))) return;
+        if (data?.status === 'cancelled') {
+            const auditReason = await confirmWithReason(confirmText, { confirmText: confirmLabel, danger: true });
+            if (!auditReason) return;
+            data = { ...data, audit_reason: auditReason };
+        } else if (confirmText && !(await confirmAction(confirmText, { confirmText: confirmLabel }))) return;
         setBusyId(sale.id);
         router.post(url, data, {
             preserveScroll: true,
@@ -40,9 +44,11 @@ export default function Index({ sales, queue = {}, can = {}, filters }) {
     const setStatus = (sale, status, label, confirmText) => post(sale, route('part-sales.update-status', sale.id), { status }, confirmText, label);
     const notify = (sale) => post(sale, route('part-sales.whatsapp.notify-ready', sale.id), {}, `Kirim WhatsApp pesanan siap ke pelanggan ${sale.sale_number}?`, 'Kirim WhatsApp');
     const remove = async (sale) => {
-        if (!(await confirmAction(`Hapus draf penjualan ${sale.sale_number}? Reservasi dan pembayaran draf akan dibalik.`, { danger: true, confirmText: 'Hapus Draf' }))) return;
+        const auditReason = await confirmWithReason(`Hapus draf penjualan ${sale.sale_number}? Reservasi dan pembayaran draf akan dibalik.`, { danger: true, confirmText: 'Hapus Draf' });
+        if (!auditReason) return;
         setBusyId(sale.id);
         router.delete(route('part-sales.destroy', sale.id), {
+            data: { audit_reason: auditReason },
             preserveScroll: true,
             onError: () => toast.error('Draf gagal dihapus.'),
             onFinish: () => setBusyId(null),

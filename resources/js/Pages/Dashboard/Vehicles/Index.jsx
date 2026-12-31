@@ -9,7 +9,7 @@ import { formatCylinderVolume } from '@/Utils/format';
 import { RowActions, useStoredView } from '@/Components/Dashboard/PartTransactionList';
 import { PerPageSelect, SearchInput, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
 import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableSortButtonClass } from '@/Components/Dashboard/Table';
-import { confirmAction, loadSwal } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason, loadSwal } from '@/Utils/confirm';
 import {
     IconPlus, IconCar, IconCalendar,
     IconFilter, IconX, IconArrowUp, IconArrowDown, IconArrowsSort,
@@ -47,12 +47,13 @@ function VehiclesEmptyState({ hasFilters, onReset, canCreate }) {
 }
 
 async function deleteVehicle(vehicle) {
-    const ok = await confirmAction(
+    const auditReason = await confirmWithReason(
         `Hapus kendaraan ${formatPlate(vehicle.plate_number)}? Kendaraan yang masih punya order, appointment, atau garansi tidak bisa dihapus.`,
         { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true },
     );
-    if (!ok) return;
+    if (!auditReason) return;
     router.delete(route('vehicles.destroy', vehicle.id), {
+        data: { audit_reason: auditReason },
         onSuccess: (page) => {
             router.reload();
         },

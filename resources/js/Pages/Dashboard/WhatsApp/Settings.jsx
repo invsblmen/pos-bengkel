@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Head, useForm, useHttp, } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
 import Checkbox from "@/Components/Dashboard/Checkbox";
+import AuditReasonField from "@/Components/Dashboard/AuditReasonField";
 import PageHeader from "@/Components/WhatsApp/PageHeader";
 import {
     IconBell,
@@ -89,6 +90,7 @@ export default function Settings({ setting }) {
         service_follow_up_2_days: setting?.service_follow_up_2_days ?? 7,
         service_follow_up_3_enabled: setting?.service_follow_up_3_enabled ?? true,
         service_follow_up_3_days: setting?.service_follow_up_3_days ?? 90,
+        audit_reason: "",
     });
 
     const healthHttp = useHttp({});
@@ -305,6 +307,16 @@ export default function Settings({ setting }) {
                             errors={errors?.[`service_follow_up_${stage}_days`]}
                         />
                     ))}
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <AuditReasonField
+                        value={data.audit_reason}
+                        onChange={(e) => setData("audit_reason", e.target.value)}
+                        errors={errors?.audit_reason}
+                        label="Alasan perubahan pengaturan"
+                        placeholder="Contoh: Matikan pengingat booking sementara"
+                    />
                 </div>
 
                 {/* Bilah simpan lengket */}

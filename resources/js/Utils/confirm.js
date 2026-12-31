@@ -39,3 +39,37 @@ export async function confirmAction(
 
     return result.isConfirmed;
 }
+
+// Konfirmasi aksi sensitif dengan alasan wajib (audit log).
+// Mengembalikan teks alasan tertrim, atau null bila dibatalkan.
+// Alasan dikirim pemanggil sebagai audit_reason.
+export async function confirmWithReason(
+    text,
+    { title = 'Konfirmasi', confirmText = 'Ya', cancelText = 'Batal', danger = false, placeholder = 'Tulis alasan tindakan ini' } = {},
+) {
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const Swal = await loadSwal();
+    const result = await Swal.fire({
+        title,
+        text,
+        icon: 'warning',
+        input: 'textarea',
+        inputLabel: 'Alasan tindakan (wajib, tercatat di audit log)',
+        inputPlaceholder: placeholder,
+        inputAttributes: { maxlength: 500, 'aria-label': 'Alasan tindakan' },
+        showCancelButton: true,
+        confirmButtonColor: danger ? '#e11d48' : '#4f46e5',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: confirmText,
+        cancelButtonText: cancelText,
+        reverseButtons: true,
+        focusCancel: true,
+        allowEscapeKey: true,
+        allowOutsideClick: true,
+        returnFocus: true,
+        inputValidator: (value) => (!value?.trim() ? 'Alasan wajib diisi untuk tindakan ini.' : undefined),
+        ...(reducedMotion ? { showClass: { popup: '' }, hideClass: { popup: '' } } : {}),
+    });
+
+    return result.isConfirmed ? result.value.trim() : null;
+}

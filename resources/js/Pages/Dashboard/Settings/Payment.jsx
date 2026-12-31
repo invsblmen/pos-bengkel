@@ -3,6 +3,7 @@ import { Head, useForm } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import Checkbox from "@/Components/Dashboard/Checkbox";
+import AuditReasonField from "@/Components/Dashboard/AuditReasonField";
 import {
     IconCreditCard,
     IconDeviceFloppy,
@@ -22,6 +23,7 @@ export default function Payment({ setting, supportedGateways = [] }) {
         xendit_secret_key: "",
         xendit_public_key: "",
         xendit_production: setting?.xendit_production ?? false,
+        audit_reason: "",
     });
 
     const handleSubmit = (e) => {
@@ -241,6 +243,16 @@ export default function Payment({ setting, supportedGateways = [] }) {
                             </span>
                         </label>
                     </div>
+                </div>
+
+                <div className="velora-layered rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <AuditReasonField
+                        value={data.audit_reason}
+                        onChange={(e) => setData("audit_reason", e.target.value)}
+                        errors={errors?.audit_reason}
+                        label="Alasan perubahan pengaturan"
+                        placeholder="Contoh: Ganti gerbang pembayaran sesuai arahan pemilik"
+                    />
                 </div>
 
                 {/* Submit */}

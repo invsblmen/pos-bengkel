@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import Pagination from '@/Components/Dashboard/Pagination';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmWithReason } from '@/Utils/confirm';
 import { IconMotorbike, IconPencil, IconPlus, IconPower, IconSearch } from '@tabler/icons-react';
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50';
@@ -56,11 +56,11 @@ export default function Index({ types, brands = [], filters = {} }) {
     };
 
     const deactivate = async (type) => {
-        const confirmed = await confirmAction(
+        const auditReason = await confirmWithReason(
             `${type.label} tidak akan muncul di pencarian pemilih. Kendaraan, sparepart, dan jasa yang sudah memakainya tidak berubah.`,
             { title: 'Nonaktifkan tipe motor ini?', confirmText: 'Nonaktifkan' },
         );
-        if (confirmed) router.delete(route('vehicle-types.destroy', type.id), { preserveScroll: true });
+        if (auditReason) router.delete(route('vehicle-types.destroy', type.id), { data: { audit_reason: auditReason }, preserveScroll: true });
     };
 
     const hasFilters = q || brand || status !== 'all';
