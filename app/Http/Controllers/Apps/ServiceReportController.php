@@ -14,6 +14,7 @@ use App\Models\PartSale;
 use App\Models\ServiceOrder;
 use App\Support\CsvExport;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -577,12 +578,19 @@ class ServiceReportController extends Controller
     {
         [$startDate, $endDate, $endExclusive] = $this->mechanicPeriod($request);
 
-        return inertia('Dashboard/Reports/MechanicProductivity', $this->cachedReportProps(
-            $request,
-            'reports.mechanic-productivity.index',
-            ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
-            fn () => $this->mechanicProductivityProps($startDate, $endDate, $endExclusive)
-        ));
+        return inertia('Dashboard/Reports/MechanicProductivity', [
+            ...$this->cachedReportProps(
+                $request,
+                'reports.mechanic-productivity.index',
+                ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
+                fn () => $this->mechanicProductivityProps($startDate, $endDate, $endExclusive)
+            ),
+            // Rincian per order ratusan KB: menyusul deferred, tabel
+            // ringkasan tampil duluan.
+            'mechanicOrders' => Inertia::defer(
+                fn () => $this->mechanicOrdersMap($request, $startDate, $endDate, $endExclusive)
+            ),
+        ]);
     }
 
     private function mechanicProductivityProps(Carbon $startDate, Carbon $endDate, Carbon $endExclusive): array
@@ -620,12 +628,17 @@ class ServiceReportController extends Controller
     {
         [$startDate, $endDate, $endExclusive] = $this->mechanicPeriod($request);
 
-        return inertia('Dashboard/Reports/MechanicPayroll', $this->cachedReportProps(
-            $request,
-            'reports.mechanic-payroll.index',
-            ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
-            fn () => $this->mechanicPayrollProps($startDate, $endDate, $endExclusive)
-        ));
+        return inertia('Dashboard/Reports/MechanicPayroll', [
+            ...$this->cachedReportProps(
+                $request,
+                'reports.mechanic-payroll.index',
+                ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
+                fn () => $this->mechanicPayrollProps($startDate, $endDate, $endExclusive)
+            ),
+            'mechanicOrders' => Inertia::defer(
+                fn () => $this->mechanicOrdersMap($request, $startDate, $endDate, $endExclusive)
+            ),
+        ]);
     }
 
     private function mechanicPayrollProps(Carbon $startDate, Carbon $endDate, Carbon $endExclusive): array
@@ -651,6 +664,18 @@ class ServiceReportController extends Controller
                 'definisi' => $this->mechanicDefinition(),
             ],
         ];
+    }
+
+    /** Rincian order per mekanik untuk prop deferred. */
+    private function mechanicOrdersMap(Request $request, Carbon $startDate, Carbon $endDate, Carbon $endExclusive): array
+    {
+        return $this->cachedReportProps(
+            $request,
+            'reports.mechanic-orders',
+            ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
+            fn () => ['orders' => $this->getMechanicAggregates($startDate, $endExclusive)
+                ->mapWithKeys(fn ($mechanic) => [$mechanic->id => $mechanic->orders])->all()]
+        )['orders'];
     }
 
     /** Baris laporan mekanik bersama Produktivitas dan Gaji. */
@@ -694,7 +719,7 @@ class ServiceReportController extends Controller
             'estimasi_lama' => (bool) $mechanic->estimasi_lama,
             'snapshot_orders' => (int) $mechanic->snapshot_orders,
             'legacy_orders' => (int) $mechanic->legacy_orders,
-            'orders' => $mechanic->orders,
+            'orders' => [],
             'average_order_value' => $mechanic->total_orders > 0
                 ? (int) round($mechanic->total_revenue / $mechanic->total_orders)
                 : 0,
