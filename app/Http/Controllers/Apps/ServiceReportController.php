@@ -1476,8 +1476,11 @@ class ServiceReportController extends Controller
         $groups = ['0_7' => ['count' => 0, 'total' => 0], '8_30' => ['count' => 0, 'total' => 0],
             'over_30' => ['count' => 0, 'total' => 0]];
         foreach ($sources as $name => [$query, $remaining, $basis]) {
+            // select() mengganti kolom bawaan query baris (service_orders.*):
+            // MariaDB strict menolaknya bersama GROUP BY.
             $rows = $query->withoutEagerLoads()->reorder()
-                ->selectRaw("({$ageCase($basis)}) as age_group, COUNT(*) as cnt, COALESCE(SUM({$remaining}),0) as amount")
+                ->select(\Illuminate\Support\Facades\DB::raw(
+                    "({$ageCase($basis)}) as age_group, COUNT(*) as cnt, COALESCE(SUM({$remaining}),0) as amount"))
                 ->groupByRaw($ageCase($basis))->get();
             foreach ($rows as $row) {
                 $groups[$row->age_group]['count'] += (int) $row->cnt;
