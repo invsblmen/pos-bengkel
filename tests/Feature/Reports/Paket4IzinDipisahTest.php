@@ -247,7 +247,7 @@ class Paket4IzinDipisahTest extends TestCase
             }
             $this->actingAs($user)->get(route('dashboard'))->assertOk()
                 ->assertInertia(fn (Assert $page) => $page
-                    ->has('revenueTrend', 14)
+                    ->missing('revenueTrend')
                     ->has('workshop.todayRevenue')
                     ->has('workshop.todayServiceRevenue')
                     ->has('workshop.todayPartRevenue')

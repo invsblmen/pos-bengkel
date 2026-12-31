@@ -12,7 +12,6 @@ use App\Http\Controllers\Reports\FinancialReportDefinitions;
 use App\Support\JakartaTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
@@ -23,7 +22,6 @@ class DashboardController extends Controller
     {
         $managerial = $request->user() && ($request->user()->can('reports-access') || $request->user()->isSuperAdmin());
         $today = $this->jakartaToday();
-        $tomorrow = $today->copy()->addDay();
         $pendingOrders = ServiceOrder::where('status', 'pending')->count();
         $inProgressOrders = ServiceOrder::where('status', 'in_progress')->count();
         // Kartu Siap Diambil/Diingatkan: motor selesai menunggu diambil
@@ -69,7 +67,7 @@ class DashboardController extends Controller
         // pola sama seperti stats list order servis. Hitungan
         // operasional di atas/bawah tetap live. Definisi tidak berubah.
         $financial = Cache::remember(
-            'dashboard:financial:' . $today->toDateString() . ':' . ($managerial ? 'manajerial' : 'kasir'),
+            'dashboard:financial:v2:' . $today->toDateString() . ':' . ($managerial ? 'manajerial' : 'kasir'),
             60,
             fn () => $this->dashboardFinancial($managerial, $today)
         );
@@ -81,7 +79,6 @@ class DashboardController extends Controller
         $uangMuka = $financial['uangMuka'];
         $utangSupplier = $financial['utangSupplier'];
         $periods = $financial['periods'];
-        $revenueTrend = $financial['revenueTrend'];
 
         $priorityServiceOrders = ServiceOrder::query()
             ->with(['customer:id,name', 'vehicle:id,plate_number,brand,model', 'mechanic:id,name'])
@@ -165,7 +162,6 @@ class DashboardController extends Controller
             ->values();
 
         return Inertia::render('Dashboard/Index', [
-            ...($managerial ? ['revenueTrend' => $revenueTrend] : []),
             'workshop' => [
                 'date' => $today->toDateString(),
                 'pendingOrders' => $pendingOrders,
@@ -205,25 +201,13 @@ class DashboardController extends Controller
     private function dashboardFinancial(bool $managerial, Carbon $today): array
     {
         $tomorrow = $today->copy()->addDay();
-        $trendStart = $today->copy()->subDays(13);
         $serviceRevenueAt = $this->serviceRevenueAtExpression('service_orders');
         $serviceRevenueAmount = $this->grandTotalExpression('service_orders', 'total');
         $partSaleDate = $this->partSaleDeliveredAtExpression('part_sales');
         $partRevenueAmount = $this->grandTotalExpression('part_sales', 'subtotal');
 
-        // Pendapatan hanya manajerial (keputusan Dany 2026-12-17): untuk
-        // kasir angkanya tidak dihitung dan tidak dikirim ke browser.
-        $todayServiceRevenue = $managerial ? (int) ServiceOrder::query()
-            ->whereIn('status', $this->serviceRevenueStatuses())
-            ->whereRaw("{$serviceRevenueAt} >= ?", [$today])
-            ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
-            ->sum(DB::raw($serviceRevenueAmount)) : 0;
-
-        $todayPartRevenue = $managerial ? (int) PartSale::query()
-            ->where('status', 'completed')
-            ->whereRaw("{$partSaleDate} >= ?", [$today->toDateString()])
-            ->whereRaw("{$partSaleDate} < ?", [$tomorrow->toDateString()])
-            ->sum(DB::raw($partRevenueAmount)) : 0;
+        // Pendapatan hari ini diturunkan dari metrik periode di bawah
+        // (satu lintasan), hanya dihitung untuk manajerial.
 
         // Mengikuti ringkasan modul kas: semua transaksi bertipe income pada
         // tanggal kejadiannya, dengan created_at sebagai cadangan data lama.
@@ -241,22 +225,6 @@ class DashboardController extends Controller
         $uangMuka = $this->uangMukaSummary();
         $utangSupplier = $managerial ? $this->utangSupplierSummary() : null;
 
-        $serviceRevenueByDate = $managerial ? ServiceOrder::query()
-            ->whereIn('status', $this->serviceRevenueStatuses())
-            ->whereRaw("{$serviceRevenueAt} >= ?", [$trendStart])
-            ->whereRaw("{$serviceRevenueAt} < ?", [$tomorrow])
-            ->selectRaw("DATE({$serviceRevenueAt}) as date, SUM({$serviceRevenueAmount}) as total")
-            ->groupBy('date')
-            ->pluck('total', 'date') : collect();
-
-        $partRevenueByDate = $managerial ? PartSale::query()
-            ->where('status', 'completed')
-            ->whereRaw("{$partSaleDate} >= ?", [$trendStart->toDateString()])
-            ->whereRaw("{$partSaleDate} < ?", [$tomorrow->toDateString()])
-            ->selectRaw("DATE({$partSaleDate}) as date, SUM({$partRevenueAmount}) as total")
-            ->groupBy('date')
-            ->pluck('total', 'date') : collect();
-
         // Pemilih periode dashboard: rentang kalender Asia/Jakarta yang
         // selalu berakhir besok (hari ini ikut terhitung sebagian).
         // Definisi angkanya sama persis dengan angka hari ini di atas;
@@ -264,13 +232,12 @@ class DashboardController extends Controller
         $periodStarts = [
             'hari-ini' => ['Hari Ini', $today],
             'bulan-ini' => ['Bulan Ini', $today->copy()->startOfMonth()],
-            'kuartal-ini' => ['Kuartal Ini', $today->copy()->startOfQuarter()],
-            'tahun-berjalan' => ['Tahun Berjalan', $today->copy()->startOfYear()],
         ];
-        // Empat periode bersarang dihitung satu lintasan per metrik
-        // (SUM/COUNT bersyarat), bukan empat query per metrik; rentang
-        // terpanjang tahun berjalan, semua berakhir besok.
-        $yearStart = $periodStarts['tahun-berjalan'][1];
+        // Dua periode bersarang dihitung satu lintasan per metrik
+        // (SUM/COUNT bersyarat); rentang terpanjang bulan berjalan,
+        // semua berakhir besok. Kurasi 2026-12-31: kuartal/tahun
+        // tidak lagi dihitung di dashboard, itu fungsi laporan.
+        $monthStart = $periodStarts['bulan-ini'][1];
         $conditional = function (string $dateExpression, bool $dateOnly = false) use ($periodStarts) {
             $bindings = [];
             $selects = [];
@@ -291,28 +258,26 @@ class DashboardController extends Controller
             return [
                 'hari-ini' => (int) ($row->hari_ini ?? 0),
                 'bulan-ini' => (int) ($row->bulan_ini ?? 0),
-                'kuartal-ini' => (int) ($row->kuartal_ini ?? 0),
-                'tahun-berjalan' => (int) ($row->tahun_berjalan ?? 0),
             ];
         };
         $completedByPeriod = $periodMetric(
             ServiceOrder::query()->where('status', 'completed')
-                ->where('finish_at', '>=', $yearStart),
+                ->where('finish_at', '>=', $monthStart),
             'finish_at', '1'
         );
         $appointmentsByPeriod = $periodMetric(
             Appointment::query()->whereIn('status', Appointment::CAPACITY_STATUSES)
-                ->where('scheduled_at', '>=', $yearStart),
+                ->where('scheduled_at', '>=', $monthStart),
             'scheduled_at', '1'
         );
         $serviceRevenueByPeriod = $managerial ? $periodMetric(
             ServiceOrder::query()->whereIn('status', $this->serviceRevenueStatuses())
-                ->whereRaw("{$serviceRevenueAt} >= ?", [$yearStart]),
+                ->whereRaw("{$serviceRevenueAt} >= ?", [$monthStart]),
             $serviceRevenueAt, $serviceRevenueAmount
         ) : null;
         $partRevenueByPeriod = $managerial ? $periodMetric(
             PartSale::query()->where('status', 'completed')
-                ->whereRaw("{$partSaleDate} >= ?", [$yearStart->toDateString()]),
+                ->whereRaw("{$partSaleDate} >= ?", [$monthStart->toDateString()]),
             $partSaleDate, $partRevenueAmount, true
         ) : null;
 
@@ -340,33 +305,15 @@ class DashboardController extends Controller
             ];
         }
 
-        $revenueTrend = $managerial ? collect(range(0, 13))
-            ->map(function (int $offset) use ($trendStart, $serviceRevenueByDate, $partRevenueByDate) {
-                $date = $trendStart->copy()->addDays($offset);
-                $dateKey = $date->toDateString();
-                $serviceTotal = (int) ($serviceRevenueByDate[$dateKey] ?? 0);
-                $partTotal = (int) ($partRevenueByDate[$dateKey] ?? 0);
-
-                return [
-                    'date' => $dateKey,
-                    'label' => $date->copy()->locale('id')->translatedFormat('d M'),
-                    'service_total' => $serviceTotal,
-                    'part_total' => $partTotal,
-                    'total' => $serviceTotal + $partTotal,
-                ];
-            })
-            ->values() : null;
-
         return [
-            'todayServiceRevenue' => $todayServiceRevenue,
-            'todayPartRevenue' => $todayPartRevenue,
+            'todayServiceRevenue' => $managerial ? $serviceRevenueByPeriod['hari-ini'] : 0,
+            'todayPartRevenue' => $managerial ? $partRevenueByPeriod['hari-ini'] : 0,
             'cashInToday' => $cashInToday,
             'penerimaanHariIni' => $penerimaanHariIni,
             'tertunggak' => $tertunggak,
             'uangMuka' => $uangMuka,
             'utangSupplier' => $utangSupplier,
             'periods' => $periods,
-            'revenueTrend' => $revenueTrend,
             'saldoLaciFisik' => $managerial ? $this->saldoLaciFisik() : null,
         ];
     }

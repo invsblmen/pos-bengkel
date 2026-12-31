@@ -119,8 +119,7 @@ class Paket1RekonsiliasiUangTest extends TestCase
                 ->where('workshop.todayServiceRevenue', 200000)
                 ->where('workshop.todayPartRevenue', 150000)
                 ->where('workshop.todayRevenue', 350000)
-                ->where('revenueTrend.13.service_total', 200000)
-                ->where('revenueTrend.13.part_total', 150000)
+                ->missing('revenueTrend')
                 ->where('workshop.uangMukaAmount', 80000)
                 ->where('workshop.outstandingAmount', 220000));
 
