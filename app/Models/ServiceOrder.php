@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use App\Models\Concerns\HandlesPaymentSettlement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +13,10 @@ use App\Services\DiscountTaxService;
 
 class ServiceOrder extends Model
 {
-    use HasFactory, SoftDeletes, HandlesPaymentSettlement;
+    use Auditable, HasFactory, SoftDeletes, HandlesPaymentSettlement;
+
+    /** Field turunan yang tidak dicatat audit log. */
+    public array $auditExclude = ['order_number_normalized'];
 
     public const STATUS_PENDING = 'pending';
 

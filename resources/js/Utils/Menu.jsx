@@ -35,6 +35,7 @@ import {
     IconDeviceMobile,
     IconLayoutDashboard,
     IconMotorbike,
+    IconListDetails,
 } from "@tabler/icons-react";
 import hasAnyPermission from "./Permission";
 import React from "react";
@@ -406,6 +407,13 @@ export default function Menu() {
                             permissions: hasAnyPermission(["users-create"]),
                         },
                     ],
+                },
+                {
+                    title: "Audit Log",
+                    href: route("audit-logs.index"),
+                    active: url.startsWith("/dashboard/audit-logs"),
+                    icon: <IconListDetails size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["audit-logs-access"]),
                 },
                 {
                     title: "Payment Gateway",

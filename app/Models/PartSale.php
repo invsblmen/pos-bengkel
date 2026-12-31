@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use App\Models\Concerns\HandlesPaymentSettlement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +12,7 @@ use App\Services\DiscountTaxService;
 
 class PartSale extends Model
 {
-    use HasFactory, HandlesPaymentSettlement;
+    use Auditable, HasFactory, HandlesPaymentSettlement;
 
     /** Kolom generated sisa tagihan hanya untuk query terindeks. */
     protected $hidden = ['outstanding_amount'];

@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\Controller;
+use App\Services\AuditLogger;
 use Spatie\Permission\Models\Permission;
 use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
 
@@ -52,6 +53,7 @@ class RoleController extends Controller
 
         // give permissions to role
         $role->givePermissionTo($request->selectedPermission);
+        AuditLogger::recordRolePermissions($role, [], $role->getPermissionNames()->all(), $request->input('audit_reason'));
 
         // render view
         return $this->jsonOrRedirect(null, [], 'Role berhasil dibuat', $role, 201);
@@ -72,7 +74,9 @@ class RoleController extends Controller
         $role->update(['name' => $request->name]);
 
         // sync role permissions
+        $oldPermissions = $role->getPermissionNames()->all();
         $role->syncPermissions($request->selectedPermission);
+        AuditLogger::recordRolePermissions($role, $oldPermissions, $role->getPermissionNames()->all(), $request->input('audit_reason'));
 
         // render view
         return $this->jsonOrRedirect(null, [], 'Role berhasil diperbarui', $role);

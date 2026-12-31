@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use Illuminate\Database\Eloquent\Model;
 
 class PartPurchaseCorrection extends Model
 {
+    use Auditable;
+
     public const ACTION_RETURN = 'return';
     public const ACTION_CORRECTION = 'correction';
 

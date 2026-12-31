@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -9,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
 
 class WhatsAppSetting extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     public const CACHE_KEY = 'whatsapp_settings.current';
 

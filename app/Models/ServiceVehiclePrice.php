@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use Illuminate\Database\Eloquent\Model;
 
 class ServiceVehiclePrice extends Model
 {
+    use Auditable;
+
     protected $fillable = ['service_id', 'vehicle_type_id', 'price'];
 
     protected $casts = ['price' => 'integer'];

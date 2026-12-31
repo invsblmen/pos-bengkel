@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use App\Models\Concerns\HandlesPaymentSettlement;
 use Illuminate\Database\Eloquent\Model;
 use App\Services\DiscountTaxService;
 
 class PartPurchase extends Model
 {
-    use HandlesPaymentSettlement;
+    use Auditable, HandlesPaymentSettlement;
 
     protected $fillable = [
         'purchase_number',

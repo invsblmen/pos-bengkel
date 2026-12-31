@@ -458,9 +458,12 @@ class VehicleController extends Controller
 
             // Booking yang masih akan datang ikut pemilik baru; pengantar
             // dan riwayat booking lama tidak diubah.
-            $appointmentsMoved = \App\Models\Appointment::where('vehicle_id', $vehicle->id)
+            // Update per model agar pindah pemilik tercatat audit.
+            $appointmentsToMove = \App\Models\Appointment::where('vehicle_id', $vehicle->id)
                 ->whereIn('status', \App\Models\Appointment::EDITABLE_STATUSES)
-                ->update(['customer_id' => $newCustomerId]);
+                ->get();
+            $appointmentsToMove->each->update(['customer_id' => $newCustomerId]);
+            $appointmentsMoved = $appointmentsToMove->count();
 
             return [$vehicle->fresh('customer'), $history, $warrantiesMoved, $appointmentsMoved];
         });

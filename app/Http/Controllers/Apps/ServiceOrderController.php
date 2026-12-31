@@ -1291,7 +1291,8 @@ class ServiceOrderController extends Controller
             $this->warrantyRegistrationService->removeByServiceOrder($order->id);
         }
 
-        $order->details()->delete();
+        // Hapus per model agar audit log mencatat detail lama.
+        $order->details->each->delete();
 
         $this->calculateServiceOrderCosts($order, $request->items);
         if ($payrollLocked) {
@@ -1486,12 +1487,9 @@ class ServiceOrderController extends Controller
                 "Pembatalan Service Order: {$order->order_number}",
                 Auth::id()
             );
-            $order->details()
-                ->whereNotNull('part_id')
-                ->update([
-                    'source_purchase_detail_id' => null,
-                    'cost_price' => 0,
-                ]);
+            // Update per model agar pelepasan modal tercatat audit.
+            $order->details()->whereNotNull('part_id')->get()
+                ->each->update(['source_purchase_detail_id' => null, 'cost_price' => 0]);
             // Kuota voucher kembali; aman dipanggil ulang saat batal dua kali.
             $this->voucherService->clearUsageBySource(ServiceOrder::class, (int) $order->id);
         }

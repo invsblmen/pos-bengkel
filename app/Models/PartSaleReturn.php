@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use Illuminate\Database\Eloquent\Model;
 
 class PartSaleReturn extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'part_sale_id', 'part_sale_detail_id', 'quantity', 'amount',
         'reason', 'refund_method', 'idempotency_key', 'created_by',
