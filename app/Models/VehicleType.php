@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use Illuminate\Database\Eloquent\Model;
 
 class VehicleType extends Model
 {
+    use Auditable;
+
     protected $fillable = ['brand', 'model', 'variant', 'year_from', 'year_to', 'is_active'];
 
     protected $casts = [

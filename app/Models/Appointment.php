@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 // warisan selalu null untuk booking baru dan tidak pernah masuk payload.
 class Appointment extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     public const STATUS_SCHEDULED = 'scheduled';
 

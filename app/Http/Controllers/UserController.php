@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use App\Http\Requests\UserRequest;
 use Inertia\Inertia;
@@ -66,6 +67,7 @@ class UserController extends Controller
 
         // assign role to user
         $user->assignRole($request->selectedRoles);
+        AuditLogger::recordRoleAssignment($user, [], $user->getRoleNames()->all(), $request->input('audit_reason'));
 
         // render view
         return $this->jsonOrRedirect('users.index', [], 'Pengguna berhasil dibuat', $user, 201);
@@ -110,7 +112,9 @@ class UserController extends Controller
         ]);
 
         // assign role to user
+        $oldRoles = $user->getRoleNames()->all();
         $user->syncRoles($request->selectedRoles);
+        AuditLogger::recordRoleAssignment($user, $oldRoles, $user->getRoleNames()->all(), $request->input('audit_reason'));
 
         // render view
         return $this->jsonOrRedirect('users.index', [], 'Pengguna berhasil diperbarui', $user);
@@ -129,7 +133,8 @@ class UserController extends Controller
             ]);
         }
 
-        User::whereIn('id', $ids)->delete();
+        // Hapus per model agar audit log mencatat tiap pengguna.
+        User::whereIn('id', $ids)->get()->each->delete();
 
         // render view
         return $this->jsonOrRedirect('users.index', [], 'Pengguna berhasil dihapus');

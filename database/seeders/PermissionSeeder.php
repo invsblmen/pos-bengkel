@@ -96,6 +96,10 @@ class PermissionSeeder extends Seeder
 
             // cash management
             'cash-management-access', 'cash-management-manage',
+
+            // audit log: hanya super-admin (RoleSeeder memberi semua
+            // permission ke super-admin; kasir tidak termasuk)
+            'audit-logs-access',
         ];
 
         foreach ($permissions as $permission) {

@@ -927,7 +927,8 @@ class PartSaleController extends Controller
                 ->update(['part_sale_detail_id' => null]);
 
             // Delete old details
-            $partSale->details()->delete();
+            // Hapus per model agar audit log mencatat detail lama.
+            $partSale->details->each->delete();
 
             // Update sale
             $partSale->update([
@@ -1213,7 +1214,8 @@ class PartSaleController extends Controller
                 ->where('reference_id', $partSale->id)
                 ->update(['part_sale_detail_id' => null]);
 
-            $partSale->details()->delete();
+            // Hapus per model agar audit log mencatat detail lama.
+            $partSale->details->each->delete();
             $partSale->delete();
 
             DB::commit();
@@ -1378,9 +1380,10 @@ class PartSaleController extends Controller
         }
 
         if ($sale->status === PartSale::STATUS_READY_TO_NOTIFY && config('whatsapp.notifications.part_sale_auto_waiting_pickup', true)) {
-            PartSale::whereKey($sale->id)
-                ->where('status', PartSale::STATUS_READY_TO_NOTIFY)
-                ->update(['status' => PartSale::STATUS_WAITING_PICKUP]);
+            // Update per model agar perubahan status tercatat audit.
+            if ($sale->status === PartSale::STATUS_READY_TO_NOTIFY) {
+                $sale->update(['status' => PartSale::STATUS_WAITING_PICKUP]);
+            }
         }
 
         return $this->jsonOrRedirect('part-sales.show', [$sale->id], 'Pesan WhatsApp berhasil di-queue ke konsumen.');

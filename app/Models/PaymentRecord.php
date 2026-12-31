@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
+
 use Illuminate\Database\Eloquent\Model;
 
 class PaymentRecord extends Model
 {
+    use Auditable;
+
     public const DIRECTION_IN = 'in';
 
     public const DIRECTION_OUT = 'out';
