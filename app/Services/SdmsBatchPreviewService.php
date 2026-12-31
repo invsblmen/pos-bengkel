@@ -39,7 +39,8 @@ class SdmsBatchPreviewService
                 'customer:id,name,phone',
                 'vehicle:id,plate_number,brand,model,chassis_number,engine_number',
             ])
-            ->whereDate('created_at', $date)
+            ->where('created_at', '>=', $date . ' 00:00:00')
+            ->where('created_at', '<', date('Y-m-d', strtotime($date . ' +1 day')) . ' 00:00:00')
             ->where('status', '!=', ServiceOrder::STATUS_CANCELLED)
             ->whereIn('sdms_pkb_status', [
                 ServiceOrder::SDMS_PKB_PENDING,
@@ -99,7 +100,8 @@ class SdmsBatchPreviewService
         $activeVehicleIds = $order->vehicle_id ? ServiceOrder::query()
             ->where('vehicle_id', $order->vehicle_id)
             ->where('id', '!=', $order->id)
-            ->whereDate('created_at', $order->created_at?->toDateString())
+            ->where('created_at', '>=', $order->created_at?->toDateString() . ' 00:00:00')
+            ->where('created_at', '<', $order->created_at?->copy()->addDay()->toDateString() . ' 00:00:00')
             ->where('sdms_pkb_status', ServiceOrder::SDMS_PKB_ISSUED)
             ->pluck('vehicle_id')->all() : [];
         [$status, $reason] = $this->classify($order, $activeVehicleIds);
