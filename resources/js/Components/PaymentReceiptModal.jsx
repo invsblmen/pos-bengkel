@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useHttp } from '@inertiajs/react';
 import Modal from '@/Components/Dashboard/Modal';
 import { formatCurrency } from '@/Utils/format';
+import { DenominationChip, denominationRowStyle } from '@/Components/DenominationAccent';
 
 // Daftar metode non-tunai yang berlaku sekarang. Tanpa nama bank/rekening:
 // tujuan rekening tidak dicatat di sini agar tidak mengarang data.
@@ -648,10 +649,10 @@ export default function PaymentReceiptModal({
                                                 const overStock = isPay && quantity > drawerStock;
 
                                                 return (
-                                                    <div key={denomination.id} className={`rounded-xl border p-4 ${overStock ? 'border-danger-300 bg-danger-50 dark:border-danger-900/60 dark:bg-danger-950/20' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950'}`}>
+                                                    <div key={denomination.id} style={denominationRowStyle(denomination.value, quantity > 0 && !overStock)} className={`denom-accent-row rounded-xl border p-4 pl-5 ${overStock ? 'border-danger-300 bg-danger-50 dark:border-danger-900/60 dark:bg-danger-950/20' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950'}`}>
                                                         <div className="flex items-start justify-between gap-2">
                                                             <div>
-                                                                <p className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(denomination.value)}</p>
+                                                                <p className="flex items-center gap-1.5 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50"><DenominationChip value={denomination.value} />{formatCurrency(denomination.value)}</p>
                                                                 <p className="text-[11px] text-slate-500 dark:text-slate-400">Stok laci {drawerStock} lembar</p>
                                                             </div>
                                                             {quantity > 0 && (
@@ -724,8 +725,8 @@ export default function PaymentReceiptModal({
                                             </div>
                                             <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                                                 {denominationList.map((denomination) => (
-                                                    <label key={`change-${denomination.id}`} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-xs dark:bg-slate-900">
-                                                        <span className="text-sm font-medium tabular-nums text-slate-700 dark:text-slate-200">{formatCurrency(denomination.value)}</span>
+                                                    <label key={`change-${denomination.id}`} style={denominationRowStyle(denomination.value, toInt(changeQuantities[denomination.id]) > 0)} className="denom-accent-row flex items-center justify-between gap-3 rounded-lg bg-white py-2 pl-4 pr-3 shadow-xs dark:bg-slate-900">
+                                                        <span className="flex items-center gap-1.5 text-sm font-medium tabular-nums text-slate-700 dark:text-slate-200"><DenominationChip value={denomination.value} />{formatCurrency(denomination.value)}</span>
                                                         <input
                                                             type="number"
                                                             min="0"

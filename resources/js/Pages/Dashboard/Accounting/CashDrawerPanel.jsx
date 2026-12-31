@@ -3,6 +3,7 @@ import { cashFocusClass, cashFocusInsetClass, cashInputFocusClass } from "./Cash
 import { IconCash, IconChevronDown, IconMinus, IconPlus } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import { denominationTotal, parseCashInteger, MAX_DENOMINATION_QUANTITY } from "./CashDenominationEditor";
+import { DenominationChip, denominationRowStyle } from "@/Components/DenominationAccent";
 
 const unitLabel = (value) => (Number(value) < 1000 ? "keping" : "lembar");
 const signedNumber = (value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatNumber(Math.abs(value))}`;
@@ -113,10 +114,11 @@ export default function CashDrawerPanel({
                                     const changed = change !== 0;
                                     const inputId = `drawer-count-${denomination.id}`;
                                     return (
-                                        <li key={denomination.id} className={`px-3.5 py-1 ${changed ? (change > 0 ? "bg-success-50 dark:bg-success-950/30" : "bg-danger-50 dark:bg-danger-950/30") : ""}`}>
+                                        <li key={denomination.id} style={denominationRowStyle(denomination.value, after > 0 && !changed)} className={`denom-accent-row py-1 pl-5 pr-3.5 ${changed ? (change > 0 ? "bg-success-50 dark:bg-success-950/30" : "bg-danger-50 dark:bg-danger-950/30") : ""}`}>
                                             <div className="flex items-center justify-between gap-3">
                                                 <div className="min-w-0">
-                                                    <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                                    <p className="flex items-center gap-1.5 font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                                        <DenominationChip value={denomination.value} />
                                                         {formatCurrency(denomination.value)}
                                                         <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">{unitLabel(denomination.value)}</span>
                                                     </p>
@@ -188,7 +190,8 @@ export default function CashDrawerPanel({
                                     const changed = change !== 0;
                                     return (
                                         <tr key={denomination.id} className={changed ? (change > 0 ? "bg-success-50 dark:bg-success-950/30" : "bg-danger-50 dark:bg-danger-950/30") : ""}>
-                                            <th scope="row" className="whitespace-nowrap px-2.5 py-[5px] text-left font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                            <th scope="row" style={denominationRowStyle(denomination.value)} className="whitespace-nowrap py-[5px] pl-4 pr-2.5 text-left font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                                                <span className="mr-1.5 inline-flex align-middle"><DenominationChip value={denomination.value} /></span>
                                                 {formatCurrency(denomination.value)}
                                                 <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">{unitLabel(denomination.value)}</span>
                                             </th>

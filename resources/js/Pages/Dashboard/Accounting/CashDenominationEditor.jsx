@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { cashFocusClass, cashFocusInsetClass, cashInputFocusClass } from "./CashSummary";
 import { IconChevronDown, IconMinus, IconPlus } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
+import { DenominationChip, denominationRowStyle } from "@/Components/DenominationAccent";
 
 const unitLabel = (value) => (Number(value) < 1000 ? "keping" : "lembar");
 
@@ -147,13 +148,15 @@ export default function CashDenominationEditor({
                         return (
                             <div
                                 key={denomination.id}
-                                className={`border-b border-dashed border-slate-200 py-1.5 last:border-b-0 dark:border-slate-800 ${
-                                    changed ? "-mx-2 rounded-lg bg-warning-50 px-2 dark:bg-warning-950/30" : ""
+                                style={denominationRowStyle(denomination.value, quantity > 0 && !changed)}
+                                className={`denom-accent-row border-b border-dashed border-slate-200 py-1.5 pl-3 last:border-b-0 dark:border-slate-800 ${
+                                    changed ? "-mx-2 rounded-lg bg-warning-50 px-2 pl-5 dark:bg-warning-950/30" : ""
                                 }`}
                             >
                                 <div className={`grid items-center gap-x-2.5 gap-y-1 ${compactRows ? "grid-cols-[minmax(84px,1fr)_auto_64px]" : "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[104px_auto_96px] sm:justify-between"}`}>
                                     <label htmlFor={inputId} className="min-w-0">
-                                        <span className="block text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
+                                        <span className="flex items-center gap-1.5 text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
+                                            <DenominationChip value={denomination.value} />
                                             {formatCurrency(denomination.value)}
                                         </span>
                                         {!compactRows && (
