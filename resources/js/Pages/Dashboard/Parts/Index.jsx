@@ -19,6 +19,7 @@ import { Menu, MenuButton, MenuItem, MenuItems, Transition } from '@headlessui/r
 import { CloseMenuOnViewportChange } from '@/Components/Dashboard/PartTransactionList';
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateTime } from '@/Utils/datetime';
+import { runSdmsPriceCheckBatches } from '@/Utils/sdmsPriceCheckBatches';
 
 
 const stockMeta = {
@@ -102,6 +103,8 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
     const [sdmsPriceLoading, setSdmsPriceLoading] = useState(false);
     const [sdmsPriceError, setSdmsPriceError] = useState(null);
     const [sdmsSessionState, setSdmsSessionState] = useState('idle');
+    const [sdmsProgress, setSdmsProgress] = useState(null);
+    const [sdmsBatchFailures, setSdmsBatchFailures] = useState([]);
     const [showSdmsLoginModal, setShowSdmsLoginModal] = useState(false);
     const [visibleColumns, setVisibleColumns] = useState({
         name: true, part_number: true, category: true, supplier: true,
@@ -196,30 +199,43 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
             return;
         }
 
-        const params = new URLSearchParams();
-        selectedIds.forEach((id) => params.append('part_ids[]', id));
-
         setSdmsPriceLoading(true);
         setSdmsPriceError(null);
+        setSdmsBatchFailures([]);
         setSdmsSessionState('checking');
+        setSdmsProgress({ completed: 0, total: selectedIds.length });
+        setSdmsPriceCheck({ items: [], summary: null, checked_at: null });
 
         try {
-            const response = await fetch(`/dashboard/parts/sdms-price-check?${params.toString()}`, {
-                headers: { Accept: 'application/json' },
-            });
-            const payload = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                setSdmsSessionState(payload.login_url ? 'inactive' : 'unknown');
-                setSdmsPriceError({
-                    message: payload.message || 'Gagal mengecek harga SDMS.',
-                    login_url: payload.login_url,
+            const result = await runSdmsPriceCheckBatches(selectedIds, async (batchIds) => {
+                const response = await fetch(route('parts.sdms-price-check', { part_ids: batchIds }), {
+                    headers: { Accept: 'application/json' },
                 });
-                return;
-            }
+                const payload = await response.json().catch(() => ({}));
+                return { ok: response.ok, status: response.status, payload };
+            }, {
+                onProgress: ({ completed, total, items, summary, checked_at, failures }) => {
+                    setSdmsProgress({ completed, total });
+                    setSdmsPriceCheck({ items, summary, checked_at });
+                    setSdmsBatchFailures(failures);
+                },
+            });
 
-            setSdmsSessionState('active');
-            setSdmsPriceCheck(payload);
+            setSdmsPriceCheck({ items: result.items, summary: result.summary, checked_at: result.checked_at });
+            setSdmsBatchFailures(result.failures);
+
+            if (result.stopped401) {
+                setSdmsSessionState(result.stopped401.login_url ? 'inactive' : 'unknown');
+                setSdmsPriceError({
+                    message: result.stopped401.message || 'Sesi SDMS belum aktif.',
+                    login_url: result.stopped401.login_url,
+                });
+            } else if (result.items.length > 0) {
+                setSdmsSessionState('active');
+            } else {
+                setSdmsSessionState('unknown');
+                setSdmsPriceError({ message: result.failures[0]?.message || 'Gagal mengecek harga SDMS.' });
+            }
         } catch (error) {
             setSdmsSessionState('unknown');
             setSdmsPriceError({ message: error.message || 'Gagal menghubungi endpoint cek harga SDMS.' });
@@ -316,11 +332,11 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                         type="button"
                         onClick={handleCheckSdmsPrices}
                         disabled={sdmsPriceLoading || (liveItems || []).length === 0}
-                        title="Membandingkan harga maksimal 20 sparepart pertama di halaman ini"
+                        title="Membandingkan harga semua sparepart yang tampil di halaman ini, dicek bertahap"
                         className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                         {sdmsPriceLoading ? <IconRefresh size={16} className="animate-spin" /> : <IconCloudSearch size={16} />}
-                        {sdmsPriceLoading ? 'Mengecek...' : 'Cek Harga SDMS'}
+                        {sdmsPriceLoading && sdmsProgress ? `Mengecek ${sdmsProgress.completed} dari ${sdmsProgress.total}` : 'Cek Harga SDMS'}
                     </button>
                     {can?.categories && <Link href={route('part-categories.index')} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                         <IconCategory size={16} /> Kategori
@@ -350,7 +366,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                     <div>
                                         <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">Monitoring Harga SDMS</h2>
                                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                                            Membandingkan harga jual lokal dengan harga resmi SDMS, maksimal 20 sparepart pertama di halaman ini.
+                                            Semua sparepart yang tampil di halaman ini dicek bertahap, 20 per permintaan, membandingkan harga jual lokal dengan harga resmi SDMS.
                                         </p>
                                     </div>
                                 </div>
@@ -381,6 +397,21 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                         Terakhir dicek: {toDisplayDateTime(sdmsPriceCheck.checked_at)}
                                     </p>
                                 )}
+                                {sdmsProgress && (sdmsPriceLoading || sdmsProgress.completed < sdmsProgress.total) && (
+                                    <div className="mt-3 max-w-md">
+                                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300" role="status">
+                                            Mengecek {sdmsProgress.completed} dari {sdmsProgress.total} sparepart
+                                        </p>
+                                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800" role="progressbar" aria-valuemin={0} aria-valuemax={sdmsProgress.total} aria-valuenow={sdmsProgress.completed} aria-label="Progres cek harga SDMS">
+                                            <div className="h-full rounded-full bg-primary-600 transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${sdmsProgress.total ? (sdmsProgress.completed / sdmsProgress.total) * 100 : 0}%` }} />
+                                        </div>
+                                    </div>
+                                )}
+                                {sdmsBatchFailures.length > 0 && hasSdmsResults && (
+                                    <p className="mt-3 max-w-md rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-xs text-warning-800 dark:border-warning-900/50 dark:bg-warning-950/30 dark:text-warning-200">
+                                        {sdmsBatchFailures.reduce((sum, failure) => sum + failure.ids.length, 0)} sparepart gagal dicek pada {sdmsBatchFailures.length} batch; hasil batch lain tetap ditampilkan. Cek ulang untuk mencoba lagi.
+                                    </p>
+                                )}
                             </div>
 
                             <button
@@ -390,7 +421,7 @@ export default function Index({ parts, filters, categories, suppliers, stats, ca
                                 className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 <IconRefresh size={16} className={sdmsPriceLoading ? 'animate-spin' : ''} />
-                                Cek Ulang
+                                {sdmsPriceLoading && sdmsProgress ? `Mengecek ${sdmsProgress.completed} dari ${sdmsProgress.total}` : 'Cek Ulang'}
                             </button>
                         </div>
 
