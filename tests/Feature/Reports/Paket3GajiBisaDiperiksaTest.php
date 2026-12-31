@@ -197,11 +197,13 @@ class Paket3GajiBisaDiperiksaTest extends TestCase
                     ['rate' => 60000, 'minutes' => 120, 'orders' => 1, 'estimasi' => false],
                     ['rate' => 50000, 'minutes' => 30, 'orders' => 1, 'estimasi' => true],
                 ])
-                ->where('mechanics.0.orders.0.order_number', 'SO-LAMA')
-                ->where('mechanics.0.orders.0.estimasi_lama', true)
-                ->where('mechanics.0.orders.0.services.0.incentive_basis_label', 'Basis tidak tercatat (data lama)')
-                ->where('mechanics.0.orders.2.services.0.incentive_basis_label', 'Komisi mekanik')
-                ->where('summary.total_mechanics', 1));
+                ->where('summary.total_mechanics', 1)
+                // Rincian order menyusul deferred agar tabel tampil duluan.
+                ->loadDeferredProps(fn (Assert $page) => $page
+                    ->where('mechanicOrders.' . $this->mechanic->id . '.0.order_number', 'SO-LAMA')
+                    ->where('mechanicOrders.' . $this->mechanic->id . '.0.estimasi_lama', true)
+                    ->where('mechanicOrders.' . $this->mechanic->id . '.0.services.0.incentive_basis_label', 'Basis tidak tercatat (data lama)')
+                    ->where('mechanicOrders.' . $this->mechanic->id . '.2.services.0.incentive_basis_label', 'Komisi mekanik')));
 
         $csv = $this->get(route('reports.export', ['type' => 'mechanic_payroll'] + $params))
             ->assertOk()->streamedContent();
