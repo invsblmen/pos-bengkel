@@ -15,7 +15,8 @@ import {
     IconPencilCheck,
     IconShield,
 } from "@tabler/icons-react";
-import { confirmAction } from '@/Utils/confirm';
+import { confirmWithReason } from '@/Utils/confirm';
+import AuditReasonField from '@/Components/Dashboard/AuditReasonField';
 
 // Role Card Component
 function RoleCard({ role, onEdit, onDelete }) {
@@ -95,6 +96,7 @@ export default function Index() {
         id: "",
         name: "",
         selectedPermission: [],
+        audit_reason: "",
         isUpdate: false,
         isOpen: false,
     });
@@ -114,7 +116,7 @@ export default function Index() {
         e.preventDefault();
         post(route("roles.store"), {
             onSuccess: () =>
-                setData({ selectedPermission: [], name: "", isOpen: false }),
+                setData({ selectedPermission: [], name: "", audit_reason: "", isOpen: false }),
         });
     };
 
@@ -126,6 +128,7 @@ export default function Index() {
                     id: "",
                     name: "",
                     selectedPermission: [],
+                    audit_reason: "",
                     isUpdate: false,
                     isOpen: false,
                 }),
@@ -136,6 +139,7 @@ export default function Index() {
         setData({
             id: role.id,
             selectedPermission: role.permissions,
+            audit_reason: "",
             name: role.name,
             isUpdate: true,
             isOpen: true,
@@ -143,8 +147,9 @@ export default function Index() {
     };
 
     const handleDelete = async (roleId) => {
-        if (await confirmAction("Hapus grup akses ini?", { danger: true, confirmText: 'Ya, Hapus' })) {
-            destroy(route("roles.destroy", roleId));
+        const reason = await confirmWithReason("Hapus grup akses ini?", { danger: true, confirmText: 'Ya, Hapus' });
+        if (reason) {
+            destroy(route("roles.destroy", roleId), { data: { audit_reason: reason } });
         }
     };
 
@@ -223,6 +228,13 @@ export default function Index() {
                             errors={errors.selectedPermission}
                         />
                     </div>
+                    <div className="mb-4">
+                        <AuditReasonField
+                        value={data.audit_reason}
+                        onChange={(e) => setData('audit_reason', e.target.value)}
+                        errors={errors?.audit_reason}
+                    />
+                    </div>
                     <div className="flex gap-3">
                     <button
                         type="button"
@@ -232,6 +244,7 @@ export default function Index() {
                                 id: "",
                                 name: "",
                                 selectedPermission: [],
+                                audit_reason: "",
                                 isUpdate: false,
                             })
                         }

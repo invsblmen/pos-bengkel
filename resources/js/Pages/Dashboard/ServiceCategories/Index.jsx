@@ -8,7 +8,7 @@ import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
 import { PerPageSelect, SearchInput, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
 import { RowActions, ViewToggle, useStoredView } from '@/Components/Dashboard/PartTransactionList';
 import { IconCirclePlus, IconTool, IconX } from '@tabler/icons-react';
-import { confirmAction, loadSwal } from '@/Utils/confirm';
+import { confirmWithReason, loadSwal } from '@/Utils/confirm';
 
 const sortOptions = [
     { key: 'order-asc', label: 'Urutan Terkecil' },
@@ -61,8 +61,10 @@ export default function Index({ categories, summary = {}, filters = {} }) {
     };
 
     const deleteCategory = async (category) => {
-        if (!(await confirmAction(`Hapus kategori ${category.name}? Kategori yang masih berisi jasa atau subkategori tidak bisa dihapus.`, { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true }))) return;
+        const auditReason = await confirmWithReason(`Hapus kategori ${category.name}? Kategori yang masih berisi jasa atau subkategori tidak bisa dihapus.`, { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true });
+        if (!auditReason) return;
         router.delete(route('service-categories.destroy', category.id), {
+            data: { audit_reason: auditReason },
             preserveScroll: true,
             onError: (errors) => loadSwal().then((Swal) => Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus kategori.', icon: 'error' })),
         });

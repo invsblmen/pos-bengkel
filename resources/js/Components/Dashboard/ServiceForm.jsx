@@ -1,8 +1,9 @@
 import React from 'react';
-import { Head, useForm, useHttp, Link } from '@inertiajs/react';
+import { Head, useForm, useHttp, Link, router } from '@inertiajs/react';
 import { IconArrowLeft, IconDeviceFloppy, IconPlus, IconTrash, IconX } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason } from '@/Utils/confirm';
+import AuditReasonField from '@/Components/Dashboard/AuditReasonField';
 import { ServiceCatalogFields } from '@/Components/Dashboard/CatalogCompatibility';
 
 
@@ -67,7 +68,7 @@ function TriggerServicePicker({ rule, onPick, excludeId }) {
 
 function ServiceForm({ mode = 'create', service = null, categories, mechanics }) {
     const isEdit = mode === 'edit';
-    const { data, setData, transform, post, processing, errors } = useForm({
+    const { data, setData, transform, post, processing, errors, setError, clearErrors } = useForm({
         service_category_id: service?.service_category_id || '',
         code: service?.code || '',
         name: service?.name || '',
@@ -91,6 +92,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
         mechanic_incentives: service?.mechanic_incentives || [],
         vehicle_type_ids: (service?.vehicle_types || []).map((type) => type.id),
         vehicle_prices: (service?.vehicle_prices || []).map((row) => ({ vehicle_type_id: row.vehicle_type_id, price: row.price })),
+        audit_reason: '',
         ...(isEdit ? { _method: 'PUT' } : {}),
     });
 
@@ -148,7 +150,15 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
         setData('mechanic_incentives', next);
     };
 
+    const priceChanged = isEdit && Number(data.price || 0) !== Number(service.price || 0);
+
     const submit = (confirmDuplicate = false) => {
+        if (priceChanged && !data.audit_reason.trim()) {
+            setError('audit_reason', 'Alasan wajib diisi bila harga diubah.');
+            toast.error('Isi alasan perubahan harga terlebih dahulu');
+            return;
+        }
+        clearErrors('audit_reason');
         const pendingTool = toolInput.trim();
         const pendingAlias = aliasInput.trim();
 
@@ -204,9 +214,10 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
     };
 
     const handleDelete = async () => {
-        if (await confirmAction('Apakah Anda yakin ingin menghapus layanan ini?', { danger: true, confirmText: 'Ya, Hapus' })) {
-            post(route('services.destroy', service.id), {
-                method: 'delete',
+        const reason = await confirmWithReason('Apakah Anda yakin ingin menghapus layanan ini?', { danger: true, confirmText: 'Ya, Hapus' });
+        if (reason) {
+            router.delete(route('services.destroy', service.id), {
+                data: { audit_reason: reason },
                 preserveScroll: true,
                 onSuccess: () => {
                     toast.success('Layanan berhasil dihapus!');
@@ -796,6 +807,20 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                             )}
 
                             <ServiceCatalogFields data={data} setData={setData} errors={errors} initialTypes={service?.vehicle_types || []} initialPrices={service?.vehicle_prices || []} />
+
+                            {isEdit && (
+                                <AuditReasonField
+                                    value={data.audit_reason}
+                                    onChange={(e) => setData('audit_reason', e.target.value)}
+                                    errors={errors.audit_reason}
+                                    required={priceChanged}
+                                    label="Alasan perubahan harga"
+                                    hint={priceChanged
+                                        ? 'Harga berubah, alasan wajib diisi dan tercatat di audit log.'
+                                        : 'Hanya wajib bila harga jasa diubah.'}
+                                    placeholder="Contoh: Penyesuaian tarif berkala bengkel"
+                                />
+                            )}
 
                             {/* Buttons */}
                             <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">

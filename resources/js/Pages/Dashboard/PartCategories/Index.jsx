@@ -8,7 +8,7 @@ import {
     IconCylinder, IconFilter, IconGauge, IconLink, IconList, IconPackage,
     IconSettings, IconShield, IconSparkles, IconTool, IconTruck,
 } from '@tabler/icons-react';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason } from '@/Utils/confirm';
 import { formatNumber } from '@/Utils/format';
 
 const ICON_MAP = {
@@ -43,9 +43,11 @@ export default function Index({ categories, filters, can = {} }) {
         const text = count > 0
             ? `Hapus kategori ${category.name}? Kategori ini masih dipakai ${formatNumber(count)} sparepart, jadi penghapusan akan ditolak sampai sparepartnya dipindahkan.`
             : `Hapus kategori ${category.name}? Kategori ini belum dipakai sparepart.`;
-        if (!(await confirmAction(text, { danger: true, confirmText: 'Hapus Kategori' }))) return;
+        const auditReason = await confirmWithReason(text, { danger: true, confirmText: 'Hapus Kategori' });
+        if (!auditReason) return;
         setBusyId(category.id);
         router.delete(route('part-categories.destroy', category.id), {
+            data: { audit_reason: auditReason },
             preserveScroll: true,
             onError: (errors) => toast.error(
                 Object.values(errors || {}).flat()[0] || 'Kategori gagal dihapus.',

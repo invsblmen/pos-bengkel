@@ -8,6 +8,7 @@ import {
 } from "@tabler/icons-react";
 import Input from "@/Components/Dashboard/Input";
 import Checkbox from "@/Components/Dashboard/Checkbox";
+import AuditReasonField from "@/Components/Dashboard/AuditReasonField";
 import toast from "react-hot-toast";
 
 export default function Create() {
@@ -19,6 +20,7 @@ export default function Create() {
         password: "",
         password_confirmation: "",
         selectedRoles: [],
+        audit_reason: "",
     });
 
     const setSelectedRoles = (e) => {
@@ -149,6 +151,14 @@ export default function Create() {
                                 {errors.selectedRoles}
                             </p>
                         )}
+                    </div>
+
+                    <div className="mb-6">
+                        <AuditReasonField
+                        value={data.audit_reason}
+                        onChange={(e) => setData('audit_reason', e.target.value)}
+                        errors={errors?.audit_reason}
+                    />
                     </div>
 
                     {/* Submit */}

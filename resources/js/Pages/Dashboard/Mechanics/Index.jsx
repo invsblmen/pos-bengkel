@@ -9,7 +9,7 @@ import { EmptyList, RowActions, StatusBadge, ViewToggle, useStoredView } from '@
 import toast from 'react-hot-toast';
 import { IconCirclePlus, IconX } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason } from '@/Utils/confirm';
 
 const selectClass = 'h-11 rounded-lg border border-slate-300 bg-white px-3 pr-8 text-sm text-slate-700 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300';
 const outlineClass = 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
@@ -75,12 +75,14 @@ export default function Index({ mechanics, summary = {}, filters = {} }) {
     };
 
     const deleteMechanic = async (mechanic) => {
-        if (!(await confirmAction(
+        const auditReason = await confirmWithReason(
             `Hapus mekanik ${mechanic.name}? Hapus hanya bisa bila belum pernah dipakai; yang sudah berriwayat cukup dinonaktifkan.`,
             { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true },
-        ))) return;
+        );
+        if (!auditReason) return;
         setPendingId(mechanic.id);
         router.delete(route('mechanics.destroy', mechanic.id), {
+            data: { audit_reason: auditReason },
             preserveScroll: true,
             onError: (errors) => toast.error(Object.values(errors || {}).flat()[0] || 'Gagal menghapus mekanik.'),
             onFinish: () => setPendingId(null),

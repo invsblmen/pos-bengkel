@@ -6,7 +6,7 @@ import Pagination from '@/Components/Dashboard/Pagination';
 import PartSearchPicker from '@/Components/Dashboard/PartSearchPicker';
 import { PageHeader } from '@/Components/Dashboard/PageHeader';
 import Table from '@/Components/Dashboard/Table';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason } from '@/Utils/confirm';
 import { formatNumber } from '@/Utils/format';
 
 const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50';
@@ -28,8 +28,12 @@ export default function Show({ session, items, totals, reasons, canApprove }) {
         });
     };
     const act = async (name, text) => {
-        if (text && !(await confirmAction(text, { confirmText: 'Ya, lanjutkan' }))) return;
-        router.post(route(`part-stock-opname.${name}`, session.id), {}, {
+        let auditReason = null;
+        if (['approve', 'cancel'].includes(name)) {
+            auditReason = await confirmWithReason(text, { confirmText: 'Ya, lanjutkan', danger: name === 'cancel' });
+            if (!auditReason) return;
+        } else if (text && !(await confirmAction(text, { confirmText: 'Ya, lanjutkan' }))) return;
+        router.post(route(`part-stock-opname.${name}`, session.id), auditReason ? { audit_reason: auditReason } : {}, {
             preserveScroll: true,
             onSuccess: () => toast.success('Sesi opname diperbarui'),
             onError: (errs) => toast.error(Object.values(errs)[0] || 'Gagal'),

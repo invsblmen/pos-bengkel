@@ -30,7 +30,7 @@ import {
     PkbStatusBadge,
     WorkStatusBadge,
 } from '@/Components/Dashboard/ServiceOrderStatus';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason } from '@/Utils/confirm';
 import SdmsStatusPanel from '@/Components/Dashboard/SdmsStatusPanel';
 
 const getErrorMessage = (value, fallback) => {
@@ -217,12 +217,12 @@ export default function Show({ order, sdms_sync = null, warrantyRegistrations = 
     };
 
     const handleCancel = async () => {
-        const ok = await confirmAction(
+        const auditReason = await confirmWithReason(
             `Batalkan order service ${currentOrder.order_number} (${currentOrder.customer?.name || 'tanpa pelanggan'})? Order yang batal tidak bisa dikerjakan lagi.`,
             { title: 'Batalkan Order Service', confirmText: 'Ya, Batalkan', danger: true }
         );
-        if (!ok) return;
-        submitStatusChange('cancelled');
+        if (!auditReason) return;
+        submitStatusChange('cancelled', { audit_reason: auditReason });
     };
 
     const handleOdometerSubmit = ({ odometer_km, notes }) => {

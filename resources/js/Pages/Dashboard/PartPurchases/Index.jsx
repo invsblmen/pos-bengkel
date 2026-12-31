@@ -7,7 +7,7 @@ import { EmptyList, FilterSelect, PaymentBadge, QueueCards, RowActions, SearchFi
 import { IconCirclePlus } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
 import { toDisplayDateShort } from '@/Utils/datetime';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, confirmWithReason } from '@/Utils/confirm';
 import { tableBodyClass, tableHeadClass, tableHeadRowClass, tableRowClass } from '@/Components/Dashboard/Table';
 
 const defaults = { q: '', supplier_id: '', status: '', queue: '', date_from: '', date_to: '', payment_status: '', per_page: '15' };
@@ -27,9 +27,13 @@ export default function Index({ purchases, queue = {}, can = {}, filters }) {
     const filtered = Boolean(values.q || values.supplier_id || values.status || values.queue || values.date_from || values.date_to || values.payment_status);
 
     const setStatus = async (purchase, status, label, confirmText) => {
-        if (!(await confirmAction(confirmText, { confirmText: label, danger: status === 'cancelled' }))) return;
+        let auditReason = null;
+        if (status === 'cancelled') {
+            auditReason = await confirmWithReason(confirmText, { confirmText: label, danger: true });
+            if (!auditReason) return;
+        } else if (!(await confirmAction(confirmText, { confirmText: label }))) return;
         setBusyId(purchase.id);
-        router.post(route('part-purchases.update-status', purchase.id), { status }, {
+        router.post(route('part-purchases.update-status', purchase.id), { status, ...(auditReason ? { audit_reason: auditReason } : {}) }, {
             preserveScroll: true,
             onError: () => toast.error('Status pembelian gagal diubah. Periksa status terakhir lalu coba lagi.'),
             onFinish: () => setBusyId(null),

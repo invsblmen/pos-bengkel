@@ -12,6 +12,7 @@ import AddSupplierModal from '@/Components/Dashboard/AddSupplierModal';
 import PartySearchPicker from '@/Components/Dashboard/PartySearchPicker';
 import { PartCatalogFields } from '@/Components/Dashboard/CatalogCompatibility';
 import SdmsPriceCheck from '@/Components/Dashboard/SdmsPriceCheck';
+import AuditReasonField from '@/Components/Dashboard/AuditReasonField';
 import { formatCurrency } from '@/Utils/format';
 import { focusFirstError } from '@/Utils/formError';
 
@@ -58,7 +59,7 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
         ? ((part.categories || []).length ? part.categories.map((c) => c.id) : (part.part_category_id ? [part.part_category_id] : []))
         : [];
 
-    const { data, setData, post, patch, processing, errors } = useForm({
+    const { data, setData, post, patch, processing, errors, setError, clearErrors } = useForm({
         name: part?.name || '',
         part_number: part?.part_number || '',
         barcode: part?.barcode || '',
@@ -78,6 +79,7 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
         warranty_terms: part?.warranty_terms || '',
         aliases: (part?.aliases || []).map((alias) => alias.alias),
         vehicle_type_ids: (part?.vehicle_types || []).map((type) => type.id),
+        audit_reason: '',
     });
 
     // Perbandingan ternormalisasi agar null lawan string kosong tidak
@@ -188,8 +190,17 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
         ? 'Belum pernah dibeli dari supplier ini.'
         : `Harga beli terakhir ${formatCurrency(supplier.last_buy_price)}${supplier.last_purchase_date ? `, ${supplier.last_purchase_date}` : ''}.`);
 
+    const priceChanged = isEdit && (Number(data.buy_price || 0) !== Number(part.buy_price || 0)
+        || Number(data.sell_price || 0) !== Number(part.sell_price || 0));
+
     const submit = (event) => {
         event.preventDefault();
+        if (priceChanged && !data.audit_reason.trim()) {
+            setError('audit_reason', 'Alasan wajib diisi bila harga diubah.');
+            toast.error('Isi alasan perubahan harga terlebih dahulu');
+            return;
+        }
+        clearErrors('audit_reason');
         const options = {
             onSuccess: () => {
                 toast.success(isEdit ? 'Sparepart berhasil diperbarui' : 'Sparepart berhasil dibuat');
@@ -559,6 +570,22 @@ export default function PartForm({ mode, part = null, supplierOptions = [], cate
                             </div>
                         )}
                     </section>
+
+                    {isEdit && (
+                        <section className={sectionClass} aria-label="Alasan perubahan harga">
+                            <AuditReasonField
+                                value={data.audit_reason}
+                                onChange={(e) => setData('audit_reason', e.target.value)}
+                                errors={errors.audit_reason}
+                                required={priceChanged}
+                                label="Alasan perubahan harga"
+                                hint={priceChanged
+                                    ? 'Harga berubah, alasan wajib diisi dan tercatat di audit log.'
+                                    : 'Hanya wajib bila harga beli atau harga jual diubah.'}
+                                placeholder="Contoh: Harga beli naik dari supplier"
+                            />
+                        </section>
+                    )}
 
                     <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
                         <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 sm:mr-auto" aria-live="polite">

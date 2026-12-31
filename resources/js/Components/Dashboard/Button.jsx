@@ -1,6 +1,6 @@
 import { Link, useForm, router } from "@inertiajs/react";
 import React from "react";
-import { loadSwal } from "@/Utils/confirm";
+import { confirmWithReason, loadSwal } from "@/Utils/confirm";
 
 export default function Button({
     className,
@@ -21,20 +21,17 @@ export default function Button({
 
     const deleteData = async (url) => {
         const Swal = await loadSwal();
-        const result = await Swal.fire({
-            title: "Hapus Data?",
-            text: confirmText || "Data yang dihapus tidak dapat dikembalikan!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#e11d48",
-            cancelButtonColor: "#71717a",
-            confirmButtonText: "Ya, Hapus!",
-            cancelButtonText: "Batal",
-        });
+        // Hapus data adalah aksi sensitif: alasan wajib dan tercatat
+        // di audit log sebagai audit_reason.
+        const auditReason = await confirmWithReason(
+            confirmText || "Data yang dihapus tidak dapat dikembalikan!",
+            { title: "Hapus Data?", confirmText: "Ya, Hapus!", danger: true },
+        );
 
-        if (!result.isConfirmed) return;
+        if (!auditReason) return;
 
         destroy(url, {
+            data: { audit_reason: auditReason },
             onSuccess: () => {},
             onError: (errors) => {
                 Swal.fire({

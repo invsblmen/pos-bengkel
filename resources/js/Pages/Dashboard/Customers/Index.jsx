@@ -18,17 +18,18 @@ import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import EmptyState from "@/Components/Dashboard/EmptyState";
 import { RowActions, useStoredView } from "@/Components/Dashboard/PartTransactionList";
 import { formatPlate } from "@/Utils/plate";
-import { confirmAction, loadSwal } from "@/Utils/confirm";
+import { confirmAction, confirmWithReason, loadSwal } from "@/Utils/confirm";
 import Table from "@/Components/Dashboard/Table";
 import Pagination from "@/Components/Dashboard/Pagination";
 
 async function deleteCustomer(customer) {
-    const ok = await confirmAction(
+    const auditReason = await confirmWithReason(
         `Hapus pelanggan ${customer.name}? Pelanggan yang masih punya kendaraan atau riwayat transaksi tidak bisa dihapus.`,
         { title: "Hapus Data?", confirmText: "Ya, Hapus!", danger: true },
     );
-    if (!ok) return;
+    if (!auditReason) return;
     router.delete(route("customers.destroy", customer.id), {
+        data: { audit_reason: auditReason },
         onSuccess: (page) => {
             router.reload();
         },
