@@ -12,6 +12,9 @@ class PartSale extends Model
 {
     use HasFactory, HandlesPaymentSettlement;
 
+    /** Kolom generated sisa tagihan hanya untuk query terindeks. */
+    protected $hidden = ['outstanding_amount'];
+
     public const STATUS_DRAFT = 'draft';
     public const STATUS_CONFIRMED = 'confirmed';
     public const STATUS_WAITING_STOCK = 'waiting_stock';
