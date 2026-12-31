@@ -164,6 +164,7 @@ class PartUiCorrectionTest extends TestCase
         $this->assertStringNotContainsString('>Terapkan<', $index);
         $this->assertStringContainsString('setTimeout(() => applyFiltersNow', $index);
         $this->assertStringContainsString("'Cek Harga SDMS'", $index);
-        $this->assertStringContainsString('maksimal 20 sparepart pertama', $index);
+        $this->assertStringContainsString('Semua sparepart yang tampil di halaman ini dicek bertahap, 20 per permintaan', $index);
+        $this->assertStringNotContainsString('maksimal 20 sparepart pertama', $index);
     }
 }
