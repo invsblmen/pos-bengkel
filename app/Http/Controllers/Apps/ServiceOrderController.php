@@ -211,6 +211,9 @@ class ServiceOrderController extends Controller
 
     // Filter daftar bersama tabel dan papan kanban. Filter status bisa
     // dilewati papan karena kolomnya sendiri yang memisahkan status.
+    /** @var array<string, array<int, int>> */
+    private array $searchCandidateIds = [];
+
     private function applyIndexFilters($query, Request $request, bool $includeStatus = true)
     {
         if ($request->search) {
@@ -238,8 +241,12 @@ class ServiceOrderController extends Controller
                                 $vehicle->orWhere('plate_normalized', 'like', '%' . $code . '%');
                             }
                         })->select('id')));
-            $query->whereIn('id', \Illuminate\Support\Facades\DB::query()
-                ->fromSub($candidates, 'candidates')->select('id'));
+            // Id diselesaikan sekali per request: subquery UNION di
+            // dalam tiap query list/count/stats membuat MariaDB
+            // mematerialisasi ulang dan memilih rencana pindai penuh.
+            $ids = $this->searchCandidateIds[$request->search]
+                ??= $candidates->pluck('id')->unique()->all();
+            $query->whereIn('id', $ids ?: [0]);
         }
 
         if ($includeStatus && $request->status && $request->status !== 'all') {
