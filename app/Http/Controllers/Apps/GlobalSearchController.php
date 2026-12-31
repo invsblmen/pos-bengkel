@@ -8,6 +8,7 @@ use App\Models\Part;
 use App\Models\ServiceOrder;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 // Pencarian global Cmd+K: satu kata kunci untuk order, kendaraan,
 // pelanggan, dan sparepart. Rute hanya mensyaratkan login; setiap
@@ -67,20 +68,23 @@ class GlobalSearchController extends Controller
         $like = '%' . $this->escapeLike($q) . '%';
         $codeLike = '%' . $this->escapeLike($this->normalizeCode($q)) . '%';
 
+        // UNION cabang terindeks, bukan OR lintas kolom yang memindai
+        // 169 ribu order. Tiap cabang mengambil kandidat terbaru
+        // secukupnya, gabungannya diurutkan terbaru.
+        $branch = fn () => DB::table('service_orders')->whereNull('deleted_at')
+            ->orderByDesc('id')->limit(20)->select('id');
+        $candidates = $branch()->where('order_number_normalized', 'like', $codeLike)
+            ->unionAll($branch()->whereIn('vehicle_id',
+                Vehicle::query()->where('plate_normalized', 'like', $codeLike)->select('id')))
+            ->unionAll($branch()->whereIn('customer_id',
+                Customer::query()->where('name', 'like', $like)->select('id')));
+        $ids = DB::query()->fromSub($candidates, 'candidates')
+            ->orderByDesc('id')->limit(self::LIMIT_PER_GROUP)->pluck('id');
+
         return ServiceOrder::query()
             ->with(['customer:id,name', 'vehicle:id,plate_number,brand,model'])
-            ->where(function ($query) use ($like, $codeLike) {
-                $query->where('order_number', 'like', $like)
-                    ->orWhere('order_number_normalized', 'like', $codeLike)
-                    // Subquery IN, bukan EXISTS per order: himpunan
-                    // kendaraan/pelanggan cocok dihitung sekali.
-                    ->orWhereIn('vehicle_id', Vehicle::query()
-                        ->where('plate_normalized', 'like', $codeLike)->select('id'))
-                    ->orWhereIn('customer_id', Customer::query()
-                        ->where('name', 'like', $like)->select('id'));
-            })
-            ->latest()
-            ->limit(self::LIMIT_PER_GROUP)
+            ->whereIn('id', $ids)
+            ->orderByDesc('id')
             ->get(['id', 'order_number', 'customer_id', 'vehicle_id', 'status'])
             ->map(fn (ServiceOrder $order) => [
                 'id' => $order->id,
