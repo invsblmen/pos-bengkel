@@ -249,7 +249,7 @@ class ServiceOrderReadyPickupTest extends TestCase
         ];
 
         $this->actingAs($this->user)
-            ->get(route('service-orders.index', ['view' => 'kanban']))
+            ->get(route('service-orders.index'))
             ->assertOk()
             ->assertInertia(function (Assert $page) use ($expectedQueue) {
                 $page->component('Dashboard/ServiceOrders/Index')
@@ -429,7 +429,7 @@ class ServiceOrderReadyPickupTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('board.counts.pending', 0)
                 ->where('board.counts.completed', 0)
-                ->where('orders.data.0.id', $cancelled)
+                ->where('orders', null)
             );
 
         $this->assertNotSame($doneOld, $doneToday);

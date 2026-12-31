@@ -384,16 +384,15 @@ class PartTransactionPackagesTest extends TestCase
         $this->actingAs($cashier)->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('workshop.canViewManagerial', false)
+                ->missing('workshop.canViewManagerial')
                 ->where('workshop.saldoLaciFisik', null)
-                ->where('workshop.utangSupplier', null)
+                ->missing('workshop.utangSupplier')
                 ->where('workshop.utangSupplierAmount', null));
 
         $manager = $this->userWith('dashboard-access', 'reports-access');
         $this->actingAs($manager)->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('workshop.canViewManagerial', true)
                 ->where('workshop.saldoLaciFisik', 200000)
                 ->where('workshop.utangSupplierAmount', 30000));
     }

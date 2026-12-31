@@ -64,15 +64,6 @@ class DashboardController extends Controller
             ])
             ->values();
 
-        // Bentuk rentang agar indeks (status, actual_finish_at) dan
-        // (status, updated_at) terpakai, bukan COALESCE di WHERE.
-        $completedOrdersToday = ServiceOrder::query()
-            ->where('status', 'completed')
-            ->where(fn ($q) => $q
-                ->where(fn ($w) => $w->where('actual_finish_at', '>=', $today)->where('actual_finish_at', '<', $tomorrow))
-                ->orWhere(fn ($w) => $w->whereNull('actual_finish_at')
-                    ->where('updated_at', '>=', $today)->where('updated_at', '<', $tomorrow)))
-            ->count();
         // Agregat keuangan memindai riwayat penuh (169 ribu order) dan
         // hasilnya kecil; cache 60 detik per tanggal Jakarta + peran,
         // pola sama seperti stats list order servis. Hitungan
@@ -89,7 +80,6 @@ class DashboardController extends Controller
         $tertunggak = $financial['tertunggak'];
         $uangMuka = $financial['uangMuka'];
         $utangSupplier = $financial['utangSupplier'];
-        $penerimaanLama = $financial['penerimaanLama'];
         $periods = $financial['periods'];
         $revenueTrend = $financial['revenueTrend'];
 
@@ -186,32 +176,22 @@ class DashboardController extends Controller
                 'waitingStockSales' => $waitingStockSales,
                 'appointmentsToday' => $appointmentsToday,
                 'todayAppointments' => $todayAppointments,
-                'completedOrdersToday' => $completedOrdersToday,
+                'completedOrdersToday' => $periods['hari-ini']['completedOrders'],
                 ...($managerial ? [
                     'todayServiceRevenue' => $todayServiceRevenue,
                     'todayPartRevenue' => $todayPartRevenue,
                     'todayRevenue' => $todayServiceRevenue + $todayPartRevenue,
                 ] : []),
                 'cashInToday' => $cashInToday,
-                'manualCashInToday' => $cashInToday,
-                'paymentRecordsAvailable' => $penerimaanHariIni !== null,
                 'penerimaanTunaiHariIni' => $penerimaanHariIni['tunai'] ?? null,
                 'penerimaanNonTunaiHariIni' => $penerimaanHariIni['non_tunai'] ?? null,
                 'penerimaanHariIni' => $penerimaanHariIni['total'] ?? null,
                 'kembalianHariIni' => $penerimaanHariIni['kembalian'] ?? null,
-                'tunaiDiterimaHariIni' => $penerimaanHariIni['cash_received'] ?? null,
-                'pembayaranSupplierHariIni' => $penerimaanHariIni['pembayaran_supplier'] ?? null,
-                'penerimaanLamaTakTerperinci' => $penerimaanLama['total_masuk'],
                 'saldoLaciFisik' => $managerial ? $financial['saldoLaciFisik'] : null,
-                'canViewManagerial' => $managerial,
                 'outstandingAmount' => $tertunggak['total'],
                 'outstandingCount' => $tertunggak['count'],
-                'tertunggak' => $tertunggak,
-                'uangMuka' => $uangMuka,
                 'uangMukaAmount' => $uangMuka['total'],
-                'utangSupplier' => $managerial ? $utangSupplier : null,
                 'utangSupplierAmount' => $managerial ? $utangSupplier['total'] : null,
-                'definisiKeuangan' => $this->definisiKeuangan(),
                 'activeMechanics' => Mechanic::where('status', 'active')->count(),
                 'totalMechanics' => Mechanic::count(),
                 'priorityQueue' => $priorityQueue,
@@ -259,8 +239,7 @@ class DashboardController extends Controller
         $penerimaanHariIni = $this->penerimaanSummary($today, $tomorrow);
         $tertunggak = $this->tertunggakSummary();
         $uangMuka = $this->uangMukaSummary();
-        $utangSupplier = $this->utangSupplierSummary();
-        $penerimaanLama = $this->penerimaanLamaTakTerperinci();
+        $utangSupplier = $managerial ? $this->utangSupplierSummary() : null;
 
         $serviceRevenueByDate = $managerial ? ServiceOrder::query()
             ->whereIn('status', $this->serviceRevenueStatuses())
@@ -326,11 +305,6 @@ class DashboardController extends Controller
                 ->where('scheduled_at', '>=', $yearStart),
             'scheduled_at', '1'
         );
-        $cashByPeriod = $periodMetric(
-            CashTransaction::query()->where('transaction_type', 'income')
-                ->whereRaw(JakartaTime::cashEventAtExpression() . ' >= ?', [$yearStart]),
-            JakartaTime::cashEventAtExpression(), 'amount'
-        );
         $serviceRevenueByPeriod = $managerial ? $periodMetric(
             ServiceOrder::query()->whereIn('status', $this->serviceRevenueStatuses())
                 ->whereRaw("{$serviceRevenueAt} >= ?", [$yearStart]),
@@ -354,7 +328,6 @@ class DashboardController extends Controller
                 'end' => $today->toDateString(),
                 'completedOrders' => $completedByPeriod[$key],
                 'appointments' => $appointmentsByPeriod[$key],
-                'cashIn' => $cashByPeriod[$key],
                 'penerimaanTunai' => $penerimaan['tunai'] ?? null,
                 'penerimaanNonTunai' => $penerimaan['non_tunai'] ?? null,
                 'penerimaan' => $penerimaan['total'] ?? null,
@@ -392,7 +365,6 @@ class DashboardController extends Controller
             'tertunggak' => $tertunggak,
             'uangMuka' => $uangMuka,
             'utangSupplier' => $utangSupplier,
-            'penerimaanLama' => $penerimaanLama,
             'periods' => $periods,
             'revenueTrend' => $revenueTrend,
             'saldoLaciFisik' => $managerial ? $this->saldoLaciFisik() : null,

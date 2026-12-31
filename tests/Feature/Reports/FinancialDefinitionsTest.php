@@ -77,17 +77,13 @@ class FinancialDefinitionsTest extends TestCase
                 ->where('workshop.todayRevenue', 350000)
                 ->where('workshop.todayServiceRevenue', 200000)
                 ->where('workshop.todayPartRevenue', 150000)
-                ->where('workshop.paymentRecordsAvailable', true)
                 ->where('workshop.penerimaanTunaiHariIni', 250000)
                 ->where('workshop.penerimaanNonTunaiHariIni', 100000)
                 ->where('workshop.kembalianHariIni', 50000)
-                ->where('workshop.tunaiDiterimaHariIni', 300000)
-                ->where('workshop.pembayaranSupplierHariIni', 400000)
-                ->where('workshop.penerimaanLamaTakTerperinci', 80000)
+                ->missing('workshop.penerimaanLamaTakTerperinci')
                 ->where('workshop.saldoLaciFisik', 250000)
                 ->where('workshop.outstandingAmount', 100000)
                 ->where('workshop.outstandingCount', 1)
-                ->where('workshop.tertunggak.part', 100000)
                 ->where('workshop.uangMukaAmount', 100000)
                 ->where('workshop.utangSupplierAmount', 0)
                 ->where('revenueTrend.13.total', 350000)
@@ -207,11 +203,9 @@ class FinancialDefinitionsTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('workshop.paymentRecordsAvailable', false)
                 ->where('workshop.penerimaanTunaiHariIni', null)
                 ->where('workshop.penerimaanNonTunaiHariIni', null)
-                // Semua paid_amount non-batal jadi tak terperinci.
-                ->where('workshop.penerimaanLamaTakTerperinci', 430000)
+                ->missing('workshop.penerimaanLamaTakTerperinci')
                 ->where('workshop.todayRevenue', 350000)
             );
     }

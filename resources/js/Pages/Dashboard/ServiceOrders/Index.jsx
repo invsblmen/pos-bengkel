@@ -134,8 +134,19 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
     });
     // Papan kanban dimuat malas: server hanya menghitungnya saat
     // diminta, mode tabel tidak membayar query papan.
-    const loadBoard = () => {
-        router.reload({ only: ['board'], data: { view: 'kanban' } });
+    const loadBoard = (completedLimitValue) => {
+        let savedLimit = completedLimitValue;
+        if (!savedLimit) {
+            try {
+                savedLimit = window.localStorage.getItem('pos-bengkel:kanban-completed-limit') || '10';
+            } catch {
+                savedLimit = '10';
+            }
+        }
+        router.reload({
+            only: ['board'],
+            data: { ...filterParams(), view: 'kanban', completed_limit: savedLimit },
+        });
     };
     useEffect(() => {
         if (viewMode === 'kanban' && !board) loadBoard();
@@ -144,6 +155,9 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
     const changeViewMode = (mode) => {
         setViewMode(mode);
         if (mode === 'kanban' && !board) loadBoard();
+        if (mode === 'table' && !orders) {
+            router.get(route('service-orders.index'), { ...filterParams(), view: undefined, completed_limit: undefined }, { preserveState: true, preserveScroll: true });
+        }
         try {
             window.localStorage.setItem('pos-bengkel:service-orders-view', mode);
         } catch {
@@ -163,6 +177,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
     });
     const changeCompletedLimit = (value) => {
         setCompletedLimit(value);
+        if (viewMode === 'kanban') loadBoard(value);
         try {
             window.localStorage.setItem('pos-bengkel:kanban-completed-limit', value);
         } catch {
@@ -205,6 +220,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
         mechanic_id: mechanicId !== 'all' ? mechanicId : undefined,
         payment_status: paymentStatus !== 'all' ? paymentStatus : undefined,
         view: viewMode === 'kanban' ? 'kanban' : undefined,
+        completed_limit: viewMode === 'kanban' ? completedLimit : undefined,
     });
 
     // Pencarian otomatis memakai filter terapan lain dari server;
@@ -217,6 +233,8 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
             date_to: filters.date_to || undefined,
             mechanic_id: filters.mechanic_id && filters.mechanic_id !== 'all' ? filters.mechanic_id : undefined,
             payment_status: filters.payment_status && filters.payment_status !== 'all' ? filters.payment_status : undefined,
+            view: viewMode === 'kanban' ? 'kanban' : undefined,
+            completed_limit: viewMode === 'kanban' ? completedLimit : undefined,
         }, { preserveState: true, preserveScroll: true, replace: true });
     });
 
@@ -485,11 +503,12 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
     ].filter(Boolean).length;
 
     const orderTotal = (order) => {
-        const details = order.details || [];
-        const subtotalCost = details.reduce(
-            (sum, detail) => sum + normalizeMoney(detail.final_amount ?? detail.amount ?? 0),
-            0
-        );
+        const subtotalCost = order.details_subtotal !== undefined && order.details_subtotal !== null
+            ? normalizeMoney(order.details_subtotal)
+            : (order.details || []).reduce(
+                (sum, detail) => sum + normalizeMoney(detail.final_amount ?? detail.amount ?? 0),
+                0
+            );
         const storedGrandTotal = Number(order.grand_total ?? 0);
         return { subtotalCost, totalCost: storedGrandTotal > 0 ? storedGrandTotal : subtotalCost };
     };
@@ -789,9 +808,9 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
                                                 column.status === 'completed' && completedLimit !== 'all'
                                                     ? columnOrders.slice(0, Number(completedLimit))
                                                     : columnOrders;
-                                            const hiddenCompleted = columnOrders.length - visibleOrders.length;
+                                            const hiddenCompleted = Math.max(0, (board?.counts?.[column.status] ?? columnOrders.length) - visibleOrders.length);
                                             const columnCount = board?.counts?.[column.status] ?? columnOrders.length;
-                                            const columnTotal = columnOrders.reduce((sum, order) => sum + orderTotal(order).totalCost, 0);
+                                            const columnTotal = board?.totals?.[column.status] ?? columnOrders.reduce((sum, order) => sum + orderTotal(order).totalCost, 0);
                                             const isValidTarget = dragOrder && (DRAG_TRANSITIONS[dragOrder.status] || []).includes(column.status);
                                             const isHighlighted = isValidTarget && dragOverStatus === column.status;
                                             return (

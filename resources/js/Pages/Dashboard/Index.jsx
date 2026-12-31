@@ -571,11 +571,6 @@ export default function Dashboard({ revenueTrend, workshop = {}, finance: financ
                         ? route("service-orders.index", { status: "completed" })
                         : undefined,
                 },
-                {
-                    label: "Laba Hari Ini",
-                    hint: "Laba FIFO transaksi selesai/diserahkan",
-                    value: financeValue("profitToday", "profit_today", "todayProfit"),
-                },
             ],
         }] : [{
             title: "Operasional Hari Ini",

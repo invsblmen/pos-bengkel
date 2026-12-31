@@ -66,17 +66,19 @@ class ServiceOrderController extends Controller
             ]);
         }
 
-        $orders = $sort === 'latest'
-            ? $this->applyIndexFilters(ServiceOrder::with($this->indexRelations()), $request)
+        // Mode kanban tidak membayar query tabel; papan saja yang tampil.
+        $kanban = $request->input('view') === 'kanban';
+        $orders = $kanban ? null : ($sort === 'latest'
+            ? $this->applyIndexFilters($this->withDetailsSubtotal(ServiceOrder::with($this->indexRelations())), $request)
                 ->orderByDesc('created_at')->orderByDesc('id')
                 ->paginate(15)->withQueryString()
-            : $this->queueOrders($request);
+            : $this->queueOrders($request));
 
         $payload = [
             'orders' => $orders,
             // Papan hanya dihitung saat mode kanban diminta; mode tabel
             // bawaan tidak membayar 4 kolom x count+relasi.
-            'board' => $request->input('view') === 'kanban' ? $this->kanbanBoard($request) : null,
+            'board' => $kanban ? $this->kanbanBoard($request) : null,
             'stats' => $this->indexStats(),
             'mechanics' => Cache::remember(
                 'service-orders:mechanics',
@@ -194,7 +196,7 @@ class ServiceOrderController extends Controller
             }
         }
 
-        $orders = ServiceOrder::with($this->indexRelations())
+        $orders = $this->withDetailsSubtotal(ServiceOrder::with($this->indexRelations()))
             ->whereIn('id', $ids)
             ->get()
             ->sortBy(fn ($order) => array_search($order->id, $ids))
@@ -282,9 +284,18 @@ class ServiceOrderController extends Controller
     private function kanbanBoard(Request $request): array
     {
         $limit = 100;
+        // Kolom Selesai mengikuti pilihan tampilan pengguna (bawaan 10);
+        // total kolom tetap dihitung atas seluruh yang cocok di bawah.
+        $completedLimit = match ((string) $request->input('completed_limit', '10')) {
+            '5' => 5,
+            '20' => 20,
+            'all' => $limit,
+            default => 10,
+        };
         $statusFilter = $request->input('status');
         $columns = [];
         $counts = [];
+        $totals = [];
         $truncated = false;
 
         $definitions = [
@@ -301,11 +312,12 @@ class ServiceOrderController extends Controller
             if ($statusFilter && $statusFilter !== 'all' && $statusFilter !== $status) {
                 $columns[$status] = [];
                 $counts[$status] = 0;
+                $totals[$status] = 0;
                 continue;
             }
 
             $base = $this->applyIndexFilters(
-                ServiceOrder::with($this->indexRelations())
+                $this->withDetailsSubtotal(ServiceOrder::with($this->indexRelations()))
                     ->where('status', $status),
                 $request,
                 includeStatus: false
@@ -315,13 +327,23 @@ class ServiceOrderController extends Controller
             }
 
             $counts[$status] = (clone $base)->count();
+            $columnLimit = $status === ServiceOrder::STATUS_COMPLETED ? $completedLimit : $limit;
             $truncated = $truncated || $counts[$status] > $limit;
-            $columns[$status] = $order($base)->limit($limit)->get();
+            // Total kolom atas seluruh order cocok, bukan hanya kartu
+            // terkirim: grand_total bila ada, selain itu subtotal detail,
+            // definisi sama dengan orderTotal di frontend.
+            $totalsQuery = (clone $base)->setEagerLoads([]);
+            $totalsQuery->getQuery()->columns = null;
+            $totals[$status] = (int) $totalsQuery
+                ->selectRaw('COALESCE(SUM(CASE WHEN service_orders.grand_total > 0 THEN service_orders.grand_total ELSE COALESCE((SELECT SUM(COALESCE(final_amount, amount)) FROM service_order_details WHERE service_order_details.service_order_id = service_orders.id), 0) END), 0) as aggregate')
+                ->value('aggregate');
+            $columns[$status] = $order($base)->limit($columnLimit)->get();
         }
 
         return [
             'columns' => $columns,
             'counts' => $counts,
+            'totals' => $totals,
             'limit' => $limit,
             'truncated' => $truncated,
         ];
@@ -335,8 +357,18 @@ class ServiceOrderController extends Controller
             'customer:id,name,phone',
             'vehicle:id,brand,model,plate_number',
             'mechanic:id,name',
-            'details:id,service_order_id,amount,final_amount',
         ];
+    }
+
+    // Subtotal detail sebagai agregat SQL, bukan seluruh baris detail
+    // per kartu/baris tabel; definisi sama dengan orderTotal frontend.
+    private function withDetailsSubtotal($query)
+    {
+        return $query->addSelect(['service_orders.*'])->addSelect([
+            'details_subtotal' => \Illuminate\Support\Facades\DB::table('service_order_details')
+                ->selectRaw('COALESCE(SUM(COALESCE(final_amount, amount)), 0)')
+                ->whereColumn('service_order_details.service_order_id', 'service_orders.id'),
+        ]);
     }
 
     // Datetime tersimpan waktu dinding Asia/Jakarta (APP_TIMEZONE UTC),
