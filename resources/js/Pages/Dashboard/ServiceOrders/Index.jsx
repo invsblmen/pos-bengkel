@@ -126,6 +126,11 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
     const [paymentStatus, setPaymentStatus] = useState(filters.payment_status || 'all');
     const [showFilters, setShowFilters] = useState(false);
     const [viewMode, setViewMode] = useState(() => {
+        // URL menang atas localStorage: server sudah memutuskan data
+        // yang dikirim (orders vs board) dari parameter view, jadi
+        // mode awal harus sama agar tidak tampil kosong.
+        const urlView = new URLSearchParams(window.location.search).get('view');
+        if (urlView === 'kanban' || urlView === 'table') return urlView;
         try {
             return window.localStorage.getItem('pos-bengkel:service-orders-view') === 'kanban' ? 'kanban' : 'table';
         } catch {
@@ -145,19 +150,29 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
         }
         router.reload({
             only: ['board'],
-            data: { ...filterParams(), view: 'kanban', completed_limit: savedLimit },
+            data: { ...filterParams(undefined, 'kanban'), completed_limit: savedLimit },
+            preserveScroll: true,
+        });
+    };
+    const loadOrders = () => {
+        router.reload({
+            only: ['orders'],
+            data: filterParams(undefined, 'table'),
+            preserveScroll: true,
         });
     };
     useEffect(() => {
         if (viewMode === 'kanban' && !board) loadBoard();
+        if (viewMode === 'table' && !orders) loadOrders();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const changeViewMode = (mode) => {
         setViewMode(mode);
-        if (mode === 'kanban' && !board) loadBoard();
-        if (mode === 'table' && !orders) {
-            router.get(route('service-orders.index'), { ...filterParams(), view: undefined, completed_limit: undefined }, { preserveState: true, preserveScroll: true });
-        }
+        // Selalu sinkronkan URL ke mode tujuan sambil memuat datanya;
+        // tanpa ini URL lama (view=kanban) membuat reload/toggle
+        // berikutnya menampilkan mode yang salah.
+        if (mode === 'kanban') loadBoard();
+        if (mode === 'table') loadOrders();
         try {
             window.localStorage.setItem('pos-bengkel:service-orders-view', mode);
         } catch {
@@ -212,16 +227,19 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
 
     const normalizeMoney = (value) => Math.max(0, Number(value || 0));
 
-    const filterParams = (statusOverride) => ({
-        search: search || undefined,
-        status: (statusOverride ?? status) !== 'all' ? (statusOverride ?? status) : undefined,
-        date_from: dateFrom || undefined,
-        date_to: dateTo || undefined,
-        mechanic_id: mechanicId !== 'all' ? mechanicId : undefined,
-        payment_status: paymentStatus !== 'all' ? paymentStatus : undefined,
-        view: viewMode === 'kanban' ? 'kanban' : undefined,
-        completed_limit: viewMode === 'kanban' ? completedLimit : undefined,
-    });
+    const filterParams = (statusOverride, modeOverride) => {
+        const mode = modeOverride ?? viewMode;
+        return {
+            search: search || undefined,
+            status: (statusOverride ?? status) !== 'all' ? (statusOverride ?? status) : undefined,
+            date_from: dateFrom || undefined,
+            date_to: dateTo || undefined,
+            mechanic_id: mechanicId !== 'all' ? mechanicId : undefined,
+            payment_status: paymentStatus !== 'all' ? paymentStatus : undefined,
+            view: mode,
+            completed_limit: mode === 'kanban' ? completedLimit : undefined,
+        };
+    };
 
     // Pencarian otomatis memakai filter terapan lain dari server;
     // panel filter lanjutan tetap diterapkan eksplisit.
@@ -233,7 +251,7 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
             date_to: filters.date_to || undefined,
             mechanic_id: filters.mechanic_id && filters.mechanic_id !== 'all' ? filters.mechanic_id : undefined,
             payment_status: filters.payment_status && filters.payment_status !== 'all' ? filters.payment_status : undefined,
-            view: viewMode === 'kanban' ? 'kanban' : undefined,
+            view: viewMode,
             completed_limit: viewMode === 'kanban' ? completedLimit : undefined,
         }, { preserveState: true, preserveScroll: true, replace: true });
     });
@@ -253,7 +271,10 @@ export default function Index({ orders, board = null, stats = {}, mechanics = []
         setDateTo('');
         setMechanicId('all');
         setPaymentStatus('all');
-        router.get(route('service-orders.index'));
+        router.get(route('service-orders.index'), {
+            view: viewMode,
+            completed_limit: viewMode === 'kanban' ? completedLimit : undefined,
+        }, { preserveState: true, preserveScroll: true });
     };
 
     const handleQuickStatusFilter = (newStatus) => {
