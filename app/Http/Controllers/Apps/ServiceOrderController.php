@@ -211,9 +211,6 @@ class ServiceOrderController extends Controller
 
     // Filter daftar bersama tabel dan papan kanban. Filter status bisa
     // dilewati papan karena kolomnya sendiri yang memisahkan status.
-    /** @var array<string, array<int, int>> */
-    private array $searchCandidateIds = [];
-
     private function applyIndexFilters($query, Request $request, bool $includeStatus = true)
     {
         if ($request->search) {
@@ -221,8 +218,11 @@ class ServiceOrderController extends Controller
             // lintas kolom yang memindai 169 ribu order tiap filter.
             $like = '%' . $request->search . '%';
             $code = self::normalizePlate($request->search);
+            // Tanpa saringan deleted_at di cabang: query luar sudah
+            // menyaring soft delete, dan deleted_at membuat MariaDB
+            // memilih indeks penutup yang memindai separuh tabel.
             $branch = fn () => \Illuminate\Support\Facades\DB::table('service_orders')
-                ->whereNull('deleted_at')->select('id');
+                ->select('id');
             $candidates = $branch()->where('order_number', 'like', $like);
             if ($code !== '') {
                 $candidates->unionAll($branch()
@@ -241,12 +241,8 @@ class ServiceOrderController extends Controller
                                 $vehicle->orWhere('plate_normalized', 'like', '%' . $code . '%');
                             }
                         })->select('id')));
-            // Id diselesaikan sekali per request: subquery UNION di
-            // dalam tiap query list/count/stats membuat MariaDB
-            // mematerialisasi ulang dan memilih rencana pindai penuh.
-            $ids = $this->searchCandidateIds[$request->search]
-                ??= $candidates->pluck('id')->unique()->all();
-            $query->whereIn('id', $ids ?: [0]);
+            $query->whereIn('id', \Illuminate\Support\Facades\DB::query()
+                ->fromSub($candidates, 'candidates')->select('id'));
         }
 
         if ($includeStatus && $request->status && $request->status !== 'all') {
