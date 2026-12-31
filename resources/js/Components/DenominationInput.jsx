@@ -256,21 +256,10 @@ export default function DenominationInput({
                                         </span>
                                     </span>
 
-                                    {quantity > 0 && (
-                                        <button
-                                            type="button"
-                                            disabled={disabled}
-                                            onClick={() => {
-                                                setSelectedId(denomination.id);
-                                                setInputError("");
-                                            }}
-                                            aria-label={`Koreksi jumlah pecahan ${formatCurrency(denomination.value)}, sekarang ${formatNumber(quantity)}`}
-                                            aria-pressed={selectedId === denomination.id}
-                                            className={`absolute bottom-0 right-[96px] z-10 h-11 min-w-[46px] rounded-full text-transparent transition motion-reduce:transition-none ${focusClass} disabled:cursor-not-allowed`}
-                                        >
-                                            ×{formatNumber(quantity)}
-                                        </button>
-                                    )}
+                                    {/* Badge ×N dan +1 pointer-events-none di atas
+                                        tombol badan card, jadi kliknya menambah
+                                        qty seperti area card lain. Koreksi angka
+                                        persis lewat chip ringkasan di bawah grid. */}
                                     {quantity > 0 && (
                                         <button
                                             type="button"
@@ -278,7 +267,7 @@ export default function DenominationInput({
                                             onClick={() => setQuantity(denomination, quantity - 1)}
                                             aria-label={`Kurangi satu pecahan ${formatCurrency(denomination.value)}`}
                                             style={{ backgroundColor: tile.minusBackgroundColor, color: tile.minusColor }}
-                                            className={`absolute bottom-0 right-0 top-0 z-10 flex w-14 items-center justify-center rounded-r-[14px] border-l border-slate-900/20 transition hover:brightness-110 motion-reduce:transition-none ${focusClass} disabled:cursor-not-allowed disabled:opacity-50`}
+                                            className={`absolute bottom-0 right-0 top-0 z-10 flex w-14 cursor-pointer items-center justify-center rounded-r-[14px] border-l border-slate-900/20 transition hover:brightness-110 motion-reduce:transition-none ${focusClass} disabled:cursor-not-allowed disabled:opacity-50`}
                                         >
                                             <span
                                                 aria-hidden="true"
