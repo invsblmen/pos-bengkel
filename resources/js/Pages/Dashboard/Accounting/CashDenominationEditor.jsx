@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { cashFocusClass, cashFocusInsetClass, cashInputFocusClass } from "./CashSummary";
 import { IconChevronDown, IconMinus, IconPlus } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
-import { DenominationChip, denominationRowStyle } from "@/Components/DenominationAccent";
+import { denominationRowStyle } from "@/Components/DenominationAccent";
 
 const unitLabel = (value) => (Number(value) < 1000 ? "keping" : "lembar");
 
@@ -156,7 +156,6 @@ export default function CashDenominationEditor({
                                 <div className={`grid items-center gap-x-2.5 gap-y-1 ${compactRows ? "grid-cols-[minmax(84px,1fr)_auto_64px]" : "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[104px_auto_96px] sm:justify-between"}`}>
                                     <label htmlFor={inputId} className="min-w-0">
                                         <span className="flex items-center gap-1.5 text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
-                                            <DenominationChip value={denomination.value} />
                                             {formatCurrency(denomination.value)}
                                         </span>
                                         {!compactRows && (

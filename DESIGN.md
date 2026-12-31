@@ -875,10 +875,11 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   `CashDenominationEditor`, dan `CashHistory` tinggal di folder Accounting.
   Baris pecahan uang di editor, panel Isi Laci/Cocokkan, dan modal
   pembayaran memakai aksen warna khas pecahan rupiah
-  (`Components/DenominationAccent`): strip kiri 4px plus chip nominal
-  singkat (100rb merah, 50rb biru, 20rb hijau, 10rb ungu, 5rb cokelat,
+  (`Components/DenominationAccent`): strip kiri 4px warna pecahan
+  (100rb merah, 50rb biru, 20rb hijau, 10rb ungu, 5rb cokelat,
   2rb abu, 1rb hijau muda, koin metalik netral), latar tipis saat fokus
-  atau terisi. Warna hanya pendamping label nominal teks, input tetap
+  atau terisi, tanpa chip nominal karena label nominal teks sudah ada.
+  Warna hanya pendamping label nominal teks, input tetap
   netral, dan latar semantik berubah/melebihi stok tidak ditimpa.
   Semantik keyboard kas: tab pekerjaan desktop tablist sungguhan
   (roving tabindex, panah/Home/End aktivasi otomatis, panel tabpanel),
