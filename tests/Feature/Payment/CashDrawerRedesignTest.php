@@ -784,12 +784,20 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertStringContainsString('100: { name: "Perak"', $accent);
 
         // Permukaan kas: transaksi, Tukar satu grid saklar, Cocokkan
-        // hitung fisik di formulir; panel hanya pecahan berubah.
+        // hitung fisik di formulir; panel Isi Laci memuat stok semua
+        // pecahan (keputusan pemilik), bukan input kedua. Nominal
+        // manual satu pintu di kartu total, bukan kotak terpisah.
         $this->assertSame(3, substr_count($drawer, '<DenominationInput'));
         $this->assertStringContainsString('Sisi tukar pecahan', $drawer);
         $this->assertStringContainsString('title="Hitung fisik"', $drawer);
         $this->assertStringNotContainsString('CashDenominationEditor', $drawer);
-        $this->assertStringContainsString('Hanya pecahan berubah sebelum simpan', $panel);
+        $this->assertStringContainsString('Stok pecahan laci, berubah sebelum simpan menonjol', $panel);
+        $this->assertStringContainsString('stockRows.map', $panel);
+        $this->assertStringContainsString('amountId="cash-amount"', $drawer);
+        $this->assertStringNotContainsString('<label htmlFor="cash-amount"', $drawer);
+        $this->assertStringContainsString('Tambah nominal cepat', $input);
+        $this->assertStringContainsString('shouldShowDenominationCorrection', $input);
+        $this->assertStringContainsString('h-[124px]', $input);
         $this->assertStringNotContainsString('Hitung fisik', $panel);
         $this->assertStringNotContainsString('onCountedChange', $panel);
 

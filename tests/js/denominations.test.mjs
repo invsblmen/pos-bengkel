@@ -6,6 +6,7 @@ import {
     denominationTotal,
     parseCashInteger,
     resolveDenominationQuantity,
+    shouldShowDenominationCorrection,
     splitAmount,
 } from '../../resources/js/Utils/denominations.js';
 
@@ -38,6 +39,12 @@ test('koreksi jumlah menolak desimal dan melebihi batas 100.000', () => {
     assert.match(resolveDenominationQuantity(denominations[2], '1,5').error, /bilangan bulat/);
     assert.match(resolveDenominationQuantity(denominations[2], 100001).error, /melebihi batas 100\.000/);
     assert.equal(resolveDenominationQuantity(denominations[2], '1.000').quantity, 1000);
+});
+
+test('baris koreksi hilang saat draf dikosongkan', () => {
+    assert.equal(shouldShowDenominationCorrection(denominations, { 2: 1 }, 2), true);
+    assert.equal(shouldShowDenominationCorrection(denominations, { 1: 0, 2: 0, 3: 0, 4: 0 }, 2), false);
+    assert.equal(shouldShowDenominationCorrection(denominations, { 2: 1 }, null), false);
 });
 
 test('parseCashInteger dan label chip ringkasan', () => {

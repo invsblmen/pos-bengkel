@@ -6,7 +6,7 @@ import Modal from "@/Components/Dashboard/Modal";
 import { PageHeader } from "@/Components/Dashboard/PageHeader";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import DenominationInput from "@/Components/DenominationInput";
-import { denominationTotal, parseCashInteger, splitAmount, MAX_CASH_AMOUNT } from "@/Utils/denominations";
+import { denominationTotal, splitAmount, MAX_CASH_AMOUNT } from "@/Utils/denominations";
 import CashHistory from "./CashHistory";
 import { confirmAction } from "@/Utils/confirm";
 import { toDisplayDateTime } from "@/Utils/datetime";
@@ -684,62 +684,31 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 </fieldset>
                                             )}
 
-                                            <div>
-                                                <label htmlFor="cash-amount" className={labelClass}>Nominal</label>
-                                                <div className="relative">
-                                                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500">Rp</span>
-                                                    <input
-                                                        id="cash-amount"
-                                                        type="text"
-                                                        inputMode="numeric"
-                                                        autoComplete="off"
-                                                        value={amount ? formatNumber(amount) : ""}
-                                                        placeholder="0"
-                                                        disabled={pending || confirming}
-                                                        aria-invalid={Boolean(errors.amount || errors.denominations)}
-                                                        aria-describedby={errors.amount || errors.denominations ? "cash-amount-error" : undefined}
-                                                        onChange={(event) => {
-                                                            const parsed = parseCashInteger(event.target.value, { max: maxAmount });
-                                                            if (parsed.error || parsed.value === null) {
-                                                                setErrors((current) => ({ ...current, amount: parsed.error }));
-                                                                return;
-                                                            }
-                                                            applyAmount(parsed.value);
-                                                        }}
-                                                        className={`${inputClass} h-[46px] pl-11 pr-3 text-right text-[21px] font-bold tabular-nums`}
-                                                    />
-                                                </div>
-                                                <FieldError id="cash-amount-error" message={errors.amount || errors.denominations} />
-                                                {manualDenoms && amount > 0 && (
-                                                    <p role="status" className="mt-1.5 text-sm font-medium text-warning-700 dark:text-warning-300">
-                                                        Nominal mengikuti total pecahan manual: {formatCurrency(amount)}. Ketik nominal atau tekan chip untuk kembali otomatis.
-                                                    </p>
-                                                )}
-                                                <p id="cash-quick-nominal-label" className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">Tambah nominal cepat</p>
-                                                <div role="group" aria-labelledby="cash-quick-nominal-label" className="mt-1 flex flex-wrap gap-1.5">
-                                                    {quickNominals.map((nominal, chipIndex) => (
-                                                        <button
-                                                            key={nominal}
-                                                            type="button"
-                                                            tabIndex={chipIndex === 0 ? 0 : -1}
-                                                            onKeyDown={(event) => {
-                                                                const buttons = [...event.currentTarget.parentElement.querySelectorAll("button:not(:disabled)")];
-                                                                const at = buttons.indexOf(event.currentTarget);
-                                                                const keys = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 };
-                                                                if (!(event.key in keys)) return;
-                                                                event.preventDefault();
-                                                                buttons[(keys[event.key] + buttons.length) % buttons.length]?.focus();
-                                                            }}
-                                                            disabled={pending || confirming}
-                                                            aria-label={`Tambah ${formatCurrency(nominal)} ke nominal`}
-                                                            onClick={() => applyAmount(amount + nominal)}
-                                                            className={`min-h-11 rounded-full border border-slate-300 px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${cashFocusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800`}
-                                                        >
-                                                            +{formatCurrency(nominal)}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
+                                            <DenominationInput
+                                                key={draftKey}
+                                                idPrefix="transaction-denomination"
+                                                denominations={denominations}
+                                                values={transactionDenoms}
+                                                onChange={changeTransactionDenoms}
+                                                title="Pecahan"
+                                                helper="Ketik nominal di kartu total atau klik tile. Pecahan tersusun otomatis; mengubah tile membuat nominal mengikuti pecahan."
+                                                limitToStock={isCashOut}
+                                                disabled={pending || confirming}
+                                                manual={manualDenoms}
+                                                onReset={() => changeTransactionDenoms(zeroMap())}
+                                                amount={amount}
+                                                amountId="cash-amount"
+                                                maxAmount={maxAmount}
+                                                amountError={errors.amount || errors.denominations || ""}
+                                                quickAmounts={quickNominals}
+                                                onAmountChange={(parsed) => {
+                                                    if (parsed.error || parsed.value === null) {
+                                                        setErrors((current) => ({ ...current, amount: parsed.error }));
+                                                        return;
+                                                    }
+                                                    applyAmount(parsed.value);
+                                                }}
+                                            />
 
                                             {activeMode === "out" && externalWorkUnpaid.length > 0 && (
                                                 <div>
@@ -800,19 +769,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 <FieldError id="cash-description-error" message={errors.description} />
                                             </div>
 
-                                            <DenominationInput
-                                                key={draftKey}
-                                                idPrefix="transaction-denomination"
-                                                denominations={denominations}
-                                                values={transactionDenoms}
-                                                onChange={changeTransactionDenoms}
-                                                title="Pecahan"
-                                                helper="Nominal tersusun otomatis; klik tile untuk mengubah manual, nominal mengikuti pecahan."
-                                                limitToStock={isCashOut}
-                                                disabled={pending || confirming}
-                                                manual={manualDenoms}
-                                                onReset={() => changeTransactionDenoms(zeroMap())}
-                                            />
                                             {(amount > 0 || description.trim()) && (
                                                 <button
                                                     type="button"
