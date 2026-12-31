@@ -71,7 +71,9 @@ class GlobalSearchController extends Controller
         // UNION cabang terindeks, bukan OR lintas kolom yang memindai
         // 169 ribu order. Tiap cabang mengambil kandidat terbaru
         // secukupnya, gabungannya diurutkan terbaru.
-        $branch = fn () => DB::table('service_orders')->whereNull('deleted_at')
+        // Tanpa deleted_at di cabang (query luar menyaring soft
+        // delete) agar MariaDB tidak memilih indeks penutup lebar.
+        $branch = fn () => DB::table('service_orders')
             ->orderByDesc('id')->limit(20)->select('id');
         $candidates = $branch()->where('order_number_normalized', 'like', $codeLike)
             ->unionAll($branch()->whereIn('vehicle_id',
