@@ -761,7 +761,7 @@ Aturan pakai:
 | `POS/AddCustomerModal` | Tambah pelanggan di kasir | `isOpen`, `onClose`, `onSuccess`. |
 | `Dashboard/SDMSAuthModal` + `Dashboard/SDMSSessionStatus` | Login dan status sesi SDMS | `show`, `onClose`, `sdms`, `redirectTo`; status: `sdms`, `compact`. |
 | `PaymentReceiptModal` | Terima/bayar pembayaran per pecahan | `show`, `onClose`, `onConfirm`, `totalAmount`, `cashDenominations` (dengan stok laci), `initialPayment`, `direction` (`receive`/`pay`), `serverError`/`errors`. Metode Cash/Non-Tunai (QRIS, transfer, EDC)/Campuran; nominal non-tunai selalu diisi manual agar DP sebagian sah; pecahan cash wajib pasti; tombol simpan nonaktif beralasan terbaca selama prasyarat metode belum terpenuhi, termasuk tunai diterima masih Rp0, tanpa memblokir DP sebagian yang sah; pembulatan manual pembayaran turun kelipatan Rp500 dibedakan dari pembulatan tagihan Rp100; kembalian pelanggan tidak pas diperingatkan akan ditolak server; pada `direction: 'pay'` pecahan fisik kembalian dari supplier wajib diisi persis dan dikirim sebagai `change_denominations`, server tidak mengarang komposisi laci; payload membawa `idempotency_key` unik per pembukaan modal dan `payment_records` per baris metode. |
-| `DenominationInput` | Satu input pecahan uang setia prototipe Stitch | `denominations`, `values`, `onChange`, `title`, `helper`, `idPrefix`, `limitToStock`, `showStock`, `recordedValues`, `markChanged`, `manual`, `onReset`/`resetLabel`, dan nominal manual opsional `amount`/`onAmountChange`/`amountError`/`quickAmounts` di kartu total yang sama. Kartu total nominal (bisa diketuk untuk nominal persis bila permukaan punya nominal manual, chip cepat di dalam kartu yang sama, bukan kotak terpisah di atas) + pill jumlah pecahan + Reset saat total >0, grid card pendek menaik dua kolom di mobile, tiga/empat kolom mengikuti lebar komponen di desktop agar card tidak melebar kosong (min-height 80px, radius 14px, gap 10px, geometri kode Stitch pemilik), klik card tambah satu, stok dan lencana ×N/+1 sebaris di dasar card kiri strip minus kanan selebar 56px setinggi penuh card, tanpa motif lingkaran besar, chip ringkasan, satu baris koreksi angka persis untuk pecahan terpilih yang hilang saat jumlah pecahan itu kembali 0. Tidak ada stepper per pecahan dan tidak ada tabel pecahan kedua. Warna/nama tile di `Components/DenominationAccent`, logika jumlah di `Utils/denominations`. |
+| `DenominationInput` | Satu input pecahan uang setia prototipe Stitch | `denominations`, `values`, `onChange`, `title`, `helper`, `idPrefix`, `limitToStock`, `showStock`, `recordedValues`, `markChanged`, `manual`, `onReset`/`resetLabel`, dan nominal manual opsional `amount`/`onAmountChange`/`amountError` di kartu total yang sama. Kartu total nominal (bisa diketuk untuk nominal persis bila permukaan punya nominal manual, tanpa chip nominal cepat, bukan kotak terpisah di atas) + pill jumlah pecahan + Reset saat total >0, grid card pendek menaik dua kolom di mobile, tiga/empat kolom mengikuti lebar komponen di desktop agar card tidak melebar kosong (min-height 80px, radius 14px, gap 10px, geometri kode Stitch pemilik), klik card tambah satu, stok dan lencana ×N/+1 sebaris di dasar card kiri strip minus kanan selebar 56px setinggi penuh card, tanpa motif lingkaran besar, chip ringkasan, satu baris koreksi angka persis untuk pecahan terpilih yang hilang saat jumlah pecahan itu kembali 0. Tidak ada stepper per pecahan dan tidak ada tabel pecahan kedua. Warna/nama tile di `Components/DenominationAccent`, logika jumlah di `Utils/denominations`. |
 | `ServiceOrder/OdometerCheckInModal`, `ServiceOrder/VehicleHistoryModal` | Check-in odometer, riwayat kendaraan | `isOpen`/`show`, `onClose`, `onSuccess`/`vehicle` + `serviceHistory`. |
 | `Dashboard/QuickCreateCustomerModal`, `Dashboard/QuickCreateServiceModal` | Buat cepat pelanggan/jasa | Sudah ada tetapi belum ada pemanggil; periksa wiring `onSuccess` sebelum memakai, jangan membuat versi baru. |
 
@@ -843,8 +843,11 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   Bar simpan lengket beralasan nonaktif dan bar aksi bawah mobile
   dipertahankan; non-tunai selalu terpisah dari saldo laci.
   Draf tiap pekerjaan dan arah pemilik dipertahankan selama halaman
-  terbuka dan ditandai titik pada tab; chip nominal cepat menambah
-  nominal, pecahan manual ditandai karena nominal mengikutinya.
+  terbuka dan ditandai titik pada tab; Keterangan formulir kas
+  berada di atas input pecahan agar diisi dulu (wajib hanya bila
+  aturan existing mewajibkan), lalu nominal diketuk di kartu total
+  atau card pecahan diklik, pecahan manual ditandai karena nominal
+  mengikutinya.
   Panel Isi Laci lengket di dalam kontainer gulir shell desktop
   (pembungkus grid meregang, panel sticky di dalamnya) dan memuat
   stok semua pecahan; baris berubah berwarna dengan kolom Berubah
@@ -910,10 +913,9 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   daftar baris pecahan kedua, dan tidak ada input pecahan ketiga:
   panel Isi Laci baca saja memuat stok semua pecahan dengan label
   teks dan titik warna kecil, baris berubah menonjol. Nominal
-  manual permukaan kas diketuk di kartu total komponen yang sama
-  dengan chip cepat bergrid rapi di dalam kartu yang sama, bukan
-  blok terpisah di atas grid. Baris koreksi hilang saat jumlah pecahan yang
-  dikoreksi kembali 0 lewat minus, koreksi angka, Kosongkan draf,
+  manual permukaan kas diketuk di kartu total komponen yang sama,
+  tanpa chip nominal cepat dan bukan blok terpisah di atas grid.
+  Baris koreksi hilang saat jumlah pecahan yang dikoreksi kembali 0 lewat minus, koreksi angka, Kosongkan draf,
   atau reset konteks, walau pecahan lain masih terpilih. Kontras
   teks card minimal 4,5:1. Tukar Pecahan
   satu grid saklar Keluar/Masuk, Cocokkan Laci grid yang sama
@@ -927,7 +929,7 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   Semantik keyboard kas: tab pekerjaan desktop tablist sungguhan
   (roving tabindex, panah/Home/End aktivasi otomatis, panel tabpanel),
   bar mobile tetap nav aria-pressed agar ID tidak ganda, arah pemilik
-  radiogroup berpanah, chip nominal dan chip saringan riwayat satu
+  radiogroup berpanah, chip saringan riwayat satu
   pemberhentian Tab dengan panah/Home/End, daerah gulir panel dan
   tabel riwayat region berlabel yang dapat difokuskan.
   Fokus kas satu kelas bersama (`cashFocusClass`, varian inset untuk

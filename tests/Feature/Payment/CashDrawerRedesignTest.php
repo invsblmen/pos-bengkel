@@ -802,7 +802,11 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertStringContainsString('stockRows.map', $panel);
         $this->assertStringContainsString('amountId="cash-amount"', $drawer);
         $this->assertStringNotContainsString('<label htmlFor="cash-amount"', $drawer);
-        $this->assertStringContainsString('Tambah nominal cepat', $input);
+        $this->assertStringNotContainsString('Tambah nominal cepat', $input);
+        $this->assertStringNotContainsString('quickAmounts', $input);
+        $this->assertStringNotContainsString('quickNominals', $drawer);
+        // Keterangan diisi dulu, di atas input pecahan formulir kas.
+        $this->assertLessThan(strpos($drawer, 'key={draftKey}'), strpos($drawer, 'id="cash-description"'));
         $this->assertStringContainsString('shouldShowDenominationCorrection', $input);
         $this->assertStringNotContainsString('h-[124px]', $input);
         $this->assertStringNotContainsString('Hitung fisik', $panel);
