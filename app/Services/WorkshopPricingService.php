@@ -132,4 +132,25 @@ class WorkshopPricingService
 
         return (int) round($amount * ($percentage / 100));
     }
+
+    /**
+     * Insentif satu detail jasa. Jasa luar (OPL) berbiaya tukang
+     * tercatat memakai basis nilai tambah Pelita, yaitu harga
+     * konsumen dikurangi biaya tukang, agar mekanik tidak menerima
+     * persen dari uang yang diteruskan ke tukang luar. Biaya kosong
+     * berarti tidak diketahui: basis harga penuh seperti sebelumnya
+     * dan tidak dihitung ulang diam-diam bila biaya menyusul.
+     */
+    public static function calculateDetailIncentiveAmount(
+        int $finalAmount,
+        float $percentage,
+        bool $isExternalWork = false,
+        ?int $externalCost = null,
+    ): int {
+        $basis = $isExternalWork && $externalCost !== null
+            ? max(0, $finalAmount - $externalCost)
+            : $finalAmount;
+
+        return self::calculateIncentiveAmount($basis, $percentage);
+    }
 }

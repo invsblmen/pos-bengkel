@@ -589,6 +589,9 @@ class ServiceOrderController extends Controller
                     'service_discount_type' => $detail->discount_type,
                     'service_discount_value' => $detail->discount_value,
                     'auto_discount_override_reason' => $detail->auto_discount_override_reason,
+                    'is_external_work' => (bool) ($detail->service?->is_external_work ?? false),
+                    'external_cost' => $detail->external_cost,
+                    'external_worker_name' => $detail->external_worker_name,
                     'parts' => [],
                 ];
             }
@@ -749,6 +752,8 @@ class ServiceOrderController extends Controller
             'items.*.service_discount_type' => 'nullable|in:none,percent,fixed',
             'items.*.service_discount_value' => 'nullable|numeric|min:0',
             'items.*.auto_discount_override_reason' => 'nullable|string|max:255',
+            'items.*.external_cost' => 'nullable|integer|min:0',
+            'items.*.external_worker_name' => 'nullable|string|max:100',
             'items.*.parts' => 'nullable|array',
             'items.*.parts.*.part_id' => 'nullable|exists:parts,id',
             'items.*.parts.*.qty' => 'required|integer|min:1',
@@ -1180,6 +1185,8 @@ class ServiceOrderController extends Controller
             'items.*.service_discount_type' => 'nullable|in:none,percent,fixed',
             'items.*.service_discount_value' => 'nullable|numeric|min:0',
             'items.*.auto_discount_override_reason' => 'nullable|string|max:255',
+            'items.*.external_cost' => 'nullable|integer|min:0',
+            'items.*.external_worker_name' => 'nullable|string|max:100',
             'items.*.parts' => 'nullable|array',
             'items.*.parts.*.part_id' => 'nullable|exists:parts,id',
             'items.*.parts.*.qty' => 'required|integer|min:1',
@@ -1226,6 +1233,26 @@ class ServiceOrderController extends Controller
         }
         if ($request->odometer_km !== null) {
             $this->validateOdometerNotBelowPrevious($request->vehicle_id, $request->odometer_km, (int) $order->id);
+        }
+        // Biaya tukang jasa luar yang berubah sesudah order siap
+        // diambil/selesai wajib beralasan dan tercatat audit. Mengisi
+        // sebelum status itu bebas alasan agar kasir tidak lambat.
+        if (in_array($order->status, ['ready_to_pickup', 'completed'], true)) {
+            $oldExternalCosts = $order->details()->whereNotNull('service_id')
+                ->pluck('external_cost', 'service_id')
+                ->map(fn ($cost) => $cost === null ? null : (int) $cost)->all();
+            foreach ((array) $request->items as $item) {
+                if (empty($item['service_id'])) {
+                    continue;
+                }
+                $newCost = isset($item['external_cost']) && $item['external_cost'] !== ''
+                    ? (int) $item['external_cost'] : null;
+                if (array_key_exists((int) $item['service_id'], $oldExternalCosts)
+                    && $oldExternalCosts[(int) $item['service_id']] !== $newCost) {
+                    AuditLogger::requireReason($request->input('audit_reason'));
+                    break;
+                }
+            }
         }
         return DB::transaction(function () use ($request, $order, $newMechanicId) {
         $previousPaymentMeta = is_array($order->payment_meta) ? $order->payment_meta : [];
@@ -1317,15 +1344,18 @@ class ServiceOrderController extends Controller
                 ->pluck('est_time_minutes', 'id');
             $addedMinutes = 0;
             $newServiceIds = [];
-            foreach ($order->details()->whereNotNull('service_id')->get() as $detail) {
+            foreach ($order->details()->whereNotNull('service_id')->with('service')->get() as $detail) {
                 $newServiceIds[] = (int) $detail->service_id;
                 $locked = $lockedIncentives[(int) $detail->service_id] ?? null;
                 if ($locked) {
                     $detail->update([
                         'incentive_percentage' => $locked['incentive_percentage'],
                         'incentive_basis' => $locked['incentive_basis'],
-                        'incentive_amount' => WorkshopPricingService::calculateIncentiveAmount(
-                            (int) $detail->final_amount, (float) $locked['incentive_percentage']
+                        'incentive_amount' => WorkshopPricingService::calculateDetailIncentiveAmount(
+                            (int) $detail->final_amount,
+                            (float) $locked['incentive_percentage'],
+                            (bool) ($detail->service?->is_external_work ?? false),
+                            $detail->external_cost === null ? null : (int) $detail->external_cost,
                         ),
                         'standard_minutes_snapshot' => $locked['standard_minutes_snapshot'],
                     ]);
@@ -2139,7 +2169,18 @@ class ServiceOrderController extends Controller
                     ? WorkshopPricingService::resolveIncentivePercentageWithBasis($service, $mechanic)
                     : ['percentage' => 0, 'basis' => null];
                 $incentivePercentage = $incentive['percentage'];
-                $incentiveAmount = WorkshopPricingService::calculateIncentiveAmount($serviceFinal, $incentivePercentage);
+                // Biaya tukang hanya untuk jasa luar; jasa biasa yang
+                // dikirimi biaya tetap tersimpan kosong agar laporan
+                // OPL dan margin tidak tercemar.
+                $isExternalWork = (bool) ($service?->is_external_work ?? false);
+                $externalCost = $isExternalWork
+                    && isset($item['external_cost']) && $item['external_cost'] !== ''
+                    ? (int) $item['external_cost'] : null;
+                $externalWorkerName = $isExternalWork
+                    ? (trim((string) ($item['external_worker_name'] ?? '')) ?: null) : null;
+                $incentiveAmount = WorkshopPricingService::calculateDetailIncentiveAmount(
+                    $serviceFinal, $incentivePercentage, $isExternalWork, $externalCost
+                );
 
                 $detail = ServiceOrderDetail::create([
                     'service_order_id' => $order->id,
@@ -2158,6 +2199,8 @@ class ServiceOrderController extends Controller
                     'discount_value' => $serviceDiscountValue,
                     'discount_amount' => $serviceDiscountAmount,
                     'final_amount' => $serviceFinal,
+                    'external_cost' => $externalCost,
+                    'external_worker_name' => $externalWorkerName,
                     'incentive_percentage' => $incentivePercentage,
                     'incentive_amount' => $incentiveAmount,
                     'incentive_basis' => $incentive['basis'],
@@ -2505,7 +2548,12 @@ class ServiceOrderController extends Controller
             $incentive = WorkshopPricingService::resolveIncentivePercentageWithBasis($detail->service, $mechanic);
             $detail->update([
                 'incentive_percentage' => $incentive['percentage'],
-                'incentive_amount' => WorkshopPricingService::calculateIncentiveAmount((int) $detail->final_amount, $incentive['percentage']),
+                'incentive_amount' => WorkshopPricingService::calculateDetailIncentiveAmount(
+                    (int) $detail->final_amount,
+                    $incentive['percentage'],
+                    (bool) $detail->service->is_external_work,
+                    $detail->external_cost === null ? null : (int) $detail->external_cost,
+                ),
                 'incentive_basis' => $incentive['basis'],
             ]);
         }

@@ -91,6 +91,9 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             service_discount_type: item.service_discount_type || 'none',
             service_discount_value: item.service_discount_value || 0,
             auto_discount_override_reason: item.auto_discount_override_reason || '',
+            is_external_work: !!item.is_external_work,
+            external_cost: item.external_cost ?? '',
+            external_worker_name: item.external_worker_name || '',
             parts: (item.parts || []).map((part) => ({
                 part_id: part.part_id,
                 qty: part.qty,
@@ -136,7 +139,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
     // Discount & Tax Modes
     const [discountMode, setDiscountMode] = useState(order?.discount_type === 'percent' ? 'percent' : 'nominal');
     const [taxMode, setTaxMode] = useState(order?.tax_type === 'percent' ? 'percent' : 'nominal');
-    const [adjustmentsOpen, setAdjustmentsOpen] = useState(Boolean(order?.voucher_code || Number(order?.discount_value || 0) > 0 || Number(order?.tax_value || 0) > 0));
+    const [adjustmentsOpen, setAdjustmentsOpen] = useState(Boolean(order?.voucher_code || Number(order?.discount_value || 0) > 0 || Number(order?.tax_value || 0) > 0 || (['ready_to_pickup', 'completed'].includes(order?.status) && (order?.items || []).some((item) => item.is_external_work))));
 
     // Item terpilih yang penyuntingnya terbuka di kolom tengah, dan
     // jasa tujuan sparepart (null berarti jasa terakhir).
@@ -865,6 +868,9 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             service_discount_type: 'none',
             service_discount_value: 0,
             auto_discount_override_reason: '',
+            is_external_work: !!service.is_external_work,
+            external_cost: '',
+            external_worker_name: '',
             parts: [],
         }]);
         setTargetItemIndex(nextIndex);
@@ -990,6 +996,10 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
             items: data.items.map((item) => ({
                 ...item,
                 auto_discount_override_reason: String(item.auto_discount_override_reason || '').trim(),
+                external_cost: item.is_external_work && item.external_cost !== '' && item.external_cost !== null
+                    ? Number(item.external_cost) : null,
+                external_worker_name: item.is_external_work
+                    ? String(item.external_worker_name || '').trim() || null : null,
             })),
             status: isEdit ? data.status : initialStatus,
             discount_type: data.discount_value > 0 ? (discountMode === 'nominal' ? 'fixed' : discountMode) : 'none',
@@ -1746,6 +1756,58 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                                             )}
                                                         </div>
 
+                                                        {item.is_external_work && (
+                                                            <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+                                                                <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Pekerjaan luar (OPL)</p>
+                                                                <div className="mt-2 flex flex-wrap items-end gap-2">
+                                                                    <div className="min-w-40 flex-1">
+                                                                        <label htmlFor={`external-cost-${itemIndex}`} className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                                                                            Biaya tukang luar (Rp)
+                                                                        </label>
+                                                                        <input
+                                                                            id={`external-cost-${itemIndex}`}
+                                                                            type="number"
+                                                                            min="0"
+                                                                            inputMode="numeric"
+                                                                            value={item.external_cost ?? ''}
+                                                                            onChange={(e) => {
+                                                                                const next = cloneItems();
+                                                                                next[itemIndex].external_cost = e.target.value;
+                                                                                setData('items', next);
+                                                                            }}
+                                                                            placeholder="Kosong bila belum tahu"
+                                                                            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-right text-sm tabular-nums focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                                                        />
+                                                                    </div>
+                                                                    <div className="min-w-40 flex-1">
+                                                                        <label htmlFor={`external-worker-${itemIndex}`} className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                                                                            Nama tukang (opsional)
+                                                                        </label>
+                                                                        <input
+                                                                            id={`external-worker-${itemIndex}`}
+                                                                            type="text"
+                                                                            maxLength={100}
+                                                                            value={item.external_worker_name || ''}
+                                                                            onChange={(e) => {
+                                                                                const next = cloneItems();
+                                                                                next[itemIndex].external_worker_name = e.target.value;
+                                                                                setData('items', next);
+                                                                            }}
+                                                                            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-primary-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-900"
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                                {item.external_cost !== '' && item.external_cost !== null && Number(item.external_cost) >= service.price && (
+                                                                    <p role="alert" className="mt-2 text-xs font-medium text-warning-700 dark:text-warning-300">
+                                                                        Biaya tukang sama atau lebih besar dari harga konsumen. Periksa lagi, order tetap bisa disimpan.
+                                                                    </p>
+                                                                )}
+                                                                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                                                    Isi sebelum order siap diambil bila sudah tahu. Kosong berarti biaya belum diketahui.
+                                                                </p>
+                                                            </div>
+                                                        )}
+
                                                         <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
                                                             <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
                                                                 <input
@@ -1973,9 +2035,10 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             </div>
                                             {errors.discount_value && <p id="service-order-discount-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.discount_value}</p>}
                                         </div>
-                                        {(Number(data.discount_value) > 0 || data.items.some((item) => Number(item.service_discount_value) > 0 || (item.parts || []).some((part) => Number(part.discount_value) > 0))) && (
+                                        {(Number(data.discount_value) > 0 || data.items.some((item) => Number(item.service_discount_value) > 0 || (item.parts || []).some((part) => Number(part.discount_value) > 0))
+                                            || (isEdit && ['ready_to_pickup', 'completed'].includes(order?.status) && data.items.some((item) => item.is_external_work))) && (
                                             <AuditReasonField
-                                                label="Alasan diskon manual"
+                                                label="Alasan perubahan sensitif"
                                                 value={data.audit_reason}
                                                 onChange={(e) => setData('audit_reason', e.target.value)}
                                                 errors={errors.audit_reason}

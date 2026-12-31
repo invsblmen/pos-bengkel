@@ -84,6 +84,7 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                 : []),
         status: service?.status || 'active',
         has_warranty: !!service?.has_warranty,
+        is_external_work: !!service?.is_external_work,
         warranty_duration_days: service?.warranty_duration_days ?? '',
         warranty_terms: service?.warranty_terms || '',
         incentive_mode: service?.incentive_mode || 'same',
@@ -529,6 +530,22 @@ function ServiceForm({ mode = 'create', service = null, categories, mechanics })
                                         <p className="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{errors.status}</p>
                                     )}
                                 </div>
+                            </div>
+
+                            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
+                                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Pekerjaan Luar</h2>
+                                <label className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+                                    <input
+                                        type="checkbox"
+                                        checked={data.is_external_work}
+                                        onChange={(e) => setData('is_external_work', e.target.checked)}
+                                        className="h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500"
+                                    />
+                                    <span>Pekerjaan luar (OPL)</span>
+                                </label>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    Dikerjakan tukang luar karena alat atau kemampuan bengkel belum ada. Durasi isi menit pelepasan dan pemasangan di bengkel saja. Biaya tukang dicatat per order.
+                                </p>
                             </div>
 
                             <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">

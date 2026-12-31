@@ -12,6 +12,7 @@ export default function ServiceRevenueReport({
     report_data = [],
     filters = {},
     summary = {},
+    opl = {},
 }) {
     const [formData, setFormData] = useState({
         start_date: filters.start_date,
@@ -146,6 +147,37 @@ export default function ServiceRevenueReport({
                         { title: "Nilai Rata-rata", value: summary.average_order_value, tone: "success", format: "currency" },
                     ]}
                 />
+
+                <Card className="velora-layered">
+                    <CardHeader>
+                        <CardTitle>Jasa Luar (OPL)</CardTitle>
+                    </CardHeader>
+                    <CardBody>
+                        <div className="grid grid-cols-2 gap-4 text-sm md:grid-cols-5">
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Pekerjaan</p>
+                                <p className="mt-1 font-semibold tabular-nums text-slate-900 dark:text-slate-50">{opl.jobs ?? 0}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Pendapatan konsumen</p>
+                                <p className="mt-1 font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(opl.revenue ?? 0)}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Biaya tukang tercatat</p>
+                                <p className="mt-1 font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(opl.external_cost ?? 0)}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Margin tercatat</p>
+                                <p className="mt-1 font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatCurrency(opl.margin ?? 0)}</p>
+                            </div>
+                            <div>
+                                <p className="text-slate-500 dark:text-slate-400">Biaya belum diketahui</p>
+                                <p className="mt-1 font-semibold tabular-nums text-slate-900 dark:text-slate-50">{opl.unknown_cost_jobs ?? 0} pekerjaan</p>
+                            </div>
+                        </div>
+                        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{opl.definisi}</p>
+                    </CardBody>
+                </Card>
 
                 {/* Revenue Chart / Table */}
                 <Card className="velora-layered">
