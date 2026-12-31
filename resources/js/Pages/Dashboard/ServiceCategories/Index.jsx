@@ -7,9 +7,8 @@ import Table, { tableNumericCellClass } from '@/Components/Dashboard/Table';
 import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
 import { PerPageSelect, SearchInput, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
 import { RowActions, ViewToggle, useStoredView } from '@/Components/Dashboard/PartTransactionList';
-import Swal from 'sweetalert2';
 import { IconCirclePlus, IconTool, IconX } from '@tabler/icons-react';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, loadSwal } from '@/Utils/confirm';
 
 const sortOptions = [
     { key: 'order-asc', label: 'Urutan Terkecil' },
@@ -65,7 +64,7 @@ export default function Index({ categories, summary = {}, filters = {} }) {
         if (!(await confirmAction(`Hapus kategori ${category.name}? Kategori yang masih berisi jasa atau subkategori tidak bisa dihapus.`, { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true }))) return;
         router.delete(route('service-categories.destroy', category.id), {
             preserveScroll: true,
-            onError: (errors) => Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus kategori.', icon: 'error' }),
+            onError: (errors) => loadSwal().then((Swal) => Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus kategori.', icon: 'error' })),
         });
     };
 

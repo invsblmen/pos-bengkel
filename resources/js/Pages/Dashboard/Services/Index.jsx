@@ -9,10 +9,9 @@ import { PageHeader, StatStrip } from '@/Components/Dashboard/PageHeader';
 import { PerPageSelect, SearchInput, ToolbarOverflow, useDebouncedSearch } from '@/Components/Dashboard/Toolbar';
 import { RowActions, ViewToggle, useStoredView } from '@/Components/Dashboard/PartTransactionList';
 import toast from 'react-hot-toast';
-import Swal from 'sweetalert2';
 import { IconCirclePlus, IconDownload, IconX } from '@tabler/icons-react';
 import { formatCurrency } from '@/Utils/format';
-import { confirmAction } from '@/Utils/confirm';
+import { confirmAction, loadSwal } from '@/Utils/confirm';
 
 const statusBadge = {
     active: 'bg-success-100 border-success-200 text-success-700 dark:bg-success-900 dark:text-success-300 dark:border-success-800',
@@ -92,7 +91,7 @@ export default function Index({ services, categories = [], summary = {}, filters
         if (!(await confirmAction(`Hapus layanan ${service.name}? Layanan yang sudah dipakai di order servis tidak bisa dihapus.`, { title: 'Hapus Data?', confirmText: 'Ya, Hapus!', danger: true }))) return;
         router.delete(route('services.destroy', service.id), {
             preserveScroll: true,
-            onError: (errors) => Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus layanan.', icon: 'error' }),
+            onError: (errors) => loadSwal().then((Swal) => Swal.fire({ title: 'Tidak Bisa Dihapus', text: Object.values(errors || {}).flat()[0] || 'Gagal menghapus layanan.', icon: 'error' })),
         });
     };
 

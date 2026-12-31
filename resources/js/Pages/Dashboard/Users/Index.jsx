@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { loadSwal } from '@/Utils/confirm';
 import EmptyState from '@/Components/Dashboard/EmptyState';
 import { Head, useForm, usePage, Link } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
@@ -16,7 +17,6 @@ import Search from "@/Components/Dashboard/Search";
 import Table from "@/Components/Dashboard/Table";
 import Checkbox from "@/Components/Dashboard/Checkbox";
 import Pagination from "@/Components/Dashboard/Pagination";
-import Swal from "sweetalert2";
 
 // User Card for Grid View
 function UserCard({ user, isSelected, onSelect, onDelete, isSelf }) {
@@ -118,7 +118,7 @@ export default function Index() {
     };
 
     const deleteData = async (id) => {
-        Swal.fire({
+        loadSwal().then((Swal) => Swal.fire({
             title: "Hapus Pengguna?",
             text: "Data yang dihapus tidak dapat dikembalikan!",
             icon: "warning",
@@ -131,7 +131,7 @@ export default function Index() {
             if (result.isConfirmed) {
                 destroy(route("users.destroy", [id]), { onSuccess: () => setData("selectedUser", []) });
             }
-        });
+        }));
     };
 
     return (

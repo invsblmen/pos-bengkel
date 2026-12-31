@@ -3,7 +3,7 @@ import { usePage, Link } from "@inertiajs/react";
 import MotionToaster from "@/Components/Dashboard/MotionToaster";
 import AppLogo from "@/Components/AppLogo";
 import useCommandPalette from "@/Hooks/useCommandPalette";
-import CommandPalette from "@/Components/Dashboard/CommandPalette";
+const CommandPalette = React.lazy(() => import("@/Components/Dashboard/CommandPalette"));
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 import {
     IconClipboardList,
@@ -239,10 +239,11 @@ export default function ServiceOrderLayout({ children, selectedVehicleId = null,
                 </div>
             )}
 
-            <CommandPalette
-                open={paletteOpen}
-                onClose={closePalette}
-            />
+            {paletteOpen && (
+                <React.Suspense fallback={null}>
+                    <CommandPalette open={paletteOpen} onClose={closePalette} />
+                </React.Suspense>
+            )}
 
             {/* Main Content - Full Height */}
             <main className="flex-1 overflow-hidden">
