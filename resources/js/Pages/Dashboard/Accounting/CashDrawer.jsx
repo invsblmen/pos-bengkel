@@ -24,9 +24,6 @@ import {
     cashFocusInsetClass,
 } from "./CashSummary";
 
-const quickNominals = [10000, 20000, 50000, 100000, 250000, 500000];
-
-
 
 export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], pendingCorrectionRequests = [], externalWorkUnpaid = [], historyMeta = {}, filters: filterProps = {}, abilities = {}, limits = {} }) {
     const { auth } = usePage().props;
@@ -684,6 +681,26 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 </fieldset>
                                             )}
 
+                                            <div>
+                                                <label htmlFor="cash-description" className={labelClass}>
+                                                    Keterangan {(isCashOut || activeMode === "owner") && <><span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></>}
+                                                </label>
+                                                <input
+                                                    id="cash-description"
+                                                    type="text"
+                                                    value={description}
+                                                    maxLength={500}
+                                                    disabled={pending || confirming}
+                                                    placeholder={activeMode === "owner" ? (ownerDirection === "deposit" ? "Contoh: setoran modal pemilik" : "Contoh: pengambilan pemilik untuk keperluan pribadi") : activeMode === "out" ? "Contoh: beli bensin" : "Contoh: uang masuk lain"}
+                                                    aria-invalid={Boolean(errors.description)}
+                                                    aria-describedby={errors.description ? "cash-description-error" : undefined}
+                                                    onChange={(event) => updateDraft(draftKey, { description: event.target.value })}
+                                                    className={inputClass}
+                                                />
+                                                <FieldError id="cash-description-error" message={errors.description} />
+                                            </div>
+
+
                                             <DenominationInput
                                                 key={draftKey}
                                                 idPrefix="transaction-denomination"
@@ -700,7 +717,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                 amountId="cash-amount"
                                                 maxAmount={maxAmount}
                                                 amountError={errors.amount || errors.denominations || ""}
-                                                quickAmounts={quickNominals}
                                                 onAmountChange={(parsed) => {
                                                     if (parsed.error || parsed.value === null) {
                                                         setErrors((current) => ({ ...current, amount: parsed.error }));
@@ -749,25 +765,6 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     )}
                                                 </div>
                                             )}
-
-                                            <div>
-                                                <label htmlFor="cash-description" className={labelClass}>
-                                                    Keterangan {(isCashOut || activeMode === "owner") && <><span aria-hidden="true" className="text-danger-600">*</span><span className="sr-only"> (wajib)</span></>}
-                                                </label>
-                                                <input
-                                                    id="cash-description"
-                                                    type="text"
-                                                    value={description}
-                                                    maxLength={500}
-                                                    disabled={pending || confirming}
-                                                    placeholder={activeMode === "owner" ? (ownerDirection === "deposit" ? "Contoh: setoran modal pemilik" : "Contoh: pengambilan pemilik untuk keperluan pribadi") : activeMode === "out" ? "Contoh: beli bensin" : "Contoh: uang masuk lain"}
-                                                    aria-invalid={Boolean(errors.description)}
-                                                    aria-describedby={errors.description ? "cash-description-error" : undefined}
-                                                    onChange={(event) => updateDraft(draftKey, { description: event.target.value })}
-                                                    className={inputClass}
-                                                />
-                                                <FieldError id="cash-description-error" message={errors.description} />
-                                            </div>
 
                                             {(amount > 0 || description.trim()) && (
                                                 <button

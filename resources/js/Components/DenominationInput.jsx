@@ -45,7 +45,6 @@ export default function DenominationInput({
     amountError = "",
     amountId = null,
     maxAmount = null,
-    quickAmounts = [],
 }) {
     const [selectedId, setSelectedId] = useState(null);
     const [stockMessage, setStockMessage] = useState("");
@@ -177,35 +176,8 @@ export default function DenominationInput({
                 )}
                 {onAmountChange && manual && amount > 0 && (
                     <p role="status" className="mt-1 text-[12.5px] font-medium text-warning-700 dark:text-warning-300">
-                        Nominal mengikuti total pecahan manual. Ketik nominal atau tekan chip untuk kembali otomatis.
+                        Nominal mengikuti total pecahan manual. Ketik nominal untuk kembali otomatis.
                     </p>
-                )}
-                {onAmountChange && quickAmounts.length > 0 && (
-                    <>
-                        <div role="group" aria-label="Tambah nominal cepat" className="mt-2.5 grid grid-cols-3 gap-1.5 border-t border-slate-200 pt-2.5 dark:border-slate-800 sm:grid-cols-6">
-                            {quickAmounts.map((nominal, chipIndex) => (
-                                <button
-                                    key={nominal}
-                                    type="button"
-                                    tabIndex={chipIndex === 0 ? 0 : -1}
-                                    onKeyDown={(event) => {
-                                        const buttons = [...event.currentTarget.parentElement.querySelectorAll("button:not(:disabled)")];
-                                        const at = buttons.indexOf(event.currentTarget);
-                                        const keys = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 };
-                                        if (!(event.key in keys)) return;
-                                        event.preventDefault();
-                                        buttons[(keys[event.key] + buttons.length) % buttons.length]?.focus();
-                                    }}
-                                    disabled={disabled}
-                                    aria-label={`Tambah ${formatCurrency(nominal)} ke nominal`}
-                                    onClick={() => onAmountChange({ value: Number(amount || 0) + nominal, error: "" })}
-                                    className={`min-h-11 rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-center text-[12.5px] font-semibold tabular-nums text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${focusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800`}
-                                >
-                                    +{formatCurrency(nominal)}
-                                </button>
-                            ))}
-                        </div>
-                    </>
                 )}
             </div>
 
