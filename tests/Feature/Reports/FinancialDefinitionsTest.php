@@ -86,7 +86,7 @@ class FinancialDefinitionsTest extends TestCase
                 ->where('workshop.outstandingCount', 1)
                 ->where('workshop.uangMukaAmount', 100000)
                 ->where('workshop.utangSupplierAmount', 0)
-                ->where('revenueTrend.13.total', 350000)
+                ->missing('revenueTrend')
             );
     }
 

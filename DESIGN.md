@@ -290,57 +290,35 @@ pemakaiannya adalah polesan momen, bukan dekorasi merata:
   mati pada reduced-motion. Teks pendukung di area aurora minimum
   slate-600 di terang dan slate-300 di gelap; teks ber-opacity
   tidak untuk informasi.
-- Dashboard utama adalah antrean kerja, bukan kisi kartu statistik,
-  disusun sebagai banner ringkasan hari ini (judul, tanggal, hitungan
-  siap diambil/order menunggu/booking, mekanik aktif, aksi cepat),
-  lalu tab perspektif Hari Ini / Keuangan / Operasional / Mekanik
-  (tablist keyboard panah/Home/End, pill aktif Velora) yang mengganti
-  strip lima KPI padat dan panel di bawahnya. KPI memakai titik
-  status hanya bila ada isi (nilai nol meredup, angka uang panjang
-  solid) dan tetap tautan ke daftar terkait bila berhak. Panel lama
-  tidak hilang: Hari Ini berisi Antrean Prioritas dan Booking,
-  Keuangan berisi kartu Keuangan Hari Ini berkelompok
+- Dashboard utama adalah antrean kerja satu halaman gulir (kurasi
+  arahan Dany 2026-12-31, tanpa tema NeedMCP/Vaultly): header ringkas
+  datar (judul, tanggal, mekanik aktif/total + tautan Performa
+  Mekanik, pemilih periode, tiga aksi utama Order Service Baru /
+  Penerimaan Cepat / Input Penjualan Part), strip lima KPI hari ini
+  biasa tanpa tumpang-tindih banner (Order Menunggu, Sedang
+  Dikerjakan, Siap Diambil/Diingatkan, Booking periode, Order
+  Selesai periode; titik status hanya bila ada isi, nilai nol
+  meredup, tetap tautan bila berhak), lalu grid dua kolom sederhana:
+  Antrean Prioritas + Booking Hari Ini, Keuangan + Sparepart Perlu
+  Restock. Antrean naik dekat atas; panel kosong ringkas. Tanpa tab
+  perspektif, donut, tren pendapatan, Monitoring Laporan, panel
+  Mekanik, Atur Widget, pintasan sekunder, dan dekorasi banner/bento:
+  angka yang sama tidak ditampilkan dua kali dan panel inti tidak
+  bisa tersembunyi di PC bersama. Pemilih periode hanya Hari Ini /
+  Bulan Ini (rentang kalender Asia/Jakarta berakhir hari ini,
+  tersimpan lokal, label rentang tegas mis. "Bulan Ini · 1–31 Des
+  2026 · sampai hari ini") mengganti angka berdimensi waktu saja
+  (pendapatan, penerimaan, kembalian, order selesai, booking;
+  definisi sama persis); kuartal/tahun dan tren adalah fungsi
+  laporan, tidak dihitung di dashboard. Kartu Keuangan berkelompok
   Pendapatan/Penerimaan/Laci & Kewajiban (baris label kiri, nilai
-  tabular kanan, tetap bisa diklik bila berhak), tren pendapatan
-  manajerial, dan Monitoring Laporan; Operasional berisi Antrean
-  Prioritas dan stok mendesak; Mekanik hanya mekanik aktif/total
-  plus beban order dan tautan papan Performa Mekanik, tanpa angka
-  uang per mekanik. Urutan KPI mengikuti penilaian lapangan Mek:
-  Keuangan kasir Penerimaan Tunai, Penerimaan Non-Tunai, Tertunggak,
-  Uang Muka, lalu Kembalian terakhir; Mekanik menggabungkan aktif dan
-  total dalam satu tile "Aktif dari Total" dan slot berikutnya
-  "Order Aktif per Mekanik" (rata-rata order menunggu + dikerjakan
-  per mekanik aktif, dari props yang ada). Semua angka dari props
-  server yang sudah ada;
-  pendapatan tetap hanya manajerial dan tidak dikirim ke kasir.
-  Umur tunggu antrean tampil relatif (mis. "2 jam 15 mnt") dan
-  memerah kuning bila menunggu lebih dari 2 jam atau lewat sehari.
-  Angka dashboard tampil langsung final tanpa number ticker atau
-  animasi masuk, karena halaman ini dibuka berkali-kali sehari.
-  Penyempurnaan blueprint Vaultly (NeedMCP, arahan Dany 2026-12-24):
-  strip KPI kaca (`velora-glass-bar`) menimpa bawah banner
-  (`-mt-10 sm:-mt-12`), panel tersusun grid bento 12 kolom
-  (7/5 dan 5/7, gap-5), pemilih periode Hari Ini / Bulan Ini /
-  Kuartal Ini / Tahun Berjalan di banner mengganti preset KPI dan
-  baris keuangan yang berdimensi waktu saja (pendapatan, penerimaan,
-  kembalian, order selesai, booking; definisi angka sama persis,
-  rentang kalender Asia/Jakarta berakhir hari ini, pendapatan tetap
-  hanya manajerial), donut komposisi penerimaan tunai/non-tunai
-  dengan legenda tombol yang mengubah label fokus tengah, dialog
-  Atur Widget (`Dashboard/Modal` + checkbox) menyembunyikan panel
-  dan tersimpan lokal per perangkat, serta baris pintasan aksi cepat
-  per permission di bawah tab. Pilihan periode juga tersimpan lokal;
-  ganti periode memberi toast konfirmasi. Penegasan label (penilaian
-  lapangan Mek): KPI/baris periode selalu membawa label rentang tegas
-  (mis. "Bulan Ini · 1–24 Des 2026", kuartal/tahun "sampai hari
-  ini"), angka keadaan saat ini berpenanda "Saat ini", banner tetap
-  angka hari ini dan dinyatakan begitu di bawah pemilih periode;
-  donut dilabeli penerimaan uang, bukan pendapatan/laba. Widget
-  tersembunyi tidak hilang tanpa jejak: indikator terlihat menyebut
-  jumlah dan nama panelnya dengan tombol "Tampilkan semua" (badge
-  jumlah pada tombol Atur Widget), dan panel inti Antrean Prioritas
-  serta Keuangan (tertunggak) yang tersembunyi ditandai peringatan
-  kuning untuk PC bersama.
+  tabular kanan, bisa diklik bila berhak); pendapatan, saldo laci,
+  dan utang supplier hanya manajerial dan tidak dikirim ke kasir,
+  kasir menerima penerimaan/tertunggak/uang muka/kembalian. Angka
+  keadaan saat ini berpenanda "Saat ini". Umur tunggu antrean tampil
+  relatif (mis. "2 jam 15 mnt") dan memerah kuning bila menunggu
+  lebih dari 2 jam atau lewat sehari. Angka tampil langsung final
+  tanpa number ticker atau animasi masuk.
 - Halaman modul mengikuti pola yang sama (Paket A): panel header
   ringkas (`Dashboard/PageHeader`: judul text-2xl solid, satu
   kalimat konteks, aksi halaman di kanan), lalu strip statistik

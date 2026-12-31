@@ -177,17 +177,10 @@ class DashboardQueueTest extends TestCase
                 ->where('workshop.priorityQueue.2.reference', 'PS-WAITING-PICKUP')
                 ->where('workshop.priorityQueue.3.reference', 'SO-PENDING')
                 ->where('workshop.priorityQueue.4.reference', 'SO-IN-PROGRESS')
-                ->has('revenueTrend', 14)
-                ->where('revenueTrend.0.date', '2026-11-30')
-                ->where('revenueTrend.0.total', 50000)
-                ->where('revenueTrend.1.date', '2026-12-01')
-                ->where('revenueTrend.1.total', 0)
-                ->where('revenueTrend.11.date', '2026-12-11')
-                ->where('revenueTrend.11.part_total', 40000)
-                ->where('revenueTrend.12.date', '2026-12-12')
-                ->where('revenueTrend.12.service_total', 370000)
-                ->where('revenueTrend.13.date', '2026-12-13')
-                ->where('revenueTrend.13.total', 350000)
+                ->missing('revenueTrend')
+                ->has('workshop.priorityQueue', 5)
+                ->has('workshop.todayAppointments', 2)
+                ->has('workshop.urgentLowStockParts')
             );
     }
 
@@ -236,8 +229,9 @@ class DashboardQueueTest extends TestCase
     #[Test]
     public function dashboard_periods_use_calendar_ranges_and_same_definitions(): void
     {
-        // Hari ini 2026-12-13: bulan mulai 1 Des, kuartal mulai 1 Okt,
-        // tahun berjalan mulai 1 Jan.
+        // Hari ini 2026-12-13: bulan mulai 1 Des. Kurasi dashboard
+        // hanya Hari Ini + Bulan Ini; data kuartal/tahun di bawah
+        // membuktikan rentang itu tidak ikut terhitung/dikirim.
         foreach ([
             ['SO-PERIOD-TODAY', '2026-12-13 09:00:00', 100000],
             ['SO-PERIOD-MONTH', '2026-12-02 09:00:00', 50000],
@@ -270,12 +264,8 @@ class DashboardQueueTest extends TestCase
                 ->where('workshop.periods.bulan-ini.revenue', 150000)
                 ->where('workshop.periods.bulan-ini.completedOrders', 2)
                 ->where('workshop.periods.bulan-ini.appointments', 2)
-                ->where('workshop.periods.kuartal-ini.start', '2026-10-01')
-                ->where('workshop.periods.kuartal-ini.revenue', 180000)
-                ->where('workshop.periods.kuartal-ini.appointments', 3)
-                ->where('workshop.periods.tahun-berjalan.start', '2026-01-01')
-                ->where('workshop.periods.tahun-berjalan.revenue', 200000)
-                ->where('workshop.periods.tahun-berjalan.completedOrders', 4)
+                ->missing('workshop.periods.kuartal-ini')
+                ->missing('workshop.periods.tahun-berjalan')
             );
     }
 
@@ -291,7 +281,11 @@ class DashboardQueueTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->missing('workshop.periods.hari-ini.revenue')
                 ->missing('workshop.periods.bulan-ini.serviceRevenue')
-                ->missing('workshop.periods.tahun-berjalan.partRevenue')
+                ->missing('workshop.todayRevenue')
+                ->where('workshop.saldoLaciFisik', null)
+                ->where('workshop.utangSupplierAmount', null)
+                ->missing('revenueTrend')
+                ->has('workshop.periods.hari-ini.kembalian')
                 ->has('workshop.periods.bulan-ini.penerimaan')
             );
     }
