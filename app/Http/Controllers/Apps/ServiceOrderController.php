@@ -119,10 +119,21 @@ class ServiceOrderController extends Controller
 
         $statusFilter = $request->input('status');
         // Satu agregat untuk total per kelompok, bukan count per status.
-        $counts = $this->applyIndexFilters(ServiceOrder::query(), $request, includeStatus: false)
-            ->selectRaw('status, COUNT(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
+        // Di-cache 15 detik per filter (array polos): agregatnya
+        // memindai riwayat penuh tiap muat daftar, baris ordernya
+        // sendiri tetap live.
+        $counts = collect(Cache::remember(
+            'service-orders:queue-counts:' . md5(json_encode($request->only([
+                'search', 'date_from', 'date_to', 'mechanic_id', 'payment_status',
+            ]))),
+            15,
+            fn () => $this->applyIndexFilters(ServiceOrder::query(), $request, includeStatus: false)
+                ->selectRaw('status, COUNT(*) as aggregate')
+                ->groupBy('status')
+                ->pluck('aggregate', 'status')
+                ->map(fn ($count) => (int) $count)
+                ->all()
+        ));
         $total = 0;
         $ids = [];
         $skip = $offset;
@@ -204,15 +215,22 @@ class ServiceOrderController extends Controller
     {
         if ($request->search) {
             $query->where(function ($q) use ($request) {
-                $q->where('order_number', 'like', '%' . $request->search . '%')
-                  ->orWhereHas('customer', function ($q) use ($request) {
-                      $q->where('name', 'like', '%' . $request->search . '%');
-                  })
-                  ->orWhereHas('vehicle', function ($q) use ($request) {
-                      $q->where('plate_number', 'like', '%' . $request->search . '%')
-                        ->orWhere('brand', 'like', '%' . $request->search . '%')
-                        ->orWhere('model', 'like', '%' . $request->search . '%');
-                  });
+                // Subquery IN: pelanggan/kendaraan cocok dihitung
+                // sekali, bukan EXISTS untuk 169 ribu order.
+                $like = '%' . $request->search . '%';
+                $q->where('order_number', 'like', $like)
+                  ->orWhereIn('customer_id', \App\Models\Customer::query()
+                      ->where('name', 'like', $like)->select('id'))
+                  ->orWhereIn('vehicle_id', \App\Models\Vehicle::query()
+                      ->where(function ($vehicle) use ($like, $request) {
+                          $vehicle->where('plate_number', 'like', $like)
+                              ->orWhere('brand', 'like', $like)
+                              ->orWhere('model', 'like', $like);
+                          $plate = self::normalizePlate($request->search);
+                          if ($plate !== '') {
+                              $vehicle->orWhere('plate_normalized', 'like', '%' . $plate . '%');
+                          }
+                      })->select('id'));
             });
         }
 
@@ -433,9 +451,7 @@ class ServiceOrderController extends Controller
         $vehicleId = $appointment->vehicle_id;
         if (! $vehicleId && $appointment->plate_number) {
             $vehicleId = \App\Models\Vehicle::query()
-                ->whereRaw(self::normalizedPlateSql('plate_number').' = ?', [
-                    Appointment::normalizePlate($appointment->plate_number),
-                ])
+                ->where('plate_normalized', Appointment::normalizePlate($appointment->plate_number))
                 ->value('id');
         }
         if (! $vehicleId) {
@@ -470,7 +486,7 @@ class ServiceOrderController extends Controller
 
         $vehicle = \App\Models\Vehicle::query()
             ->with('customer:id,name,phone')
-            ->whereRaw(self::normalizedPlateSql('plate_number').' = ?', [$normalized])
+            ->where('plate_normalized', $normalized)
             ->first(['id', 'customer_id', 'plate_number']);
 
         if (! $vehicle || ! $vehicle->customer) {
@@ -844,7 +860,7 @@ class ServiceOrderController extends Controller
 
         $normalizedPlate = self::normalizePlate($validated['plate_number']);
         $existingVehicle = \App\Models\Vehicle::query()
-            ->whereRaw(self::normalizedPlateSql('plate_number').' = ?', [$normalizedPlate])
+            ->where('plate_normalized', $normalizedPlate)
             ->first();
         if ($existingVehicle) {
             $this->validateVehicleHasNoActiveOrder($existingVehicle->id);
@@ -1606,7 +1622,7 @@ class ServiceOrderController extends Controller
     {
         $plate = self::normalizePlate($vehicleData['plate_number'] ?? '');
         $vehicle = \App\Models\Vehicle::query()
-            ->whereRaw(self::normalizedPlateSql('plate_number').' = ?', [$plate])
+            ->where('plate_normalized', $plate)
             ->first();
 
         $customer = $vehicle?->customer
@@ -1788,7 +1804,7 @@ class ServiceOrderController extends Controller
                         }
                     });
                 if ($plateKeyword !== '') {
-                    $query->orWhereRaw(self::normalizedPlateSql('plate_number') . ' LIKE ?', ['%' . $plateKeyword . '%']);
+                    $query->orWhere('plate_normalized', 'like', '%' . $plateKeyword . '%');
                 }
             })
             ->orderBy('plate_number')
@@ -1854,11 +1870,6 @@ class ServiceOrderController extends Controller
         return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $plate));
     }
 
-    /** Ekspresi SQL plat ternormalisasi yang portabel MySQL/SQLite. */
-    private static function normalizedPlateSql(string $column): string
-    {
-        return "REPLACE(REPLACE(REPLACE(UPPER({$column}), ' ', ''), '-', ''), '.', '')";
-    }
 
     /** Samakan format telepon Indonesia: +62/62/8... menjadi 08... */
     private static function normalizePhone(?string $phone): string

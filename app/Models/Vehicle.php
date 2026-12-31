@@ -25,6 +25,9 @@ class Vehicle extends Model
 
     protected $appends = ['formatted_plate_number'];
 
+    // Kolom generated untuk pencarian plat terindeks, bukan data UI.
+    protected $hidden = ['plate_normalized'];
+
     public function vehicleType()
     {
         return $this->belongsTo(VehicleType::class);
