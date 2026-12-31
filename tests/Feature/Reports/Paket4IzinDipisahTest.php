@@ -234,7 +234,7 @@ class Paket4IzinDipisahTest extends TestCase
                 ->missing('workshop.todayRevenue')
                 ->missing('workshop.todayServiceRevenue')
                 ->missing('workshop.todayPartRevenue')
-                ->where('workshop.canViewManagerial', false)
+                ->missing('workshop.canViewManagerial')
                 ->has('workshop.penerimaanTunaiHariIni')
                 ->has('workshop.penerimaanNonTunaiHariIni')
                 ->has('workshop.outstandingAmount')
@@ -251,7 +251,7 @@ class Paket4IzinDipisahTest extends TestCase
                     ->has('workshop.todayRevenue')
                     ->has('workshop.todayServiceRevenue')
                     ->has('workshop.todayPartRevenue')
-                    ->where('workshop.canViewManagerial', true));
+                    ->missing('workshop.canViewManagerial'));
         }
     }
 

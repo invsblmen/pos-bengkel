@@ -76,8 +76,12 @@ class PerfDashboardListTest extends TestCase
         $this->actingAs($this->user)->get(route('service-orders.index', ['view' => 'kanban']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
+                ->where('orders', null)
                 ->where('board.counts.pending', 1)
                 ->where('board.counts.ready_to_pickup', 1)
+                ->where('board.totals.pending', 1000)
+                ->missing('board.columns.pending.0.details')
+                ->where('board.columns.pending.0.details_subtotal', 0)
             );
     }
 
@@ -90,8 +94,8 @@ class PerfDashboardListTest extends TestCase
             ->where('workshop.periods.hari-ini.completedOrders', 0)
         );
 
-        // Order selesai hari ini sesudah cache terisi: angka keuangan
-        // boleh telat semenit, hitungan operasional tetap live.
+        // Order selesai hari ini sesudah cache terisi: completedOrdersToday
+        // kini dari periode ter-cache, boleh telat semenit seperti keuangan.
         DB::table('service_orders')->where('id', 1)->update([
             'actual_finish_at' => '2026-12-28 09:00:00',
             'updated_at' => '2026-12-28 09:00:00',
@@ -100,7 +104,7 @@ class PerfDashboardListTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('workshop.periods.hari-ini.completedOrders', 0)
-                ->where('workshop.completedOrdersToday', 1)
+                ->where('workshop.completedOrdersToday', 0)
             );
     }
 

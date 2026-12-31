@@ -121,9 +121,8 @@ class Paket1RekonsiliasiUangTest extends TestCase
                 ->where('workshop.todayRevenue', 350000)
                 ->where('revenueTrend.13.service_total', 200000)
                 ->where('revenueTrend.13.part_total', 150000)
-                ->where('workshop.uangMuka.total', 80000)
-                ->where('workshop.tertunggak.service', 150000)
-                ->where('workshop.tertunggak.part', 70000));
+                ->where('workshop.uangMukaAmount', 80000)
+                ->where('workshop.outstandingAmount', 220000));
 
         $this->actingAs($this->user)
             ->get(route('reports.service-revenue.index', ['start_date' => '2026-12-17', 'end_date' => '2026-12-17']))

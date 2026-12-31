@@ -83,7 +83,7 @@ class ServiceOrderRecordPaymentLabelTest extends TestCase
         $ready = $this->insertOrder('SO-DUMMY-READY', 'ready_to_pickup', 275000, 0, 'unpaid');
 
         $this->actingAs($this->user)
-            ->get(route('service-orders.index', ['view' => 'kanban']))
+            ->get(route('service-orders.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard/ServiceOrders/Index')
@@ -100,6 +100,12 @@ class ServiceOrderRecordPaymentLabelTest extends TestCase
                         && $byId[$ready]['status'] === 'ready_to_pickup'
                         && (int) $byId[$ready]['remaining_amount'] === 275000;
                 })
+            );
+        $this->actingAs($this->user)
+            ->get(route('service-orders.index', ['view' => 'kanban']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('orders', null)
                 ->where('board.columns.completed', function ($orders) use ($unpaid, $paid) {
                     $byId = collect($orders)->keyBy('id');
 
