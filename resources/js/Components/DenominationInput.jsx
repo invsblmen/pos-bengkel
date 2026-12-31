@@ -1,0 +1,326 @@
+// Satu input pecahan utuh setia prototipe Stitch yang disetujui
+// pemilik: kartu total di atas, grid tile dua kolom menaik, klik tile
+// menambah satu, lencana jumlah dan minus besar di dalam tile,
+// chip ringkasan, dan satu baris koreksi angka persis untuk pecahan
+// terpilih. Tidak ada stepper per pecahan dan tidak ada tabel kedua.
+import React, { useMemo, useState } from "react";
+import { IconMinus, IconPlus } from "@tabler/icons-react";
+import { formatCurrency, formatNumber } from "@/Utils/format";
+import { denominationTileOf } from "@/Components/DenominationAccent";
+import {
+    denominationPieces,
+    denominationShortLabel,
+    denominationTotal,
+    denominationUnitLabel,
+    MAX_DENOMINATION_QUANTITY,
+    resolveDenominationQuantity,
+} from "@/Utils/denominations";
+
+const focusClass = "scroll-mt-24 scroll-mb-28 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900";
+const inputFocusClass = "scroll-mt-24 scroll-mb-28 focus:border-primary-500 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500";
+
+export default function DenominationInput({
+    denominations = [],
+    values = {},
+    onChange,
+    title = "Pecahan",
+    helper = "",
+    idPrefix = "denomination",
+    disabled = false,
+    limitToStock = false,
+    showStock = true,
+    recordedValues = null,
+    markChanged = false,
+    manual = false,
+    onReset = null,
+    resetLabel = "Reset",
+}) {
+    const [selectedId, setSelectedId] = useState(null);
+    const [stockMessage, setStockMessage] = useState("");
+    const [inputError, setInputError] = useState("");
+    const sorted = useMemo(
+        () => [...denominations].sort((left, right) => Number(left.value) - Number(right.value)),
+        [denominations],
+    );
+    const total = denominationTotal(sorted, values);
+    const pieces = denominationPieces(sorted, values);
+    const selected = sorted.find((denomination) => denomination.id === selectedId) || null;
+    const chosen = sorted.filter((denomination) => Number(values[denomination.id] || 0) > 0);
+
+    const setQuantity = (denomination, raw) => {
+        if (disabled || !denomination) return;
+        const resolved = resolveDenominationQuantity(denomination, raw, { limitToStock });
+        if (resolved.error || resolved.quantity === null) {
+            setInputError(resolved.error);
+            return;
+        }
+        setInputError("");
+        setStockMessage(resolved.message);
+        setSelectedId(denomination.id);
+        onChange({ ...values, [denomination.id]: resolved.quantity });
+    };
+
+    const recordedOf = (denomination) => recordedValues
+        ? Number(recordedValues[denomination.id] || 0)
+        : Number(denomination.quantity || 0);
+
+    return (
+        <section aria-label={title} className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-[13px] font-bold text-slate-900 dark:text-slate-50">{title}</h3>
+                {manual && (
+                    <span className="rounded-full bg-warning-100 px-2 py-0.5 text-xs font-semibold text-warning-800 dark:bg-warning-950/50 dark:text-warning-200">
+                        Manual, nominal mengikuti pecahan
+                    </span>
+                )}
+            </div>
+            {helper && <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">{helper}</p>}
+
+            <div className="relative mt-2 rounded-[10px] border border-slate-200 bg-slate-50 px-3.5 py-3 dark:border-slate-800 dark:bg-slate-950">
+                <div className="flex items-start justify-between gap-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                        Total nominal
+                    </p>
+                    {onReset && total > 0 && (
+                        <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => {
+                                setSelectedId(null);
+                                setInputError("");
+                                setStockMessage("");
+                                onReset();
+                            }}
+                            className={`-my-2 min-h-11 px-1 text-[12.5px] font-bold text-danger-600 underline-offset-4 hover:underline ${focusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:text-danger-300`}
+                        >
+                            {resetLabel}
+                        </button>
+                    )}
+                </div>
+                <div className="mt-0.5 flex flex-wrap items-end justify-between gap-2">
+                    <p className="text-[26px] font-extrabold leading-8 tabular-nums text-slate-900 dark:text-slate-50">
+                        {formatCurrency(total)}
+                    </p>
+                    <span
+                        aria-live="polite"
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                            pieces > 0
+                                ? "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900"
+                                : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                        }`}
+                    >
+                        {formatNumber(pieces)} pecahan
+                    </span>
+                </div>
+            </div>
+
+            {sorted.length === 0 ? (
+                <p role="alert" className="mt-3 rounded-[9px] border border-warning-200 bg-warning-50 px-3 py-2 text-sm font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                    Pecahan laci belum diatur. Minta manajerial memeriksa master pecahan kas.
+                </p>
+            ) : (
+                <>
+                    <div className="mt-3 flex items-baseline justify-between gap-2">
+                        <p className="text-[12.5px] font-semibold text-slate-900 dark:text-slate-50">Pilih Pecahan Uang</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Klik untuk tambah</p>
+                    </div>
+                    <div className="mt-1.5 grid grid-cols-2 gap-3">
+                        {sorted.map((denomination) => {
+                            const tile = denominationTileOf(denomination.value);
+                            const quantity = Number(values[denomination.id] || 0);
+                            const recorded = recordedOf(denomination);
+                            const changed = markChanged && quantity !== recorded;
+                            const atStockLimit = limitToStock && quantity >= Number(denomination.quantity || 0);
+                            const atMax = quantity >= MAX_DENOMINATION_QUANTITY;
+                            const darkText = tile.color !== "#FFFFFF";
+                            return (
+                                <div
+                                    key={denomination.id}
+                                    style={{ backgroundColor: tile.backgroundColor, color: tile.color }}
+                                    className={`relative h-[132px] overflow-hidden rounded-xl transition motion-reduce:transition-none ${
+                                        quantity > 0
+                                            ? "shadow-md ring-2 ring-slate-900 ring-offset-1 ring-offset-white dark:ring-slate-50 dark:ring-offset-slate-900"
+                                            : "shadow-xs"
+                                    } ${changed ? "outline outline-2 outline-offset-2 outline-warning-500" : ""}`}
+                                >
+                                    <button
+                                        type="button"
+                                        disabled={disabled || atStockLimit || atMax}
+                                        onClick={() => setQuantity(denomination, quantity + 1)}
+                                        aria-label={`Tambah satu pecahan ${formatCurrency(denomination.value)}, sekarang ${formatNumber(quantity)} ${denominationUnitLabel(denomination.value)}${showStock ? `, stok laci ${formatNumber(denomination.quantity)}` : ""}${recordedValues ? `, tercatat ${formatNumber(recorded)}` : ""}${atStockLimit ? ", sudah mencapai stok laci" : ""}`}
+                                        className={`absolute inset-0 h-full w-full cursor-pointer text-left transition hover:brightness-105 motion-reduce:transition-none ${focusClass} disabled:cursor-not-allowed`}
+                                    />
+                                    <span
+                                        aria-hidden="true"
+                                        className={`pointer-events-none absolute bottom-3 left-3 top-3 border-l border-dashed ${darkText ? "border-slate-900/30" : "border-white/50"}`}
+                                    />
+                                    <span
+                                        aria-hidden="true"
+                                        className={`pointer-events-none absolute -bottom-8 -right-5 h-24 w-24 rounded-full border-[10px] ${darkText ? "border-slate-900/10" : "border-white/15"}`}
+                                    />
+                                    <div className="pointer-events-none relative pl-6 pr-3 pt-3">
+                                        <span className="block text-[10px] font-bold uppercase tracking-[0.14em] opacity-90">
+                                            {tile.name}
+                                        </span>
+                                        <span className="block text-[17px] font-extrabold leading-6 tabular-nums">
+                                            {formatCurrency(denomination.value)}
+                                        </span>
+                                        {(showStock || recordedValues) && (
+                                            <span className="block text-xs font-medium tabular-nums opacity-85">
+                                                {recordedValues
+                                                    ? `Tercatat ${formatNumber(recorded)}`
+                                                    : `Stok ${formatNumber(denomination.quantity)}`}
+                                                {changed && ` · selisih ${quantity - recorded > 0 ? "+" : "−"}${formatNumber(Math.abs(quantity - recorded))}`}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <span aria-hidden="true" className="pointer-events-none absolute right-3 top-3 text-xs font-extrabold opacity-80">
+                                        +1
+                                    </span>
+                                    <div className="pointer-events-none absolute inset-x-3 bottom-2 flex h-16 items-end justify-between">
+                                        {quantity > 0 ? (
+                                            <button
+                                                type="button"
+                                                disabled={disabled}
+                                                onClick={() => {
+                                                    setSelectedId(denomination.id);
+                                                    setInputError("");
+                                                }}
+                                                aria-label={`Koreksi jumlah pecahan ${formatCurrency(denomination.value)}, sekarang ${formatNumber(quantity)}`}
+                                                aria-pressed={selectedId === denomination.id}
+                                                className={`pointer-events-auto relative z-10 mb-1 inline-flex min-h-11 items-center rounded-full bg-slate-900 px-3 py-1 text-sm font-extrabold tabular-nums text-white shadow transition motion-reduce:transition-none hover:bg-slate-700 ${focusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900`}
+                                            >
+                                                ×{formatNumber(quantity)}
+                                            </button>
+                                        ) : (
+                                            <span aria-hidden="true" />
+                                        )}
+                                        {quantity > 0 && (
+                                            <button
+                                                type="button"
+                                                disabled={disabled}
+                                                onClick={() => setQuantity(denomination, quantity - 1)}
+                                                aria-label={`Kurangi satu pecahan ${formatCurrency(denomination.value)}`}
+                                                className={`pointer-events-auto relative z-10 flex h-16 w-16 flex-none items-center justify-center rounded-full ${focusClass} disabled:cursor-not-allowed disabled:opacity-50`}
+                                            >
+                                                <span className="relative block h-14 w-14 rounded-full border border-slate-900/10 bg-white shadow-md">
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="absolute left-1/2 top-1/2 block h-[6px] w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-900"
+                                                    />
+                                                </span>
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {chosen.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Ringkasan pecahan terpilih">
+                            {chosen.map((denomination) => {
+                                const tile = denominationTileOf(denomination.value);
+                                return (
+                                    <button
+                                        key={denomination.id}
+                                        type="button"
+                                        disabled={disabled}
+                                        onClick={() => {
+                                            setSelectedId(denomination.id);
+                                            setInputError("");
+                                        }}
+                                        aria-label={`Koreksi ${formatNumber(values[denomination.id])} pecahan ${formatCurrency(denomination.value)}`}
+                                        aria-pressed={selectedId === denomination.id}
+                                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12.5px] font-bold tabular-nums transition motion-reduce:transition-none ${focusClass} disabled:cursor-not-allowed disabled:opacity-50 ${
+                                            selectedId === denomination.id
+                                                ? "border-slate-900 bg-slate-900 text-white dark:border-slate-50 dark:bg-slate-50 dark:text-slate-900"
+                                                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                        }`}
+                                    >
+                                        <span
+                                            aria-hidden="true"
+                                            style={{ backgroundColor: tile.backgroundColor }}
+                                            className="h-2.5 w-2.5 rounded-full border border-slate-900/15 dark:border-white/25"
+                                        />
+                                        {formatNumber(values[denomination.id])}× {denominationShortLabel(denomination.value)}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {selected && (
+                        <div className="mt-3 rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-950">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                                <div className="min-w-[120px] flex-1">
+                                    <label htmlFor={`${idPrefix}-correction`} className="block text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
+                                        Koreksi {formatCurrency(selected.value)}
+                                    </label>
+                                    <p className="text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                                        {recordedValues
+                                            ? `Tercatat ${formatNumber(recordedOf(selected))} · hitung ${formatNumber(values[selected.id] || 0)}`
+                                            : showStock
+                                              ? `Stok laci ${formatNumber(selected.quantity)} ${denominationUnitLabel(selected.value)}`
+                                              : denominationUnitLabel(selected.value)}
+                                        {" · "}subtotal {formatCurrency(selected.value * Number(values[selected.id] || 0))}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        disabled={disabled || Number(values[selected.id] || 0) <= 0}
+                                        onClick={() => setQuantity(selected, Number(values[selected.id] || 0) - 1)}
+                                        aria-label={`Kurangi pecahan ${formatCurrency(selected.value)}`}
+                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${focusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800`}
+                                    >
+                                        <IconMinus size={16} aria-hidden="true" />
+                                    </button>
+                                    <input
+                                        id={`${idPrefix}-correction`}
+                                        type="text"
+                                        inputMode="numeric"
+                                        disabled={disabled}
+                                        value={Number(values[selected.id] || 0) === 0 ? "" : formatNumber(values[selected.id])}
+                                        placeholder="0"
+                                        onChange={(event) => setQuantity(selected, event.target.value)}
+                                        aria-invalid={Boolean(inputError)}
+                                        aria-describedby={inputError ? `${idPrefix}-correction-error` : undefined}
+                                        className={`h-11 w-20 flex-none rounded-lg border border-slate-300 bg-white px-2 text-center text-sm font-bold tabular-nums text-slate-900 shadow-xs ${inputFocusClass} disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50`}
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={disabled || (limitToStock && Number(values[selected.id] || 0) >= Number(selected.quantity || 0))}
+                                        onClick={() => setQuantity(selected, Number(values[selected.id] || 0) + 1)}
+                                        aria-label={`Tambah pecahan ${formatCurrency(selected.value)}`}
+                                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition motion-reduce:transition-none hover:bg-slate-100 ${focusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800`}
+                                    >
+                                        <IconPlus size={16} aria-hidden="true" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={disabled || Number(values[selected.id] || 0) <= 0}
+                                        onClick={() => setQuantity(selected, 0)}
+                                        className={`min-h-11 px-2 text-[12.5px] font-bold text-slate-600 underline-offset-4 transition motion-reduce:transition-none hover:underline ${focusClass} disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300`}
+                                    >
+                                        Kosongkan
+                                    </button>
+                                </div>
+                            </div>
+                            {inputError && (
+                                <p id={`${idPrefix}-correction-error`} role="alert" className="mt-1.5 text-xs font-medium text-danger-700 dark:text-danger-300">
+                                    {inputError}
+                                </p>
+                            )}
+                        </div>
+                    )}
+                    {stockMessage && (
+                        <p role="status" className="mt-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">
+                            {stockMessage}
+                        </p>
+                    )}
+                </>
+            )}
+        </section>
+    );
+}

@@ -761,6 +761,7 @@ Aturan pakai:
 | `POS/AddCustomerModal` | Tambah pelanggan di kasir | `isOpen`, `onClose`, `onSuccess`. |
 | `Dashboard/SDMSAuthModal` + `Dashboard/SDMSSessionStatus` | Login dan status sesi SDMS | `show`, `onClose`, `sdms`, `redirectTo`; status: `sdms`, `compact`. |
 | `PaymentReceiptModal` | Terima/bayar pembayaran per pecahan | `show`, `onClose`, `onConfirm`, `totalAmount`, `cashDenominations` (dengan stok laci), `initialPayment`, `direction` (`receive`/`pay`), `serverError`/`errors`. Metode Cash/Non-Tunai (QRIS, transfer, EDC)/Campuran; nominal non-tunai selalu diisi manual agar DP sebagian sah; pecahan cash wajib pasti; pembulatan manual pembayaran turun kelipatan Rp500 dibedakan dari pembulatan tagihan Rp100; kembalian pelanggan tidak pas diperingatkan akan ditolak server; pada `direction: 'pay'` pecahan fisik kembalian dari supplier wajib diisi persis dan dikirim sebagai `change_denominations`, server tidak mengarang komposisi laci; payload membawa `idempotency_key` unik per pembukaan modal dan `payment_records` per baris metode. |
+| `DenominationInput` | Satu input pecahan uang setia prototipe Stitch | `denominations`, `values`, `onChange`, `title`, `helper`, `idPrefix`, `limitToStock`, `showStock`, `recordedValues`, `markChanged`, `manual`, `onReset`/`resetLabel`. Kartu total nominal + pill jumlah pecahan + Reset saat total >0, grid tile dua kolom menaik, klik tile tambah satu, lencana ×N dan minus lingkaran 56px area sentuh 64px di dalam tile, chip ringkasan, satu baris koreksi angka persis untuk pecahan terpilih. Tidak ada stepper per pecahan dan tidak ada tabel pecahan kedua. Warna/nama tile di `Components/DenominationAccent`, logika jumlah di `Utils/denominations`. |
 | `ServiceOrder/OdometerCheckInModal`, `ServiceOrder/VehicleHistoryModal` | Check-in odometer, riwayat kendaraan | `isOpen`/`show`, `onClose`, `onSuccess`/`vehicle` + `serviceHistory`. |
 | `Dashboard/QuickCreateCustomerModal`, `Dashboard/QuickCreateServiceModal` | Buat cepat pelanggan/jasa | Sudah ada tetapi belum ada pemanggil; periksa wiring `onSuccess` sebelum memakai, jangan membuat versi baru. |
 
@@ -834,19 +835,18 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   alternatif pilihan Dany/Mek: strip ringkasan satu baris, lima tab
   ringkas berlabel penuh (Uang Masuk, Uang Keluar, Setoran &
   Pengambilan Pemilik, Tukar Pecahan, Cocokkan Laci), formulir di kiri,
-  panel Isi Laci dan pecahan selalu terlihat di kanan dengan pratinjau
-  Sesudah simpan, serta riwayat tabel penuh di bawah dengan saldo
-  sesudah transaksi. Pecahan formulir ringkas bisa dibuka; saat
-  Cocokkan Laci hasil hitung fisik diisi langsung pada panel laci.
+  panel Isi Laci ringkas di kanan hanya menampilkan pecahan yang
+  berubah dengan pratinjau Sesudah simpan, serta riwayat tabel penuh
+  di bawah dengan saldo sesudah transaksi. Input pecahan satu-satunya
+  ada di formulir kiri, termasuk hitung fisik Cocokkan Laci.
   Bar simpan lengket beralasan nonaktif dan bar aksi bawah mobile
   dipertahankan; non-tunai selalu terpisah dari saldo laci.
   Draf tiap pekerjaan dan arah pemilik dipertahankan selama halaman
   terbuka dan ditandai titik pada tab; chip nominal cepat menambah
   nominal, pecahan manual ditandai karena nominal mengikutinya.
   Panel Isi Laci lengket di dalam kontainer gulir shell desktop
-  (pembungkus grid meregang, panel sticky di dalamnya), tingginya
-  dibatasi viewport dengan kepala/kaki tetap dan daftar pecahan
-  bergulir internal pada semua mode termasuk Cocokkan, stepper 44px. Simpan uang keluar, pemilik, tukar,
+  (pembungkus grid meregang, panel sticky di dalamnya) dan hanya
+  memuat baris pecahan berubah, bukan tabel sepuluh baris. Simpan uang keluar, pemilik, tukar,
   Cocokkan, dan uang masuk besar dikonfirmasi ringkas; pending
   mengunci tab dan field. Pencarian riwayat menyebut cakupan baris
   yang dimuat, modal koreksi mengulang identitas dan saldo sesudah
@@ -855,13 +855,13 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   halaman terbuka, pencegahan QRIS/transfer/kartu tetap disebut pada
   konfirmasi simpan. Titik draf berlabel Draf dengan tooltip, termasuk
   arah pemilik. Modal koreksi berjudul dan berkaki tetap dengan isi
-  bergulir. Editor Tukar Pecahan baris ringkas simetris tanpa jarak
-  mati, panel Cocokkan tanpa duplikasi
-  kata Catatan, kolom Aksi riwayat lengket dan selalu terlihat.
+  bergulir. Tukar Pecahan satu grid dengan saklar segmen Keluar/Masuk
+  dan total kedua sisi selalu tampil, bukan dua editor berdampingan.
+  Kolom Aksi riwayat lengket dan selalu terlihat.
   Ukuran visual mengikuti prototipe alternatif Mek: strip ringkasan
   padat satu baris di desktop dengan aksen gradien tipis, tab lebar
   mengikuti label tanpa membungkus, meja formulir dan panel Isi Laci
-  392px, kartu radius 10px, editor pecahan baris ringkas, dan
+  392px, kartu radius 10px, input pecahan satu grid tile, dan
   riwayat tabel padat; shell aplikasi dan data asli boleh membuat
   kepala halaman serta catatan periode lebih panjang dari prototipe.
   Ringkasan periode satu bahasa rekonsiliasi: saldo awal, operasional
@@ -871,23 +871,41 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   super-admin); kasir dengan cash-management-manage tetap mencatat
   kas operasional dan tukar pecahan. Cocokkan tanpa selisih tetap bisa
   disimpan sebagai bukti audit.
-  Komponen domainnya `CashSummary`, `CashDrawerPanel`,
-  `CashDenominationEditor`, dan `CashHistory` tinggal di folder Accounting.
-  Pecahan uang dipilih lewat tile adopsi desain Stitch "Input
-  Pecahan Rupiah" pilihan pemilik (`Components/DenominationAccent`):
-  grid tile dua kolom menaik di editor pecahan, tile warna penuh
-  identitas BI TE 2022 (100rb merah, 50rb biru, 20rb hijau, 10rb
-  ungu, 5rb oranye, 2rb abu-abu, 1rb kuning, koin perak), nama
-  warna kecil uppercase, nominal bold, garis perforasi kiri,
-  watermark lingkaran +1, lencana jumlah saat terisi. Klik tile
-  menambah satu lembar/keping mengikuti batas stok yang berlaku;
-  koreksi jumlah tetap stepper/input yang ada, baris editor berlabel
-  nominal teks biasa. Modal pembayaran memakai tile yang sama di
-  kartu pecahan dan kembalian supplier; permukaan baca saja (tabel
-  Isi Laci, baris Cocokkan) memakai label nominal ringkas berwarna
-  penuh. Pola chip/strip warna sampel lama sudah dihapus. Teks tile
-  kontras di terang dan gelap, latar semantik berubah/melebihi stok
-  tidak ditimpa.
+  Komponen domainnya `CashSummary`, `CashDrawerPanel`, dan
+  `CashHistory` tinggal di folder Accounting; input pecahannya
+  komponen bersama `Components/DenominationInput`.
+  Pecahan uang adalah satu input utuh setia prototipe Stitch
+  "Input Pecahan Rupiah" yang disetujui pemilik: kartu total
+  nominal besar di atas dengan pill jumlah pecahan dan Reset hanya
+  saat total >0, baris "Pilih Pecahan Uang — Klik untuk tambah",
+  grid tile dua kolom urutan menaik Perak Rp500, Kuning Rp1.000,
+  Abu-abu Rp2.000, Cokelat Rp5.000, Ungu Rp10.000, Hijau Rp20.000,
+  Biru Rp50.000, Merah Rp100.000 persis Stitch (koin Rp100/Rp200
+  di luar delapan tile memakai pola Perak yang sama agar tidak
+  hilang), teks gelap di tile terang dan putih di tile jenuh, nama
+  warna kecil uppercase kiri atas, nominal bold, +1 kanan atas,
+  garis putus-putus halus dan motif lingkaran samar. Klik tile
+  menambah satu lembar/keping mengikuti batas stok yang berlaku
+  dengan alasan terbaca bila jumlah disesuaikan. Tile terpilih
+  ber-outline dan bayangan halus dengan baris kontrol di dalam
+  tile: lencana ×N kiri bawah dan tombol minus lingkaran putih
+  visual 56px area sentuh 64x64px kanan bawah, glyph minus persis
+  di tengah; tile sama tinggi di semua keadaan, gap grid seragam
+  12px, nominal tidak tertutup. Di bawah grid chip ringkasan
+  pecahan terpilih, lalu satu baris koreksi angka persis hanya
+  untuk pecahan terpilih terakhir/diketuk lencananya (minus, input
+  jumlah, plus, subtotal, kosongkan). Tidak ada stepper per
+  pecahan, tidak ada daftar baris pecahan kedua, dan tidak ada
+  tabel pecahan ketiga: panel Isi Laci hanya ringkasan pecahan
+  berubah dengan label teks dan titik warna kecil. Tukar Pecahan
+  satu grid saklar Keluar/Masuk, Cocokkan Laci grid yang sama
+  sebagai hitung fisik di formulir dengan tercatat dan selisih
+  terbaca, modal pembayaran komponen yang sama dan kembalian
+  supplier instance kedua hanya saat ada kembalian, terlipat
+  sebagai ringkasan sampai dibuka. Batas 100.000/pecahan, draf per
+  tab, sinkronisasi nominal manual, penanda berubah/manual, dan
+  SaveBar/konfirmasi sebagai gerbang akhir tetap berlaku; tidak
+  ada simpan otomatis. Teks tile kontras di terang dan gelap.
   Semantik keyboard kas: tab pekerjaan desktop tablist sungguhan
   (roving tabindex, panah/Home/End aktivasi otomatis, panel tabpanel),
   bar mobile tetap nav aria-pressed agar ID tidak ganda, arah pemilik
@@ -903,7 +921,7 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   fokus awal memakai cincin solid yang sama, bukan kotak field. Target berulang
   permukaan kas minimal 44px: tab desktop, chip nominal dan
   saringan, SaveBar, input umum, Buka Laporan, tutup catatan uang
-  fisik (area 44px, ikon tetap kecil), header editor pecahan,
+  fisik (area 44px, ikon tetap kecil), lencana dan chip pecahan,
   search/tanggal riwayat, aksi Koreksi/Minta koreksi/Diminta dan
   antrean, serta summary rekonsiliasi; kepadatan dijaga lewat
   padding seksi, bukan target atau teks yang dikecilkan lagi.
@@ -942,7 +960,10 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   simpan berikutnya mengganti toast kas yang masih tampil, bukan
   menumpuk dobel; lebar toast dibatasi viewport
   320px, pengumuman loading/saring riwayat tunggal lewat cakupan
-  hasil. Keadaan kosong riwayat ringkas di area tabel: kosong
+  hasil. Tile pecahan tombol asli berlabel "Tambah satu pecahan
+  Rp…", lencana dan minus berlabel koreksi/kurangi, jumlah terbaca
+  pembaca layar, fokus terlihat, reduced motion mematikan transisi
+  tile. Keadaan kosong riwayat ringkas di area tabel: kosong
   saringan menyebut cakupan pencarian dan Reset saringan 44px,
   kosong total berbunyi belum ada transaksi kas, ikon dekoratif
   aria-hidden, tanpa fokus otomatis. Reduced motion permukaan kas
