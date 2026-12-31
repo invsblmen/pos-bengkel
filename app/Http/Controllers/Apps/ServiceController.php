@@ -43,6 +43,7 @@ class ServiceController extends Controller
             'price' => $service->price,
             'duration' => $service->est_time_minutes,
             'status' => $service->status,
+            'is_external_work' => (bool) $service->is_external_work,
             'service_category_id' => $service->service_category_id,
             'category' => $service->category
                 ? ['id' => $service->category->id, 'name' => $service->category->name]
@@ -198,6 +199,7 @@ class ServiceController extends Controller
             'warranty_terms' => $validated['warranty_terms'] ?? null,
             'incentive_mode' => $validated['incentive_mode'],
             'default_incentive_percentage' => $validated['default_incentive_percentage'] ?? 0,
+            'is_external_work' => (bool) ($validated['is_external_work'] ?? false),
             'code' => $validated['code'] ?? $this->generateCode(),
         ];
 
@@ -240,6 +242,7 @@ class ServiceController extends Controller
             'warranty_duration_days' => $service->warranty_duration_days,
             'warranty_terms' => $service->warranty_terms,
             'incentive_mode' => $service->incentive_mode ?? 'same',
+            'is_external_work' => (bool) $service->is_external_work,
             'default_incentive_percentage' => (float) ($service->default_incentive_percentage ?? 0),
             'price_adjustments' => $service->priceAdjustments()->with(['triggerService:id,title', 'triggerCategory:id,name'])->get()->map(function ($adjustment) {
                 return [
@@ -307,6 +310,7 @@ class ServiceController extends Controller
             'warranty_terms' => $validated['warranty_terms'] ?? null,
             'incentive_mode' => $validated['incentive_mode'],
             'default_incentive_percentage' => $validated['default_incentive_percentage'] ?? 0,
+            'is_external_work' => (bool) ($validated['is_external_work'] ?? false),
         ];
         // Kode kosong saat edit berarti kode lama dipertahankan.
         if (!empty($validated['code'])) {
@@ -378,6 +382,7 @@ class ServiceController extends Controller
             'warranty_terms' => 'nullable|string',
             'incentive_mode' => 'required|in:same,by_mechanic',
             'default_incentive_percentage' => 'nullable|numeric|min:0|max:100',
+            'is_external_work' => 'nullable|boolean',
             'price_adjustments' => 'nullable|array',
             'price_adjustments.*.trigger_service_id' => 'nullable|exists:services,id',
             'price_adjustments.*.trigger_service_category_id' => 'nullable|exists:service_categories,id',

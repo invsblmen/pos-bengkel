@@ -159,6 +159,7 @@ class CatalogSearchController extends Controller
             'description' => $service->description,
             'category' => $service->category?->name,
             'est_time_minutes' => $service->est_time_minutes,
+            'is_external_work' => (bool) $service->is_external_work,
             'base_price' => (int) $service->price,
             'price' => $service->priceForVehicleType($vehicleTypeId ? (int) $vehicleTypeId : null),
             'has_type_price' => $vehicleTypeId

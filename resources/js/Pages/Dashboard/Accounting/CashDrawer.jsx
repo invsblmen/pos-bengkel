@@ -27,7 +27,7 @@ const quickNominals = [10000, 20000, 50000, 100000, 250000, 500000];
 
 
 
-export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], pendingCorrectionRequests = [], historyMeta = {}, filters: filterProps = {}, abilities = {}, limits = {} }) {
+export default function CashDrawer({ denominations = [], summary = {}, recentTransactions = [], pendingCorrectionRequests = [], externalWorkUnpaid = [], historyMeta = {}, filters: filterProps = {}, abilities = {}, limits = {} }) {
     const { auth } = usePage().props;
     const canManage = abilities.can_manage !== undefined
         ? Boolean(abilities.can_manage)
@@ -78,6 +78,8 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     const [reverseReason, setReverseReason] = useState("");
     const [reverseError, setReverseError] = useState("");
     const [physicalNoteDismissed, setPhysicalNoteDismissed] = useState(false);
+    const [externalDetailId, setExternalDetailId] = useState("");
+    const [externalReimbursement, setExternalReimbursement] = useState(false);
     const modalTriggerRef = useRef(null);
     const rememberModalTrigger = (element) => { modalTriggerRef.current = element || document.activeElement; };
     const restoreModalFocus = () => {
@@ -244,9 +246,10 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
     };
 
     const isCashOut = activeMode === "out" || (activeMode === "owner" && ownerDirection === "withdrawal");
+    const selectedExternalDetail = externalWorkUnpaid.find((detail) => String(detail.id) === String(externalDetailId)) || null;
     const transactionCategory = activeMode === "owner"
         ? (ownerDirection === "deposit" ? "owner_deposit" : "owner_withdrawal")
-        : "operational";
+        : activeMode === "out" && selectedExternalDetail ? "jasa_luar" : "operational";
     const totalCash = Number(summary.total_cash || 0);
     const transactionReason = () => {
         if (!drawerReady) return "Pecahan laci belum diatur. Minta manajerial memeriksa master pecahan kas.";
@@ -306,6 +309,10 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
         post(route("cash-management.transactions.store"), {
             transaction_type: isCashOut ? "expense" : "income",
             category: transactionCategory,
+            service_order_detail_id: transactionCategory === "jasa_luar" ? selectedExternalDetail.id : null,
+            external_worker_name: transactionCategory === "jasa_luar" ? selectedExternalDetail.external_worker_name || null : null,
+            reimbursement_mechanic_id: transactionCategory === "jasa_luar" && externalReimbursement
+                ? selectedExternalDetail.mechanic_id || null : null,
             description: description.trim() || null,
             target_amount: amount,
             denominations: payload(transactionDenoms),
@@ -729,6 +736,46 @@ export default function CashDrawer({ denominations = [], summary = {}, recentTra
                                                     ))}
                                                 </div>
                                             </div>
+
+                                            {activeMode === "out" && externalWorkUnpaid.length > 0 && (
+                                                <div>
+                                                    <label htmlFor="cash-external-detail" className={labelClass}>Bayar tukang jasa luar (OPL)</label>
+                                                    <select
+                                                        id="cash-external-detail"
+                                                        value={externalDetailId}
+                                                        disabled={pending || confirming}
+                                                        onChange={(event) => {
+                                                            setExternalDetailId(event.target.value);
+                                                            const detail = externalWorkUnpaid.find((row) => String(row.id) === event.target.value);
+                                                            if (detail) {
+                                                                applyAmount(detail.external_cost);
+                                                                if (!description.trim()) {
+                                                                    updateDraft(draftKey, { description: `Biaya tukang ${detail.service_title || "jasa luar"} ${detail.order_number || ""}`.trim() });
+                                                                }
+                                                            }
+                                                        }}
+                                                        className={inputClass}
+                                                    >
+                                                        <option value="">Bukan pembayaran tukang OPL</option>
+                                                        {externalWorkUnpaid.map((detail) => (
+                                                            <option key={detail.id} value={detail.id}>
+                                                                {detail.order_number} · {detail.service_title} · {formatCurrency(detail.external_cost)}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                    {selectedExternalDetail && (
+                                                        <label className="mt-2 flex min-h-10 cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={externalReimbursement}
+                                                                onChange={(event) => setExternalReimbursement(event.target.checked)}
+                                                                className="h-4 w-4 rounded-sm border-slate-300 text-primary-600 focus:ring-primary-500"
+                                                            />
+                                                            <span>Mekanik{selectedExternalDetail.mechanic_name ? ` ${selectedExternalDetail.mechanic_name}` : ""} membayar dulu, kas mengganti ke mekanik</span>
+                                                        </label>
+                                                    )}
+                                                </div>
+                                            )}
 
                                             <div>
                                                 <label htmlFor="cash-description" className={labelClass}>

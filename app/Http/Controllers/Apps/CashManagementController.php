@@ -8,6 +8,7 @@ use App\Models\CashDenomination;
 use App\Models\CashDrawerDenomination;
 use App\Models\CashTransaction;
 use App\Models\CashTransactionItem;
+use App\Models\ServiceOrderDetail;
 use App\Services\CashChangeSuggestionService;
 use App\Support\JakartaTime;
 use Illuminate\Http\Request;
@@ -450,8 +451,48 @@ class CashManagementController extends Controller
                 'max_quantity' => self::MAX_DENOMINATION_QUANTITY,
             ],
             'recentTransactions' => $recentTransactions,
+            'externalWorkUnpaid' => $this->externalWorkUnpaidDetails(),
             'pendingCorrectionRequests' => $pendingCorrectionRequests,
         ]);
+    }
+
+    /**
+     * Pekerjaan jasa luar berbiaya tercatat yang belum punya expense
+     * kas terhubung, untuk pilihan kasir saat mencatat pembayaran
+     * tukang. Terbatas hasil terbaru agar halaman kas tetap ringan.
+     */
+    private function externalWorkUnpaidDetails()
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('service_order_details', 'external_cost')) {
+            return collect();
+        }
+
+        $paidDetailIds = CashTransaction::query()
+            ->where('transaction_type', 'expense')
+            ->whereRaw($this->jsonStringExpression('', 'category') . " = 'jasa_luar'")
+            ->get(['meta'])
+            ->map(fn ($transaction) => (int) (($transaction->meta ?? [])['service_order_detail_id'] ?? 0))
+            ->filter()
+            ->all();
+
+        return ServiceOrderDetail::query()
+            ->with(['service:id,title,code,is_external_work', 'serviceOrder:id,order_number,mechanic_id', 'serviceOrder.mechanic:id,name'])
+            ->whereNotNull('external_cost')
+            ->whereHas('service', fn ($query) => $query->where('is_external_work', true))
+            ->when($paidDetailIds, fn ($query) => $query->whereNotIn('id', $paidDetailIds))
+            ->latest('id')
+            ->limit(50)
+            ->get()
+            ->map(fn (ServiceOrderDetail $detail) => [
+                'id' => $detail->id,
+                'order_number' => $detail->serviceOrder?->order_number,
+                'service_title' => $detail->service?->title,
+                'external_cost' => (int) $detail->external_cost,
+                'external_worker_name' => $detail->external_worker_name,
+                'mechanic_id' => $detail->serviceOrder?->mechanic_id,
+                'mechanic_name' => $detail->serviceOrder?->mechanic?->name,
+            ])
+            ->values();
     }
 
     public function updateStock(Request $request)
@@ -579,7 +620,10 @@ class CashManagementController extends Controller
 
         $validated = $request->validate([
             'transaction_type' => 'required|in:income,expense',
-            'category' => 'nullable|in:operational,owner_deposit,owner_withdrawal',
+            'category' => 'nullable|in:operational,owner_deposit,owner_withdrawal,jasa_luar',
+            'service_order_detail_id' => 'nullable|integer|exists:service_order_details,id',
+            'external_worker_name' => 'nullable|string|max:100',
+            'reimbursement_mechanic_id' => 'nullable|integer|exists:mechanics,id',
             'description' => 'nullable|string|max:500',
             'amount' => 'nullable|integer|min:0|max:' . self::MAX_CASH_AMOUNT,
             'target_amount' => 'nullable|integer|min:0|max:' . self::MAX_CASH_AMOUNT,
@@ -590,6 +634,33 @@ class CashManagementController extends Controller
         ]);
 
         $category = $validated['category'] ?? 'operational';
+        $externalDetail = null;
+        if ($category === 'jasa_luar') {
+            // Pembayaran tukang luar selalu terhubung satu detail jasa
+            // luar, dan satu pekerjaan hanya satu expense terhubung
+            // agar biaya detail dan kas keluar bisa dicocokkan.
+            if ($validated['transaction_type'] !== 'expense' || empty($validated['service_order_detail_id'])) {
+                throw ValidationException::withMessages([
+                    'service_order_detail_id' => ['Pilih pekerjaan jasa luar yang dibayar tukangnya.'],
+                ]);
+            }
+            $externalDetail = ServiceOrderDetail::with('service')->findOrFail($validated['service_order_detail_id']);
+            if (! $externalDetail->service?->is_external_work) {
+                throw ValidationException::withMessages([
+                    'service_order_detail_id' => ['Detail yang dipilih bukan jasa luar (OPL).'],
+                ]);
+            }
+            $alreadyPaid = CashTransaction::query()
+                ->where('transaction_type', 'expense')
+                ->whereRaw($this->jsonStringExpression('', 'category') . " = 'jasa_luar'")
+                ->whereRaw($this->jsonNumberExpression('', 'service_order_detail_id') . ' = ?', [$externalDetail->id])
+                ->exists();
+            if ($alreadyPaid) {
+                throw ValidationException::withMessages([
+                    'service_order_detail_id' => ['Biaya tukang pekerjaan ini sudah tercatat di kas. Gunakan Minta koreksi bila nominalnya salah.'],
+                ]);
+            }
+        }
         if ($category === 'owner_deposit' && $validated['transaction_type'] !== 'income') {
             throw ValidationException::withMessages(['category' => ['Setoran pemilik harus dicatat sebagai uang masuk.']]);
         }
@@ -648,7 +719,17 @@ class CashManagementController extends Controller
                     default => 'manual-entry',
                 },
                 'description' => $validated['description'] ?? null,
-                'meta' => ['category' => $category],
+                'meta' => array_filter([
+                    'category' => $category,
+                    'service_order_detail_id' => $category === 'jasa_luar'
+                        ? (int) $validated['service_order_detail_id'] : null,
+                    'external_worker_name' => $category === 'jasa_luar'
+                        ? (trim((string) ($validated['external_worker_name'] ?? '')) ?: null) : null,
+                    // Mekanik membayar tukang dulu, kas mengganti ke
+                    // mekanik; tanpa ini berarti dibayar dari laci.
+                    'reimbursement_mechanic_id' => $category === 'jasa_luar'
+                        ? ($validated['reimbursement_mechanic_id'] ?? null) : null,
+                ], fn ($value) => $value !== null),
                 'happened_at' => isset($validated['happened_at']) ? Carbon::parse($validated['happened_at'], 'Asia/Jakarta') : Carbon::now('Asia/Jakarta'),
                 'created_by' => $request->user()->id,
             ]);

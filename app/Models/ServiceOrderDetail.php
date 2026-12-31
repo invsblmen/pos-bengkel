@@ -14,7 +14,7 @@ class ServiceOrderDetail extends Model
 
     protected $fillable = [
         'service_order_id', 'service_id', 'part_id', 'source_purchase_detail_id',
-        'cost_price', 'selling_price', 'qty', 'price', 'notes', 'amount',
+        'cost_price', 'external_cost', 'external_worker_name', 'selling_price', 'qty', 'price', 'notes', 'amount',
         'base_amount', 'auto_discount_amount', 'auto_discount_notes',
         'auto_discount_override_reason', 'auto_discount_override_by', 'auto_discount_override_at',
         'discount_type', 'discount_value', 'discount_amount', 'final_amount',
@@ -25,6 +25,7 @@ class ServiceOrderDetail extends Model
     protected $casts = [
         'amount' => 'integer',
         'cost_price' => 'integer',
+        'external_cost' => 'integer',
         'selling_price' => 'integer',
         'base_amount' => 'integer',
         'auto_discount_amount' => 'integer',

@@ -503,6 +503,7 @@ class ServiceReportController extends Controller
 
         return inertia('Dashboard/Reports/ServiceRevenue', [
             'report_data' => $data,
+            'opl' => $this->externalWorkSummary($startDate, $endExclusive),
             'filters' => [
                 'start_date' => $startDate->format('Y-m-d'),
                 'end_date' => $endDate->format('Y-m-d'),
@@ -521,6 +522,43 @@ class ServiceReportController extends Controller
                 'definisi' => 'Pendapatan adalah grand_total bersih order siap diambil/selesai, diakui pada tanggal siap diambil; komponen jasa/part adalah nilai jual sebelum diskon/pajak header, bukan modal.',
             ],
         ]);
+    }
+
+    /**
+     * Ringkasan jasa luar (OPL) periode yang sama dengan Pendapatan
+     * Servis. Margin hanya dari pekerjaan berbiaya tukang tercatat;
+     * biaya kosong berarti tidak diketahui, dikeluarkan dari margin
+     * dan dihitung terpisah, tidak dikarang dari tebakan.
+     */
+    private function externalWorkSummary(Carbon $startDate, Carbon $endExclusive): array
+    {
+        $finishedAt = $this->serviceRevenueAtExpression('service_orders');
+        $row = DB::table('service_order_details')
+            ->join('service_orders', 'service_orders.id', '=', 'service_order_details.service_order_id')
+            ->join('services', 'services.id', '=', 'service_order_details.service_id')
+            ->where('services.is_external_work', true)
+            ->whereIn('service_orders.status', $this->serviceRevenueStatuses())
+            ->whereRaw("{$finishedAt} >= ?", [$startDate])
+            ->whereRaw("{$finishedAt} < ?", [$endExclusive])
+            ->selectRaw('COUNT(*) as jobs')
+            ->selectRaw('COALESCE(SUM(service_order_details.final_amount), 0) as revenue')
+            ->selectRaw('COALESCE(SUM(CASE WHEN service_order_details.external_cost IS NOT NULL THEN service_order_details.final_amount ELSE 0 END), 0) as revenue_with_cost')
+            ->selectRaw('COALESCE(SUM(service_order_details.external_cost), 0) as external_cost')
+            ->selectRaw('SUM(CASE WHEN service_order_details.external_cost IS NULL THEN 1 ELSE 0 END) as unknown_cost_jobs')
+            ->first();
+
+        $revenueWithCost = (int) ($row->revenue_with_cost ?? 0);
+        $externalCost = (int) ($row->external_cost ?? 0);
+
+        return [
+            'jobs' => (int) ($row->jobs ?? 0),
+            'revenue' => (int) ($row->revenue ?? 0),
+            'revenue_with_cost' => $revenueWithCost,
+            'external_cost' => $externalCost,
+            'margin' => $revenueWithCost - $externalCost,
+            'unknown_cost_jobs' => (int) ($row->unknown_cost_jobs ?? 0),
+            'definisi' => 'Margin OPL adalah harga konsumen dikurangi biaya tukang tercatat; pekerjaan berbiaya kosong dikeluarkan dari margin.',
+        ];
     }
 
     /**
