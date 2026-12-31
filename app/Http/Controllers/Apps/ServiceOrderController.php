@@ -214,29 +214,32 @@ class ServiceOrderController extends Controller
     private function applyIndexFilters($query, Request $request, bool $includeStatus = true)
     {
         if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                // Subquery IN: pelanggan/kendaraan cocok dihitung
-                // sekali, bukan EXISTS untuk 169 ribu order.
-                $like = '%' . $request->search . '%';
-                $q->where('order_number', 'like', $like);
-                $code = self::normalizePlate($request->search);
-                if ($code !== '') {
-                    $q->orWhere('order_number_normalized', 'like', '%' . $code . '%');
-                }
-                $q
-                  ->orWhereIn('customer_id', \App\Models\Customer::query()
-                      ->where('name', 'like', $like)->select('id'))
-                  ->orWhereIn('vehicle_id', \App\Models\Vehicle::query()
-                      ->where(function ($vehicle) use ($like, $request) {
-                          $vehicle->where('plate_number', 'like', $like)
-                              ->orWhere('brand', 'like', $like)
-                              ->orWhere('model', 'like', $like);
-                          $plate = self::normalizePlate($request->search);
-                          if ($plate !== '') {
-                              $vehicle->orWhere('plate_normalized', 'like', '%' . $plate . '%');
-                          }
-                      })->select('id'));
-            });
+            // UNION cabang terindeks sebagai himpunan id, bukan OR
+            // lintas kolom yang memindai 169 ribu order tiap filter.
+            $like = '%' . $request->search . '%';
+            $code = self::normalizePlate($request->search);
+            $branch = fn () => \Illuminate\Support\Facades\DB::table('service_orders')
+                ->whereNull('deleted_at')->select('id');
+            $candidates = $branch()->where('order_number', 'like', $like);
+            if ($code !== '') {
+                $candidates->unionAll($branch()
+                    ->where('order_number_normalized', 'like', '%' . $code . '%'));
+            }
+            $candidates
+                ->unionAll($branch()->whereIn('customer_id',
+                    \App\Models\Customer::query()->where('name', 'like', $like)->select('id')))
+                ->unionAll($branch()->whereIn('vehicle_id',
+                    \App\Models\Vehicle::query()
+                        ->where(function ($vehicle) use ($like, $code) {
+                            $vehicle->where('plate_number', 'like', $like)
+                                ->orWhere('brand', 'like', $like)
+                                ->orWhere('model', 'like', $like);
+                            if ($code !== '') {
+                                $vehicle->orWhere('plate_normalized', 'like', '%' . $code . '%');
+                            }
+                        })->select('id')));
+            $query->whereIn('id', \Illuminate\Support\Facades\DB::query()
+                ->fromSub($candidates, 'candidates')->select('id'));
         }
 
         if ($includeStatus && $request->status && $request->status !== 'all') {
