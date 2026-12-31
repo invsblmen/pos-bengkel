@@ -415,9 +415,3 @@ input[type='radio']:checked {
     color: #6366f1; /* primary-500 */
 }
 
-
-/* Aksen pecahan uang: latar tipis warna pecahan saat baris difokuskan.
-   Variabel --denom-tint diisi DenominationAccent per nominal. */
-.denom-accent-row:focus-within {
-    background-color: var(--denom-tint);
-}
