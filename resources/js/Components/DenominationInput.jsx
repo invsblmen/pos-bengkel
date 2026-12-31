@@ -1,9 +1,10 @@
 // Satu input pecahan utuh setia prototipe Stitch yang disetujui
 // pemilik: kartu total di atas, grid tile dua kolom menaik, klik tile
-// menambah satu, lencana jumlah dan minus besar di dalam tile,
+// menambah satu, lencana jumlah dan strip minus kanan setinggi
+// penuh card pendek (geometri kode Stitch pemilik),
 // chip ringkasan, dan satu baris koreksi angka persis untuk pecahan
 // terpilih. Tidak ada stepper per pecahan dan tidak ada tabel kedua.
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { IconMinus, IconPlus } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import { denominationTileOf } from "@/Components/DenominationAccent";
@@ -60,6 +61,15 @@ export default function DenominationInput({
     const showCorrection = shouldShowDenominationCorrection(sorted, values, selectedId);
     const amountInputId = amountId || `${idPrefix}-amount`;
 
+    // Jumlah pecahan terpilih kembali 0 dari jalur mana pun
+    // (minus, koreksi, Kosongkan draf, reset konteks) menutup
+    // baris koreksi dan melepas pilihan lamanya.
+    useEffect(() => {
+        if (selectedId && Number(values[selectedId] || 0) <= 0) {
+            setSelectedId(null);
+        }
+    }, [selectedId, values]);
+
     const setQuantity = (denomination, raw) => {
         if (disabled || !denomination) return;
         const resolved = resolveDenominationQuantity(denomination, raw, { limitToStock });
@@ -69,8 +79,15 @@ export default function DenominationInput({
         }
         setInputError("");
         setStockMessage(resolved.message);
-        setSelectedId(denomination.id);
+        setSelectedId(resolved.quantity > 0 ? denomination.id : null);
         onChange({ ...values, [denomination.id]: resolved.quantity });
+        if (resolved.quantity === 0) {
+            // Baris koreksi dan minus tile hilang bersama jumlah 0;
+            // fokus kembali ke tile agar keyboard tidak kehilangan tempat.
+            window.requestAnimationFrame(() => {
+                document.getElementById(`${idPrefix}-tile-${denomination.id}`)?.focus();
+            });
+        }
     };
 
     const recordedOf = (denomination) => recordedValues
@@ -203,7 +220,7 @@ export default function DenominationInput({
                         <p className="text-[12.5px] font-semibold text-slate-900 dark:text-slate-50">Pilih Pecahan Uang</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Klik untuk tambah</p>
                     </div>
-                    <div className="mt-1.5 grid grid-cols-2 gap-3">
+                    <div className="mt-1.5 grid grid-cols-2 gap-2.5">
                         {sorted.map((denomination) => {
                             const tile = denominationTileOf(denomination.value);
                             const quantity = Number(values[denomination.id] || 0);
@@ -216,13 +233,14 @@ export default function DenominationInput({
                                 <div
                                     key={denomination.id}
                                     style={{ backgroundColor: tile.backgroundColor, color: tile.color }}
-                                    className={`relative h-[124px] overflow-hidden rounded-xl transition motion-reduce:transition-none ${
+                                    className={`relative min-h-[72px] overflow-hidden rounded-[14px] transition motion-reduce:transition-none ${
                                         quantity > 0
                                             ? "shadow-md ring-2 ring-slate-900 ring-offset-1 ring-offset-white dark:ring-slate-50 dark:ring-offset-slate-900"
                                             : "shadow-xs"
                                     } ${changed ? "outline outline-2 outline-offset-2 outline-warning-500" : ""}`}
                                 >
                                     <button
+                                        id={`${idPrefix}-tile-${denomination.id}`}
                                         type="button"
                                         disabled={disabled || atStockLimit || atMax}
                                         onClick={() => setQuantity(denomination, quantity + 1)}
@@ -231,21 +249,24 @@ export default function DenominationInput({
                                     />
                                     <span
                                         aria-hidden="true"
-                                        className={`pointer-events-none absolute bottom-3 left-3 top-3 border-l border-dashed ${darkText ? "border-slate-900/30" : "border-white/50"}`}
+                                        className={`pointer-events-none absolute bottom-3 left-2.5 top-3 border-l sm:left-3 border-dashed ${darkText ? "border-slate-900/30" : "border-white/50"}`}
                                     />
                                     <span
                                         aria-hidden="true"
-                                        className={`pointer-events-none absolute -top-9 right-9 h-20 w-20 rounded-full border-[8px] ${darkText ? "border-slate-900/10" : "border-white/15"}`}
+                                        className={`pointer-events-none absolute -bottom-12 left-14 h-20 w-20 rounded-full border-[8px] ${darkText ? "border-slate-900/10" : "border-white/15"}`}
                                     />
-                                    <div className="pointer-events-none relative pl-6 pr-3 pt-2.5">
-                                        <span className="block text-[10px] font-bold uppercase tracking-[0.14em] opacity-90">
+                                    {/* Ruang kanan 56px selalu dicadangkan untuk
+                                        strip minus agar badge/+1 tidak bergeser
+                                        saat strip pertama muncul. */}
+                                    <div className="pointer-events-none relative py-2.5 pl-[18px] pr-[64px] sm:pl-[22px] sm:py-3">
+                                        <span className="block text-[9px] font-bold uppercase leading-3 tracking-[0.08em] sm:text-[10px] sm:tracking-[0.14em] opacity-90">
                                             {tile.name}
                                         </span>
-                                        <span className="block text-[18px] font-extrabold leading-6 tabular-nums">
+                                        <span className="block whitespace-nowrap text-xs font-extrabold leading-5 tabular-nums tracking-tight sm:text-[17px] sm:leading-6">
                                             {formatCurrency(denomination.value)}
                                         </span>
                                         {(showStock || recordedValues) && (
-                                            <span className="block text-xs font-medium tabular-nums opacity-85">
+                                            <span className="block text-[11px] font-medium leading-4 tabular-nums opacity-85">
                                                 {recordedValues
                                                     ? `Tercatat ${formatNumber(recorded)}`
                                                     : `Stok ${formatNumber(denomination.quantity)}`}
@@ -253,44 +274,39 @@ export default function DenominationInput({
                                             </span>
                                         )}
                                     </div>
-                                    <span aria-hidden="true" className={`pointer-events-none absolute right-2.5 top-2.5 rounded-full px-2 py-0.5 text-[13px] font-extrabold leading-5 ${darkText ? "bg-slate-900/15" : "bg-white/25"}`}>
+                                    {quantity > 0 && (
+                                        <button
+                                            type="button"
+                                            disabled={disabled}
+                                            onClick={() => {
+                                                setSelectedId(denomination.id);
+                                                setInputError("");
+                                            }}
+                                            aria-label={`Koreksi jumlah pecahan ${formatCurrency(denomination.value)}, sekarang ${formatNumber(quantity)}`}
+                                            aria-pressed={selectedId === denomination.id}
+                                            className={`absolute right-[64px] top-2 z-10 inline-flex min-h-7 items-center rounded-full bg-slate-900 after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[""] px-2 py-0.5 text-xs font-extrabold tabular-nums text-white shadow transition motion-reduce:transition-none hover:bg-slate-700 ${focusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900`}
+                                        >
+                                            ×{formatNumber(quantity)}
+                                        </button>
+                                    )}
+                                    <span aria-hidden="true" className={`pointer-events-none absolute bottom-1.5 right-[58px] rounded-full px-1.5 py-0.5 text-[11px] sm:bottom-2 sm:right-[64px] sm:px-2 sm:text-xs font-extrabold leading-5 shadow-sm ring-1 ${darkText ? "bg-slate-900 text-white ring-slate-900/20" : "bg-white text-slate-900 ring-slate-900/10"}`}>
                                         +1
                                     </span>
-                                    <div className="pointer-events-none absolute inset-x-3 bottom-2 flex h-16 items-end justify-between">
-                                        {quantity > 0 ? (
-                                            <button
-                                                type="button"
-                                                disabled={disabled}
-                                                onClick={() => {
-                                                    setSelectedId(denomination.id);
-                                                    setInputError("");
-                                                }}
-                                                aria-label={`Koreksi jumlah pecahan ${formatCurrency(denomination.value)}, sekarang ${formatNumber(quantity)}`}
-                                                aria-pressed={selectedId === denomination.id}
-                                                className={`pointer-events-auto relative z-10 mb-1 inline-flex min-h-11 items-center rounded-full bg-slate-900 px-3 py-1 text-sm font-extrabold tabular-nums text-white shadow transition motion-reduce:transition-none hover:bg-slate-700 ${focusClass} disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-50 dark:text-slate-900`}
-                                            >
-                                                ×{formatNumber(quantity)}
-                                            </button>
-                                        ) : (
-                                            <span aria-hidden="true" />
-                                        )}
-                                        {quantity > 0 && (
-                                            <button
-                                                type="button"
-                                                disabled={disabled}
-                                                onClick={() => setQuantity(denomination, quantity - 1)}
-                                                aria-label={`Kurangi satu pecahan ${formatCurrency(denomination.value)}`}
-                                                className={`pointer-events-auto relative z-10 flex h-16 w-16 flex-none items-center justify-center rounded-full ${focusClass} disabled:cursor-not-allowed disabled:opacity-50`}
-                                            >
-                                                <span className="relative block h-14 w-14 rounded-full border border-slate-900/10 bg-white shadow-md">
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className="absolute left-1/2 top-1/2 block h-[6px] w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-900"
-                                                    />
-                                                </span>
-                                            </button>
-                                        )}
-                                    </div>
+                                    {quantity > 0 && (
+                                        <button
+                                            type="button"
+                                            disabled={disabled}
+                                            onClick={() => setQuantity(denomination, quantity - 1)}
+                                            aria-label={`Kurangi satu pecahan ${formatCurrency(denomination.value)}`}
+                                            style={{ backgroundColor: tile.minusBackgroundColor, color: tile.minusColor }}
+                                            className={`absolute bottom-0 right-0 top-0 z-10 flex w-14 items-center justify-center rounded-r-[14px] border-l border-slate-900/20 transition hover:brightness-110 motion-reduce:transition-none ${focusClass} disabled:cursor-not-allowed disabled:opacity-50`}
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                className="block h-[6px] w-6 rounded-full bg-current"
+                                            />
+                                        </button>
+                                    )}
                                 </div>
                             );
                         })}

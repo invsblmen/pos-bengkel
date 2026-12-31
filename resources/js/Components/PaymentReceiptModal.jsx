@@ -5,6 +5,7 @@ import { useHttp } from '@inertiajs/react';
 import Modal from '@/Components/Dashboard/Modal';
 import { formatCurrency } from '@/Utils/format';
 import DenominationInput from '@/Components/DenominationInput';
+import { paymentSaveState } from '@/Utils/paymentReceipt';
 
 // Daftar metode non-tunai yang berlaku sekarang. Tanpa nama bank/rekening:
 // tujuan rekening tidak dicatat di sini agar tidak mengarang data.
@@ -175,6 +176,20 @@ export default function PaymentReceiptModal({
     const overDrawerStock = isPay && cashBreakdown.some((row) => {
         const denomination = denominationList.find((item) => Number(item.id) === Number(row.denomination_id));
         return denomination && row.quantity > toInt(denomination.quantity);
+    });
+    const saveState = paymentSaveState({
+        paymentMethod,
+        transferDestination,
+        nonCashAmount,
+        payableAmount: roundedPayableAmount,
+        cashReceivedTotal,
+        cashDueAmount,
+        totalPaidAmount,
+        overDrawerStock,
+        changeNotExact,
+        isPay,
+        cashChangeAmount,
+        changeClaimTotal,
     });
 
     const toggleManualRounding = () => {
@@ -777,7 +792,12 @@ export default function PaymentReceiptModal({
                     </div>
                 </div>
 
-                <div className="flex shrink-0 items-center justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+                    {saveState.disabled && (
+                        <p id="payment-save-reason" role="status" className="w-full min-w-0 text-xs leading-5 sm:w-auto sm:flex-1 text-slate-600 dark:text-slate-300">
+                            {saveState.reason}
+                        </p>
+                    )}
                     <button
                         type="button"
                         onClick={onClose}
@@ -788,7 +808,9 @@ export default function PaymentReceiptModal({
                     <button
                         type="button"
                         onClick={handleConfirm}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white"
+                        disabled={saveState.disabled}
+                        aria-describedby={saveState.disabled ? 'payment-save-reason' : undefined}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-primary-500/25 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-white dark:disabled:bg-slate-700 dark:disabled:text-slate-300"
                     >
                         <IconReceipt size={16} aria-hidden="true" />
                         {remainingAmount > 0 && totalPaidAmount > 0 ? 'Simpan Uang Muka (DP)' : 'Simpan Pembayaran'}
