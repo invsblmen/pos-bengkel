@@ -51,13 +51,15 @@ function formatPercent(value) {
  * upah menit, dan insentif per jasa beserta basis persennya, agar
  * total baris bisa diperiksa satu per satu.
  */
-export function MechanicOrderBreakdown({ mechanic, colSpan }) {
-    const orders = mechanic.orders || [];
+export function MechanicOrderBreakdown({ mechanic, orders: deferredOrders, colSpan }) {
+    const orders = deferredOrders ?? mechanic.orders ?? null;
 
     return (
         <tr className="bg-slate-50/70 dark:bg-slate-900/40">
             <td colSpan={colSpan} className="px-4 py-3">
-                {orders.length === 0 ? (
+                {orders === null ? (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Memuat rincian order...</p>
+                ) : orders.length === 0 ? (
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                         Tidak ada order siap diambil/selesai pada periode ini.
                     </p>

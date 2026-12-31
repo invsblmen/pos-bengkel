@@ -188,7 +188,7 @@ class PartStockHistoryController extends Controller
             $this->applySourceFilter($query, $filters['source']);
         }
         if (! empty($filters['direction'])) {
-            $query->whereRaw('(' . $this->directionExpression() . ') = ?', [$filters['direction']]);
+            $query->where('stock_direction', $filters['direction']);
         }
         if (! empty($filters['rack'])) {
             $like = $this->likePattern($filters['rack']);
@@ -197,8 +197,9 @@ class PartStockHistoryController extends Controller
                     ->orWhereHas('part', fn ($p) => $p->whereRaw("rack_location LIKE ? ESCAPE '!'", [$like]));
             });
         }
-        if (! empty($filters['date_from'])) $query->whereDate('created_at', '>=', $filters['date_from']);
-        if (! empty($filters['date_to'])) $query->whereDate('created_at', '<=', $filters['date_to']);
+        // Rentang datetime agar indeks created_at terpakai, bukan DATE().
+        if (! empty($filters['date_from'])) $query->where('created_at', '>=', $filters['date_from'] . ' 00:00:00');
+        if (! empty($filters['date_to'])) $query->where('created_at', '<', date('Y-m-d', strtotime($filters['date_to'] . ' +1 day')) . ' 00:00:00');
         if (! empty($filters['q'])) {
             $like = $this->likePattern(trim($filters['q']));
             $likeWhere = fn ($query, string $column) => $query->whereRaw("{$column} LIKE ? ESCAPE '!'", [$like]);
@@ -226,12 +227,12 @@ class PartStockHistoryController extends Controller
     {
         // MariaDB menolak agregat dengan ORDER BY tanpa GROUP BY.
         // Arah ringkasan memakai ekspresi yang sama dengan baris/filter.
-        $direction = $this->directionExpression();
+        // stock_direction kolom generated terindeks: summary index-only.
         $row = $query->withoutEagerLoads()->reorder()->selectRaw(
             "COUNT(*) as total,"
-            . " COALESCE(SUM(CASE WHEN ({$direction}) = 'in' THEN qty ELSE 0 END),0) as qty_in,"
-            . " COALESCE(SUM(CASE WHEN ({$direction}) = 'out' THEN qty ELSE 0 END),0) as qty_out,"
-            . " COALESCE(SUM(CASE WHEN ({$direction}) IS NULL THEN qty ELSE 0 END),0) as qty_unknown"
+            . " COALESCE(SUM(CASE WHEN stock_direction = 'in' THEN qty ELSE 0 END),0) as qty_in,"
+            . " COALESCE(SUM(CASE WHEN stock_direction = 'out' THEN qty ELSE 0 END),0) as qty_out,"
+            . " COALESCE(SUM(CASE WHEN stock_direction IS NULL THEN qty ELSE 0 END),0) as qty_unknown"
         )->first();
         return [
             'total' => (int) ($row->total ?? 0),
@@ -398,7 +399,7 @@ class PartStockHistoryController extends Controller
                     // tipe warisan lain tidak boleh ikut lewat jalur ini.
                     $generic->whereNotIn('type', $this->legacyMappedTypes())
                         ->whereRaw("type NOT LIKE ? ESCAPE '!'", ['purchase!_correction%']);
-                    $direction = $this->directionExpression();
+                    $direction = 'stock_direction';
                     match ($source) {
                         'purchase' => $generic->where(fn ($r) => $r->whereNotNull('part_purchase_detail_id')
                             ->orWhere('reference_type', PartPurchase::class)),
@@ -462,7 +463,7 @@ class PartStockHistoryController extends Controller
             $ref->whereNotIn('type', $this->legacyMappedTypes())
                 ->whereRaw("type NOT LIKE ? ESCAPE '!'", ['purchase!_correction%'])
                 ->where(fn ($reason) => $reason->whereNull('reason_code')->orWhere('reason_code', '!=', 'stok_awal'));
-            $direction = $this->directionExpression();
+            $direction = 'stock_direction';
             match ($source) {
                 'service_order' => $ref->where('reference_type', ServiceOrder::class)
                     ->whereRaw("COALESCE(({$direction}), 'out') = 'out'"),
@@ -491,17 +492,6 @@ class PartStockHistoryController extends Controller
     private function legacyMappedTypes(): array
     {
         return array_merge(...array_values(self::legacyTypeSources()));
-    }
-
-    private function directionExpression(): string
-    {
-        $in = "'" . implode("','", PartStockMovement::IN_TYPES) . "'";
-        $out = "'" . implode("','", PartStockMovement::OUT_TYPES) . "'";
-
-        return "CASE WHEN after_stock > before_stock THEN 'in'"
-            . " WHEN after_stock < before_stock THEN 'out'"
-            . " WHEN type IN ({$in}) THEN 'in'"
-            . " WHEN type IN ({$out}) THEN 'out' ELSE NULL END";
     }
 
     private function likePattern(string $value): string

@@ -14,6 +14,7 @@ use App\Models\PartSale;
 use App\Models\ServiceOrder;
 use App\Support\CsvExport;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -577,12 +578,19 @@ class ServiceReportController extends Controller
     {
         [$startDate, $endDate, $endExclusive] = $this->mechanicPeriod($request);
 
-        return inertia('Dashboard/Reports/MechanicProductivity', $this->cachedReportProps(
-            $request,
-            'reports.mechanic-productivity.index',
-            ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
-            fn () => $this->mechanicProductivityProps($startDate, $endDate, $endExclusive)
-        ));
+        return inertia('Dashboard/Reports/MechanicProductivity', [
+            ...$this->cachedReportProps(
+                $request,
+                'reports.mechanic-productivity.index',
+                ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
+                fn () => $this->mechanicProductivityProps($startDate, $endDate, $endExclusive)
+            ),
+            // Rincian per order ratusan KB: menyusul deferred, tabel
+            // ringkasan tampil duluan.
+            'mechanicOrders' => Inertia::defer(
+                fn () => $this->mechanicOrdersMap($request, $startDate, $endDate, $endExclusive)
+            ),
+        ]);
     }
 
     private function mechanicProductivityProps(Carbon $startDate, Carbon $endDate, Carbon $endExclusive): array
@@ -620,12 +628,17 @@ class ServiceReportController extends Controller
     {
         [$startDate, $endDate, $endExclusive] = $this->mechanicPeriod($request);
 
-        return inertia('Dashboard/Reports/MechanicPayroll', $this->cachedReportProps(
-            $request,
-            'reports.mechanic-payroll.index',
-            ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
-            fn () => $this->mechanicPayrollProps($startDate, $endDate, $endExclusive)
-        ));
+        return inertia('Dashboard/Reports/MechanicPayroll', [
+            ...$this->cachedReportProps(
+                $request,
+                'reports.mechanic-payroll.index',
+                ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
+                fn () => $this->mechanicPayrollProps($startDate, $endDate, $endExclusive)
+            ),
+            'mechanicOrders' => Inertia::defer(
+                fn () => $this->mechanicOrdersMap($request, $startDate, $endDate, $endExclusive)
+            ),
+        ]);
     }
 
     private function mechanicPayrollProps(Carbon $startDate, Carbon $endDate, Carbon $endExclusive): array
@@ -651,6 +664,18 @@ class ServiceReportController extends Controller
                 'definisi' => $this->mechanicDefinition(),
             ],
         ];
+    }
+
+    /** Rincian order per mekanik untuk prop deferred. */
+    private function mechanicOrdersMap(Request $request, Carbon $startDate, Carbon $endDate, Carbon $endExclusive): array
+    {
+        return $this->cachedReportProps(
+            $request,
+            'reports.mechanic-orders',
+            ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d')],
+            fn () => ['orders' => $this->getMechanicAggregates($startDate, $endExclusive)
+                ->mapWithKeys(fn ($mechanic) => [$mechanic->id => $mechanic->orders])->all()]
+        )['orders'];
     }
 
     /** Baris laporan mekanik bersama Produktivitas dan Gaji. */
@@ -694,7 +719,7 @@ class ServiceReportController extends Controller
             'estimasi_lama' => (bool) $mechanic->estimasi_lama,
             'snapshot_orders' => (int) $mechanic->snapshot_orders,
             'legacy_orders' => (int) $mechanic->legacy_orders,
-            'orders' => $mechanic->orders,
+            'orders' => [],
             'average_order_value' => $mechanic->total_orders > 0
                 ? (int) round($mechanic->total_revenue / $mechanic->total_orders)
                 : 0,
@@ -1093,6 +1118,12 @@ class ServiceReportController extends Controller
         $batches = PartPurchaseDetail::query()
             ->leftJoin('part_purchases', 'part_purchases.id', '=', 'part_purchase_details.part_purchase_id')
             ->whereIn('part_purchase_details.part_id', $parts->pluck('id'))
+            // Batch historis Access hanya riwayat, bukan stok fisik
+            // (sama dengan FIFOCostingService): jangan dihitung FIFO.
+            ->where(function ($q) {
+                $q->whereNull('part_purchase_details.batch_source')
+                    ->orWhere('part_purchase_details.batch_source', '!=', 'access_history');
+            })
             ->select('part_purchase_details.*')
             ->selectRaw('(' . PartPurchaseDetail::remainingExpression() . ') as remaining_qty', [PartPurchase::class])
             ->with('partPurchase:id,total_amount,discount_amount,tax_amount')
@@ -1209,7 +1240,7 @@ class ServiceReportController extends Controller
             ->paginate(20, ['*'], 'part_page', $partPage)->withQueryString();
         $partSales->setCollection(collect($this->outstandingPartSaleRows($partSales->getCollection())));
 
-        $filtered = $this->outstandingTotals($search, $ageGroup);
+        [$filtered, $ageGroups] = $this->outstandingSummary($search, $ageGroup);
 
         return [
             'orders' => $orders->toArray(),
@@ -1219,7 +1250,7 @@ class ServiceReportController extends Controller
                 'total_outstanding' => $filtered['total'],
                 'count_outstanding' => $filtered['count'],
                 'tertunggak' => $filtered,
-                'age_groups' => $this->outstandingAgeGroups($search),
+                'age_groups' => $ageGroups,
                 'uang_muka' => $this->uangMukaSummary(),
                 'utang_supplier' => $this->utangSupplierSummary(),
                 'definisi' => $this->definisiKeuangan(),
@@ -1258,13 +1289,13 @@ class ServiceReportController extends Controller
         }
         $today = $this->jakartaToday();
         if ($ageGroup === '0_7') {
-            $query->whereRaw("DATE({$basis}) >= ?", [$today->copy()->subDays(7)->toDateString()]);
+            $query->whereRaw("{$basis} >= ?", [$today->copy()->subDays(7)->startOfDay()]);
         } elseif ($ageGroup === '8_30') {
-            $query->whereRaw("DATE({$basis}) BETWEEN ? AND ?", [
-                $today->copy()->subDays(30)->toDateString(), $today->copy()->subDays(8)->toDateString(),
+            $query->whereRaw("{$basis} >= ? AND {$basis} < ?", [
+                $today->copy()->subDays(30)->startOfDay(), $today->copy()->subDays(7)->startOfDay(),
             ]);
         } else {
-            $query->whereRaw("DATE({$basis}) < ?", [$today->copy()->subDays(30)->toDateString()]);
+            $query->whereRaw("{$basis} < ?", [$today->copy()->subDays(30)->startOfDay()]);
         }
     }
 
@@ -1292,7 +1323,7 @@ class ServiceReportController extends Controller
                     $w->orWhereRaw("{$column} LIKE ? ESCAPE '!'", [$like]);
                 }
                 // Plat tampil berspasi; pencarian tanpa spasi tetap ketemu.
-                $w->orWhereRaw("REPLACE(COALESCE(vehicles.plate_number, ''), ' ', '') LIKE ? ESCAPE '!'", [$plateLike]);
+                $w->orWhereRaw("vehicles.plate_normalized LIKE ? ESCAPE '!'", [$plateLike]);
                 $w->orWhereExists(function ($exists) use ($like) {
                     $exists->select(DB::raw(1))->from('appointments')
                         ->whereColumn('appointments.service_order_id', 'service_orders.id')
@@ -1421,36 +1452,51 @@ class ServiceReportController extends Controller
         })->all();
     }
 
-    private function outstandingTotals(string $search, string $ageGroup): array
+    /**
+     * Total tertunggak dan kelompok umur dalam satu lintasan per
+     * sumber (agregat kondisional), bukan 24 query pindai riwayat.
+     * Kelompok umur mengikuti pencarian, bukan saringan kelompok aktif.
+     */
+    private function outstandingSummary(string $search, string $ageGroup): array
     {
-        $service = $this->outstandingOrderQuery($search, $ageGroup);
-        $part = $this->outstandingPartSaleQuery($search, $ageGroup);
-        $serviceTotal = (int) (clone $service)->sum(DB::raw($this->remainingExpression('service_orders', 'total')));
-        $partTotal = (int) (clone $part)->sum(DB::raw($this->remainingExpression('part_sales', 'subtotal')));
-
-        return [
-            'total' => $serviceTotal + $partTotal,
-            'count' => (clone $service)->count() + (clone $part)->count(),
-            'service' => $serviceTotal,
-            'service_count' => (clone $service)->count(),
-            'part' => $partTotal,
-            'part_count' => (clone $part)->count(),
+        $today = $this->jakartaToday();
+        $cut7 = $today->copy()->subDays(7)->startOfDay()->toDateTimeString();
+        $cut30 = $today->copy()->subDays(30)->startOfDay()->toDateTimeString();
+        $sources = [
+            'service' => [$this->outstandingOrderQuery($search, 'all'),
+                $this->remainingExpression('service_orders', 'total'),
+                $this->serviceRevenueAtExpression('service_orders')],
+            'part' => [$this->outstandingPartSaleQuery($search, 'all'),
+                $this->remainingExpression('part_sales', 'subtotal'),
+                'COALESCE(part_sales.delivered_at, part_sales.ready_notified_at, part_sales.sale_date, part_sales.created_at)'],
         ];
-    }
-
-    /** Kelompok umur mengikuti pencarian, bukan saringan kelompok aktif. */
-    private function outstandingAgeGroups(string $search): array
-    {
-        $groups = [];
-        foreach (['0_7', '8_30', 'over_30'] as $group) {
-            $totals = $this->outstandingTotals($search, $group);
-            $groups[] = [
-                'value' => $group, 'label' => $this->outstandingAgeLabel($group),
-                'count' => $totals['count'], 'total' => $totals['total'],
-            ];
+        $ageCase = fn (string $basis) => "CASE WHEN {$basis} >= '{$cut7}' THEN '0_7'"
+            . " WHEN {$basis} >= '{$cut30}' THEN '8_30' ELSE 'over_30' END";
+        $totals = ['total' => 0, 'count' => 0, 'service' => 0, 'service_count' => 0, 'part' => 0, 'part_count' => 0];
+        $groups = ['0_7' => ['count' => 0, 'total' => 0], '8_30' => ['count' => 0, 'total' => 0],
+            'over_30' => ['count' => 0, 'total' => 0]];
+        foreach ($sources as $name => [$query, $remaining, $basis]) {
+            $rows = $query->withoutEagerLoads()->reorder()
+                ->selectRaw("({$ageCase($basis)}) as age_group, COUNT(*) as cnt, COALESCE(SUM({$remaining}),0) as amount")
+                ->groupByRaw($ageCase($basis))->get();
+            foreach ($rows as $row) {
+                $groups[$row->age_group]['count'] += (int) $row->cnt;
+                $groups[$row->age_group]['total'] += (int) $row->amount;
+                if ($ageGroup === 'all' || $ageGroup === $row->age_group) {
+                    $totals[$name] += (int) $row->amount;
+                    $totals[$name . '_count'] += (int) $row->cnt;
+                }
+            }
+        }
+        $totals['total'] = $totals['service'] + $totals['part'];
+        $totals['count'] = $totals['service_count'] + $totals['part_count'];
+        $ageGroups = [];
+        foreach ($groups as $value => $group) {
+            $ageGroups[] = ['value' => $value, 'label' => $this->outstandingAgeLabel($value),
+                'count' => $group['count'], 'total' => $group['total']];
         }
 
-        return $groups;
+        return [$totals, $ageGroups];
     }
 
     private function exportPartsInventoryCsv(Request $request)

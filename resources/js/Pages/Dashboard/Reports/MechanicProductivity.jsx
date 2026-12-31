@@ -16,6 +16,7 @@ export default function MechanicProductivityReport({
     mechanics = [],
     filters = {},
     summary = {},
+    mechanicOrders,
 }) {
 
     const [formData, setFormData] = useState({
@@ -182,7 +183,7 @@ export default function MechanicProductivityReport({
                                                     </td>
                                                 </tr>
                                                 {expandedId === mechanic.id && (
-                                                    <MechanicOrderBreakdown mechanic={mechanic} colSpan={9} />
+                                                    <MechanicOrderBreakdown mechanic={mechanic} orders={mechanicOrders?.[mechanic.id]} colSpan={9} />
                                                 )}
                                             </React.Fragment>
                                         ))

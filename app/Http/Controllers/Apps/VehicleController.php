@@ -11,6 +11,7 @@ use App\Models\Customer;
 use App\Support\DispatchesBroadcastSafely;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Concerns\RespondsWithJsonOrRedirect;
 
@@ -85,12 +86,7 @@ class VehicleController extends Controller
             'vehicles:index-stats:' . now()->format('Y-m'),
             60,
             fn () => [
-                'stats' => [
-                    'total'          => Vehicle::count(),
-                    'serviced'       => Vehicle::whereHas('serviceOrders', fn ($q) => $q->where('status', 'completed'))->count(),
-                    'never_serviced' => Vehicle::whereDoesntHave('serviceOrders', fn ($q) => $q->where('status', 'completed'))->count(),
-                    'this_month'     => Vehicle::whereHas('serviceOrders', fn ($q) => $q->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year))->count(),
-                ],
+                'stats' => $this->vehicleStats(),
                 'filterOptions' => [
                     'brands' => Vehicle::query()->whereNotNull('brand')->where('brand', '!=', '')
                         ->distinct()->orderBy('brand')->pluck('brand')->all(),
@@ -117,6 +113,27 @@ class VehicleController extends Controller
         ];
 
         return inertia('Dashboard/Vehicles/Index', $payload);
+    }
+
+    /** Kendaraan unik terlayani dari indeks order, bukan EXISTS per kendaraan. */
+    private function vehicleStats(): array
+    {
+        $total = Vehicle::count();
+        $serviced = (int) DB::table('service_orders')
+            ->where('status', 'completed')->whereNull('deleted_at')
+            ->whereNotNull('vehicle_id')->distinct()->count('vehicle_id');
+        $thisMonth = (int) DB::table('service_orders')
+            ->whereNull('deleted_at')->whereNotNull('vehicle_id')
+            ->where('created_at', '>=', now()->startOfMonth())
+            ->where('created_at', '<', now()->startOfMonth()->addMonth())
+            ->distinct()->count('vehicle_id');
+
+        return [
+            'total' => $total,
+            'serviced' => $serviced,
+            'never_serviced' => max(0, $total - $serviced),
+            'this_month' => $thisMonth,
+        ];
     }
 
     public function create()

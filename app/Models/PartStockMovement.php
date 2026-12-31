@@ -44,6 +44,9 @@ class PartStockMovement extends Model
         'lain_lain' => 'Lain-lain',
     ];
 
+    /** Kolom generated arah mutasi hanya untuk query terindeks. */
+    protected $hidden = ['stock_direction'];
+
     protected $casts = [
         'qty' => 'integer',
         'before_stock' => 'integer',
