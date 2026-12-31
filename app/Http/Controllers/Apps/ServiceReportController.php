@@ -1301,7 +1301,7 @@ class ServiceReportController extends Controller
 
     private function outstandingOrderQuery(string $search, string $ageGroup)
     {
-        $remaining = $this->remainingExpression('service_orders', 'total');
+        $remaining = 'service_orders.outstanding_amount';
         $basis = $this->serviceRevenueAtExpression('service_orders');
         $query = ServiceOrder::query()
             ->whereIn('service_orders.status', ['ready_to_pickup', 'completed'])
@@ -1341,7 +1341,7 @@ class ServiceReportController extends Controller
 
     private function outstandingPartSaleQuery(string $search, string $ageGroup)
     {
-        $remaining = $this->remainingExpression('part_sales', 'subtotal');
+        $remaining = 'part_sales.outstanding_amount';
         $basis = 'COALESCE(part_sales.delivered_at, part_sales.ready_notified_at, part_sales.sale_date, part_sales.created_at)';
         $query = PartSale::query()
             ->whereIn('part_sales.status', ['ready_to_notify', 'waiting_pickup', 'completed'])
@@ -1464,10 +1464,10 @@ class ServiceReportController extends Controller
         $cut30 = $today->copy()->subDays(30)->startOfDay()->toDateTimeString();
         $sources = [
             'service' => [$this->outstandingOrderQuery($search, 'all'),
-                $this->remainingExpression('service_orders', 'total'),
+                'service_orders.outstanding_amount',
                 $this->serviceRevenueAtExpression('service_orders')],
             'part' => [$this->outstandingPartSaleQuery($search, 'all'),
-                $this->remainingExpression('part_sales', 'subtotal'),
+                'part_sales.outstanding_amount',
                 'COALESCE(part_sales.delivered_at, part_sales.ready_notified_at, part_sales.sale_date, part_sales.created_at)'],
         ];
         $ageCase = fn (string $basis) => "CASE WHEN {$basis} >= '{$cut7}' THEN '0_7'"
@@ -1476,11 +1476,8 @@ class ServiceReportController extends Controller
         $groups = ['0_7' => ['count' => 0, 'total' => 0], '8_30' => ['count' => 0, 'total' => 0],
             'over_30' => ['count' => 0, 'total' => 0]];
         foreach ($sources as $name => [$query, $remaining, $basis]) {
-            // select() mengganti kolom bawaan query baris (service_orders.*):
-            // MariaDB strict menolaknya bersama GROUP BY.
             $rows = $query->withoutEagerLoads()->reorder()
-                ->select(\Illuminate\Support\Facades\DB::raw(
-                    "({$ageCase($basis)}) as age_group, COUNT(*) as cnt, COALESCE(SUM({$remaining}),0) as amount"))
+                ->selectRaw("({$ageCase($basis)}) as age_group, COUNT(*) as cnt, COALESCE(SUM({$remaining}),0) as amount")
                 ->groupByRaw($ageCase($basis))->get();
             foreach ($rows as $row) {
                 $groups[$row->age_group]['count'] += (int) $row->cnt;
