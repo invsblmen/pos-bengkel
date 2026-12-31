@@ -18,6 +18,9 @@ class RoleSeeder extends Seeder
         $cashierRole = Role::firstOrCreate(['name' => 'cashier']);
         // Paket kasir final keputusan Dany 2026-12-31: sparepart
         // penuh, tanpa laporan manajerial/ekspor/koreksi kas langsung.
+        // Kasir juga operator laporan SDMS tahap 1: hanya permission
+        // granular batch/retry, tanpa sdms-access/sdms-pkb-manage
+        // (login SDMS, wizard PKB manual, SPG tetap manajerial).
         $cashierPermissions = Permission::whereIn('name', [
             'dashboard-access',
             'customers-access',
@@ -60,6 +63,9 @@ class RoleSeeder extends Seeder
             'cash-management-access',
             'cash-management-record',
             'cash-management-correction-request',
+            'sdms.batch.view',
+            'sdms.batch.create',
+            'sdms.sync.retry',
         ])->get();
         // sync, bukan give: permission ekstra manual kasir tercabut
         // agar role persis paket final di atas.
