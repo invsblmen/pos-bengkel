@@ -18,12 +18,12 @@ import {
 // SDMS dari sini, dan kegagalan SDMS tidak pernah memblokir isi manual.
 
 const LOCAL_SEARCH_ROUTE = "service-orders.local-search";
-const LOCAL_SEARCH_TIMEOUT_MS = 8000;
-// SDMS memang lambat: server menunggu sampai 15 detik, frontend memberi
-// ruang 20 detik termasuk pengambilan pemilik, tetap di bawah batas PHP.
-// Hasil lokal tampil duluan tanpa menunggu batas ini.
-const SDMS_SEARCH_TIMEOUT_MS = 20000;
-const DEBOUNCE_MS = 450;
+const LOCAL_SEARCH_TIMEOUT_MS = 4000;
+// Pencarian kasir tidak boleh menunggu SDMS: hasil lokal tampil
+// duluan dan bisa langsung dipilih, SDMS menyusul dengan batas total
+// 6 detik termasuk pengambilan pemilik, sesudah itu ditinggalkan.
+const SDMS_SEARCH_TIMEOUT_MS = 6000;
+const DEBOUNCE_MS = 250;
 const MAX_RESULTS_PER_SOURCE = 5;
 const MAX_OWNER_LOOKUPS = 3;
 
@@ -663,6 +663,16 @@ export default function QuickIntakeSearch({ canSearchSdms = false, onSelect, com
             setSdmsNote("");
             return;
         }
+        // Hasil query lama dibersihkan begitu ketikan berubah, bukan
+        // sesudah debounce: kasir tidak memilih kandidat basi.
+        seqRef.current += 1;
+        abortRef.current?.abort();
+        setResults({ local: [], sdms: [] });
+        setSearched(false);
+        setLocalError("");
+        setSdmsNote("");
+        setLocalSearching(true);
+        setOpen(true);
         timerRef.current = window.setTimeout(() => runSearch(value), DEBOUNCE_MS);
     };
 

@@ -95,6 +95,9 @@ class ServiceOrder extends Model
         // Pembatalan tidak mengarang waktu selesai.
     }
 
+    // Kolom generated untuk agregat terindeks, bukan data UI.
+    protected $hidden = ['revenue_at', 'finish_at'];
+
     protected $fillable = [
         'order_number', 'customer_id', 'vehicle_id', 'mechanic_id', 'status', 'odometer_km',
         'sdms_pkb_status', 'sdms_pkb_number', 'sdms_pkb_synced_at',

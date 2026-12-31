@@ -120,7 +120,9 @@ trait FinancialReportDefinitions
      */
     private function serviceRevenueAtExpression(string $table = 'service_orders'): string
     {
-        return "COALESCE({$table}.ready_to_pickup_at, {$table}.actual_finish_at, {$table}.created_at)";
+        // Kolom generated terindeks (migrasi kasir 2026-12-31),
+        // isinya persis COALESCE di atas.
+        return "{$table}.revenue_at";
     }
 
     private function partSaleDeliveredAtExpression(string $table = 'part_sales'): string

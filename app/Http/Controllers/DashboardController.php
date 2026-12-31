@@ -318,8 +318,8 @@ class DashboardController extends Controller
         };
         $completedByPeriod = $periodMetric(
             ServiceOrder::query()->where('status', 'completed')
-                ->whereRaw('COALESCE(actual_finish_at, updated_at) >= ?', [$yearStart]),
-            'COALESCE(actual_finish_at, updated_at)', '1'
+                ->where('finish_at', '>=', $yearStart),
+            'finish_at', '1'
         );
         $appointmentsByPeriod = $periodMetric(
             Appointment::query()->whereIn('status', Appointment::CAPACITY_STATUSES)

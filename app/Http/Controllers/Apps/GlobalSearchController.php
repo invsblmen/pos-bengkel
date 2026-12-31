@@ -72,9 +72,12 @@ class GlobalSearchController extends Controller
             ->where(function ($query) use ($like, $codeLike) {
                 $query->where('order_number', 'like', $like)
                     ->orWhereRaw($this->normalizedColumn('order_number') . ' like ?', [$codeLike])
-                    ->orWhereHas('vehicle', fn ($vehicle) => $vehicle
-                        ->whereRaw($this->normalizedColumn('plate_number') . ' like ?', [$codeLike]))
-                    ->orWhereHas('customer', fn ($customer) => $customer->where('name', 'like', $like));
+                    // Subquery IN, bukan EXISTS per order: himpunan
+                    // kendaraan/pelanggan cocok dihitung sekali.
+                    ->orWhereIn('vehicle_id', Vehicle::query()
+                        ->where('plate_normalized', 'like', $codeLike)->select('id'))
+                    ->orWhereIn('customer_id', Customer::query()
+                        ->where('name', 'like', $like)->select('id'));
             })
             ->latest()
             ->limit(self::LIMIT_PER_GROUP)
@@ -100,10 +103,10 @@ class GlobalSearchController extends Controller
         return Vehicle::query()
             ->with(['customer:id,name'])
             ->where(function ($query) use ($like, $codeLike) {
-                $query->whereRaw($this->normalizedColumn('plate_number') . ' like ?', [$codeLike])
+                $query->where('plate_normalized', 'like', $codeLike)
                     ->orWhere('brand', 'like', $like)
                     ->orWhere('model', 'like', $like)
-                    ->orWhereHas('customer', fn ($customer) => $customer->where('name', 'like', $like));
+                    ->orWhereIn('customer_id', Customer::query()->where('name', 'like', $like)->select('id'));
             })
             ->orderBy('plate_number')
             ->limit(self::LIMIT_PER_GROUP)
