@@ -71,7 +71,7 @@ class GlobalSearchController extends Controller
             ->with(['customer:id,name', 'vehicle:id,plate_number,brand,model'])
             ->where(function ($query) use ($like, $codeLike) {
                 $query->where('order_number', 'like', $like)
-                    ->orWhereRaw($this->normalizedColumn('order_number') . ' like ?', [$codeLike])
+                    ->orWhere('order_number_normalized', 'like', $codeLike)
                     // Subquery IN, bukan EXISTS per order: himpunan
                     // kendaraan/pelanggan cocok dihitung sekali.
                     ->orWhereIn('vehicle_id', Vehicle::query()
