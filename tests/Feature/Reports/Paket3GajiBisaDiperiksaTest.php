@@ -116,6 +116,7 @@ class Paket3GajiBisaDiperiksaTest extends TestCase
         $payload = $this->orderPayload([$this->serviceA->id, $this->serviceB->id]);
         $payload['items'][0]['service_discount_type'] = 'percent';
         $payload['items'][0]['service_discount_value'] = 50;
+        $payload['audit_reason'] = 'Diskon dummy';
         $this->putJson(route('service-orders.update', $order->id), $payload)->assertOk();
 
         $order->refresh();

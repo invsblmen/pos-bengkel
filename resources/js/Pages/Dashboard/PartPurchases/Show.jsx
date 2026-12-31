@@ -54,7 +54,7 @@ const extractReferenceFromNotes = (notes = '') => {
     };
 };
 
-export default function Show({ purchase, cashDenominations = [], canCorrectPurchase = false, can = {} }) {
+export default function Show({ purchase, cashDenominations = [], canCorrectPurchase = false, canReturnPurchase = false, can = {} }) {
     const [updating, setUpdating] = useState(false);
     const [showStatusModal, setShowStatusModal] = useState(false);
     const [newStatus, setNewStatus] = useState(purchase.status);
@@ -540,7 +540,7 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                             <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Subtotal</th>
                                             <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Diskon</th>
                                             <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Total</th>
-                                            {canCorrectPurchase && (
+                                            {(canReturnPurchase || canCorrectPurchase) && (
                                                 <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">Retur / Koreksi</th>
                                             )}
                                         </tr>
@@ -578,10 +578,10 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4 text-right text-sm font-semibold text-slate-900 dark:text-slate-50">{formatCurrency(detail.final_amount || detail.subtotal)}</td>
-                                                {canCorrectPurchase && (
+                                                {(canReturnPurchase || canCorrectPurchase) && (
                                                     <td className="px-6 py-4">
                                                         <div className="flex justify-end gap-2">
-                                                            <button
+                                                            {canReturnPurchase && (<button
                                                                 type="button"
                                                                 onClick={() => openCorrectionModal('return', detail)}
                                                                 disabled={(detail.remaining_quantity ?? detail.quantity) <= 0}
@@ -589,15 +589,15 @@ export default function Show({ purchase, cashDenominations = [], canCorrectPurch
                                                             >
                                                                 <IconArrowBackUp size={16} />
                                                                 Retur
-                                                            </button>
-                                                            <button
+                                                            </button>)}
+                                                            {canCorrectPurchase && (<button
                                                                 type="button"
                                                                 onClick={() => openCorrectionModal('correction', detail)}
                                                                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                                                             >
                                                                 <IconEdit size={16} />
                                                                 Koreksi
-                                                            </button>
+                                                            </button>)}
                                                         </div>
                                                     </td>
                                                 )}

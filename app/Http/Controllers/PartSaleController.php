@@ -13,6 +13,7 @@ use App\Models\Customer;
 use App\Models\Service;
 use App\Models\ServiceOrder;
 use App\Models\WarrantyRegistration;
+use App\Services\AuditLogger;
 use App\Services\CashChangeSuggestionService;
 use App\Services\PaymentRecordingService;
 use App\Services\DiscountTaxService;
@@ -581,9 +582,13 @@ class PartSaleController extends Controller
             'notes' => 'nullable|string',
             'part_sales_order_id' => 'nullable|exists:part_sales_orders,id',
             'voucher_code' => 'nullable|string|max:50',
+            'audit_reason' => 'nullable|string|max:500',
         ], $this->saleValidationMessages());
 
 
+        if (DiscountTaxService::hasManualDiscount($request->all())) {
+            AuditLogger::requireReason($request->input('audit_reason'));
+        }
         DiscountTaxService::assertPercentWithin100($request->all(), [
             ['discount_type', 'discount_value', 'Diskon'],
             ['tax_type', 'tax_value', 'Pajak'],
@@ -889,9 +894,13 @@ class PartSaleController extends Controller
             'expected_updated_at' => 'nullable|string|max:50',
             'notes' => 'nullable|string',
             'voucher_code' => 'nullable|string|max:50',
+            'audit_reason' => 'nullable|string|max:500',
         ], $this->saleValidationMessages());
 
 
+        if (DiscountTaxService::hasManualDiscount($request->all())) {
+            AuditLogger::requireReason($request->input('audit_reason'));
+        }
         DiscountTaxService::assertPercentWithin100($request->all(), [
             ['discount_type', 'discount_value', 'Diskon'],
             ['tax_type', 'tax_value', 'Pajak'],
@@ -1256,7 +1265,11 @@ class PartSaleController extends Controller
         $request->validate([
             'status' => 'required|in:draft,confirmed,waiting_stock,ready_to_notify,waiting_pickup,completed,cancelled',
             'cancellation_reason' => 'nullable|string|max:1000',
+            'audit_reason' => 'nullable|string|max:500',
         ]);
+        if ($request->status === 'cancelled' && $partSale->status !== 'cancelled') {
+            AuditLogger::requireReason($request->input('cancellation_reason') ?: $request->input('audit_reason'), 'cancellation_reason');
+        }
 
         $newStatus = $request->status;
         $currentStatus = $partSale->status;

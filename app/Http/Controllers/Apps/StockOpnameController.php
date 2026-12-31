@@ -7,6 +7,7 @@ use App\Models\Part;
 use App\Models\PartStockMovement;
 use App\Models\StockOpnameItem;
 use App\Models\StockOpnameSession;
+use App\Services\AuditLogger;
 use App\Services\PartStockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -129,6 +130,10 @@ class StockOpnameController extends Controller
         if ($session->items()->whereNotNull('counted_stock')->doesntExist()) {
             throw ValidationException::withMessages(['session' => 'Belum ada part yang dihitung.']);
         }
+        // Mengajukan selisih wajib beralasan; tanpa selisih tidak perlu.
+        if ($session->items()->whereNotNull('difference')->where('difference', '!=', 0)->exists()) {
+            AuditLogger::requireReason($request->input('audit_reason'));
+        }
         $session->update(['status' => 'pending_approval']);
         return back()->with('success', 'Opname diajukan untuk persetujuan selisih.');
     }
@@ -138,6 +143,7 @@ class StockOpnameController extends Controller
         if (! $this->managerial($request)) {
             abort(403, 'Persetujuan selisih opname hanya untuk manajerial.');
         }
+        AuditLogger::requireReason($request->input('audit_reason'));
         DB::transaction(function () use ($request, $session) {
             $locked = StockOpnameSession::whereKey($session->id)->lockForUpdate()->firstOrFail();
             if ($locked->status !== 'pending_approval') {
@@ -194,6 +200,6 @@ class StockOpnameController extends Controller
 
     private function managerial(Request $request): bool
     {
-        return $request->user()->can('reports-access') || $request->user()->can('parts-stock-adjust') || $request->user()->isSuperAdmin();
+        return $request->user()->can('parts-stock-opname-approve') || $request->user()->isSuperAdmin();
     }
 }

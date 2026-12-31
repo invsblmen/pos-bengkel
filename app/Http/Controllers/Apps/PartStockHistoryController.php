@@ -140,6 +140,7 @@ class PartStockHistoryController extends Controller
         $data = $request->validate([
             'reason' => 'required|string|max:500',
         ], ['reason.required' => 'Alasan koreksi wajib diisi.']);
+        \App\Services\AuditLogger::requireReason($data['reason'], 'reason');
         app(PartStockService::class)->reverseMovement($movement, $data['reason'], $request->user()->id);
         return back()->with('success', 'Mutasi pembalik berhasil dicatat. Riwayat asal tetap tersimpan.');
     }

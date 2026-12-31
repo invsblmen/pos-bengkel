@@ -37,11 +37,11 @@ class Paket5DataLamaKonsistensiTest extends TestCase
     {
         parent::setUp();
         $this->travelTo(Carbon::create(2026, 12, 17, 10, 0, 0, 'Asia/Jakarta'));
-        foreach (['dashboard-access', 'reports-access', 'part-stock-history-access', 'parts-stock-access'] as $permission) {
+        foreach (['dashboard-access', 'reports-access', 'part-stock-history-access', 'part-stock-history-export', 'parts-stock-access'] as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
         $this->user = User::factory()->create();
-        $this->user->givePermissionTo(['dashboard-access', 'reports-access', 'part-stock-history-access', 'parts-stock-access']);
+        $this->user->givePermissionTo(['dashboard-access', 'reports-access', 'part-stock-history-access', 'part-stock-history-export', 'parts-stock-access']);
         $this->customerId = DB::table('customers')->insertGetId([
             'name' => '=Pelanggan Formula', 'phone' => '081234567890',
             'created_at' => '2026-12-01 08:00:00', 'updated_at' => '2026-12-01 08:00:00',

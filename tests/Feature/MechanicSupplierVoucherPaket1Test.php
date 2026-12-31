@@ -157,7 +157,7 @@ class MechanicSupplierVoucherPaket1Test extends TestCase
         $order = ServiceOrder::firstOrFail();
         $this->assertSame(1, (int) $voucher->fresh()->quota_used);
 
-        $this->postJson(route('service-orders.update-status', $order->id), ['status' => 'cancelled'])
+        $this->postJson(route('service-orders.update-status', $order->id), ['status' => 'cancelled', 'audit_reason' => 'Batal dummy'])
             ->assertOk();
         $this->assertSame(0, (int) $voucher->fresh()->quota_used);
         $this->assertSame(0, VoucherUsage::count());
@@ -186,7 +186,7 @@ class MechanicSupplierVoucherPaket1Test extends TestCase
         $sale = PartSale::firstOrFail();
         $this->assertSame(1, (int) $voucher->fresh()->quota_used);
 
-        $this->postJson(route('part-sales.update-status', $sale->id), ['status' => 'cancelled'])
+        $this->postJson(route('part-sales.update-status', $sale->id), ['status' => 'cancelled', 'cancellation_reason' => 'Batal dummy'])
             ->assertSuccessful();
         $this->assertSame(0, (int) $voucher->fresh()->quota_used);
         $this->assertSame(0, VoucherUsage::count());

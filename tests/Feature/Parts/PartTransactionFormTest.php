@@ -144,6 +144,7 @@ class PartTransactionFormTest extends TestCase
                 'discount_type' => 'percent', 'discount_value' => 10,
                 'warranty_period_days' => 30,
             ]],
+            'audit_reason' => 'Diskon dummy',
         ];
 
         foreach (['draft', 'waiting_stock', 'confirmed', 'completed'] as $status) {

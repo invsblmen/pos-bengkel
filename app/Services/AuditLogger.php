@@ -71,8 +71,12 @@ class AuditLogger
     /** @var array<int, string|null> tumpukan alasan konteks */
     private static array $reasonStack = [];
 
-    /** Cache snapshot aktor per request: [userId => [name, roles, isSuperAdmin]] */
-    private static array $actorCache = [];
+    /**
+     * Cache snapshot aktor per instance user (satu request). WeakMap
+     * agar tidak bocor antar request/test/proses panjang: user id yang
+     * sama dengan role berbeda tidak memakai snapshot lama.
+     */
+    private static ?\WeakMap $actorCache = null;
 
     /**
      * Jalankan callback tanpa pencatatan audit (impor massal, seeder).
@@ -304,7 +308,9 @@ class AuditLogger
     /** @return array{roles: string|null, is_super_admin: bool} */
     private static function actorSnapshot(User $actor): array
     {
-        return self::$actorCache[$actor->id] ??= [
+        self::$actorCache ??= new \WeakMap;
+
+        return self::$actorCache[$actor] ??= [
             'roles' => $actor->getRoleNames()->implode(', ') ?: null,
             'is_super_admin' => $actor->hasRole('super-admin'),
         ];
@@ -313,7 +319,7 @@ class AuditLogger
     /** Untuk test: kosongkan cache aktor antar skenario. */
     public static function flushActorCache(): void
     {
-        self::$actorCache = [];
+        self::$actorCache = null;
     }
 
     private static function classifyEvent(string $event, string $category, array $changedFields): string

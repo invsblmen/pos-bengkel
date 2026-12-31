@@ -30,6 +30,7 @@ import toast from 'react-hot-toast';
 import { nowLocalDateTime, toDisplayDate } from '@/Utils/datetime';
 import { roundToCashDenomination } from '@/Utils/cashRounding';
 import VoucherInput from '@/Components/VoucherInput';
+import AuditReasonField from '@/Components/Dashboard/AuditReasonField';
 import { formatCurrency } from '@/Utils/format';
 import { formatPlate } from '@/Utils/plate';
 import { confirmAction } from '@/Utils/confirm';
@@ -103,6 +104,7 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         })),
         discount_type: order?.discount_type || 'none',
         discount_value: order?.discount_value || 0,
+        audit_reason: '',
         tax_type: order?.tax_type || 'none',
         tax_value: order?.tax_value || 0,
         payment_method: order?.payment_method || 'cash',
@@ -947,6 +949,15 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
         if (data.items.length === 0 || !data.items.some((item) => item.service_id)) {
             toast.error('Tambahkan minimal satu jasa');
             setMobileView('services');
+            return;
+        }
+        const hasManualDiscount = Number(data.discount_value) > 0
+            || data.items.some((item) => Number(item.service_discount_value) > 0
+                || (item.parts || []).some((part) => Number(part.discount_value) > 0));
+        if (hasManualDiscount && !String(data.audit_reason || '').trim()) {
+            toast.error('Alasan diskon manual wajib diisi');
+            setAdjustmentsOpen(true);
+            setMobileView('summary');
             return;
         }
         const overrideMissingIndex = data.items.findIndex((item) => overrideOpenIds.has(item.service_id)
@@ -1962,6 +1973,15 @@ export default function ServiceOrderForm({ mode = 'create', order = null, custom
                                             </div>
                                             {errors.discount_value && <p id="service-order-discount-error" className="mt-1 text-xs text-danger-600 dark:text-danger-400">{errors.discount_value}</p>}
                                         </div>
+                                        {(Number(data.discount_value) > 0 || data.items.some((item) => Number(item.service_discount_value) > 0 || (item.parts || []).some((part) => Number(part.discount_value) > 0))) && (
+                                            <AuditReasonField
+                                                label="Alasan diskon manual"
+                                                value={data.audit_reason}
+                                                onChange={(e) => setData('audit_reason', e.target.value)}
+                                                errors={errors.audit_reason}
+                                                placeholder="Contoh: Pelanggan langganan, disetujui kepala bengkel"
+                                            />
+                                        )}
                                         <div>
                                             <label htmlFor="service-order-tax" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Pajak</label>
                                             <div className="flex items-center gap-2">

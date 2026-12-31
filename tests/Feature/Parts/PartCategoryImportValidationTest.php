@@ -132,6 +132,7 @@ class PartCategoryImportValidationTest extends TestCase
         $this->actingAs($user)->post(route('part-sales.store'), array_merge($base, [
             'items' => [['part_id' => $part->id, 'quantity' => 1, 'unit_price' => 10000,
                 'discount_type' => 'fixed', 'discount_value' => 99999]],
+            'audit_reason' => 'Diskon dummy',
         ]))->assertSessionHasNoErrors();
         $sale = PartSale::sole();
         $this->assertGreaterThanOrEqual(0, $sale->grand_total);

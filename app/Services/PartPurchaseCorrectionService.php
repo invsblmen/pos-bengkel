@@ -15,7 +15,9 @@ use Illuminate\Validation\ValidationException;
 /**
  * Retur dan koreksi terbatas pembelian yang sudah diterima.
  *
- * Keputusan pemilik: hanya super admin. Detail diubah ke jumlah dan
+ * Keputusan Dany 2026-12-31: retur boleh pemegang izin
+ * part-purchases-return (kasir) beralasan, koreksi detail tetap
+ * super admin. Detail diubah ke jumlah dan
  * harga efektif baru, stok bergerak lewat movement resmi, total dan
  * utang dihitung ulang dari detail, dan kelebihan bayar dibalik lewat
  * buku pembayaran. Setiap aksi meninggalkan riwayat sebelum-sesudah.
@@ -80,8 +82,13 @@ class PartPurchaseCorrectionService
         string $reason,
         ?string $idempotencyKey
     ): PartPurchaseCorrection {
-        if (!$actor->isSuperAdmin()) {
-            throw new AuthorizationException('Retur dan koreksi pembelian hanya boleh dilakukan super admin.');
+        $allowed = $action === PartPurchaseCorrection::ACTION_RETURN
+            ? ($actor->can('part-purchases-return') || $actor->isSuperAdmin())
+            : $actor->isSuperAdmin();
+        if (! $allowed) {
+            throw new AuthorizationException($action === PartPurchaseCorrection::ACTION_RETURN
+                ? 'Retur pembelian hanya boleh dilakukan pemegang izin retur pembelian.'
+                : 'Koreksi pembelian hanya boleh dilakukan super admin.');
         }
 
         $reason = trim($reason);
@@ -121,7 +128,12 @@ class PartPurchaseCorrectionService
                 }
             }
 
-            if ($purchase->status !== 'received') {
+            // Retur boleh sesudah terima sebagian; koreksi detail
+            // hanya pembelian yang sudah diterima penuh.
+            $receivedQuantity = (int) $purchase->details()->sum('received_quantity');
+            if ($action === PartPurchaseCorrection::ACTION_RETURN
+                ? ($purchase->status !== 'received' && $receivedQuantity <= 0)
+                : $purchase->status !== 'received') {
                 throw ValidationException::withMessages([
                     'status' => 'Retur dan koreksi hanya untuk pembelian yang sudah diterima.',
                 ]);

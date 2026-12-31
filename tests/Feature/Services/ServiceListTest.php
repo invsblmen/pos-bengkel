@@ -14,7 +14,7 @@ use Tests\TestCase;
 /**
  * Paket 2 audit Layanan 2026-12-16: filter/urutan/ringkasan/ekspor
  * daftar jasa dan kategori dari server atas seluruh hasil filter,
- * payload ramping tanpa kompleksitas, ekspor berizin services-access.
+ * payload ramping tanpa kompleksitas, ekspor manajerial reports-access.
  */
 class ServiceListTest extends TestCase
 {
@@ -30,7 +30,7 @@ class ServiceListTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['services-access', 'service-categories-access'] as $permission) {
+        foreach (['services-access', 'service-categories-access', 'reports-access'] as $permission) {
             Permission::create(['name' => $permission, 'guard_name' => 'web']);
         }
         $this->user = User::factory()->create();
