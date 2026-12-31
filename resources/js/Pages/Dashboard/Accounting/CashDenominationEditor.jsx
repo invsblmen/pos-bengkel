@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { cashFocusClass, cashFocusInsetClass, cashInputFocusClass } from "./CashSummary";
 import { IconChevronDown, IconMinus, IconPlus } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
-import { DenominationChip } from "@/Components/DenominationAccent";
+import { DenominationTile } from "@/Components/DenominationAccent";
 
 const unitLabel = (value) => (Number(value) < 1000 ? "keping" : "lembar");
 
@@ -140,6 +140,21 @@ export default function CashDenominationEditor({
             {stockMessage && <p role="status" className="border-t border-warning-200 bg-warning-50 px-4 py-2 text-sm font-medium text-warning-800 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200">{stockMessage}</p>}
             {open && (
                 <div id={`${idPrefix}-panel`} className="border-t border-slate-200 bg-white px-3 pb-2 pt-1 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex items-baseline justify-between gap-2 pb-1.5 pt-1">
+                        <span className="text-[12.5px] font-semibold text-slate-900 dark:text-slate-50">Pilih Pecahan Uang</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">Klik untuk tambah</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pb-2">
+                        {[...sorted].reverse().map((denomination) => (
+                            <DenominationTile
+                                key={`tile-${denomination.id}`}
+                                value={denomination.value}
+                                quantity={Number(values[denomination.id] || 0)}
+                                disabled={disabled || (limitToStock && Number(values[denomination.id] || 0) >= Number(denomination.quantity || 0))}
+                                onAdd={() => setQuantity(denomination, Number(values[denomination.id] || 0) + 1)}
+                            />
+                        ))}
+                    </div>
                     {sorted.map((denomination) => {
                         const quantity = Number(values[denomination.id] || 0);
                         const changed = markChanged && quantity !== Number(denomination.quantity || 0);
@@ -154,9 +169,9 @@ export default function CashDenominationEditor({
                             >
                                 <div className={`grid items-center gap-x-2.5 gap-y-1 ${compactRows ? "grid-cols-[minmax(84px,1fr)_auto_64px]" : "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[104px_auto_96px] sm:justify-between"}`}>
                                     <label htmlFor={inputId} className="min-w-0">
-                                        <DenominationChip value={denomination.value} className="text-[12.5px]">
+                                        <span className="text-[12.5px] font-bold tabular-nums text-slate-900 dark:text-slate-50">
                                             {formatCurrency(denomination.value)}
-                                        </DenominationChip>
+                                        </span>
                                         {!compactRows && (
                                             <span className="block text-xs text-slate-600 dark:text-slate-300">
                                                 {showStock

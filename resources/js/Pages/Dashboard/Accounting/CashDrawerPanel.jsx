@@ -3,7 +3,7 @@ import { cashFocusClass, cashFocusInsetClass, cashInputFocusClass } from "./Cash
 import { IconCash, IconChevronDown, IconMinus, IconPlus } from "@tabler/icons-react";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import { denominationTotal, parseCashInteger, MAX_DENOMINATION_QUANTITY } from "./CashDenominationEditor";
-import { DenominationChip } from "@/Components/DenominationAccent";
+import { DenominationLabel } from "@/Components/DenominationAccent";
 
 const unitLabel = (value) => (Number(value) < 1000 ? "keping" : "lembar");
 const signedNumber = (value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatNumber(Math.abs(value))}`;
@@ -118,9 +118,9 @@ export default function CashDrawerPanel({
                                             <div className="flex items-center justify-between gap-3">
                                                 <div className="min-w-0">
                                                     <p className="flex items-center gap-1.5">
-                                                        <DenominationChip value={denomination.value} className="text-sm">
+                                                        <DenominationLabel value={denomination.value} className="text-sm">
                                                             {formatCurrency(denomination.value)}
-                                                        </DenominationChip>
+                                                        </DenominationLabel>
                                                         <span className="text-xs font-normal text-slate-500 dark:text-slate-400">{unitLabel(denomination.value)}</span>
                                                     </p>
                                                     {changed && (
@@ -192,9 +192,9 @@ export default function CashDrawerPanel({
                                     return (
                                         <tr key={denomination.id} className={changed ? (change > 0 ? "bg-success-50 dark:bg-success-950/30" : "bg-danger-50 dark:bg-danger-950/30") : ""}>
                                             <th scope="row" className="whitespace-nowrap py-[5px] pl-2.5 pr-2.5 text-left">
-                                                <DenominationChip value={denomination.value} className="text-sm">
+                                                <DenominationLabel value={denomination.value} className="text-sm">
                                                     {formatCurrency(denomination.value)}
-                                                </DenominationChip>
+                                                </DenominationLabel>
                                                 <span className="ml-1.5 text-xs font-normal text-slate-500 dark:text-slate-400">{unitLabel(denomination.value)}</span>
                                             </th>
                                             <td className="px-2.5 py-[5px] text-right tabular-nums text-slate-700 dark:text-slate-200">{formatNumber(stock)}</td>

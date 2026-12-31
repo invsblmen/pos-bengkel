@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { useHttp } from '@inertiajs/react';
 import Modal from '@/Components/Dashboard/Modal';
 import { formatCurrency } from '@/Utils/format';
-import { DenominationChip } from '@/Components/DenominationAccent';
+import { DenominationTile } from '@/Components/DenominationAccent';
 
 // Daftar metode non-tunai yang berlaku sekarang. Tanpa nama bank/rekening:
 // tujuan rekening tidak dicatat di sini agar tidak mengarang data.
@@ -651,9 +651,9 @@ export default function PaymentReceiptModal({
                                                 return (
                                                     <div key={denomination.id} className={`rounded-xl border p-4 ${overStock ? 'border-danger-300 bg-danger-50 dark:border-danger-900/60 dark:bg-danger-950/20' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950'}`}>
                                                         <div className="flex items-start justify-between gap-2">
-                                                            <div>
-                                                                <p><DenominationChip value={denomination.value} className="text-sm">{formatCurrency(denomination.value)}</DenominationChip></p>
-                                                                <p className="text-[11px] text-slate-500 dark:text-slate-400">Stok laci {drawerStock} lembar</p>
+                                                            <div className="min-w-0 flex-1">
+                                                                <DenominationTile value={denomination.value} quantity={quantity} onAdd={() => updateCashQuantity(denomination.id, 1)} />
+                                                                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Stok laci {drawerStock} lembar</p>
                                                             </div>
                                                             {quantity > 0 && (
                                                                 <span className="rounded-md bg-white px-2 py-1 text-[11px] font-semibold tabular-nums text-slate-600 shadow-xs dark:bg-slate-900 dark:text-slate-300">
@@ -725,8 +725,8 @@ export default function PaymentReceiptModal({
                                             </div>
                                             <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                                                 {denominationList.map((denomination) => (
-                                                    <label key={`change-${denomination.id}`} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-xs dark:bg-slate-900">
-                                                        <DenominationChip value={denomination.value} className="text-sm">{formatCurrency(denomination.value)}</DenominationChip>
+                                                    <div key={`change-${denomination.id}`} className="flex items-center gap-2 rounded-lg bg-white px-2 py-2 shadow-xs dark:bg-slate-900">
+                                                        <DenominationTile value={denomination.value} quantity={toInt(changeQuantities[denomination.id])} onAdd={() => setChangeQuantity(denomination.id, String(toInt(changeQuantities[denomination.id]) + 1))} className="min-w-0 flex-1" />
                                                         <input
                                                             type="number"
                                                             min="0"
@@ -736,7 +736,7 @@ export default function PaymentReceiptModal({
                                                             aria-label={`Kembalian supplier ${formatCurrency(denomination.value)}`}
                                                             className="h-10 w-20 rounded-lg border border-slate-300 bg-white px-2 text-center font-semibold tabular-nums text-slate-900 shadow-xs outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                                                         />
-                                                    </label>
+                                                    </div>
                                                 ))}
                                             </div>
                                         </div>

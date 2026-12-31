@@ -873,18 +873,21 @@ sama, jangan digeneralisasi tanpa promosi seperti aturan 5 di atas.
   disimpan sebagai bukti audit.
   Komponen domainnya `CashSummary`, `CashDrawerPanel`,
   `CashDenominationEditor`, dan `CashHistory` tinggal di folder Accounting.
-  Label nominal pecahan uang di editor, panel Isi Laci/Cocokkan
-  (termasuk tabelnya), dan modal pembayaran (termasuk kembalian
-  supplier) adalah chip kombinasi border dan latar warna sampel
-  lembaran emisi 2022 (`Components/DenominationAccent`, varian A
-  pilihan pemilik): latar tint pucat dari hex sampel, border 1px
-  hex sampel yang digelapkan, teks nominal gelap kontras; chip
-  menggantikan label nominal teks, bukan tambahan di sampingnya,
-  tanpa strip dan tanpa latar tipis baris. Warna sampel:
-  100rb #C46676, 50rb #71A4BB, 20rb #7FC594, 10rb #63577D,
-  5rb #D0A177, 2rb #47555E, 1rb #D3CC7A, koin metalik netral.
-  Input tetap netral dan
-  latar semantik berubah/melebihi stok tidak ditimpa.
+  Pecahan uang dipilih lewat tile adopsi desain Stitch "Input
+  Pecahan Rupiah" pilihan pemilik (`Components/DenominationAccent`):
+  grid tile dua kolom menaik di editor pecahan, tile warna penuh
+  identitas BI TE 2022 (100rb merah, 50rb biru, 20rb hijau, 10rb
+  ungu, 5rb oranye, 2rb abu-abu, 1rb kuning, koin perak), nama
+  warna kecil uppercase, nominal bold, garis perforasi kiri,
+  watermark lingkaran +1, lencana jumlah saat terisi. Klik tile
+  menambah satu lembar/keping mengikuti batas stok yang berlaku;
+  koreksi jumlah tetap stepper/input yang ada, baris editor berlabel
+  nominal teks biasa. Modal pembayaran memakai tile yang sama di
+  kartu pecahan dan kembalian supplier; permukaan baca saja (tabel
+  Isi Laci, baris Cocokkan) memakai label nominal ringkas berwarna
+  penuh. Pola chip/strip warna sampel lama sudah dihapus. Teks tile
+  kontras di terang dan gelap, latar semantik berubah/melebihi stok
+  tidak ditimpa.
   Semantik keyboard kas: tab pekerjaan desktop tablist sungguhan
   (roving tabindex, panah/Home/End aktivasi otomatis, panel tabpanel),
   bar mobile tetap nav aria-pressed agar ID tidak ganda, arah pemilik
