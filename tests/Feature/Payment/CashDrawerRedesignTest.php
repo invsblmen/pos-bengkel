@@ -768,7 +768,17 @@ class CashDrawerRedesignTest extends TestCase
         $this->assertStringContainsString('Klik untuk tambah', $input);
         $this->assertStringContainsString('grid grid-cols-2 gap-2.5 @min-[620px]:grid-cols-3 @min-[800px]:grid-cols-4', $input);
         $this->assertStringContainsString('Tambah satu pecahan', $input);
+        // Seluruh badan card selain strip minus menambah qty,
+        // termasuk badge ×N dan +1 yang pointer-events-none di atas
+        // tombol tambah. Tidak ada tombol koreksi transparan yang
+        // menelan klik badge; koreksi persis lewat chip ringkasan.
+        $this->assertStringContainsString('onClick={() => setQuantity(denomination, quantity + 1)}', $input);
+        $this->assertStringContainsString('pointer-events-none absolute bottom-1.5 right-[64px]', $input);
+        $this->assertStringNotContainsString('Koreksi jumlah pecahan', $input);
+        $this->assertStringNotContainsString('right-[96px]', $input);
+        $this->assertStringContainsString('onClick={() => setQuantity(denomination, quantity - 1)}', $input);
         $this->assertStringContainsString('Ringkasan pecahan terpilih', $input);
+        $this->assertStringContainsString('aria-label={`Koreksi ${formatNumber(values[denomination.id])} pecahan', $input);
         $this->assertStringContainsString('Koreksi {formatCurrency(selected.value)}', $input);
         $this->assertSame(1, substr_count($input, 'id={`${idPrefix}-correction`}'));
         // Card pendek geometri kode Stitch: strip minus kanan 56px
